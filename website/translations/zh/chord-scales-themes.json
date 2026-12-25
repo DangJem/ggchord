@@ -1,0 +1,310 @@
+{
+  "source_sha256": "66a6fdc3ab025e2c2df76cdc762f77863a6434d7f375449996a3699967b331d3",
+  "blocks": {
+    "0": {
+      "source_sha256": "61a350be8aea2968115203a23e99a56b2522b1d6c284236f280bba8d95167bc0",
+      "status": "reviewed",
+      "translation": "复杂的科研弦图经常需要在同一画面里编码三到四个不同的变量：连带填色表示连续的一致性百分比，基因填色表示离散的正负链（`+` / `-`），骨架线条表示参考序列归属，外圈定量轨带表示数值深度。在标准 `ggplot2` 中，两个同样映射了 `fill` 的图层被迫共用*同一套*填色标度——一旦一边是连续数值（`0..100`）、另一边是离散分类（`\"+\"`, `\"-\"`），立刻就会冲突报错。\n"
+    },
+    "1": {
+      "source_sha256": "d3be89812ba710dc0485097ce06b462c8560fef53e3686e918fd36994d3321ac",
+      "status": "reviewed",
+      "translation": "`ggchord` 无需发明 `fill_gene` 或 `fill_link` 这类冗余美学名：你依然照常在 `aes()` 中写 `fill`、`colour` 和 `y`，只需给目标图层或轨带命名 **`id`**，再用 **`scale_for()`** 将普通 `ggplot2` 标度精准绑定到指定目标即可。\n"
+    },
+    "2": {
+      "source_sha256": "69dcbe18d30e200fb7e1c3bcddb294ffa835ef464aa5e0a3ed12dc2aa762a77c",
+      "status": "reviewed",
+      "translation": "## 用 `scale_for()` 隔离连带填色、基因填色与轨带 Y 轴 {#scoped-scales}\n"
+    },
+    "3": {
+      "source_sha256": "7ada557645a96375536bf317448e0311c66e26385b28db84c99982efb547b9ef",
+      "status": "reviewed",
+      "translation": "下例同时在同一张弦图上共存了三套本应冲突的映射：\n"
+    },
+    "4": {
+      "source_sha256": "b8ea3404998ff36c7129fdc073ada936f499afdf98ebb610deb5b413e989c108",
+      "status": "reviewed",
+      "translation": "- **`hits`** 将连续变量 `identity_pct` 映射到 `fill` → `scale_for(scale_fill_identity_pct(...), layers = \"hits\")`。\n"
+    },
+    "5": {
+      "source_sha256": "233fae8b7960f0bae4c337cf503c488f7951d3b3d69d4851a47db3d48e352a28",
+      "status": "reviewed",
+      "translation": "- **`genes`** 将离散变量 `strand` 映射到 `fill` → `scale_for(scale_fill_strand(...), layers = \"genes\")`。\n"
+    },
+    "6": {
+      "source_sha256": "9b9030934db856c75ec6b4fc480742d0c454012494f3ab1ec736058eba4f8d5c",
+      "status": "reviewed",
+      "translation": "- **`depth`** 将定量列 `val` 映射到轨带 `y` → `scale_for(scale_y_continuous(...), tracks = \"depth\")`。\n"
+    },
+    "8": {
+      "source_sha256": "5efc3a1c9c3cd1fb484e49e66b6654b425daba85486942a44d10ca214d6cb685",
+      "status": "reviewed",
+      "translation": "核对成图周围的图例与坐标轴：**Identity (%)**、**Strand** 与 **Depth** 各自独立训练、互不干扰，也没有任何标度冲突提示。\n"
+    },
+    "9": {
+      "source_sha256": "b9f84174f0c68bffede79e13212634278430bbb66211277e282d4d98fb6284c9",
+      "status": "reviewed",
+      "translation": "组合图层时只需记住一条实用原则：`scale_for()` 在添加到图形的那一刻就会锁定目标。显式写清 `layers = \"hits\"` 或 `tracks = \"depth\"`，即使日后调整图层顺序或封装成复用绘图函数，标度目标依然稳固可靠。此外，两套局部标度如果试图同时接管同一图层的同一视觉通道，`ggchord` 会立刻报错，避免其中一套被静默覆盖。\n"
+    },
+    "10": {
+      "source_sha256": "c075b74ee6104e85134ccd791f02b3e34989c26e884a991391ec8b65a22a0239",
+      "status": "reviewed",
+      "translation": "## 对比阶梯式与连续式一致性色条 {#identity-guides}\n"
+    },
+    "11": {
+      "source_sha256": "5eed9dfba731b3573de9b06d78bf9846ccdbd8330904577a3ae44d0dfa08e703",
+      "status": "reviewed",
+      "translation": "BLAST 与 PAF 比对给出的一致性百分比范围为 `0` 到 `100%`，但大多数同源区块都集中在 `80%`–`100%` 之间。普通的均匀线性渐变会把将近五分之四的色域浪费在 `0..80%` 上，反而让 `90%`、`95%` 和 `100%` 挤得难以肉眼分辨。\n"
+    },
+    "12": {
+      "source_sha256": "49a6e4ceed563c1e3a4c607ffa06e003b3122a39aa2500655947e18ca15c08e0",
+      "status": "reviewed",
+      "translation": "**`scale_fill_identity_pct()`** 针对这一特点内建了 `0, 50, 80, 90, 95, 100` 的关键断点与比例色条：\n"
+    },
+    "14": {
+      "source_sha256": "b1d6e717e7c0a1d4870c1673e71286d6cdcb9eb8660aed8e77108ee0edc45be1",
+      "status": "reviewed",
+      "translation": "- **`binned = TRUE`**（默认，**左图**）：按离散区间（`0, 50, 80, 90, 95, 100`）分段着色，一眼就能辨别某条连带是高于 `95%` 还是落在 `80–90%` 之间。\n"
+    },
+    "15": {
+      "source_sha256": "70b1cd711c394181572b89bc9ad18eacdd3976849bb2481704143f81b15b141e",
+      "status": "reviewed",
+      "translation": "- **`binned = FALSE`**（**右图**）：呈现平滑连续渐变，同时依然按生物学断点在色条上清晰标注刻度。\n"
+    },
+    "16": {
+      "source_sha256": "15b6835fbb683f27a67ef2570fc3302c2a3072a1a52a0484ca8962f8b70c00c0",
+      "status": "reviewed",
+      "translation": "将 `scale_fill_identity_pct()` 搭配对称的 `scale_colour_identity_pct()` 使用（当把一致性映射到点连接或描边线条而不是面状填色时）。\n"
+    },
+    "17": {
+      "source_sha256": "e2b8f39c0eef05bf2f350f8f2666e9632c7fd9945bb90aa2afd14f8b2543ef55",
+      "status": "reviewed",
+      "translation": "## 用 `show.legend` 清理多余图例键 {#legend-clean}\n"
+    },
+    "18": {
+      "source_sha256": "7973a850cf842ab6b5b53afc4c55618ba42f6cce9a989cf259898ee86d974ecf",
+      "status": "reviewed",
+      "translation": "按 `ggplot2` 默认规则，只要某个图层映射了某项美学，它就会向对应图例中绘制自己的图符。当连带层同时映射 `fill = identity_pct` 和 `colour = seq_id`（给连带边框染上源序列颜色）时，它的宽矩形色块也会顺带混进 **Sequence** 颜色图例中。\n"
+    },
+    "19": {
+      "source_sha256": "79f20e027d644b89bfca73a3df9f0c4e33235fd514047686d99443e4b77c595b",
+      "status": "reviewed",
+      "translation": "向 `show.legend` 传入**命名逻辑向量**即可逐通道精准开关图例参与：\n"
+    },
+    "21": {
+      "source_sha256": "0deeaf4a1c43538b8c4d22ac10d3d2bfa508436e84809f83c4a1212055252ec0",
+      "status": "reviewed",
+      "translation": "对照两幅图：**右图**在 `geom_link_ribbon()` 上设置 `show.legend = c(fill = TRUE, colour = FALSE)`，完整保留了 **Identity (%)** 色条，同时让 **Sequence** 图例只干净显示骨架线条。面对同时映射多项美学的 `geom_gene()` 或 `geom_seq_arrow()`，都可以如法炮制。\n"
+    },
+    "22": {
+      "source_sha256": "f3a9bbd398a081bbbfa5e0b4360927bd881ad615056592730231dda8d139639a",
+      "status": "reviewed",
+      "translation": "## `scale_for()` 与全局标度、默认预设的优先级规则 {#scale-precedence}\n"
+    },
+    "23": {
+      "source_sha256": "550596e6abc467f8b97385fe1eda606b2975141cfdea7cd3146277a88f75fbfc",
+      "status": "reviewed",
+      "translation": "在 `ggchord` 中，所有标度严格遵循四级优先级，确保你的显式声明永远优先生效，又绝不会意外破坏无关图层：\n"
+    },
+    "24": {
+      "source_sha256": "1fc55af0da3951a5361a9debb02e538956dd6436e625caae9c423b30e619f409",
+      "status": "reviewed",
+      "translation": "1. **用户局部标度（`scale_for(..., layers = ..., tracks = ...)`）：** 对指定目标图层或轨带拥有最高优先级；在添加到图形时立即锁定目标，后续调整图层顺序也不会漂移绑定。\n"
+    },
+    "25": {
+      "source_sha256": "6dcf5a2f26453734b4445770846d477e441acd0f6f2510825ea782174c8101c1",
+      "status": "reviewed",
+      "translation": "2. **用户全局标度（普通的 `scale_fill_*()`、`scale_colour_*()` 等）：** 作用于所有未被局部 `scale_for()` 认领的图层。\n"
+    },
+    "26": {
+      "source_sha256": "efd1b870510f408a4bbf8a2ad3c9382077ccb92acaea7b66794e8bee103546d9",
+      "status": "reviewed",
+      "translation": "3. **领域预设标度（例如为 `geom_gene()` 自动启用的 `scale_fill_strand()` 默认）：** 当用户未显式声明标度时，提供符合生物学直觉的合理默认值。\n"
+    },
+    "27": {
+      "source_sha256": "209ffb686a38459fbd4954b73c7c7584cb7b27e7c4de464dadff969991ec3fa7",
+      "status": "reviewed",
+      "translation": "4. **`ggplot2` 通用推断标度：** 仅当上述三层均未覆盖时兜底生效。\n"
+    },
+    "28": {
+      "source_sha256": "6c98080cfa89f77f7fbc966073dc95990eb707171aa054c9412d4025dcaa6591",
+      "status": "reviewed",
+      "translation": "### 弦图常用内建生物学标度速查\n"
+    },
+    "29": {
+      "source_sha256": "78ad194e4f84450e110dba5f69d137d2798b20a6e55e3ed57267cfc3d7a31886",
+      "status": "reviewed",
+      "translation": "| 函数 | 主要美学 | 核心用途与默认行为 |\n"
+    },
+    "30": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "31": {
+      "source_sha256": "eebf6d548158b9f774d311069abfbb1ca8e723a33c373fa7c60b42b03dd5401e",
+      "status": "reviewed",
+      "translation": "| `scale_fill_identity_pct()` | `fill` | 针对连带优化的 `0/50/80/90/95/100%` 色条（支持 `binned = TRUE/FALSE`） |\n"
+    },
+    "32": {
+      "source_sha256": "5dc6c3154cf2675deecf5c55ed41ca73e7792be3e4702ef03df9a346ade55942",
+      "status": "reviewed",
+      "translation": "| `scale_colour_identity_pct()` | `colour` | 适用于 `geom_link_line()` 或连带描边的一致性配色 |\n"
+    },
+    "33": {
+      "source_sha256": "41a06c9e8a6e804af1f45a81ff951b126dd64c36f005d9cf103d8e075bebf493",
+      "status": "reviewed",
+      "translation": "| `scale_fill_strand()` | `fill` | 清晰区分 `+` / `-` / `.` 的基因链向填色 |\n"
+    },
+    "34": {
+      "source_sha256": "33f20840f5fa158fbd192af8a630b417de4c67f81c887bb123e7737b781ac3e4",
+      "status": "reviewed",
+      "translation": "| `scale_colour_strand()` | `colour` | 适用于描边或引物线的链向颜色标度 |\n"
+    },
+    "35": {
+      "source_sha256": "c7ecb05642108a7c6d50400677951ddb7281fea3589617b1c1307f1e334deaf5",
+      "status": "reviewed",
+      "translation": "| `scale_colour_sequence()` | `colour` | 面向 `seq_id` 分类区分的高对比离散配色 |\n"
+    },
+    "36": {
+      "source_sha256": "96d3d80b2cb96b6fa373345beecd9aaa44f78d0b4f866a6b00dafacb4fab2456",
+      "status": "reviewed",
+      "translation": "| `scale_fill_sequence()` | `fill` | 适用于 `\"band\"` 实心骨架的序列分类填色 |\n"
+    },
+    "37": {
+      "source_sha256": "ffedaaa878f81a744027f911d8e1d82e38d40f1e44587ab60385e56f9f3076d0",
+      "status": "reviewed",
+      "translation": "| `scale_seq_continuous()` | 局部序列轴 | 控制刻度位置、千分位/kb 标签及 `guide_seq_axis()` 导览 |\n"
+    },
+    "38": {
+      "source_sha256": "06ee46901a1f5c70e038cecf3b09f7e082a02a0fbd55637bfa7534f63a7dfcb2",
+      "status": "reviewed",
+      "translation": "### 针对环形标尺的常用 `ggchord` 主题元素\n"
+    },
+    "39": {
+      "source_sha256": "974ccaa02851e2c11405613ea3c6c7055633187a49fdec36118420a9f2470841",
+      "status": "reviewed",
+      "translation": "微调内建主题（`theme_ggchord_minimal()`、`theme_ggchord_publication()` 或 `theme_ggchord_dark()`）时，请传入针对专用序列轴元素的 `ggplot2::theme()` 参数，而不是直角坐标的 `axis.text.x`：\n"
+    },
+    "40": {
+      "source_sha256": "534b337dbcdeb49129624816c6eb78128549b11798a29e954d17b269020a7d64",
+      "status": "reviewed",
+      "translation": "| 主题元素 | 控制对象 | 常用调整示例 |\n"
+    },
+    "41": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "42": {
+      "source_sha256": "eef1a31df29bd67f270434776addb126daaafb1c74042c7c2054cfc804b2c42a",
+      "status": "reviewed",
+      "translation": "| `ggchord.axis.line` | 圆弧坐标标尺主线 | `element_line(colour = \"grey35\", linewidth = 0.4)` |\n"
+    },
+    "43": {
+      "source_sha256": "188f127d505552d6c31786bc1e1178750b2bcd8cedcc7a654faad21ebeaee20f",
+      "status": "reviewed",
+      "translation": "| `ggchord.axis.ticks` | 圆弧主刻度短线 | `element_line(colour = \"grey35\", linewidth = 0.35)` |\n"
+    },
+    "44": {
+      "source_sha256": "117eb69e11754981cb53094cbe306e884b399dc7a52b77e66da86da727934416",
+      "status": "reviewed",
+      "translation": "| `ggchord.axis.text` | 刻度数字文字 | `element_text(size = 7.5, colour = \"grey20\")` |\n"
+    },
+    "45": {
+      "source_sha256": "54b43bfbd656247161d5a1bb684e6231e526750ea9fe8960220d30ea3578f4f1",
+      "status": "reviewed",
+      "translation": "| `ggchord.axis.text.offset` | 刻度线端到数字的物理间距 | `grid::unit(1.8, \"mm\")` |\n"
+    },
+    "46": {
+      "source_sha256": "913322f44f33c82e8e3f8108bb107b9a1035879002df22a3263c1b0a155b2e4f",
+      "status": "reviewed",
+      "translation": "| `legend.position` | 多图例组合位置 | 宽幅双栏用 `\"right\"`，窄高单栏用 `\"bottom\"` |\n"
+    },
+    "47": {
+      "source_sha256": "3fa4ad2ea52b8edc2b40ba2f9dbbbe43e555adb2735487b94bc44a869225172b",
+      "status": "reviewed",
+      "translation": "## 多图层弦图的色彩无障碍与图例精简法则 {#accessibility}\n"
+    },
+    "48": {
+      "source_sha256": "0cd77170b1df2ba1e271f8cb3bb076b94b522241bc011aca6d1298be93e94c95",
+      "status": "reviewed",
+      "translation": "科研论文中的弦图经常需要同时经受彩屏展示、期刊黑白打印与色盲友好检验。坚持以下四条配色与图例习惯，成图在任何介质上都能清晰耐看：\n"
+    },
+    "49": {
+      "source_sha256": "6e290c0c9ab6713ee5c0ea8b59b41465bd7d838ca616fa63beafeb6bfc7f0ff9",
+      "status": "reviewed",
+      "translation": "1. **拉开不同图层的明度对比：** 用饱满深色绘制细小的 CDS 基因箭头，用柔和半透明色调绘制宽阔的圆内同源连带（`alpha = 0.40–0.50`）。即使把整页 PDF 转为灰度打印，高对比度的箭头与清晰的骨架边缘依然能从浅灰连带背景中利落跳出。\n"
+    },
+    "50": {
+      "source_sha256": "7248e6ae48f53a6875427b13db35f8fa23cc26c7e7e91fdd65bee3a59524ba87",
+      "status": "reviewed",
+      "translation": "2. **在整篇论文的系列图中统一一致性色条：** 在主弦图、共线性条带图与点阵图之间共用同一套 `scale_fill_identity_pct()`（`0/50/80/90/95/100%`）断点色标，审稿人无需每看一幅新图就重新记忆一套颜色编码。\n"
+    },
+    "51": {
+      "source_sha256": "b35cd19ba8940ba1a4061dfa447fe9674ce3aaeaa3f9eef13dc868a734338fdf",
+      "status": "reviewed",
+      "translation": "3. **删掉已经自明的冗余图例：** 只要每条序列骨架旁都已经挂上了清晰的 `geom_seq_label()` 编号，就果断加上 `scale_colour_sequence(guide = \"none\")`，把宝贵空间让给真正承载定量信息的 **Identity (%)** 色条与 **Strand** 图例。\n"
+    },
+    "52": {
+      "source_sha256": "17c76f642184e895f7b729cd7e42206fefcb79b49f7e82af1320752fdc85d5fd",
+      "status": "reviewed",
+      "translation": "4. **分清固定样式覆盖与映射冲突：** 记住 `ggplot2` 与 `ggchord` 的严格规则：在某图层上显式写死固定 `geom_gene(fill = \"grey70\")` 可以合法覆盖外层继承的 `fill` 映射；但如果把固定 `fill` 与局部 `aes(fill = ...)` 同时写在*同一个*图层上，系统会立刻报错，杜绝无意间遮蔽 `fill` 科学映射。\n"
+    },
+    "53": {
+      "source_sha256": "d9462715a6d0c67341ee6559ecc1f187f1c7b467c72afdc62258a829ec621914",
+      "status": "reviewed",
+      "translation": "## 标度与主题常见排错 {#scale-troubleshooting}\n"
+    },
+    "54": {
+      "source_sha256": "39e1513ef49925bc0a38ecd5553fafb0f660afc180c6c75d9b428a21c374b953",
+      "status": "reviewed",
+      "translation": "- **两个图层意外共用了同一个填色图例：** 给两层分别赋予唯一的 `id`（如 `id = \"hits\"` 与 `id = \"genes\"`），并把其中一套填色标度包裹在 `scale_for(..., layers = \"genes\")` 内即可彻底隔离。\n"
+    },
+    "55": {
+      "source_sha256": "d60cc6718f2c8ddd8dca70dbdc32ad98f95353f0b1803ce37ace562d555bda7e",
+      "status": "reviewed",
+      "translation": "- **轨带纵轴刻度缺失或被截断：** 核对 `scale_for(scale_y_continuous(limits = ...), tracks = \"depth\")` 是否完整覆盖数据极值（以及 `geom_track_bar()` 的非零 `baseline`）。\n"
+    },
+    "56": {
+      "source_sha256": "c14e2563719016ed4e52908743dc6420147ae1b5184caea8700ad41eaef4086e",
+      "status": "reviewed",
+      "translation": "- **修改 `theme()` 却不影响圆弧刻度：** 环形局部标尺受 `ggchord.axis.text` 与 `ggchord.axis.text.offset` 控制；Cartesian 的 `axis.text.x` 刻意不干涉局部序列坐标轴。\n"
+    },
+    "57": {
+      "source_sha256": "c4981c282b67c4f9cdc06e896b8e1965697238c86fef0f2ff4032d571a49390a",
+      "status": "reviewed",
+      "translation": "## 一键切换出版与演示主题 {#themes}\n"
+    },
+    "58": {
+      "source_sha256": "75a59764180cae5e4314cd0fd16c47d1918424c2896b2c84290077104579ddcd",
+      "status": "reviewed",
+      "translation": "`ggchord` 内置了多套专为序列图形调优的主题——在不改动任何生物学坐标的前提下，统一优化画布背景、字体层级、轴刻度与图例间距：\n"
+    },
+    "59": {
+      "source_sha256": "4d5208cce99c6fad199d56631eb78252856233e4c0253d55b69108e70052b230",
+      "status": "reviewed",
+      "translation": "- **`theme_ggchord_minimal()`**：通透浅色背景，适合探索性分析与补充材料。\n"
+    },
+    "60": {
+      "source_sha256": "1f702e888cafaac7a1788bd8c808088f6a77b11aa14dcbd2cee46f3bc5c19a1f",
+      "status": "reviewed",
+      "translation": "- **`theme_ggchord_publication()`**：对比度克制、线条利落，配温和纸感底色，适合期刊 PDF 排版。\n"
+    },
+    "61": {
+      "source_sha256": "d1851cb3fa3f7a31ac36d9fa788947b9d5742b3213802f3b47465ccf6c3ac054",
+      "status": "reviewed",
+      "translation": "- **`theme_ggchord_dark()`**：深岩灰底色并自动提亮默认文字与导览线，适合学术报告幻灯片与海报。\n"
+    },
+    "62": {
+      "source_sha256": "ac4caad9dac5ec13487849d29803c5baf38413b0b654facd9bfda7af87fc528b",
+      "status": "reviewed",
+      "translation": "在同一张双序列弦图上并排对比三套主题：\n"
+    },
+    "64": {
+      "source_sha256": "bae5147eab53ec42103c1d47a5b909c26e9d508017fa086afb89d436d92acc28",
+      "status": "reviewed",
+      "translation": "如需进一步微调圆弧刻度字体或离骨间距，请在 `theme()` 中针对 `ggchord.axis.text`、`ggchord.axis.text.offset` 或 `ggchord.axis.line` 等专用元素设置，而非普通的 `axis.text.x`，这样改动才会一致应用到圆周上的每一条弧形标尺。同时，在为多图例出版图收尾时，建议顺手给 `theme_ggchord_publication()` 配上适度宽裕的 `plot.margin = margin(8, 8, 8, 8, unit = \"mm\")` 与 `legend.box.spacing = unit(4, \"mm\")`，能有效防止色条标题或最外侧换行基因名紧贴甚至擦过 PDF 裁切边界，在期刊排版缩放时始终保留舒适呼吸感。另外，如果同一幅核心图既要放进白底期刊 PDF 又要放进深色学术报告幻灯片，建议把公共骨架与几何层存为一个 `p_base` 对象，仅在导出前分别叠加 `+ theme_ggchord_publication()` 或 `+ theme_ggchord_dark()`——绝不要为了换配色把整段绘图代码复制成两份维护。\n"
+    }
+  }
+}

@@ -9,6 +9,7 @@ from .example_text import localize_r
 
 WEB = ROOT / 'website'
 EXAMPLE = re.compile(r'\{\{example:([a-z0-9-]+)\}\}')
+FIGURE = re.compile(r'\{\{figure:([a-z0-9-]+)\}\}')
 PREVIEW = re.compile(r'\{\{preview:([a-z0-9-]+)\}\}')
 PREVIEW_GROUP = re.compile(r'(?:\{\{preview:[a-z0-9-]+\}\}\s*)+')
 SNIPPET = re.compile(r'\{\{snippet:([a-z0-9-]+):([a-z0-9-]+)\}\}')
@@ -133,6 +134,20 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
         return '<div class="handbook-previews">' + ''.join(figures) + '</div>\n\n'
 
     text = PREVIEW_GROUP.sub(previews, text)
+
+    def lead_figure(match):
+        name = match[1]
+        entry = specs[name]
+        image = base + '/handbook/' + name + '.png'
+        caption = entry.get('caption', {}).get(lang) or entry.get('label', {}).get(lang) or name
+        width, height = image_dimensions(output, name)
+        size_class = ' wide-output' if entry['width'] >= 10 else ''
+        return (f'<figure class="documentation-figure handbook-lead-figure{size_class}">'
+                f'<a href="{image}" class="figure-link" data-code-url="#example-{name}">'
+                f'<img src="{image}" alt="{html.escape(caption, quote=True)}" width="{width}" height="{height}" loading="eager"></a>'
+                f'<figcaption>{html.escape(caption)}</figcaption></figure>\n')
+
+    text = FIGURE.sub(lead_figure, text)
     text = SNIPPET.sub(lambda match: '\n```{.r .case-snippet data-snippet="' +
                        match[1] + ':' + match[2] + '"}\n' +
                        displayed_source(match[1], lang, match[2]) + '\n```\n', text)

@@ -1,75 +1,215 @@
 {
-  "source_sha256": "bdc87409489156eab2e370265880f32c9beb1a51436ed51ed0918a1c00ddcfa4",
+  "source_sha256": "852e19fb35be32879bec60f43fa098ecbf7bcf210617d939244bd9fef7fca567",
   "blocks": {
     "0": {
-      "source_sha256": "1f82fa289afdeb480f8cfcfffbb049521eb61f5359b5202eee4451c5dcdbff74",
+      "source_sha256": "435194ab0f29df4a79e81c65406720fb2f55d252a13b22f31bc91751ac7b6a42",
       "status": "reviewed",
-      "translation": "点阵图中一条向下倾斜的斜线可能源于两种截然不同的原因：一是真实的生物负链倒位（`strand2 = \"-\"`），二是翻转了展示坐标轴（`y_orientation = -1`）。把这两种效应分清，才能准确解读每一条斜线的生物学含义。\n"
+      "translation": "点阵图上一条向右下倾斜的对角线，可能来自两个截然不同的原因：**真实的生物学反向链倒位**（`strand2 = \"-\"`），或者**单纯把展示坐标轴翻了个面**（`y_orientation = -1`）。在数据表与布局参数两个层面彻底区分二者，才能保证每张比较图都科学严谨、绝不误导读者。\n"
     },
     "1": {
-      "source_sha256": "69b67008b15fab8513a6e335fadc0e9951caccb3d05b038aeacbb7bce6573f1d",
+      "source_sha256": "4acf93c7e635bbfec59d32c964ed1203908c6858a9ce887c104298e72f67df84",
       "status": "reviewed",
-      "translation": "## 翻转坐标轴而不改变源链方向 {#flip}\n"
+      "translation": "## 不改源链方向、仅翻转展示坐标轴 {#flip}\n"
     },
     "2": {
-      "source_sha256": "f00cbd5ef7fa8541c955b0aaeca8b2716287322fb5a1436a3a9806bd56a12e11",
+      "source_sha256": "883d854fb2173c8ea52389f6137a15221f9e3e78e151e45cf8bc5f99342d73ba",
       "status": "reviewed",
-      "translation": "沿用上一节的正链匹配（`A 20–40` ↔ `B 30–50`，双端均为 `\"+\"`），它在常规坐标下从 `(20, 30)` 向右上延伸至 `(40, 50)`。在 **`layout_dotplot()`** 中设置 `y_orientation = -1` 会将纵轴刻度反向，使同一条正链匹配在画面上变为*向下倾斜*；只设 `x_orientation = -1` 同样会向下倾斜；双轴同时反转则重新向上。解读斜率是否代表倒位前，务必先核对横纵两轴的刻度方向。\n"
+      "translation": "沿用 `3.7.1` 中的同一条正向匹配（`A 20–40` 对应 `B 30–50`，两条链均为 `\"+\"`），它原本从 `(20, 30)` 升至 `(40, 50)`。只要在 **`layout_dotplot()`** 中传入 `y_orientation = -1`，纵轴刻度便会改为自上而下递增，同一条正向匹配在屏幕上立刻变成*向下*倾斜，而原始表里的 `strand` 与 `strand2` 丝毫未变。\n"
     },
     "4": {
-      "source_sha256": "0b37528f85f7d5f00b441f89a255f3d09049621c529add208a4d1ce2bcae8ed6",
+      "source_sha256": "cb33fa19565aa3d2ae06c21ab63bab7cd904f1cb468f4c2b50593fe4b3821599",
       "status": "reviewed",
-      "translation": "## 分别控制双轴顺序、间距与分组留白 {#orders}\n"
+      "translation": "如果只把横轴翻转为 `x_orientation = -1`，正向匹配同样会显得向下倾斜；如果把 `x_orientation = -1` 与 `y_orientation = -1` **同时**翻转，整个坐标系相当于旋转 `180°`，线段又会重新呈现上升斜率——只不过两轴的起点 `1` 跑到了右上角而非左下角。因此读图时务必同时扫视横纵两轴的刻度起止点。\n"
     },
     "5": {
-      "source_sha256": "3b8c570f4e6bc9f58ad2c4f422badb0bc259f85e0520fb0c7065faf3c7d3c11b",
+      "source_sha256": "7938e8e7f7fa89b36ddc213340a42584fc77c54f3af2a606bafca54820a1709a",
       "status": "reviewed",
-      "translation": "当横轴或纵轴排布多条序列时，`layout_dotplot()` 对 X（查询）与 Y（目标）进行完全独立的控制：\n"
+      "translation": "## `layout_dotplot()` 完整参数与真实单位表 {#orders}\n"
     },
     "6": {
-      "source_sha256": "855fc14f604496af8ca948c4d7c6120e7c17cdb1551dab498a2ec05cd71f8886",
+      "source_sha256": "05890d817db95f521f08b57ae666e6d8f17b0ed177bf52f8fe6ddd5d1ed14ae1",
       "status": "reviewed",
-      "translation": "| 参数 | 单位 | 控制内容 |\n"
+      "translation": "经直接核对 `R/layout-sequence.R` 源码，**`layout_dotplot()` 中所有间隙参数均严格使用源坐标单位（`bp` 或 `aa`），绝非画布总宽的比例小数！** 早期文档曾误把 `x_group_gap` 写成诸如 `0.08` 的比例值；在当前 `ggchord` 中，若在 `50,000 bp` 的噬菌体矩阵里传入 `0.08`，实际间隔不到一个碱基、肉眼几乎看不见。请始终传入真实的源单位数值，例如 `x_gap = 4000`、`x_group_gap = 18000`：\n"
     },
     "7": {
+      "source_sha256": "7cb3647f7d3ae0d04f36ee7e63f5e4c286de9915d3a71bcc5f3b20fc5d4dbadb",
+      "status": "reviewed",
+      "translation": "| 参数名 | 精确单位与类型 | 作用范围 |\n"
+    },
+    "8": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "52fcf830b003973c865d0e46cfd0331f13b2092ea15e2052b417df976713bf79",
       "status": "reviewed",
-      "translation": "| `x_order`、`y_order` | `seq_id` 字符向量 | 查询轴（X）与目标轴（Y）上的序列排列顺序 |\n"
-    },
-    "9": {
-      "source_sha256": "91e45e0f5853f2379e5109a9901e17230d11adfd7615636efc5f9618e5d1ad85",
-      "status": "reviewed",
-      "translation": "| `x_orientation`、`y_orientation` | `1` / `-1`（标量或按 `seq_id` 命名） | 各参考序列的正向或反向展示方向 |\n"
+      "translation": "| `x_order`、`y_order` | `seq_id` 字符向量 | 分别控制横轴（查询）与纵轴（目标）的排列顺序 |\n"
     },
     "10": {
-      "source_sha256": "a81d0025404b938cbb0c6943a681b3f321c3d613b65ff6ff0fafd4920c406e22",
+      "source_sha256": "4ef379633a48b2923999caa97d9bca0915c19c9d5ab0db5f93382e3b1183a603",
       "status": "reviewed",
-      "translation": "| `x_gap`、`y_gap` | **源坐标单位（bp 或 aa）** | 同轴相邻参考块之间的分隔宽度 |\n"
+      "translation": "| `x_orientation`、`y_orientation` | `1` 或 `-1`（标量或按 `seq_id` 命名） | 逐序列设置正向或反向显示方向 |\n"
     },
     "11": {
-      "source_sha256": "799a93bff5939766218be695f28e9e38d8fcca20a99e31bc0dc468874a150d2e",
+      "source_sha256": "34cbff94ed6eb3bcfac8309fcbe559ed3df46c0ff50fbe00b3fc4aa47954c4cb",
       "status": "reviewed",
-      "translation": "| `x_group_by`、`y_group_by` | `seq_groups(...)` | X / Y 轴上的支系或物种分组 |\n"
+      "translation": "| `x_gap`、`y_gap` | **源坐标单位（`bp` 或 `aa`）** | 同一轴上相邻两条序列之间的间隔 |\n"
     },
     "12": {
-      "source_sha256": "e8473c77310463580564a4e81ed7aa02eb7ab04a43f13dc58d81d88e57df2d80",
+      "source_sha256": "799a93bff5939766218be695f28e9e38d8fcca20a99e31bc0dc468874a150d2e",
       "status": "reviewed",
-      "translation": "| `x_group_gap`、`y_group_gap` | **总轴跨度的比例**（如 `0.08`） | 不同分组之间的额外加宽间隔 |\n"
+      "translation": "| `x_group_by`、`y_group_by` | `seq_groups(...)` | 分别定义横轴与纵轴的谱系或物种分组 |\n"
     },
     "13": {
-      "source_sha256": "8e02ad9225e454a3a1a4b564fc315e455269bb8ae138ad4973d35d2dd56223e4",
+      "source_sha256": "d7ac0c4510b2b33ed81b0a3fa4cf6596072fe651670e6662a1d1a43cdd165faf",
       "status": "reviewed",
-      "translation": "请特别留意单位区别：`x_gap` 使用源坐标单位（如 `5` bp 或 `4000` bp），而 `x_group_gap` 使用总轴跨度比例（如 `0.08`）。调整顺序、方向或间距只会改变画布排布，不改变查询与目标的科学角色。\n"
+      "translation": "| `x_group_gap`、`y_group_gap` | **源坐标单位（`bp` 或 `aa`）** | 分组边界处用于拉宽视野的额外源单位槽宽 |\n"
     },
     "14": {
-      "source_sha256": "5fe3aac3cc4839da84f20ad7452761e272e90af6ca04f0dd03438a5d45834782",
+      "source_sha256": "bab8bf1b272e9b94e0ce2938e16a93e8588b1b3c0d4df475db19623c74cd6cbe",
       "status": "reviewed",
-      "translation": "下一节：[筛选 HSP 并映射颜色与线宽](dotplot-evidence.md)。\n"
+      "translation": "底层的参数校验也十分干脆：一旦向 `x_gap`、`y_gap`、`x_group_gap` 或 `y_group_gap` 传入负数或非有限值，函数会立刻报错中止（`Dotplot gaps must be nonnegative finite numbers`）。调整顺序、方向与间隙只重排画布上的相对位置，绝不改动任何原始序列名或碱基坐标。\n"
+    },
+    "15": {
+      "source_sha256": "0eb38cf389aa915ea0d6e1d414449d66466830cdc7a5385d285f662a8cda2a7a",
+      "status": "reviewed",
+      "translation": "## 调整序列顺序并直观感受源单位间隙 {#reorder-gaps}\n"
+    },
+    "16": {
+      "source_sha256": "697528097f9de5ee2c69de7d3b3b06019f0abf1a75ca668062fe630042b44fc1",
+      "status": "reviewed",
+      "translation": "观察一个包含三条短序列（`S1 = 100 bp`、`S2 = 60 bp`、`S3 = 80 bp`）的小矩阵：左图使用 `x_gap = 5, y_gap = 5` 让三个单元格紧凑排列；右图把顺序重排为 `c(\"S3\", \"S1\", \"S2\")` 并把间隙拉宽到 `35 bp`，细胞之间立刻出现清晰的呼吸走廊，同时每条对角线在自身坐标系里的起点与终点纹丝不动。\n"
+    },
+    "18": {
+      "source_sha256": "e5fdf12eddf68c42e163ae4ee40463f2feff0841792f02e8083898e00de3a0ed",
+      "status": "reviewed",
+      "translation": "一个很实用的经验起步法，是将 `x_gap` 与 `y_gap` 设为**平均序列长度的 `5–12%`**：在 `100 bp` 教学演示中取 `5–15 bp`；在 `50–80 kb` 噬菌体基因组中取 `4,000–12,000 bp`，刚好防止顶部相邻登录号标签撞车；在数兆碱基染色体上，则按比例放大至 `200,000–500,000 bp`。\n"
+    },
+    "19": {
+      "source_sha256": "1d85726e7003e525ff4c7094bbb3a9bfb5de2deff5364c41f7cfd0eca739e423",
+      "status": "reviewed",
+      "translation": "## 用按 `seq_id` 命名的向量单独翻转某一条序列 {#named-orientations}\n"
+    },
+    "20": {
+      "source_sha256": "894d93af6b25e12050bde55ea4003dc687c2fd8c091e92edaceaabbfedb70391",
+      "status": "reviewed",
+      "translation": "整理草案组装 contig 时，四条片段里往往只有**其中一条**是以反向互补方向写入 FASTA 文件的。此时完全不必把整条坐标轴翻面，只需给 `layout_dotplot()` 传入**按名向量**，例如 `x_orientation = c(Chr1 = 1, Chr2 = -1)`。这样横轴上只有 `Chr2` 局部反向，而 `Chr1` 保持正向递增，你可以一眼看出局部纠偏如何让倒挂的线段重新排成顺畅的上升方向。\n"
+    },
+    "22": {
+      "source_sha256": "2734920c156dcd55eb8a0b8deeff2d23da687b3543a95953fae7efe86d1381e0",
+      "status": "reviewed",
+      "translation": "## 非对称比较中分别指定横轴与纵轴顺序 {#asymmetric-order}\n"
+    },
+    "23": {
+      "source_sha256": "91b7a40653828405168a8c252d1b02862f256138ed5439e0915ea53ddf0be0a1",
+      "status": "reviewed",
+      "translation": "横纵两轴完全不必放置完全相同的一组序列。在参考基因组对组装 scaffold 的非对称点阵图中，可以让 `x_order` 固定按成品染色体编号排列，同时按同源命中位置调整 `y_order`，让所有主对角线排成一条从左下到右上最清爽的阶梯。把所用的 `x_orientation` 与 `y_orientation` 明确留在脚本与图注中，协作者就不会误以为你修改过原始 FASTA 序列。\n"
+    },
+    "24": {
+      "source_sha256": "a045887b5d33fddbd20eb2edff3c0850267e3b6d5aba2120d5b96e3c2abe9e59",
+      "status": "reviewed",
+      "translation": "## 轴顺序、方向与间隙的常见报错排查 {#axis-troubleshoot}\n"
+    },
+    "25": {
+      "source_sha256": "571a9185f30f2024f14c62a3bf77564ae76d95e192dc013b22d216c975dfc2ad",
+      "status": "reviewed",
+      "translation": "- **设了 `x_group_gap = 0.08` 后完全看不出缝隙：** 牢记 `x_group_gap` 使用**源坐标单位（`bp` / `aa`）**而非比例小数！请按序列量级填入实际数值（如 `50 kb` 噬菌体取 `18000`）。\n"
+    },
+    "26": {
+      "source_sha256": "1ea0341b6de266586516e4d29baab150d957c6fb5fb748d4b6f0a3f422afde23",
+      "status": "reviewed",
+      "translation": "- **报错 `Dotplot orientation must be 1 or -1`：** 请把误填的逻辑值（`TRUE`/`FALSE`）或 `\"+\"`/`\"-\"` 字符改为数值 `1` 或 `-1`。\n"
+    },
+    "27": {
+      "source_sha256": "477e1c854e45da16fb6648bc5bb4e574a66b369c3b4b58d0c35d71c0d519d64a",
+      "status": "reviewed",
+      "translation": "- **4×4 矩阵顶部序列名相互重叠：** 在源单位下适当加大 `x_gap`（例如从 `4000` 增至 `12000–18000`），或在 `ggsave()` 中略微加宽画布。\n"
+    },
+    "28": {
+      "source_sha256": "6d78f74c1ada761cc3f8cee61041d4c2b10e8248629b77c3d289a95d529d38af",
+      "status": "reviewed",
+      "translation": "- **翻转方向后怀疑某条斜线“不见了”：** 核查 `x_orientation = c(...)` 中的命名是否与 `seq_id` 逐字一致，并确认当前缩放窗口（`xlim`/`ylim`）仍覆盖翻转后的单元格区间。\n"
+    },
+    "29": {
+      "source_sha256": "bd82fba2df789c5edf262aae6815d3ac5f9ec010a6b00006e9eb0f7c0969ed40",
+      "status": "reviewed",
+      "translation": "## 坚持升序源坐标边界带来的长期收益 {#ascending-discipline}\n"
+    },
+    "30": {
+      "source_sha256": "e70cee4d5f720d150735d271a26f4fe5e60015929029640550d0fa89427ad8e0",
+      "status": "reviewed",
+      "translation": "当你在一篇论文里同时使用点阵图（`coord_dotplot()`）、共线性图（`coord_collinear()`）与环形图（`coord_circular()`）时，三套视图之所以能无缝复用同一份 `links` 表，全靠大家共同遵守 `start <= end`、`start2 <= end2` 且链向独立存放的契约。始终把 `layout_dotplot()` 当作可随时撤回的“展示机位”，绝不去篡改不可变的底层数据，就能彻底杜绝跨图符号翻转隐患。\n"
+    },
+    "31": {
+      "source_sha256": "c067a3dfb2cee59faa8792f4bf2f78f3a51691273f17d9734ac245ba8fac612c",
+      "status": "reviewed",
+      "translation": "## 警惕横纵双轴同时翻转带来的“伪正向”假象 {#double-flip}\n"
+    },
+    "32": {
+      "source_sha256": "5479529e3103c3e85416c7a883892a9dbb67f092b79f6a8199f2fc8f8bec7be5",
+      "status": "reviewed",
+      "translation": "假设协作者递给你一张图，上面画着一条从左下升向右上、看似无比顺滑的对角线。大多数读者会本能判断为“正向共线性”——但如果 `x_orientation = -1` 与 `y_orientation = -1` 同时生效，正向匹配被连续翻转两次后仍会保持上升斜率！因此最稳妥的习惯，永远是先扫一眼图框四个角的最小与最大刻度：真正的标准正向排布，起点 `(1, 1)` 一定落在左下角，终点 `(L_x, L_y)` 落在右上角。\n"
+    },
+    "33": {
+      "source_sha256": "70c0de8d699c68d3763b3bcdbdf02aee73917a923ec9de064ae175f395bd440c",
+      "status": "reviewed",
+      "translation": "## 将 `x_order` 与 `y_order` 用于组装 scaffold 排序核验 {#scaffold-order}\n"
+    },
+    "34": {
+      "source_sha256": "df8f7ebb91040ddf06f939f3088426d1a69c118343bcad9e4ff4adf601ae055b",
+      "status": "reviewed",
+      "translation": "在拿刚拼装好的基因组草案与成品参考基因组比对时，原始 contig 往往只是按长度随意编号排列（`contig_01`、`contig_02`…）。直接画图会让上升与下降线段杂乱地散满整张方阵。只需反复微调 `y_order` 并按名指定 `y_orientation`（如 `c(contig_03 = -1, contig_07 = 1)`），就能在画布上把每一条草案 contig 排成一条顺畅阶梯——既直观验证了拼接顺序与方向，又完全不必修改原始组装 FASTA 文件。\n"
+    },
+    "35": {
+      "source_sha256": "c62816358dc786dc2763b80f9e9086cff9b84ae95d17b2e654dfa538ee975f1e",
+      "status": "reviewed",
+      "translation": "## 从小型质粒到大型染色体的 `x_gap` 与 `y_gap` 缩放参考 {#gap-scaling}\n"
+    },
+    "36": {
+      "source_sha256": "c052cb8274d6eb9f2a9c35f25ed3ff27bcbe0769e9c777e97b797c262c6b97e1",
+      "status": "reviewed",
+      "translation": "由于 `x_gap` 与 `y_gap` 严格按**源坐标单位**解释，每换一套不同量级的数据，都应同步按分子长度比例调整间隙。一个屡试不爽的起步公式是先试设 `x_gap = 0.08 * median_len`，再围绕轴标签微调：在 `100 bp` 教学草图上取 `5–15 bp`；在 `5 kb` 质粒上取 `400–600 bp`；在 `50–80 kb` 噬菌体上取 `4,000–12,000 bp` 以防顶部标签碰撞；在 `4 Mb` 细菌基因组上则取 `250,000–450,000 bp`。\n"
+    },
+    "37": {
+      "source_sha256": "0fdb65a50e937fa587a4cdcaf5bd272d6e3f81770010f831bad10ff09f7c08d6",
+      "status": "reviewed",
+      "translation": "## 为什么按 `seq_id` 命名的方向向量比位置向量更安全 {#named-orientation-safety}\n"
+    },
+    "38": {
+      "source_sha256": "94e38d4a337427da2d7eff9729e871cd0387de81955f65e53c054b774b4ea316",
+      "status": "reviewed",
+      "translation": "虽然 `layout_dotplot()` 也接受按位置顺序排列的无名向量，但给每个元素明确挂上序列名（`x_orientation = c(Chr1 = 1, Chr2 = -1)`）要安全得多：日后一旦 `Chr2` 从第 `2` 位移到第 `4` 位或重排 `x_order`，`-1` 翻转都会牢牢跟着 `Chr2` 走，绝不会阴差阳错地翻错旁边无辜的序列。\n"
+    },
+    "39": {
+      "source_sha256": "9134bb387365660965e3a7a63516caf4674b27c5998ae1d9aa34a85cc517cbc8",
+      "status": "reviewed",
+      "translation": "## 在多进化支矩阵中核对 `x_group_gap` 与 `x_gap` 的视觉层次 {#gap-ratio-audit}\n"
+    },
+    "40": {
+      "source_sha256": "1739e21ae85e7927473cd3a3ea959685788824f3e864e51c1191a6ce615c1634",
+      "status": "reviewed",
+      "translation": "务必记牢：`x_group_gap` 是在跨组边界处直接**替换**普通 `x_gap`，而非叠加在 `x_gap` 之上。因此如果在 `x_gap = 5000` 时仍设 `x_group_gap = 5000`，画面上将完全看不出任何分组层次！一般建议将 `x_group_gap` 设为 `x_gap` 的至少 **`3×` 宽**（例如 `x_gap = 5000` 配 `x_group_gap = 18000`），才能一眼区分支内与支间界线。\n"
+    },
+    "41": {
+      "source_sha256": "f231682720fd24dc77e13388406032bc27e04a26625152a1588c5f7112071415",
+      "status": "reviewed",
+      "translation": "## 在多面板论文插图中保持一致的坐标轴朝向约定 {#orient-manuscript}\n"
+    },
+    "42": {
+      "source_sha256": "f560c87a283cf9d8da79064dd02b73071c41cbe8bda715f84dfd6056e93b7e70",
+      "status": "reviewed",
+      "translation": "当同一篇论文连续展示野生型、突变株与回补株三幅点阵图时，请始终把参考染色体固定在横轴并保持自左向右递增。如果在文章中途把参考序列突然挪到纵轴上，读者不得不在脑海里来回转置斜线，极易把插入误读成缺失，无谓增加阅读负担。\n"
+    },
+    "43": {
+      "source_sha256": "7328adfb4326aaf969e44ecee144da208a726bd9580f32d7b2f4c9175b48e5a3",
+      "status": "reviewed",
+      "translation": "## 最终导出前复核源单位间隙与刻度数字净距 {#gap-export-qa}\n"
+    },
+    "44": {
+      "source_sha256": "f7f6eac398a2338774e7b0350e30fefe5649eb9cbbc1854cc1f21f54967ec0d2",
+      "status": "reviewed",
+      "translation": "在序列较多的矩阵面板里，较窄的间隙在宽屏显示器上看似清爽，缩到期刊单栏宽度后却很容易挤成一团双线。定稿前按真实目标栏宽试导出一版，重点核查横纵轴交界处上一条序列的终点 `L` 与下一条序列的起点 `1` 之间是否仍保留清晰的白色呼吸空间。\n"
     }
   }
 }

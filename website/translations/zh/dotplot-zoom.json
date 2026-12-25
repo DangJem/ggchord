@@ -1,0 +1,235 @@
+{
+  "source_sha256": "f40ef8f694bfa0368edecb152c647f45e280ec1cb62824f10446ad74bf399df7",
+  "blocks": {
+    "0": {
+      "source_sha256": "060e7abdb5ad41247fb912402f7baf1e94ea7703a4ae4aedd9f5cce67355a234",
+      "status": "reviewed",
+      "translation": "全基因组点阵图擅长展示宏观共线性，但微小的断裂点、短倒位与串联重复单元往往藏在短短几百个碱基之间。`coord_dotplot()` 提供了六个简洁有力的参数——`ratio`、`xlim`、`ylim`、`expand`、`clip` 与 `fit`——让你无需破坏性地截断原始比对表，就能在宏观矩阵与精细局灶窗口之间自由切换。\n"
+    },
+    "1": {
+      "source_sha256": "56db3be1027e544612f9b077a8d64b52e7687eedc2607f7527df41585ef2a1bf",
+      "status": "reviewed",
+      "translation": "## `coord_dotplot()` 完整签名与六参数分工 {#signature}\n"
+    },
+    "2": {
+      "source_sha256": "1a5d911e55553e6169ad4c0d93c8673b479677f907e56f5cb9ac2fa8f3fb225f",
+      "status": "reviewed",
+      "translation": "| 参数名 | 默认值 | 在点阵图渲染中的作用 |\n"
+    },
+    "3": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "4": {
+      "source_sha256": "62ca6f7de71e4d52fd8a3e33cc94cbf4cfdc030fe1a4f7c8f1ebd8ea647f9c08",
+      "status": "reviewed",
+      "translation": "| `ratio` | `1` | 设备上 Y 轴单位与 X 轴单位的物理长度比；设为 `NULL` 则自由铺满面板 |\n"
+    },
+    "5": {
+      "source_sha256": "996669b1ce1b35cbb6616bde141ae2a739a1caf24938807bec96b91fe1e4dbf5",
+      "status": "reviewed",
+      "translation": "| `xlim`、`ylim` | `NULL` | 可选的递增数值对 `(min, max)`，用来精准限定局部放大窗口 |\n"
+    },
+    "6": {
+      "source_sha256": "3bd50a274927fc17bc21009734cf03831a875aaac771981ed59ade41111d34bc",
+      "status": "reviewed",
+      "translation": "| `expand` | `FALSE` | 自动范围两端是否额外留白，防止边缘点紧蹭坐标轴 |\n"
+    },
+    "7": {
+      "source_sha256": "07346b12d14acfa17306d31777af5c9ab2f56ad3e1a98fc5d9ae89b1ac7f4fe1",
+      "status": "reviewed",
+      "translation": "| `clip` | `\"on\"` | 面板边界裁剪开关：设为 `\"on\"` 严裁越界图元，外挂组括号时需设为 `\"off\"` |\n"
+    },
+    "8": {
+      "source_sha256": "03015d9764d9a3591c103d1d1c750528ce644946a22ddd8c596878c3d34d85a9",
+      "status": "reviewed",
+      "translation": "| `fit` | `\"geometry\"` | 自动适配策略：仅贴合核心几何、兼顾标签或遵循手动范围 |\n"
+    },
+    "9": {
+      "source_sha256": "80878246f3704e1a3f8c0896d38126fe3d89c3575b0b335cbcae631f8a690ae4",
+      "status": "reviewed",
+      "translation": "## 用 `xlim` 与 `ylim` 无损放大断裂点窗口 {#zoom-limits}\n"
+    },
+    "10": {
+      "source_sha256": "1a737fdf638af149f51b79138496a3ce932a13ac69ce39c34ded200a79b95363",
+      "status": "reviewed",
+      "translation": "因为 `xlim` 与 `ylim` 缩放的是**坐标视口**而非把数据行粗暴删掉，跨过窗口边界的长对角线仍会保持完全准确的斜率与端点延伸！下面并排对比 `MT108731.1` 的完整 `64,323 bp` 自点阵图（左）与精确放大后的 `0..25,000 bp` 窗口（右）：\n"
+    },
+    "12": {
+      "source_sha256": "ce0f0037497ed858bdd13661eb23463a84a05edd8cff89b32c3cd27e211b9346",
+      "status": "reviewed",
+      "translation": "在**多序列矩阵**里放大窗口时要留意一个细节：`xlim` 与 `ylim` 作用在**拼接后的连续轴坐标**上（包含 `x_gap` 与 `y_gap`）。例如，如果序列 `A` 跨 `1..64,323` 且 `x_gap = 4000`，那么序列 `B` 的起点就会落在 `68,324`。在大型矩阵里精准锁定第三或第四个单元格时，建议先用累加偏移算清边界或借助 `map_ggchord_position()` 查询。\n"
+    },
+    "13": {
+      "source_sha256": "5d4bf20939725c4398e0aa8daed3ae82c873b0a4ff68862e3cfb778a8da59573",
+      "status": "reviewed",
+      "translation": "## 直观对比 `ratio` 如何改写人眼看到的斜率 {#ratio-slope}\n"
+    },
+    "14": {
+      "source_sha256": "7dac9825f93e7324e5ad7d0c34671e29d399f9d8f36b14f5a8b0ef34933ec47a",
+      "status": "reviewed",
+      "translation": "把完全相同的 `1,000 bp` 查询序列与 `300 bp` 目标序列（`Query 80–260` 对 `Subject 20–200`，精确 `1:1`）画两次：上方保持，每条等长同源片段都严格呈现真实的 **`45°` 斜率**，扁长矩形也诚实交代了 `3.3:1` 的真实长度差异；下方改为 **`ratio = 2.5`**，纵轴被纵向拉高，原本 `45°` 的斜线立刻显得陡峭得多。除非确需压缩过扁或过高的面板，否则请始终坚守 `ratio = 1`，若调整过比例则应在图注里坦白说明。\n"
+    },
+    "16": {
+      "source_sha256": "fab3e44d84a8ff0c19cab3f0e167ff08fc007ef91e371b06c7eb7af0bade50b3",
+      "status": "reviewed",
+      "translation": "切勿在 `coord_dotplot()` 后面再叠一层 ggplot2 的 `coord_fixed()`——每个 ggplot 对象只能挂载唯一一个坐标系，后加的 `coord_fixed()` 会直接顶替掉 `coord_dotplot()`，把多序列拼接轴、单元格边框和间隙布局统统抹掉！一切比例控制都必须写在 `coord_dotplot(ratio = ...)` 内部。\n"
+    },
+    "17": {
+      "source_sha256": "5ff4c3c4af7bac8040f86c8c812be17a2fc80192e1ffb891d4cf09efe49dfbf3",
+      "status": "reviewed",
+      "translation": "## 何时保持 `clip = \"on\"`，何时切到 `clip = \"off\"` {#clip-policy}\n"
+    },
+    "18": {
+      "source_sha256": "e1716cf3f37ed4c841c081fbee2bb5eeb30fc6df02034d1451d62b9e3cf177e9",
+      "status": "reviewed",
+      "translation": "使用 `xlim`/`ylim` 做局部放大时，请保持默认的 **`clip = \"on\"`**，这样斜线段就会利落地截断在矩形边框内，绝不戳进刻度文字里。反之，当你用 `geom_seq_group_label(bracket = TRUE)` 在图框外侧挂载谱系括号时（见 `3.7.8`），务必切为 **`clip = \"off\"`**，让悬停在顶部和右侧的括号与组名完整呈现、不被切边。\n"
+    },
+    "19": {
+      "source_sha256": "f76a7a47c33e369021291c902bd2a8afb28f48ebc3f5e62cdc9f5faf7402f105",
+      "status": "reviewed",
+      "translation": "## 在长度悬殊的比较中避免制造错觉 {#unequal-zooms}\n"
+    },
+    "20": {
+      "source_sha256": "5dffcf36902623d24c6e6a49b464a795ebb71b65125996af477e03e706e21b00",
+      "status": "reviewed",
+      "translation": "比较 `50 kb` 病毒基因组与 `300 kb` 质粒时，全局保持 `ratio = 1` 会让较短一方压成底边的一条窄缝。更专业的科研表达是做一张**双面板 Fusion 组合图**：左侧保留真实比例的 `ratio = 1` 全貌交代分子大小差异，右侧用 `xlim`/`ylim` 精准放大共享同源区段，让微小的倒位断裂点也一清二楚。\n"
+    },
+    "21": {
+      "source_sha256": "6068349b7d452db293e35516a25026d0610c981eb940cd84bb38714fb4b5a999",
+      "status": "reviewed",
+      "translation": "## 放大局部后仍保留全局坐标上下文 {#context-tips}\n"
+    },
+    "22": {
+      "source_sha256": "b9da7eaf919ac5df158ae21cdc0a74eae51d070f8e2ba5d9870c569e8bc70200",
+      "status": "reviewed",
+      "translation": "放大后务必保留横纵两轴清晰的起止数值刻度，并在子图标题里写明精确窗口范围（如 `0–25 kb`），防止读者把特写误认为全染色体。因为 `coord_dotplot()` 始终保留原始源坐标，论文方法学段落可直接复用这组精确边界。\n"
+    },
+    "23": {
+      "source_sha256": "fa93076cec205a2fc3650fe25c622e8f51f5f5e3dbfb31f670a0a4d4e6905ef9",
+      "status": "reviewed",
+      "translation": "## 局部放大与比例异常的常见排查 {#zoom-troubleshoot}\n"
+    },
+    "24": {
+      "source_sha256": "5e618b3bad7bae0ac21d973c7651b25eaa7b62613a4469bd96753d8f2b0332ad",
+      "status": "reviewed",
+      "translation": "- **放大后图框完全空无一物：** 核查 `xlim` 与 `ylim` 是否为递增数值对 `c(min, max)`，且范围确实落在连续轴坐标系内并覆盖了至少一个比对单元格。\n"
+    },
+    "25": {
+      "source_sha256": "0525393248d1b24133833ca9afa807373815819876d523d8958de0c882e3df01",
+      "status": "reviewed",
+      "translation": "- **顶部的分组括号突然消失：** 在 `coord_dotplot()` 中加上 `clip = \"off\"`。\n"
+    },
+    "26": {
+      "source_sha256": "94b49c1d16014b172a02fbe8a407c9de4eb7e84fdae73b35e8d366521d778abb",
+      "status": "reviewed",
+      "translation": "- **修改 `ratio` 后图面突然缩得很小：** 按 `ratio` 同步调整 `ggsave(width, height)`——把 `10:1` 的扁图塞进 `6 × 6 in` 正方形里必然留下大片上下白边。\n"
+    },
+    "27": {
+      "source_sha256": "8e8eba9c75c771e327048e57f1cc54f83fa87efe20a2f0d10576c046d4239f3d",
+      "status": "reviewed",
+      "translation": "- **多序列分隔框全部消失：** 检查是否在 `coord_dotplot()` 之后不小心多加了 `coord_fixed()` 或 `coord_cartesian()`。\n"
+    },
+    "28": {
+      "source_sha256": "b71fdad0dc4baec17ac953da31d743109118ef39b52df809c73b3fb476e4e273",
+      "status": "reviewed",
+      "translation": "## 面向期刊栏宽的实用画布尺寸建议 {#journal-ratios}\n"
+    },
+    "29": {
+      "source_sha256": "3a14ceaad95c66de5205c9ae82ddb405d19b8da2d4aaf28ff9d7b92623150973",
+      "status": "reviewed",
+      "translation": "单序列自点阵图或 `N × N` 方阵天然适合 `ratio = 1` 配正方形画布（如 `6 × 6 in` 或 `8 × 8 in`；右侧若挂有竖向相似度图例，再多预留 `0.8–1.2 in` 宽度）。对于长度不等的双基因组比较，保持 `ratio = 1` 的同时让 `width` 与 `height` 大致呼应序列长度比，就能把留白控制在优雅克制的范围。\n"
+    },
+    "30": {
+      "source_sha256": "ea3bc3cd5ebd5ddb3cf8de3e04a2e67058285709d9dc2ced92da705fcc73dd08",
+      "status": "reviewed",
+      "translation": "## 对比 `fit = \"geometry\"` 与兼顾标签的视口适配 {#fit-modes}\n"
+    },
+    "31": {
+      "source_sha256": "370689a51b9ea73881a9cb55d8abcf192a737e3d8953ba8b484ff83ea245465b",
+      "status": "reviewed",
+      "translation": "默认情况下，`coord_dotplot()` 使用 `fit = \"geometry\"`，紧紧贴合序列矩形、间隙与比对线段来分配绘图区，为对角线争取出最大有效面积。当你额外挂上外侧进化支括号（`geom_seq_group_label(bracket = TRUE)`）或较长的轴标题时，配合 `clip = \"off\"` 并结合合适的导出尺寸留白，既能保住严格的 `ratio = 1`，也能防止外圈文字被边缘削掉。\n"
+    },
+    "32": {
+      "source_sha256": "400f1b253d8ad32c184fe85a47e340b41782323ced507e3ab650331d86e3319b",
+      "status": "reviewed",
+      "translation": "## 在多序列矩阵中先算准累积坐标再设 `xlim` 与 `ylim` {#cell-coords}\n"
+    },
+    "33": {
+      "source_sha256": "c759192a1b0ccf2efc90a472677337ca848392002279f4ae2929bfb0f7de6365",
+      "status": "reviewed",
+      "translation": "在多序列拼接矩阵中，排在第一条之后的每条序列，其连续坐标都会加上前面所有序列长度与 `x_gap`（或 `y_gap`）的累计总和。例如给定长度 `c(64323, 32090, 57367)` 与 `x_gap = 4000`，第二条序列就位于 `68324..100413`，第三条从 `104414` 起步。用三行 R 算出累计偏移（或用 `map_ggchord_position()` 查询 `source_position = 1` 与 `length`），就能精确无误地放大任意一个非对角单元格。\n"
+    },
+    "34": {
+      "source_sha256": "a0c6c289b1cb19c0ed531b474917e4fe85b6ebb93bf475ba9c4fb39e7f964b48",
+      "status": "reviewed",
+      "translation": "## 让全貌图与放大特写严格保持一致的几何斜率 {#paired-slopes}\n"
+    },
+    "35": {
+      "source_sha256": "52fd8a005f5655de166fba3fb3929d8a0032ef041a8486d1a85d19ddf3d4a8bf",
+      "status": "reviewed",
+      "translation": "只要把全基因组概览与断点放大特写并排放在同一张组合图中，就请让**两幅面板**都锁死 `ratio = 1`！读者目光从图 A 跳到图 B 时，依赖的正是熟悉的 `45°` 角度直觉；如果只改动其中一幅图的 `ratio`，原本完全对应的同源线段就会显得突兀变形。\n"
+    },
+    "36": {
+      "source_sha256": "3907cdd73d94d13dea19a85e560ae5f0e1dfde3fe509ae523ff02aa327a2c8c9",
+      "status": "reviewed",
+      "translation": "## 仅在稀疏点图上按需开启 `expand = TRUE` {#expand-sparse}\n"
+    },
+    "37": {
+      "source_sha256": "d546b55414aa898579c00f1317e33004ae65a94ec93c3d0bec3983eb471fddca",
+      "status": "reviewed",
+      "translation": "默认的 `expand = FALSE` 会把边框精确贴齐第 `1` 位与第 `L` 位碱基，在单元格紧排的多序列矩阵里最为干净利落。只有当一张极简教学散点图里恰好有圆点紧贴起点 `1` 或终点 `L` 时，才建议临时打开 `expand = TRUE`，避免圆点被坐标轴削成半圆。\n"
+    },
+    "38": {
+      "source_sha256": "41492925d62dc8f9405e218d65499cd205d9fe72b483f9d2a977e957142c2d73",
+      "status": "reviewed",
+      "translation": "## 放大高密 k-mer 区域时同步核查点径与透明度 {#zoom-kmer-clarity}\n"
+    },
+    "39": {
+      "source_sha256": "9d9260fdbf939ba0c6e3404852a3eef44c27fc30ab1e5f2b90c2c8ccad2c4fd8",
+      "status": "reviewed",
+      "translation": "把 `100 kb` 全景放大到 `5 kb` 窗口后，每个碱基分到的画面像素骤增 `20×`，原本在全貌里糊成一片的微细缺口、串联梯纹和 SNP 断口会瞬间显现。此时别忘了同步把放大面板里散点的 `size`（如从 `0.35` 提到 `0.9`）与 `alpha` 略微调高，保证印刷稿上的单点依旧清晰可辨。\n"
+    },
+    "40": {
+      "source_sha256": "f859ed32042342bf7358a63e0ae481a22893d3c218e07e42ab2029c57cf288da",
+      "status": "reviewed",
+      "translation": "## 非对称窗口缩放用于细查大跨度插入缺失 {#asym-zoom}\n"
+    },
+    "41": {
+      "source_sha256": "c60e3af80e63197108f69e2b5d9bade9f948554633c6aa5beceddba3da1a290c",
+      "status": "reviewed",
+      "translation": "尽管全基因组概览偏爱等宽正方形窗口，但在细查一段 `10 kb` 保守区块内嵌着的 `2 kb` 插入缺失时，完全可以设定略带矩形的视口范围（`xlim` 与 `ylim` 如 `xlim = c(20000, 32000), ylim = c(20000, 30000)`），同时坚持 `ratio = 1`！这样对角线仍以标准 `45°` 进入窗口、清晰跨过 `2 kb` 台阶，再以 `45°` 优雅离开，绝不扭曲真实倾角。\n"
+    },
+    "42": {
+      "source_sha256": "675b441fb8cb94d0ed1db16768844df5f82dbff09b997d2974f0dcea56d341c1",
+      "status": "reviewed",
+      "translation": "## 在脚本与图注中同步锁死精确缩放视口参数 {#zoom-doc}\n"
+    },
+    "43": {
+      "source_sha256": "464cef65ac82ac283a2fa05b972f915cd61f5f31a35cdccfc62e80a69358f00a",
+      "status": "reviewed",
+      "translation": "切勿在外部修图软件里靠裁剪截图来“放大”点阵图局部：手工裁剪不仅切掉了坐标刻度、破坏了坐标可溯源性，还极易无意拉扁宽高比。把每一次放大都严格写在 `coord_dotplot(xlim = ..., ylim = ...)` 中，才能让精确的碱基边界既固化在可复现 R 脚本里，又清晰印在图框边缘。\n"
+    },
+    "44": {
+      "source_sha256": "65b51c290086976141cc7d886b9a77147cdfefb89585b991d56c8097d5f276ff",
+      "status": "reviewed",
+      "translation": "## 核验 `xlim` 与 `ylim` 严格保持有限递增数值对 {#zoom-validation}\n"
+    },
+    "45": {
+      "source_sha256": "00e3b117f2709d38823774d8e8d396c154aee7de5c17f8d932489a263f9b1a68",
+      "status": "reviewed",
+      "translation": "牢记 `coord_dotplot()` 会严格校验 `xlim` 与 `ylim` 为递增数值对 `c(min, max)`。绝对不要试图靠写 `xlim = c(25000, 0)` 来倒置横轴——这会直接触发校验报错！缩放一律保持升序区间 `c(0, 25000)`，真正需要反转轴方向时请规范交给 `layout_dotplot(x_orientation = -1)`。\n"
+    },
+    "46": {
+      "source_sha256": "44ee2437b930934475b08d62aa3c30576fc735d394d076b0622d76133f5bed2c",
+      "status": "reviewed",
+      "translation": "## 在定稿前复核放大窗口的坐标刻度可读性 {#zoom-ticks}\n"
+    },
+    "47": {
+      "source_sha256": "1b9a2ba2ddbb4e3254c77f7e3a5d5ca4162a4972d63eada6ccf12ad06f915a10",
+      "status": "reviewed",
+      "translation": "跨度为 `18,450..21,100 bp` 这类不规则区间，偶尔会在放大图角落生成稀疏或略显拥挤的刻度。只要关键生物学断点仍稳稳留在窗口内，不妨将视口边界适当取整（如 `0..25,000` 或 `20,000..40,000`），读者看一眼整洁的 `kb` 数字就能迅速建立空间定位。\n"
+    }
+  }
+}

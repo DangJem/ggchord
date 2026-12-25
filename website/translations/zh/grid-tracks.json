@@ -1,0 +1,295 @@
+{
+  "source_sha256": "0acf121774a4b69f6ea5e883ec77896320ad49e8adb94a7ceb1481d6c24de348",
+  "blocks": {
+    "0": {
+      "source_sha256": "6c61037f3866d13000bad6bfff6b0c1899b0b66d289ca5d5ddcf3b4b4e7882ac",
+      "status": "reviewed",
+      "translation": "不同于只有 `positive`/`negative` 两侧的共线性轨带或 `outside`/`inside` 两圈的环形轨带，**`coord_grid()` 支持在比对矩阵的上下左右全部四个方向挂载轨带**：**`\"top\"`**、**`\"bottom\"`**、**`\"left\"`** 与 **`\"right\"`**——让序列网格图瞬间升级为多维度综合注释看板。\n"
+    },
+    "1": {
+      "source_sha256": "70ca6ca14005d4217b57b309877b8a491fad6fa510d4c9ab95fcacba1b75d6a3",
+      "status": "reviewed",
+      "translation": "## 顶部列占用率柱状轨带与底部离散基序色条 {#top-bottom}\n"
+    },
+    "2": {
+      "source_sha256": "2e368cf67572a7e33374e3f486d5ce4ec9891396fb1cb91aefe5b84111a2b3d3",
+      "status": "reviewed",
+      "translation": "经直接核对 `R/grid-track.R` 源码，**列轨带**（`side = \"top\"` 或 `\"bottom\"`）必须映射 **`pos`**（对应比对 `column`）与 **`y`**。下图在 DNA 矩阵上方挂载 `top_occ` 占用率柱状轨带（`0–100%`），下方挂载 `bot_reg` 离散区段色条（`EcoRI site`、`Spacer`、`Core`），并用 `scale_for(..., tracks = ...)` 让上下两条轨带各自保持独立 Y 轴与图例：\n"
+    },
+    "4": {
+      "source_sha256": "d7215750bcde5999916efd4e74642547a01ea3aa6e095b1e88f2941b74cd8f77",
+      "status": "reviewed",
+      "translation": "留意一个实跑捕获的实用细节：**`geom_track_tile()` 除 `pos` 与 `fill` 外还必须显式传入 `y = 1`**（或其他常量高度）！再配合 `scale_for(scale_y_continuous(NULL, breaks = NULL), tracks = \"bot_reg\")`，即可把单行色块条带上多余的 Y 刻度隐藏得干干净净。\n"
+    },
+    "5": {
+      "source_sha256": "7a4092cc48eb3cc7387eb62b4c89eb5c9b383318f25bc13f3e4fe61627622dfb",
+      "status": "reviewed",
+      "translation": "## 左侧空位百分比与右侧非空位长度行轨带 {#left-right}\n"
+    },
+    "6": {
+      "source_sha256": "9fd40ff27d29815be158fb9e7cf04fde496a37ba95dbf083594ddd19b5581740",
+      "status": "reviewed",
+      "translation": "再看左右两侧！**`row` 轨带**（`side = \"left\"` 或 `\"right\"`）专门用来展示 `alignment_statistics(aln, margin = \"row\")` 算出的单序列指标。经 `R/grid-track.R` 实测核实，**行轨带必须映射 `seq_id`（切勿写成 `row_id`！）与 `y`**：\n"
+    },
+    "8": {
+      "source_sha256": "9a8aef5794fef69ea956e7e1791bbf6e03d41c1773b550980a6ab4b46aeb9346",
+      "status": "reviewed",
+      "translation": "左右两排横向条形图的信息密度极高：`S4` 含 `2` 处空位（左侧 `13.3%` 红条、右侧较短 `13` 碱基），`S2` 含 `1` 处空位（左 `6.7%`、右 `14`），无空位的 `S1` 与 `S3` 则拉满 `15` 碱基、左侧干干净净零缺口！\n"
+    },
+    "9": {
+      "source_sha256": "40f507bc12628b5f9c407472ee32d126f98443c2adb4bc90ff1e523077deae63",
+      "status": "reviewed",
+      "translation": "## 网格图三类轨带作用域的精确映射契约 {#track-contract}\n"
+    },
+    "10": {
+      "source_sha256": "2ba3ba14e4574b49492bd58a72bc4069a29d60beea7c585ad258869268f48137",
+      "status": "reviewed",
+      "translation": "| 轨带类型 | 允许的 `side` 取值 | 必选 `aes()` 角色 |\n"
+    },
+    "11": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "12": {
+      "source_sha256": "4ffed4b46b44e83b6c8e41f69ce710ec9f16d159ff2051f9fc9fb038914a741b",
+      "status": "reviewed",
+      "translation": "| 列轨带 | `\"top\"`、`\"bottom\"` | `pos`、`y`（可选 `fill` / `colour`） |\n"
+    },
+    "13": {
+      "source_sha256": "3845c3084fbae1fd617417778c8b5ea6ec171eec674d957d5cf3697fbc300d15",
+      "status": "reviewed",
+      "translation": "| 行轨带 | `\"left\"`、`\"right\"` | `seq_id`、`y`（不可写 `row_id`！） |\n"
+    },
+    "14": {
+      "source_sha256": "b4da4fb7119007c0a33c57e2eca6ae427caa84096eb80f12272d1d1fcc157d65",
+      "status": "reviewed",
+      "translation": "| 单元格轨带 | 网格内叠加 | `seq_id`、`pos`、`y` |\n"
+    },
+    "15": {
+      "source_sha256": "95796e551c69e4a5e67a34c7395bc8a4d1299e9e0272d6895c8e098e45554943",
+      "status": "reviewed",
+      "translation": "## 四侧网格轨带的常见报错排查 {#tracks-troubleshoot}\n"
+    },
+    "16": {
+      "source_sha256": "e68a1745ccfaaa0ffa7b3f6b730f48cc738ad11f95fd42a397ca7280011d13a7",
+      "status": "reviewed",
+      "translation": "- **左右行轨带报错 `unsupported role row_id`：** 将 `aes(row_id = row_id, ...)` 改为 **`aes(seq_id = seq_id, ...)`**。\n"
+    },
+    "17": {
+      "source_sha256": "f50f932380442857322fb9fe8c10c75e16336f95ddd1c168a415463b08b8b59d",
+      "status": "reviewed",
+      "translation": "- **`geom_track_tile()` 报错 `Track input: missing required mapping: y`：** 补充常量列 `y = 1` 并映射 `aes(pos = pos, y = y, fill = region)`。\n"
+    },
+    "18": {
+      "source_sha256": "ba4ff0b74d553ea3eb7c0c186f514ce637c934cf4eea3d8311f523b7064e3e71",
+      "status": "reviewed",
+      "translation": "- **报错 `choose top, bottom, left or right for a grid`：** 在 `coord_grid()` 中不要传入 `\"positive\"`/`\"negative\"` 或 `\"outside\"`/`\"inside\"`。\n"
+    },
+    "19": {
+      "source_sha256": "66523e1e09523e0fb68d279eea366874faec11b6c0f137cc0eebb83b5bd26628",
+      "status": "reviewed",
+      "translation": "- **底部离散条带覆盖了比对矩阵配色：** 把 `scale_fill_manual()` 包裹进 `scale_for(..., tracks = \"bot_reg\")`。\n"
+    },
+    "20": {
+      "source_sha256": "c9ebe7f79432d3b20a6239c976d5b13360aca4195e2c226d29c6836588a602df",
+      "status": "reviewed",
+      "translation": "## 为什么四侧轨带能把序列网格升级为完整诊断看板 {#four-side-why}\n"
+    },
+    "21": {
+      "source_sha256": "e53ebe92c466e745b79dec1a96748f89b69423c0e529ced16dcadbbb449d6ea1",
+      "status": "reviewed",
+      "translation": "想一想审稿人打开任何一张多序列比对图时最常问的四个问题：*哪些列最保守？*（**`side = \"top\"`**）、*这几列对应什么功能基序或结构域？*（**`side = \"bottom\"`**）、*哪条序列空位比例过高？*（**`side = \"left\"`**）、*每条序列剔除空位后的真实长度是多少？*（**`side = \"right\"`**）。`layout_track()` 原生打通四条边，无需手动拼图即可在一幅网格里同时回答这四个核心问题。\n"
+    },
+    "22": {
+      "source_sha256": "b3c63b2e87fedc99c9cacff63427388fc5672fc5d0bf6b2b40447ce47878c9cc",
+      "status": "reviewed",
+      "translation": "## 在四侧轨带上用 `scale_for()` 严密隔离各条独立标度 {#grid-scale-isolation}\n"
+    },
+    "23": {
+      "source_sha256": "e56f486e0c2c08a45a7bef265efec156441a9cf93751c603d169074c1b092dd7",
+      "status": "reviewed",
+      "translation": "只要同一张网格图上同时挂载了多条定量轨带——例如`\"top\"` 上的 `Occ (%)`（`0..100`）、`\"left\"` 上的 `Gap %`（`0..25`、即 `0..25%`）与 `\"right\"` 上的 `Bases`（`0..16`、`0..16`）（参考 `grid-left-right-tracks.R`）——**每条轨带都必须拥有唯一 `id` 与独立的 `scale_for(..., tracks = \"...\")`**。若省略作用域，一条全局 `scale_y_continuous(limits = c(0, 100))` 会瞬间把小量程空位条压成几乎看不见的细线！\n"
+    },
+    "24": {
+      "source_sha256": "ace647add35b782f79132e5f93be1e2641de86e2d8a26dff8fe8d1ec2b33ec63",
+      "status": "reviewed",
+      "translation": "## 在 `side = \"bottom\"` 优雅绘制单行功能区段色条 {#bottom-tile-strip}\n"
+    },
+    "25": {
+      "source_sha256": "b9e59a2b299a406d74a49766bd6a226097e345f802860fd002a181c32b1a109e",
+      "status": "reviewed",
+      "translation": "细看 `grid-top-bottom-tracks.png` 底部的紧凑色条：通过 `thickness = 6`、`gap = 2`、在 `geom_track_tile(aes(pos = pos, y = y, fill = region))` 中补齐常量 `y = 1` 并用 `scale_for(scale_y_continuous(NULL, breaks = NULL), tracks = \"bot_reg\")` 隐去多余 Y 刻度，即可在列号上方绘出 `EcoRI site`、`Spacer` 与 `Core` 功能域标签条。\n"
+    },
+    "26": {
+      "source_sha256": "80523cb829b960db62b5e30b57960c2c9d39a51474d1a54294380de66badbc7c",
+      "status": "reviewed",
+      "translation": "## 牢记行轨带最容易踩的坑：必须映射 `seq_id` 而非 `row_id` {#seqid-not-rowid}\n"
+    },
+    "27": {
+      "source_sha256": "f0808c94ad18ffa41b80fa306789ce0cf4ee3d586de10bbdaa0bfa675d947fe2",
+      "status": "reviewed",
+      "translation": "由于 `alignment_statistics(aln, margin = \"row\")` 同时包含 `seq_id` 与 `row_id` 两列，很多人写左右行轨带时会顺手写出 `aes(row_id = row_id, y = nongap)`，结果直接触发报错 `unsupported role row_id`。经 `R/grid-track.R` 源码核实，让 `ggchord` 在 `\"left\"` 与 `\"right\"` 行轨带上**必须映射 `aes(seq_id = seq_id, y = ...)`**！\n"
+    },
+    "28": {
+      "source_sha256": "3cf85636041e62c5caf9ac2dbbddd47977df16a917e12bb7f28d1be4d90c1757",
+      "status": "reviewed",
+      "translation": "## 合理控制 `thickness` 与 `gap` 让四侧轨带匀称协调 {#combine-four-sides}\n"
+    },
+    "29": {
+      "source_sha256": "483d5e3bba8188c02ed39f6060454c826dee7fa9852936d1f0cce86bff245c63",
+      "status": "reviewed",
+      "translation": "由于所有轨带厚度均以物理毫米定义，建议把顶部保守度柱轨控制在 `10–14 mm`、底部离散基序条控制在纤巧的 `5–8 mm`、左右两侧质控条形图控制在 `12–18 mm`，并在轨带与矩阵之间保留 `gap = 2–3 mm` 干净间距，避免深色方框边框与柱条粘连。\n"
+    },
+    "30": {
+      "source_sha256": "e5926e3d674e9ed07395a3d73ea586dfe3755e7541d891cf119903b33a841986",
+      "status": "reviewed",
+      "translation": "## 在同一侧堆叠多条轨带时通过声明顺序自然排布 {#stack-same-side}\n"
+    },
+    "31": {
+      "source_sha256": "4fb6c9eb53c95332fb5ec79ceb6f400630464311e34c156426c8795dd7c4f0af",
+      "status": "reviewed",
+      "translation": "如果想在比对矩阵上方同时叠放 `occupancy`（`0–100%`）与香农 `conservation`（`0–100%`）两条 `geom_track_col()` 轨带，只需在 `side = \"top\"` 上分别声明两个带唯一 `id`（如 `\"occ\"`、`\"cons\"`）的 `layout_track()`，并用 `track = ...` 与 `scale_for()` 分别绑定，两条轨带便会秩序井然地分层排布。\n"
+    },
+    "32": {
+      "source_sha256": "17fc39dc2e3e923a9c559c9d2fdc07d5e8eb23c87423af55a1d001c580ebd600",
+      "status": "reviewed",
+      "translation": "## 在 `geom_track_col()`、`geom_track_area()` 与 `geom_track_tile()` 间选型 {#grid-track-geoms}\n"
+    },
+    "33": {
+      "source_sha256": "c6656725d72c7cc97ebdd967011e33f50bdb2fa162de398eb2ba2379ee805676",
+      "status": "reviewed",
+      "translation": "按离散列语义挑选最佳几何：**`geom_track_col()`** 最适合逐列占用率、香农保守度与单行长度/空位条（离散竖柱与矩阵单元格严丝合缝对应）；**`geom_track_tile()`** 最适合催化位点色条、二级结构状态（`H`/`E`/`C`）或外显子边界；而 **`geom_track_area()`** 则适合 `100+` 列的宽范围滑窗平滑曲线。\n"
+    },
+    "34": {
+      "source_sha256": "e0f238db442ea9ed1f5465f51ca1db2a75c8392b91ab82a46273c7c803d0d13e",
+      "status": "reviewed",
+      "translation": "## 搭配离散瓦片轨带时提前预留右侧图例宽度 {#track-legend-place}\n"
+    },
+    "35": {
+      "source_sha256": "217efa905420e5c3a237e9c16b9ef0b65976185cf7f1c05e6f86c6cd76fe31ec",
+      "status": "reviewed",
+      "translation": "留意 `grid-top-bottom-tracks.png` 右侧清爽的 `Region` 图例（`Core`、`EcoRI site`、`Spacer`）——正是因为 `scale_fill_residue(..., guide = \"none\")` 隐去了冗余的碱基图例，图例区才如此干练！挂载离散瓦片轨带时记得适当放宽 `ggsave()` 宽度，让图例拥有舒展呼吸空间。\n"
+    },
+    "36": {
+      "source_sha256": "2c336f00b5c4867d45b1d16b6354d2e30381766c4527d611593bcf6e40f54d8f",
+      "status": "reviewed",
+      "translation": "## 用 `alignment_statistics()` 与 `dplyr` 干净准备行轨带表 {#row-track-prep}\n"
+    },
+    "37": {
+      "source_sha256": "ed580a3983c79d08a35b71824f123a80d5e2374f81677bbc5fc0762c89cd380f",
+      "status": "reviewed",
+      "translation": "准备 `side = \"left\"` 与 `side = \"right\"` 行轨带只需一行调用：`row_stats <- alignment_statistics(aln, margin = \"row\")`。这一张表同时备齐 `seq_id`、`n_nongap`、`n_gap`、`gap_fraction`、`occupancy` 与 `entropy`，直接接入 `geom_track_col()` 即可，完全无需手写 `nchar(gsub(...))` 字符计数循环！给坐标轴标 `Gap %` 时记得把 `gap_fraction` 乘以 `100`。\n"
+    },
+    "38": {
+      "source_sha256": "c817358658f01e655e9d4a3e668e8490be40625115cdf7731bcdf4ba8c37e103",
+      "status": "reviewed",
+      "translation": "## 理解 `side = \"left\"` 轨带向左外推的直觉方向 {#left-bars-dir}\n"
+    },
+    "39": {
+      "source_sha256": "f7e4f3fd806a31a49e64e96d1943449b392f0082c230d19140d729d72383f3b7",
+      "status": "reviewed",
+      "translation": "仔细看 `grid-left-right-tracks.png`：`side = \"left\"` 上 `Gap %` 零基线贴紧比对序列并向左伸向 `20%`；`side = \"right\"` 上 `Bases` 零基线贴紧右沿并向右伸向 `15`。这种向外对称扩张的设计极其符合直觉，也让中央的残基矩阵保持绝对纯净。\n"
+    },
+    "40": {
+      "source_sha256": "1b4f1f1fb076be5d80e7fd18806b3048c01cc049ecde5d2ab03429365cd0114f",
+      "status": "reviewed",
+      "translation": "## 在宽幅比对列轨带上选用 `geom_track_point()` 或 `geom_track_line()` {#grid-track-points}\n"
+    },
+    "41": {
+      "source_sha256": "a568713e4b42b4c8de62d99ba7f90764e3df4525b301e4245d56a10255e97c36",
+      "status": "reviewed",
+      "translation": "当比对列数超过 `60–100` 列时，密密麻麻的竖柱会显得沉重压抑。此时把 `side = \"top\"` 里的 `geom_track_col()` 换成 `geom_track_line()` 或 `geom_track_point()`，用来展示滑窗亲疏水性或无序倾向预测曲线，顶部视觉会立刻变得轻盈通透。\n"
+    },
+    "42": {
+      "source_sha256": "21dc60fa5b880dbc62fb978daaae7acbcaf2487a04b1e23550213d6cf952e3e0",
+      "status": "reviewed",
+      "translation": "## 在折行比对中像 `case-grid.R` 一样每块自动重复底部色条 {#wrap-bottom-track}\n"
+    },
+    "43": {
+      "source_sha256": "39e40446c24e5ab2f0aa793f588ae6b728f1aaea0277145a49735f5a2651a55b",
+      "status": "reviewed",
+      "translation": "当 `layout_grid(columns_per_line = 30)` 把 `60` 列比对折成两段时，每条 `side = \"top\"` 与 `side = \"bottom\"` 轨带都会自动精准切分到对应折行块（第 `1` 块显示 `1..30` 列，第 `2` 块显示 `31..60` 列）！你只需声明一次 `layout_track(\"motif\", side = \"bottom\", ...)`，`ggchord` 就会在每一段下方整齐挂上对应的催化位点色条。\n"
+    },
+    "44": {
+      "source_sha256": "d3765f05f96225265aeffb204dc053e92054596b96179cfd2ae2d92e0e874adc",
+      "status": "reviewed",
+      "translation": "## 合理设置左右行轨带的数值上下限避免夸大微小差异 {#lr-limits}\n"
+    },
+    "45": {
+      "source_sha256": "23c3baf322a5290f8e8a2b02bd9c02d033fa72c5425b62e6869174dd6c9e613d",
+      "status": "reviewed",
+      "translation": "在 `grid-left-right-tracks.png` 中，显式给右侧 `Bases` 设定 `limits = c(0, 16)`、给左侧 `Gap %` 设定 `limits = c(0, 25)`，确保每根条形图都从诚实的零基线起步！切忌给长度或空位柱轨设置非零下限（例如 `limits = c(12, 16)`），否则 `1` 个碱基的小差异会被夸大成仿佛缩水了一大半的假象。\n"
+    },
+    "46": {
+      "source_sha256": "40bfa10832e177d7deb044cb52e68178622a5801768894c961d7feeb2af7d2f1",
+      "status": "reviewed",
+      "translation": "## 记得用 `scale_for()` 同时隔离 `y` 轴标度与 `fill` 配色标度 {#both-y-and-fill}\n"
+    },
+    "47": {
+      "source_sha256": "71676fbe2a25cdbc6e39b02b4c5e3e22049c5eafc771e5e1eadb93ae56dc5ac1",
+      "status": "reviewed",
+      "translation": "在同时挂载 `geom_track_col()` 数值柱轨与 `geom_track_tile()` 离散色条时，务必把 **`scale_y_continuous(...)` 和 `scale_fill_*()` 两者**都分别包进 `scale_for(..., tracks = \"...\")`！只要漏包一个 `scale_for()`，后写的标度就会串扰到其他轨带甚至覆盖整张残基矩阵。\n"
+    },
+    "48": {
+      "source_sha256": "c3afe9fc56821692cff5e11744f005f416a70a4370b39b085ad4b5474021d561",
+      "status": "reviewed",
+      "translation": "## 导出四侧轨带综合图时留足外沿余量防止标题切边 {#four-side-margin}\n"
+    },
+    "49": {
+      "source_sha256": "5057ca2d628057730f362acb5be9e2a8a72bbe9c6dc638c930014ca532fbddea",
+      "status": "reviewed",
+      "translation": "四条边同时挂满轨带时，最外圈的轴标题（`Gap %`、`Bases`、`Occ (%)`）离矩阵中心较远。定稿前按真实尺寸导出 PDF 并以 `100%` 比例逐一检查 `top`、`bottom`、`left`、`right` 四边——只要给 `ggsave()` 略增 `+0.5 in` 画布宽或把某条轨带 `thickness` 收窄 `2 mm`，就能确保全部文字安稳留在页框之内。\n"
+    },
+    "50": {
+      "source_sha256": "1729fb3d7378ef5322106c4b95ff0e3ceb5aa913812b621b90af86177b7a19f2",
+      "status": "reviewed",
+      "translation": "## 均衡分配四侧轨带厚度防止中心网格被过度挤压 {#four-side-balance}\n"
+    },
+    "51": {
+      "source_sha256": "c97697d99a40284c9aeb85444bbe5d970b8fa51cb948022fcd07c21b58aa5a8c",
+      "status": "reviewed",
+      "translation": "在一张同时挂满 `top`、`bottom`、`left`、`right` 四条轨带的 `15` 列紧凑网格里，务必把单条边际轨带的厚度控制在适中范围（`6–14 mm`），确保中央核心比对矩阵始终稳居视觉主体地位。\n"
+    },
+    "52": {
+      "source_sha256": "6075018ed2c4b5f7291e6beea6005b98187f0c502cffc8a68aa770c198884d99",
+      "status": "reviewed",
+      "translation": "## 搭配 `side = \"left\"` 行轨带时留意左侧行名间距 {#left-track-labels}\n"
+    },
+    "53": {
+      "source_sha256": "6a993ff76099719094ff1f47d3b946dbe302c7e0205623880840b61c96b0ede6",
+      "status": "reviewed",
+      "translation": "当 `side = \"left\"` 空位轨带夹在左侧行名与第 `1` 列之间时，留意 `gap`（`2–3 mm`）是否让 `S1..S4` 序列名与红条基线之间留有舒适呼吸缝。\n"
+    },
+    "54": {
+      "source_sha256": "3d3b94b2fa38ef8c43fefe3bedae5281b39a8c047cc954d2ca377e8ce8b6788e",
+      "status": "reviewed",
+      "translation": "## 折行网格中精简 `top` 轨带 Y 轴标题 {#top-track-wrap-title}\n"
+    },
+    "55": {
+      "source_sha256": "3826bce7f7a4802f5b09a99a12e996c41ad97c42cb79abe549d1c2f25ab98be9",
+      "status": "reviewed",
+      "translation": "在两到三段折行的多块比对图里，尽量把顶部轨带 Y 轴标题写得短小精悍（如 `Cons. (%)` 或 `Occ (%)`，而非 `Column non-gap sequence occupancy percentage (%)`），避免过长纵轴文字把各块左侧拉得拥挤不堪。\n"
+    },
+    "56": {
+      "source_sha256": "6bdf6162fb8fbaf94792d555800b1343ccb66b3cc672159f209da09f516f0e68",
+      "status": "reviewed",
+      "translation": "## 在外挂轨带轴标题中写清真实物理单位 {#flank-units}\n"
+    },
+    "57": {
+      "source_sha256": "0b011b0bec8290661c27deb08a71b4595d19786cd164526965cb2fcd5d96e806",
+      "status": "reviewed",
+      "translation": "在每条外挂轨带的轴标题中清晰写明单位（如 `Occ (%)`、`Gap (%)`、`Bases`），避免读者在快速扫读左右与上下条形图时混淆相对百分比与绝对计数。\n"
+    },
+    "58": {
+      "source_sha256": "caf7fff7f7892a99e0a29725c24606645ee07616d4666b45e26eb56f4eb05942",
+      "status": "reviewed",
+      "translation": "## 确认折行块与列轨带在导出稿中严丝合缝对齐 {#wrap-flank-sync}\n"
+    },
+    "59": {
+      "source_sha256": "09ecf7b294aab5aeb25f40a80ec44639e2c09fae0bcd92191ea8ca2c2510bcc7",
+      "status": "reviewed",
+      "translation": "用 `columns_per_line` 将比对折成两段后，目测核对每一根 `top` 与 `bottom` 柱条是否仍严格居中对齐下方对应残基格，确保毫无横向偏移。\n"
+    }
+  }
+}

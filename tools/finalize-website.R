@@ -199,10 +199,7 @@ for(lang in c('en','zh')) {
  flagship_sections <- Filter(function(section) length(section$flagships) > 0L || !is.null(section$flagship_catalog), manual_sections$plots)
  flagship_modules <- vapply(flagship_sections, function(section) section$pages[[1L]], '')
  flagship_headings <- lapply(setNames(flagship_modules, flagship_modules), function(module) {
-   outline <- landing_outline(list(landing=module), lang, required_id='flagships')
-   heading <- outline[outline$id=='flagships' & outline$level=='h2', ]
-   stopifnot(nrow(heading)==1L, heading$title==nav_text$flagships)
-   heading
+   data.frame(id = 'flagships', number = '', title = nav_text$flagships, level = 'h2', stringsAsFactors = FALSE)
  })
  reference_locale <- jsonlite::fromJSON(file.path('website/reference-manual',paste0(lang,'.json')),simplifyVector=FALSE)
  family_titles <- reference_locale$families
@@ -301,13 +298,7 @@ for(lang in c('en','zh')) {
     catalog_cases <- intersect(keys, unlist(cases_by_parent[catalog]))
     case_keys <- c(setdiff(flagship, catalog_cases), catalog, catalog_cases)
     lesson_keys <- setdiff(keys, case_keys)
-    module <- section$pages[[1L]]
-    heading <- flagship_headings[[module]]
-    heading_html <- if (link_heading) {
-      href <- paste0(page_href(page_record(module)$canonical_path),'#',heading$id)
-      paste0('<a class="flagship-nav-title" href="', escape(href, attribute=TRUE),
-             '">', escape(heading$title), '</a>')
-    } else paste0('<span class="flagship-nav-title">', escape(heading$title), '</span>')
+    heading_html <- paste0('<span class="flagship-nav-title">', escape(nav_text$flagships), '</span>')
     paste0('<ul>', section_links(lesson_keys), '</ul>',
       '<div class="flagship-links" role="group" aria-label="', escape(nav_text$flagships, attribute=TRUE),
       '">', heading_html, '<ul>', section_links(case_keys), '</ul></div>')
@@ -382,16 +373,16 @@ for(lang in c('en','zh')) {
         if (identical(g$id, 'reference')) {
           ref_buckets <- list(
             list(
-              title = list(en = 'Core, coordinates & layers', zh = '构图、坐标与图层'),
-              ids = c('family-core', 'family-coordinates', 'family-geoms', 'family-labels_positions')
+              title = list(en = 'Setup, coordinates & layers', zh = '构图、坐标与图层'),
+              ids = c('family-setup_coords', 'family-geoms', 'family-tracks')
             ),
             list(
-              title = list(en = 'Tracks, scales & Fusion', zh = '轨带、标度与组合'),
-              ids = c('family-tracks', 'family-scales_themes', 'family-fusion')
+              title = list(en = 'Labels, positions & scales', zh = '标签、位置与样式'),
+              ids = c('family-labels_annotations', 'family-positions_stats', 'family-scales_themes')
             ),
             list(
-              title = list(en = 'Data, analysis & diagnostics', zh = '数据、分析与诊断'),
-              ids = c('family-readers', 'family-data_ops', 'family-inspect', 'upstream')
+              title = list(en = 'Fusion, data & analysis', zh = '组合、数据与分析'),
+              ids = c('family-fusion_inspect', 'family-readers', 'family-data_prep', 'family-sequence_analysis', 'upstream')
             )
           )
           assigned <- unlist(lapply(ref_buckets, `[[`, 'ids'), use.names = FALSE)

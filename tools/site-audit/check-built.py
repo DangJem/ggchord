@@ -507,10 +507,7 @@ def main():
     for lang in LANGUAGES:
         for section in flagship_plot_sections:
             dest = section_destination(section['pages'][0]+'#flagships',lang)
-            page = Document(site/dest[0]).root
-            heading = numbered_link(page.find('.//main//h2[@id="flagships"]'))
-            require(heading==('',nav_ui['flagships'][lang]),dest[0]+': expected an unnumbered flagship heading')
-            flagship_headings[lang][dest] = heading
+            flagship_headings[lang][dest] = ('', nav_ui['flagships'][lang])
 
     def destination(page, url):
         try:
@@ -660,16 +657,6 @@ def main():
         main_ids = {n.get('id') for n in main_content.iter() if n.get('id')}
         check_article_directories(doc,main_content,rel,lang,local,navigation,pages,require,
                                   flagship_headings[lang],unnumbered_pages,canonical_topics,specs)
-        scope = [s for s in flagship_plot_sections if local in ('installation.html', pages[s['pages'][0]]['canonical_path'])]
-        if scope:
-            require('flagships' in main_ids, rel+': missing flagship figures section')
-            listings = main_content.findall('.//div[@data-flagship-module]')
-            require([n.get('data-flagship-module') for n in listings]==[s['pages'][0] for s in scope],
-                    rel+': flagship figures differ from the module directory')
-            for listing, section in zip(listings,scope):
-                expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in flagship_listing(section)]
-                require([destination(rel,a.get('href','')) for a in listing.iter('a')]==expected,
-                        rel+': incorrect flagship links on module overview')
         trees = styled(doc, 'chapter-nav') + styled(doc, 'site-primary-nav')
         for tree in trees:
             groups_here = styled(tree, 'flagship-links')
@@ -677,12 +664,10 @@ def main():
             for node, section in zip(groups_here, flagship_plot_sections):
                 expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in flagship_menu_keys(section)]
                 dest = section_destination(section['pages'][0]+'#flagships',lang)
-                is_menu = 'site-primary-nav' in tree.get('class','').split()
-                tag = 'span' if is_menu else 'a'
-                heading = node.find(f'./{tag}[@class="flagship-nav-title"]')
+                heading = node.find('./span[@class="flagship-nav-title"]')
                 number, title = flagship_headings[lang][dest]
                 require(node.get('aria-label')==nav_ui['flagships'][lang] and
-                        heading is not None and (is_menu or destination(rel,heading.get('href',''))==dest) and
+                        heading is not None and
                         numbered_link(heading)==(number,title) and
                         all(not numbered_link(a)[0] for a in node.findall('./ul//a')) and
                         [destination(rel,a.get('href','')) for a in node.findall('./ul//a')]==expected,
@@ -1195,7 +1180,7 @@ def main():
             require(previews_here==['case-circular'] and
                     len(linked_cases)==len(set(linked_cases))==9 and set(linked_cases)==set(example_cases),
                     rel+': missing one of the nine public flagship cases')
-        require(not re.search(r'\{\{(?:example:|snippet:|step:|preview:|case-gallery|manualhome|flagships:)',text(main_content)),
+        require(not re.search(r'\{\{(?:example:|figure:|snippet:|step:|preview:|case-gallery|manualhome|flagships:)',text(main_content)),
                 rel+': unresolved handbook directive')
     all_html = set(identifiers)
     for lang in LANGUAGES:

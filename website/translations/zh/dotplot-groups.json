@@ -1,0 +1,255 @@
+{
+  "source_sha256": "5892278fb3945199c85f84b0eae8b19f66f60463cafbea04d66ea2e0b4e0f3c0",
+  "blocks": {
+    "0": {
+      "source_sha256": "a917b284f722ff42ad60a20919742597974b69140dcb7c674a88dabb0c567e8a",
+      "status": "reviewed",
+      "translation": "一旦点阵图矩阵需要比较横跨多个进化支或物种的四条、六条乃至十二条基因组，等距网格就会沦为一眼望不到头的棋盘格。把 **`x_group_by` / `y_group_by = seq_groups(...)`**、源单位的 **`x_group_gap` / `y_group_gap`** 以及外侧 **`geom_seq_group_label(bracket = TRUE)`** 组合起来，就能把矩阵干净利落地切分成适合发表的进化支模块。\n"
+    },
+    "1": {
+      "source_sha256": "32fd9259884486a945a89e7b9b38ca128d8ba9329a64496173c20ed17a32a5bb",
+      "status": "reviewed",
+      "translation": "## 用 `seq_groups()` 为双轴分组并挂上外侧括弧标签 {#grouped}\n"
+    },
+    "2": {
+      "source_sha256": "d0126811efbc878478498747855873c5566a0778f04e412bc77ba85d01f0a0df",
+      "status": "reviewed",
+      "translation": "下图中四条噬菌体通过 `clade` 元数据列分成 **`Clade A`**（`MT108731.1`、`MT118296.1`）与 **`Clade B`**（`OQ646790.1`、`OR222515.1`）。请特别留意：**所有间隙参数均使用源碱基单位**（支内 `x_gap = 5000, y_gap = 5000`，支间加宽至 **`x_group_gap = 22000, y_group_gap = 22000`**！），并配合 `coord_dotplot(clip = \"off\")` 让外侧括号完整呼吸：\n"
+    },
+    "4": {
+      "source_sha256": "bbef0d884397346e7ae4cbe13707b324223f18555e972327a34929a262b8bd7b",
+      "status": "reviewed",
+      "translation": "视觉收益立竿见影：左下方的 `Clade A` 与右上方的 `Clade B` 各自聚合成紧密的亮黄高一致性方阵，一条宽阔清爽的 `22 kb` 十字白沟把支内保守与支间分化彻底分隔开来。\n"
+    },
+    "5": {
+      "source_sha256": "a35f39bbadecbab874975541371ed9d30a9676c8fe0b04436e553a26f49522b3",
+      "status": "reviewed",
+      "translation": "## 点阵图中 `geom_seq_group_label()` 关键参数 {#group-label-api}\n"
+    },
+    "6": {
+      "source_sha256": "d6cf3a848d5a765a9d0519a86f1587b8bc562cb7dbd755ba1bcdd812af080fe5",
+      "status": "reviewed",
+      "translation": "经直接核对 `man/geom_seq_group_label.Rd`，横轴（`axis = \"x\"`）与纵轴（`axis = \"y\"`）外侧需分别添加一次：\n"
+    },
+    "7": {
+      "source_sha256": "18e64a8111b9824a89d4cfcf778cda3e9e0c20d684514292d9778aeac7a7b946",
+      "status": "reviewed",
+      "translation": "| 参数名 | 推荐取值 | 作用说明 |\n"
+    },
+    "8": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "9": {
+      "source_sha256": "41b7cd9ed99ad40b137d185abd9087961b7becbb03175bae8e0b627167c9b5dd",
+      "status": "reviewed",
+      "translation": "| `axis` | `\"x\"` 或 `\"y\"` | 指定标注挂在横轴（查询）还是纵轴（目标） |\n"
+    },
+    "10": {
+      "source_sha256": "2b78473040412a1bbeda7a09340d8461bb021b72e6daee6532e704fd559b04df",
+      "status": "reviewed",
+      "translation": "| `side` | X 轴用 `\"top\"` / Y 轴用 `\"right\"` | 避开左下主数值刻度轴，版面最干净 |\n"
+    },
+    "11": {
+      "source_sha256": "486708b34a80528b565c34b75ec67d43cebcd42f51f822d9c932faeee0d8668f",
+      "status": "reviewed",
+      "translation": "| `bracket` | `TRUE` | 绘出跨越整组成员的分组括号 |\n"
+    },
+    "12": {
+      "source_sha256": "5e5822a75293de1a43cf2c8593458ad5c137d60a2d758f8bddaa24989a5b14b0",
+      "status": "reviewed",
+      "translation": "| `anchor` | `\"center\"`（默认） | 将组名居中对齐在括号正上方或正右侧 |\n"
+    },
+    "13": {
+      "source_sha256": "210d2148c969340b95146cfd558edc8ef90487af84907ebea311f9b1c89209c1",
+      "status": "reviewed",
+      "translation": "| `repeat_labels` | `NULL`（默认） | 控制跨面板时的重复标签策略 |\n"
+    },
+    "14": {
+      "source_sha256": "c39417175730d18841bf56085b87aefd9e48a9e2018dbddf2866dbb4277edb78",
+      "status": "reviewed",
+      "translation": "## 再次强调 `x_group_gap` 单位：源坐标而非比例 {#gap-units-check}\n"
+    },
+    "15": {
+      "source_sha256": "95ca93968cb0e316433e1c83da8b79bf14d2b4282c69e058abdbb2931357888a",
+      "status": "reviewed",
+      "translation": "因为 `x_group_gap` 与 `y_group_gap` 专用于在**分组边界**替换普通序列间隙，建议把支间槽宽设为 `x_gap` 的 **`3×` 到 `5×`**：在 `50–80 kb` 噬菌体上，支内取 `x_gap = 5000`、支间取 `x_group_gap = 18000–25000` 最显层次，又不会过度压小单元格本身。如果误从旧文档照搬 `0.08` 之类的比例小数，组间白沟会立刻塌缩到肉眼不可见。\n"
+    },
+    "16": {
+      "source_sha256": "fb3ba731831037d90ee7caeb603cc2448cf0b9cbfdb9a738c98447e9fad0c9a4",
+      "status": "reviewed",
+      "translation": "## 非对称分组：只分一轴或双轴采用不同分类 {#asymmetric-groups}\n"
+    },
+    "17": {
+      "source_sha256": "824a4c6bc99b0f1186414efe0be3ee23226165706f852f73850914419bcb9e01",
+      "status": "reviewed",
+      "translation": "双轴完全不必共享同一套分组！当横轴按*参考物种*（`x_group_by`）整理成品染色体、纵轴按*采样年份*或*暴发地点*（`y_group_by`）排列新测分离株时，两轴可各自传入独立的 `seq_groups()` 与 `geom_seq_group_label(axis = ...)`。这样一张矩阵一眼就能回答“同一年份或同一地点的分离株是否集中贴合某个特定参考物种”。\n"
+    },
+    "18": {
+      "source_sha256": "f2fa0fa0e9df61b13dce0ea290cd82f08d81e208d47e741a908c04213f6e34a0",
+      "status": "reviewed",
+      "translation": "## 用 `seq_groups(order = ...)` 赋予进化支逻辑顺序 {#group-order}\n"
+    },
+    "19": {
+      "source_sha256": "54a09f2ed8e19dce11fe3491cc9cd3cc8270a2ed261d5b968067dbad0629510a",
+      "status": "reviewed",
+      "translation": "如果不显式传入 `order = c(\"Clade A\", \"Clade B\")`，分组往往按字母序排列——很容易把外群 `Outgroup` 尴尬地插在两个姐妹支中间！最好显式传入与系统发育树或实验时间线一致的 `order` 向量，让各进化支对角方阵顺畅呼应论文图 1。\n"
+    },
+    "20": {
+      "source_sha256": "7a13a7eef1869f55ab1e6a12b6e69ee56f4350539a0a62f0dfea62a896c6f144",
+      "status": "reviewed",
+      "translation": "## 为顶部与右侧括弧预留干净导出边距 {#bracket-margin}\n"
+    },
+    "21": {
+      "source_sha256": "67a707a9da161f91723e4b24b7338981b3939ca35c09527c3d0fe673b0d8446e",
+      "status": "reviewed",
+      "translation": "挂载 `geom_seq_group_label(bracket = TRUE)` 时，请务必搭配 **`coord_dotplot(clip = \"off\")`**。因为 `side = \"top\"` 悬停在序列登录号上方、`side = \"right\"` 落在右侧刻度之外，若仍保持 `clip = \"on\"`，括号和组名会被图框一刀切掉。建议采用宽松均衡的导出尺寸（如 `4 × 4` 噬菌体矩阵用 `7.8 × 7.2 in`），并检查右侧 `Clade B` 标签与 `Identity (%)` 图例之间是否保留清爽间距。\n"
+    },
+    "22": {
+      "source_sha256": "d9a8e259333e7689de40fbc8ab7365e5e27ab07dd916849033fbb332fefef190",
+      "status": "reviewed",
+      "translation": "## 在分组矩阵上叠加底层 k-mer 与上层 HSP {#groups-plus-kmer}\n"
+    },
+    "23": {
+      "source_sha256": "2a5e276e01af6d9ae7fbf95fce687da95fd84b4bb492b9b01510cb8d7e689c9f",
+      "status": "reviewed",
+      "translation": "同一套 `layout_dotplot(x_group_by = ..., y_group_by = ...)` 骨架同样能无缝承载多层证据：先在底层铺设低透明度的精确 `k`-mer 散点（`geom_dotplot_point(alpha = 0.3, size = 0.35)`）呈现细腻重复纹理，再在表层叠加彩色 `geom_dotplot_segment()` HSP 凸显主干共线性。下一节 `3.7.9` 的 `dotplot-marginal-tracks` 正展示了这套组合在四条真实噬菌体上的完整成图。\n"
+    },
+    "24": {
+      "source_sha256": "2283f953ea04e6fe0af2635234e5912eb9201f63a6cd01c7a8994b040421398b",
+      "status": "reviewed",
+      "translation": "## 过滤序列后同步核验分组括号成员 {#dropped-seqs}\n"
+    },
+    "25": {
+      "source_sha256": "080f9dc0952eb92d32054a7bcb177e116eecc23e04de1ae3dbac6c633eab2ecd",
+      "status": "reviewed",
+      "translation": "如果为了聚焦某几个样本而删减了序列表，请顺手复查一眼分组括号：`seq_groups()` 会严格按当前实际绘制在轴上的成员重新计算括号跨度。保持 `clade` 分类标签明确，并核对单序列独立分组在单独一列上方仍能居中对齐、排版舒展。\n"
+    },
+    "26": {
+      "source_sha256": "7350b239d17eddc7eb3ec269f0e791bb84150f6c7d492a2b4043511bdff816bc",
+      "status": "reviewed",
+      "translation": "## 分组点阵图常见报错排查 {#groups-troubleshoot}\n"
+    },
+    "27": {
+      "source_sha256": "867f6d2b6672e6a353439513ed029818ad12e69985add2033c6115d8daea022a",
+      "status": "reviewed",
+      "translation": "- **括号或进化支组名完全看不见：** 在 `coord_dotplot()` 中加上 `clip = \"off\"`。\n"
+    },
+    "28": {
+      "source_sha256": "d8b25ba330d0188a5dd0f500d13a9b8a03120f9da896858a065509cf8d27caaa",
+      "status": "reviewed",
+      "translation": "- **组间缝隙和组内 `x_gap` 几乎一样宽：** 检查 `x_group_gap` 与 `y_group_gap` 是否填了**源坐标单位（`bp` / `aa`）**且为 `x_gap` 的 `3–5×` 倍，切勿填入 `0.08` 等比例小数。\n"
+    },
+    "29": {
+      "source_sha256": "b92012e31447a0fa09c419d80c2b316429f51e9070efeed99369b9d044a086c0",
+      "status": "reviewed",
+      "translation": "- **右侧组名贴撞 `Identity (%)` 图例：** 改用 `theme_ggchord_publication()` 把图例横置到底部，或将 `ggsave()` 宽度增加约 `0.8 in`。\n"
+    },
+    "30": {
+      "source_sha256": "153fd79538118e01b7b9a1c310104eebf617d24f9d8e78ff2a4b2d0732f89438",
+      "status": "reviewed",
+      "translation": "- **`seq_groups(by = ...)` 报错找不到分组列：** 在添加 `layout_dotplot()` 之前，确认主表 `ggchord()` 已包含 `\"clade\"` 列。\n"
+    },
+    "31": {
+      "source_sha256": "9677174bcc489f0e2231a678d0324100be0550dab122c13ef9e3ded898bcc874",
+      "status": "reviewed",
+      "translation": "## 打造三级视觉层次：边框、组内 `x_gap` 与组间 `x_group_gap` {#group-hierarchy}\n"
+    },
+    "32": {
+      "source_sha256": "8d27a96618c30f0eea05cee5414dd7616a7a3b4a7600ae4f3d2fba3ea40b8f01",
+      "status": "reviewed",
+      "translation": "一张优秀的分组点阵图，会同时用三层清晰节奏传达隶属关系：细灰底框在支内区分每一格独立比对；适中的 **`x_gap` / `y_gap`**（约序列长度的 `5–10%`）为每条基因组的登录号留出呼吸间距；宽阔的 **`x_group_gap` / `y_group_gap`**（约为 `x_gap` 的 `3–5×`，且严格使用**源坐标单位**）则在进化支、物种或队列之间劈出醒目的十字白沟。\n"
+    },
+    "33": {
+      "source_sha256": "dc5028463b1039d639fc8ce080d41b6e5b46bedb49f2f72fc8ecd9d31ce316ca",
+      "status": "reviewed",
+      "translation": "## 妥善处理单成员外群与大小悬殊的进化支 {#uneven-clades}\n"
+    },
+    "34": {
+      "source_sha256": "073e7beaf0c7d22da8ad2130dd88ca21b310e8560ce601e827cf3cbf13d8eb2f",
+      "status": "reviewed",
+      "translation": "真实的系统发育树很少恰好均分成 `2 + 2` 对称组——你更常遇到五条近缘暴发株（`Clade A`）配一条远缘外群（`Outgroup`）。由于 `geom_seq_group_label(bracket = TRUE)` 会严格按组内成员真实总长绘制括号跨度，`Clade A` 自然跨满五列、`Outgroup` 则紧贴单列居中——只需留意较长的组名（如 `Environmental outgroup`）不要横向压到相邻 `Clade A` 组名上，必要时缩写或换行即可。\n"
+    },
+    "35": {
+      "source_sha256": "c59d8695ec2fa34eb27e48f5d5ce556df041946e2b6d62387c4aa4c419e08fd3",
+      "status": "reviewed",
+      "translation": "## 为什么推荐 X 轴用 `side = \"top\"`、Y 轴用 `side = \"right\"` {#bracket-sides}\n"
+    },
+    "36": {
+      "source_sha256": "3b52385d76359ea1d91aa983d4ad8189f6d0e92bf48e9222a9ec68047b1e09be",
+      "status": "reviewed",
+      "translation": "点阵图默认把主数值刻度（`1`、`50,000`、`83,080`）与轴标题（`Query position (bp)`、`Subject sequence`）放在底边与左边。将分组括号通过 `geom_seq_group_label()` 安放到 `side = \"top\"`（对应 `axis = \"x\"`）与 `side = \"right\"`（对应 `axis = \"y\"`），正好让四条边各司其职、互不打架，整幅矩阵的四周边距立刻均衡大气。\n"
+    },
+    "37": {
+      "source_sha256": "4ac9d73944c4e13992770109150fb1ee9b60304cd6f92c536fc0e7230b5f2e0a",
+      "status": "reviewed",
+      "translation": "## 分面展示分组点阵图时合理控制 `repeat_labels` {#group-facets}\n"
+    },
+    "38": {
+      "source_sha256": "e25dd0d9bbbfa9aac5a77dd3d41d4925e3f87b7e9fb4c4a0844fee9fa2c14bac",
+      "status": "reviewed",
+      "translation": "把 `seq_groups()` 与 `facet_wrap()` 结合使用时，每个分面子图都会共享同一套分组坐标轴。按需调节 `geom_seq_group_label()` 的 `repeat_labels` 参数，既能确保各面板成员归属一目了然，又不会把相邻子图之间的缝隙挤满文字。导出后务必在最终版面尺寸下核查一眼四边余量。\n"
+    },
+    "39": {
+      "source_sha256": "0e2b23bfc1431427e6a358ad765bf8aa5c48e4544b0f43637340c3e5c069e845",
+      "status": "reviewed",
+      "translation": "## 确保 `clade` 元数据表与正文分类完全一致 {#group-metadata-audit}\n"
+    },
+    "40": {
+      "source_sha256": "99fbd2e886246b7a6922ccaa5b70da350d04234bf689f2aff459c245df56110c",
+      "status": "reviewed",
+      "translation": "尽量避免在项目里的五个绘图脚本里各自分别手写 `ifelse(seq_id %in% c(...))` 分组逻辑。把序列与进化支的对应关系集中维护在一份纳入版本控制的元数据 TSV 表中，绘图时用 `dplyr::left_join()` 关联并传入 `seq_groups(by = \"clade\")`——日后只要分类修订，所有点阵图、共线性图与环形图都会同步更新。\n"
+    },
+    "41": {
+      "source_sha256": "f48966a192372af6322cf468452dff000b07b93cfa5a9aea7d8118aaf35ab3e1",
+      "status": "reviewed",
+      "translation": "## 保持 `seq_groups()` 在 `x_group_by` 与 `y_group_by` 上严格同步 {#sync-groups}\n"
+    },
+    "42": {
+      "source_sha256": "fa420d760f478ebd58dff7f2094763ca58c0f90e857aadd6c47896499b067e7f",
+      "status": "reviewed",
+      "translation": "在双轴同源的对称进化支矩阵中，最好先把分组定义针对 `Clade A` 与 `Clade B` 定义好 `seq_groups(by = \"clade\", order = c(\"Clade A\", \"Clade B\"))` 并存入 `grp <- seq_groups(...)`，再同时传给 `x_group_by` 与 `y_group_by`。这样能杜绝横纵两轴手误拼出不同顺序或不同大小写组名，保证主对角进化支方阵严丝合缝。\n"
+    },
+    "43": {
+      "source_sha256": "9d1f0a6c7b925b3a37a742d7afb07b09a07b1da7ff718e2ffc583a7609dd19aa",
+      "status": "reviewed",
+      "translation": "## 优雅处理窄括弧上方的长进化支名称 {#long-clade-names}\n"
+    },
+    "44": {
+      "source_sha256": "586b3d3e79704a9f87bd3f995c4769bb9a6a017023386a1c5fe06a9a5cbafaeb",
+      "status": "reviewed",
+      "translation": "当某个进化支只包含一两条较短的噬菌体时，冗长的分类名（如 `Gammaproteobacteria_Cluster_I`）会明显溢出括号两侧并与邻组相撞。绘图前在元数据列里将其精简为清爽短名（如 `Cluster I` 或手动插入换行符 `\\n`），再把完整分类学名称放进图注说明，图面立刻整齐舒展。\n"
+    },
+    "45": {
+      "source_sha256": "1544daebb3e836148b874bf8a77a654fe5452a447eb718f457185742d7a7e313",
+      "status": "reviewed",
+      "translation": "## 灵活运用自定义分组顺序突出焦点进化支 {#custom-clade-order}\n"
+    },
+    "46": {
+      "source_sha256": "5dd1ba86dce04e8442ed24828ec62e2bdb97830e89ccf107f66c8b9c48f2e728",
+      "status": "reviewed",
+      "translation": "假设本研究报道了一条全新噬菌体谱系（`Novel clade`），并与两条已知参考谱系（`Ref A`、`Ref B`）比较。把 `Novel clade` 放进 `order = c(\"Novel clade\", \"Ref A\", \"Ref B\")` 的首位，就能把核心新发现稳稳锚定在读者视线最先落脚的左下角，让它与两大参考支的相似度一目了然。\n"
+    },
+    "47": {
+      "source_sha256": "a1be2c49636bc8335bd74531d4bfcf000d8e52eee3683e3627d1af5ae4043c40",
+      "status": "reviewed",
+      "translation": "## 定稿导出前检查 `geom_seq_group_label(bracket = TRUE)` 四周留白 {#group-whitespace}\n"
+    },
+    "48": {
+      "source_sha256": "3c5d3d0517b16050b1fefa45c1c0a956ee900f87fed084acd10adc0acadd136b",
+      "status": "reviewed",
+      "translation": "提交分组点阵图前，按期刊实际栏宽打开导出 PDF 并以 `100%` 比例检查四边：确认顶部组名没有擦碰上页边、右侧竖向组名没有挤撞右侧色标条，且每条括号两端都精准对齐该组最外侧成员序列单元格的外沿。\n"
+    },
+    "49": {
+      "source_sha256": "6a4451d1f7cd0df4791147c3315e1d8172c998baab03c57e387e43dca1a67d70",
+      "status": "reviewed",
+      "translation": "## 在不同物理导出尺寸下核验组间白沟的清晰度 {#group-gap-export}\n"
+    },
+    "50": {
+      "source_sha256": "991346fe7ccb11e94bd216561ebc17066c96645c236fccc729f1ffc17511048c",
+      "status": "reviewed",
+      "translation": "尽管 `x_group_gap` 以固定源坐标单位（`bp`/`aa`）计量，但从 `12 in` 海报草图缩到 `3.5 in` 单栏图时毫米宽度会等比例变窄。如果在 `7.8 in` 大图里清晰的 `22 kb` 白沟在 `3.5 in` 里偏细，就把 `x_group_gap` 略微再放宽，确保进化支边界始终醒目。\n"
+    }
+  }
+}

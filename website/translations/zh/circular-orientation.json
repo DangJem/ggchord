@@ -1,0 +1,280 @@
+{
+  "source_sha256": "95d63fab84d7e54d2772ab918e0644c425434fe6464082290cdb19cec4f1f1d5",
+  "blocks": {
+    "0": {
+      "source_sha256": "440eef933b49c33926a101a2134587bae778d9155ea4ba30ad31296e00e395c8",
+      "status": "reviewed",
+      "translation": "即使只绘制单条闭合圆环，只要精细掌控**第 `1` 个碱基落在哪里（`start_angle`）**、**坐标朝哪边走（`direction`）**以及**圆环四周保留多少留白（`radius`）**，整张图的叙事清晰度就能立刻提升一个档次。由于不同质粒数据库和软件习惯各异——有的把复制起点放 12 点钟，有的把多克隆位点转到 3 点钟——掌握 `coord_circular()` 这三个参数，就能在不改动任何碱基坐标的前提下与任意参考图谱完美对齐。\n"
+    },
+    "1": {
+      "source_sha256": "8cafcd5f128fa95c0bf21083ca32ad46589cd300b8cc1c1bff0562d5b483cc14",
+      "status": "reviewed",
+      "translation": "## 旋转第 `1` 位碱基起点并切换顺逆时针方向 {#angles}\n"
+    },
+    "2": {
+      "source_sha256": "6c98d56ce796dd203b79c9983e0b8911d1090fcdcc324f42988599c560452cb8",
+      "status": "reviewed",
+      "translation": "`start_angle` 在 `ggchord` 全部三个极坐标系（`coord_chord()`、`coord_circular()`、`coord_spokes()`）中采用完全统一的定义：**自 12 点钟起逆时针计算的度数**（`0` = 正上方，`90` = 9 点钟，`-90` = 3 点钟）。下面并排对照默认 `start_angle = 0`（`\"clockwise\"`）、逆时针旋转四分之一圈的 `start_angle = 90`（`\"clockwise\"`）与反转递增方向的 `direction = \"counterclockwise\"`：\n"
+    },
+    "4": {
+      "source_sha256": "1581b8f92e31b7db0c164adb3985d763e652dfe38dc3819f29ed3767601e5e99",
+      "status": "reviewed",
+      "translation": "逐一追踪三幅图中的绿色正链基因（`5–32 bp`）与蓝色负链基因（`38–68 bp`）：\n"
+    },
+    "5": {
+      "source_sha256": "90ffea23f0afa6e65e4df4df2315f9c7175efba4a5955caba1b356f36c7fbd18",
+      "status": "reviewed",
+      "translation": "- **左图（`start_angle = 0`、`direction = \"clockwise\"`）：** 第 `1` 位碱基正居 12 点钟，刻度顺时针推进（`25` 在 3 点、`50` 在 6 点、`75` 在 9 点），绿色 `+` 链箭头顺时针从 `5` 指向 `32`。\n"
+    },
+    "6": {
+      "source_sha256": "7072e81937b8756d85016eac16c8aa9c324b9af5256813fc4577518b22292df7",
+      "status": "reviewed",
+      "translation": "- **中图（`start_angle = 90`、`direction = \"clockwise\"`）：** 第 `1` 位碱基逆时针旋转 `90°` 到 9 点钟，递增方向依然顺时针——于是 `25` 来到正上方 12 点，绿色 `+` 链箭头优雅横跨顶部象限！\n"
+    },
+    "7": {
+      "source_sha256": "f619f9a22769e316233c1b3044b29e8f10fd7b3246793d7240c831521dde876d",
+      "status": "reviewed",
+      "translation": "- **右图（`start_angle = 0`、`direction = \"counterclockwise\"`）：** 第 `1` 位碱基稳居 12 点，刻度改为逆时针走数（`25` 在 9 点、`75` 在 3 点），绿色 `+` 链箭头也同步改为*逆时针*从 `5` 指向 `32`——依然 100% 忠实于 `+` 链生物学极性！\n"
+    },
+    "8": {
+      "source_sha256": "95bc2ddafd1f917d206bd60a7c0c5ca55909a7d2c763cf83cae82043d6124e8b",
+      "status": "reviewed",
+      "translation": "记住这条核心科学不变量：**反转 `direction` 绝不会篡改源坐标或基因极性。** `+` 链基因永远指向坐标*递增*方向（`start → end`），因此切换 `direction` 会让刻度顺序与箭头指向严丝合缝同步反转。\n"
+    },
+    "9": {
+      "source_sha256": "8ff42009d7cc5a9f975421f94db645561b0ab18e3a4325d5d91acf63df80cf00",
+      "status": "reviewed",
+      "translation": "## 用 `radius` 权衡圆环大小与外圈标注留白 {#radius}\n"
+    },
+    "10": {
+      "source_sha256": "c40a428a99bd55bc8a87749273296b37fc5ca557a46cf501b2836ebae1bf27a3",
+      "status": "reviewed",
+      "translation": "当质粒环外排布着密集的水平折线标注时，把圆环一路撑到边缘（`radius = 0.98`）会挤扁标签空间；而缩得过小（`radius = 0.55`）又会让质粒主体在空旷白底里显得太小。并排对比 **`radius = 0.55`**、**`0.78`** 与 **`0.98`**：\n"
+    },
+    "12": {
+      "source_sha256": "ad3779f853a1f53380d89d41c67d156090cead6d23072146ef6f54251293102d",
+      "status": "reviewed",
+      "translation": "直观读取三个档位的取舍：\n"
+    },
+    "13": {
+      "source_sha256": "223ef054575ace988747bfd83abbc68e81f392d2db7d903931666b84a7de32ad",
+      "status": "reviewed",
+      "translation": "1. **`radius = 0.55`（左图）：** 仅适合在环外**叠挂两至三条定量轨带（`layout_track(side = \"outside\")`）**或放置**极长多行酶名描述**的场景；常规单环下圆环本身偏小。\n"
+    },
+    "14": {
+      "source_sha256": "453f987337767b61af3ea65dcf8e6570690bf4c98842e6c774a5829e3e288f32",
+      "status": "reviewed",
+      "translation": "2. **`radius = 0.78`（中图）：** **绝大多数单环质粒图谱**的黄金甜点——无论搭配外圈折线标注、引物箭头还是一条纤细的外挂 GC% 轨带，圆环与外文字都能保持舒展均衡的比例。\n"
+    },
+    "15": {
+      "source_sha256": "e42b8bebb87abc5df4d27c7469fb36241f5f9ddde5c7be55cd2301d84700263f",
+      "status": "reviewed",
+      "translation": "3. **`radius = 0.98`（右图）：** 最适合把**标注全部放在环内**（`region = \"inside\"`）或绘制毫无外文字的极简骨架示意图（如 `puc-backbone`），将可用周长榨取到极致。\n"
+    },
+    "16": {
+      "source_sha256": "438c5aa90ef6cd0030cbba289dfd2d42fb073c156f6be7d921203c619659b95f",
+      "status": "reviewed",
+      "translation": "请留意：`coord_circular(radius = ...)` 只接收 **`(0, 1]` 内的单个数值标量**（如果要为同心多环分别指定半径，请在 `3.6.9` 中改用独立的 `layout_ring(id = ..., radius = ...)`）。\n"
+    },
+    "17": {
+      "source_sha256": "022289c4e3fceb26e3d9645694e0f294a747f74eb0f6a0002c3f313c3d019285",
+      "status": "reviewed",
+      "translation": "## 对齐真实实验室图谱的常用参数搭配 {#recipes}\n"
+    },
+    "18": {
+      "source_sha256": "e739b78eb995ba1e81942319179020509d38d8207b922959ea3dc3c7c93055b0",
+      "status": "reviewed",
+      "translation": "每当需要将新图与论文或质粒编辑器旧图对齐时，直接查表套用起步值：\n"
+    },
+    "19": {
+      "source_sha256": "0bf8434266175f736fa5d4428b158ce9d74138afe57c7e4214205b7533af0261",
+      "status": "reviewed",
+      "translation": "| 期望地标落位 | `start_angle` | `direction` | 推荐 `radius` |\n"
+    },
+    "20": {
+      "source_sha256": "44af189eb16559e055042fb95f9ca11c5118255c024430f904d853482667d4e1",
+      "status": "reviewed",
+      "translation": "| --- | :---: | :---: | :---: |\n"
+    },
+    "21": {
+      "source_sha256": "932d50540fe35963112b8c92ae2de0fda3110671808381f68c2850d2d54003c7",
+      "status": "reviewed",
+      "translation": "| 第 `1` 位碱基居 12 点钟（`ggchord` 默认） | `0` | `\"clockwise\"` | `0.80–0.86` |\n"
+    },
+    "22": {
+      "source_sha256": "65a0abfafeca70f97570d028b7bb60d8a048970385013e8fd3d9fd2a55fc8481",
+      "status": "reviewed",
+      "translation": "| 将 `396–450 bp` 多克隆位点摆到 3 点附近方便横向引线 | `-40` 至 `-20` | `\"clockwise\"` | `0.78–0.84` |\n"
+    },
+    "23": {
+      "source_sha256": "4929c9b7168446072e9b7bbd7c0c969fffd62f928ebf1054bc2d3451112a8cb0",
+      "status": "reviewed",
+      "translation": "| 对齐逆时针排布的已发表质粒参考图 | `0` | `\"counterclockwise\"` | `0.80–0.86` |\n"
+    },
+    "24": {
+      "source_sha256": "1d62dee205aea7f011ec82315602673fea8f802a77e6ac366e81b223201152cd",
+      "status": "reviewed",
+      "translation": "| 为环外叠挂 GC% + 覆盖度轨带腾出宽裕空间 | `0` | `\"clockwise\"` | `0.62–0.72` |\n"
+    },
+    "25": {
+      "source_sha256": "b77cd026406b175f3e78c6e016e3b48a7893ffc99302ce5f322e6af64e9c1dfc",
+      "status": "reviewed",
+      "translation": "| 最大化环内空间容纳高密内标注（`layout_annotations()`） | `0` | `\"clockwise\"` | `0.90–0.96` |\n"
+    },
+    "26": {
+      "source_sha256": "0c3a80af84e54154769a49e82f3c7a89595547c7e17596265bfa3a7ce07431ea",
+      "status": "reviewed",
+      "translation": "## 统一对比三大极坐标系的 `start_angle` 约定 {#polar-compare}\n"
+    },
+    "27": {
+      "source_sha256": "8ab025c5c243327b1987bd13b1fe879d8dfb119973b563ac88db438c805f0f66",
+      "status": "reviewed",
+      "translation": "若同一篇论文里同时绘制**弦图**、**辐条图**与**环状质粒图**，牢记下表即可让所有子图方位严丝合缝：\n"
+    },
+    "28": {
+      "source_sha256": "bae08cf01984a7af9ad6fced755b383356b2e382d3f12e9a1eeba20fc11475d4",
+      "status": "reviewed",
+      "translation": "- **`coord_circular()`：** 默认 `start_angle = 0`（12 点钟），**`direction = \"clockwise\"`**（顺时针）。\n"
+    },
+    "29": {
+      "source_sha256": "193f033e41f28bd45740810c246c0828b0cdcdfb9dacb9c66a8be8dc25e74fff",
+      "status": "reviewed",
+      "translation": "- **`coord_spokes()`：** 默认 `start_angle = 0`（12 点钟），**`direction = \"clockwise\"`**（顺时针）。\n"
+    },
+    "30": {
+      "source_sha256": "84283111a92bb2766caf814344848e312a0ec8fd1bf4e7ceed9e3aa8570f6599",
+      "status": "reviewed",
+      "translation": "- **`coord_chord()`：** 默认 `start_angle = 0`（12 点钟），**`direction = \"counterclockwise\"`**（逆时针）！\n"
+    },
+    "31": {
+      "source_sha256": "db3074fd3005126d3e247b118a76b02d43bf0090160527dfb950bd22416bba83",
+      "status": "reviewed",
+      "translation": "`ggchord` 全部极坐标系都共享相同的 `start_angle` 零点（12 点钟）与角度正方向（逆时针，`+90°` = 9 点、`-90°` = 3 点）完全统一，只有 `coord_chord()` 的默认递增转向不同。\n"
+    },
+    "32": {
+      "source_sha256": "cb4b6ca47115fde1e8b18fe8cf60f5cf555fd4f7c37c9666594e902861c03a9b",
+      "status": "reviewed",
+      "translation": "## 用 `fit` 与 `theme_ggchord_plasmid()` 锁定画幅与留白 {#fit-theme}\n"
+    },
+    "33": {
+      "source_sha256": "24d4c2ef1987edbcce0ec82c15eca94a6a52e9aaa5003210db331b75f351f9fb",
+      "status": "reviewed",
+      "translation": "切勿在 `coord_circular()` 上再叠一层 `coord_fixed()`——`coord_circular()` 内部早已强制执行 **1:1 物理正圆比例**！建议固定搭配 `coord_circular(radius = 0.80, fit = \"labels\", clip = \"off\")` 与 `theme_ggchord_plasmid()`，并将 `ggsave(..., width = 8, height = 8)` 设为接近正方形（或略宽如 `9 × 8 in` 以容纳左右外伸的长水平折线标签）。若底部挂有图例条，再多预留约 `0.6–1.0 in` 高度即可让圆环稳居画面视觉中心。\n"
+    },
+    "34": {
+      "source_sha256": "c0a186c199e64075711542e13689699a0ea9810af9f5c11878427c760c713d13",
+      "status": "reviewed",
+      "translation": "## 旋转与比例异常快速排查 {#orientation-troubleshoot}\n"
+    },
+    "35": {
+      "source_sha256": "367ac970db53da8265280ac06e430887d0e3d28c91a78ab86b814351f8029ea7",
+      "status": "reviewed",
+      "translation": "- **设 `start_angle = 90` 后起点跑到了 *9 点钟* 而非 *3 点钟*：** `start_angle` 自 12 点钟起**逆时针**计算。想把第 `1` 位碱基摆在 3 点钟，请传 `start_angle = -90`（或 `270`）把第 `1` 位碱基移到 3 点钟。\n"
+    },
+    "36": {
+      "source_sha256": "98f9e46a30a6f09861daf7d3dffcd3ff0b7acf6516292a986cc9cec5f8e9da40",
+      "status": "reviewed",
+      "translation": "- **已设 `radius = 0.75` 外圈折线标注仍被切边：** 在 `coord_circular()` 中补上 `fit = \"labels\", clip = \"off\"`，并将导出宽度略微放宽（如 `width = 9, height = 8`）。\n"
+    },
+    "37": {
+      "source_sha256": "ee678f71a09817c1a437d0a3f4135046488ced824b5d8aff744a02eb85151c22",
+      "status": "reviewed",
+      "translation": "- **加上一条长标签后圆环突然缩得很小：** 检查是否有过长的单行注释迫使 `fit = \"labels\"` 猛扩横向留白；先用 `strwrap()` 或在 `label_repel()` 中设 `fit = \"wrap\"` 折行即可恢复饱满比例。\n"
+    },
+    "38": {
+      "source_sha256": "b63efe94253d64c1a44253a3e792c219421f3b5e5406c0074844cc11db15ead6",
+      "status": "reviewed",
+      "translation": "- **试图把 `radius = c(1.0, 0.6)` 直接传给 `coord_circular()`：** 多环半径必须写在各自独立的 `layout_ring(id = ..., radius = ...)` 调用里（详见 `3.6.9`），不能写成向量传进 `coord_circular()`。\n"
+    },
+    "39": {
+      "source_sha256": "fe0e897f977ec055cb94fa137221afba1cb78b5ba00a8ed2674ff6d5dbc65521",
+      "status": "reviewed",
+      "translation": "## 为双面板质粒对照图锁定统一的 `start_angle` {#dual-panel-angle}\n"
+    },
+    "40": {
+      "source_sha256": "5ac58fb63571bb1b789c29bf88f34ea87e099794b10244f5c420398e591e5f3f",
+      "status": "reviewed",
+      "translation": "当一篇论文并排展示**亲本质粒**（图 A）与**工程改造质粒**（图 B）时，切忌为了避开某一条标签而把两张环各自乱转角度！给两幅面板锁定**完全相同的 `start_angle` 与 `direction`**，就能让 `ori`、`AmpR` 和多克隆位点稳稳停在相同的时钟位置，读者只需目光左右平移就能瞬间看出新插入基因、缺失片段或倒位模块。如果 3 点钟位置的克隆区过于拥挤，请把两张质粒*同步*微旋 `-20°` 或 `-30°`，始终保持坐标系严格对齐。\n"
+    },
+    "41": {
+      "source_sha256": "6449aca485181c68c2ca92c3bb37cd190cf76c9b72ad0b01179904a82ba0fe99",
+      "status": "reviewed",
+      "translation": "## 在宽屏 16:9 幻灯片中巧用正圆留白 {#slide-embed}\n"
+    },
+    "42": {
+      "source_sha256": "fe824a69b1b234f91d3df490fba6f97708fd9bca5451ea078a8f493374a76553",
+      "status": "reviewed",
+      "translation": "演示文稿常采用 `16:9` 宽屏比例（如 `13.3 × 7.5 in`）。因为 `coord_circular()` 内部严格保持 **1:1 物理正圆**，圆环直径会自动受限于较短的高度（`7.5 in`），在左右两侧留下宽裕空白。与其嫌两边太宽，不如**善加利用**：把水平 `geom_feature_label()` 标注充分向左右两翼舒展，或者把图例竖直收在右侧（`theme(legend.position = \"right\")`），就能让中间的质粒圆环在幻灯片里达到最大、最饱满的可读直径！\n"
+    },
+    "43": {
+      "source_sha256": "b61a50aab70b08c4c34f418511e37e7dcb6c9448b904302690ccad66d7a84610",
+      "status": "reviewed",
+      "translation": "## 理解 `radius` 与外圈折行宽度的互相牵制 {#radius-wrap}\n"
+    },
+    "44": {
+      "source_sha256": "b55f434e7d7c0a45e58d67fb8e690094dee0a7203951fa9854721f004330e11a",
+      "status": "reviewed",
+      "translation": "记住 `coord_circular(radius = ...)` 与 `label_repel(fit = \"wrap\")` 之间的动态平衡：**过长的单行标签会迫使 `fit = \"labels\"` 预留更宽的左右页边**，反过来把圆环主体压缩变小。适度对冗长元件名折行（`wrap = 20–24`、`max_lines = 2–3`），就能在标注 `20+` 个元件的复杂哺乳动物表达载体上依然维持饱满大气的圆环（`radius = 0.80–0.86`）！\n"
+    },
+    "45": {
+      "source_sha256": "35d73aaf7e0c89c178555c04658ec3e3d0c53f73f3e29e2aa066520d7f90d4d7",
+      "status": "reviewed",
+      "translation": "## 对齐商用质粒软件导出图时的常见小陷阱 {#commercial-align}\n"
+    },
+    "46": {
+      "source_sha256": "c72b6fb8c3402d647f93209054d75925c904207e8dc3ac1409f33fd9823d579b",
+      "status": "reviewed",
+      "translation": "- **参考图谱把 `ori` 摆在 6 点钟，而 `ggchord` 默认第 `1` 位碱基居 12 点钟：** 找到参考图上正对 12 点钟的碱基坐标，顺时针下显式传入 `start_angle`（顺时针下为 `-(pos / L) * 360`）即可精准复刻。\n"
+    },
+    "47": {
+      "source_sha256": "91832cdf6a84dc12c3fe3ed34854f3027f7caba323dfbb7dab61162721e044de",
+      "status": "reviewed",
+      "translation": "- **误以为 `direction = \"counterclockwise\"` 会把基因方向画错：** 箭头同步逆时针转动恰恰保证了科学正确——绝不要为了视觉“好看”擅自篡改数据表里的 `strand` 列。\n"
+    },
+    "48": {
+      "source_sha256": "51971bf9fb19d410ace77a0c401a7265ff63adc44d645fe95458e4f38019a54c",
+      "status": "reviewed",
+      "translation": "- **尝试把 `radius` 设为大于 `1.0`：** `coord_circular()` 严格把上限卡在 `1.0` 且限定 `radius` 在 `(0, 1]` 内；如需更大圆环，请保持 `fit = \"labels\", clip = \"off\"` 并适度收紧标签折行宽度或外偏距离。\n"
+    },
+    "49": {
+      "source_sha256": "475ba6c559825357640bd52a53c46d3466e271adfb3c043290bcecda50ec70dc",
+      "status": "reviewed",
+      "translation": "## 在补充材料多质粒系列中锁定统一的罗盘视觉参照系 {#supplement-consistency}\n"
+    },
+    "50": {
+      "source_sha256": "c4e39c79d26f44772e179712d4053f4f06416653ce8e3fce5734664703a5202f",
+      "status": "reviewed",
+      "translation": "分子克隆论文的补充材料经常需要展示六到十种衍生构建质粒。给系列中的**每一张**质粒统一锁死 **`start_angle = 0`**、**`direction = \"clockwise\"`**、**`radius = 0.80`** 以及完全相同的特征配色，审稿人就能像翻阅手翻动画一样流畅扫过全部构建体，一秒钟辨认出每一次新增标签、替换启动子或倒位终止子的细微改动。\n"
+    },
+    "51": {
+      "source_sha256": "1af18770eb99c3a74f618fc9062e1dddf9806cf2c7dfe89cecd6ce49e39163d4",
+      "status": "reviewed",
+      "translation": "## 当跨原点特征恰好遇上 12 点钟标题时如何优雅旋偏 `start_angle` {#origin-rotation}\n"
+    },
+    "52": {
+      "source_sha256": "3fe6ca74416b7e702c4bf52e0a29c9d7888af9d8bd99edc4dd3afbe82a312a0b",
+      "status": "reviewed",
+      "translation": "如果质粒上的某个启动子或抗性盒正好跨越 `L → 1`（使用 `3.6.4` 的 `segments` 列表列），只需将 `start_angle = -30`（或 `45`）传给坐标层，就能把 `L → 1` 接缝连同跨原点特征同时错开 12 点钟的标题或 `GC%` 迷你轴，且闭环包裹依然严丝合缝！切忌为了避让标题而手工平移行内碱基坐标——一切视觉旋转都应严格交给 `coord_circular(start_angle = ...)`，确保图面坐标与原始 GenBank 记录分毫不差。\n"
+    },
+    "53": {
+      "source_sha256": "7e5055bc668eec36c52eb5148e3d888f53dc5e8ce36fe915b683a19d4746ac8d",
+      "status": "reviewed",
+      "translation": "## 协调 `start_angle`、`clip` 与外圈标签空间 {#clip-and-angles}\n"
+    },
+    "54": {
+      "source_sha256": "8745e1d23404096eb67f6e2964b3c3274fdad14ae26f180abe37fe4f790aa32d",
+      "status": "reviewed",
+      "translation": "用 `start_angle` 旋转密集质粒时，原本舒展停靠在左右水平边缘的长标签，可能会转到上下两侧留白更紧的边界区域。由于 `coord_circular()` 默认启用 `clip = \"on\"`，越过绘图面板边界的标签会被直接裁切，除非适度收窄 `radius` 留出外围余量，或在 `ggsave()` 中增大导出画布。务必在最终印刷尺寸下核对旋转效果，而不是只依赖缩放预览窗判断；将 `start_angle` 微调 `15°`，往往就能把较长的启动子或终止子名称拉回横向更宽敞的象限，既保持单行排版，也能让引线折角利落干净。\n"
+    },
+    "55": {
+      "source_sha256": "f962fbe6ed18ebb72a3f10cebdcce5c7c5eda798f1a8e1b73390ab44666fc754",
+      "status": "reviewed",
+      "translation": "## 在方法学插图中核对顺时针与逆时针读图顺序 {#direction-methods}\n"
+    },
+    "56": {
+      "source_sha256": "a81a57dc82f06a8d8818e32ec882332d476fd77069783552295837cf86239956",
+      "status": "reviewed",
+      "translation": "将 `direction = \"counterclockwise\"` 切换为逆时针，并不仅仅镜像翻转基因箭头：它会同步反转整条圆环的坐标轴、区间边界和每条轨带分箱的扫掠方向，确保碱基坐标仍沿选定方向单调递增。在合作撰写论文时，不同成员手里常会混用相反方向的旧版质粒图；因此只要改动过 `direction`，就应在图注中写明起点锚点与扫掠方向，并逐一检查跨起点特征（例如从 `L` 跨越到 `1` 的复制起始区或耐药盒）在接缝处是否仍按正确顺序衔接、没有出现视觉倒置。\n"
+    }
+  }
+}

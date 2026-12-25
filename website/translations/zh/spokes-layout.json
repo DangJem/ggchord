@@ -1,65 +1,225 @@
 {
-  "source_sha256": "2ef0b6d5ccf362fd61d90b30ea9c9f99b29db474e64234e09205f756d5b9bae7",
+  "source_sha256": "5228540758002a6c63d56a13e11fa5915c1a9af0a685651ad30930934b32e2eb",
   "blocks": {
     "0": {
-      "source_sha256": "1ce99feab37e02babd75c8974eb652c1ba5967fd59dbc98174a24e1259305698",
+      "source_sha256": "b071e95c3eb1f47984cefd3b6851442c05d360f0c376713349ea95eb0576800c",
       "status": "reviewed",
-      "translation": "在基础星形布局之上，`coord_spokes()` 进一步提供枢纽孔径、柔和曲率、支系扇区间距、外置末端标签，以及沿每根放射轴直接挂载定量轨带的完整控制能力。\n"
+      "translation": "由于 `coord_spokes()` 与 `coord_collinear()` 共享完全同一套 `(along, across)` 轨带坐标框架，你可以直接把连续 GC% 曲线、偏差柱状条、离散色块带以及实时计算的 CDS 覆盖度挂在每根放射辐条旁——同时用 **`layout_sequences(group_by = seq_groups(...), group_gap = ...)`** 把亲缘相近的谱系归拢成独立的扇形支系。将支系分组与定量轨带结合，辐条图便能从单纯的共线性连线升级为信息丰满的多组学比较图。\n"
     },
     "1": {
-      "source_sha256": "f7f3faf76a55f9fa5f2884aca6fac025fcdb94f28e9dc458c1a7475185186914",
+      "source_sha256": "fcefcab3a5f1682b34e73b95ce8565f4704326124da1ccd9ec8d1ccbcd57e5d9",
       "status": "reviewed",
-      "translation": "## 枢纽孔径、辐条曲率与分组扇区 {#geometry}\n"
+      "translation": "## 给辐条按支系分组并挂载 GC% 面积轨带 {#groups-area}\n"
     },
     "2": {
-      "source_sha256": "10f173c8e0edd88520d0e283ca77bcba54ca3f510dca0ab3451b201bed04ad6e",
+      "source_sha256": "809ce91ac755554aec35fd7af0044d01eb78805d8943eff78fa07a5c9eaa2204",
       "status": "reviewed",
-      "translation": "四个参数共同塑造辐条框架：\n"
-    },
-    "3": {
-      "source_sha256": "12ef9a823fb59ad8c9a8a588899eebf9407f3576ac8f26d27aebace02cbf5d6d",
-      "status": "reviewed",
-      "translation": "- **`inner_radius`** 打开中心圆孔空间（通常取 `0.20`–`0.35`），避免各序列起点挤在一起。\n"
+      "translation": "旧版笔记里曾把 `group_gap` 错归到 `coord_spokes()` 名下。在现行 `ggchord` 接口中，**以度为单位的 `group_gap` 严格归属 `layout_sequences()`**，须与 `group_by = seq_groups(...)` 成对使用。下面将四条辐条划分为 **Group 1**（`A1`、`A2`）与 **Group 2**（`B1`、`B2`），在两支系之间额外拉开 `28°` 夹角，配合轻柔弯曲 `curvature = 0.12`，并在 `side = \"positive\"` 侧挂上 `GC%` 面积轨带：\n"
     },
     "4": {
-      "source_sha256": "f3467d0947a8921a98f3c131e60a7bf4895d6dc94240d1ec3db840bbc2004621",
+      "source_sha256": "36f5b7281ad76b4897ebc4964bca0fca709561ca64d968e7f7aa72702b4896a6",
       "status": "reviewed",
-      "translation": "- **`start_angle`** 旋转整体星形，将核心序列置于选定的方位角。\n"
+      "translation": "逐层梳理这张支系多轨图的四个关键机制：\n"
     },
     "5": {
-      "source_sha256": "c4bc2a4d9b78eea5bc1c956456f44e6e3d45bef86c647425ad83530be3fee7b7",
+      "source_sha256": "e2f87daf815d6f5ec9e229e0a6418b598d9cc942c60f37e708e3304a15d8f6f4",
       "status": "reviewed",
-      "translation": "- **`curvature`** 让直线辐条沿圆弧柔和弯曲。\n"
+      "translation": "1. **支系夹角写在 `layout_sequences()` 中：** `group_by = seq_groups(by = \"clade\", order = c(\"Group 1\", \"Group 2\"))` 配合 `group_gap = 28` 只在不同支系之间拉开额外扇区夹角，同支系内部成员保持紧凑邻接。请再次确认：`coord_spokes()` 仅支持 `inner_radius`、`curvature`（写在坐标系）与 `group_gap`（写在 `layout_sequences()`）；`layout_sequences()` 中仅允许径向参数，水平共线图专用的 `gap` 与 `segment_gap` 会被明确报错拒绝。\n"
     },
     "6": {
-      "source_sha256": "05357daa98c887db52a64e5538ef41e7ac27ce532867089f736bb25538512056",
+      "source_sha256": "48cb0db74fe5bc2e53222133f231536b004a22a7eac684aaf1e8853117966ec4",
       "status": "reviewed",
-      "translation": "- **`group_gap`** 与 `layout_sequences(group_by = seq_groups(...))` 配合，将不同支系隔开成清晰的扇区。\n"
+      "translation": "2. **每条轨带显式声明侧向、物理厚度与离轴间隙：** `layout_track(\"gc\", side = \"positive\", thickness = 5.5, gap = 2.5)` 在每根辐条外侧预留一条距骨架 `2.5 mm`、宽 `5.5 mm` 的轨带走廊。因为两项都以毫米计，无论序列本身多长多短，轨带视觉粗细都保持完全一致。\n"
     },
     "7": {
-      "source_sha256": "545bffd8134bb8de541d6a76176b925e1ed70a8f4eacc007907620054a5859ce",
+      "source_sha256": "da7ddb96cc55f1fed28a173ae55ef7ea279d9460f07607b3509a50d982df1955",
       "status": "reviewed",
-      "translation": "当连带需要避让中间辐条时，搭配 `geom_link_ribbon(avoid = \"smooth\")` 即可平滑绕行。若要在辐条末端之外标出序列名，可使用 `geom_seq_label(anchor = \"end\", label_layout = label_fixed(offset_along = 6))` 并配合 `coord_spokes(fit = \"labels\")` 防止裁切。\n"
+      "translation": "3. **作用域 Y 轴将轨带刻度与主序列彻底隔离：** 把 `scale_y_continuous(\"GC%\", limits = c(35, 70), breaks = c(40, 60))` 放进 `scale_for(..., tracks = \"gc\")`，确保 GC% 范围绝不会干扰任何其他轨带或主标尺。\n"
     },
     "8": {
-      "source_sha256": "4c9293f1730a7d4285fd6207379d97482a532b38e9d5718cc070acc87f71db8b",
+      "source_sha256": "38e259619f26e79deeb3c7d398fd1bfe9ae8d2366a5894c013b965d0adcc919b",
       "status": "reviewed",
-      "translation": "## 沿放射辐条挂载定量轨带 {#tracks}\n"
+      "translation": "4. **轨带图层建议加上 `inherit.aes = FALSE`：** 指定 `inherit.aes = FALSE` 可避免 `geom_track_area()` 意外继承主图 `ggchord()` 里与轨带表（含 `pos`、`gc_pct`）无关的默认映射。\n"
     },
     "9": {
-      "source_sha256": "6e8c63e2e466e7618ba97864851e28f407d1b9edae98399a3bd9e38f103a17e8",
+      "source_sha256": "8a61d5ae853207e07c3a6d2b380ce0d305e9281e32807957ffb5ecd8490abc6a",
       "status": "reviewed",
-      "translation": "因为 `coord_spokes()` 采用与 `coord_collinear()` 相同的 `(along, across)` 沿轴/法向轨带框架，任何通过 `layout_track()` 声明的轨带都能直接贴合在每根辐条一侧。下例在四条分组序列外侧挂载了 GC% 面积轨带（`geom_track_area()`），并用 `scale_for(..., tracks = \"gc\")` 独立限定其数值轴。\n"
+      "translation": "## 在辐条两侧并排挂载偏差柱状轨带与分类色块轨带 {#bar-tile}\n"
     },
-    "11": {
-      "source_sha256": "96a91a4b2eb6f05967c0f6f875e864528a9bc0059dbd5d6116b55711703f8a67",
+    "10": {
+      "source_sha256": "73f4f98edace5f48e59a1ee1ae21656ab2063b543cf41056be013bcd0b7dd096",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [定量轨带](tracks.md)、[序列排布、窗口与分组](multi-sequence-layout.md)以及[局部标度作用域](scale-scope.md)。\n"
+      "translation": "同一根辐条常常需要并排展现**两种性质截然不同的信号**——例如在 `\"positive\"` 侧挂载围绕 `baseline = 50` 上下波动的 **GC% 偏差柱状轨带**，同时在 `\"negative\"` 侧铺设紧凑的**基因组类别色块条带**（`Core`、`Island`、`Mobile`）：\n"
     },
     "12": {
-      "source_sha256": "30e33a8f48b36155f266ded7a478bfdf1c17a76507529729ffb79b99a77b2892",
+      "source_sha256": "85d4ec2ec5dbfc6ed59a5fa6014fcdca6031a08b853c5f5d8a5a131b15b2c458",
       "status": "reviewed",
-      "translation": "继续阅读完整四基因组实战案例：[四基因组辐条图旗舰案例](case-radial.md)。\n"
+      "translation": "检查保持双侧轨带干净无误的四处细节：\n"
+    },
+    "13": {
+      "source_sha256": "87351e49f399bae6b32b0f49caa15f91dcd4f6cdc34298c84c6069bcc41ee3fd",
+      "status": "reviewed",
+      "translation": "- **用 `\"start\"`、`\"end\"` 或 `\"both\"` 控制轴位置：** `layout_track(axis_position = ...)` 只接受 `\"start\"`、`\"end\"` 或 `\"both\"`，**不接受 `\"none\"`**。如需隐藏离散色块轨带（`class`）的 Y 轴数字刻度，应保留 `axis_position = \"start\"`，再在对应作用域标度里安静关闭：`scale_for(scale_y_continuous(limits = c(0, 1), guide = \"none\"), tracks = \"class\")`。\n"
+    },
+    "14": {
+      "source_sha256": "3a6d999b087ed5e05f5125b7c7767dd83f0098c02c8829e14ed478eed9231e14",
+      "status": "reviewed",
+      "translation": "- **用 `bounds = \"clip\"` 把色块裁齐在标尺两端：** 给 `geom_track_tile()` 加上 `bounds = \"clip\"`，可避免靠近 `pos = 1` 或 `pos = L` 的边界色块溢出辐条起止端点。\n"
+    },
+    "15": {
+      "source_sha256": "22ecbd2ac8d27df4a913448be449fb85ebd2befc86f580eac043e7804a4cfac7",
+      "status": "reviewed",
+      "translation": "- **通过 `scale_for()` 彻底隔离两套填充配色：** 把 `GC > 50%` 的红蓝标度限定在 `tracks = \"gc\"`，把 `fill` 调色板 `Core`/`Island`/`Mobile` 限定在 `layers = NULL, tracks = \"class\"`，两份图例各自独立、互不覆盖。\n"
+    },
+    "16": {
+      "source_sha256": "41069d6b64f716a0c301752fca85fe9551d6846453514bc36e7f096a6dfac688",
+      "status": "reviewed",
+      "translation": "- **双侧挂轨时略微扩大 `inner_radius`：** 负侧色块轨带会在轮毂附近占用 `gap + thickness`（`2 + 3.5 = 5.5 mm`）的径向空间，将 `inner_radius = 0.28` 提高到位 可让三条辐条的内侧轨带起点利落分开。\n"
+    },
+    "17": {
+      "source_sha256": "e060633b48eab6ebdabb46d4e31a82cd0ddbf5ad39bf84cd2f48d9bf274ecaad",
+      "status": "reviewed",
+      "translation": "## 直接基于 GFF 注释实时计算真实 CDS 覆盖度轨带 {#real-tracks}\n"
+    },
+    "18": {
+      "source_sha256": "e14ee50d00f3ca4ab0e2e084385e2f93b5a4145f7604b79a62423f5f5196c179",
+      "status": "reviewed",
+      "translation": "你完全不必提前在 `dplyr` 里手工分箱统计覆盖度——`ggchord` 轨带几何可以直接在原始区间特征表（`start`、`end`）上运行 `stat = \"coverage\"`。下面从 `genome_comparison_example` 取出三条完整噬菌体，把 **5 kb 窗口 CDS 覆盖度**与高一致性 BLAST 连带画在同一张星图里：\n"
+    },
+    "20": {
+      "source_sha256": "4652ecaa039eb233e27ab0f85d44301abb34bfd9afbf861d111002013ee07383",
+      "status": "reviewed",
+      "translation": "这套写法非常精炼：直接把 `genes`（`seq_id`、`start`、`end`）交给 `geom_track_area(..., stat = \"coverage\", binwidth = 5000)`，`ggchord` 就会自动在各辐条上算出落在 `[0, 1]` 内的覆盖比例。顺便留意画面下方 **`OQ646790.1`** 的一处真实教学现象：因为 **`OQ646790.1`** 被翻设为 `orientation = -1`，统一的 `anchor = \"end\"` 标签随之落在了它指向圆心的内侧箭头端（`pos = 57,367` 旁，`57,367` 刻度处）——这也直观印证了为什么混排翻转辐条时，把翻转序列标签改设 `anchor = \"start\"` 或改为中段 `anchor = \"center\"` 会更齐整清爽！\n"
+    },
+    "21": {
+      "source_sha256": "c5c0c2987e008b027b59a880f44214cd29065c006a92102f85cf01b4d9d0b4b9",
+      "status": "reviewed",
+      "translation": "## 辐条轨带几何与 `stat` 模式选型表 {#track-table}\n"
+    },
+    "22": {
+      "source_sha256": "d106b64df8c6f19a53ee7e66dc9839fa51428e405a4acd9524585266f71eee25",
+      "status": "reviewed",
+      "translation": "| 轨带几何 | 所需数据列 | 常用 `stat` | 最适用的生物学信号 |\n"
+    },
+    "23": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "24": {
+      "source_sha256": "8bc1938c58b597d31f893079af09d5b71579513efb82fa41bd504c76225e1238",
+      "status": "reviewed",
+      "translation": "| `geom_track_area()` | `pos + y`（或 `start + end`） | `\"identity\"`、`\"coverage\"` | 平滑 GC% 偏移、基因密度、覆盖度曲线 |\n"
+    },
+    "25": {
+      "source_sha256": "de1ceb77bf747a4ed9eb1e80968010e793e440d7b1cbbd8d5db0d91cf3cbf80d",
+      "status": "reviewed",
+      "translation": "| `geom_track_bar()` | `pos + y` | `\"identity\"`（配 `baseline`） | 围绕全基因组均值的正负偏差（`GC - 50%`） |\n"
+    },
+    "26": {
+      "source_sha256": "3c6d8120c4c27f61e130dc6c2b82898294c34ada083a608abba991c41a6bf0bb",
+      "status": "reviewed",
+      "translation": "| `geom_track_col()` | `pos + y` | `\"identity\"` | 非负计数、测序深度、分箱评分 |\n"
+    },
+    "27": {
+      "source_sha256": "62b8d8dcd0177e186a9e7a82f2b9758486a84a049d04512b3b674e076fa43c75",
+      "status": "reviewed",
+      "translation": "| `geom_track_tile()` | `pos + y` / 分类 `fill` | `\"identity\"`（配 `bounds = \"clip\"`） | 离散状态条带（`Core`、`Island`、`Mobile`、甲基化） |\n"
+    },
+    "28": {
+      "source_sha256": "1e395978fb1f2ff44eadf94db70e2f80b4dddaee29cf51bafd8959d05a686b7f",
+      "status": "reviewed",
+      "translation": "## 支系分组与外挂轨带排查清单 {#tracks-troubleshoot}\n"
+    },
+    "29": {
+      "source_sha256": "1f6827cbeba2f342de1fbc440c2156f8f0be2557bdb11cb3d9cbcc4ebad7e01b",
+      "status": "reviewed",
+      "translation": "- **把 `group_gap` 传给 `coord_spokes()` 报错：** 应把 `group_gap` 移入 `layout_sequences()` 并与 `group_by = seq_groups(...)` 并列书写（单位：度）。\n"
+    },
+    "30": {
+      "source_sha256": "473f66c25133fd96be3452e9ffba69d50c5dcf77c22657d5b877ed71d04a19f8",
+      "status": "reviewed",
+      "translation": "- **给 `layout_track()` 传 `axis_position = \"none\"` 报错：** 改为 `axis_position = \"start\"`（或 `\"end\"`/`\"both\"`），再用 `scale_for(scale_y_continuous(..., guide = \"none\"), tracks = \"<id>\")` 隐藏刻度。\n"
+    },
+    "31": {
+      "source_sha256": "06ba0a0854e67cb36576e62d04b5c68e559d2148aac9fed8faa11c618edda1b7",
+      "status": "reviewed",
+      "translation": "- **色块轨带超出 `pos = 1` 或 `pos = L` 边界：** 在 `geom_track_tile()` 中添加 `bounds = \"clip\"`。\n"
+    },
+    "32": {
+      "source_sha256": "ea80a3b12dd4d4afd29f6160aa21997cd1ce0d225df8200d2ab155931b9e7713",
+      "status": "reviewed",
+      "translation": "- **双侧轨带在中心轮毂处挤撞：** 把 `inner_radius` 提高至 `0.28–0.34`，适度减小 `gap`，或通过第二个 `layout_track()` 把第二条轨带堆叠到 `\"positive\"` 侧。\n"
+    },
+    "33": {
+      "source_sha256": "50790827f39dd7f85e50cef3417f9e5468b66700ea256ed2a99eacee5c6b30e6",
+      "status": "reviewed",
+      "translation": "- **覆盖度轨带一片空白或紧贴 `0`：** 确认 `geom_track_area()` 映射了区间列 `start` 与 `end`（而非单点 `pos`），并检查 `binwidth` 是否匹配基因组尺度（如 `50 kb` 噬菌体用 `5000`，而非 `50`）。\n"
+    },
+    "34": {
+      "source_sha256": "da9588d6c1846c737f861bc0f7f24e6cbedcbe696ff7de159a15ae91dc96a4a7",
+      "status": "reviewed",
+      "translation": "## 在不挤占扇区的前提下规划放射多轨带厚度预算 {#multitrack-budget}\n"
+    },
+    "35": {
+      "source_sha256": "9e239584e82d78d59b2aad0eb5159b6f4728f7ed53d3cb32c9d22c78ef7c5d53",
+      "status": "reviewed",
+      "translation": "往放射星图上挂定量轨带比往水平 `coord_collinear()` 上挂轨带更耗费空间，因为相邻辐条在靠近轮毂处会不断聚拢！给 `3–5` 条辐条叠加轨带时，请严格遵守**物理毫米预算**：\n"
+    },
+    "36": {
+      "source_sha256": "421e68dd0c47c22ca374e1abc353ebc07349d3130263f6f7a44421183f00602c",
+      "status": "reviewed",
+      "translation": "1. **保持单轨纤细克制（`thickness = 5–7 mm`、`gap = 2.0–3.0 mm`）：** 在 `160–200 mm` 宽的常规成图上，`6 mm` 厚的 GC% 面积轨或覆盖度条带既足够清晰，又不会侵占中心同源扇区。\n"
+    },
+    "37": {
+      "source_sha256": "44bc86560b35cb85ae8b92011b3d0253aaf78996b79ad645fef5b9236e70675a",
+      "status": "reviewed",
+      "translation": "2. **让定量轨带与主序列刻度分居两侧：** 把轨带挂在 `\"positive\"` 侧时，主刻度就放在 `\"negative\"` 侧（反之亦然），彻底杜绝 `60%` GC 刻度与 `40,000` 基因组坐标纠缠在一起。\n"
+    },
+    "38": {
+      "source_sha256": "40fb692aa2adde6a51a325dd702bba07aba406b5585f0fa05da3a52389254bee",
+      "status": "reviewed",
+      "translation": "3. **`>= 5` 辐星图每条辐条最多挂两条轨带：** 超过两条纤细轨带后，外端扇面会急剧膨胀而内侧夹角愈发局促。一旦确实需要纵向对齐 `4–6` 条平行组学轨带，请果断切换至 `coord_collinear()` 或 `coord_circular()`！\n"
+    },
+    "39": {
+      "source_sha256": "b373d5de2ddfa6373b57a8900b0697bda05cc383ceea4c4c54d6992db3ce9001",
+      "status": "reviewed",
+      "translation": "## 用 `seq_groups()` 让空白夹角传达系统发育层次 {#clade-story}\n"
+    },
+    "40": {
+      "source_sha256": "662024b3101ad0e48b02566a98cfa02a3f847bdb1e5f36195ba35e9f605e9278",
+      "status": "reviewed",
+      "translation": "真实比较分析中，若把四条或六条基因组均等地摆在 `90°` 或 `60°` 上，视觉上会暗示它们亲缘距离处处相等。在 `layout_sequences()` 中传入 **`group_by = seq_groups(by = \"clade\", order = c(\"Group 1\", \"Group 2\"))`** 并搭配 **`group_gap = 28`**（度），就能把扇区留白本身变成清晰的系统发育层次：同一支系成员紧凑靠拢，不同宿主支系或质粒不相容群之间则由醒目的宽阔夹角隔开。不过请保持 `group_gap` 克制在 `18°–36°` 之间——如果在四辐星图里盲目拉大到 `60°` 以上，组内邻居就会被压扁到不足 `30°`，连带与末端标签都会立刻挤作一团！\n"
+    },
+    "41": {
+      "source_sha256": "77ba1d3f750264caa4350f664b70212cc7c451fd0f1def7bfde58558eb26f3f0",
+      "status": "reviewed",
+      "translation": "## 按基因组真实尺度合理选择 `stat = \"coverage\"` 的分箱宽度 {#coverage-bins}\n"
+    },
+    "42": {
+      "source_sha256": "3b90b9661a195c11d053720259d3e265a8899aab757cb0da3ea0e3ae6d9b027a",
+      "status": "reviewed",
+      "translation": "将原始 GFF3 CDS 区间直接交给 `geom_track_area(..., stat = \"coverage\", binwidth = 5000)` 时，务必留意分箱宽度与序列长度的比例关系。在 `32–64 kb` 噬菌体上，`binwidth = 5000` 恰好切出 `7–13` 个干净分箱，既平滑又清晰地呈现出编码密集的结构模块与基因间调控低谷。但如果套到 `5 Mb` 细菌染色体上，`5000` 会产生 `1,000` 根密密麻麻的尖刺，印刷出来直接糊成一片实色！建议将 `binwidth` 设为**约占辐条总长的 `1/10` 至 `1/30`**，让每处波峰都清清楚楚。最后别忘了把覆盖度轨带的 Y 轴锁死在 `limits = c(0, 1)`（碱基覆盖比例），这样长度不一的多条辐条之间才能公平横向比较！\n"
+    },
+    "43": {
+      "source_sha256": "8907aa6c9c414dbcc82083696f40c8065f50e4c58275142d13b843d25d4b1be7",
+      "status": "reviewed",
+      "translation": "## 理解柱状轨带基线与双向偏差的生物学表达 {#bar-baseline}\n"
+    },
+    "44": {
+      "source_sha256": "8da92a426623db984d3eeb6dc4760758dbc328f5d11765f6c243a5b2a8427662",
+      "status": "reviewed",
+      "translation": "在 `geom_track_bar()` 中设置 **`baseline = 50`**，就能把平淡的 GC% 数值向量瞬间转化成鲜明的偏差叙事：高于阈值的区段（例如水平转移获得的高 GC 基因组岛）从基线向外伸展，低于 `50%` 的富 AT 移动元件则向骨架内侧回落。如果省略 `baseline`，柱条默认从 `0`（或坐标轴下限）起跳，整条噬菌体在 `42%` 到 `62%` 之间的关键波动就会显得几乎一马平川！把 `fill = gc > 50` 与克制的蓝橙双色（`#4E8BA6` 对 `#B54F39`）配对使用，更同时用**方向与颜色双重通道**编码 GC 偏移，让读者一秒看清异质区段。\n"
+    },
+    "45": {
+      "source_sha256": "05bc9de9a415717ebb99aeb983260cf393e5ad559cf2592f6e1ca59cfe770978",
+      "status": "reviewed",
+      "translation": "## 让多轨带小轴标题与主图例同样克制清爽 {#track-legends}\n"
+    },
+    "46": {
+      "source_sha256": "6454edd1d550ffbaaa35528e1934d68e59aa2777f3f35e1a359612a0967222f5",
+      "status": "reviewed",
+      "translation": "当同一根辐条同时挂上两条轨带（如 `spokes-track-bar-tile` 里的 `gc` 与 `class`、`\"GC%\"` 与 `\"Class\"`）时，请顺手审视每条轨带的小轴标题是否足够简短。因为 `axis_position = \"start\"` 会在每条辐条的 `pos = 1` 轮毂端都画出这条迷你轴，所以标题务必凝练（用 `\"GC%\"`、`\"CDS cov\"`，切忌写 `\"Mean coding sequence coverage per 5 kb bin\"` 之类冗长短句）；而对无需数字刻度的分类色块条带，只需 `scale_for(scale_y_continuous(limits = c(0, 1), guide = \"none\"), tracks = \"class\")`，即可安静收起刻度线同时完整保留颜色图例！\n"
     }
   }
 }

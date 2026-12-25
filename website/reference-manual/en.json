@@ -1,92 +1,90 @@
 {
-  "description": "Concise technical reference for all 180 exported ggchord functions and 3 native ggplot2 facet helpers, organized into 10 functional shelves. Use this manual to look up exact signatures, aesthetic roles, defaults, return structures, and error contracts. New to ggchord? Start with the Plotting guide and Data and operations.",
+  "description": "Reference manual for experienced ggchord users, organised into 10 functional chapters covering all 180 exported functions and 3 native ggplot2 facet helpers across 89 pages. New to ggchord? Start with the plotting guides and data tutorials.",
   "groups": {
-    "core": {
-      "title": "Core plot, mapping & facets",
-      "intro": "Plot constructor, explicit aesthetic mapping, layer identity helpers, native ggplot2 facets, and rendering policy.",
+    "setup_coords": {
+      "title": "Setup, coordinates, and layouts",
+      "intro": "Plot entry points, explicit aesthetic mapping, layer identifiers, native ggplot2 facets, all seven coordinate systems, and sequence/ring/pair/dotplot/grid layout controls.",
       "sections": {
-        "entry": "Plot entry, mapping & layer identity",
-        "facets": "Facets & rendering policy"
-      }
-    },
-    "coordinates": {
-      "title": "Coordinates & layout controls",
-      "intro": "All seven coordinate systems paired directly with their sequence, ring, pair, dotplot, grid, and annotation layout patches.",
-      "sections": {
-        "coords": "Coordinate systems (coord_*)",
-        "layouts": "Sequence, ring, pair, dotplot & grid layouts"
+        "entry": "Plot setup, mapping, and facets",
+        "coords": "Coordinate systems",
+        "layouts": "Sequence, ring, pair, dotplot, and grid layouts"
       }
     },
     "geoms": {
-      "title": "Geoms: backbones, features, links & grids",
-      "intro": "Geometric layers for sequence backbones, residues, interval/site/cut features, shape specifications, links, dotplots, character grids, and annotations.",
+      "title": "Sequence, feature, link, and grid geoms",
+      "intro": "Backbones, break markers, residues, interval/site/cut features, shape specifications, ribbons and lines, dotplot marks, alignment grids, consensus rows, and logos.",
       "sections": {
-        "sequence": "Backbones, breaks & residues",
-        "features": "Interval features, sites, cuts & shape specs",
-        "links": "Interval ribbons & point links",
-        "dotplot_grid": "Dotplot & character grid layers",
-        "annotations": "Scale bars & strand polarity ends"
-      }
-    },
-    "labels_positions": {
-      "title": "Labels, positions & stats",
-      "intro": "Sequence and feature label layers, fixed/repel placement engines, lane/offset position adjustments, and coverage/link statistical layers.",
-      "sections": {
-        "labels": "Sequence, feature & site labels and placement engines",
-        "positions": "Offset, lane-packing & spread position adjustments",
-        "stats": "Coverage & link statistical summaries"
+        "sequence": "Backbones, breaks, and residues",
+        "features": "Features, sites, cuts, and shape specs",
+        "links": "Interval ribbons and point links",
+        "dotplot_grid": "Dotplot and alignment grid layers"
       }
     },
     "tracks": {
-      "title": "Quantitative tracks",
-      "intro": "Track band containers and quantitative track geometries for point/line series, bars, areas, tiles, and full-band intervals.",
+      "title": "Quantitative data tracks",
+      "intro": "Track band containers, fitted range lookup, and point, line, path, step, bar, area, tile, and interval track layers.",
       "sections": {
-        "containers": "Track bands & shared containers",
-        "geoms": "Point/line series & bar/area/tile/interval geoms"
+        "containers": "Track containers and value ranges",
+        "geoms": "Track geometry layers"
+      }
+    },
+    "labels_annotations": {
+      "title": "Labels and annotations",
+      "intro": "Sequence, group, feature, site, and cut labels, fixed/repelled label placement, sequence scale bars, strand-end annotations, and view-level annotation layout.",
+      "sections": {
+        "labels": "Sequence, feature, and site labels",
+        "annotations": "Scale bars, end marks, and annotation layout"
+      }
+    },
+    "positions_stats": {
+      "title": "Positions and statistical layers",
+      "intro": "Offset, lane-stacking, strand/transcript/frame grouping, and site-spreading adjustments, plus coverage and link-bundling/density statistics.",
+      "sections": {
+        "positions": "Offset, lane, and spread adjustments",
+        "stats": "Coverage and link summary statistics"
       }
     },
     "scales_themes": {
-      "title": "Scales, axes, palettes & themes",
-      "intro": "Scoped visual and track Y scales, sequence position axes, semantic colour/fill scale pairs, preset palettes, and publication themes.",
+      "title": "Scales, axes, palettes, and themes",
+      "intro": "Scoped layer/track scales, sequence position axes, semantic colour/fill scale pairs, preset palettes, and publication-ready themes.",
       "sections": {
-        "scope_axes": "Scale scope & sequence position axes",
-        "colour_scales": "Semantic colour & fill scale pairs",
-        "palettes": "Preset colour palettes",
+        "scope_axes": "Scale scoping and sequence position axes",
+        "colour_scales": "Colour and fill scales",
+        "palettes": "Preset palettes",
         "themes": "Themes"
       }
     },
-    "fusion": {
-      "title": "Multi-view Fusion composition",
-      "intro": "Compose independently built plots into linked multi-panel layouts with cross-panel ribbons and automatic or manual magnification.",
+    "fusion_inspect": {
+      "title": "Multi-view composition, queries, and preview",
+      "intro": "Combine independent plots into linked Fusion layouts with zoom panels, export and measure final geometry, map positions back to source records, diagnose issues, and preview at print size.",
       "sections": {
-        "compose": "Composition, panel grids & magnification"
+        "compose": "Fusion composition and magnification",
+        "inspect": "Export, measurement, coordinate lookup, and preview"
       }
     },
     "readers": {
       "title": "File readers",
-      "intro": "Read standard bioinformatics formats into canonical ggchord tables without running external alignment or sequence inference.",
+      "intro": "Read common bioinformatics file formats into ggchord-ready tables without running implicit alignment or inference during plotting.",
       "sections": {
-        "seq_ann": "Sequences, annotations & variants (FASTA, GenBank, GFF3, VCF)",
-        "alignments": "Pairwise & multiple alignments (BLAST, PAF, chain, delta, MAF)",
-        "bed_signals": "BED intervals & quantitative signals (BED, BEDPE, bedGraph, BigWig)"
+        "seq_ann": "Sequences, annotations, and variants",
+        "alignments": "Pairwise and multiple alignments",
+        "bed_signals": "BED intervals and quantitative signals"
       }
     },
-    "data_ops": {
-      "title": "Data preparation, filtering & sequence analysis",
-      "intro": "Table constructors, validators, link reduction, window focusing, motif/cut search, CDS projection, alignment statistics, and k-mer matching.",
+    "data_prep": {
+      "title": "Data construction, validation, and table utilities",
+      "intro": "Standard table containers and converters, alignment cell expansion, validation and cleaning, link filtering/merging/bundling, and window focusing.",
       "sections": {
-        "construct_validate": "Containers, constructors & validation",
-        "links_loci": "Link reduction, clustering, loci & window focus",
-        "search_project": "Primers, restriction cuts, common features, CDS & projection",
-        "stats_kmers": "Alignment & sequence statistics and k-mer matches"
+        "construct_validate": "Containers, converters, and validation",
+        "links_loci": "Link consolidation and locus focusing"
       }
     },
-    "inspect": {
-      "title": "Measurement, queries, export & preview",
-      "intro": "Inspect fitted track domains, export and measure placed geometry, map source or alignment positions, diagnose layout issues, and preview at exact export dimensions.",
+    "sequence_analysis": {
+      "title": "Sequence analysis, motif search, and projection",
+      "intro": "Primer and restriction-site lookup, common feature detection, CDS assembly and translation, cross-coordinate projection, alignment/sequence summaries, and exact k-mer matching.",
       "sections": {
-        "measure_query": "Layout export, measurement, diagnostics, position queries & track limits",
-        "preview": "Sized static preview"
+        "search_project": "Primers, cuts, CDS, and projection",
+        "stats_kmers": "Alignment/sequence statistics and k-mer matches"
       }
     }
   },
@@ -988,19 +986,17 @@
     },
     "geom_seq_label": {
       "title": "Label reference sequences",
-      "intro": "Label reference sequences.",
+      "intro": "Place one text label per sequence (or displayed window) along its backbone path.",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
-          "in_prose": [
-            "format",
-            "default"
-          ]
+          "description": "Local aesthetic mapping from `aes()`. `NULL` uses the default `label = seq_id`. When `inherit.aes = TRUE`, global mappings are evaluated on the reference table; local mappings override matching aesthetics.",
+          "in_prose": []
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "Optional reference table or function selecting from the registered reference."
+          "description": "Reference table subset, or a function that receives the plot reference table and returns the rows to label. `NULL` labels all displayed sequences. Extra columns can supply custom label text, matched by `seq_id` (or `instance_id`).",
+          "in_prose": []
         },
         {
           "format": "identity / position_offset",
@@ -1008,16 +1004,17 @@
         },
         {
           "format": "named arguments",
-          "description": "Additional named visual styles and parameters accepted by this layer."
+          "description": "Fixed text styling (`colour`, `size` in mm, `family`, `fontface`, `angle`, `hjust`, `vjust`, `alpha`, `lineheight`) and leader-line styling (`segment_colour`, `segment_linewidth`, `segment_linetype`, `segment_alpha`).",
+          "in_prose": []
         },
         {
           "format": "character / auto_layer / NULL",
-          "description": "Bound source layer identifier, `auto_layer()` for unique auto-binding, or `NULL` for standalone data.",
+          "description": "Target backbone layer ID to bind to. `auto_layer()` selects the unique compatible layer automatically; `NULL` disables layer binding.",
           "in_prose": []
         },
         {
           "format": "character / NULL",
-          "description": "Selects which paired strand member (`\"first\"`, `\"second\"`, or custom ID) receives this layer.",
+          "description": "Selects which member of a paired-strand layout (`\"first\"`, `\"second\"`, or custom ID) receives labels.",
           "in_prose": []
         },
         {
@@ -1030,49 +1027,56 @@
         },
         {
           "format": "character(1)",
-          "description": "Choose `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"`. Automatic leaders connect displaced labels where appropriate."
+          "description": "How to draw a connector when text is moved away from its anchor: `\"auto\"` (default), `\"none\"`, `\"straight\"`, or `\"elbow\"`.",
+          "in_prose": []
         },
         {
           "format": "logical",
-          "description": "Suppress warnings for missing observations that the layer can omit."
+          "description": "If `FALSE` (default), warn when rows with missing aesthetics are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
         },
         {
           "format": "logical / named logical",
-          "description": "Logical or named logical indicating whether the layer contributes legend keys."
+          "description": "Whether this layer adds legend keys. Defaults to `FALSE`. Pass a named logical vector to toggle individual aesthetics.",
+          "in_prose": []
         },
         {
           "format": "logical",
-          "description": "Whether to inherit plot mappings and evaluate them on the layer data."
+          "description": "If `TRUE` (default), inherit global mappings from `ggchord()`; set to `FALSE` when global aesthetics refer to columns not present in the reference table.",
+          "in_prose": []
         },
         {
           "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
+          "description": "Optional unique identifier for referencing this layer elsewhere in the plot. Defaults to `auto_id()`.",
+          "in_prose": []
         }
       ],
-      "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Place text on the registered paths with physical offsets and the declared alignment. Labels may use a suitable subset. Reference labels do not define a new sequence dictionary.",
-      "errors": "Missing reference IDs and incompatible coordinate or label settings are rejected.",
+      "value": "A ggplot2 layer that adds sequence labels to a `ggchord()` plot.",
+      "details": "Works with sequence-path coordinates (`coord_chord()`, `coord_collinear()`, `coord_spokes()`, `coord_sankey()`, and single-sequence `coord_circular()`).\n\n- Default label text is `seq_id`; use `aes(label = ...)` for another column from the reference table.\n- When a sequence is split into multiple display windows, each window receives its own label. Pass a subset containing `instance_id` to `data` if you only want to label selected windows.\n- Set `label_layout = label_fixed(orientation = \"tangent\")` to align text along the backbone while keeping labels upright after rotation or reversal.",
+      "errors": "- Errors if the plot has no sequence reference data.\n- Errors if `anchor = \"circle_center\"` is used outside a single-sequence circular panel, or combined with a non-identity `position` or repelled layout.\n- Errors if inherited global aesthetics reference columns that do not exist in the reference table.",
       "roles": [
-        "Label text.",
-        "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
+        "Label text (`label`, defaults to `seq_id`).",
+        "Text styles: `colour`, `size`, `family`, `fontface`, `angle`, `alpha`."
       ],
-      "example_setup": ""
+      "example_setup": "Define two linear sequences (`A`: 1,000 bp; `B`: 800 bp) and label them in a collinear layout and a chord layout.",
+      "example_steps": [
+        "In `coord_collinear()`, `anchor = \"start\"` pins each label to the left end of its sequence, while `offset = 6` and `offset_along = 4` nudge it above and slightly inward in mm. `fit = \"labels\"` expands the viewport so nothing is clipped.",
+        "In `coord_chord()`, `label_fixed(orientation = \"tangent\", offset = 4)` turns each label to follow its curved arrow while keeping the text upright."
+      ]
     },
     "geom_seq_label_circle_center": {
-      "title": "Place a label at the centre of a circular reference",
-      "intro": "Place a label at the centre of a circular reference.",
+      "title": "Label the centre of a circular plot",
+      "intro": "Shortcut around `geom_seq_label()` that centres text inside a single-sequence circular ring.",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
-          "in_prose": [
-            "format",
-            "default"
-          ]
+          "description": "Local aesthetic mapping from `aes()`. `NULL` uses the default `label = seq_id`. When `inherit.aes = TRUE`, global mappings are evaluated on the reference table; local mappings override matching aesthetics.",
+          "in_prose": []
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "Optional reference table or function selecting from the registered reference."
+          "description": "Reference table subset, or a function that receives the plot reference table and returns the rows to label. `NULL` labels all displayed sequences. Extra columns can supply custom label text, matched by `seq_id` (or `instance_id`).",
+          "in_prose": []
         },
         {
           "format": "identity",
@@ -1080,16 +1084,17 @@
         },
         {
           "format": "named arguments",
-          "description": "Additional named visual styles and parameters accepted by this layer."
+          "description": "Fixed text styling (`colour`, `size` in mm, `family`, `fontface`, `angle`, `hjust`, `vjust`, `alpha`, `lineheight`) and leader-line styling (`segment_colour`, `segment_linewidth`, `segment_linetype`, `segment_alpha`).",
+          "in_prose": []
         },
         {
           "format": "character / auto_layer / NULL",
-          "description": "Bound source layer identifier, `auto_layer()` for unique auto-binding, or `NULL` for standalone data.",
+          "description": "Target backbone layer ID to bind to. `auto_layer()` selects the unique compatible layer automatically; `NULL` disables layer binding.",
           "in_prose": []
         },
         {
           "format": "character / NULL",
-          "description": "Selects which paired strand member (`\"first\"`, `\"second\"`, or custom ID) receives this layer.",
+          "description": "Selects which member of a paired-strand layout (`\"first\"`, `\"second\"`, or custom ID) receives labels.",
           "in_prose": []
         },
         {
@@ -1098,46 +1103,53 @@
         },
         {
           "format": "logical",
-          "description": "Suppress warnings for missing observations that the layer can omit."
+          "description": "If `FALSE` (default), warn when rows with missing aesthetics are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
         },
         {
           "format": "logical / named logical",
-          "description": "Logical or named logical indicating whether the layer contributes legend keys."
+          "description": "Whether this layer adds legend keys. Defaults to `FALSE`. Pass a named logical vector to toggle individual aesthetics.",
+          "in_prose": []
         },
         {
           "format": "logical",
-          "description": "Whether to inherit plot mappings and evaluate them on the layer data."
+          "description": "If `TRUE` (default), inherit global mappings from `ggchord()`; set to `FALSE` when global aesthetics refer to columns not present in the reference table.",
+          "in_prose": []
         },
         {
           "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
+          "description": "Optional unique identifier for referencing this layer elsewhere in the plot. Defaults to `auto_id()`.",
+          "in_prose": []
         }
       ],
-      "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use this layer for a single-reference Circular panel. The reference owns the position; text content and styling remain independent. Label size is physical.",
-      "errors": "A panel with multiple references or a different projection cannot supply the required centre.",
+      "value": "A ggplot2 layer that places centred text inside a `coord_circular()` plot.",
+      "details": "Equivalent to calling `geom_seq_label(anchor = \"circle_center\", leader = \"none\", label_layout = label_fixed(orientation = \"horizontal\", offset = 0), ...)`. Only works in `coord_circular()` panels that contain exactly one sequence.",
+      "errors": "- Errors if the panel has multiple sequences or uses a coordinate system without a single ring centre (such as Chord, Collinear, Spokes, Sankey, Grid, or Dotplot).\n- Errors if paired with a non-identity `position` or a repelled `label_layout`.",
       "roles": [
-        "Label text.",
-        "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
+        "Label text (`label`, defaults to `seq_id`).",
+        "Text styles: `colour`, `size`, `family`, `fontface`, `angle`, `alpha`."
       ],
-      "example_setup": "Draw a circular 1,000 bp reference and place its sequence identifier centred inside the ring."
+      "example_setup": "Subset to the single sequence `A` (1,000 bp) and place its identifier at the centre of the ring.",
+      "example_steps": [
+        "With `size = 5`, `geom_seq_label_circle_center()` prints `A` horizontally at the exact centre of the circular ring with no offset or leader line."
+      ]
     },
     "geom_seq_group_label": {
-      "title": "Label sequence groups across coordinates",
-      "intro": "Draw group titles and optional brackets for sequence groups defined with `seq_groups()`.",
-      "value": "A ggchord group-label layer object.",
-      "details": "Works across continuous coordinates, `coord_grid()`, and `coord_dotplot()` (selecting `\"x\"`, `\"y\"`, or `\"both\"` via `axis`), reserving physical space in shared layout.",
-      "errors": "Signals an error if `axis` is invalid for the coordinate system or if no grouping is declared when required.",
-      "example_setup": "Grouped collinear sequences annotated with `geom_seq_group_label()`.",
+      "title": "Label sequence groups",
+      "intro": "Draw titles and optional spanning brackets for sequence groups defined with `seq_groups()` or `group_by`.",
+      "value": "A ggplot2 layer that draws group labels (and optional brackets) across supported coordinates.",
+      "details": "Works with Chord, Collinear, Spokes, Sankey, Grid (`layout_grid(group_by = ...)`), and Dotplot (`layout_dotplot(x_group_by = ..., y_group_by = ...)`).\n\n- Group summaries are built automatically with columns `seq_group_id`, `n_members`, `n_sequences`, and `total_length`. You can map any of them in `aes()`, e.g. `aes(label = paste0(seq_group_id, \" (n=\", n_sequences, \")\"))`.\n- On Dotplot axes, `side` must be `\"top\"`/`\"bottom\"` for `axis = \"x\"` and `\"left\"`/`\"right\"` for `axis = \"y\"`. On Grid views, `side` must be `\"left\"` or `\"right\"`.\n- On Sankey and wrapped Grid views, `repeat_labels` controls whether labels repeat on both sides or every wrapped block (`NULL` follows the layout default).",
+      "errors": "- Errors if no grouping has been declared via `layout_sequences(group_by = ...)`, `layout_grid(group_by = ...)`, or `layout_dotplot(*_group_by = ...)`.\n- Errors if `data` lacks `seq_group_id`, contains duplicate group keys, or names an unknown group.\n- Errors if `position` is not `\"identity\"`, or if `side` is incompatible with the target axis/coordinate.",
+      "example_setup": "Create two sequences (`A`: 20 bp, `B`: 30 bp) sharing `sample = \"one\"`, group them in `layout_sequences()`, and draw the group title.",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic and source-role mapping created with `aes()`.",
+          "description": "Local aesthetic mapping evaluated on the **group summary table** (`seq_group_id`, `n_members`, `n_sequences`, `total_length`). Positional shorthand maps directly to `label`. If `NULL`, `label` defaults to `seq_group_id`.",
           "in_prose": []
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "Layer observation table, function, or `NULL` to inherit from the plot or bound layer.",
+          "description": "Optional table of extra per-group metadata keyed by unique `seq_group_id` values, or a function that receives the group summary table and returns the rows to label. `NULL` labels every displayed group.",
           "in_prose": []
         },
         {
@@ -1147,17 +1159,17 @@
         },
         {
           "format": "named arguments",
-          "description": "Additional fixed visual aesthetics or coordinate/layer options passed by name.",
+          "description": "Fixed text styling (such as `colour`, `size`, `family`, `fontface`, `alpha`) and `bracket_linewidth` (default `0.3`).",
           "in_prose": []
         },
         {
           "format": "character / NULL",
-          "description": "Target axis selector (`\"x\"`, `\"y\"`, or `\"both\"`) for Dotplot group labels or layout.",
+          "description": "Dotplot axis to annotate: `\"x\"`, `\"y\"`, or `\"both\"`. Ignored outside `coord_dotplot()`; `NULL` annotates both grouped axes.",
           "in_prose": []
         },
         {
           "format": "character",
-          "description": "Normal side relative to the backbone (`\"positive\"`, `\"negative\"`, `\"both\"`, `\"inside\"`, `\"outside\"`).",
+          "description": "Where to place group labels relative to the sequences: `\"auto\"`, `\"inside\"`, `\"outside\"`, `\"start\"`, `\"end\"`, `\"top\"`, `\"bottom\"`, `\"left\"`, or `\"right\"`. Valid choices depend on the coordinate system and axis.",
           "in_prose": []
         },
         {
@@ -1171,38 +1183,41 @@
           "in_prose": []
         },
         {
-          "format": "logical / character / NULL",
-          "description": "Whether and how to draw a grouping bracket spanning repeated or grouped items.",
+          "format": "logical",
+          "description": "If `TRUE`, draw a spanning bracket alongside each group label. Defaults to `FALSE`.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / NULL",
+          "description": "Whether to repeat group labels on mirrored Sankey sides or wrapped Grid blocks. `NULL` uses the coordinate default.",
           "in_prose": []
         },
         {
           "format": "logical",
-          "description": "Whether to repeat group or sequence labels across wrapped Grid blocks.",
+          "description": "If `FALSE` (default), warn when rows with missing aesthetics are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Whether this layer adds legend keys. Defaults to `FALSE`.",
           "in_prose": []
         },
         {
           "format": "logical",
-          "description": "Whether to drop rows with missing values silently.",
+          "description": "Defaults to `FALSE` because global plot mappings usually target sequence or feature columns rather than the group summary table.",
           "in_prose": []
         },
         {
-          "format": "logical",
-          "description": "Whether this layer should contribute to legends.",
-          "in_prose": []
-        },
-        {
-          "format": "logical",
-          "description": "Whether to inherit compatible non-overridden mappings from `ggchord()`.",
-          "in_prose": []
-        },
-        {
-          "format": "character / auto_id",
-          "description": "Stable identifier for this layer, ring, or annotation.",
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Optional unique identifier for referencing this layer elsewhere in the plot. Defaults to `auto_id()`.",
           "in_prose": []
         }
       ],
       "roles": [
-        "Group label text (`label`, optional; defaults to the group identifier)."
+        "Label text (`label`, defaults to `seq_group_id` from the group summary table)."
+      ],
+      "example_steps": [
+        "`layout_sequences(group_by = \"sample\")` creates group `\"one\"` and produces the internal group summary table with key `seq_group_id`. Here `aes(seq_group_id)` maps `label = seq_group_id` explicitly; omitting `aes()` gives the same result. `fit = \"labels\"` reserves margin space so the group label is never clipped."
       ]
     },
     "geom_seq_break": {
@@ -8570,24 +8585,36 @@
       }
     },
     "geom_seq_label": {
-      "intro": "Label a registered reference along its path with `geom_seq_label()`. Use `geom_seq_label_circle_center()` for text at the centre of a single-reference circular map. It sets `anchor = \"center\"` with the same horizontal fixed layout as the general entry point.\n\nThe first example takes the labels from the `seq_id` column. Its two arrows follow arcs labelled A and B. The second example puts the name of a single circular reference inside its ring.",
+      "intro": "Add labels to sequence backbones or sequence groups using three layers:\n\n- `geom_seq_label()` places one label per sequence (or displayed window instance) along its backbone path.\n- `geom_seq_label_circle_center()` is a shortcut for single-sequence circular plots that centres text inside the ring (`anchor = \"circle_center\"`, `leader = \"none\"`, horizontal text with `offset = 0`).\n- `geom_seq_group_label()` labels sequence groups declared with `seq_groups()` or `group_by`, with optional spanning brackets across Chord, Collinear, Spokes, Sankey, Grid, and Dotplot views.",
       "arguments": {
-        "anchor": "Only in `geom_seq_label()`. Choose `\"start\"`, `\"middle\"` (default) or `\"end\"` on the reference path, or `\"center\"` for the centre of a circular map. The centre shortcut fixes this argument to `\"center\"`.",
-        "position": "Defaults to `\"identity\"`. Use [`position_offset()`](position_offset.html#api-position_offset) to offset a path label. Centre labels require the identity Position.",
-        "label_layout": "Path labels default to `label_fixed(orientation = \"horizontal\", offset = 3)`, in millimetres. Centre labels use a zero offset and require a fixed layout. To align a path label with the reference, use [`label_fixed()`](label_fixed.html#api-label_fixed) with `orientation = \"tangent\"`."
+        "anchor": "Where along the sequence or group the label attaches. `geom_seq_label()` accepts `\"start\"`, `\"center\"` (default), `\"end\"`, or `\"circle_center\"` (single-sequence circular plots only). `geom_seq_label_circle_center()` always fixes this to `\"circle_center\"`. `geom_seq_group_label()` accepts `\"start\"`, `\"center\"` (default), or `\"end\"` across the span of the group.",
+        "position": "Defaults to `\"identity\"`. For `geom_seq_label()`, pass [`position_offset()`](position_offset.html#api-position_offset) to shift labels along or off the backbone. `geom_seq_label_circle_center()` and `geom_seq_group_label()` require `\"identity\"`.",
+        "label_layout": "Controls text orientation and physical offset (in mm). `geom_seq_label()` defaults to `label_fixed(orientation = \"horizontal\", offset = 3)`; use `orientation = \"tangent\"` in [`label_fixed()`](label_fixed.html#api-label_fixed) to follow a curved backbone. `geom_seq_label_circle_center()` defaults to `label_fixed(orientation = \"horizontal\", offset = 0)`. `geom_seq_group_label()` uses the numeric `offset` (in mm) when provided, falling back to coordinate-specific defaults (2 mm on path and Grid views, and 3–25 mm on Dotplot axes depending on `side` and sequence count)."
       },
-      "roles": "Both read the registered reference. Without a label mapping, the label is the reference `seq_id`. Use `aes(label = ...)` for text from the reference table. Each selected display instance can get its own label. Text aesthetics include `colour`, `size`, `family`, `fontface`, `angle` and `alpha`.",
-      "details": "Both return a ggplot2 layer. Path labels work with sequence-path coordinates. For centre text, use [`coord_circular()`](coord_circular.html#api-coord_circular), which requires one effective reference per panel.",
-      "example_intro": "Place a label at the start of each reference in a collinear view, then use the centre of a circular view.",
+      "roles": "**`geom_seq_label()` and `geom_seq_label_circle_center()`** evaluate `mapping` on the sequence reference table (default label: `seq_id`). Map another column with `aes(label = ...)`, and style text with `colour`, `size`, `family`, `fontface`, `angle`, or `alpha`.\n\n**`geom_seq_group_label()`** evaluates `mapping` on an automatically generated **group summary table** containing four columns: `seq_group_id` (group name), `n_members` (displayed instances/rows in the group), `n_sequences` (distinct source sequences), and `total_length` (summed length of group members). When `mapping` is omitted, `label` defaults to `seq_group_id`.",
+      "value": "A ggplot2 layer that can be added to a `ggchord()` plot with `+`.",
+      "details": "All three layers read layout data that has already been declared in the plot; they never modify sequence records, order, or lengths.",
+      "example_intro": "The first example places labels along linear and circular sequence paths, the second centres a label inside a single plasmid-style ring, and the third labels a sequence group created by `layout_sequences(group_by = ...)`.",
       "examples": {
         "geom_seq_label": {
-          "title": "Label the two sequences",
-          "description": "With the default mapping, the labels show the reference identifiers A and B."
+          "title": "Label sequences along linear and curved backbones",
+          "description": "Use `anchor` and `label_layout` to control where each sequence name sits and whether it stays horizontal or follows the arc."
         },
         "geom_seq_label_circle_center": {
-          "title": "Label the centre of a circle",
-          "description": "Use one reference and add a larger label at the centre of the circle."
+          "title": "Centre a label inside a circular plot",
+          "description": "Subset to a single sequence and use `geom_seq_label_circle_center()` to place its title at the origin of the ring."
+        },
+        "geom_seq_group_label": {
+          "title": "Label a sequence group",
+          "description": "Group sequences with `layout_sequences(group_by = \"sample\")`. The layer reads the generated group summary table, whose key column is `seq_group_id`."
         }
+      },
+      "related_notes": {
+        "geom_seq": "Draw the sequence backbone that these labels attach to.",
+        "seq_groups": "Declare named sequence groups, order, and orientation before labelling them.",
+        "layout_sequences": "Attach `group_by = ...` and `group_gap` so `geom_seq_group_label()` has groups to annotate.",
+        "label_fixed": "Set fixed orientation (`\"horizontal\"` or `\"tangent\"`) and mm offsets via `label_layout`.",
+        "coord_circular": "Required coordinate system for `geom_seq_label_circle_center()` (one sequence per panel)."
       }
     },
     "geom_track": {

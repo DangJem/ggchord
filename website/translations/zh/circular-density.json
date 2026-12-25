@@ -1,65 +1,280 @@
 {
-  "source_sha256": "1c423c12b388f51b53fbdfc6e97d25e459240df1414855f9f06ef27af120fa52",
+  "source_sha256": "afe3fb933122b15cebf34708d89411f38707cf56a293fa6b5457985d28642a11",
   "blocks": {
     "0": {
-      "source_sha256": "95aa1a7b9c7a7aa67ac6619e1761c2500a4d82b9530e092cc9b9af59f93412e1",
+      "source_sha256": "c68a675bdfcf5027d15f67bf45f54a352b827dbd7c8f62dcb245de70cad75618",
       "status": "reviewed",
-      "translation": "高密度质粒图往往容得下所有特征箭头，却放不下全部文字名称。在盲目拉大画布之前，先明确读者必须认出哪些注释，保留全部特征本体不删减，再善用 `ggchord` 的圆图标签控制项系统性消除碰撞。\n"
+      "translation": "一张高密度质粒图往往容得下几十条弯曲特征箭头，却很难同时把所有名字舒舒服服地印在周界上。与其删掉真实特征或把字号缩到看不清，不如**保留全部实体形状**，再系统运用 `ggchord` 的**子集标签筛选**、**区域预设**、**重复聚合**以及**实测尺寸布局诊断**。\n"
     },
     "1": {
       "source_sha256": "cd013a8ffff41f606aee122203b0ef9a36a78ca1f0ca025a1dc27592ffaa4262",
       "status": "reviewed",
-      "translation": "## 保留全部特征几何，只标注精选子集 {#geometry}\n"
+      "translation": "## 只给精选子集加标签，绝不丢弃实体特征 {#geometry}\n"
     },
     "2": {
-      "source_sha256": "773471b90c90229dfdd1911fa5deba0634c2aa438a3a66f6eb2288ad247b601e",
+      "source_sha256": "d22418404ef6bb943b459ccfbf136739c66eb6a3349cb2781a9b8f66316aaf9e",
       "status": "reviewed",
-      "translation": "下例中，三个重叠区间集中在 24–32 bp 附近。我们先用 `geom_feature(id = \"features\")` 绘制**全部三条**特征以保持完整的分道几何，再仅将第一条和第三条记录（通过 `feature_id` 对应）传入 `geom_feature_label(layer = \"features\")`：\n"
+      "translation": "下例中三条重叠区间挤在 `24–32` 碱基附近。让 `geom_feature(id = \"features\")` 完整绘制**全部三条**特征以忠实保留车道几何，再通过稳定键 **`feature_id`** 只将第 1、第 3 行传入 `geom_feature_label(layer = \"features\")`：\n"
     },
     "4": {
-      "source_sha256": "5d78c96ead660b85f395b7418323ef36b40e4c9967eff24b3171f08608a4a307",
+      "source_sha256": "b10523d564b571684d25deef237cf1632b8d7233552779401d12fe0c748c2205",
       "status": "reviewed",
-      "translation": "绘制全部三个特征本体并只附加这两处名称，沿每条引线核对各自归属的特征轨道：\n"
+      "translation": "运行完整示例并顺着每根细腻引线精准追回各自对应的同心车道：\n"
     },
     "6": {
-      "source_sha256": "5467f9b3ee2f1c3ab0344ba0f008ffa787cc22950ac98f4249b75e6f50a12ec4",
+      "source_sha256": "df455a6e39f1ebcfef0fd8ae9d9d1515c373488032a7aac688a501e7603fc152",
       "status": "reviewed",
-      "translation": "## 驾驭高密度质粒图的三个关键控制项 {#full}\n"
+      "translation": "这套原则平滑扩展至 `pUC19` 或 `pETDuet-1` 等真实载体：隐藏冗余 `\"hypothetical\"` 文字，绝不会删改质粒上的任何真实物理箭头！\n"
     },
     "7": {
-      "source_sha256": "f43d80046b18ef58b71091d66aa32b5d59f51b2f6e0620cc9068176ae7fa08b3",
+      "source_sha256": "5995e0b727d743e177c870daa1b14c0b858f25f5d2cab804b613c79f17a231a1",
       "status": "reviewed",
-      "translation": "扩展到 [pUC19](case-circular.md) 或 [pETDuet-1](plasmid-duet.md) 等真实载体时，以下三个参数最能解决问题：\n"
+      "translation": "## 用 `repeats = \"collect\"` 合并拥挤的同名重复标注 {#repeats}\n"
     },
     "8": {
-      "source_sha256": "bc7a4ad2f064cd7d12c5809c7bec915a1abf770f0916c63feddb375770f72b36",
+      "source_sha256": "8d26c2fcf264dee9f0bba575e90ef78054b45fae37345420d29df320a368bf28",
       "status": "reviewed",
-      "translation": "1. **`layout_annotations(preset = \"circular_inside\")`**：启用专为质粒图调优的环内+环外联合标签预设。\n"
-    },
-    "9": {
-      "source_sha256": "b12a8cae338ff2494a87e8f1a8efcc276fd5ac630628841f014c5ffae6afd46d",
-      "status": "reviewed",
-      "translation": "2. **`geom_feature_label(..., repeats = \"collect\")`**：将标签相同的邻近重复特征合并为同一括线与计数标注，避免重复文字堆叠。\n"
+      "translation": "当两处或多处邻近特征共享完全相同的文字（例如 `pRep` 上 `120–140` 与 `145–165 bp` 处的两个 `EcoRI` 位点），可在 `geom_feature_label()` 中传入 **`repeats = \"collect\"`**：\n"
     },
     "10": {
-      "source_sha256": "aac3e41eca9e07266556291111f1668b132a3f50e4ecb9138744deeb02f25a0a",
+      "source_sha256": "712182d044978b497de158feb5682d3dff36fa87b66a96f93fb013ce3d763f29",
       "status": "reviewed",
-      "translation": "3. **`label_repel(region = \"on_feature\", fallback = c(\"inside\", \"outside\"))`**：优先把名称直接放在箭头本体上，仅在空间不足时依次优雅回退到环内或环外引线标注。\n"
+      "translation": "从上方实渲 PNG 建立一个诚实预期：**`repeats = \"collect\"` 会在标注真正互相挤压争抢空间时，将相邻同名标签收拢进共享括号。** 在这个空旷的 `1,000 bp` 圆环上，两枚 `EcoRI` 标签本身毫无拥挤冲突，因此 `ggchord` 保留了各自直指对应色条的清晰引线；一旦换到排满 `40+` 元件的高密度真实载体，`repeats = \"collect\"` 便会自动聚合邻近同名标注以省出宝贵外圈留白！\n"
     },
     "11": {
-      "source_sha256": "2211f6d18fe8b41e62ea3b3be8fb539f4a48dcf2bd9ee57f15525312afa90f69",
+      "source_sha256": "eea4bcf65a00ec080f365607ea6b9e7d16bfec76f0dd6d430ab57d2e2200967b",
       "status": "reviewed",
-      "translation": "## 在目标物理尺寸下审计拥挤区域 {#size}\n"
+      "translation": "## 驾驭高密度真实质粒图的三大主力控制 {#full}\n"
     },
     "12": {
-      "source_sha256": "08dd145c2064be036e7ccea516077f40d589253a34301ce34fab02f0e1b15c75",
+      "source_sha256": "252760eb1b79e709217cde8720373b412764126df6df0f33d90c2b0305ea8a60",
       "status": "reviewed",
-      "translation": "务必在目标导出尺寸下运行 **`diagnose_ggchord(p, width = 10, height = 8, units = \"in\")`** 检查排布：它会明确列出任何未能落位或越界的注释，便于有针对性地调整 `offset`、`fallback`、`fit` 或画布大小。拉大 RStudio 预览窗口截图只会复用旧布局——只要设备、字体或尺寸有变，就应重新测算。\n"
+      "translation": "从教学小环迈向 [pUC19](case-circular.md) 或 [pETDuet-1](plasmid-duet.md) 这类 13 个真实载体发表图时，下面三项参数扛起大半重任：\n"
     },
     "13": {
-      "source_sha256": "91f1a1709536f1c1b16cab71ad0d2a82ae46cd404fe3bfaf3cc0c96afcbde66c",
+      "source_sha256": "4766d820a3034ed06080412e127b6e18fde3d2bdf8cde3a8dc6ba6240fd42d19",
       "status": "reviewed",
-      "translation": "下一节：在[多环环形比较](circular-rings.md)中同时将多条质粒或细胞器基因组排布在同心圆环上，或查阅[十三质粒图集目录](plasmid-catalog.md)。\n"
+      "translation": "1. **`layout_annotations(preset = \"circular_inside\")`：** 启用专为环状质粒调优的内外联动标注预设。\n"
+    },
+    "14": {
+      "source_sha256": "66898dc53c17220dc18069220da6bfc89ef79bd3c3875380c1848ec96575bbb6",
+      "status": "reviewed",
+      "translation": "2. **`geom_feature_label(..., repeats = \"collect\")`：** 把拥挤的同名注释合并进共享括号并标注数量，避免重复标签互相叠压。\n"
+    },
+    "15": {
+      "source_sha256": "f4016ba64f8a9c11a07746577cd0812ba0bbff5b1cedc3154a1cddc90318daff",
+      "status": "reviewed",
+      "translation": "3. **`label_repel(region = \"on_feature\", fallback = c(\"inside\", \"outside\"))`：** 优先尝试把短名称直接印在特征弧条*身上*；仅当弧条过窄放不下时，才优雅回退至环内标注或环外虚线折线引线！\n"
+    },
+    "16": {
+      "source_sha256": "e9959a0614f3c7de11fcab747b54f91d67156fb3def8547f66a12850c62be37e",
+      "status": "reviewed",
+      "translation": "## 按真实导出尺寸执行程序化布局审计 {#size}\n"
+    },
+    "17": {
+      "source_sha256": "2248d3d7a4a829c76b9bf1401a94e42c9784fd0d2f9f46798d57147da6a5ca4e",
+      "status": "reviewed",
+      "translation": "千万别只凭 RStudio 缩略窗里的截图判断质粒图是否安全。用最终投稿的目标尺寸（如 `160 × 160 mm` PDF）依次运行 **`measure_ggchord_layout()`**、**`diagnose_ggchord()`** 与 **`map_ggchord_position()`**：\n"
+    },
+    "19": {
+      "source_sha256": "27f746e7eb1afd3044c198ce90871e5cc1d6e9a123ecacc6a4dce454371fd66a",
+      "status": "reviewed",
+      "translation": "检查上方实测输出：**`issues = 0`**，并且查询 `source_position = c(1, 250, 500, 750)` 精准返回了 PDF 画布上的四个罗盘顶点——`1` 居 12 点钟（`x = 0.509, y = 0.967`）、`250` 居 3 点钟（`x = 0.862, y = 0.553`）、`500` 居 6 点钟（`x = 0.509, y = 0.137`）、`750` 居 9 点钟（`x = 0.153, y = 0.551`），状态全部为 **`status = \"available\"`**！\n"
+    },
+    "20": {
+      "source_sha256": "07f59b0cfb3f2b98188e725d29eff16759901b96e252d20bbf0c5214c450858a",
+      "status": "reviewed",
+      "translation": "## 拥挤环形标注常见排查 {#density-troubleshoot}\n"
+    },
+    "21": {
+      "source_sha256": "642671a9d5b74ee096c25c4ee8628c9a3d56298c25895c7a181cc4e1e3149409",
+      "status": "reviewed",
+      "translation": "- **`diagnose_ggchord()` 报告未放置或越界标签：** 将 `coord_circular(radius = ...)` 略微下调（如从 `0.86` 调至 `0.78`），开启 `fallback = c(\"inside\", \"outside\")`，或适度放宽导出画布（如 `width = 10, height = 8, units = \"in\"`）。\n"
+    },
+    "22": {
+      "source_sha256": "eedee1359d9be41774c91f14758658992d65e2ec80725bb0ff1e5706394a7dfe",
+      "status": "reviewed",
+      "translation": "- **精选标签指错了特征弧条：** 确认 `geom_feature()` 与 `geom_feature_label()` 均在 `aes()` 里映射 **`feature_id`** 且 `id = \"features\"` 与 `layer = \"features\"` 严格匹配。\n"
+    },
+    "23": {
+      "source_sha256": "cadc80159cd638f0108da139f7ce6280f5b3f402ef9b2ac3a5246b380cd2361d",
+      "status": "reviewed",
+      "translation": "- **顶部外圈两个短名称贴碰：** 调大 `label_repel()` 中的 `padding`，或先从标签表里剔除非核心小元件（保留其图形实体）。\n"
+    },
+    "24": {
+      "source_sha256": "ab6b9ddb58b72dceb2de3bb7ed9fe301192607c7ee90bbeec07bd5493a1c6c64",
+      "status": "reviewed",
+      "translation": "- **自动化脚本断言 `status == \"ok\"` 失败：** 这是 `map_ggchord_position()` 真实返回的状态字符串 **`status == \"available\"`**。\n"
+    },
+    "25": {
+      "source_sha256": "b44033da01600e32db915770960b2b2165fbafc361e6875a07e6bca7626b3f86",
+      "status": "reviewed",
+      "translation": "## 读懂 `layout_annotations(preset = \"circular_inside\")` 的关键参数 {#layout-presets}\n"
+    },
+    "26": {
+      "source_sha256": "fd31c20e736d085905e4e34eb4b9933970d67c0459c7b559d434e9a51892b3eb",
+      "status": "reviewed",
+      "translation": "给 **`pETDuet-1`** 或 **`pcDNA3.1(+)`** 这类含 `20–40` 个元件的高密载体排标签时，**`layout_annotations(preset = \"circular_inside\")`** 会统筹协调环心留白（`center_radius`、`center_padding = 2 mm`）、标签带间距（`band_gap = 1 mm`）与失败策略（`on_failure = \"error\"` 或 `\"warn\"`）。保留默认的 **`on_failure = \"error\"`** 能确保任何关键抗性基因或启动子绝不会因轻微碰撞而悄无声息地从论文插图里消失！\n"
+    },
+    "27": {
+      "source_sha256": "a4336ab8e9bc66626bc4dc1f33e3f83fcf1493bdae4150df796fc117bb7ad00e",
+      "status": "reviewed",
+      "translation": "## 用简洁的 `dplyr` 规则精选高密度标签表 {#curate-labels}\n"
+    },
+    "28": {
+      "source_sha256": "0f575ca6030ea99cfccc44d87b2def9b4d073c889e7ef328b49c9a1bab3bf45c",
+      "status": "reviewed",
+      "translation": "在动念缩小字号之前，先在 `dplyr` 里把标签表梳理干净：\n"
+    },
+    "29": {
+      "source_sha256": "1b1fcb3f01554e34b696832235018c6835b3f92d0001e4f009b11886b1dd45c8",
+      "status": "reviewed",
+      "translation": "- **保持实体图形百分之百完整：** 始终把**完整 `features` 表**传给 `geom_feature(id = \"features\")`，确保所有同心车道、CDS 与短调控元件忠实反映载体全貌。\n"
+    },
+    "30": {
+      "source_sha256": "220b58067a81f2370ab0bf22662da251ed43130f73fdf00c1b327d3448cdf852",
+      "status": "reviewed",
+      "translation": "- **只精简文字，不删特征：** 仅将精选子集传给 `geom_feature_label(layer = \"features\")`——例如暂时隐藏次要 `primer_bind`、重复 `RBS` 或 `\"hypothetical\"` ORF，并像 `case-circular-rings.R` 那样用 `dplyr::case_when()` 把冗长全称优雅缩写（如 `\"CMV immediate-early enhancer\"` → `\"CMV enh.\"`）。\n"
+    },
+    "31": {
+      "source_sha256": "a7fad8bf1caf73f5ec2a207d9b9cd42f293cb1e48f929056fd3c2503cedf7546",
+      "status": "reviewed",
+      "translation": "- **守住舒适可读字号（`3.0–3.5`）：** 精简短名在缩略图、印刷 PDF 与宽幅幻灯片上都能毫不费力地扫读！\n"
+    },
+    "32": {
+      "source_sha256": "84db88b8f3a1341bd7b11b93520a75d1811a55ff5fa3047f4134ad3c0cc20cd6",
+      "status": "reviewed",
+      "translation": "## 为何 `diagnose_ggchord()` 测量必须锁定真实投稿设备与尺寸 {#measure-device}\n"
+    },
+    "33": {
+      "source_sha256": "ff38410cb799c533fa1f55d77bf3271eccdbd5f325bb35340a75ca39a7f137cc",
+      "status": "reviewed",
+      "translation": "不同图形设备（`png()`、`pdf()` 与 `svglite()`）对字符宽度的计算存在细微差异。务必把**最终投稿的真实格式与宽高**传入 `measure_ggchord_layout(p, width = 160, height = 160, units = \"mm\", device = \"pdf\")`。只要该目标尺寸下 `diagnose_ggchord(m)$issues` 为 `0` 行，就能确保上传期刊系统后绝不会冒出意外撞字或切边！\n"
+    },
+    "34": {
+      "source_sha256": "af112849ddd2b367934eee832fb48463e77af844128ca2450a0fc9c75c0eb81d",
+      "status": "reviewed",
+      "translation": "## 优雅化解多克隆位点（MCS）密集扎堆 {#mcs-density}\n"
+    },
+    "35": {
+      "source_sha256": "f2bd3a341988de252611d011776ba1c82b787017cf2bdbfc40f496446a453347",
+      "status": "reviewed",
+      "translation": "哪怕在整体非常清爽的 `pUC19` 上，**`10` 个酶切位点也往往挤在短短 `60 bp` 的 MCS 弧段内！** 最有效的解法是**按类别做内外分流**：`geom_primer_label()` 外放（`region = \"outside\"`），`geom_cuts_label()` 内放（`region = \"inside\"`），并且除非专门制作全酶切诊断图，否则优先只展示**唯一单酶切位点**（`add_count(enzyme) |> filter(n == 1)`），瞬间让拥挤区段重获呼吸感！\n"
+    },
+    "36": {
+      "source_sha256": "321acc70c7a3f9aaa75c32bc713ac3a8d7043e4c81a73326d03b8f7edc53e4dc",
+      "status": "reviewed",
+      "translation": "## 按特征长度与拥挤度明智选择 `\"on_feature\"`、`\"inside\"` 与 `\"outside\"` {#region-choice}\n"
+    },
+    "37": {
+      "source_sha256": "7d3dc7be3ca2b17eeb579b1c80ec89f31a9f8f70aa68851eb8578653425a47fc",
+      "status": "reviewed",
+      "translation": "不同长度与密度的质粒元件各自契合最自然的标注停靠区：\n"
+    },
+    "38": {
+      "source_sha256": "7a838cadb15a8755879b36b7975c1d3a1d716ca94c088d876a5fa5de55229cef",
+      "status": "reviewed",
+      "translation": "| 元件类型 | 推荐 `label_repel(region = ...)` | 推荐 `fallback` 顺序 |\n"
+    },
+    "39": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "40": {
+      "source_sha256": "9bedf2d50336d2deadfafd348aee044f1708d9a05b9ff8954047f29ff22d794a",
+      "status": "reviewed",
+      "translation": "| 长编码基因（`3–5 kb` 质粒上 `> 600 bp`） | `\"on_feature\"` | `c(\"inside\", \"outside\")` |\n"
+    },
+    "41": {
+      "source_sha256": "4fc0cd7e6b2ae61329ba8ee387a0578eded451ae350819a7fd3c21ab82bf06df",
+      "status": "reviewed",
+      "translation": "| 中等启动子或复制起点（`150–500 bp`） | `\"inside\"` | `c(\"outside\")` |\n"
+    },
+    "42": {
+      "source_sha256": "d9d4c98dc728f17248ff41bb26012da74ca810d6011d76061ed0f19d65133fed",
+      "status": "reviewed",
+      "translation": "| 短小单酶切位点或测序引物 | 引物 `\"outside\"` / 酶切 `\"inside\"` | 彻底内外分流！ |\n"
+    },
+    "43": {
+      "source_sha256": "61532a795d668b27437bb287aca1ecc3b92b44a83277d79a9421244f11cf8789",
+      "status": "reviewed",
+      "translation": "| `200 bp` 短弧内挤了 `5+` 个元件 | `\"outside\"` 配 `fit = \"wrap\"` | 适度增大 `offset`（`5–8 mm`） |\n"
+    },
+    "44": {
+      "source_sha256": "0c99185b8ff169993190fcc6bf4598688834b1d4ed6b6afe2cd4d06563299e45",
+      "status": "reviewed",
+      "translation": "把 **`region = \"on_feature\"` 与 `fallback = c(\"inside\", \"outside\")`** 配合使用最为省空间：像 `AmpR`、`lacZ` 这样宽敞的长基因直接把名字稳稳印在自家箭头身上，把宝贵的环外折线槽位完全让给短小启动子和限制性酶切位点！\n"
+    },
+    "45": {
+      "source_sha256": "de85d79face5384c205512abe5bfaece9cd5db0c90924d87197f4af7c3113986",
+      "status": "reviewed",
+      "translation": "## 在迭代调试与定稿阶段切换 `on_failure = \"warn\"` 与 `\"error\"` {#on-failure}\n"
+    },
+    "46": {
+      "source_sha256": "134cc247801749d322c8ad2d49806c317df3de3ea3a44d4617a027209a1af863",
+      "status": "reviewed",
+      "translation": "早期**探索排布草稿**时，可临时设为 `layout_annotations(on_failure = \"warn\")`，让整张图先顺利渲染出来以便一次性看全所有拥挤区域，不必修一个报错跑一次。但**在最终发表导出前务必切回默认 `on_failure = \"error\"`**，用硬门禁确保没有任何关键标注被悄悄丢弃！\n"
+    },
+    "47": {
+      "source_sha256": "369f6412affa7adc9a9684aa42c6da089a9bfb8ff73297304412ce44f932253a",
+      "status": "reviewed",
+      "translation": "## 读懂 `map_ggchord_position()` 在圆环上的归一化输出坐标 {#circular-map-check}\n"
+    },
+    "48": {
+      "source_sha256": "5519a1296578f120609b82753c443807c1164cc3c4da166378a1e3d9f6794dc3",
+      "status": "reviewed",
+      "translation": "留意 `circular-diagnose-query` 的实测输出：`pDiag 1`、`250`、`500` 与 `750` 恰好围出中心在 `(x = 0.509, y = 0.552)`、半径 `~0.41` 的严格正十字。这份确定性的物理坐标查询不仅支持自动化回归核验，也能直接驱动交互式 SVG 悬停提示或精准外部标注定位，彻底告别拍脑袋猜像素！\n"
+    },
+    "49": {
+      "source_sha256": "43108fedee75a0d161b831b9644b63bffce481f73d4ffb1e673ac9ca0fe7ff2b",
+      "status": "reviewed",
+      "translation": "## 在 `layout_annotations()` 中微调 `center_radius`、`center_padding` 与 `band_gap` {#annotation-radii}\n"
+    },
+    "50": {
+      "source_sha256": "cb2b3e7c6c9f1294a082d8a95badf038c6c7860c99bd3d751d46d0202c2501be",
+      "status": "reviewed",
+      "translation": "在环内承载数十条标签的高密度质粒上，`layout_annotations()` 依靠三个直观的几何参数统筹内部标签求解：`center_radius` 为质粒名称与总长度预留干净的中心圆盘，`center_padding` 在圆盘外围增加一圈安全缓冲带防止引线擦碰文字，`band_gap` 则负责把同心分布的标签带彼此清晰隔开。只要把 `band_gap` 轻轻增大 `0.5 mm`，原本密不透风的径向梯子就能拆解出清爽层次；而当质粒名称较短时，略微收窄 `center_radius` 还能为环内多腾出一圈标注空间。\n"
+    },
+    "51": {
+      "source_sha256": "c514eb6bf7a9ce43b7b8a1922a06e55439bfb9c0eb02190a560584a07cb7a823",
+      "status": "reviewed",
+      "translation": "## 按真实 `width`、`height` 与 `units` 逐条核查 `diagnose_ggchord()` 报告 {#diagnose-exact-size}\n"
+    },
+    "52": {
+      "source_sha256": "eb3a21a530764b8a60409de371cc60fae4be822ae6b9bf8e706bea0b9c91b20d",
+      "status": "reviewed",
+      "translation": "调用 `diagnose_ggchord(plot, width = ..., height = ..., units = \"in\", action = \"report\")`，可以在期刊要求的精确物理尺寸下运行完整布局求解器，彻底摆脱凭屏幕预览瞎猜的习惯。因为文字字号以磅为单位保持绝对大小，而圆环直径会随画布缩放，一个在 `8 × 8 in` 下零问题的布局，缩到 `4 × 4 in` 时很可能会突然报告拥挤或标签被舍弃。务必将 `diagnose_ggchord()` 与最终 `ggsave()` 保持同一组尺寸参数，认真检查返回的问题数量与状态行，并通过精简标注表或调整 `preset` 真正消除拥挤，而不是把警告关掉了事。\n"
+    },
+    "53": {
+      "source_sha256": "a1e1cfdc5796a60c7420fffb9d72d90c711b67fd7c3c183de003b2e743870a67",
+      "status": "reviewed",
+      "translation": "## 在自动化出图流程中区分 `action = \"report\"` 与严格阻断策略 {#diagnose-action}\n"
+    },
+    "54": {
+      "source_sha256": "a62829b85c854f6598ae91e21ce25e10e476a72457728e58a627dd427b2c8741",
+      "status": "reviewed",
+      "translation": "在探索性排版阶段，使用 `action = \"report\"` 可以交互式查看拥挤诊断并横向比较两套标签预设，不会频繁中断脚本运行。而当图表定稿并纳入论文自动化重绘流程后，把严格诊断与 `layout_annotations()` 的 `on_failure = \"error\"` 结合起来，就能确保上游注释表一旦发生意外扩张（例如新版 GenBank 文件新增了十个预测 ORF），绝不会把裁切或重叠的标签悄悄带进最终投稿成图。\n"
+    },
+    "55": {
+      "source_sha256": "cc72b7abd2abcb65bccdecb4a0255cce8692f3fe2638366c9bb95ae94ed12ebc",
+      "status": "reviewed",
+      "translation": "## 跨质粒起点核验 `map_ggchord_position()` 的坐标往返映射 {#map-origin-roundtrip}\n"
+    },
+    "56": {
+      "source_sha256": "17c712eee0cade06b0dc359dc576fb51465ebd0a656083b5251d8845a36f89ba",
+      "status": "reviewed",
+      "translation": "在信任任何脚本自动生成的标注表或外部高亮叠加层之前，不妨选取四个方向锚点——碱基 `1`、大约 `L/4`、`L/2` 与 `3L/4`——传入 `map_ggchord_position(plot, data, from = \"source\", to = \"display\")`。确认每一行都返回 `status = \"available\"`，且四个点在画布上的角度顺序完全符合你设定的 `start_angle` 与 `direction`。这个不到一秒钟的轻量体检，足以拦截序列旋转错位、意外重复 ID 以及方向假设相反等隐蔽问题。\n"
+    },
+    "57": {
+      "source_sha256": "a614a6f05f6aa8750efab0fd902075ac92163b98a5ed61e69a50e4dd725889aa",
+      "status": "reviewed",
+      "translation": "## 为什么折叠冗余重复标签优于把字号缩到 `6 pt` 以下 {#hide-vs-shrink}\n"
+    },
+    "58": {
+      "source_sha256": "6da5397a5b3d2f3ca414f6cbde92a5e1582ca40c98a203b4b43ebfa69516c599",
+      "status": "reviewed",
+      "translation": "面对密集质粒上的二十个相同重复序列或六份接头标签时，很多作者的第一反应是不断缩小字号到 `4–5 pt`，强行把每个字符串塞进版面。但在正式印刷中，低于 `6 pt` 的文字几乎无法辨认，也无法通过期刊美编检查。改用 `geom_feature_label()` 的 `repeats = \"collect\"` 参数，可以在圆环上完整保留每一条真实特征轮廓的同时，只在拥挤处智能折叠重复文字标签，既守住了科学完整性，也保住了版面可读性。\n"
     }
   }
 }

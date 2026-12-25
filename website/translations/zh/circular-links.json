@@ -1,0 +1,265 @@
+{
+  "source_sha256": "e5d352466b1efdeffef38036235a445cd2c4941ed4a51c400424756a35c853fd",
+  "blocks": {
+    "0": {
+      "source_sha256": "dca93cb5efb1cffdf6007abe553062b4cf3fa6a48c83a6b6b7654f1879fb1100",
+      "status": "reviewed",
+      "translation": "大多数单环质粒图把所有注释排在圆周外圈，内部留出一大片仅放居中标题的空白。但一旦环状染色体、细胞器基因组或工程载体包含**内部重复片段、重组模块或长程调控互作**，直接在闭环*内部*绘制 `geom_link_ribbon()` 或 `geom_link_line()`，就能把这片安静的内腔瞬间变成清晰无比的**单序列弦图**！\n"
+    },
+    "1": {
+      "source_sha256": "99e58a7e5d2cf1b549d1265832e2057af7b34f7796ee6f6b7c19c73431698af1",
+      "status": "reviewed",
+      "translation": "## 用 `geom_link_ribbon()` 绘制环内正向与反向重复 {#ribbons}\n"
+    },
+    "2": {
+      "source_sha256": "14f66f8d0ac69a39cdcadd4fbc60498b105c905abeb7e48f81de0b0fb93e8d77",
+      "status": "reviewed",
+      "translation": "当连带两端都落在**同一条环状序列**上（`seq_id == seq_id2`）时，`ggchord` 会让每条色带顺滑弯过圆内，精准对接两处真实基因组区间。下面这条 `2,000 bp` 环状分子包含一段**正向重复**（`150–310 bp` ↔ `1,200–1,360 bp`）与一段**反向重复**（`950–1,110 bp` ↔ `1,620–1,780 bp`）：\n"
+    },
+    "4": {
+      "source_sha256": "466b6df98786127a02cd38c12679790ed42a38f5183e15e464a5b979a291c6a0",
+      "status": "reviewed",
+      "translation": "一眼就能读清这张单环内部重复图的几何表达：\n"
+    },
+    "5": {
+      "source_sha256": "0892f86165b81b4ec90a2844de99d4db779a6a81dc7645d7bae63d5f2f7e3712",
+      "status": "reviewed",
+      "translation": "1. **正向与反向重复一目了然：** 按 `repeat_type` 着色即可清晰区分青绿正向重复与赤陶橙反向重复，两端的 `150..310` 与 `1,200..1,360` 接触跨度严丝合缝贴合双链轨道。\n"
+    },
+    "6": {
+      "source_sha256": "ac97daa3d6ad6f9e6fea2d9e803345b5f709242f2f955fe761f643c4dcc7b50c",
+      "status": "reviewed",
+      "translation": "2. **圆内平滑贝塞尔曲率自然避开尖角：** 连带优雅地向圆心弧拱，即使连接几乎正对的两个区间也不会压成细线。\n"
+    },
+    "7": {
+      "source_sha256": "f3337f2a7281f8a18563143d24b55ee135bf5194bd99254f40ee3cd1360cdc56",
+      "status": "reviewed",
+      "translation": "3. **接缝坐标始终诚实清晰：** 12 点钟方向的 `1 / 2000` 接缝刻度毫无遮蔽，确认闭环完整性。\n"
+    },
+    "8": {
+      "source_sha256": "929f9d60ce91263cf9645f48a771e341dc4a8cea107154dff164da522c2c1ec8",
+      "status": "reviewed",
+      "translation": "## 用 `geom_link_line()` 连接单碱基调控互作弧线 {#regulatory}\n"
+    },
+    "9": {
+      "source_sha256": "1f73fb5f102176aae1946295b0f55d559d01a1842af2dcc07f215bdfe31a7513",
+      "status": "reviewed",
+      "translation": "对于**单碱基级调控接触**——例如启动子-增强子成环、操纵子结合对、CRISPR 间隔区匹配或重组断点坐标——请将宽连带替换为带箭头（`grid::arrow(...)`）的 **`geom_link_line()`**：\n"
+    },
+    "11": {
+      "source_sha256": "205265a30e76d1fc8c968d9406629fea24253c939278e982cf3cd6c8ffde0873",
+      "status": "reviewed",
+      "translation": "牢记环内单点弧线的规范列名：**务必映射 `seq_id`、`pos`、`seq_id2` 与 `pos2`**（切勿误传区间列 `start`/`end`！）。把 `geom_seq_label_circle_center()` 放在安静的中心留白里，既交代了图题又丝毫不挡住任何一条弧线。\n"
+    },
+    "12": {
+      "source_sha256": "fb2cb2838bc466c95db080e408c067243f201a4dea45bc561d2d81f6fa8077fe",
+      "status": "reviewed",
+      "translation": "## 安全混排环内连带与外圈注释 {#combine}\n"
+    },
+    "13": {
+      "source_sha256": "61e302146a1b79b40e9d2f8b5007f54bc830ae057da742e5677c56e9b4f0fc1b",
+      "status": "reviewed",
+      "translation": "在同一张质粒图上同时叠加内部弧线、CDS 箭头或引物时，提前划分径向领地就能彻底杜绝互抢空间：\n"
+    },
+    "14": {
+      "source_sha256": "452877644d3c7d1183770f1586dd80aef66f215ae22557f9473edb327d6d11bd",
+      "status": "reviewed",
+      "translation": "| 环形区域 | 最适合放置的内容 | 关键参数 |\n"
+    },
+    "15": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "16": {
+      "source_sha256": "37b17cac728f04fdcff0356f1b0e861d7e61b1e9c9d84ff13b44800cf211ddf8",
+      "status": "reviewed",
+      "translation": "| 圆环内腔（`r < 0.85`） | 环内 `geom_link_ribbon()` / `geom_link_line()` | `alpha = 0.45–0.58`，**最先绘制** |\n"
+    },
+    "17": {
+      "source_sha256": "aedd7fc4560873a344da3ccc43efd07d33f957136e6c56c0ce7cdd62022a5aee",
+      "status": "reviewed",
+      "translation": "| 内环边缘 | 短调控特征或优先分道 CDS | `position_lanes(side = \"inside\")` 或纤细 `thickness` |\n"
+    },
+    "18": {
+      "source_sha256": "2ac30ca43b8589715440ac48dd3e6485375788b23f1099ce416c42e724630532",
+      "status": "reviewed",
+      "translation": "| 主骨架（`r = 1.0`） | `geom_seq(shape = \"double\", thickness = 1.5)` | 在连带**之后绘制**以保边缘锐利 |\n"
+    },
+    "19": {
+      "source_sha256": "55786f15306c752e8e7b8c7f4e831819f95e1142676fe34143a8988b232c59b0",
+      "status": "reviewed",
+      "translation": "| 环外周界 | `geom_feature_label()`、`geom_primer()`、`layout_track(\"outside\")` | `coord_circular(radius = 0.78–0.84, fit = \"labels\")` |\n"
+    },
+    "20": {
+      "source_sha256": "90fd64fd03b1c703ea11569e075d1186ae9c5c1c941e488b28b93ce6efadddf3",
+      "status": "reviewed",
+      "translation": "注意一条重要叠加细节：若同时在圆内画弧线和居中标题（`geom_seq_label_circle_center()`），请保持连带透明度克制（`alpha = 0.35–0.50`），或确认没有深色弧带正好横贯居中标题背后！\n"
+    },
+    "21": {
+      "source_sha256": "3c37b13b37bbc439e5a8fa85bcc3aac974f177da2e2ceac56347b9151329a74e",
+      "status": "reviewed",
+      "translation": "## 环内连带常见问题排查 {#links-troubleshoot}\n"
+    },
+    "22": {
+      "source_sha256": "02326dcbae3dd281979230617b00467fc143e7990f6969ba3e41ef7662974de0",
+      "status": "reviewed",
+      "translation": "- **内部连带盖暗了双链骨架线：** 在 `+` 链中把 `geom_link_ribbon()` 移至 `geom_seq()` *之前*，让深色轨道始终浮在最上方。\n"
+    },
+    "23": {
+      "source_sha256": "4ced1eec36022143978698bc0b75ccb8557936c9e1814189286655d92e95fea8",
+      "status": "reviewed",
+      "translation": "- **调用 `geom_link_line()` 后一片空白：** 检查 `aes()` 是否映射了单点坐标 `pos` 与 `pos2`，而非区间列 `start`/`end`。\n"
+    },
+    "24": {
+      "source_sha256": "b36899d42673ba77c344707ee7a1cbb7a2a7ffb4bf368b279786be6c17e50ac6",
+      "status": "reviewed",
+      "translation": "- **两条厚重复带交叉处混浊发闷：** 把 `alpha` 回调至 `0.42–0.52` 并加上纤细深灰描边（`colour = \"grey30\", linewidth = 0.25`），保证各自边界依然可追踪。\n"
+    },
+    "25": {
+      "source_sha256": "6d38c98f4db95950002c463aa6b4924ec127232dff4a84aa7c0b8fed09b2bee6",
+      "status": "reviewed",
+      "translation": "- **居中长标题被纵贯 `12 → 6` 点钟的弧带穿透：** 改用环外上方的 `labs(title = ...)` 而非 `geom_seq_label_circle_center()`，将圆内空间完整留给弧线网络！\n"
+    },
+    "26": {
+      "source_sha256": "2b1eb6cec9c251d9d9aeffdb18ef1bcdb1ba3f5705f70d0275ba9fed207ce02b",
+      "status": "reviewed",
+      "translation": "## 准确区分正向重复与反向重复的圆内几何特征 {#repeat-geometry}\n"
+    },
+    "27": {
+      "source_sha256": "c4a74a945b11fcf8dbfa25da3d9935c92448df33b1383bfa88155414d8e42c8c",
+      "status": "reviewed",
+      "translation": "在单条闭合圆环内，连接两段同源区间的 **`geom_link_ribbon()`** 遵循清晰直观的几何规律：**同向链（`strand == strand2`）绘出平滑无扭转的弯带**，而**反向链（`strand != strand2`）则绘出在圆心附近优雅翻折的蝴蝶结状扭转带**！请始终从重复序列搜索结果或 `find_kmer_matches()` 中如实传入 `strand` 与 `strand2` 列——遇到反向回文重复时，绝不要图省事统一填成 `\"+\"`！\n"
+    },
+    "28": {
+      "source_sha256": "bae73e8de8105d07a1483253e14bb42f5cabfcb81e0d35502cfdea5d2d1c4b96",
+      "status": "reviewed",
+      "translation": "## 视觉密度上限：圆内弧带什么时候会显得过多 {#chord-limit}\n"
+    },
+    "29": {
+      "source_sha256": "a7df3c57deba2270a561d34b07a816fc5484740f6c14d6dc811fb37f81fa0eed",
+      "status": "reviewed",
+      "translation": "在常规 `8 × 8 in` 画布上，单环 `coord_circular()` 最舒适的可读容量约为 **`2` 至 `8` 条宽幅内部连带**或 **`3` 至 `15` 条纤细 `geom_link_line()` 互作弧线**。一旦重复表膨胀到 `20–30` 条以上严重重叠（例如富含 IS 元件的细菌染色体），建议立即采取三选一策略：**按长度或一致性分层过滤**（仅绘制 `>= 500 bp` 或 `>= 95%` 的核心重复）、按类别**分面拆图**（`facet_wrap(~repeat_type)`），或放大导出尺寸至 `12 × 12 in` 并设为较低的 `alpha = 0.25–0.35`，避免圆内糊成一整团色块！\n"
+    },
+    "30": {
+      "source_sha256": "6fce83e261db993cdde95d2c4371fcd75b535a46071a4a302017cfb6952ffca7",
+      "status": "reviewed",
+      "translation": "## 把圆内重复连带与外圈 `GC%` 轨带强强联合 {#chords-plus-gc}\n"
+    },
+    "31": {
+      "source_sha256": "26eca00c06114255d8dba4080815540b7ab44a3dbe9787bb58796488f51322b6",
+      "status": "reviewed",
+      "translation": "微生物基因组学里非常经典的一张构图，是把**重组重复连带画在圆*内***（`geom_link_ribbon()`、`alpha = 0.45`），**双链染色体骨架**居 `r = 1.0`，再把一条**纤细的 `GC%` 偏差柱带**（`layout_track(side = \"outside\", thickness = 6.5, gap = 2.5)`）绕在最外周。只需把 `coord_circular(radius = 0.72–0.78)` 略微回调，外环 `GC%` 曲线及其 12 点钟 Y 轴便会在方形 PDF 中舒展落位！\n"
+    },
+    "32": {
+      "source_sha256": "b9e9d4d6329761fc8f6f89400bc470baf52760bb476137c8cf51004a72bf3965",
+      "status": "reviewed",
+      "translation": "## 用低调背景弧线衬托核心实验验证互作 {#focal-arcs}\n"
+    },
+    "33": {
+      "source_sha256": "28495ac582300507bb37c9da8bdd714fa2cf30020e77db3ef65a736967195f67",
+      "status": "reviewed",
+      "translation": "当同一张质粒环内包含 `12` 条调控环路时，千万别用 12 种彩虹色彼此争抢视线——把 `10` 条背景联系压淡为柔和浅灰（`\"grey75\"`、`alpha = 0.40`、`linewidth = 0.45`），只将**两条经实验验证的核心环路**染成醒目的赤陶橙（`#B54F39`、`linewidth = 1.1`）并加上封闭箭头。如此克制的视觉层级，能让每位审稿人在半秒钟内锁定真正的实验发现！\n"
+    },
+    "34": {
+      "source_sha256": "a1b898ebccefa98fbadd9c0538f67847ff0baa037a15ba10176b5636fdb87dc5",
+      "status": "reviewed",
+      "translation": "## 直接用 `find_kmer_matches()` 在单环内挖掘自身重复 {#self-kmer}\n"
+    },
+    "35": {
+      "source_sha256": "5d9ea98e0fbbd53d86ee6a07c5f87c75c9e8f0188807376fbd8e080c9dc9b1b6",
+      "status": "reviewed",
+      "translation": "想快速预览新组装质粒或叶绿体基因组上的内部重复片段，完全不必先折腾外部查重软件！直接运行 **`find_kmer_matches(seq_df, seq_df, k = 17L, strand = \"both\")`**，并用 `abs(pos - pos2) > 50` 过滤掉毫无意义的主对角线自匹配（`pos == pos2`）即可。将邻近对角线聚类汇总后，就能立即生成带着真实 `strand` / `strand2` 极性的正向与反向重复区间，直接喂进 `coord_circular()` 的 `geom_link_ribbon()`！\n"
+    },
+    "36": {
+      "source_sha256": "5bf4d27466282eb0a64024dda4449816e2a0865e9953d025e085517b028dd839",
+      "status": "reviewed",
+      "translation": "## 对比单环内部弦带与 `coord_sankey()` 自身连接 {#circle-vs-sankey}\n"
+    },
+    "37": {
+      "source_sha256": "2fb8374f97e69cc5f6d9819d2d607bc591fdfd9a451db869d63ee21822b1b9d0",
+      "status": "reviewed",
+      "translation": "两种视图都能在不伪造反向副本的前提下诚实展示内部重复，各自擅长解决不同侧重的问题：\n"
+    },
+    "38": {
+      "source_sha256": "336c4fcfaa5a5881908bc44e75813d2eb6af95c622d91121d1aa44757e584d38",
+      "status": "reviewed",
+      "translation": "- **单环 `coord_circular()`：** 完整保留物理闭环结构——当你想直观展示**重复片段相对于 `ori`、`ter` 或 12 点钟接缝的方位**，且需要同环叠加 `GC%` 轨带或质粒车道时最为合适。\n"
+    },
+    "39": {
+      "source_sha256": "05c927f3bf1e3769e7f7a9e0f2ae6573195e3bfc4cf21f07a339de6008bc6155",
+      "status": "reviewed",
+      "translation": "- **镜像双列 `coord_sankey()`（详见 `3.5.1`）：** 把出发端（`pos1`）与抵达端（`pos2`）拆到两条平行直尺两侧——当内部重复多达 `20+` 组且严重交叉、放在单圆内会缠成乱麻时，镜像双列能让每组端面的真实宽度对照得清清楚楚！\n"
+    },
+    "40": {
+      "source_sha256": "e89882982924a1662cc7bdbf93ebc53aea49402afb5307ae25f064cd2656204b",
+      "status": "reviewed",
+      "translation": "## 如何在多条圆内连带旁保持清爽标注不挡线 {#chord-labels}\n"
+    },
+    "41": {
+      "source_sha256": "7c9cdf97cf7f8e80eead6b1cebae4016c35cd92a64beab95e62e104a3d3c0fdb",
+      "status": "reviewed",
+      "translation": "当单个圆环内同时包含三条及以上重复连带时，切勿把文字框直接塞进交叉连带中间。更克制的做法是：按重复类别着色（`\"Direct repeat\"` 对 `\"Inverted repeat\"`），把简洁单行图例收在圆环正下方（`theme(legend.position = \"bottom\")`），把圆环周界专门留给夹住每段重复模块的具名基因或地标——各个视觉平面互不打扰、一清二楚！\n"
+    },
+    "42": {
+      "source_sha256": "4811484bfd30c6ccff7183f98add1d9c1a7348e91acc94375f5eacc5d3350b32",
+      "status": "reviewed",
+      "translation": "## 为环内连线两端准确指定 `location_type` 与 `location_type2` {#link-location-types}\n"
+    },
+    "43": {
+      "source_sha256": "2fb45d31437114fae957601be71b22ff45366d27d8fdcb9396056ad03f44be70",
+      "status": "reviewed",
+      "translation": "`geom_link_ribbon()` 与 `geom_link_line()` 都提供了显式的 `location_type` 与 `location_type2` 参数，用来明确声明连线表两端究竟是一基闭区间碱基单元（`1..L`）还是精确的碱基间边界（`0..L`）。在带有短反向重复或单碱基互作标记的小质粒上，混用坐标约定会让连带锚点悄悄偏移 `1 bp`——在整环概览里或许不显眼，一旦后续用 `ggchord_fusion()` 放大局部就会立刻暴露。最好在数据准备阶段就统一两端表的坐标类型，确保圆环总览与局部放大核验图严格指向完全相同的碱基。\n"
+    },
+    "44": {
+      "source_sha256": "d71b49e5fcb7f5b2608c24d129401b256a0fab6585fed4538f822dc3f103f543",
+      "status": "reviewed",
+      "translation": "## 避免内部大弧连带遮挡 `geom_seq_label_circle_center()` 中心标题 {#center-label-clearance}\n"
+    },
+    "45": {
+      "source_sha256": "e6baaad51294559b1ed653748d427d27fc1e7643a080f5b7b7f5dbfe3a54d06b",
+      "status": "reviewed",
+      "translation": "当一对远距离重复序列在质粒上相隔接近 `180°` 时，连接两者的连带会笔直穿过圆环几何中心——那里恰恰是 `geom_seq_label_circle_center()` 放置质粒名称与总长度的位置。想让标题和连带都清晰可读，有两个可靠做法：一是把非焦点连线 `alpha` 压低、收浅弧线深度，只让关注的那一对重复保持较高对比度；二是为中心标题保留克制的纯白底衬，并把次要统计信息移到副标题。务必在最终导出比例下检查横跨圆心的长弧，因为屏幕上的细丝在 `300 dpi` 印刷稿里往往显得更抢眼。\n"
+    },
+    "46": {
+      "source_sha256": "723e89e32f30f846595ca1e0ad35d38d8a2c99762f96c2264829adfb47efb41e",
+      "status": "reviewed",
+      "translation": "## 绘制环内同源连带前先过滤微短自环噪声 {#self-loop-filtering}\n"
+    },
+    "47": {
+      "source_sha256": "7e56107436119695f437bbb7c380075a49ebba0fb797725440f9da55f5fd0e93",
+      "status": "reviewed",
+      "translation": "BLAST 或 k-mer 自比对的原始结果里，总是既包含毫无信息量的整条对角线自匹配（`start == start2` 且 `end == end2`），又混着大量落在多聚腺苷酸或高 GC 接头区里的微短低复杂度片段。绝对不要指望仅靠透明度或线宽去掩盖这些噪声：应该在调用 `ggchord()` 之前，直接在 `dplyr::filter()` 管道中显式剔除对角线自匹配，并按科学依据设置最小长度或相似度阈值。把过滤步骤明明白白留在绘图代码上方，审稿人就能准确复现圆环里展示的每一对重复序列。\n"
+    },
+    "48": {
+      "source_sha256": "5d49c26fc2370148681b74f083f37ff25d035d048bbb7047e01177e3759619f4",
+      "status": "reviewed",
+      "translation": "## 用 `geom_link_line()` 清晰表达启动子与终止子之间的点对点环路 {#directional-loops}\n"
+    },
+    "49": {
+      "source_sha256": "69fe2dc3dc9c07ef0e153d6a328116c14d6d9d6d77574ee7caa1856aa0314e44",
+      "status": "reviewed",
+      "translation": "`geom_link_ribbon()` 擅长传达匹配宽度与共享区间跨度；而当你想表达的是离散的点对点关系——例如启动子与增强子成环、sgRNA 靶点配对或引物二聚体互作——`geom_link_line()` 才是最贴切的选择。此时不要用宽大的半透明色带制造“覆盖了一整段碱基”的错觉，而应把互作强度映射到线条颜色或克制的粗细上。在互作总数不超过十余条的质粒图里，干净利落的弯曲弧线能让人一眼看清拓扑联系，同时让圆环内部保持通透平静。\n"
+    },
+    "50": {
+      "source_sha256": "5ffa72bcb3aa92c19cf04aaccfe766c5b47294099721fd0bb31461fd8a5cea7d",
+      "status": "reviewed",
+      "translation": "## 用克制的填充色区分连带方向与反向扭转 {#chord-direction}\n"
+    },
+    "51": {
+      "source_sha256": "b0eafab785ce43a973e6feef4703b2bf571c30f29ad8db83eead081d71a7bbc6",
+      "status": "reviewed",
+      "translation": "当同一条质粒内的两条同源片段保持相同方向（`+ / +`）时，`geom_link_ribbon()` 会让两端的起点与终点顺滑相连，连带中段不会发生交叉扭转；而当第二份拷贝为反向互补（`+ / -`）时，连带会自然交错成典型的蝴蝶结轮廓。不要只靠线条是否交叉来让读者辨认方向：配合两种冷静、对色盲友好的填充色同步编码正向与反向重复，哪怕图形缩小到期刊单栏尺寸或局部被文字轻轻遮住，读者依然能瞬间分辨出每一对倒位重复。\n"
+    },
+    "52": {
+      "source_sha256": "135f46674ff8914a12196d87b9175d5732cf90b745de36e20c94d4a2315195ca",
+      "status": "reviewed",
+      "translation": "## 在叠加外圈轨带之前先单独核验环内连线拓扑 {#verify-links-first}\n"
+    },
+    "53": {
+      "source_sha256": "9b5d15d0a7d34a4221406e8c1c8969221c437a1351efbcd7e67f0e2858e8bfd7",
+      "status": "reviewed",
+      "translation": "养成先在干净的双链空环上单独画出内部连线、确认无误后再逐层叠加外圈 `GC%` 柱条、酶切刻度与内部标签的习惯。在极简草图阶段，任何写错的坐标、`start2 > end2` 的反序端对或意外重复弧线都会一目了然地跳出来。等环内拓扑在视觉和数值上都核对无误后，再逐一打开外圈轨带与精选注释，让每一层墨水都真正言之有物。\n"
+    }
+  }
+}

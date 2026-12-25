@@ -1,65 +1,260 @@
 {
-  "source_sha256": "91f34872545a32b16a060add57eeddb43ca8bc31cc842847e932ae7718676123",
+  "source_sha256": "74e5231a455b9a0456d1c6306f24e7e99c844373aa3e8ba287642db271fe331a",
   "blocks": {
     "0": {
-      "source_sha256": "28faa25c1b8d3023b684b98af3df1e2c8f88e0bcc5b7ae00a43921c3b8a52778",
+      "source_sha256": "a4f5402909dfa1db8bb0e2c3e9a173e7e9a55378e75f23b2c98fce2fe281ad47",
       "status": "reviewed",
-      "translation": "`layout_fusion_grid()` 生成的等距网格适合规整对比，但科研期刊插图常常需要左侧高方总览配右侧宽幅局部放大，或将六个高宽不一的面板精细拼接。**`layout_fusion()`** 允许为每个具名面板显式指定 `[0, 1]` 画布矩形坐标（`xmin`、`xmax`、`ymin`、`ymax`）。\n"
+      "translation": "`layout_fusion_grid()` 提供的规整行列网格很适合均衡对比，但发表级图形往往需要跳出刻板网格线：左侧是高大的方形弦图总览，右侧是一条矮扁的横向放大带；六张不对称面板紧凑填满期刊双栏的每一平方厘米；或是把放大镜式画中画插图优雅地嵌在环状质粒图的留白角落。**`layout_fusion()`** 允许你按画布相对比例、毫米或英寸，直接为每张具名面板指定精确的矩形边界（`xmin`、`xmax`、`ymin`、`ymax`）。\n"
     },
     "1": {
-      "source_sha256": "c62ae997fe49aa720b83a12ae1ea87d64fdc58ab300ac380c30d2fa630b22f27",
+      "source_sha256": "e4a159dc89e066fa4ae09c15f378be1db025621d55a63333dff00774bd3bbc85",
       "status": "reviewed",
-      "translation": "## 用自定义矩形排布面板 {#custom-rectangles}\n"
+      "translation": "## 用 `[0, 1]` 矩形精确定位不对称面板 {#custom-rectangles}\n"
     },
     "2": {
-      "source_sha256": "08df9216690482fa0eea970b6b671ad342e445d8fcd25fe06417d0d4900e29a5",
+      "source_sha256": "f0d5c39e9fe98fcb60a80c1b4783021962946d18417350e6f402957e2c8ea9ad",
       "status": "reviewed",
-      "translation": "用一张小表为每个面板定义一行坐标，并在相邻面板间留出清晰通道（此处为 `0.42` 到 `0.48`）用于跨面板连带。在 `ggchord_fusion()` 顶层添加 `geom_link_ribbon()` 会自动锚定到弦图总览与共线性放大面板中序列 A 的真实 `15–60 bp` 区间，同时 `guides = \"collect\"` 自动归并共享图例。\n"
+      "translation": "构造一张小数据框，为每张已注册面板提供一行，包含必填列 `panel`、`xmin`、`xmax`、`ymin` 与 `ymax`。坐标原点遵循标准笛卡尔约定，位于组合画布的**左下角**（`xmin = 0, ymin = 0` 为左下，`xmax = 1, ymax = 1` 为右上）。下例中，`\"overview\"` 占据 `x = [0.00, 0.42]`、`y = [0.05, 0.95]`，`\"zoom\"` 则占据更紧凑的横向条带 `x = [0.48, 1.00]`、`y = [0.18, 0.82]`，两者之间刻意留出 `0.06` 的横向走廊，让红色 `geom_link_ribbon()` 桥接连带平顺弯曲而不压过相邻刻度。\n"
     },
     "4": {
-      "source_sha256": "ccdeb322b9a9a6a7af7db7f3ede9742bb5d577ef1e9ac4d2fb979cdfe3cd7e6f",
+      "source_sha256": "3fded874ee15a7ac778dc5412d70ae44205629824105d20f7c9fb08024cb9bc6",
       "status": "reviewed",
-      "translation": "## 如何选择合适的 Fusion 排布工具 {#choosing-fusion-layout}\n"
+      "translation": "由于 `layout_fusion()` 默认 `allow_overlap = FALSE`，若不小心让两个面板矩形发生重叠，函数会立即抛出清晰的校验错误（`overlapping areas require allow_overlap = TRUE`），绝不会静默把一张面板盖在另一张上面。\n"
     },
     "5": {
-      "source_sha256": "c9dc163f1306a88902968ebe574358b5b6ffa23f0ca89403941b488900fbcd79",
+      "source_sha256": "63893dd9abe22d98ccfc56a6fb1296194e5d19da26a68870652986f43b136efb",
       "status": "reviewed",
-      "translation": "| 排布函数 | 最适用场景 | 核心优势 |\n"
+      "translation": "## 构建叠置的画中画放大插图 {#inset}\n"
     },
     "6": {
+      "source_sha256": "21815658104d0ba83a5d1eadb9d3569baf66b878a793aece6e352a3113fe731f",
+      "status": "reviewed",
+      "translation": "当你确实希望把细节视图悬浮摆放在总览面板的留白角落时，请显式传入 `allow_overlap = TRUE`，并通过可选的数值列 `z` 声明绘制叠放顺序（`z` 越小越靠下先画，`z` 越大越靠上后画）。给插图面板设置不透明纯白 `plot.background` 与 `panel.background` 并加上清晰边框色，即可让它从象牙白背景画布中干净地浮现出来。\n"
+    },
+    "8": {
+      "source_sha256": "6ac499c3bf768fb24f06b3ce881de849c9b1b234205087b24eacfc91142efd3e",
+      "status": "reviewed",
+      "translation": "留意 `fusion_magnify_manual()` 与 `allow_overlap = TRUE` 的无缝配合：虚线包络从圆环总览上精确的 `260–620 bp` 弧段直连前方悬浮插图框（`z = 2`）的相邻边缘。务必确认插图矩形只覆盖背景面板（`z = 1`）的留白或非关键弧段，并按最终印刷尺寸复核叠放效果——因为相对比例在正方形与宽屏画布上的拉伸程度完全不同。\n"
+    },
+    "9": {
+      "source_sha256": "4428ab815c0ecf173273af3b0285d2c3d5a108a82db5ce502cec54f4588c367c",
+      "status": "reviewed",
+      "translation": "## 在 `relative`、`mm` 与 `in` 三种单位间选择 {#units}\n"
+    },
+    "10": {
+      "source_sha256": "d62dd0b5124ffa214e41ede7246916cdc3b9385d89ed8a646810871ea99f2610",
+      "status": "reviewed",
+      "translation": "`layout_fusion()` 通过 `units` 参数支持三种显式坐标单位：\n"
+    },
+    "11": {
+      "source_sha256": "b121055a5dbd1f1a8ea87fbe0cec0c5c01a6869d1926ce03c08bf28c4fbbb217",
+      "status": "reviewed",
+      "translation": "| `units` 取值 | 坐标含义 | 适用场景 |\n"
+    },
+    "12": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "7": {
-      "source_sha256": "01d57963e72ff77f90f832b8b89906ce92d8f91fed18b30c6fedc749a277d052",
+    "13": {
+      "source_sha256": "28633fe1062952ec554c516800bf331cf7f432f21c1ad09bfd2fced6a4f2c0af",
       "status": "reviewed",
-      "translation": "| `layout_fusion_grid()` | 规整网格（1×2、2×2、1×3） | 通过 `widths` / `heights` 快速调整比例 |\n"
+      "translation": "| `\"relative\"`（默认） | 严格位于 `[0, 1]` 内的画布相对比例 | 需要在幻灯片或网页预览间自由缩放的图形 |\n"
     },
-    "8": {
-      "source_sha256": "6e14d4e5230c13c352d9816e31e52e744733f682c6b9df540b2877900adc3950",
+    "14": {
+      "source_sha256": "4f0794de4a45dc757a2ceae76d6eecaf139441f275f11101fe41a8d15927017a",
       "status": "reviewed",
-      "translation": "| `layout_fusion(areas)` | 不对称期刊多面板、插中图、L 形布局 | 对每个面板进行精确 `[0, 1]` 矩形定位 |\n"
+      "translation": "| `\"mm\"` | 距画布左下角的精确毫米值 | 要求严格栏宽的期刊排版（如 `85 mm` / `180 mm`） |\n"
     },
-    "9": {
-      "source_sha256": "c9de9e3ecb7c43d78d8b0364a6c9a2ac294c7c5dfe3a528218490da599fd3eaf",
+    "15": {
+      "source_sha256": "c7cf7cdb75e351f56fdcb60611da9dd7e8158924208915a3119c788d79e92f52",
       "status": "reviewed",
-      "translation": "| `fusion_magnify_auto()` | 快速构建总览 → 局部放大视图 | 自动派生窗口面板与桥接连带 |\n"
+      "translation": "| `\"in\"` | 距画布左下角的精确英寸值 | 与 `ggsave(width = ..., height = ..., units = \"in\")` 直接对齐 |\n"
     },
-    "10": {
-      "source_sha256": "888f9d97a6c1c3c30bbdd76761f3153b870767ad5096fdf943009bbb2813ca69",
+    "16": {
+      "source_sha256": "7963c8fa6478bf37b51b51a0fd76c767f8875a632860b9fd534373cfcf0933ed",
       "status": "reviewed",
-      "translation": "实用建议：在需要绘制跨面板连带的面板之间至少留出 `0.05`–`0.08` 的画布通道，让连带平滑过渡而不遮挡相邻坐标轴标签，并用 `view_ggchord()` 按最终印刷尺寸预览。\n"
+      "translation": "使用 `\"mm\"` 或 `\"in\"` 时，任何超出目标设备画布的矩形（换算后 `bounds > 1 + 1e-10`）都会立即报错（`panel allocation lies outside the canvas`）。当根级同时添加了 `labs(title = ...)` 或收集后的外侧图例时，在 `\"mm\"` 或 `\"in\"` 单位下请记住这些原生装饰与外侧图例框会**先**扣除自身物理宽高，子面板矩形则在扣除后的剩余内容画布内定位。\n"
     },
-    "11": {
-      "source_sha256": "b5564d4bc0b786f8cfc278876771969eec68cb5963cb31e2c4c77fd7903be774",
+    "17": {
+      "source_sha256": "4246abafa7a995015024c9cbd9140cc3bafa93b24bfc7abaad9ebeaab021904c",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [物理尺寸与导出](output.md)以及[溯源、诊断与性能](diagnostics.md)。\n"
+      "translation": "## 通道留白经验与布局辅助函数选型 {#choosing-fusion-layout}\n"
     },
-    "12": {
-      "source_sha256": "ba0dfb2922d413e45c01663789e69ee69290353ef4696f426ea160605f24fb8d",
+    "18": {
+      "source_sha256": "3208a0734618a6e6368df7719bd1e6ec732d71bebc792268d9cbb1d9bd86531e",
       "status": "reviewed",
-      "translation": "继续阅读完整的六面板跨尺度综合实战案例：[六面板比较与序列细节旗舰案例](case-fusion.md)。\n"
+      "translation": "选择组合布局辅助函数时，可参考下表快速决策：\n"
+    },
+    "19": {
+      "source_sha256": "a5a3726a19565cb17d80f3488c8cc17b2c23b7cfff8d72283b9890bf49cf12d8",
+      "status": "reviewed",
+      "translation": "| 辅助函数 | 最适合场景 | 核心优势 |\n"
+    },
+    "20": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "21": {
+      "source_sha256": "dc063b6a9e5787bd7651b71dee95cfe35f3620460383dfb0574b63b515d0d0e8",
+      "status": "reviewed",
+      "translation": "| `layout_fusion_grid()` | 规整行列与跨行/跨列单元格 | 自动扣除物理间距并归一化权重 |\n"
+    },
+    "22": {
+      "source_sha256": "95706f195d35a09ebf5fd290195df325a36127f7ef13af1240658259460cfb50",
+      "status": "reviewed",
+      "translation": "| `layout_fusion(areas)` | 不对称期刊面板、L 形拼图、画中画插图 | 精确 `[0, 1]`、`mm` 或 `in` 边界与可选 `z` 层序 |\n"
+    },
+    "23": {
+      "source_sha256": "9ff9b2a4c595474e581ebfc6ca66e7e94a3d58be005e7ea36f5e6da5b74dfefb",
+      "status": "reviewed",
+      "translation": "| `fusion_magnify_auto()` | 快速构建总览到细节放大 | 自动派生细节窗口、桥接连带与溯源记录 |\n"
+    },
+    "24": {
+      "source_sha256": "4e0d6c4186f9470f7986af5ae09c56bf1eec908de35b5a5cb39a679eeb73de9f",
+      "status": "reviewed",
+      "translation": "只要使用 `layout_fusion()` 绘制跨面板连带，就建议在相连面板之间至少保留 **`0.05`–`0.08`** 的相对走廊（在 `180 mm` 宽的图上约为 `8–15 mm`），让三次贝塞尔曲线拥有舒展空间，避免切过坐标刻度或面板标题。\n"
+    },
+    "25": {
+      "source_sha256": "b5f7e867b43415d45bbfc8495a89a1928f0a47effcf393eeac5ee644ecf09e1e",
+      "status": "reviewed",
+      "translation": "## 必须牢记的五条校验规则 {#validation}\n"
+    },
+    "26": {
+      "source_sha256": "e8e6c7d2d077b0ebf43b622f8ced97fe653fedfb3b6c672a2de4689f01682b3c",
+      "status": "reviewed",
+      "translation": "每次调用 `layout_fusion()` 都会严格核查以下五条不变量：\n"
+    },
+    "27": {
+      "source_sha256": "07eef69786111875d596b1d31c603f0669f378f9c3e1ed13c4a696cf15ddbfe8",
+      "status": "reviewed",
+      "translation": "1. 必须包含 `panel`、`xmin`、`xmax`、`ymin`、`ymax` 全部五列，且 `panel` 为唯一非空字符串。\n"
+    },
+    "28": {
+      "source_sha256": "488a6b5948d5016cdd051101fa612751dad6f24a35134a27e46e72451c6a3568",
+      "status": "reviewed",
+      "translation": "2. 所有边界必须有限、非负、有序（`xmin < xmax`、`ymin < ymax`）；当 `units = \"relative\"` 时必须 `<= 1`。\n"
+    },
+    "29": {
+      "source_sha256": "a9b434cc941225ed9e68d7b5e6a07830af10ad61cc63258f0ae98a730e6ac543",
+      "status": "reviewed",
+      "translation": "3. 每张已注册面板必须在 `areas` 中恰占一行；缺失或多余 ID 会在渲染前明确列出。\n"
+    },
+    "30": {
+      "source_sha256": "50cd9bdb1c390f21ccf59b856ef048fb329de8e2e926691c4064399cdf47b257",
+      "status": "reviewed",
+      "translation": "4. 若提供 `z` 列，必须全部为有限数值。\n"
+    },
+    "31": {
+      "source_sha256": "f7106c6607275da67fc3d7ebb7b6ce648f1dc49a9f5ad1dce63aae7e060ec816",
+      "status": "reviewed",
+      "translation": "5. 矩形相交会被拒绝，除非显式声明 `allow_overlap = TRUE`。\n"
+    },
+    "32": {
+      "source_sha256": "fb2decc8bf9d17cb56820c7af3757ab424aca21ff339a32a1593d45a6491f968",
+      "status": "reviewed",
+      "translation": "## 用毫米精确设计期刊双栏发表图 {#journal-mm}\n"
+    },
+    "33": {
+      "source_sha256": "1a6d8fe33f6812cdbd53667023b6a8b8bd41f5f63f3f9eb5c9160ec7227cf860",
+      "status": "reviewed",
+      "translation": "学术期刊通常给出严格的目标图宽——单栏一般为 `85–90 mm`，双栏为 `170–180 mm`。与其在笔记本屏幕上盲猜小数比例再等比缩放（这会让字号与间距发生不可控变化），不如直接用 `units = \"mm\"` 编写 `areas` 并与 `ggsave()` 保持一比一对齐：\n"
+    },
+    "35": {
+      "source_sha256": "0d6ef91eb72edcc8c76d1e2d49a467835dc2fe06b0b8cfa2f65e60547404c23c",
+      "status": "reviewed",
+      "translation": "可以看到 `overview` 占 `80 × 100 mm`，为圆环上下留出干净呼吸边距；`detail` 占 `90 × 74 mm`，中间恰好空出利落的 `10 mm` 走廊（`x = 80..90`）。不过要记住：若根级同时添加了 `labs(title = ...)` 或收集到底部的 `legend.position = \"bottom\"`，这些装饰会在解析 `areas_mm` 之前先扣减内部内容画布——因此要么相应调大 `ggsave(height = ...)`，要么通过 `export_ggchord_layout(..., stages = \"geometry\")$metadata$content_canvas_mm` 精确核实剩余内容区尺寸。\n"
+    },
+    "36": {
+      "source_sha256": "77a86f76bf3d0f568ea89bb4a9ef35a3be27dde6c874033749e987a4ec0f7b94",
+      "status": "reviewed",
+      "translation": "## Z-order 层序叠放与半透明画中画注意事项 {#z-order}\n"
+    },
+    "37": {
+      "source_sha256": "78d29ec8994c35dcc632a4b7fc88b0a1146ad4eb371e0fc3579ef09a379975bf",
+      "status": "reviewed",
+      "translation": "开启 `allow_overlap = TRUE` 时，`ggchord_fusion_rectangles()` 会按 `z` 升序排列面板绘制顺序（`rects[order(z)]`）；并列项遵循 `areas` 表的行顺序。留意 Fusion 的分层绘制规则：\n"
+    },
+    "38": {
+      "source_sha256": "bf53757687919ff16da11941baa8bef21a94cffb10b3674dcae8a96945eba2a9",
+      "status": "reviewed",
+      "translation": "- 每张子面板都在各自指定的 `z` 位置视口内完成渲染；高层级 `z` 插图（`z = 2`）上不透明的 `plot.background` 会干脆利落地遮盖底层（`z = 1`）中位于其正下方的元素。\n"
+    },
+    "39": {
+      "source_sha256": "1cbfe3ce13b95de0ee01de1c81366ae0d777c3028da1b5ff064bfd5ebc723813",
+      "status": "reviewed",
+      "translation": "- 跨面板的 `geom_link_ribbon()` 与 `fusion_magnify_manual()` 指示线位于**子面板背景之上的覆盖层**，因此虚线包络在 `z = 1` 与 `z = 2` 之间始终清晰可见。\n"
+    },
+    "40": {
+      "source_sha256": "893cd27485eb76b41760baa390c45c9f9cc4d5b3a515c168148c803099bc1f86",
+      "status": "reviewed",
+      "translation": "- 插图自身的 `plot.margin` 宜保持克制（如 `margin(4, 6, 4, 6)`），避免厚重边框或过宽留白挤压插图内部本已紧凑的序列标尺。\n"
+    },
+    "41": {
+      "source_sha256": "9124d19780b14e16db99d9d63fe474c30801456da620a5e8c7b6468c77604e98",
+      "status": "reviewed",
+      "translation": "当需要同时放置主图与两张位于不同角落的画中画插图时，请显式指定互不相同的整数层级（如 `z = c(1, 2, 3)`），并按最终导出尺寸运行 `diagnose_ggchord()`，确保没有任何插图遮挡主图上的关键刻度标签或目标基因箭头。\n"
+    },
+    "42": {
+      "source_sha256": "28e21cd8df8c81b1b6a10c4182f868cef570644bd5c1593b5a8d0b001bc3c248",
+      "status": "reviewed",
+      "translation": "## 动态替换自定义布局 {#replace-custom}\n"
+    },
+    "43": {
+      "source_sha256": "52c87e23bae3a24616fbaaf13ad277f990231e0e5b932825d5ca0cbe0470a901",
+      "status": "reviewed",
+      "translation": "由于 `layout_fusion()` 返回的是一份声明式布局规范对象，而不会直接改动子图，向已有的 `ggchord_fusion()` 对象追加 `+ layout_fusion(areas_v2)` 会直接替换旧布局（并同步更新 `allow_overlap` 标志），全程无需重建任何子面板数据或重新执行来源回调。这使得快速对比两版期刊排版（例如横向宽条版与紧凑方形版）变得高效且完全无损。\n"
+    },
+    "44": {
+      "source_sha256": "2457ee3e5800eda9b96d38f4f6f49f380a97ff2e3ab54a5632eee38c4fbe2888",
+      "status": "reviewed",
+      "translation": "## 自定义矩形布局的常见失误与快速修正 {#pitfalls-custom}\n"
+    },
+    "45": {
+      "source_sha256": "6023dab251769e84c0d741a3c33c9c04a1ef90e1192418d49b0dba8db1e1755e",
+      "status": "reviewed",
+      "translation": "自定义矩形定位赋予了极高的排版自由度，但也容易出现以下四个可以轻松避免的失误：\n"
+    },
+    "46": {
+      "source_sha256": "1f776568a5c7d02624b78226db24b4c8535c9090991abc74bad19e94e1a2ea55",
+      "status": "reviewed",
+      "translation": "| 常见失误 | 报错或视觉缺陷表现 | 快速修正方式 |\n"
+    },
+    "47": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "48": {
+      "source_sha256": "86f4f49e782862900bb7b1ba7532d9d573ba8fd52aa97755c07f43b9bb1308ed",
+      "status": "reviewed",
+      "translation": "| 混淆原点位置（误以为 `y = 0` 在顶部） | 上排与下排面板上下颠倒 | 牢记笛卡尔左下角原点：`ymin = 0` 为**底边**，`ymax = 1` 为**顶边** |\n"
+    },
+    "49": {
+      "source_sha256": "0eaf835f07b36b652287245df7de9e6f089bc82d57b4be950bf6d118227ae5bb",
+      "status": "reviewed",
+      "translation": "| 相连面板之间未留走廊 | 跨面板连带紧贴甚至压过坐标刻度与标题 | 在桥接边之间至少留出 `0.05–0.08` 相对间距（物理单位下约 `8–15 mm`） |\n"
+    },
+    "50": {
+      "source_sha256": "7bffb55dbc0c99157f572e0a6b84aa05d5920106440364266232bbd67095966f",
+      "status": "reviewed",
+      "translation": "| 声明 `units = \"mm\"` 却仍填 `[0, 1]` 小数 | 所有面板缩成左下角不足 1 mm 的小点 | 确保数值范围严格匹配所声明的 `units`（`\"relative\"`、`\"mm\"` 或 `\"in\"`） |\n"
+    },
+    "51": {
+      "source_sha256": "10a269401070060f63bb191fa259192a11db038844c5eb0a314fb17ea83d0696",
+      "status": "reviewed",
+      "translation": "| 插图背景留作透明（`fill = NA`） | 底层圆环弧段与文字直接透出来干扰插图标尺 | 给高层级 `z` 插图显式设置不透明纯白 `plot.background` 与 `panel.background` |\n"
+    },
+    "52": {
+      "source_sha256": "7a8a2a77cb60ebf8d095face3eafc3110d65a724e91849566ed26ac4b6b51dae",
+      "status": "reviewed",
+      "translation": "动笔前花一分钟在草稿上标出各面板左下角 `(xmin, ymin)` 与右上角 `(xmax, ymax)` 坐标——或在调优阶段临时给子面板加上淡色边框——比盲目微调小数反复重渲省时得多。确认所有面板互不挤压、跨面板连带在走廊里舒展顺滑后，再撤掉临时调试边框，按目标期刊精确栏宽一次性导出定稿 PDF 与高分辨率 PNG。\n"
+    },
+    "53": {
+      "source_sha256": "5f3f4e052fc6a1bad78242d3d2922d74056135c1d66cac9c4869c2b1a77a488d",
+      "status": "reviewed",
+      "translation": "与合作者共享自定义布局脚本或作为论文补充代码归档时，建议直接在 `areas` 定义上方写一行简短注释，注明配套传给 `ggsave()` 的目标 `width`、`height` 与 `units`。由于 `layout_fusion()` 中的留白走廊和画中画比例与该画布宽高比紧密耦合，把目标尺寸紧邻矩形坐标记录下来，就能确保任何人在全新会话中重跑脚本时第一遍就复现出完全一致的期刊构图。\n"
     }
   }
 }

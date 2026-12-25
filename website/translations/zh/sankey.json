@@ -1,81 +1,280 @@
 {
-  "source_sha256": "5b1ad52043f8d591dd324b3fc0b44136e36dc8084e4aa2f994cd11f82e6aac0e",
+  "source_sha256": "670f419fab86dee433b15999d7291ec955340be1e995b71fd40234a429b0ff15",
   "blocks": {
     "0": {
-      "source_sha256": "8d7f8e1efd13ae3a81bf3ea63f229051b0037ad16b62ddbb29b034af90f29bf4",
+      "source_sha256": "975be67d907b7df17367ca5e4c7eee1b82f157542fab3fde6f79454d754570f8",
       "status": "reviewed",
-      "translation": "成对比对天然带有方向性：每条命中都从**查询（query）**区间指向**目标（subject）**区间。`coord_sankey()` 将全部参考序列镜像排布到查询列（左侧）与目标列（右侧），把区间匹配绘成端点宽度严格成比例的有向流带。\n"
+      "translation": "两两序列比对天然具有**方向性**：每一条命中都从**查询端**（`seq_id`、`start`、`end`）指向**目标端**（`seq_id2`、`start2`、`end2`）。不同于 `coord_collinear()`（每条参考只在单列竖排中出现一次）或 `coord_chord()`（每条参考只在圆环上出现一次），**`coord_sankey()` 会把全部登记序列镜像陈列在两排平行列上**：默认左侧为**查询列**（query bank），右侧为**目标列**（subject bank）。所有比对流带统一自左向右横跨中央走廊，让有向流动、自身重复与非对称查询/目标角色一目了然。\n"
     },
     "1": {
-      "source_sha256": "122d41b76c5cf196be024582e434b46a0ad6da3f8be5071150bf9b27b2c78fb0",
+      "source_sha256": "4badf1dd107ea296979a9f511108e97fb8f312f605540415a65359d66151d2d6",
       "status": "reviewed",
-      "translation": "## 在镜像双列间比较有向区间宽度 {#draw}\n"
+      "translation": "## 在镜像双列上读懂有向区间宽度 {#draw}\n"
     },
     "2": {
-      "source_sha256": "a2f1eb0b00947acb17e344ab5c907287bb60b39449e8b62c0c8d227777b076fa",
+      "source_sha256": "5f88a5a4f80f2d17ef3dc58b3ea1bb0704137a03a5d825c24fdabccd73d9a24d",
       "status": "reviewed",
-      "translation": "序列 A（100 bp）与 B（80 bp）同时出现在左右两列。下图中，两条记录从左侧查询列 A 流向右侧目标列 B：一条 21 bp 匹配（`A 20–40` → `B 30–50`）与一条 6 bp 匹配（`A 70–75` → `B 10–15`）。另一侧没有匹配经过的镜像副本仍保持可见，绝不虚构反向连接；若要绘制 B（查询）→ A（目标）的命中，只需提供 `seq_id = \"B\"`、`seq_id2 = \"A\"` 的显式记录。\n"
+      "translation": "从两条简短的教学序列——**A**（`100 bp`）与 **B**（`80 bp`）——开始，它们自动镜像出现在走廊两侧。两条有向命中从左侧查询列的 **A** 流向右侧目标列的 **B**：一段 `21 bp` 的匹配（`A 20–40` → `B 30–50`）与一段 `6 bp` 的匹配（`A 70–75` → `B 10–15`）。\n"
     },
     "4": {
-      "source_sha256": "bd2a530b94177e337c7c2213c28ec68691c2e9f040b9b0a08539e54b65c5932a",
+      "source_sha256": "ff387a3ff084f6bfcfb62dbed3ad91ef982b4c438f687f79154c9a63c2cf3a9b",
       "status": "reviewed",
-      "translation": "## `coord_sankey()` 常用控制参数 {#adapt}\n"
+      "translation": "先从这幅极简镜像图直接读出四条核心几何事实：\n"
     },
     "5": {
-      "source_sha256": "77b66c2daea9301316fed98dbe42d7356a7373d21502a36a5616bbb826b3daac",
+      "source_sha256": "3c2a9e1bd1f1ad5be7990f6f68eaf2a05f6f4369ca88a39acea7fb0282ba3c5f",
       "status": "reviewed",
-      "translation": "`coord_sankey()` 的主要间距参数直接以毫米控制：\n"
+      "translation": "1. **每条序列自动呈现两份副本：** **A** 与 **B** 同时排布在左侧查询列与右侧目标列上。即使某份副本既无出发连接也无抵达连接，它依然会稳稳显示在列中，避免读者把“无匹配”误判为“被筛除”。\n"
     },
     "6": {
-      "source_sha256": "1b02e8cf7b26c90fa97821e383111781e5009a586f3a4aac96515d9a0be80a40",
+      "source_sha256": "a8ff0e23f869a0b3c888ef5733242884f2f387f5a25c153726cf98a970f972cc",
       "status": "reviewed",
-      "translation": "- `column_gap` 拓宽或收紧查询列与目标列之间的连带走廊。\n"
+      "translation": "2. **流动方向严格取决于 `seq_id` → `seq_id2`：** `coord_sankey()` 绝不会自动凭空捏造反向连接。如果想画一条从 **B**（查询）返回 **A**（目标）的命中，必须在输入表里显式写入 `seq_id = \"B\"`、`seq_id2 = \"A\"` 的记录。\n"
     },
     "7": {
-      "source_sha256": "d7398fe04a4acf2d893c1fa9a7c160a54448fef57af53c038e1f454bf55764cb",
+      "source_sha256": "914fe03bc1d75d75b6492630d8d127d82747051e4eb037d3e63cf0189ca8541c",
       "status": "reviewed",
-      "source_for_review": "- `layout_sequences(gap = ..., group_gap = ...)` controls spacing within and between sequence groups (`seq_groups()`).\n",
-      "translation": "- `layout_sequences(gap = ..., group_gap = ...)` 控制组内序列间距和 `seq_groups()` 分组间距。\n"
+      "translation": "3. **带宽忠实反映两端真实碱基跨度：** 在默认 `length_mode = \"proportional\"` 下，两列均保持线性均匀的 `1..L` 标尺，因此 `A 20–40` 的端面明显比 `A 70–75` 更宽，读者可以直接在接触面检验长度差异或局部扩张缺失。\n"
     },
     "8": {
-      "source_sha256": "4cb8c1cc5ca7dfbe98d48d20be18577d61797decdb98ff8a8fad009ad8f51629",
+      "source_sha256": "c97085d4b8c48944479a62c1702b07dfaf582f2e93fe65769fcbe44d084acbdc",
       "status": "reviewed",
-      "translation": "- `axis = \"x\"` 将双列切换为上方（查询）与下方（目标）两条水平行。\n"
+      "translation": "4. **规范实例 ID 在所有朝向下保持统一：** `ggchord` 在底层统一为查询端副本赋予 **`\"left:<seq_id>\"`**，为目标端副本赋予 **`\"right:<seq_id>\"`**——哪怕后续通过 `axis = \"x\"` 把双列旋转为上下横排（详见 `3.5.2` 与 `3.5.7`），这两个前缀依然不变。\n"
     },
     "9": {
-      "source_sha256": "fac251cc457d8ef464d5fc1f5496635d18a83b1978b4ee4c3f1cadcf495240f4",
+      "source_sha256": "6525aff64975ab541ceef048433711989abc27fb385e5d960ac5e6c70d263c0a",
       "status": "reviewed",
-      "translation": "- `geom_link_ribbon(tip = \"to\")`（或 `\"from\"` / `\"both\"`）为连带末端添加方向箭头。\n"
+      "translation": "## 在中央走廊中清爽绘制基因组内部自身连接 {#self-links}\n"
     },
     "10": {
-      "source_sha256": "638b666b18ca7e3d3300af80a3cab2cc6432669ff55d51f3172b8ef066b3a3ff",
+      "source_sha256": "2987646b3ba0f14f40b82a770ada0386f00513f0a8ec0c4aa2bf36cbea0d44ad",
       "status": "reviewed",
-      "translation": "## 镜像显示实例 {#copies}\n"
-    },
-    "11": {
-      "source_sha256": "61c7378d8ddb1c4a0082a0235bd5b148625c035d79f0a153776cfd8a4529481d",
-      "status": "reviewed",
-      "translation": "由于每条序列在桑基双列图中出现两次，`ggchord` 固定为查询副本分配显示实例标识 **`\"left:<seq_id>\"`**，为目标副本分配 **`\"right:<seq_id>\"`**（即使在 `axis = \"x\"` 水平模式下亦然）。在 `geom_gene()` 或 `geom_seq_label()` 中映射 `instance_id`，即可只在单侧展示基因或标签，避免双侧重复。\n"
+      "translation": "把序列镜像到两侧还有一大独门优势：**无痛展示自身重复与旁系同源**。在水平 `coord_collinear()` 里，把 **A** 连回 **A** 必须在行外绕出一个别扭的大弯；而在 `coord_sankey()` 中，**`sankey_self_links = TRUE`** 原生开启——凡是 `seq_id == seq_id2` 的命中，都能水平穿过中央走廊从 `\"left:A\"` 直达 `\"right:A\"`，与跨基因组连接（`A → B`）并排共存、互不干扰：\n"
     },
     "12": {
-      "source_sha256": "c437cdd682d26975b4edb0c4923779c7d62454dc6f89dfbf61a5cfea50dbd808",
+      "source_sha256": "749fda3fc8a28bed8a7ea8fa8c8b31202eb1052f10966e3503152a3ee7ae5b66",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [坐标、实例与标识](coordinates-identity.md)以及[序列排布、窗口与分组](multi-sequence-layout.md)。\n"
+      "translation": "仔细辨认图中三条不同配色的流带：青绿色（`Self (A -> A)`）在上方水平串联 `A 15–35` 与 `A 45–65`；紫色（`Self (B -> B)`）在下方水平串联 `B 25–48` 与 `B 50–72`；琥珀黄色（`Cross (A -> B)`）则斜向跨越两列。加上 `tip = \"to\", tip_length = 2.8` 为每条流带末端补上清晰的箭头尖端，让读者绝不会混淆上游拷贝（`A 15–35`）与下游旁系拷贝（`A 45–65`）。\n"
     },
     "13": {
-      "source_sha256": "195ff5b54627404e7458725ec87836479b2e78872f4ce9dc1861b5558c922f5a",
+      "source_sha256": "eaa8442d19f91107b56874aee7397dded41e59832f8b4d10c3e56d00050f76f7",
       "status": "reviewed",
-      "translation": "下一节：在[水平双行、方向箭头端与单侧实例注释](sankey-controls.md)中实战水平双行、连带聚合与按实例筛选标注。\n"
+      "translation": "## 扩展至三条真实噬菌体基因组 {#intermediate}\n"
     },
     "14": {
-      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "source_sha256": "6ddd7230016395b6a5220f0eba12c0c668bcf121adb95059fd8543d8afcb3f38",
       "status": "reviewed",
-      "translation": "## 旗舰图 {#flagships}\n"
+      "translation": "接下来过渡到随包数据 `genome_comparison_example` 的三条完整病毒基因组：**MT108731.1**（`64,323 bp`）、**MT118296.1**（`32,090 bp`）和 **OQ646790.1**（`57,367 bp`）。将 CDS 过滤至 `>= 1,200 bp`、BLAST 匹配过滤至 `>= 85%` 一致性后，核心同源流带在中央走廊内一目了然：\n"
     },
-    "15": {
-      "source_sha256": "caf7b86f213ace84410e0f614761f52c1a40847d88c745dee5f52491a42dc391",
+    "16": {
+      "source_sha256": "eaddc51d70ea09291ac2bc6631f82167e955366f14b90f6125db1b5a6acc75d2",
       "status": "reviewed",
-      "translation": "查看整合镜像骨架、单侧 CDS 标签与一致性着色连带的四基因组双列区间旗舰图。\n"
+      "translation": "观察这幅真实对比图中协同工作的四个优良习惯：\n"
+    },
+    "17": {
+      "source_sha256": "55c06832eddc6fcedb83b21241d1e3bf6c2223e77ae29d35647ec7589583c907",
+      "status": "reviewed",
+      "translation": "- **沿特征平滑避让：** `geom_link_ribbon(..., avoid = \"smooth\")` 在 `MT108731.1` 沿线遇上红色 CDS 箭头时自动雕出一道平滑白色避让凹槽，使黄色高一致性流带与编码基因同时清晰可辨。\n"
+    },
+    "18": {
+      "source_sha256": "9f4580ff45f1121b33158280a4b4e8b6e262b987a0a1cdaa2ba7af6f917ff13b",
+      "status": "reviewed",
+      "translation": "- **经 `scale_for()` 隔离两套填充标度：** 分别为连带层与基因层赋予 `id = \"hits\"` 和 `id = \"genes\"`，连续 `scale_fill_identity_pct()` 与离散 `scale_fill_strand()` 就能安全并排共存、零冲突。\n"
+    },
+    "19": {
+      "source_sha256": "e8a090bb07b20804b9970793d6d19e7f99f9cead2e82179e1a2ea151bf7fa454",
+      "status": "reviewed",
+      "translation": "- **显式设定走廊宽度（`column_gap = 60`）：** 在 `coord_sankey()` 中以物理**毫米（`mm`）**指定 `column_gap`，给 `64 kb` 流向 `32 kb` 的宽幅弧带留足横向舒展空间，避免弯折过急。\n"
+    },
+    "20": {
+      "source_sha256": "4bba10f058b730c534291b68263eb55f941f8991ac0ac243a004a7b9583c0cc7",
+      "status": "reviewed",
+      "translation": "- **起点锚定避免撞线：** 使用 `geom_seq_label(anchor = \"start\", label_layout = label_fixed(offset_along = -4))` 把序列登录号干净地推离竖直骨架与刻度线。\n"
+    },
+    "21": {
+      "source_sha256": "e6bba78daca17645027c629f0b43d3b02023c455add9754725f05ba67ea2f764",
+      "status": "reviewed",
+      "translation": "## 参数归属对照：`coord_sankey()` 与 `layout_sequences()` {#ownership}\n"
+    },
+    "22": {
+      "source_sha256": "c06fc8e19ae71df97ff994e7e700dd50a2f08fcea0b4343dfa3f870539d6cba4",
+      "status": "reviewed",
+      "translation": "桑基双列图的每个布局参数都有唯一明确的归属函数（直接核对自 `R/coord-sankey.R` 与 `R/layout-sequence.R`）：\n"
+    },
+    "23": {
+      "source_sha256": "afc62a224f59f10d15fa2771c2d91ddcebada116c877382265cf33f68d041645",
+      "status": "reviewed",
+      "translation": "| 参数 | 所属函数 | 单位 / 取值范围 | 作用说明 |\n"
+    },
+    "24": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "25": {
+      "source_sha256": "92c6f10632f102acc6605eb80ad5d5694175c4445b6bd07fc07ccc22e25f3717",
+      "status": "reviewed",
+      "translation": "| `axis` | `coord_sankey()` | `\"y\"`（默认，左右）/ `\"x\"`（上下） | 切换竖向双列与横向双排布局 |\n"
+    },
+    "26": {
+      "source_sha256": "3f9a4a855a3b2fdc6264e3a480834be91c5539452bb413ee3c31b0ae177506c4",
+      "status": "reviewed",
+      "translation": "| `column_gap` | `coord_sankey()` | 单个正数标量（`mm`） | 控制查询列与目标列之间的走廊净宽 |\n"
+    },
+    "27": {
+      "source_sha256": "1541b4b29a4c4e04ddebc6a2e50c8f492e807ef84762e536908ed79b52803d0c",
+      "status": "reviewed",
+      "translation": "| `curvature` | `coord_sankey()` | 有符号数值标量 | 轻柔统一弯曲镜像双列骨架 |\n"
+    },
+    "28": {
+      "source_sha256": "29bed2ca9f997b8b87c5a191e0947e5eebe7d22d98f2d869874a6f0f742372fb",
+      "status": "reviewed",
+      "translation": "| `fit`, `clip` | `coord_sankey()` | `\"geometry\"` / `\"labels\"`、`\"on\"` / `\"off\"` | 对称分配双侧外延标签画布留白 |\n"
+    },
+    "29": {
+      "source_sha256": "3a01e60b054c2373cf3a44eb500607185cf005d11d36d78a74ffde3aa5a5b489",
+      "status": "reviewed",
+      "translation": "| `gap` | `layout_sequences()` | 标量或逐序列（`mm`） | 控制每列内部相邻序列之间的纵向间距 |\n"
+    },
+    "30": {
+      "source_sha256": "e33209bc8c63f5b543301b124c19b14543e6483ae032026491603b9d15631b11",
+      "status": "reviewed",
+      "translation": "| `group_by`, `group_gap` | `layout_sequences()` | `seq_groups(...)` / `mm` | 在不同系统发育支系之间插入额外留白 |\n"
+    },
+    "31": {
+      "source_sha256": "dfcd9772b03d9ed12e8676b41303b7e4a7f0bfd567a2bc82ae252e84e09817a2",
+      "status": "reviewed",
+      "translation": "| `order`, `orientation` | `layout_sequences()` | `seq_id` 向量 / 命名 `1` 或 `-1` | 重排序列顺序并翻转方向（保留 `1..L` 刻度） |\n"
+    },
+    "32": {
+      "source_sha256": "acd8ce0e33e56bd0be08e9b958c36bfe4e5fa3c0d3a2080695bf733e4662c27b",
+      "status": "reviewed",
+      "translation": "| `length_mode` | `layout_sequences()` | `\"proportional\"` / `\"equal\"` | 真实碱基比例缩放 vs. 等长展示 |\n"
+    },
+    "33": {
+      "source_sha256": "06ea73dff126e1314070abc9740deb1c9c4496e936b4fff5f294ba77dcd137a4",
+      "status": "reviewed",
+      "translation": "| `windows` | `layout_sequences()` | `instance_id`、`seq_id`、`start`、`end` | 裁剪长基因组窗口并保留真实刻度 |\n"
+    },
+    "34": {
+      "source_sha256": "cbe9c1e6e76607a995284bd247fa00f535b9e358698e36d2b37c8ec99cae498c",
+      "status": "reviewed",
+      "translation": "同时牢记 `ggchord` 强制拦截的两条边界：**`coord_sankey()` 不支持 `segment_gap`**（同行多段碎片属于 `coord_collinear()`），且在 `coord_sankey()` 上**不支持 `route = \"shared\"`**（仅支持 `route = \"curve\"` 与 `route = \"straight\"`）。\n"
+    },
+    "35": {
+      "source_sha256": "c5f5057ebf7058d274930ef604d9be8e1178448fd98d2853cb9c9a69dfede2bd",
+      "status": "reviewed",
+      "translation": "## 在 `coord_sankey()`、`coord_collinear()`、`coord_chord()` 与 `coord_spokes()` 间抉择 {#comparison}\n"
+    },
+    "36": {
+      "source_sha256": "24dff0fa435d581f338ed721875803df0ee709ff3a2f3f9133b6a7ea5a107b6f",
+      "status": "reviewed",
+      "translation": "四个视图共享完全相同的规范 `ggchord` S3 数据表，请直接依据你想论证的科学问题选用投影：\n"
+    },
+    "37": {
+      "source_sha256": "2586c1a72ad3a90ce3975be9e933dac872e34865ea3e417d0fd8b89f83e6138b",
+      "status": "reviewed",
+      "translation": "| 生物学论证重点 | 推荐视图 | 为何选用 `coord_sankey()`（或改选他图） |\n"
+    },
+    "38": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "39": {
+      "source_sha256": "1355d1e069ca9e755bf279bc633e4dcc413b9cf38c36a466dad03743450c540d",
+      "status": "reviewed",
+      "translation": "| 有向 `query → subject` 流向、自身重复、非对称双端角色 | `coord_sankey()` | 清晰拆开查询出发列与目标抵达列 |\n"
+    },
+    "40": {
+      "source_sha256": "6021554186a2830137e125a3c21acf70a333508a470e1413d61d281974144dff",
+      "status": "reviewed",
+      "translation": "| `3–8` 条对齐单倍型的严格局部基因顺序 | `coord_collinear()` | 无需重复画两份骨架，纵向对齐最直观 |\n"
+    },
+    "41": {
+      "source_sha256": "e0c5e118824d55f088bfb38a15a3428e7ea6a047ab6d8018f07361a574e65c7d",
+      "status": "reviewed",
+      "translation": "| `5–12` 条基因组的高密度全对全同源网络 | `coord_chord()` | 共享圆内空间避免过陡的对角斜带 |\n"
+    },
+    "42": {
+      "source_sha256": "671112db42643f191aecfe0b295b8db66ddc8e0e8642675f2fa469d15d76b5d8",
+      "status": "reviewed",
+      "translation": "| 一条焦点基因组对比 `2–5` 条伙伴并保持直尺刻度 | `coord_spokes()` | 宽阔扇形夹角围绕轮毂均匀分隔各序列对 |\n"
+    },
+    "43": {
+      "source_sha256": "db6743f1a29350b40cffc33a103e8e1ffd3c22351401a5c8a2c3c61eb89dee82",
+      "status": "reviewed",
+      "translation": "## 准确阅读任意桑基双列图的四步法 {#reading-guide}\n"
+    },
+    "44": {
+      "source_sha256": "429cd19127d371b1fee89ce7c60cf342faa1b91aa68a814829b6271687a2deb8",
+      "status": "reviewed",
+      "translation": "拿到一张多基因组桑基图时，建议按以下四步依次核查，避免仅凭亮色宽带误读匹配归属：\n"
+    },
+    "45": {
+      "source_sha256": "96f22c8480fdd0310ce1dadf8fb626159f1d1caaf28e188158126ed4d2e5e55e",
+      "status": "reviewed",
+      "translation": "1. **先认双排角色：** 确认哪一侧是查询端（`\"left:<seq_id>\"`，左列或上排）、哪一侧是目标端（`\"right:<seq_id>\"`，右列或下排）。\n"
+    },
+    "46": {
+      "source_sha256": "58b841c76826c5942da9c1c3276a58bc16208f9892ef64d0a54b74f808e2e925",
+      "status": "reviewed",
+      "translation": "2. **沿走廊完整追踪起止刻度：** 核对流带离开查询端时的真实刻度（`start..end`）与抵达目标端时的刻度（`start2..end2`）；两侧同色骨架代表同一分子的两份展示副本。\n"
+    },
+    "47": {
+      "source_sha256": "8461c7226394e00adbb069a5957fd6882a09be874714eef491cbe24737b96a44",
+      "status": "reviewed",
+      "translation": "3. **区分自身重复与跨基因组同源：** 连接同色骨架的水平流带（`A → A`）表示旁系同源、串联重复或内部保守区段；斜跨不同颜色骨架（`A → B`）则表示跨基因组匹配。\n"
+    },
+    "48": {
+      "source_sha256": "cf258787e7ea1e78a1c3071518f300aa391eb5c167f8d880f6bbde71246cc148",
+      "status": "reviewed",
+      "translation": "4. **逐条检查骨架箭头朝向：** 确认是否存在 `orientation = -1` 翻转展示的序列，并核验正反两种朝向下刻度均忠实显示原始 `1..L` 坐标。\n"
+    },
+    "49": {
+      "source_sha256": "ad51605a089bb26eb52712ce5e1f534cd9acdeadb65d3274c77e2585d7f949a9",
+      "status": "reviewed",
+      "translation": "## 为何有向 `query → subject` 语义能杜绝误读 {#directed-semantics}\n"
+    },
+    "50": {
+      "source_sha256": "c43a7bc9192b24d5f77d40c9fa13fade97c60b9ddf01f9cfeb862323422fb1a5",
+      "status": "reviewed",
+      "translation": "在 BLAST 或 MUMmer 等比较基因组学流程中，每一行输出天然带着不对称配对：第一端来自**查询（query）**文件，第二端来自**目标（subject）**文件。`coord_chord()` 与 `coord_collinear()` 等单副本视图只把每条基因组画一次，一旦方向本身承载科学含义（例如区分“新分离株 A 比对至参考株 B”与“参考株 B 比对至分离株 A”），读者就不得不反复查图注或辨认细小箭头。`coord_sankey()` 从结构上彻底消除了这种歧义：**左列（或上排）永远代表查询端，右列（或下排）永远代表目标端。** 即便输入表同时含有 `A → B` 与反向 `B → A` 两条命中，两者也能自左向右透明穿行在中央走廊中，彼此绝不覆盖坍缩。\n"
+    },
+    "51": {
+      "source_sha256": "f89b96397b67f257e6d5d017f2b08a1c72e19f14a67f0cf68ffdd8126f731896",
+      "status": "reviewed",
+      "translation": "## 初次绘制桑基双列图时最常遇到的四个误区 {#first-mistakes}\n"
+    },
+    "52": {
+      "source_sha256": "b8209a796be390e3218f9317506efb60a18feb3a821f8e92353ea523f07e27bc",
+      "status": "reviewed",
+      "translation": "- **期待 `A → B` 自动生成反向的 `B → A`：** `ggchord` 绝不会静默复制比对记录。如需同时展示双向最佳命中，必须在输入表中显式保留两个方向的行。\n"
+    },
+    "53": {
+      "source_sha256": "25fbb2c8bfd203973afe2b5d5db92a7b88d07aadd262d7e8bb13286d22dc6cec",
+      "status": "reviewed",
+      "translation": "- **把 `gap` 与 `column_gap` 弄混：** 记住 `layout_sequences(gap = ...)` 控制的是*同一列内部相邻序列之间的间隔*，而 `coord_sankey(column_gap = ...)` 控制的才是*镜像双列之间的中央走廊宽度*。\n"
+    },
+    "54": {
+      "source_sha256": "c1c90f20398ff4c31423fd677b2bb343b9414f876ea4571dee6fbf7ff459f0d4",
+      "status": "reviewed",
+      "translation": "- **遇到长登录号时漏掉 `fit = \"labels\"`：** 像 `MT108731.1` 这样的真实登录号会向左右两翼外伸；务必以 `coord_sankey(..., fit = \"labels\", clip = \"off\")` 收尾，防止文字在导出 PDF 时被边缘削平。\n"
+    },
+    "55": {
+      "source_sha256": "358c6a1f56b01764e2c19a52e2ff5e4e322831ae80dde17b448124ec3f6836b0",
+      "status": "reviewed",
+      "translation": "- **从弦图脚本照搬 `route = \"shared\"`：** `coord_sankey()` 只支持 `route = \"curve\"` 与 `route = \"straight\"`；请将 `\"shared\"` 替换为 `\"curve\"`（并在有基因箭头时配合 `avoid = \"smooth\"`）。\n"
+    },
+    "56": {
+      "source_sha256": "2394cda003abef1699ec7281132a4082f68315d2cfe1e522148f931aaefbbb7a",
+      "status": "reviewed",
+      "translation": "## 从教学小表迈向真实噬菌体项目的四项习惯 {#first-checklist}\n"
+    },
+    "57": {
+      "source_sha256": "486462810c2f61bdbea5f2bce44df9abf82b82083faee05d800a8673ce57479e",
+      "status": "reviewed",
+      "translation": "在把 `first-sankey` 推广到真实论文图之前，提前养成四个好习惯：始终依据 FASTA 文件头填写完整分子长度构建 `seqs`，不要用最大比对坐标反推长度；从 `read_blast()` 原样保留 `strand` 与 `strand2` 列，确保倒位证据随时可追溯；只要同一张图里存在两个依赖 `fill` 的图层，立刻分别赋予显式 `id`（`\"hits\"`、`\"genes\"`）；并在最终投稿的目标栏宽下调用 `measure_ggchord_layout()` 核验，确保 `column_gap`、`gap` 与字号比例严格契合印刷成品。\n"
     }
   }
 }

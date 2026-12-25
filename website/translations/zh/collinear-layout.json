@@ -1,0 +1,275 @@
+{
+  "source_sha256": "e0acefbaca19472842e95dae20c3a2e4d873a622ece5f3e18eb1ea773d6fd9cf",
+  "blocks": {
+    "0": {
+      "source_sha256": "517a3bbf38f3e96f1a9d4a0e515339d6c2bc0e321f2765d786bc77cefaafcbb1",
+      "status": "reviewed",
+      "translation": "当共线性图超过两行后，默认布局——自上而下按输入顺序排列、全部正向、等距留白、按全长比例缩放并左端对齐——很少能一次就得到最清爽的构图：保守区块可能无谓交叉，某个近缘支系需要拉开层次，或者一条短质粒紧挨着长噬菌体显得几乎看不清。\n"
+    },
+    "1": {
+      "source_sha256": "d55bed031eda4aa4a22ee9919ba179159c32c1feb16f41df373fed51e4412060",
+      "status": "reviewed",
+      "translation": "`ggchord` 将“排布”与“投影”干净分离：**`layout_sequences()`** 管理 `order`、`orientation`、`gap`、`segment_gap` 与 `length_mode`，而 **`coord_collinear()`** 控制 `axis`、`align`、`anchor`、`curvature`、`fit` 与 `clip`。上述任何设置都不会改动源数据或重编任何一个碱基坐标。\n"
+    },
+    "2": {
+      "source_sha256": "8556c5d0a353d5f8a9d69d2e3ba96678515124280b451cde1bc01c0c5c681601",
+      "status": "reviewed",
+      "translation": "## 重排行序并翻转方向以解开连带交叉 {#order-flip}\n"
+    },
+    "3": {
+      "source_sha256": "c98c35d9cc7c8d9ee40760846bffaaa2e7d1930fa53b398253915cfa97b013c4",
+      "status": "reviewed",
+      "translation": "在真实比较基因组学中，大量交叉连带往往只是因为行顺序不理想或某条组装序列恰好存成了反向互补。用 **`orientation = c(A = 1, B = -1, C = 1)`**（务必按 `seq_id` 命名！）翻转单行方向，标尺会随之倒排而原始编号丝毫不变：\n"
+    },
+    "5": {
+      "source_sha256": "921e5054b7a1de5e7c19c13b9583906edb8c5aa1f71effc2f6f87fc2b4d73b91",
+      "status": "reviewed",
+      "translation": "仔细观察**右图**的三处变化：\n"
+    },
+    "6": {
+      "source_sha256": "426fc5878232165229ad287f3322938b2ea2db01fd9bcb55e0b194dcb479affd",
+      "status": "reviewed",
+      "translation": "1. **两条连带彻底解开：** 翻转 **B** 后 `1` 与 `80` 两端互换，使 `B 55–75` 恰好落在 `A 15–35` 正下方，而 `B 15–35` 落在 `C 15–35` 正上方。\n"
+    },
+    "7": {
+      "source_sha256": "06bd035aba095781eda13f1c9fc5289b3f4e931d98fd93bc71ad3fb6102436ea",
+      "status": "reviewed",
+      "translation": "2. **源坐标编号完全保留：** B 行的刻度依然准确读作 `55..75`，绝不会改写成 `L - pos + 1`，读者随时可以拿着这两个数字回查原始 FASTA 或 GFF3 文件。\n"
+    },
+    "8": {
+      "source_sha256": "0739abf64a6b4a9b1f9332d66cb377dae4ba444e1a34b0cf9c882688dce95e33",
+      "status": "reviewed",
+      "translation": "3. **坚持使用命名向量：** 若写成无名向量 `orientation = c(1, -1, 1)`，`-1` 只会绑定到“第 2 行”这个显示位置。日后调整 `order` 重排时，翻转就会悄无声息地套错到另一条基因组上。为 `orientation` 按 `seq_id` 命名即可彻底杜绝错位。\n"
+    },
+    "9": {
+      "source_sha256": "f7d983f68ce800a388749bce55c81c613dd03e20071638ac03b3d97990cd4372",
+      "status": "reviewed",
+      "translation": "## 设置均匀或逐行命名的物理毫米间隙 {#gaps}\n"
+    },
+    "10": {
+      "source_sha256": "7f057c497f5328371f90fe80e4f7526341f5ff83dc60d3c18b91108061c52016",
+      "status": "reviewed",
+      "translation": "在 `coord_collinear()` 中，**`layout_sequences(gap = ...)`** 的单位是**物理毫米（`mm`）**——既不是 `coord_chord()` 中的角度度数，也不是碱基长度！传入单值（如 `gap = 14`）会让所有行间距完全相等。\n"
+    },
+    "11": {
+      "source_sha256": "eaa90b014775fbb710ad5dae9e777f204928a051031227a012637a4552ad6d2c",
+      "status": "reviewed",
+      "translation": "当其中两条基因组关系密切需要紧凑成对，而第三条需要拉开视觉层次（或挂有高耸的基因标签与定量轨带）时，请传入命名向量，指定**紧接该行之后**的物理间距：\n"
+    },
+    "13": {
+      "source_sha256": "96b54c16d2d06d97cc65144b08a19f4ca175923a2de4ae6b7d1c716518c0063d",
+      "status": "reviewed",
+      "translation": "**右图**中 `gap = c(A = 6, B = 28)` 将 **A** 与 **B** 紧收为一对焦点序列，同时在 **B** 与 **C** 之间打开宽敞的 `28 mm` 走廊。由于毫米单位与序列长度脱钩，无论序列长 `100 bp` 还是 `100 kb`，`14 mm` 的连带走廊始终保持同样舒适的视觉高度。\n"
+    },
+    "14": {
+      "source_sha256": "12a40387abb651913581efff094140166fd2e5d0eac05b108894b961f73ca149",
+      "status": "reviewed",
+      "translation": "## 对比真实长度比例与等宽行模式 {#length-mode}\n"
+    },
+    "15": {
+      "source_sha256": "0b15f9d56a24ed1b8b2e0cbfef3962b7611904af648a863471c6b6e6f4395dc6",
+      "status": "reviewed",
+      "translation": "当把一条 `200 bp` 序列与一条 `50 bp` 短序列（或 `60 kb` 噬菌体与 `15 kb` 质粒）画在同一张图上时，默认的 `length_mode = \"proportional\"` 会严格把短行画成长行的四分之一宽。切换为 **`length_mode = \"equal\"`** 后，每行都会铺展到相同的横向宽度，同时各自保留真实的 `1..L` 刻度：\n"
+    },
+    "17": {
+      "source_sha256": "427e329794859a6dca6119567d874e3015d74a7896b52b03b57f4824fa3e9e9d",
+      "status": "reviewed",
+      "translation": "在论文中选用 `equal` 之前，务必先看懂两幅图的视觉语义差异：\n"
+    },
+    "18": {
+      "source_sha256": "1d0923ef8077d1a30ff8f9488dcae552c5b4b8f637165418c2ef603125d9abc1",
+      "status": "reviewed",
+      "translation": "- **左图（`proportional`）：** 完全相同的 `25 bp` 匹配（`Long 20–44` ↔ `Short 10–34`）在两行上占据**完全相同的水平物理宽度**，呈现平直竖向色带。\n"
+    },
+    "19": {
+      "source_sha256": "73ea6194cef05df84e55380360ef9159cb09529aa17e834aa045122941031276",
+      "status": "reviewed",
+      "translation": "- **右图（`equal`）：** 因为 `Short` 在水平方向被拉宽了 4 倍（以匹配 `Long`），同一段 `25 bp` 向下明显扇开——占据了 `Short` 的一半（`25 / 50`），却只占 `Long` 的八分之一（`25 / 200`）。凡是启用 `length_mode = \"equal\"`，务必在图注中明确写清，避免读者把视觉宽窄误读成绝对碱基长度。\n"
+    },
+    "20": {
+      "source_sha256": "918a94d297713d3da55fa7512a5d3a75856f876d4eec78425f68530cca3807d5",
+      "status": "reviewed",
+      "translation": "## 用 `\"start\"`、`\"center\"` 与 `\"end\"` 对齐不等长行 {#align}\n"
+    },
+    "21": {
+      "source_sha256": "dcae3f43fab5284617aa9a771e81585aa5bf23d5dbf04de8c95a95371affba91",
+      "status": "reviewed",
+      "translation": "在保持 `length_mode = \"proportional\"` 且各行长度不一时，**`coord_collinear(align = ...)`** 控制短行相对于长行的水平对齐基准：\n"
+    },
+    "22": {
+      "source_sha256": "e69523a309bca177a1327ef261d0e907f5884c5bae174bedbcbfefefe6bae18a",
+      "status": "reviewed",
+      "translation": "- **`align = \"start\"`**（默认）：所有行左端齐平，适合各序列共享真实起点（`1 bp`）的场景。\n"
+    },
+    "23": {
+      "source_sha256": "4bc5ee9d6d90ad2b7dfcc45e567b210d4dcefa386385bf3df0f6bfaa2bfa85f7",
+      "status": "reviewed",
+      "translation": "- **`align = \"center\"`**：短行居中对称对齐，适合围绕中心区段的操纵子比较。\n"
+    },
+    "24": {
+      "source_sha256": "dc889b75a74834c1354af7b1ca93547f1ecfb57ba2028f3111f9dbee71ecedf0",
+      "status": "reviewed",
+      "translation": "- **`align = \"end\"`**：所有行右端齐平，适合比较共享保守 3′ 末端的 5′ 端截短变异体。\n"
+    },
+    "26": {
+      "source_sha256": "1a35520e78982c95809f82a71eb1567089560db8a75be5cdc3b7cde20b9800b4",
+      "status": "reviewed",
+      "translation": "如果想让所有行对齐到某个*内部同源基因*而不是外缘或中点，请看下一节的 `coord_collinear(anchor = ...)` 锚点对齐。\n"
+    },
+    "27": {
+      "source_sha256": "3c75acf037a58947f26e0a705176e7cb4c02069f14b16427ae8032cd1015eaee",
+      "status": "reviewed",
+      "translation": "## 精调线性共线性布局的四步顺序 {#recipe-tips}\n"
+    },
+    "28": {
+      "source_sha256": "447f6832da3330fb12214c5cd60521e58837becd3b447536a45612fb7d67ff41",
+      "status": "reviewed",
+      "translation": "面对拥挤的多行共线性图，按固定顺序调参远比反复盲试间距高效得多：\n"
+    },
+    "29": {
+      "source_sha256": "79411695639ef36f0029d645cfc1e47aa78acb069a8b3c81504da22845f86db5",
+      "status": "reviewed",
+      "translation": "1. **先定 `order` 与 `orientation`：** 把最相近的基因组排到相邻行，并把以反链命中为主的序列翻设为 `-1`，一次性消掉画面中央绝大部分无谓交叉。\n"
+    },
+    "30": {
+      "source_sha256": "6cb334372242e13aca6559a11d915a38643dfbd5b0979e8d5eb0f6610ededcae",
+      "status": "reviewed",
+      "translation": "2. **再按科学问题选 `length_mode`：** 各序列长度相差大致在 `5×` 以内、或尺寸差异本身属于研究结论时，务必保持 `\"proportional\"`；只有当小质粒紧挨大染色体急需可读注释空间时，才改用 `\"equal\"`。\n"
+    },
+    "31": {
+      "source_sha256": "de403b461524d88c9143842c826ac7f1a414ca388e78db63303a9bc8659b8998",
+      "status": "reviewed",
+      "translation": "3. **先定 `align`（或 `anchor`），再调 `gap`：** 明确行与行是按 `\"start\"`、`\"center\"`、`\"end\"` 还是共享标志基因对齐——先确定左右位置，才能准确判断哪些刻度与标签会在垂直方向碰面。\n"
+    },
+    "32": {
+      "source_sha256": "d56a5059af809542f6252d4454cf683652891c9a69f02b6ea7a3c09e2498b543",
+      "status": "reviewed",
+      "translation": "4. **按最拥挤那一行的需求设定毫米 `gap`：** 简洁的总览连带取 `10–14 mm` 即可显得紧凑；若某行同时叠加正负链基因轨、肘形引线标签与外置定量轨带，建议放宽至 `22–32 mm`。\n"
+    },
+    "33": {
+      "source_sha256": "2d009e3cea5a2daefb0ef8e679f701b065f950abb98687a4e38dd8e6a4f26064",
+      "status": "reviewed",
+      "translation": "| 参数 | 所属函数 | 单位 / 常用值 | 是否改动源数据 |\n"
+    },
+    "34": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "35": {
+      "source_sha256": "d209be691cbf64decdac18c98f6161a23d991adebb9fbd874faa9b020f62e9db",
+      "status": "reviewed",
+      "translation": "| `order` | `layout_sequences()` | 含全部 `seq_id` 的完整字符向量 | 否（仅调行序） |\n"
+    },
+    "36": {
+      "source_sha256": "cc04770ddcd7ec58077de867c7f249d7a0157b8a1d552a8317ce4b221ee739c1",
+      "status": "reviewed",
+      "translation": "| `orientation` | `layout_sequences()` | `1` / `-1`（按 `seq_id` 命名） | 否（刻度仍保留 `1..L`） |\n"
+    },
+    "37": {
+      "source_sha256": "aead68fd3338d4a6721ad0e35f39c8a122455566fca4380657bc0da176a99fec",
+      "status": "reviewed",
+      "translation": "| `gap` | `layout_sequences()` | 物理 `mm`（单值或按 seq_id 命名） | 否（仅调行间距） |\n"
+    },
+    "38": {
+      "source_sha256": "b3e5a63b9c6d3958aa48b78a860000cc18864b834aa61c279999e834f3f839bb",
+      "status": "reviewed",
+      "translation": "| `segment_gap` | `layout_sequences()` | 物理 `mm`（同行多窗口） | 否（仅调同行段间距） |\n"
+    },
+    "39": {
+      "source_sha256": "cfafec5b07e7a13274b01fe7384c437e8d10914062757815772d57a356837acf",
+      "status": "reviewed",
+      "translation": "| `length_mode` | `layout_sequences()` | `\"proportional\"` / `\"equal\"` | 否（仅调水平缩放） |\n"
+    },
+    "40": {
+      "source_sha256": "379736c297f1b1b53c6ac5fc91669ca9d93cd86a001a9099a00913c9cf1304d2",
+      "status": "reviewed",
+      "translation": "| `align` | `coord_collinear()` | `\"start\"`、`\"center\"`、`\"end\"` | 否（仅调水平对齐） |\n"
+    },
+    "41": {
+      "source_sha256": "95994fcbf2b938495ec99dd226aef8febef4a5ad2275bb611b066d7cff119439",
+      "status": "reviewed",
+      "translation": "| `fit`, `clip` | `coord_collinear()` | `\"geometry\"` / `\"labels\"`、`\"on\"` / `\"off\"` | 否（仅调面板边界） |\n"
+    },
+    "42": {
+      "source_sha256": "8bc66f1f171b1da013fda06816d5698d51c6181a0251a94b79479a88d1d01abc",
+      "status": "reviewed",
+      "translation": "## 理解物理 `mm` 间距与基因组坐标缩放的区别 {#units-and-resize}\n"
+    },
+    "43": {
+      "source_sha256": "acc708c98c755489bec396e908b9c938fd64bdd32ec1d51bf6127fae18528f1c",
+      "status": "reviewed",
+      "translation": "把共线性图从宽大笔记本预览窗（`240 × 150 mm`）缩放到期刊单栏或双栏 PDF（`180 × 105 mm`）时，最关键的心智模型是分清**哪些尺寸随画布等比缩放，哪些始终固定不变**：\n"
+    },
+    "44": {
+      "source_sha256": "0ebaf101f9910d28380c91c6e0d49c5d675c8b078d660be404750450f640099d",
+      "status": "reviewed",
+      "translation": "- **水平序列跨度随面板宽度自动缩放：** 扣除页边距、图例与左侧行名后，一条 `100 kb` 基因组会自动铺满剩余横向宽度。\n"
+    },
+    "45": {
+      "source_sha256": "4620effefd88d9c125ad66c8f6798e437c067a55fc17cca321ec89af006dca6f",
+      "status": "reviewed",
+      "translation": "- **`gap`、`segment_gap`、骨架 `thickness`、基因轨 `clearance` 与标签 `padding` 始终保持固定物理毫米：** 设置 `gap = 18`，无论在屏幕上还是在印刷纸面上都严格保留 `18 mm` 的垂直连带走廊。正因如此，当 5 行基因组每行都需要 `18–22 mm` 走廊时，导出 PDF 的总高度至少要预留 `110–130 mm`——硬把五条宽敞行塞进 `60 mm` 矮画布里，连带空间必然被压缩殆尽！\n"
+    },
+    "46": {
+      "source_sha256": "162e604fad2647024f6ed69f5a1219a595080bc7a9d5881072a5bf243cc161bb",
+      "status": "reviewed",
+      "translation": "## 线性布局常见踩坑与速查修复 {#layout-troubleshoot}\n"
+    },
+    "47": {
+      "source_sha256": "e3c5b148000d1f2c6ea5492201eb3ae1f190e6e4e2599a315f7e1cda33011ecc",
+      "status": "reviewed",
+      "translation": "| 异常现象 | 常见根因 | 推荐修复 |\n"
+    },
+    "48": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "49": {
+      "source_sha256": "8778fd38b01ea51722ee9b4644b2b4bcdb1cffd1b2ef64dee5759900bb49f7ef",
+      "status": "reviewed",
+      "translation": "| 调整 `order` 后被翻转的基因组意外换成了另一条 | 使用了无名向量 `orientation = c(1, -1, 1)` | 始终按精确 `seq_id` 命名 `orientation` |\n"
+    },
+    "50": {
+      "source_sha256": "ee45c7aee0fa9433cfaa86bdd741ee8829ebf72b1aca89118be528cd1f162c65",
+      "status": "reviewed",
+      "translation": "| 设了 `gap = 15` 却觉得间距过大或过小 | 混淆了 `coord_chord()` 的角度与 `coord_collinear()` 的 `mm` | 线性模式起步取 `gap = 12–18`（`mm`），带轨带时再加宽 |\n"
+    },
+    "51": {
+      "source_sha256": "ec16871d5090d4b932953b543e7a7677cb3843c6000d7da0a197e0ac2da78c77",
+      "status": "reviewed",
+      "translation": "| `10:1` 质粒配染色体时连带扇形张得太夸张 | 开启了 `length_mode = \"equal\"` 却未在图注解释 | 在图注写明 `equal` 展示，或改用 `windows` 放大染色体焦点区 |\n"
+    },
+    "52": {
+      "source_sha256": "094319b5c1fd8f2e123357d2e76f0ebc17c2f1753a31023fff417fceccbb3f62",
+      "status": "reviewed",
+      "translation": "| `align = \"center\"` 后同源核心基因依然对不齐 | 各菌株两侧翼长短不对称 | 改用下一节的 `coord_collinear(anchor = ...)` 标志基因对齐 |\n"
+    },
+    "53": {
+      "source_sha256": "78509f02bdf80771e867b9a8ae79df7c35104b087169f0866f8a5232bb2192c7",
+      "status": "reviewed",
+      "translation": "| 报错提示 `segment_gap` 适用条件不满足 | 每行只有一个窗口却传了 `segment_gap` | 仅当多个窗口通过 `row_id` 共享同一行时才设置 `segment_gap` |\n"
+    },
+    "54": {
+      "source_sha256": "6d29a3fdf17c29b871e8dc749af32d630c480498267911c0066859909fd0db9f",
+      "status": "reviewed",
+      "translation": "## 为带标签的线性图养成 `fit = \"labels\"` 与 `clip = \"off\"` 习惯 {#fit-clip}\n"
+    },
+    "55": {
+      "source_sha256": "bd1c1e409a3397ecd305e2c452c465a718263022f0fb3e6e44ee4c4b022365cf",
+      "status": "reviewed",
+      "translation": "左侧行名、右侧 `3'` 极性标注以及外伸的肘形引线都会超出裸骨架边界。固定搭配 `coord_collinear(fit = \"labels\", clip = \"off\")` 会在导出尺寸下实测所有文字框并自动外扩留白，杜绝文字贴边被裁。在多面板论文插图中并排放置两幅共线性图时，建议同时统一 `plot.margin`，让两侧面板的左缘与呼吸留白严丝合缝。\n"
+    },
+    "56": {
+      "source_sha256": "057a2f4ece1b74c7f7056a8527107b482267e798fbff215c2d5a9689bc10c886",
+      "status": "reviewed",
+      "translation": "### 在整篇论文的多幅共线性图中复用同一排布配方\n"
+    },
+    "57": {
+      "source_sha256": "dc69992da31debb1d6854019e1c4b25dd30e8e3e87ada74fdec1dafcdcdfadeb",
+      "status": "reviewed",
+      "translation": "当一篇论文同时呈现三幅相关共线性图——例如全基因组总览、结构模块局部放大以及突变株对照——保持相同的 **`order`**、**`orientation`** 与 **`gap`** 比例能帮助读者迅速建立统一的空间记忆，减少反复重新辨认哪一行是哪条菌株的阅读负担。工程上更推荐把 `row_order <- c(...)` 与 `row_ori <- c(...)` 定义为脚本顶部的共享命名向量，日后若将某条草图替换为最新完整组装，所有关联插图就能同步一键刷新，确保整套图组的前后顺序与链方向完全一致、绝不自相矛盾。\n"
+    }
+  }
+}

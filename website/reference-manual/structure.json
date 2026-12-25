@@ -1,62 +1,28 @@
 {
   "reference": "website/reference-manual/structure.json",
   "groups": {
-    "core": {
-      "topics": [
-        "ggchord",
-        "aes",
-        "layer_id",
-        "auto_id",
-        "auto_layer",
-        "facet_null",
-        "facet_wrap",
-        "facet_grid",
-        "render_policy"
-      ],
+    "setup_coords": {
       "previous_anchors": [
+        "family-core",
+        "family-coordinates",
         "family-construct",
         "construct",
         "plot-basics",
         "construction-and-contracts",
-        "family-facet"
-      ],
-      "sections": {
-        "entry": [
-          "ggchord",
-          "aes",
-          "layer_id"
-        ],
-        "facets": [
-          "facet_null",
-          "render_policy"
-        ]
-      }
-    },
-    "coordinates": {
-      "topics": [
-        "coord_chord",
-        "coord_collinear",
-        "coord_spokes",
-        "coord_sankey",
-        "coord_circular",
-        "coord_dotplot",
-        "coord_grid",
-        "layout_sequences",
-        "suggest_sequence_layout",
-        "seq_groups",
-        "layout_pair",
-        "layout_ring",
-        "layout_dotplot",
-        "layout_grid",
-        "layout_annotations"
-      ],
-      "previous_anchors": [
+        "family-facet",
         "family-layout",
         "layout",
         "family-coord",
         "coordinates"
       ],
       "sections": {
+        "entry": [
+          "ggchord",
+          "aes",
+          "layer_id",
+          "facet_null",
+          "render_policy"
+        ],
         "coords": [
           "coord_chord",
           "coord_collinear",
@@ -71,47 +37,43 @@
           "layout_pair",
           "layout_ring",
           "layout_dotplot",
-          "layout_grid",
-          "layout_annotations"
+          "layout_grid"
         ]
-      }
+      },
+      "topics": [
+        "ggchord",
+        "aes",
+        "layer_id",
+        "auto_id",
+        "auto_layer",
+        "facet_null",
+        "facet_wrap",
+        "facet_grid",
+        "render_policy",
+        "coord_chord",
+        "coord_collinear",
+        "coord_spokes",
+        "coord_sankey",
+        "coord_circular",
+        "coord_dotplot",
+        "coord_grid",
+        "layout_sequences",
+        "suggest_sequence_layout",
+        "seq_groups",
+        "layout_pair",
+        "layout_ring",
+        "layout_dotplot",
+        "layout_grid"
+      ]
     },
     "geoms": {
-      "topics": [
-        "geom_seq",
-        "geom_seq_arrow",
-        "geom_seq_break",
-        "geom_residue",
-        "geom_residue_text",
-        "geom_residue_tile",
-        "geom_feature",
-        "geom_gene",
-        "geom_primer",
-        "geom_seq_region",
-        "geom_site",
-        "geom_cuts",
-        "shape_spec",
-        "shape_part",
-        "geom_link_ribbon",
-        "geom_link_line",
-        "geom_dotplot_segment",
-        "geom_dotplot_point",
-        "geom_grid",
-        "geom_consensus",
-        "geom_logo",
-        "annotation_seq_scalebar",
-        "annotation_seq_ends",
-        "annotation_seq_end_line",
-        "annotation_seq_end_label"
-      ],
       "previous_anchors": [
         "family-geom",
         "geom",
         "sequence-layers",
         "annotation-layers",
         "geometry-and-labels",
-        "relationships",
-        "family-annotation"
+        "relationships"
       ],
       "sections": {
         "sequence": [
@@ -134,14 +96,82 @@
           "geom_grid",
           "geom_consensus",
           "geom_logo"
+        ]
+      },
+      "topics": [
+        "geom_seq",
+        "geom_seq_arrow",
+        "geom_seq_break",
+        "geom_residue",
+        "geom_residue_text",
+        "geom_residue_tile",
+        "geom_feature",
+        "geom_gene",
+        "geom_primer",
+        "geom_seq_region",
+        "geom_site",
+        "geom_cuts",
+        "shape_spec",
+        "shape_part",
+        "geom_link_ribbon",
+        "geom_link_line",
+        "geom_dotplot_segment",
+        "geom_dotplot_point",
+        "geom_grid",
+        "geom_consensus",
+        "geom_logo"
+      ]
+    },
+    "tracks": {
+      "previous_anchors": [
+        "tracks",
+        "quantitative-tracks"
+      ],
+      "sections": {
+        "containers": [
+          "layout_track",
+          "track_limits"
+        ],
+        "geoms": [
+          "geom_track",
+          "geom_track_col"
+        ]
+      },
+      "topics": [
+        "layout_track",
+        "add_track",
+        "track_limits",
+        "geom_track",
+        "geom_track_point",
+        "geom_track_line",
+        "geom_track_path",
+        "geom_track_step",
+        "geom_track_col",
+        "geom_track_bar",
+        "geom_track_area",
+        "geom_track_tile",
+        "geom_track_interval"
+      ]
+    },
+    "labels_annotations": {
+      "previous_anchors": [
+        "family-labels_positions",
+        "family-label_layout",
+        "family-annotation"
+      ],
+      "sections": {
+        "labels": [
+          "geom_seq_label",
+          "geom_feature_label",
+          "geom_site_label",
+          "label_fixed"
         ],
         "annotations": [
           "annotation_seq_scalebar",
-          "annotation_seq_ends"
+          "annotation_seq_ends",
+          "layout_annotations"
         ]
-      }
-    },
-    "labels_positions": {
+      },
       "topics": [
         "geom_seq_label",
         "geom_seq_label_circle_center",
@@ -154,6 +184,31 @@
         "geom_cuts_label",
         "label_fixed",
         "label_repel",
+        "annotation_seq_scalebar",
+        "annotation_seq_ends",
+        "annotation_seq_end_line",
+        "annotation_seq_end_label",
+        "layout_annotations"
+      ]
+    },
+    "positions_stats": {
+      "previous_anchors": [
+        "family-position",
+        "family-stat"
+      ],
+      "sections": {
+        "positions": [
+          "position_offset",
+          "position_lanes",
+          "position_lanes_strand",
+          "position_spread"
+        ],
+        "stats": [
+          "stat_coverage",
+          "stat_link_bundle"
+        ]
+      },
+      "topics": [
         "position_offset",
         "position_follow",
         "position_lanes",
@@ -167,67 +222,48 @@
         "stat_coverage",
         "stat_link_bundle",
         "stat_link_density"
-      ],
-      "previous_anchors": [
-        "family-label_layout",
-        "family-position",
-        "family-stat"
-      ],
-      "sections": {
-        "labels": [
-          "geom_seq_label",
-          "geom_feature_label",
-          "geom_site_label",
-          "label_fixed"
-        ],
-        "positions": [
-          "position_offset",
-          "position_lanes",
-          "position_lanes_strand",
-          "position_spread"
-        ],
-        "stats": [
-          "stat_coverage",
-          "stat_link_bundle"
-        ]
-      }
-    },
-    "tracks": {
-      "topics": [
-        "layout_track",
-        "add_track",
-        "geom_track",
-        "geom_track_point",
-        "geom_track_line",
-        "geom_track_path",
-        "geom_track_step",
-        "geom_track_col",
-        "geom_track_bar",
-        "geom_track_area",
-        "geom_track_tile",
-        "geom_track_interval"
-      ],
-      "previous_anchors": [
-        "tracks",
-        "quantitative-tracks"
-      ],
-      "sections": {
-        "containers": [
-          "layout_track"
-        ],
-        "geoms": [
-          "geom_track",
-          "geom_track_col"
-        ]
-      }
+      ]
     },
     "scales_themes": {
+      "previous_anchors": [
+        "family-scale",
+        "scale",
+        "family-theme",
+        "theme",
+        "scales-and-guides",
+        "positions-scales-themes-and-guides",
+        "family-guide"
+      ],
+      "sections": {
+        "scope_axes": [
+          "scale_for",
+          "scale_seq_continuous",
+          "scale_seq_discrete",
+          "guide_seq_axis"
+        ],
+        "colour_scales": [
+          "scales_ggchord",
+          "scale_colour_sequence",
+          "scale_fill_strand",
+          "scale_fill_feature_type",
+          "scale_fill_identity_pct",
+          "scale_fill_signal",
+          "scale_fill_residue",
+          "scale_colour_ggchord"
+        ],
+        "palettes": [
+          "pal_ggchord"
+        ],
+        "themes": [
+          "theme_ggchord"
+        ]
+      },
       "topics": [
         "scale_for",
-        "scales_ggchord",
         "scale_seq_continuous",
         "scale_seq_discrete",
         "guide_seq_axis",
+        "scales_ggchord",
         "scale_colour_sequence",
         "scale_fill_sequence",
         "scale_fill_strand",
@@ -257,64 +293,66 @@
         "theme_ggchord_dark",
         "theme_ggchord_publication",
         "theme_ggchord_plasmid"
-      ],
-      "previous_anchors": [
-        "family-scale",
-        "scale",
-        "family-theme",
-        "theme",
-        "scales-and-guides",
-        "positions-scales-themes-and-guides",
-        "family-guide"
-      ],
-      "sections": {
-        "scope_axes": [
-          "scale_for",
-          "scales_ggchord",
-          "scale_seq_continuous",
-          "scale_seq_discrete",
-          "guide_seq_axis"
-        ],
-        "colour_scales": [
-          "scale_colour_sequence",
-          "scale_fill_strand",
-          "scale_fill_feature_type",
-          "scale_fill_identity_pct",
-          "scale_fill_signal",
-          "scale_fill_residue",
-          "scale_colour_ggchord"
-        ],
-        "palettes": [
-          "pal_ggchord"
-        ],
-        "themes": [
-          "theme_ggchord"
-        ]
-      }
+      ]
     },
-    "fusion": {
-      "topics": [
-        "ggchord_fusion",
-        "layout_fusion",
-        "layout_fusion_grid",
-        "fusion_magnify_auto",
-        "fusion_magnify_manual"
-      ],
+    "fusion_inspect": {
       "previous_anchors": [
+        "family-fusion",
+        "family-inspect",
         "family-composition",
         "composition",
         "compose-panels",
-        "static-panel-composition"
+        "static-panel-composition",
+        "family-diagnostics",
+        "diagnostics",
+        "family-preview",
+        "preview"
       ],
       "sections": {
         "compose": [
           "ggchord_fusion",
           "layout_fusion",
           "fusion_magnify_auto"
+        ],
+        "inspect": [
+          "export_ggchord_layout",
+          "map_ggchord_position",
+          "view_ggchord"
         ]
-      }
+      },
+      "topics": [
+        "ggchord_fusion",
+        "layout_fusion",
+        "layout_fusion_grid",
+        "fusion_magnify_auto",
+        "fusion_magnify_manual",
+        "export_ggchord_layout",
+        "measure_ggchord_layout",
+        "diagnose_ggchord",
+        "map_ggchord_position",
+        "map_alignment_position",
+        "register_ggchord_alignment",
+        "view_ggchord"
+      ]
     },
     "readers": {
+      "previous_anchors": [
+        "family-read",
+        "read-files"
+      ],
+      "sections": {
+        "seq_ann": [
+          "read_fasta_lengths",
+          "read_genbank",
+          "read_vcf"
+        ],
+        "alignments": [
+          "read_blast"
+        ],
+        "bed_signals": [
+          "read_bed"
+        ]
+      },
       "topics": [
         "read_fasta_lengths",
         "read_aligned_fasta",
@@ -332,26 +370,31 @@
         "read_bedpe",
         "read_bedgraph",
         "read_bigwig"
-      ],
+      ]
+    },
+    "data_prep": {
       "previous_anchors": [
-        "family-read",
-        "read-files"
+        "family-data_ops",
+        "family-data",
+        "data",
+        "validate-input",
+        "input-and-validation",
+        "regions",
+        "prepare-links"
       ],
       "sections": {
-        "seq_ann": [
-          "read_fasta_lengths",
-          "read_genbank",
-          "read_vcf"
+        "construct_validate": [
+          "ggchord_data",
+          "as_ggchord_seq",
+          "as_ggchord_grid",
+          "alignment_cells",
+          "validate_ggchord_data"
         ],
-        "alignments": [
-          "read_blast"
-        ],
-        "bed_signals": [
-          "read_bed"
+        "links_loci": [
+          "filter_ggchord_links",
+          "find_ggchord_loci"
         ]
-      }
-    },
-    "data_ops": {
+      },
       "topics": [
         "ggchord_data",
         "as_ggchord_seq",
@@ -373,46 +416,17 @@
         "find_ggchord_loci",
         "focus_ggchord_data",
         "focus_ggchord_track",
-        "segment_ggchord_data",
-        "primer_catalog",
-        "find_primer_bindings",
-        "find_restriction_sites",
-        "filter_restriction_sites",
-        "find_common_features",
-        "build_ggchord_cds",
-        "translate_ggchord_cds",
-        "project_ggchord_features",
-        "project_ggchord_links",
-        "alignment_frequencies",
-        "alignment_statistics",
-        "alignment_differences",
-        "sequence_statistics",
-        "find_kmer_matches"
-      ],
+        "segment_ggchord_data"
+      ]
+    },
+    "sequence_analysis": {
       "previous_anchors": [
-        "family-data",
-        "data",
-        "validate-input",
-        "input-and-validation",
-        "regions",
         "projection-and-comparison-workflows",
-        "prepare-links",
         "sequence-annotation",
         "sequence-recognition",
         "family-alignment"
       ],
       "sections": {
-        "construct_validate": [
-          "ggchord_data",
-          "as_ggchord_seq",
-          "as_ggchord_grid",
-          "alignment_cells",
-          "validate_ggchord_data"
-        ],
-        "links_loci": [
-          "filter_ggchord_links",
-          "find_ggchord_loci"
-        ],
         "search_project": [
           "primer_catalog",
           "find_restriction_sites",
@@ -427,35 +441,23 @@
           "sequence_statistics",
           "find_kmer_matches"
         ]
-      }
-    },
-    "inspect": {
+      },
       "topics": [
-        "export_ggchord_layout",
-        "measure_ggchord_layout",
-        "diagnose_ggchord",
-        "map_ggchord_position",
-        "map_alignment_position",
-        "register_ggchord_alignment",
-        "track_limits",
-        "view_ggchord"
-      ],
-      "previous_anchors": [
-        "family-diagnostics",
-        "diagnostics",
-        "family-preview",
-        "preview"
-      ],
-      "sections": {
-        "measure_query": [
-          "export_ggchord_layout",
-          "map_ggchord_position",
-          "track_limits"
-        ],
-        "preview": [
-          "view_ggchord"
-        ]
-      }
+        "primer_catalog",
+        "find_primer_bindings",
+        "find_restriction_sites",
+        "filter_restriction_sites",
+        "find_common_features",
+        "build_ggchord_cds",
+        "translate_ggchord_cds",
+        "project_ggchord_features",
+        "project_ggchord_links",
+        "alignment_frequencies",
+        "alignment_statistics",
+        "alignment_differences",
+        "sequence_statistics",
+        "find_kmer_matches"
+      ]
     }
   },
   "topics": {
@@ -9344,6 +9346,8 @@
     "geom_seq_label": {
       "related": [
         "geom_seq",
+        "seq_groups",
+        "layout_sequences",
         "label_fixed",
         "coord_circular"
       ],

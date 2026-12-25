@@ -1,0 +1,215 @@
+{
+  "source_sha256": "caa424a805e1274514f3190ea63b8b1a634700de5ba3bbc7cef8b28ea8f5125d",
+  "blocks": {
+    "0": {
+      "source_sha256": "a8f8f592a96a0495c1c3fd7fb3726130c88fcb034d321e0dcd63d58a02ff2569",
+      "status": "reviewed",
+      "translation": "把同一条序列拿来与*自身*比较，`coord_dotplot()` 立刻化身为扫描分子内部结构的 X 光机。每张自点阵图正中都有一条从 `(1, 1)` 贯通到 `(L, L)` 的 `45°` 主对角线（每个碱基与自身完全相同）；**真正讲述生物学故事的，是主对角线之外浮现的每一道副斜线**——它们一一对应内部重复、片段拷贝、反向回文或低复杂度区段。\n"
+    },
+    "1": {
+      "source_sha256": "8861d7353b54ccabe052ec00ebdea29cada6daf4367a12e613ef17d6f1b3f82f",
+      "status": "reviewed",
+      "translation": "## 一眼分辨正向重复与反向回文重复 {#direct-inverted}\n"
+    },
+    "2": {
+      "source_sha256": "f5adccb59d5d924327dacb0b06b26c3ca680e5befb4879ef9c02e3020ff2218a",
+      "status": "reviewed",
+      "translation": "观察下面这条长 `186 bp` 的教学环状分子 `PlasmidX`，它内部同时埋入了一对 **`24 bp` 正向重复**（双 `+`）与一对 **`22 bp` 反向重复**。调用 `find_kmer_matches(seq_df, seq_df, k = 7, strand = \"both\")` 并映射 `aes(colour = direction)` 后，画面呈现极度对称的几何签名：\n"
+    },
+    "4": {
+      "source_sha256": "f8b3834d99ba5900592524139178f371ca1e16e8340fbda0b8e8c63fc29f4c33",
+      "status": "reviewed",
+      "translation": "- **主对角线两侧的蓝灰平行上升短线（`direction == \"+\"`）：** 这是**正向重复**，对称出现在主对角线的左上方与右下方；它离主对角线的水平或垂直偏移量，恰好等于两份拷贝之间的间隔碱基数！\n"
+    },
+    "5": {
+      "source_sha256": "d1f09fa2f6870bc911be1cc4b2937e485e4509b2bd8651b5b5b7a0c03274d063",
+      "status": "reviewed",
+      "translation": "- **垂直于主对角线的赤陶橙下降短线（`direction == \"-\"`）：** 这是**反向重复**；一旦某条副斜线几乎*碰触*主对角线，就说明你抓到了一个紧邻的**回文发夹结构**（常见于限制性酶切识别位点或转录终止子茎环）。\n"
+    },
+    "6": {
+      "source_sha256": "f75ba2a10d2aaef07b7359f2a4b3dbd3ad6a25a0998e3e60da44d836680a163f",
+      "status": "reviewed",
+      "translation": "## 在真实 `pUC19` 上对比 `geom_dotplot_point()` 与二维分箱热图 {#binned-self}\n"
+    },
+    "7": {
+      "source_sha256": "1310ad847dbbe7d7e27fe51fa58807691fab37578bddbbdc83d1791a7d109714",
+      "status": "reviewed",
+      "translation": "在只有数百次命中的短教学序列上，直接用 `geom_dotplot_point()` 逐点绘制精确 `k`-mer非常清爽。一旦换到真实质粒 `pUC19.fna`（`2,686 bp`，双链共检出 **`2,786` 个精确 `9`-mer 命中**），就该对比左图的原始散点与右图的 **150 bp 二维分箱热图**（`geom_tile()` + `scale_fill_signal()`）：\n"
+    },
+    "9": {
+      "source_sha256": "1a51a9578b0248625be7e00365f1ac4c79e67843ffe5b01eddaa34d539df6351",
+      "status": "reviewed",
+      "translation": "两者的取舍一目了然：原始散点保住了**单碱基级分辨率**（能看清 `pUC19` 在 `1,400–1,600 bp` 附近的细微重复簇），而**二维分箱热图**则把密集堆叠的热点转化成一眼可读的色块强度——更重要的是，当命中数突破 `100,000+` 乃至 `1,000,000+` 时，分箱能避免矢量 PDF 膨胀成打不开的巨型文件。\n"
+    },
+    "10": {
+      "source_sha256": "9ed2f245be214dc08707f3fa79ad028388f3c5d06928423f3ffdca465c0837cb",
+      "status": "reviewed",
+      "translation": "## 一眼识别自点阵图中的四种典型重复几何 {#four-repeats}\n"
+    },
+    "11": {
+      "source_sha256": "e8896547fc247e5641b8d701b336ea0e5b7801a97255b4b50fe3ba38ef67afe1",
+      "status": "reviewed",
+      "translation": "| 主对角线周围的几何形态 | 对应的生物学结构 |\n"
+    },
+    "12": {
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "status": "reviewed",
+      "translation": "| --- | --- |\n"
+    },
+    "13": {
+      "source_sha256": "1ed5517b6b20ccaa61e1326127cd3cf89c0e57fe20828fd638d1f9be7889933e",
+      "status": "reviewed",
+      "translation": "| 紧贴主对角线两侧的密集平行梯纹 | 紧贴 `(i, i)` 的串联重复阵列（如卫星 DNA、VNTR 或 CRISPR 重复间距） |\n"
+    },
+    "14": {
+      "source_sha256": "4c663addc2da4f3420cca8da45966e7e339b74b1bb038eed575833a10830f8bb",
+      "status": "reviewed",
+      "translation": "| 远离主对角线的一对孤立平行上升线段 | 远离 `(i, i)` 的散在正向重复（如插入序列 IS、基因倍增或长末端重复 LTR） |\n"
+    },
+    "15": {
+      "source_sha256": "461af0e122cad8cb27f7b3d1d5280e4ce3e6b0d51c2e40286e389071baf06831",
+      "status": "reviewed",
+      "translation": "| 垂直主对角线且几乎触碰对角线的短斜线 | 触碰 `(i, i)` 的回文茎环 / 反向发夹结构 |\n"
+    },
+    "16": {
+      "source_sha256": "f80a28498adc08eb3aa55cc4e70ac2134d9b2b36e2221a9912fc77b49262b6f4",
+      "status": "reviewed",
+      "translation": "| 以主对角线为中心的实心亮色方斑 | 以 `(i, i)` 为中心的低复杂度同聚物或简单重复基序区段 |\n"
+    },
+    "17": {
+      "source_sha256": "7326868fc8dc04a2051716db9d339f88fa5c96c694aa879f00ace24982cda150",
+      "status": "reviewed",
+      "translation": "## 利用 `(i, i)` 对角线对称性快速核验数据完整性 {#symmetry}\n"
+    },
+    "18": {
+      "source_sha256": "169a13e2ca5e94c293764802d788462f712f2c347ce780aa83379468c96371ba",
+      "status": "reviewed",
+      "translation": "在真正的自比对里，只要存在 `(pos, pos2)` 匹配，就必然同时存在镜像的 `(pos2, pos)`——因此主对角线的左上与右下两个三角必须严格对称！如果某张自点阵图出现了不对称（例如左上角有重复条带、右下角却一片空白），立刻排查上游脚本是否误过滤了 `pos > pos2`，或是否误把同一质粒的两个不同版本放在了横纵两轴上。\n"
+    },
+    "19": {
+      "source_sha256": "050c79161197a5bd27b740e96d48226398a81c1e4dfaec7dc5b86dba29ee1658",
+      "status": "reviewed",
+      "translation": "## 在线性自点阵图中正确理解环状质粒边界 {#circular-note}\n"
+    },
+    "20": {
+      "source_sha256": "cc195e865949f7653c7abce3f0aca77f3d072b7fbc3018a72d396b12b6050c15",
+      "status": "reviewed",
+      "translation": "请记住 `coord_dotplot()` 永远沿着 `1` 到 `L` 的线性直尺展开环状质粒。因此，如果某段重复正好跨过终点 `L` 与起点，副斜线会在最右边缘突然截断、再从左边缘第 `1` 位续接，形成一对角落短茬。若跨原点闭合本身是你的核心发现，建议把自点阵图与 `coord_circular()` 环内连带图（详见 `3.6.6`）搭配呈现，兼顾闭环直观性与精确坐标。\n"
+    },
+    "21": {
+      "source_sha256": "75269546a63b89293483951dd89d4d89595aea21914ae1fd2e9a75c895ac097c",
+      "status": "reviewed",
+      "translation": "## 为 `geom_tile()` 二维分箱图挑选合适的分箱宽度 {#bin-width}\n"
+    },
+    "22": {
+      "source_sha256": "fb9aec04794d2e522b4a88553ef845eef74d80de50485b07423dd076a8854398",
+      "status": "reviewed",
+      "translation": "一个让人眼最舒适的经验甜点是让**每条轴大约落在 `20–80` 个分箱**之间：在 `2,700 bp` 的 `pUC19` 上，`100–150 bp` 分箱恰好产生 `~18–27` 格清爽方砖；在 `50–80 kb` 噬菌体上，`1 kb` 分箱（与旗舰图 `case-dotplot.R` 完全一致）兼顾细节与秩序。切忌在大染色体上硬设 `10 bp` 极细瓦片——格子比单个像素还小时，PNG 导出会出现难看的摩尔纹伪影。\n"
+    },
+    "23": {
+      "source_sha256": "ae2b1a7ca02042dc234c225f4d5b45650801643e73fdfacbe261cbf87d30a4ed",
+      "status": "reviewed",
+      "translation": "## 自点阵图常见异常的快速排查 {#self-troubleshoot}\n"
+    },
+    "24": {
+      "source_sha256": "7c3662edad6c6fcfe15583fef8a994909c73c66d55d0d119a96b2af31dcbd410",
+      "status": "reviewed",
+      "translation": "- **主对角线消失或断断续续：** 检查上游是否误加了 `filter(pos != pos2)`，或者 `k` 设得超过了序列长度。\n"
+    },
+    "25": {
+      "source_sha256": "ebe0b165d68c6cfa3a99994075dc1878fb3a71f9bbbdc0609d78c86fba1ba987",
+      "status": "reviewed",
+      "translation": "- **大块重复斑淹没微弱结构：** 先提高 `k` 或屏蔽低复杂度区，再配较低透明度（`alpha = 0.25–0.45`）让重叠热点自然加深。\n"
+    },
+    "26": {
+      "source_sha256": "d135b55dae4aa0532b2c1c5f8412d4901ce3798df3c833029132857a12b136f3",
+      "status": "reviewed",
+      "translation": "- **分箱瓦片边缘出现微小阶梯错位：** 微调 `bin_w` 或 核对瓦片中心是否按 `qbin * bin_w + bin_w / 2` 计算，并与 `width = bin_w, height = bin_w` 严格对应。\n"
+    },
+    "27": {
+      "source_sha256": "4dab829d591ab543e3eab50ed463b2f3c79b05fe57c6fae89d63aa65f36aa96e",
+      "status": "reviewed",
+      "translation": "- **明明存在反向重复却画不出来：** 确认 `find_kmer_matches()` 中开启了 `strand = \"both\"`，且上色映射使用的是 `direction` 而非 `strand`。\n"
+    },
+    "28": {
+      "source_sha256": "4941a229e9939ffa468387f361c563adc1be8be85fcf59f3459cbb8bc3fe85f0",
+      "status": "reviewed",
+      "translation": "## 聚焦副重复时如何诚实地淡化主对角线 {#drop-self-diag}\n"
+    },
+    "29": {
+      "source_sha256": "69071eef0ed645e79950afbc6bbb567cfe8668107e2a67203d9b6c03212bc0c4",
+      "status": "reviewed",
+      "translation": "如果你的研究重点完全集中在非对角线重复（例如标出 `10 kb` 转座子首尾两端的 `30 bp` 短 LTR），可以在 `k`-mer 表里显式过滤 `pos != pos2` 并在图注写明“为突出重复已省略主对角线”，这样就能把全部色彩对比度让给真正的重复元件。\n"
+    },
+    "30": {
+      "source_sha256": "00554b18826daa6f0cef69b1e8fb7ca01575be80bc0c9dc3e11567f5be79f038",
+      "status": "reviewed",
+      "translation": "## 用自点阵图为新设计的克隆质粒做构建前质检 {#qc-plasmid}\n"
+    },
+    "31": {
+      "source_sha256": "ed75f2ee5d8338c4a0d0d8fc369afcbcd76c61fd969f53ffa1419e35f4125aa1",
+      "status": "reviewed",
+      "translation": "在把复杂表达载体送去 DNA 合成之前，先花两秒钟给全长序列跑一张 `9`-mer 自点阵图做质检！任何意料之外的主对角线平行副线，都在预警重复启动子、冗余接头或同源重组热点——它们正是导致质粒在大肠杆菌里不稳定、容易自发缺失的元凶；而紧贴主对角线的垂直短斜线，则往往预示着容易卡住测序反应或 PCR 扩增的强发夹二级结构。\n"
+    },
+    "32": {
+      "source_sha256": "53839e359d2dcbee15e406411c0ff92514ff6114ba2779e7d178a6c1c3bba44e",
+      "status": "reviewed",
+      "translation": "## 直接从坐标轴读出两份重复拷贝的精确间隔距离 {#repeat-distance}\n"
+    },
+    "33": {
+      "source_sha256": "c49f060a533e32166fe71655c438dc578cc252dcf416e571626a9d649c7604e8",
+      "status": "reviewed",
+      "translation": "在标出正向重复的自点阵图上，任选左上平行短线上的一点 `(x, y)`：`x` 是第一份拷贝的碱基坐标，`y` 是第二份拷贝的对应坐标，差值 **`y - x`** 恰好等于两份拷贝起点之间的精确间距！例如上方 `PlasmidX` 图中，左上蓝线起点在 `(21, 63)` 附近，一眼就能算出两份 `24 bp` 正向重复起点相距 `42 bp`（中间净隔 `18 bp` 间隔序列）。\n"
+    },
+    "34": {
+      "source_sha256": "cba658767f682103effb36f5351ba2840d987ba93c6626798bab53346111d52d",
+      "status": "reviewed",
+      "translation": "## 区分真正的反向重复与简单的富 AT 低复杂度区 {#ir-vs-at}\n"
+    },
+    "35": {
+      "source_sha256": "fed9daa95cde985c13d4caae1f6db1382ab4b86b7ed2e26c08806b2bffd9294c",
+      "status": "reviewed",
+      "translation": "真正的反向重复与简单的 `AT` 微卫星都能画出垂直于主对角线的标记，但两者的视觉形态截然不同：真正的**反向重复**是一条纤细笔直、四周干净的单一副斜线（跨度可达 `15–500 bp`）；而**低复杂度简单重复**则会在主对角线周围糊成一片实心方斑或网格棋盘，里面同时挤满相互交错的平行与垂直点。\n"
+    },
+    "36": {
+      "source_sha256": "d8b6033877c2ed359e07a176af486c2199406f400620ac660d180a753f4c55f7",
+      "status": "reviewed",
+      "translation": "## 为 `geom_tile()` 计数图合理搭配 `scale_fill_signal()` {#tile-scale-tips}\n"
+    },
+    "37": {
+      "source_sha256": "4bd791a6929181ecdad9ee12fb93843985655ebabcab53a4441ef3589cfe9521",
+      "status": "reviewed",
+      "translation": "在 `pUC19` 或噬菌体上做二维分箱时，主对角线每格聚集的 `k`-mer 数量往往是副对角微弱重复的 `10×` 到 `50×`。如果线性色带一路拉到 `160` 命中/格，那些只有 `3` 次命中的真实小重复就会全部挤成几乎一样的深蓝色块。只要论文关注的是微弱副重复，不妨试试 `log10` 对数变换（如 `scale_fill_signal(trans = \"log10\")`）或剔除主对角后单独配色，层次感会立刻跃升一个台阶。\n"
+    },
+    "38": {
+      "source_sha256": "f496d6185ba08fda499a8b7dcc53081a598b70f6778aba80003f75fb33e8b507",
+      "status": "reviewed",
+      "translation": "## 核对分箱边界计算避免瓦片越出分子全长 `L` {#tile-bounds-check}\n"
+    },
+    "39": {
+      "source_sha256": "23b3191b43e8c4d527992cc2af9bddc3bc53e2d8db99ab59e6921be67c80e32c",
+      "status": "reviewed",
+      "translation": "请沿用 `dotplot-self-binned.R` 与 `case-dotplot.R` 中验证过的整除分箱公式：先用 `(pos - 1) %/% bin_w` 把一基坐标（`1..L`）准确映射到零基格号（`0, 1, 2, ...`），再用 `qbin * bin_w + bin_w / 2` 计算瓦片中心。这样既能紧贴 `[1, L]` 边界，也能避开直接写 `pos %/% bin_w` 引发的半格偏移。\n"
+    },
+    "40": {
+      "source_sha256": "fb92817e9b8ae8d61be7f0c04da15f8ee5330a5c0c49b940bc2fc4b894285199",
+      "status": "reviewed",
+      "translation": "## 先做双版本对比、再做各自自点阵图排查重排 {#self-vs-pair}\n"
+    },
+    "41": {
+      "source_sha256": "67b29713d36cb4c7319bb00e0484f0af0b4a618d8c79cffb4967cce87c6549cc",
+      "status": "reviewed",
+      "translation": "当某个传代克隆突然丢失荧光表达或诊断 PCR 失败时，不妨并排跑两张图：第一张画亲本质粒的**自点阵图**，定位原本就存在的同源正向重复；第二张画突变株对亲本的**双序列点阵图**。只要看到缺失断口恰好卡在亲本自点阵图那对重复副斜线上，就能立刻锁定背后的同源重组机制。\n"
+    },
+    "42": {
+      "source_sha256": "6c42baa017514396682ca47c4be6e79aa0031df13385cd501966a19546b76ddd",
+      "status": "reviewed",
+      "translation": "## 在单序列自点阵图上保持图例精炼直观 {#self-legend}\n"
+    },
+    "43": {
+      "source_sha256": "44563251cac9c21c5b72c1201b2365de44de161f69941c2b48d69289cc9a29f5",
+      "status": "reviewed",
+      "translation": "在同时展示正向与反向重复的自点阵图里，把 `direction` 图例简明标注为 `\"Direction\"`（`\"+\"` 与 `\"-\"`），读者半秒内就能分清蓝灰正向重复与赤陶橙反向重复。若只画单色正向散点，则不必保留多余的常量图例，把宝贵留白完整让给正方形图面。\n"
+    }
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "source_sha256": "1cbfc4462a1ebe110c8d5531d8881a3f4de98f2cfa146a8d4003a205f209d9b5",
+  "blocks": {
+    "0": {
+      "source_sha256": "401a57496b3da77b5d5f0ef760bd962840d0b82454c949304e3bb73e0beb9340",
+      "status": "reviewed",
+      "translation": "序列骨架与坐标轴构成了每一张弦图的定量框架。即使连带与基因配色再精致，一旦骨架形态选择不当或刻度文字挤作一团，读者也很难迅速核对精确的碱基位置。\n"
+    },
+    "1": {
+      "source_sha256": "b6b0a1de28acce0c9775d9fde3384a2bbe835a52c2b4ebdd1751d1ab0de2cc2d",
+      "status": "reviewed",
+      "translation": "`ggchord` 将骨架外观与坐标标尺清晰拆分为三层：**`geom_seq()`**（及其带方向箭头的快捷入口 **`geom_seq_arrow()`**）负责绘制分子轮廓，**`scale_seq_continuous()`** 负责定义刻度位置与数字格式，**`guide_seq_axis()`** 则决定哪些序列显示坐标轴、放在内侧还是外侧，以及刻度文字如何旋转排布。\n"
+    },
+    "2": {
+      "source_sha256": "14c1e00f132f78a4ef7a256c876ee366ee6bd1da8dcddf0845c7d099a19ac8dd",
+      "status": "reviewed",
+      "translation": "## 选择骨架形态与沿弧方向标记 {#shapes}\n"
+    },
+    "3": {
+      "source_sha256": "c7bb35ae0ca2e3b87db5f7489ecf8b9a0150ccc8f10dd0672267939592dd3589",
+      "status": "reviewed",
+      "translation": "`geom_seq()` 支持三种可见骨架形态（另提供 `shape = \"none\"`，用于在密集残基格底层仅保留坐标域而不画骨架线）：\n"
+    },
+    "4": {
+      "source_sha256": "b6180c36eab43d3b99d7d29809f35a8a1aab3a2c48bb4c472eb01fe9e859f4e2",
+      "status": "reviewed",
+      "translation": "- **`shape = \"line\"`**：利落的单线条骨架，粗细由 **`linewidth`** 控制（切记：`thickness` 仅适用于 `\"band\"` 与 `\"double\"`，不适用于 `\"line\"`）。\n"
+    },
+    "5": {
+      "source_sha256": "7e8f8cc02a2bb7bda58e1f781d044311e407c43b098f978d381a6fe1c8ee8e95",
+      "status": "reviewed",
+      "translation": "- **`shape = \"band\"`**：实心带状骨架，物理宽度（毫米）由 **`thickness`** 控制。\n"
+    },
+    "6": {
+      "source_sha256": "81764df4aeb478e4e0c1a88e100d963aaa0e1132650b977406d4b608f9492a48",
+      "status": "reviewed",
+      "translation": "- **`shape = \"double\"`**：经典双线轨道，适合强调双链 DNA 分子，两线间距同样由 **`thickness`** 控制。\n"
+    },
+    "7": {
+      "source_sha256": "72b75ca37df3fb1585b7c9372f691dd81943aad5604ce6e03bb7076b45ef371b",
+      "status": "reviewed",
+      "translation": "如果想在不把骨架加粗成色块的前提下提供清晰的方向提示，**`geom_seq_arrow()`** 会沿展示方向在末端画出闭合箭头，还支持通过 **`marker_count`** 沿弧均匀放置方向标记（或用 `marker_at` 指定 `0..1` 范围内的相对位置）。\n"
+    },
+    "8": {
+      "source_sha256": "af6ddad1385eb16b2dfe3689c754258d3859213c534f469d8fd8577b0f0b8076",
+      "status": "reviewed",
+      "translation": "四联图直观对比全部四种常用形态：\n"
+    },
+    "10": {
+      "source_sha256": "4ec71295457281ad2bfdb1c3dd75874212de8344782856c2c1f7681769042404",
+      "status": "reviewed",
+      "translation": "实用选型原则很简单：在以圆内连带为主角的多基因组比较中，优先选用 `\"line\"` 或 `geom_seq_arrow()`；需要突出焦点序列或按支系着色时选用 `\"band\"`；强调双链核酸分子结构时选用 `\"double\"`。由于 `geom_seq_arrow(marker_count = 4)` 沿弧长等分放置标记，即使某条序列的末端箭头恰好靠近拥挤的接头位置，读者也能一眼看出坐标走向。\n"
+    },
+    "11": {
+      "source_sha256": "029b9f51e7c65add909ed6fbc97319cbb668260954f48a4a1a70ae20309be287",
+      "status": "reviewed",
+      "translation": "## 将坐标轴置于外侧、内侧或干净隐藏 {#axis-sides}\n"
+    },
+    "12": {
+      "source_sha256": "8b9e54b7f2890aab604ef6681677be0807383569e0f01c92707965aac3bc4ec6",
+      "status": "reviewed",
+      "translation": "默认情况下，`scale_seq_continuous()` 沿每条弧线的正侧（外侧）绘制局部坐标标尺。在 `guide_seq_axis()` 中，**`side`** 接受标准法向方向：\n"
+    },
+    "13": {
+      "source_sha256": "23f6b7c1098db16301e72d5ed123afa26e38885b979b8c7b1fdcdca7633d8179",
+      "status": "reviewed",
+      "translation": "- **`side = \"positive\"`**（标准弦图圆周外侧）：让刻度远离圆内交叉的连带区域。\n"
+    },
+    "14": {
+      "source_sha256": "461bc7f285b1179716e6b95742c2e2dbd3f68ee3b8a91a498fbb2df91291dcea",
+      "status": "reviewed",
+      "translation": "- **`side = \"negative\"`**（面向圆心的内侧）：把宝贵的外围空间让给密集的基因标签或外置定量轨带。\n"
+    },
+    "15": {
+      "source_sha256": "83431531bcda9eb75c9d6699901424478112925fc106ead856cd064738b94880",
+      "status": "reviewed",
+      "translation": "- 在 `scale_seq_continuous()` 中设置 **`guide = \"none\"`**：当整张图仅用于宏观同源关系总览、不需要读取具体碱基刻度时，彻底隐藏全部刻度轴。\n"
+    },
+    "16": {
+      "source_sha256": "45488037b94e473af7cbcda38b80d72339791608f9f5831512339ab595e5368a",
+      "status": "reviewed",
+      "translation": "在同一对序列圆环上对照这三种设置：\n"
+    },
+    "18": {
+      "source_sha256": "c3072690790ea084ea1a9517036b8b6f6a10366f5c27e15ec8a0b13c030ddadb",
+      "status": "reviewed",
+      "translation": "如果选择将刻度放在 `\"negative\"`（内侧），请留意不要让圆内连带端缘压住数字——为连带图层适当加上 `position_offset_ends()` 或 `gap`，就能让内侧刻度保持完全清晰。\n"
+    },
+    "19": {
+      "source_sha256": "913401407b234deb6ae1d68fdeb1fd262569a001aa12ce2da6a83323b73a4708",
+      "status": "reviewed",
+      "translation": "## 控制刻度文字方向与千分位格式 {#axis-orientation}\n"
+    },
+    "20": {
+      "source_sha256": "a3c9391506792d1529e5a66c60fa5ce5b39c3955d28ed51ae6d566e43bace8b4",
+      "status": "reviewed",
+      "translation": "当基因组长度达到数万甚至数百万 bp 时，如果所有刻度文字（如 `48,000`）都保持水平排布，弯曲较急的弧段上很快就会发生碰撞。搭配 `scale_seq_continuous(labels = scales::label_comma())` 为大数字添加千分位分隔符，再通过 `guide_seq_axis(orientation = ...)` 控制刻度文字相对骨架的旋转方式：\n"
+    },
+    "21": {
+      "source_sha256": "2abb5ff0de6b628b098b5eb788a7eade4141314c1bedb94d4784e5e64a13ec25",
+      "status": "reviewed",
+      "translation": "- **`\"horizontal\"`**：所有文字保持水平直立，最利于快速阅读，适合刻度较稀疏的场景。\n"
+    },
+    "22": {
+      "source_sha256": "b23b29ce600a4d0214c4e845bab87bd14f4fc7794a066007703f2ac42340a7c5",
+      "status": "reviewed",
+      "translation": "- **`\"parallel\"`**：文字沿圆弧切线平行贴合，大幅减少向外凸出高度，方便外围紧凑排列。\n"
+    },
+    "23": {
+      "source_sha256": "0b5c7d7441ad475069cf3a52f72326fc518ab716bcdc030ae195dea8f7983d9d",
+      "status": "reviewed",
+      "translation": "- **`\"perpendicular\"`**：文字沿圆弧法线向外放射，能在短弧上塞下更多刻度而不互相遮挡。\n"
+    },
+    "24": {
+      "source_sha256": "b6b7229d364d88615da10e0005aa1a31b68b936126c0f1288eb78bb19aa46a5e",
+      "status": "reviewed",
+      "translation": "在同样的 `48 kb` 与 `36 kb` 序列上并排对比三种方向：\n"
+    },
+    "26": {
+      "source_sha256": "9b914b31750825a52ceeda7e896c5bcde3088cf685f8cb794f74c4e9c7df65fd",
+      "status": "reviewed",
+      "translation": "还需留意，`guide_seq_axis()` 默认开启 `check.overlap = TRUE`：当内部刻度拥挤时，会自动隐藏冲突的中间标签，但**始终保留每条序列的首尾端点刻度与数值**，避免读者丢失真实全长边界。你还可以用 `breaks`、`minor_breaks` 和 `gap`（绝对 `grid::unit()` 物理间距）进一步精调刻度密度与离骨距离。\n"
+    },
+    "27": {
+      "source_sha256": "21d32ba2c97066276381b8060137e241fb7bfb39620e5c28c0acb8d19141f4e9",
+      "status": "reviewed",
+      "translation": "## 仅在焦点序列上显示并单独美化坐标轴 {#axis-subset}\n"
+    },
+    "28": {
+      "source_sha256": "33ed876c5a04066f84979e741acf1e7f7ad1142b692d74883ac1047898bf173d",
+      "status": "reviewed",
+      "translation": "当弦图以一条核心基因组为主、同时对比多条伙伴序列时，在每条伙伴上重复刻画数字往往徒增视觉噪音。在 `guide_seq_axis()` 中传入 **`sequences`** 即可仅针对指定序列绘制标尺，并可选传入局部 **`theme`** 突出该参考轴：\n"
+    },
+    "30": {
+      "source_sha256": "9e283e25a72b4837e56e2f314ca82baf2ea8a777a669ac3012aab1f1daa7eb88",
+      "status": "reviewed",
+      "translation": "上图中只有 `Focal` 带着醒目的赤陶色刻度标尺（`1, 25, 50, 75, 100`），瞬间将读者视线引导至核心坐标体系，同时完整保留 `Partner_1` 与 `Partner_2` 的真实比例长度。这里的局部 `theme` 只作用于被选中的坐标轴，不会影响全局主题或其他文字样式。\n"
+    },
+    "31": {
+      "source_sha256": "9c1427e59c2bccc7ac1197f7cf60ab99ff470cf483bd361f0704f6642133a2de",
+      "status": "reviewed",
+      "translation": "在涉及同一序列重复展示实例的场景（见下一节的显示窗口）中，`sequences` 还接受 `list(source = ..., instance = ...)`，便于精准只在某一份副本上绘制刻度轴（而不必重复传入 `seq_id`）。\n"
+    },
+    "32": {
+      "source_sha256": "bb63a62c092f0c0d649ff231148e6e734189d5119a8f07a92f9fd1b9c595694b",
+      "status": "reviewed",
+      "translation": "## 出版级弧形坐标轴的四条实用准则 {#checklist}\n"
+    },
+    "33": {
+      "source_sha256": "80457e075f455da27543ba36ac357e24767483f89f3279116af392c038d87a31",
+      "status": "reviewed",
+      "translation": "好的坐标标尺应该在读者想核对精确位置时一目了然，同时保持克制安静、绝不抢夺同源连带和编码箭头的视觉焦点。以下四条经验在大多数科研弦图中都屡试不爽：\n"
+    },
+    "34": {
+      "source_sha256": "ae90a2eaecb4920b4fe0f006974289be3599fa99d12b43c95cc5645cea878ffc",
+      "status": "reviewed",
+      "translation": "1. **刻度密度与物理弧长匹配：** 在 `160 mm` 宽幅图上，每条弧保持 `4–6` 个主刻度最为舒展。显式传入 `breaks` 向量或 `scales::breaks_pretty(n = 4)`，能避免短序列挤满五组数字，同时保证长基因组每隔固定距离都有参照地标。\n"
+    },
+    "35": {
+      "source_sha256": "07f3f8a4f722a3d2e124811601e51e7b4e33c0fd2c1a1f97276867db3c89c799",
+      "status": "reviewed",
+      "translation": "2. **大坐标务必做数字格式化：** 当坐标超过 `10,000 bp` 时，加上 `labels = scales::label_comma()` 把 `48000` 显示为 `48,000`；若各基因组长度普遍在数十至数百 kb，改用 `scales::label_number(scale = 1e-3, suffix = \" kb\")` 可以大幅缩短文字宽度、显著减轻弯曲弧段的碰撞压力。\n"
+    },
+    "36": {
+      "source_sha256": "88b3c060d66242b4142fa8a58936da65ced7af61647648b223597350af6dfa47",
+      "status": "reviewed",
+      "translation": "3. **局部圆弧保持无冗余默认标题：** 局部坐标轴默认省略 `\"Position (bp)\"` 标题（`name = waiver()`），避免冗余文字撞上圆环。只有当非默认单位（如蛋白残基 aa）需要特别提醒读者时，才显式指定 `name = \"Position (aa)\"`，并通过 `theme(ggchord.axis.text.offset = unit(2, \"mm\"))` 微调离骨间距。\n"
+    },
+    "37": {
+      "source_sha256": "0a65343fc11ce57bb324f08eeb5ed8e14b35d82f7c9daefaf17e3af8db0510d8",
+      "status": "reviewed",
+      "translation": "4. **提前统筹刻度侧向与轨带/标签的空间分工：** 圆内连带较密时优先放 `side = \"positive\"`（外侧）；外围要布置基因引线标签或定量轨带时改放 `side = \"negative\"`（内侧）。如果内外空间都很紧张，不妨用 `guide_seq_axis(sequences = \"Focal\")` 只在核心参考上保留刻度标尺。\n"
+    },
+    "38": {
+      "source_sha256": "e4bfb90322d9c840a50e4d69198dd3f866c7bf262260c577af73b0b30177d5fa",
+      "status": "reviewed",
+      "translation": "| 参数 | 所属函数 | 常用取值 / 单位 | 核心用途 |\n"
+    },
+    "39": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "40": {
+      "source_sha256": "c2aef6e6590ae8981aa4a1b764db7f45264e3094bda6a2a685f751e4ecf82d36",
+      "status": "reviewed",
+      "translation": "| `shape` | `geom_seq()` | `\"line\"`、`\"band\"`、`\"double\"`、`\"none\"` | 选择单线、实心带、双线轨或隐藏骨架 |\n"
+    },
+    "41": {
+      "source_sha256": "2a8793280c245ce35c38b8b4c3d6c7204dc2b24de6a025222d9947ad204c2922",
+      "status": "reviewed",
+      "translation": "| `linewidth` / `thickness` | `geom_seq()` | 线宽 / 物理毫米 `mm` | `linewidth` 用于 `\"line\"`；`thickness` 用于 `\"band\"` 与 `\"double\"` |\n"
+    },
+    "42": {
+      "source_sha256": "0f513e9b2caa865525b46828f62575e842dcd476872cf5a81df73c8990de8cb2",
+      "status": "reviewed",
+      "translation": "| `marker_count` / `marker_at` | `geom_seq_arrow()` | 正整数个数 / `0..1` 相对位置向量 | 在长弧段沿线均匀添加方向标记 |\n"
+    },
+    "43": {
+      "source_sha256": "b16acaba4d18a773937686cc298eb0b18d8dd33a3c0c68ecbb3b5cd1e0b9799f",
+      "status": "reviewed",
+      "translation": "| `breaks`、`labels` | `scale_seq_continuous()` | 数值向量、函数或命名列表 | 控制主刻度位置与千分位/kb 格式化 |\n"
+    },
+    "44": {
+      "source_sha256": "a4c72690560db1cfc348614fee9d2ae02d4e99cd06c2fea78fb7bc0115ae5195",
+      "status": "reviewed",
+      "translation": "| `coordinates` | `scale_seq_continuous()` | `\"local\"` / `\"source\"` | 决定刻度显示窗口局部坐标还是原始参考坐标 |\n"
+    },
+    "45": {
+      "source_sha256": "18533bb64c9f3a95a9a3b2ef8296fa7c778b665abab2366b6c41849c3d8d8b45",
+      "status": "reviewed",
+      "translation": "| `side` | `guide_seq_axis()` | `\"positive\"` / `\"negative\"` | 将坐标轴置于圆弧外侧或内侧 |\n"
+    },
+    "46": {
+      "source_sha256": "143a0a18d2706a082c32f6f359f5cc7270c934349ad55f78247437efed3912b9",
+      "status": "reviewed",
+      "translation": "| `orientation` | `guide_seq_axis()` | `\"auto\"`、`\"parallel\"`、`\"perpendicular\"`、`\"horizontal\"` | 控制刻度文字沿弧线的旋转方向 |\n"
+    },
+    "47": {
+      "source_sha256": "928e27f67a1f356a63ebc9d99b63dfd8dc45e333726845da79c24c585c28d8b9",
+      "status": "reviewed",
+      "translation": "| `sequences` | `guide_seq_axis()` | `seq_id` 向量或 `list(source, instance)` | 仅在选中的焦点参考或实例上显示刻度 |\n"
+    },
+    "48": {
+      "source_sha256": "8453afe8301c0f9977aaa50411706ec1aa18bd1220aa11223d82bea0178d6a02",
+      "status": "reviewed",
+      "translation": "| `check.overlap` | `guide_seq_axis()` | `TRUE`（默认）/ `FALSE` | 自动隐藏拥挤的中间刻度，同时永远保留首尾端点 |\n"
+    },
+    "49": {
+      "source_sha256": "d3d67b3a113d01e3de22cc54ba78452d6f6757f371d319e94bfe0e203c3f5774",
+      "status": "reviewed",
+      "translation": "| `gap` | `guide_seq_axis()` | 非负绝对 `grid::unit()` | 设定坐标轴线与骨架之间的物理净距 |\n"
+    },
+    "50": {
+      "source_sha256": "a966d1e2d80c127e614da7a2df72aec6a5ae5ba78cbf2579e85d999e13d6ba76",
+      "status": "reviewed",
+      "translation": "| `theme` | `guide_seq_axis()` | `ggplot2::theme()` 元素 | 仅对选中标尺定制轴线、刻度与文字样式 |\n"
+    },
+    "51": {
+      "source_sha256": "d8c50bc42c75b81b0a16137383c55993f09231a190dd3d6960dd4f94cabaffbd",
+      "status": "reviewed",
+      "translation": "## 骨架宽度、刻度间距与画布自适应的协作关系 {#fit-interaction}\n"
+    },
+    "52": {
+      "source_sha256": "bd66f88d3396a9c36b4cbac68b79134529713dadec6996160da388033ead1f98",
+      "status": "reviewed",
+      "translation": "在环形画布上，序列骨架与坐标标尺其实运行在**两套不同的单位体系**中：序列弧长会随面板半径等比缩放，而 `thickness`、`linewidth`、刻度线长和 `guide_seq_axis(gap = ...)` 则始终保持**固定物理毫米**。理清这一差异可以避免缩小导出尺寸时的两个常见意外：\n"
+    },
+    "53": {
+      "source_sha256": "b3f8566b4cecc5d02cd0cddb1e3f1b50f30b21f75779fe8e43d24f2dc0b7c36d",
+      "status": "reviewed",
+      "translation": "- **缩小整张图会让固定宽度的骨架显得更粗：** 在 `180 mm` 双栏宽幅图上显得轻盈精致的 `3 mm` `\"band\"` 骨架，缩到 `90 mm` 单栏面板时视觉占比会直接翻倍。准备紧凑子图时，建议顺手将 `thickness` 调至 `1.5–2 mm`、将 `gap` 收至 `1–1.5 mm`。\n"
+    },
+    "54": {
+      "source_sha256": "9456f71b4117798cd83dd0c5ef825714426c76888eca1f90873595c624b906cf",
+      "status": "reviewed",
+      "translation": "- **外置刻度应配合 `coord_chord(fit = \"labels\")` 或 `clip = \"off\"`：** 当 `guide_seq_axis(side = \"positive\")` 在圆外排布 `48,000` 这类横向长数字时，仅按骨架半径计算边界很容易裁切掉最外侧的数字。改用 `coord_chord(fit = \"labels\")` 后，坐标系会自动测量刻度与标签的真实文字框，让整圈标尺稳稳落在画布留白内，无需手工盲调 `xlim`/`ylim`。\n"
+    },
+    "55": {
+      "source_sha256": "7f1183e37c624dff960ef1f1107344d382d204dcd65fea0b077c2743fceb93f5",
+      "status": "reviewed",
+      "translation": "- **让 `\"band\"` 边缘与圆内连带清晰分层：** 连带默认锚定在序列骨架的内缘（配合 `position_offset_ends()` 可继续向内或向外让位）。为实心 `\"band\"` 加上一圈纤细深色描边（`colour = \"grey25\"`、`linewidth = 0.25`），能确保浅色支系色带和淡色连带接触时依然边界利落、互不融色。\n"
+    },
+    "56": {
+      "source_sha256": "455a03155513a062cbd6a881e9f6306c3e37134c0938852f8cf270aa3dadd7b2",
+      "status": "reviewed",
+      "translation": "## 当刻度依然拥挤或碰擦时的快速调整 {#troubleshooting}\n"
+    },
+    "57": {
+      "source_sha256": "72d86e12538746ed9bb12782d5916db529b7e14562f5d7243cd9fa671f01536a",
+      "status": "reviewed",
+      "translation": "如果两条相邻序列的首尾端点数字（`1` 与 `L`）在窄间隙两侧快要挨在一起，优先把 `layout_sequences(gap = ...)` 略微放宽 `4°–8°`，不要把字号硬压到不可读的 `< 7 pt` 尺寸。在混合半径圆环中，如果外侧弧的放射刻度侵入了相邻区域的标签空间，只需把 `orientation` 从 `\"perpendicular\"` 切到 `\"parallel\"`，就能把径向凸出高度压缩将近一半，立刻腾出干净的呼吸带。\n"
+    },
+    "58": {
+      "source_sha256": "2953880586fedf9395cb7c1b959d2339f936dd4f38ac59833efd83d756c183e3",
+      "status": "reviewed",
+      "translation": "最后，当图形使用蛋白残基或兆碱基（Mb）坐标时，请让刻度单位对读者保持完全透明：搭配 `scale_seq_continuous(labels = scales::label_number(scale = 1e-6, suffix = \" Mb\"))` 并配合简短图注或显式轴标题 `name`，使读者一眼区分碱基对、kb、Mb 与氨基酸残基。\n"
+    }
+  }
+}

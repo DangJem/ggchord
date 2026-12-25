@@ -1,0 +1,22 @@
+library(ggchord)
+
+seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
+regions <- data.frame(seq_id = "A", start = 25, end = 65, label = "Island")
+sites <- data.frame(seq_id = c("A", "A", "A", "B"), pos = c(40, 42, 44, 50), kind = c("SNP", "SNP", "SNP", "Motif"))
+
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq_region(
+    aes(seq_id = seq_id, start = start, end = end, fill = label),
+    data = regions, thickness = 10, alpha = 0.22
+  ) +
+  geom_seq_arrow(linewidth = 1.1, colour = "grey30") +
+  geom_site(
+    aes(seq_id = seq_id, pos = pos, colour = kind),
+    data = sites, shape = "diamond", size = 2.8, side = "negative",
+    position = position_spread(side = "negative", max_displacement = 22, padding = 0.6)
+  ) +
+  geom_seq_label(aes(label = seq_id)) +
+  scale_fill_manual(name = NULL, values = c(Island = "#D59B17")) +
+  scale_colour_manual(name = "Site", values = c(SNP = "#B54F39", Motif = "#2A837C")) +
+  layout_sequences(gap = 12) +
+  coord_sankey(column_gap = 44, fit = "labels", clip = "off")

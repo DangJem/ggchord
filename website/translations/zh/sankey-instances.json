@@ -1,0 +1,250 @@
+{
+  "source_sha256": "cb3f2248b77d2b741b81e7c05b656d5eeca5960dc3bb05fa6f9ab366c765190b",
+  "blocks": {
+    "0": {
+      "source_sha256": "6abc4cd118a284b0edfde6d350cd36baaef16532e721cba640e5c0e86204e0ab",
+      "status": "reviewed",
+      "translation": "镜像双列布局（`coord_sankey()`）中的每一条序列都拥有**两个独立的展示槽位**：一个在查询列，一个在目标列。如果不加显式实例限定，你添加的每一枚基因箭头、SNP 菱形或序列名都会自动同时出现在**两列**上，瞬间让墨迹翻倍并挤满中央走廊。只要映射带有规范前缀 **`\"left:<seq_id>\"`** 与 **`\"right:<seq_id>\"`** 的 **`instance_id`**，无论竖向（`axis = \"y\"`）还是横向（`axis = \"x\"`）视图，都能实现外科手术般精准的按侧标注。\n"
+    },
+    "1": {
+      "source_sha256": "e6d983e2aa0cb63b80bbd39c660cfeb0a9dbefaa9c05a790fbc546b7e5656687",
+      "status": "reviewed",
+      "translation": "## 用 `\"left:\"` 与 `\"right:\"` 把标注定向放到指定一侧 {#instances}\n"
+    },
+    "2": {
+      "source_sha256": "fa7df76717227f272515b94f838c281c18f8d4d95d48141928c6a9b503afad5c",
+      "status": "reviewed",
+      "translation": "下例中，分链基因箭头**只画在左侧查询列**（`\"left:A\"`、`\"left:B\"`），而干净的序列名**只画在右侧目标列**（`\"right:A\"`、`\"right:B\"`）：\n"
+    },
+    "4": {
+      "source_sha256": "c7f8f03db8bb8af86f864cfb70290824a2e4810b58705c493497a662d31eff84",
+      "status": "reviewed",
+      "translation": "从这幅极简示例牢记三条核心规则：\n"
+    },
+    "5": {
+      "source_sha256": "792c2144c9e417750308e293d2ba30119a38966296732f4b6c5cca9c04632ee0",
+      "status": "reviewed",
+      "translation": "1. **始终显式构造 `\"left:<seq_id>\"` 与 `\"right:<seq_id>\"`：** 不要仅凭行号猜测归属。在 `aes()` 中显式绑定 `instance_id`，才能精准把 `geom_gene()` 限制在左列、把 `geom_seq_label()` 限制在右列。\n"
+    },
+    "6": {
+      "source_sha256": "3ba4dd2c15d368e1318825148b2cc220cb8af620508b3e7461a50ffeee9b155b",
+      "status": "reviewed",
+      "translation": "2. **切换 `axis = \"x\"` 后前缀保持完全不变：** 即便将桑基图旋转成上下横排，`\"left:\"` 依然指代查询排（上方），`\"right:\"` 依然指代目标排（下方）。\n"
+    },
+    "7": {
+      "source_sha256": "33d8a21aa19ab5f6ab352c0c8842b4ad726a7a22091f4261c23ba2a9dae46042",
+      "status": "reviewed",
+      "translation": "3. **展示副本绝不虚增生物学计数：** 在画面上将 **A** 与 **B** 画出两份不会复制源特征或比对行数——`instance_id` 仅仅声明某条记录*显示在哪一列*。\n"
+    },
+    "8": {
+      "source_sha256": "8721d0a93d28b834a39262575c3f17bf62506fcfee8606a845376a4dde06d04e",
+      "status": "reviewed",
+      "translation": "## 让镜像双列的基因箭头分别朝外排开 {#both-banks}\n"
+    },
+    "9": {
+      "source_sha256": "a06b5f25b62ab20384016e9d5f0ac5cb2d343c85410874dfc0f7ec4ac22cd15a",
+      "status": "reviewed",
+      "translation": "有些时候你确实希望在**双列两侧**都看到 CDS 注释——例如四基因组旗舰案例（`case-sankey.R`），读者需要在流带离开与抵达两端同时对照基因身份。保持中央走廊清爽的秘诀是**按列镜像翻转偏移正负号**：左列基因向外左移（`position_offset(-2.6)`），右列基因向外右移（`position_offset(2.6)`）：\n"
+    },
+    "11": {
+      "source_sha256": "d219f68a0b64c6c9b2b4cce81abd2cc0385a93569bae81fb169ac9c6811ae397",
+      "status": "reviewed",
+      "translation": "同时留意 **`scale_for(scale_fill_strand(name = \"Strand\"), layers = c(\"left_g\", \"right_g\"))`** 如何把 `id = \"left_g\"` 与 `id = \"right_g\"` 绑定到同一份图例，通过 `scale_for()` 不波及 `hits` 或轨带，它们就能共享唯一一份 `Strand` 图例而毫无冲突，同时又不影响连带层或外挂轨带！\n"
+    },
+    "12": {
+      "source_sha256": "ef6ec6a7d3083a6aa50ceac972d301f836d776250b534520b7f6a2ca080f4d79",
+      "status": "reviewed",
+      "translation": "## 为查询端与目标端分配非对称的科学标注角色 {#asymmetric}\n"
+    },
+    "13": {
+      "source_sha256": "46647f4ab668264102c89d6a631eb1eb13c74fb2a9150f73b8864eef974c7f9a",
+      "status": "reviewed",
+      "translation": "当**查询序列与目标序列承担不同证据角色**时，镜像双列最能发挥威力——例如在左侧查询株（`\"left:A\"`）标出新检出的候选 SNP 位点，同时在右侧参考基因组（`\"right:B\"`）标出已注释的编码基因：\n"
+    },
+    "15": {
+      "source_sha256": "365efa8b839cdd1a0457c8ff3669004ba1d8cf832d0523e7425fb5a87266429e",
+      "status": "reviewed",
+      "translation": "各层如何用最少墨迹讲清完整证据链：\n"
+    },
+    "16": {
+      "source_sha256": "e33fa2775688e20eeeb85faf9b6b4f528c213f1cc8c0731e9c7d7589e2053561",
+      "status": "reviewed",
+      "translation": "- **仅画在查询端的 SNP（`q_sites`）：** `instance_id = \"left:A\"` 将三枚菱形牢牢锁在左列外翼（`side = \"negative\"`），直观突出流出区间（`A 20–52`）内的多态位点。\n"
+    },
+    "17": {
+      "source_sha256": "a631771e49eb20454a4fc528bd2fdc0717b760f66441b3c7c76cfb05bcfb3e7a",
+      "status": "reviewed",
+      "translation": "- **仅画在目标端的 CDS（`s_genes`）：** `instance_id = \"right:B\"` 让正链基因箭头单独停靠右列（`position_offset(2.8)`），一眼揭示是哪个目标编码框承接了流入比对（`B 15–47`）。\n"
+    },
+    "18": {
+      "source_sha256": "94f5242f5625e45c1723b669171f12206dd9391490d5920f9ebe16276112b473",
+      "status": "reviewed",
+      "translation": "- **明确方向尖端（`tip = \"to\"`）：** 箭头尖端清楚交代查询变异映射*至*目标基因，而非反向解释。\n"
+    },
+    "19": {
+      "source_sha256": "cb16c8eab5e8c568cebc4a3c7321388cab9a92cbf56186f09a080fe1acc75906",
+      "status": "reviewed",
+      "translation": "## 桑基图实例定向方案速查表 {#instance-table}\n"
+    },
+    "20": {
+      "source_sha256": "27ac6cdeff199c276cbd54d78922d7100fc8112af4a74c04b2b9b486ad27dd97",
+      "status": "reviewed",
+      "translation": "| 场景 | 推荐 `instance_id` 配置 | 竖排 `axis = \"y\"` 侧翼建议 |\n"
+    },
+    "21": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "22": {
+      "source_sha256": "bdb6067dd881585353546ab680ed6bbc2ef1bb0bf1a67d9b48c759b117204a53",
+      "status": "reviewed",
+      "translation": "| 左列看基因，右列仅看序列名 | 基因用 `left:<seq_id>`，标签用 `right:<seq_id>` | 基因左移（`offset < 0`），序列名置右 |\n"
+    },
+    "23": {
+      "source_sha256": "a8a73eff2dcf769c429e2daf7923313d147b5dddc9e7f0bc4a1364be5ace7ac5",
+      "status": "reviewed",
+      "translation": "| 双列对称展示 CDS | 拆分 `left_g`（`left:`）与 `right_g`（`right:`） | 双侧朝外，经 `scale_for(..., layers = c(\"left_g\", \"right_g\"))` 共享图例 |\n"
+    },
+    "24": {
+      "source_sha256": "0dc4264c1cad4adfdb57df174712787ba9ba4e1af7ac01559c37afd6f5108bb6",
+      "status": "reviewed",
+      "translation": "| 非对称查询 vs. 目标证据 | `geom_site` 放 `left:`，`geom_gene` 放 `right:` | 让外翼彻底免受无关信息干扰 |\n"
+    },
+    "25": {
+      "source_sha256": "b5a41d678e98a5feab4e147384978a3ca7d879333ad6d88944800b3fc46713ae",
+      "status": "reviewed",
+      "translation": "| 双翼完整旗舰标签 | 复制 `genes` 分别填 `left:`/`right:` + `geom_gene_label()` | 左列 `side = \"negative\", hjust = 1`；右列 `side = \"positive\", hjust = 0` |\n"
+    },
+    "26": {
+      "source_sha256": "633291ff4aee08ff22ab6906471d4bbce8090eedb550bfd95caa4618028ca227",
+      "status": "reviewed",
+      "translation": "## 厘清 `layer_id`、`feature_id` 与 `instance_id` 三重身份 {#three-ids}\n"
+    },
+    "27": {
+      "source_sha256": "ce5613477a5eb18cbc940bf114ebdc29bf093d90f3e751406f8b5b50c587b50b",
+      "status": "reviewed",
+      "translation": "在复杂多列桑基图中，`ggchord` 借助三层正交标识符彻底杜绝静默错位：\n"
+    },
+    "28": {
+      "source_sha256": "60b5c7fb4f7fad917a8e96ab2227705eb3c58a4678cb5854473852e4f956b3d7",
+      "status": "reviewed",
+      "translation": "1. **`layer_id`（`id = \"left_g\"`、`id = \"right_g\"`）：** 标识**绘图图层**，让 `scale_for()` 与 `geom_gene_label(layer = ...)` 精准锁定目标几何层。\n"
+    },
+    "29": {
+      "source_sha256": "9d732e8a14017de5574858c6512514836fe924d88b8c016edd54bea957f18457",
+      "status": "reviewed",
+      "translation": "2. **`feature_id`（写在 `aes()` 内）：** 标识**生物学记录**（如 `paste(seq_id, start, end, strand, sep = \"/\")`），无论怎样筛选排序都能把标签贴回正确箭头。\n"
+    },
+    "30": {
+      "source_sha256": "11faf12dc95d80ce2cbaae669fe26c695929b856d9858692346ab123fe52001f",
+      "status": "reviewed",
+      "translation": "3. **`instance_id`（写在 `aes()` 内）：** 标识**展示副本**（`\"left:A\"` 对 `\"right:A\"`），使同一条真实基因能在左右两翼各自拥有独立的标签位置！\n"
+    },
+    "31": {
+      "source_sha256": "dba0b6f02ffe160ca45c4925947baa077f6ae11a05df750b32d1da9be65b3bf1",
+      "status": "reviewed",
+      "translation": "## 重复、消失与错位按侧标注排查 {#instances-troubleshoot}\n"
+    },
+    "32": {
+      "source_sha256": "fbc5de97c93acd13c98c6bc853f84bfa339dd26d15ca640b56b37aac7908848a",
+      "status": "reviewed",
+      "translation": "- **标注意外同时出现在两侧：** 检查 `instance_id` 是否已写入 `aes()` 并包含精确的 `\"left:<seq_id>\"` 或 `\"right:<seq_id>\"` 字符串。\n"
+    },
+    "33": {
+      "source_sha256": "1f01e26a8871f36442d2cbb190c762246fc0739565c4015de240a2ba46fe0f2b",
+      "status": "reviewed",
+      "translation": "- **切换到 `axis = \"x\"` 后按侧标注全部消失：** 把误猜的 `\"top:\"`/`\"bottom:\"` 改回规范前缀 **`\"left:\"`**（上排查询）与 **`\"right:\"`**（下排目标）。\n"
+    },
+    "34": {
+      "source_sha256": "496403046732594ea072e5c5a843123d3ac11490ddc1e4bfea969c5b1574d76d",
+      "status": "reviewed",
+      "translation": "- **绘制 `left_g` 与 `right_g` 后出现重复 `Strand` 图例：** 将两个图层 ID 合进同一个 `scale_for(scale_fill_strand(...), layers = c(\"left_g\", \"right_g\"))` 调用即可共享单份图例。\n"
+    },
+    "35": {
+      "source_sha256": "02c09cbba67a9f37d0fff3bce69f4f8a143afd0f5dd66c124473761c4296053b",
+      "status": "reviewed",
+      "translation": "- **左右文字挤撞进中央流带走廊：** 核对竖向 `axis = \"y\"` 下的外侧方向：左列外推应为 **`side = \"negative\"`（`hjust = 1`）**，右列外推应为 **`side = \"positive\"`（`hjust = 0`）**。\n"
+    },
+    "36": {
+      "source_sha256": "eff2b3c14c6af89e75bc09ca8b159307c2bbfbe794a3c0523d2f7d81d6ab70d2",
+      "status": "reviewed",
+      "translation": "## 在真实 R 管线中优雅维护 `left:` / `right:` 按侧子表 {#instance-pipelines}\n"
+    },
+    "37": {
+      "source_sha256": "e949bec032585102b9b353f23948153800441889ec9427e5e0835d368363b138",
+      "status": "reviewed",
+      "translation": "不要在电子表格里手动复制两份注释表，也不要在脚本里到处硬编码一长串字符串向量——直接像旗舰案例 `case-sankey.R` 那样，用一个简洁的 `lapply(c(\"left\", \"right\"), ...)` 搭配 `dplyr::mutate(instance_id = paste(column, seq_id, sep = \":\"))` 动态生成按侧表。这种写法从 `2` 条教学序列平滑扩展到 `8` 条真实基因组都毫不费力，彻底杜绝拼错 `\"left:<seq_id>\"` 前缀，还能顺手通过 `if (column == \"left\")` 自动成对切换 `side` 与 `hjust`。\n"
+    },
+    "38": {
+      "source_sha256": "4bbc77b23c1f1d9e7fd2f69a35c7df3413a79d9e159756100e261e86f4b47b01",
+      "status": "reviewed",
+      "translation": "## 混用“未限定实例图层”与“按侧限定图层”的运作规则 {#mixed-instance-layers}\n"
+    },
+    "39": {
+      "source_sha256": "679ca1b2a4aec51b5051d1ede4aea1f327325a349d239fc8f35443a2916ff61f",
+      "status": "reviewed",
+      "translation": "有一条非常实用的细节常被新手忽视：**在 `geom_seq_arrow()` 或 `geom_gene()` 中省略 `instance_id` 会自动在*镜像双列两侧*同步渲染**，而**一旦映射 `instance_id` 则严格限定只渲染点名的那一侧**。在同一张图里混用这两种写法不仅完全合法，而且是最地道的习惯：让 `geom_seq_arrow()` 全局绘制以保持双列完整骨架，再把 `geom_site()` 限定到 `\"left:<seq_id>\"`、把 `geom_gene_label()` 拆分到朝外展开的 `\"left:\"` / `\"right:\"` 图层！若同时为 `left_g` 与 `right_g` 挂载 `scale_for()`，只需写成 `layers = c(\"left_g\", \"right_g\")` 就能优雅共享唯一一份图例。\n"
+    },
+    "40": {
+      "source_sha256": "408686630d5c39d860f294399ac28ee28a99bc7893125abe3a0a18d2870576f6",
+      "status": "reviewed",
+      "translation": "## 发表前核验镜像实例覆盖度的两步快检 {#instance-audit}\n"
+    },
+    "41": {
+      "source_sha256": "5f07fb85f50377ab288cb2c3455639905134c2a02c74bcadfc2f6d6014ec557a",
+      "status": "reviewed",
+      "translation": "导出正式论文的多列桑基图之前，顺手做两项极快检查：逐表查看 `unique(df$instance_id)`，确认每个 `left:` / `right:` 后面的序列名与 `seqs$seq_id` 一字不差（尤其别漏掉 `.1` 这类版本后缀！）；再配合 `3.5.11` 的 `measure_ggchord_layout()` 与 `map_ggchord_position()` 验证每个关键生物学位点在目标 PDF 画布上都精准落在预期一侧。\n"
+    },
+    "42": {
+      "source_sha256": "7436b81362fe85ab930c2ae0eab3114eb0df982b0c4b3ee7e0cb92fd68d741b5",
+      "status": "reviewed",
+      "translation": "## 最适合采用非对称镜像双翼的四类科研场景 {#asymmetric-use-cases}\n"
+    },
+    "43": {
+      "source_sha256": "fe9824a0af1e7fc56210028866771459b96e105af4f3ced452ac8f301897e0c8",
+      "status": "reviewed",
+      "translation": "除了常规的噬菌体两两对比，非对称按侧标注的 `coord_sankey()` 桑基双列图在许多方向性生物学问题里格外惊艳：**把 CRISPR 间隔序列（`left:`）映射到入侵噬菌体的原间隔靶点（`right:`）**、**把引物结合位点（`left:`）连到扩增模板（`right:`）**、**展示接合质粒转移起点（`left:`）如何落入受体染色体（`right:`）**，以及**把 GWAS 标签 SNP（`left:`）精准关联到下游候选基因（`right:`）**。将查询端证据留在左翼、目标端背景留在右翼，无需多余文字就能把实验与因果方向交代得清清楚楚！\n"
+    },
+    "44": {
+      "source_sha256": "d276f881516e30a896e51d1bfc5f59c858d74b0eca907f2f276d3256a5be016e",
+      "status": "reviewed",
+      "translation": "## 拆分 `left_g` 与 `right_g` 后避免两个常见 `scale_for()` 疏漏 {#split-scale-pitfalls}\n"
+    },
+    "45": {
+      "source_sha256": "c686b3b04c75a380e1319f4d56200b78a8bc5d0c95924358e34d5e6e793b00e7",
+      "status": "reviewed",
+      "translation": "当你把编码基因拆分成左右两个独立图层——`geom_gene(id = \"left_g\", data = left_genes)` 与 `geom_gene(id = \"right_g\", data = right_genes)`——时，请留意两条极易忽略的规则：\n"
+    },
+    "46": {
+      "source_sha256": "824c3d739f2fe692b40802c6718ee307c71c4a3e4b899926db30a6fe2cce5043",
+      "status": "reviewed",
+      "translation": "1. **只有映射语义一致的两层才适合共享同一份图例：** 使用 `scale_for(scale_fill_strand(name = \"Strand\"), layers = c(\"left_g\", \"right_g\"))` 可把两层的离散调色板合并成唯一清爽的 `Strand` 图例；但若左列映射 `fill` 为 `strand` 而右列映射基因 `type`，则必须拆成两条*各自独立*的 `scale_for()`，避免图例语义混淆！\n"
+    },
+    "47": {
+      "source_sha256": "8f6a3c63af6ff1d586a861c436f729fac6d8d25ac440e41f06d595abedcbf7a2",
+      "status": "reviewed",
+      "translation": "2. **切勿在 `layers = ...` 中遗留失效的旧图层名：** 日后如果把 `id = \"left_g\"` 改名为 `\"query_genes\"`，请同步更新 `scale_for()` 与所有 `geom_gene_label(layer = ...)` 引用，否则 `ggchord` 会因失效 `id` 主动报错拦截。\n"
+    },
+    "48": {
+      "source_sha256": "ac671311673dc8209e2c5a99d23af97822fb07570509c5df1c8e2bd9ce3b6bb4",
+      "status": "reviewed",
+      "translation": "## 不用粗大横幅也能让镜像双列角色不言自明 {#subtle-bank-cues}\n"
+    },
+    "49": {
+      "source_sha256": "bca77adc89dd0c0c3837f224155c153eaacdd7e28439de1a3178191373af8bf1",
+      "status": "reviewed",
+      "translation": "在版面顶部紧凑的期刊投稿图里，大可不必在图题上方强行塞进硕大的 `\"QUERY\"` 与 `\"SUBJECT\"` 粗体横幅——只要善用**指向目标的 `tip = \"to\"` 箭尖流带**、**左列外翼变异位点（`geom_site()`）**与**右列参考基因箭头（`geom_gene()`）**，再配合图注里简洁的一句话（`\"Left: query isolates; right: reference genomes.\"`），就能以极克制的学术审美把镜像角色交代得一清二楚。\n"
+    },
+    "50": {
+      "source_sha256": "caaaf0c966f34992c144b08b6f2e090b53525d7b5e0772bdd3414f88adb09a3e",
+      "status": "reviewed",
+      "translation": "在把含镜像定向的脚本交给协作者复现时，建议顺手在 `instance_id = paste(column, seq_id, sep = \":\")` 旁留一行简短注释，明确说明无论是 `axis = \"y\"` 还是 `axis = \"x\"`，`\"left:\"` 始终对应查询列而 `\"right:\"` 始终对应目标列，彻底避免他人误改。\n"
+    },
+    "51": {
+      "source_sha256": "baf4e4e12c5a994d5fc9a7b140b9ed294884c2e4244687b3f134df725e1ef856",
+      "status": "reviewed",
+      "translation": "坚持这一统一命名习惯，能够让不同项目之间的桑基图脚本一目了然、随时互相复用，也避免在为期刊版面旋转方向时不小心把按侧注释画反。\n"
+    }
+  }
+}

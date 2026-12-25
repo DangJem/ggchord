@@ -95,6 +95,16 @@
       "output": "zh/circular.md"
     },
     {
+      "source": "en/circular-orientation.md",
+      "translations": "translations/zh/circular-orientation.json",
+      "output": "zh/circular-orientation.md"
+    },
+    {
+      "source": "en/circular-backbones-axes.md",
+      "translations": "translations/zh/circular-backbones-axes.json",
+      "output": "zh/circular-backbones-axes.md"
+    },
+    {
       "source": "en/dotplot.md",
       "translations": "translations/zh/dotplot.json",
       "output": "zh/dotplot.md"
@@ -175,9 +185,99 @@
       "output": "zh/case-fusion.md"
     },
     {
+      "source": "en/spokes-orientation.md",
+      "translations": "translations/zh/spokes-orientation.json",
+      "output": "zh/spokes-orientation.md"
+    },
+    {
+      "source": "en/spokes-hub-curvature.md",
+      "translations": "translations/zh/spokes-hub-curvature.json",
+      "output": "zh/spokes-hub-curvature.md"
+    },
+    {
+      "source": "en/spokes-axes-ticks.md",
+      "translations": "translations/zh/spokes-axes-ticks.json",
+      "output": "zh/spokes-axes-ticks.md"
+    },
+    {
+      "source": "en/spokes-windows.md",
+      "translations": "translations/zh/spokes-windows.json",
+      "output": "zh/spokes-windows.md"
+    },
+    {
+      "source": "en/spokes-ribbons.md",
+      "translations": "translations/zh/spokes-ribbons.json",
+      "output": "zh/spokes-ribbons.md"
+    },
+    {
+      "source": "en/spokes-features.md",
+      "translations": "translations/zh/spokes-features.json",
+      "output": "zh/spokes-features.md"
+    },
+    {
+      "source": "en/spokes-labels.md",
+      "translations": "translations/zh/spokes-labels.json",
+      "output": "zh/spokes-labels.md"
+    },
+    {
+      "source": "en/spokes-scales-themes.md",
+      "translations": "translations/zh/spokes-scales-themes.json",
+      "output": "zh/spokes-scales-themes.md"
+    },
+    {
+      "source": "en/spokes-density-workflow.md",
+      "translations": "translations/zh/spokes-density-workflow.json",
+      "output": "zh/spokes-density-workflow.md"
+    },
+    {
       "source": "en/case-radial.md",
       "translations": "translations/zh/case-radial.json",
       "output": "zh/case-radial.md"
+    },
+    {
+      "source": "en/sankey-orientation.md",
+      "translations": "translations/zh/sankey-orientation.json",
+      "output": "zh/sankey-orientation.md"
+    },
+    {
+      "source": "en/sankey-spacing-curvature.md",
+      "translations": "translations/zh/sankey-spacing-curvature.json",
+      "output": "zh/sankey-spacing-curvature.md"
+    },
+    {
+      "source": "en/sankey-backbones-axes.md",
+      "translations": "translations/zh/sankey-backbones-axes.json",
+      "output": "zh/sankey-backbones-axes.md"
+    },
+    {
+      "source": "en/sankey-windows.md",
+      "translations": "translations/zh/sankey-windows.json",
+      "output": "zh/sankey-windows.md"
+    },
+    {
+      "source": "en/sankey-instances.md",
+      "translations": "translations/zh/sankey-instances.json",
+      "output": "zh/sankey-instances.md"
+    },
+    {
+      "source": "en/sankey-features.md",
+      "translations": "translations/zh/sankey-features.json",
+      "output": "zh/sankey-features.md"
+    },
+    {
+      "source": "en/sankey-labels.md",
+      "translations": "translations/zh/sankey-labels.json",
+      "output": "zh/sankey-labels.md"
+    },
+    {
+      "source": "en/sankey-tracks.md",
+      "translations": "translations/zh/sankey-tracks.json",
+      "output": "zh/sankey-tracks.md"
+    },
+    {
+      "source": "en/sankey-workflow.md",
+      "translations": "translations/zh/sankey-workflow.json",
+      "output": "zh/sankey-workflow.md"
     },
     {
       "source": "en/case-sankey.md",
@@ -205,6 +305,16 @@
       "output": "zh/circular-cuts.md"
     },
     {
+      "source": "en/circular-links.md",
+      "translations": "translations/zh/circular-links.json",
+      "output": "zh/circular-links.md"
+    },
+    {
+      "source": "en/circular-tracks.md",
+      "translations": "translations/zh/circular-tracks.json",
+      "output": "zh/circular-tracks.md"
+    },
+    {
       "source": "en/circular-density.md",
       "translations": "translations/zh/circular-density.json",
       "output": "zh/circular-density.md"
@@ -215,14 +325,34 @@
       "output": "zh/dotplot-axes.md"
     },
     {
+      "source": "en/dotplot-zoom.md",
+      "translations": "translations/zh/dotplot-zoom.json",
+      "output": "zh/dotplot-zoom.md"
+    },
+    {
       "source": "en/dotplot-evidence.md",
       "translations": "translations/zh/dotplot-evidence.json",
       "output": "zh/dotplot-evidence.md"
     },
     {
+      "source": "en/dotplot-kmer.md",
+      "translations": "translations/zh/dotplot-kmer.json",
+      "output": "zh/dotplot-kmer.md"
+    },
+    {
+      "source": "en/dotplot-self.md",
+      "translations": "translations/zh/dotplot-self.json",
+      "output": "zh/dotplot-self.md"
+    },
+    {
       "source": "en/dotplot-matrix.md",
       "translations": "translations/zh/dotplot-matrix.json",
       "output": "zh/dotplot-matrix.md"
+    },
+    {
+      "source": "en/dotplot-groups.md",
+      "translations": "translations/zh/dotplot-groups.json",
+      "output": "zh/dotplot-groups.md"
     },
     {
       "source": "en/fusion-panels-guides.md",
@@ -350,6 +480,21 @@
       "output": "zh/grid-guide.md"
     },
     {
+      "source": "en/grid-layout.md",
+      "translations": "translations/zh/grid-layout.json",
+      "output": "zh/grid-layout.md"
+    },
+    {
+      "source": "en/grid-spaces.md",
+      "translations": "translations/zh/grid-spaces.json",
+      "output": "zh/grid-spaces.md"
+    },
+    {
+      "source": "en/grid-palettes.md",
+      "translations": "translations/zh/grid-palettes.json",
+      "output": "zh/grid-palettes.md"
+    },
+    {
       "source": "en/collinear-pairs.md",
       "translations": "translations/zh/collinear-pairs.json",
       "output": "zh/collinear-pairs.md"
@@ -360,6 +505,16 @@
       "output": "zh/circular-rings.md"
     },
     {
+      "source": "en/circular-ring-tracks.md",
+      "translations": "translations/zh/circular-ring-tracks.json",
+      "output": "zh/circular-ring-tracks.md"
+    },
+    {
+      "source": "en/circular-workflow.md",
+      "translations": "translations/zh/circular-workflow.json",
+      "output": "zh/circular-workflow.md"
+    },
+    {
       "source": "en/case-circular-rings.md",
       "translations": "translations/zh/case-circular-rings.json",
       "output": "zh/case-circular-rings.md"
@@ -368,6 +523,21 @@
       "source": "en/grid-annotations.md",
       "translations": "translations/zh/grid-annotations.json",
       "output": "zh/grid-annotations.md"
+    },
+    {
+      "source": "en/grid-tracks.md",
+      "translations": "translations/zh/grid-tracks.json",
+      "output": "zh/grid-tracks.md"
+    },
+    {
+      "source": "en/grid-zoom-themes.md",
+      "translations": "translations/zh/grid-zoom-themes.json",
+      "output": "zh/grid-zoom-themes.md"
+    },
+    {
+      "source": "en/grid-workflow.md",
+      "translations": "translations/zh/grid-workflow.json",
+      "output": "zh/grid-workflow.md"
     },
     {
       "source": "en/case-grid.md",
@@ -420,9 +590,24 @@
       "output": "zh/dotplot-tracks.md"
     },
     {
+      "source": "en/dotplot-density.md",
+      "translations": "translations/zh/dotplot-density.json",
+      "output": "zh/dotplot-density.md"
+    },
+    {
+      "source": "en/dotplot-workflow.md",
+      "translations": "translations/zh/dotplot-workflow.json",
+      "output": "zh/dotplot-workflow.md"
+    },
+    {
       "source": "en/grid-proteins.md",
       "translations": "translations/zh/grid-proteins.json",
       "output": "zh/grid-proteins.md"
+    },
+    {
+      "source": "en/grid-logo-stats.md",
+      "translations": "translations/zh/grid-logo-stats.json",
+      "output": "zh/grid-logo-stats.md"
     },
     {
       "source": "en/fusion-custom-layout.md",
@@ -438,6 +623,116 @@
       "source": "en/themes-palettes.md",
       "translations": "translations/zh/themes-palettes.json",
       "output": "zh/themes-palettes.md"
+    },
+    {
+      "source": "en/chord-layout.md",
+      "translations": "translations/zh/chord-layout.json",
+      "output": "zh/chord-layout.md"
+    },
+    {
+      "source": "en/chord-geometry.md",
+      "translations": "translations/zh/chord-geometry.json",
+      "output": "zh/chord-geometry.md"
+    },
+    {
+      "source": "en/chord-backbones-axes.md",
+      "translations": "translations/zh/chord-backbones-axes.json",
+      "output": "zh/chord-backbones-axes.md"
+    },
+    {
+      "source": "en/chord-windows.md",
+      "translations": "translations/zh/chord-windows.json",
+      "output": "zh/chord-windows.md"
+    },
+    {
+      "source": "en/chord-ribbons.md",
+      "translations": "translations/zh/chord-ribbons.json",
+      "output": "zh/chord-ribbons.md"
+    },
+    {
+      "source": "en/chord-labels.md",
+      "translations": "translations/zh/chord-labels.json",
+      "output": "zh/chord-labels.md"
+    },
+    {
+      "source": "en/chord-tracks.md",
+      "translations": "translations/zh/chord-tracks.json",
+      "output": "zh/chord-tracks.md"
+    },
+    {
+      "source": "en/chord-scales-themes.md",
+      "translations": "translations/zh/chord-scales-themes.json",
+      "output": "zh/chord-scales-themes.md"
+    },
+    {
+      "source": "en/chord-workflow.md",
+      "translations": "translations/zh/chord-workflow.json",
+      "output": "zh/chord-workflow.md"
+    },
+    {
+      "source": "en/collinear-layout.md",
+      "translations": "translations/zh/collinear-layout.json",
+      "output": "zh/collinear-layout.md"
+    },
+    {
+      "source": "en/collinear-windows.md",
+      "translations": "translations/zh/collinear-windows.json",
+      "output": "zh/collinear-windows.md"
+    },
+    {
+      "source": "en/collinear-ribbons.md",
+      "translations": "translations/zh/collinear-ribbons.json",
+      "output": "zh/collinear-ribbons.md"
+    },
+    {
+      "source": "en/collinear-features.md",
+      "translations": "translations/zh/collinear-features.json",
+      "output": "zh/collinear-features.md"
+    },
+    {
+      "source": "en/collinear-labels.md",
+      "translations": "translations/zh/collinear-labels.json",
+      "output": "zh/collinear-labels.md"
+    },
+    {
+      "source": "en/collinear-tracks.md",
+      "translations": "translations/zh/collinear-tracks.json",
+      "output": "zh/collinear-tracks.md"
+    },
+    {
+      "source": "en/collinear-scales-themes.md",
+      "translations": "translations/zh/collinear-scales-themes.json",
+      "output": "zh/collinear-scales-themes.md"
+    },
+    {
+      "source": "en/collinear-density.md",
+      "translations": "translations/zh/collinear-density.json",
+      "output": "zh/collinear-density.md"
+    },
+    {
+      "source": "en/collinear-workflow.md",
+      "translations": "translations/zh/collinear-workflow.json",
+      "output": "zh/collinear-workflow.md"
+    },
+    {
+      "source": "en/fusion-grid-layout.md",
+      "translations": "translations/zh/fusion-grid-layout.json",
+      "output": "zh/fusion-grid-layout.md"
+    },
+    {
+      "source": "en/fusion-nested.md",
+      "translations": "translations/zh/fusion-nested.json",
+      "output": "zh/fusion-nested.md"
+    },
+    {
+      "source": "en/fusion-magnify-coords.md",
+      "translations": "translations/zh/fusion-magnify-coords.json",
+      "output": "zh/fusion-magnify-coords.md"
+    },
+    {
+      "source": "en/fusion-workflow.md",
+      "translations": "translations/zh/fusion-workflow.json",
+      "output": "zh/fusion-workflow.md"
     }
   ],
   "structured": [

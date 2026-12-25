@@ -1,0 +1,305 @@
+{
+  "source_sha256": "3b7a97c2bbc087a867fc59b67a41aba595025c03936c146824dd526fda98e98b",
+  "blocks": {
+    "0": {
+      "source_sha256": "dbb0d2c2692b6b3c1f1b8bc1e6d9c7655eae2d04e78558038b6d4b0bb5ae94ba",
+      "status": "reviewed",
+      "translation": "定量信号曲线——GC 含量、测序深度、保守度评分或离散基因组状态——能把一张静态质粒示意图升级为信息丰满的环形基因组浏览器。`ggchord` 在 `coord_circular()` 上提供**两套互补的轨带语法**：轻便快捷的 **`add_track()`**（适合单环快速叠加），以及显式声明的 **`layout_track()`**（适合内外双侧多轨带、独立 `scale_for()` 作用域与同心多环）。\n"
+    },
+    "1": {
+      "source_sha256": "b9bedbdbf30623cab16b857c715570983d9001dc1fe5a3ff2efbb4bd2adfc683",
+      "status": "reviewed",
+      "translation": "## 用 `add_track()` 快速叠加单环定量轨带 {#add-track}\n"
+    },
+    "2": {
+      "source_sha256": "853e941cc8de2e75f7c9808e207772cdb87538d634ba45fc27690207384a896a",
+      "status": "reviewed",
+      "translation": "对于单一轨带环（例如在柱状分箱上同时叠加折线趋势），**`add_track()`** 可将多个 `geom_track_*()` 图层直接打包并共享同一物理厚度 `thickness`（`12 mm`）：\n"
+    },
+    "4": {
+      "source_sha256": "5fe84904ddb54150d1e8a3b6dfccc927c84186450897d71f7fb3b20bacb117d8",
+      "status": "reviewed",
+      "translation": "`geom_track_col()` 与 `geom_track_line()` 在 `add_track()` 内优雅共享同一份 `windows` 表，且因为全环只有一条轨带，直接用全局 `scale_y_continuous(name = \"Signal (a.u.)\", limits = c(0, 8))` 即可干净掌控 Y 轴范围。\n"
+    },
+    "5": {
+      "source_sha256": "fd368fc58db7af4b033ad1da08e81aaa5dd095bae7bc8ea12a54af5c42053e9d",
+      "status": "reviewed",
+      "translation": "## 用 `layout_track()` 在圆环内外并排挂轨 {#dual-tracks}\n"
+    },
+    "6": {
+      "source_sha256": "779852e05732e2848ac6643f3ab6027b2903bdfeae5d9d39e2655468358553ec",
+      "status": "reviewed",
+      "translation": "当同一质粒需要同时展现**两条语义完全不同的轨带**——例如在 `side = \"outside\"` 挂围绕 `baseline = 50` 波动的 **`GC%` 偏差柱状轨带**，同时在 `side = \"inside\"` 铺设 **`Core`、`Island`、`Mobile` 分类色块带**——应切换为显式 `layout_track()` 搭配 `scale_for()`：\n"
+    },
+    "8": {
+      "source_sha256": "772e25a37e4fe2e050e17da706e5781ca6ba07bd896becdd60fd4fc113f85f30",
+      "status": "reviewed",
+      "translation": "逐一确认四条直接核对自 `R/` 源码的硬约束：\n"
+    },
+    "9": {
+      "source_sha256": "e86de715b66dfd6fa9890578bd62913695e0faf97c0742840011234df73ecfef",
+      "status": "reviewed",
+      "translation": "1. **非零 `baseline` 必须配 `position = \"identity\"`：** 只要 `baseline != 0`，`geom_track_bar()` 与 `geom_track_area()` 都会严格校验；加上 `position = \"identity\"` 后高于 `> 50%` 的柱条向外长、低于 `< 50%` 的柱条向内缩！\n"
+    },
+    "10": {
+      "source_sha256": "3c8fa2fe7c40e5274a6d5aaa7ae19dcc78d7a667be13f508ad944f29ed3e35cb",
+      "status": "reviewed",
+      "translation": "2. **`axis_position` 仅接受 `\"start\"`、`\"end\"` 或 `\"both\"`：** 隐藏离散色块带（`cls`）刻度请用 `scale_for(scale_y_continuous(limits = c(0, 1), guide = \"none\"), tracks = \"cls\")`，切勿写 `axis_position = \"none\"`。\n"
+    },
+    "11": {
+      "source_sha256": "fd90a1e7592d0a06c87ad8928bc264453fbb0d390f97f7b043cf3e1b3ba5a9da",
+      "status": "reviewed",
+      "translation": "3. **用 `bounds = \"clip\"` 让边界色块对齐接缝：** 靠近 `pos = 1` 与 `pos = L` 的色块在 12 点钟处齐头贴合而不外溢。\n"
+    },
+    "12": {
+      "source_sha256": "5d8622ef5765ceea0eeab97d72c31dbbfbf12c6e0945f40b57ab6cc7bff53972",
+      "status": "reviewed",
+      "translation": "4. **用 `layers = NULL, tracks = \"cls\"` 彻底隔离轨带 `fill` 配色：** 确保红蓝 `GC > 50%` 柱条与 `Core`/`Island`/`Mobile` 三色瓦片各自拥有独立图例！\n"
+    },
+    "13": {
+      "source_sha256": "fd00c3df75d250d6402b8a4e01d0598510ae4cca49aff1ea041dc3775b0535a8",
+      "status": "reviewed",
+      "translation": "## 在真实 `pUC19.fna` 上绘制滑动窗口 GC% 曲线 {#real-gc}\n"
+    },
+    "14": {
+      "source_sha256": "40a21d04a88b3a271a170d87fd1bb5f87479c0101ec6efe5300c753b0f8857c0",
+      "status": "reviewed",
+      "translation": "接下来直接读取随包自带的 **`pUC19.fna`** DNA 序列，计算真实的 **200 bp 滑动窗口 GC%**，围绕 `baseline = 50` 绘入双链质粒轨道内侧：\n"
+    },
+    "16": {
+      "source_sha256": "88fda98ff568b459391a04dcc649a3d849e623acf48a9d02c163c82d4c286a3b",
+      "status": "reviewed",
+      "translation": "观察 `geom_track_area(..., position = \"identity\", baseline = 50)` 如何紧贴 `pUC19.dna`（`2,686 bp`）内环优雅展开，直观凸现 `1,000–2,000 bp` 间的 GC 波动，同时把中心空间完整让给 `geom_seq_label_circle_center()`！记得用 `scale_for(scale_y_continuous(\"GC%\", limits = c(30, 75), breaks = c(40, 50, 65)), tracks = \"gc\")` 让 12 点钟处的小轴清晰易读。\n"
+    },
+    "17": {
+      "source_sha256": "68a89447c8edf6a409bfa085f53beb243db7f6515527e490b34550147fcbd44c",
+      "status": "reviewed",
+      "translation": "## 环形轨带几何选型速查表 {#track-table}\n"
+    },
+    "18": {
+      "source_sha256": "878a16af9e68ecfdccb3b449be4a093f1617a0645302fd67ae2865ae5fc46f46",
+      "status": "reviewed",
+      "translation": "| 轨带几何 | 最佳适用信号 | 关键参数 |\n"
+    },
+    "19": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "20": {
+      "source_sha256": "f37155cfd3c45f68e45013cc0d2332ca36c0d8b67843848fc68e36dc4762ef99",
+      "status": "reviewed",
+      "translation": "| `geom_track_area()` | 平滑 `GC%`、覆盖度（`stat = \"coverage\"`） | `position = \"identity\"`、`baseline`、`binwidth` |\n"
+    },
+    "21": {
+      "source_sha256": "1d84b956788f07ef786625b01011c591299a65cb805b20ce769d3c299a7e2be3",
+      "status": "reviewed",
+      "translation": "| `geom_track_bar()` | 正负偏差（`GC - 50%`） | `position = \"identity\"`、`baseline`、双色 `fill` |\n"
+    },
+    "22": {
+      "source_sha256": "ff816b489107adec0c55f1bfaefc8618a92e251abe17c1f97428bcf80380ccdf",
+      "status": "reviewed",
+      "translation": "| `geom_track_col()` | 测序深度、计数、直方图分箱 | `width = span`、`fill` |\n"
+    },
+    "23": {
+      "source_sha256": "025d3b0b58fb69dd0b08e73da75ebbbbb5a407c619a3a6f302527529c8d32a2f",
+      "status": "reviewed",
+      "translation": "| `geom_track_line()` | 叠于柱条之上的趋势折线 | 可直接组合进 `add_track()` |\n"
+    },
+    "24": {
+      "source_sha256": "8e95f0532e600d3d1238b382136e1d68a844b57a27215dfc98d9239974c5c292",
+      "status": "reviewed",
+      "translation": "| `geom_track_tile()` | 离散基因组状态色带 | `bounds = \"clip\"`、`guide = \"none\"` |\n"
+    },
+    "25": {
+      "source_sha256": "25cef87ab59335cd6cecebe502dc1dba00060cd42e29f2ca0bb6729529be0560",
+      "status": "reviewed",
+      "translation": "## 环形轨带常见报错排查 {#tracks-troubleshoot}\n"
+    },
+    "26": {
+      "source_sha256": "a0fc8574e109689793723456860ee9b9cbdb30922934edc5a51a6dfbad0d1b81",
+      "status": "reviewed",
+      "translation": "- **报错 `a nonzero baseline requires position='identity'`：** 请在 `geom_track_bar()` 或 `geom_track_area()` 中显式加上 **`position = \"identity\"`**。\n"
+    },
+    "27": {
+      "source_sha256": "60d02788461f73d073817e6179a3fd1514cd7e212eb0c482342eb46611f49183",
+      "status": "reviewed",
+      "translation": "- **色块带在 12 点钟 `1 / L` 接缝处溢出：** 给 `geom_track_tile()` 加上 `bounds = \"clip\"`。\n"
+    },
+    "28": {
+      "source_sha256": "74358fa856f3410e78b01779dc52e964b68bcaf1ed1d9be55a0a1dadc2bf14f9",
+      "status": "reviewed",
+      "translation": "- **外圈 `GC%` 轨带贴顶被截断：** 把 `coord_circular(radius = ...)` 回调至 `0.72–0.80` 并加上 `fit = \"labels\", clip = \"off\"`。\n"
+    },
+    "29": {
+      "source_sha256": "5e4ca881f2160e354b1d5668109d7115075a78f3a5d927cc2941c49f7cf2f348",
+      "status": "reviewed",
+      "translation": "- **两条含 `fill` 映射的轨带抢夺图例：** 用 `scale_for(..., layers = NULL, tracks = \"<id>\")` 隔离第二条轨带。\n"
+    },
+    "30": {
+      "source_sha256": "f8199863978e84809e3cbef65c3e1c297f7689874f1393168079d39be9dccdb7",
+      "status": "reviewed",
+      "translation": "- **内环轨带蹭到中心标题 `geom_seq_label_circle_center()`：** 适度收窄轨带 `thickness`（`6–10 mm`）或保持 `radius >= 0.80`，留出宽阔内腔。\n"
+    },
+    "31": {
+      "source_sha256": "1de2e813f84ad42dbb1bc35f77db2819a234b51eb5a46a09aa7c8ec25bb04cac",
+      "status": "reviewed",
+      "translation": "## 为真实环状 GC% 轨带选择合适的滑窗大小与步长 {#window-size}\n"
+    },
+    "32": {
+      "source_sha256": "8222ae398647e4c32b9adfd39b7e426016ac0d2baea142620bf5ef03028c55e7",
+      "status": "reviewed",
+      "translation": "在 `pUC19.fna`（`2,686 bp`）上，**`200 bp` 滑窗、每 `100 bp` 步进**恰好生成 `25` 个平滑采样点——既能敏锐勾勒富 GC 的 `ori` 复制起点与较低 GC 侧翼的差异，又不会沦为锯齿毛刺。不同量级的环状分子按下面比例缩放最为稳妥：\n"
+    },
+    "33": {
+      "source_sha256": "d6bc8e67f6f2335a88f5fb09dd923f71b629b666754d57ddd3efc246e427a8b1",
+      "status": "reviewed",
+      "translation": "| 环状分子类型 | 推荐滑窗宽度 | 步长 | 推荐轨带 `thickness`（`mm`） |\n"
+    },
+    "34": {
+      "source_sha256": "44af189eb16559e055042fb95f9ca11c5118255c024430f904d853482667d4e1",
+      "status": "reviewed",
+      "translation": "| --- | :---: | :---: | :---: |\n"
+    },
+    "35": {
+      "source_sha256": "5ba3b55e1a388f2e54798ab9629155c5767223ac490ba379f2cc4d59d652ac62",
+      "status": "reviewed",
+      "translation": "| `2–10 kb` 质粒 | `150–300 bp` | `50–100 bp` | `8–12 mm` |\n"
+    },
+    "36": {
+      "source_sha256": "94d6b5afd5b290121cde13b7f8f9424bbe8a540c050abc0a086c73f70fdda002",
+      "status": "reviewed",
+      "translation": "| `30–100 kb` 噬菌体 / BAC | `1–2 kb` | `500 bp` | `7–10 mm` |\n"
+    },
+    "37": {
+      "source_sha256": "05238e09759f776ee63e71cce9b1b6f209ec61269c0eed82bd2bcdce4a087e5a",
+      "status": "reviewed",
+      "translation": "| `1–6 Mb` 细菌染色体 | `20–50 kb` | `10 kb` | `6–9 mm` |\n"
+    },
+    "38": {
+      "source_sha256": "320dbc0e2cfe6f485e146ab83487eed9cc189885238557e3c9410af6959693b5",
+      "status": "reviewed",
+      "translation": "另外请务必牢记：**未测序的 `N` 缺口分箱应诚实保留为 `NA`**，切忌盲目填成 `0% GC`——否则填 `0` 会陡然扎出一根毫无生物学依据的虚假尖峰！\n"
+    },
+    "39": {
+      "source_sha256": "89dc6c05da0bbcef1d8fa45bd875c93df1a5beb9558fb00ab9113bf925c562ce",
+      "status": "reviewed",
+      "translation": "## 清晰区分快捷 `add_track()` 与显式 `layout_track()` {#add-vs-layout}\n"
+    },
+    "40": {
+      "source_sha256": "c9d0dcf2cb8d3963a57b79c5ad98f2ceaee7d95a13b3bdb94f0aa5222e995192",
+      "status": "reviewed",
+      "translation": "**`add_track()`** 仅推荐用于**只挂唯一一条定量轨带的轻量单环快图**（例如 `circular-gc-overlay`），把 `geom_track_col()` 与 `geom_track_line()` 打包写在一处最省代码。一旦需要**两条及以上轨带**、**多环定向挂轨（`rings = \"Outer\"`）**、**独立 `scale_for()` Y 轴**或**独立的离散 `fill` 图例**，请立刻改用显式 **`layout_track()`** 声明，给每条轨带赋予唯一 `id` 与精确的 `side`/`gap`/`thickness`。\n"
+    },
+    "41": {
+      "source_sha256": "25759e9ae2b3690508ca7a245352bb02af67d800ed4c29b9aeff1f53177cab74",
+      "status": "reviewed",
+      "translation": "## 化解 12 点钟 `GC%` 小轴与 `1 / L` 接缝刻度的碰擦 {#gc-axis-clearance}\n"
+    },
+    "42": {
+      "source_sha256": "1886123f6a1a55b2058c778face7e1e554814907d5e66a9d06621e1f72406aa4",
+      "status": "reviewed",
+      "translation": "在默认顺时针圆环（`start_angle = 0`）上，**`1 / L` 闭合接缝刻度**与 **`layout_track(axis_position = \"start\")` 迷你 Y 轴**正好都汇聚在 12 点钟方向！参考 `circular-real-gc-coverage` 的干净做法：在内环轨带留出 `gap = 3 mm` 并将 `\"GC%\"` 设为简短刻度 `breaks = c(40, 50, 65)`，使 `40`、`50` 与 `65` 整齐停靠在 `1 / 2686` 接缝正下方。若 12 点钟位置还叠加了启动子箭头，只需将主刻度改到 `guide_seq_axis(side = \"positive\")`（顺时针环的外侧），即可让内轨带与外刻度彻底分家！\n"
+    },
+    "43": {
+      "source_sha256": "98b94af64eb56055517335eaf6fa97441fd05985f9d98f0129412f6604438359",
+      "status": "reviewed",
+      "translation": "## 直接用 `stat = \"coverage\"` 基于 GFF3 区间计算环形覆盖度轨带 {#circular-coverage}\n"
+    },
+    "44": {
+      "source_sha256": "34fd7eaa212e0eb21306fca48307045754478354d8e4f8bc25ca36ca4b35dfb3",
+      "status": "reviewed",
+      "translation": "在细菌染色体环上绘制基因密度时完全不必手写滑窗循环：直接把原始 CDS 区间表（`seq_id`、`start`、`end`）传入 **`geom_track_area(..., stat = \"coverage\", binwidth = 25000)`** 并搭配 `scale_for(scale_y_continuous(\"CDS cov\", limits = c(0, 1)), tracks = \"cov\")`。`ggchord` 会在各分箱内自动算出精确的编码碱基占比，让脚本既精简又高度可复现！\n"
+    },
+    "45": {
+      "source_sha256": "d6d90cdcf9731befec9df37d400ed49cb00ec2475a1fd4d7f3881838fbf3fa59",
+      "status": "reviewed",
+      "translation": "## 在细菌染色体闭环上绘制 GC skew `(G - C) / (G + C)` {#gc-skew}\n"
+    },
+    "46": {
+      "source_sha256": "81c644f9d71f9c97909247fcef7f996ae238086021a5c3229cc89cf1b3199374",
+      "status": "reviewed",
+      "translation": "在细菌染色体与大型环状噬菌体中，**GC skew** 的符号翻转能精准揭示**复制起点（`oriC`）与终点（`ter`）**！只需在 R 滑窗循环里计算 `(G - C) / (G + C)`（遇 `G + C == 0` 诚实记为 `NA`），将它画在 `side = \"inside\"` 的 **`geom_track_area(..., position = \"identity\", baseline = 0)`** 中，再在 `side = \"outside\"` 配一条围绕 `baseline = 50` 波动的双色 `GC%` 偏差柱状轨带（`geom_track_bar()`）。双链骨架内外兼备两条组成学曲线，让 `coord_circular()` 瞬间变成教科书级微生物基因组图谱！\n"
+    },
+    "47": {
+      "source_sha256": "2d0cbb6bb8062f95a1f0fa499545c610f5ae17765da86f257c4937830d0e434f",
+      "status": "reviewed",
+      "translation": "## 为 12 点钟外圈轨带小轴留足 `ggsave()` 导出边距 {#track-margin-export}\n"
+    },
+    "48": {
+      "source_sha256": "9079e9a7cef6f69999f2d14cd385e30673ad724b888c4cc2260889ccbb0d6c9e",
+      "status": "reviewed",
+      "translation": "留意 `circular-track-inside-outside` 顶部 12 点钟处向上舒展的 **`GC%`** 刻度（`40`、`60`）。在导出 PDF 时，务必在 `r = 1.0` 外圈上方预留 `8–12 mm` 安全余量——既可通过 `coord_circular(radius = 0.78–0.82, fit = \"labels\", clip = \"off\")` 自动留白，也可顺手在 `theme()` 里补上一句 `plot.margin = margin(12, 12, 12, 12)`，确保 `\"GC%\"` 小轴标题绝不会贴上主标题或 PDF 裁切边。\n"
+    },
+    "49": {
+      "source_sha256": "2c0785c85a3fefa9ce46fd2d06551716a5a2bee4d77aa9f7a795ce7ac9f66b33",
+      "status": "reviewed",
+      "translation": "## 核验三层 `fill` 并存时的 `scale_for()` 精准隔离语法 {#dual-track-scales}\n"
+    },
+    "50": {
+      "source_sha256": "d3ceeeab0c5be99039d03495f462c76630f26c8e2fcacd453e5d1402875097cd",
+      "status": "reviewed",
+      "translation": "一旦同一个圆环同时存在**三套映射了填充色的图层**——例如基因层 `geom_feature(id = \"genes\", aes(fill = type))`、柱状轨带 `geom_track_bar(track = \"gc\", aes(fill = gc > 50))` 与色块条带 `geom_track_tile(track = \"cls\", aes(fill = state))`——请牢记 `scale_for()` 的精确隔离写法：**`layers = \"genes\"`** 锁定特征层，**`layers = NULL, tracks = \"gc\"`** 锁定柱状轨带，**`layers = NULL, tracks = \"cls\"`** 锁定色块条带！显式写出 `layers = NULL` 能彻底防止轨带配色意外串染到注释箭头或内部弧带上。\n"
+    },
+    "51": {
+      "source_sha256": "5488f0721fffba6b7f5462066fc2ef41b722f3d34f5e0bfa0a466efe559d072d",
+      "status": "reviewed",
+      "translation": "## 为定量轨带选用色盲友好且耐黑白打印的克制配色 {#track-palettes}\n"
+    },
+    "52": {
+      "source_sha256": "58e9efe4d199d34eebcbbc8ef79b4ae29d2e229c35c945ff254a09acae0fd0fb",
+      "status": "reviewed",
+      "translation": "请避免在 `GC%` 偏差或表达量变化轨带上使用刺眼的纯红纯绿配色。推荐使用灰蓝（`#4E8BA6`）搭配沉稳赤陶橙（`#B54F39`）围绕 `baseline = 50` 展开，`state` 离散色块则保持克制的 `Core` 青绿、`Island` 琥珀黄与 `Mobile` 灰紫组合——转成黑白灰度预览时依然层次分明、一眼可读。\n"
+    },
+    "53": {
+      "source_sha256": "c4b1070be1bf4498eb868fafdea0d94f9ea69fc8d335ec8955b3ad793a699bd6",
+      "status": "reviewed",
+      "translation": "## 在环形轨带中正确应对 `bounds = \"error\"` 越界校验 {#track-bounds}\n"
+    },
+    "54": {
+      "source_sha256": "da59b406b47065852c0b6e83c5e98bd12296a38cf6826d46a0c9ccb2ee9f29a1",
+      "status": "reviewed",
+      "translation": "三大核心定量轨带几何图层——`geom_track_area()`、`geom_track_bar()` 与 `geom_track_tile()`——均默认启用 `bounds = \"error\"`。如果滑窗脚本在取整时让最后一个窗口的右端轻微越过 `L`（例如在 `2686 bp` 质粒上算出了 `end = 2687`），ggchord 会立刻中止报错，而不会悄悄截断或把该窗口卷绕回起点 `1`。这道严格护栏能及时拦截差一错误以及 FASTA 版本不匹配的隐患。遇到报错时，应在数据准备阶段用 `pmin(end, L)` 修正窗口边界，而不是在下游强行掩盖越界。\n"
+    },
+    "55": {
+      "source_sha256": "234afff0c2eefb289ed39cb5bf30bee5c29022a2d1a0a375bed9a09710ff168e",
+      "status": "reviewed",
+      "translation": "## 为什么 `geom_track_bar()` 默认 `stat = \"count\"` 而预计算 GC% 必须写 `stat = \"identity\"` {#bar-stat-identity}\n"
+    },
+    "56": {
+      "source_sha256": "7885cd760a38c2191951a0d9baea7179f8c5e07242977ab8228644e393bb8c7b",
+      "status": "reviewed",
+      "translation": "遵循标准 ggplot2 惯例，`geom_track_bar()` 默认采用 `stat = \"count\"` 以便直接统计离散区间的出现频次，而 `geom_track_area()` 与 `geom_track_tile()` 默认采用 `stat = \"identity\"`。每当你传入的是预先算好的滑窗指标（如 `GC%`、GC 偏斜度或测序深度）时，务必给 `geom_track_bar()` 显式写明 `stat = \"identity\"`；只要 `baseline` 非零（例如围绕 `baseline = 50` 绘制 GC 偏差），还要同时加上 `position = \"identity\"`。漏掉 `stat = \"identity\"` 会让柱高变成令人费解的计数而非真实的百分比。\n"
+    },
+    "57": {
+      "source_sha256": "a50c20f4b392d4d336fc7283e333ecdf587d989806d91b3992764db96e55026a",
+      "status": "reviewed",
+      "translation": "## 使用 `axis_position` 与 `axis_sequences` 精确控制轨带数值轴位置 {#track-axis-position}\n"
+    },
+    "58": {
+      "source_sha256": "aa1907ce70c9a91de54486a20bc314a57435de7ff851409a8a93a82016c9adc1",
+      "status": "reviewed",
+      "translation": "`layout_track()` 与 `add_track()` 都提供了 `axis_position` 与 `axis_sequences` 参数，让你能精准决定轨带数值轴的停靠位置。把定量轨带的 Y 轴明确安置在 `12` 点钟接缝或专门留出的径向空隙里，可以有效避免数值刻度与质粒对侧密集基因标签撞车。当质粒存在跨越起点 `1` 的长注释时，务必在最终导出尺寸下同时检查骨架内侧刻度与轨带自身的径向数值轴，确保两套刻度不会挤进同一个角度走廊。\n"
+    },
+    "59": {
+      "source_sha256": "23a8f3d361a1ad10536e9d0898728a39e6fe8b10fa1a4f9f7ae18ec42203ed76",
+      "status": "reviewed",
+      "translation": "## 将 `geom_track_tile()` 的连续热图色带与离散状态严格区分 {#tile-ramps}\n"
+    },
+    "60": {
+      "source_sha256": "749255b5e16eaf9ac33eff6c3abc73278f7162a8898a65a1b4511e89fa661387",
+      "status": "reviewed",
+      "translation": "瓦片轨带既适合展示连续保守性得分，也适合标记 `Core`、`Island`、`Mobile` 这类离散区段状态，但两种编码需要完全不同的标度策略。连续比值应当采用感知均匀的顺序或发散渐变，并在图例标题里写清中点与单位；离散瓦片则应选用克制的定性调色盘，颜色尽量控制在四到五种容易区分的色相之内。使用 `scale_for()` 将标度显式锁定在目标轨带 `id` 上，才能避免瓦片轨带的 `fill` 标度悄悄覆盖主骨架上的基因功能图例。\n"
+    },
+    "61": {
+      "source_sha256": "5cc0ff28693a1cbae9dfd462edcad93584472c3386fe0da7a36b3c68bd613672",
+      "status": "reviewed",
+      "translation": "## 按最终印刷直径合理分配轨带 `thickness` 与 `gap` {#track-thickness-mm}\n"
+    },
+    "62": {
+      "source_sha256": "7eea0f12d9754b8a47546900760062b5b95f8f5d5cb3684005403f6834cfb92e",
+      "status": "reviewed",
+      "translation": "由于轨带的 `thickness` 与 `gap` 按物理毫米而非无量纲比例定义，同一段代码放在 `10 in` 海报尺寸上可能显得十分舒展，缩到 `3.5 in` 期刊单栏插图里却会瞬间拥挤不堪。最稳妥的习惯是先确定最终导出尺寸，再把主定量轨带的 `thickness` 预算控制在 `4–7 mm`、轨带间的 `gap` 控制在 `1.5–2.5 mm`，最后微调 `radius` 为外圈轨带留出充足余地。把物理毫米当成布局的硬通货，多张配图拼版时就能彻底告别盲目试错。\n"
+    }
+  }
+}

@@ -958,16 +958,6 @@
       "en": "Chord diagram ordered by suggest_sequence_layout(), summarizing dense hits with stat_link_bundle() and stat_link_density()."
     }
   },
-  "chord-groups-breaks": {
-    "kind": "plot",
-    "width": 8.2,
-    "height": 7.8,
-    "dpi": 144,
-    "background": "#FFFCF5",
-    "caption": {
-      "en": "Grouped chord diagram with clade brackets (geom_seq_group_label()), break marks (geom_seq_break()) and offset ribbon ends."
-    }
-  },
   "collinear-vertical-anchor": {
     "kind": "plot",
     "width": 7.8,
@@ -976,16 +966,6 @@
     "background": "#FFFCF5",
     "caption": {
       "en": "Vertical collinear layout (axis = \"y\") with curved ribbons and 5'/3' terminal end caps and labels."
-    }
-  },
-  "collinear-shared-scalebar": {
-    "kind": "plot",
-    "width": 8.8,
-    "height": 5.5,
-    "dpi": 144,
-    "background": "#FFFCF5",
-    "caption": {
-      "en": "Start-aligned collinear rows sharing one bottom coordinate ruler (placement = \"shared\"), a 5 kb scalebar and zigzag break marks."
     }
   },
   "spokes-geometry-tracks": {
@@ -1249,6 +1229,2038 @@
     "dpi": 144,
     "caption": {
       "en": "Phage_A is split into two display windows separated by a break mark, while Phage_B is reversed without altering source coordinates."
+    }
+  },
+  "start-asymmetric": {
+    "kind": "plot",
+    "width": 7,
+    "height": 6,
+    "dpi": 144,
+    "caption": {
+      "en": "Extending end from 40 to 50 widens only the A ribbon edge to 31 bp while B remains anchored at 21 bp."
+    }
+  },
+  "start-canonical-vs-plain": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Canonical S3 tables infer structural roles automatically (left); plain data frames require explicit aes() mappings (right)."
+    }
+  },
+  "chord-multi-span": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three alignments of different widths connecting A, B, and C, demonstrating proportional arc lengths."
+    }
+  },
+  "chord-start-direction": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Side-by-side comparison of start_angle = 0 (12 o'clock), 90 (3 o'clock), and counter-clockwise direction = -1."
+    }
+  },
+  "chord-order-flip": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Reordering sequences and reversing orientation = -1 to untangle crossing ribbons."
+    }
+  },
+  "chord-named-gaps": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Uniform angular gaps versus per-gap named spacing between adjacent sequence pairs."
+    }
+  },
+  "chord-length-mode": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Proportional arc scaling versus equal arc lengths on sequences spanning a 10:1 length ratio."
+    }
+  },
+  "chord-radius-named": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Uniform ring radius versus per-sequence named radius pulling one focal sequence outward or inward."
+    }
+  },
+  "chord-curvature-spectrum": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Visual progression from concave curvature = -0.7 through flat 0 to convex 1.0."
+    }
+  },
+  "chord-mixed-geometry": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Mixed per-sequence radius and signed curvature opening interior space for crossing ribbons."
+    }
+  },
+  "chord-focal-thickness": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Visual hierarchy emphasizing a focal genome with a wider band backbone and thinner partners."
+    }
+  },
+  "chord-backbone-shapes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 7.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Four backbone geometries: single line, filled band, double rail, and arrow with repeated direction markers."
+    }
+  },
+  "chord-axis-sides": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Coordinate rulers placed outside (positive), inside (negative), or hidden via guide = \"none\"."
+    }
+  },
+  "chord-axis-orientation": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Tick text oriented horizontally, tangentially (parallel), or radially (perpendicular) with comma formatting."
+    }
+  },
+  "chord-axis-subset": {
+    "kind": "plot",
+    "width": 7.2,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Showing a styled local coordinate axis exclusively on the focal sequence."
+    }
+  },
+  "chord-window-crop": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Full reference lengths versus a cropped focus window preserving original source coordinates and adding break marks."
+    }
+  },
+  "chord-break-shapes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three break mark styles (slash, double_slash, zigzag) placed automatically at genuine omitted window junctions."
+    }
+  },
+  "chord-repeated-instances": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Two displayed copies of reference A resolved unambiguously through instance_id and instance_id2."
+    }
+  },
+  "chord-real-locus-window": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Windowed comparison of homologous loci between real bacteriophages MT108731.1 and MT118296.1."
+    }
+  },
+  "chord-ribbon-inversion": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Ascending coordinates producing a flat forward ribbon (left) versus a twisted reverse-strand inversion (right)."
+    }
+  },
+  "chord-ribbon-routes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three ribbon routing modes: curve, straight, and shared."
+    }
+  },
+  "chord-ribbon-avoid": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Tight zero-gap ribbons compared with smooth avoidance and radial endpoint insets."
+    }
+  },
+  "chord-ribbon-gradient-tips": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Endpoint colour gradients using fill_mode = \"endpoint\" with directional chevron tips."
+    }
+  },
+  "chord-point-links": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Single-base paired positions connected with geom_link_line() and directional arrows."
+    }
+  },
+  "chord-lane-strategies": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Automatic compact lane packing compared against category-grouped lanes."
+    }
+  },
+  "chord-regions-sites": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Translucent seq_region background highlights paired with radially spread point sites."
+    }
+  },
+  "chord-custom-shapes": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Two-tone curved gene arrows defined with shape_spec()."
+    }
+  },
+  "chord-seq-label-orient": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Sequence label orientations: tangent, normal, and horizontal around identical arcs."
+    }
+  },
+  "chord-label-subset": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Labeling a curated gene subset via feature_id while keeping unlabelled CDS arrows intact."
+    }
+  },
+  "chord-label-repel-elbow": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Overlapping fixed offsets versus clean elbow-leader repulsion with text wrapping."
+    }
+  },
+  "chord-label-auto-linetype": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Real phage CDS callouts with elbow leaders and automatic dashed crossing segments."
+    }
+  },
+  "chord-track-area-line": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Area and line geometries sharing one outer quantitative track and local Y axis."
+    }
+  },
+  "chord-track-bar-tile": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Outer GC% bar track around a 50% baseline paired with an inner categorical tile ring."
+    }
+  },
+  "chord-track-coverage": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Binned mean interval depth computed directly from raw intervals by stat_coverage()."
+    }
+  },
+  "chord-real-multitrack": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three real phage genomes combining homology ribbons with an outer 5,000 bp CDS coverage ring."
+    }
+  },
+  "chord-scoped-scales": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Continuous ribbon identity fill, discrete gene strand fill, and track Y scale isolated via scale_for()."
+    }
+  },
+  "chord-identity-guides": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Stepped (binned = TRUE) versus continuous (binned = FALSE) identity_pct colourbars."
+    }
+  },
+  "chord-legend-clean": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Removing duplicate ribbon keys from the Sequence colour legend with a named show.legend vector."
+    }
+  },
+  "chord-themes-compare": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Side-by-side comparison of theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "chord-auto-order-compare": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Scrambled four-phage layout compared with crossings reduced automatically by suggest_sequence_layout()."
+    }
+  },
+  "chord-filter-dedup": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Explicit link filtering and deduplication comparing raw and retained hit counts."
+    }
+  },
+  "chord-groups-brackets": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Clade grouping via seq_groups(), wider group_gap, and bracketed outer group labels."
+    }
+  },
+  "chord-from-files": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Chord diagram constructed directly from bundled GFF3 and BLAST files."
+    }
+  },
+  "chord-protein-aa": {
+    "kind": "plot",
+    "width": 7.6,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Native protein chord diagram using amino-acid residue coordinates (seq_unit = \"aa\")."
+    }
+  },
+  "chord-facets": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Alignments faceted into high-identity (>= 90%) and lower-identity (< 90%) panels."
+    }
+  },
+  "chord-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "en": "Measured layout diagnostic summary and exact coordinate lookup output for A 30 bp and B 40 bp."
+    }
+  },
+  "collinear-multi-span": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three unequal alignments across three parallel rows (A, B, and C)."
+    }
+  },
+  "collinear-order-flip": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Original row order compared against flipping middle row B (orientation = -1) to untangle crossings."
+    }
+  },
+  "collinear-named-gaps": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Uniform physical mm row gaps versus per-row named spacing."
+    }
+  },
+  "collinear-length-mode": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Proportional row widths versus equal row widths on a 4:1 length ratio."
+    }
+  },
+  "collinear-align-modes": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Side-by-side comparison of align = \"start\", \"center\", and \"end\"."
+    }
+  },
+  "collinear-shared-ruler": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Single shared coordinate ruler (placement = \"shared\") paired with a 200 bp physical scalebar."
+    }
+  },
+  "collinear-end-annotations": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Terminal end-caps and automatic 5'/3' polarity labels tracking row orientation."
+    }
+  },
+  "collinear-window-crop": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Full reference lengths versus a cropped window preserving original coordinates with double-slash breaks."
+    }
+  },
+  "collinear-segment-gap": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Two non-contiguous windows of sequence A sharing one row via row_id and segment_gap with zigzag breaks."
+    }
+  },
+  "collinear-repeated-instances": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Forward and reversed display copies of reference A resolved through instance_id and instance_id2."
+    }
+  },
+  "collinear-real-locus-window": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Windowed comparison of homologous loci between real bacteriophages MT108731.1 and MT118296.1."
+    }
+  },
+  "collinear-pair-order": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Swapping top and bottom duplex strands via layout_pair(order = ...)."
+    }
+  },
+  "collinear-pair-features": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Forward and reverse PCR primers explicitly assigned to duplex strands via pair_member."
+    }
+  },
+  "collinear-pair-mismatch": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Explicit mismatched DNA duplex with a flagged G:A mismatch site at position 6."
+    }
+  },
+  "collinear-ribbon-inversion": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Flat forward ribbon (left) versus twisted reverse-strand inversion (right) with ascending coordinates."
+    }
+  },
+  "collinear-ribbon-routes": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three linear ribbon routing modes: curve, straight, and shared."
+    }
+  },
+  "collinear-cross-row": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Solid adjacent-row ribbons paired with a dashed cross-row curved match spanning Row2."
+    }
+  },
+  "collinear-ribbon-gradient-tips": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Dual-endpoint colour gradients (fill_mode = \"endpoint\") with directional chevron tips."
+    }
+  },
+  "collinear-point-links": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Single-base paired positions connected with geom_link_line() and directional arrows."
+    }
+  },
+  "collinear-lane-transcripts": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 3.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Alternative transcript isoforms locked on separate horizontal lanes via position_lanes_transcript()."
+    }
+  },
+  "collinear-lane-frames": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Six reading frames separated deterministically with position_lanes_frame()."
+    }
+  },
+  "collinear-follow-domains": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Nested protein domains riding directly on solved parent gene arrows via position_follow()."
+    }
+  },
+  "collinear-primers-regions-sites": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Combined translucent region highlight, directional primers, and spread SNP site markers."
+    }
+  },
+  "collinear-seq-label-anchors": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Row labels anchored at \"start\", \"center\", and \"end\"."
+    }
+  },
+  "collinear-label-subset": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Curated gene label subset bound via feature_id while preserving unlabelled CDS arrows."
+    }
+  },
+  "collinear-label-repel-elbow": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Colliding fixed offsets compared against orthogonal elbow-leader repulsion with text wrapping."
+    }
+  },
+  "collinear-label-auto-linetype": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Real phage CDS callouts with elbow leaders and automatic dashed crossing segments."
+    }
+  },
+  "collinear-track-area-line": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Area and line geometries sharing one quantitative linear track and local Y axis."
+    }
+  },
+  "collinear-track-bar-tile": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Upper GC% baseline bars (50% midpoint) paired with a lower discrete categorical tile strip."
+    }
+  },
+  "collinear-track-coverage": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Binned mean interval depth computed directly from raw spans by stat_coverage()."
+    }
+  },
+  "collinear-real-multitrack": {
+    "kind": "plot",
+    "width": 9.0,
+    "height": 5.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three real phage genomes combining homology ribbons with a 5,000 bp CDS coverage track."
+    }
+  },
+  "collinear-scoped-scales": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Continuous ribbon identity fill, discrete gene strand fill, and track Y axis isolated via scale_for()."
+    }
+  },
+  "collinear-identity-guides": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Stepped (binned = TRUE) versus smooth continuous (binned = FALSE) identity_pct colourbars."
+    }
+  },
+  "collinear-legend-clean": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Removing duplicate ribbon keys from the Sequence legend via a named show.legend vector."
+    }
+  },
+  "collinear-themes-compare": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Side-by-side comparison of theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "collinear-auto-order-compare": {
+    "kind": "plot",
+    "width": 10.4,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Scrambled four-phage rows compared against crossings reduced by suggest_sequence_layout()."
+    }
+  },
+  "collinear-filter-dedup": {
+    "kind": "plot",
+    "width": 10.4,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Explicit link filtering and deduplication displaying raw versus retained counts."
+    }
+  },
+  "collinear-bundle-density": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Four-phage alignment density and bundled collinear corridors computed from raw hits."
+    }
+  },
+  "collinear-groups-brackets": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Clade grouping via seq_groups() arranging members side by side per row with right-hand bracket labels."
+    }
+  },
+  "collinear-from-files": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Linear synteny plot constructed directly from bundled GFF3 and BLAST files."
+    }
+  },
+  "collinear-protein-aa": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Native protein domain synteny using amino-acid residue coordinates (seq_unit = \"aa\")."
+    }
+  },
+  "collinear-facets": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Alignments faceted into high-identity (>= 90%) and lower-identity (< 90%) panels."
+    }
+  },
+  "collinear-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "en": "Measured layout diagnostic summary and exact coordinate lookup for A 30 bp and B 40 bp."
+    }
+  },
+  "spokes-intermediate": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three complete bacteriophages on coord_spokes() with avoid = 'smooth', strand-laned CDS arrows, and scoped fill scales."
+    }
+  },
+  "spokes-start-direction": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Default start_angle = 0 clockwise, rotated start_angle = 90 clockwise, and counterclockwise progression."
+    }
+  },
+  "spokes-order-flip": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Untangling crossing ribbons by flipping spoke B with a named orientation vector while retaining 1..L ticks."
+    }
+  },
+  "spokes-length-mode": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing proportional spoke lengths against equal-length spokes for a 4x length span."
+    }
+  },
+  "spokes-hub-sizes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Hub opening sweep across inner_radius = 0.08, 0.24, and 0.42 on a four-spoke star."
+    }
+  },
+  "spokes-curvature-spectrum": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Spoke curvature sweep across -0.25, 0 (straight), and 0.25."
+    }
+  },
+  "spokes-focal-thickness": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Highlighting a focal genome using a named mm thickness vector on geom_seq(shape = 'band')."
+    }
+  },
+  "spokes-backbone-shapes": {
+    "kind": "plot",
+    "width": 9.0,
+    "height": 7.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Four spoke backbone silhouettes: line, band, double, and repeating directional markers."
+    }
+  },
+  "spokes-axis-subset": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Rendering and styling axis ticks exclusively on the focal spoke via guide_seq_axis()."
+    }
+  },
+  "spokes-axis-orientation": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Tick text rotation comparison: horizontal, parallel, and perpendicular."
+    }
+  },
+  "spokes-window-crop": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Cropping spoke A to 120..480 while retaining true ticks and double-slash break markers."
+    }
+  },
+  "spokes-repeated-instances": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Showing sequence A twice (forward and reversed) using unique instance_id values."
+    }
+  },
+  "spokes-real-locus-window": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Windowed homologous loci across three real bacteriophages with explicit containment filtering."
+    }
+  },
+  "spokes-ribbon-avoid": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing avoid = 'none' against avoid = 'smooth' around a plus-strand CDS arrow on spoke B."
+    }
+  },
+  "spokes-ribbon-routes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Route comparison on opposite 180-degree spokes: curve, edge-on collapsed straight, and avoid = 'smooth'."
+    }
+  },
+  "spokes-ribbon-gradient-tips": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Directed endpoint colour gradient with pointed landing tips from Source to targets."
+    }
+  },
+  "spokes-point-links": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Connecting exact single-base positions across spokes with curved geom_link_line() arrows."
+    }
+  },
+  "spokes-gene-lanes": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Separating plus- and minus-strand CDS arrows automatically with position_lanes_strand()."
+    }
+  },
+  "spokes-regions-sites": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Layering a translucent genomic island behind the backbone with spread SNP diamonds."
+    }
+  },
+  "spokes-seq-label-anchors": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing geom_seq_label() anchors at end, center, and start on radiating spokes."
+    }
+  },
+  "spokes-label-subset-elbow": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Labelling only curated key genes via feature_id with horizontal text and elbow leaders."
+    }
+  },
+  "spokes-track-bar-tile": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Dual-flank GC% deviation bar track and clipped categorical tile strip on opposite spoke sides."
+    }
+  },
+  "spokes-real-multitrack": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Live 5 kb binned CDS coverage area track computed with stat = 'coverage' on three phages."
+    }
+  },
+  "spokes-scoped-scales": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three independent visual scales isolated via scale_for() across ribbons, genes, and a depth track."
+    }
+  },
+  "spokes-themes-compare": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "spokes-auto-order-compare": {
+    "kind": "plot",
+    "width": 10.4,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Scrambled four-phage star compared against suggest_sequence_layout() ordering and flips."
+    }
+  },
+  "spokes-from-files": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "End-to-end spokes plot parsed directly from tutorial GFF3 and BLAST TSV files."
+    }
+  },
+  "spokes-facets": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Splitting high- and lower-identity BLAST hits cleanly across facet_wrap(~tier) panels."
+    }
+  },
+  "spokes-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "en": "Measured layout issue count and source-to-display coordinate lookup returning status = 'available'."
+    }
+  },
+  "sankey-self-links": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Self-links flowing horizontally across the mirrored corridor alongside an A -> B cross-genome ribbon."
+    }
+  },
+  "sankey-intermediate": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three complete bacteriophages on coord_sankey() with avoid = 'smooth', strand-laned CDS arrows, and outward bank labels."
+    }
+  },
+  "sankey-axis-compare": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing vertical mirrored columns (axis = 'y') against horizontal mirrored banks (axis = 'x')."
+    }
+  },
+  "sankey-order-flip": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Untangling crossing ribbons by reversing sequence B with a named orientation vector while retaining 1..L ticks."
+    }
+  },
+  "sankey-length-mode": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing proportional lengths against equal-length scaling across a 4x size span."
+    }
+  },
+  "sankey-column-gap": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Corridor clearance sweep across column_gap = 14, 28, and 46 mm."
+    }
+  },
+  "sankey-curvature-spectrum": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Curved mirrored Sankey rails at curvature = -0.22, 0, and 0.22 with tangent-aligned ticks."
+    }
+  },
+  "sankey-groups-gap": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Mirroring two clade groups symmetrically using seq_groups(), gap = 6, and group_gap = 22."
+    }
+  },
+  "sankey-backbone-shapes": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 7.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Four mirrored backbone silhouettes: line, band, double, and repeating directional markers."
+    }
+  },
+  "sankey-axis-subset": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Highlighting coordinate ticks exclusively on the focal sequence via guide_seq_axis()."
+    }
+  },
+  "sankey-axis-orientation": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Tick text rotation comparison on curved Sankey rails: horizontal, parallel, and perpendicular."
+    }
+  },
+  "sankey-window-crop": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Cropping sequence A to 120..480 while retaining true ticks and double-slash break marks."
+    }
+  },
+  "sankey-real-locus-window": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Windowed homologous loci across two bacteriophages with strict containment filtering."
+    }
+  },
+  "sankey-ribbon-routes": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing smooth S-curve ribbons (route = 'curve') against straight diagonal polygons (route = 'straight')."
+    }
+  },
+  "sankey-gradient-tips": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Directed endpoint colour gradient with pointed landing tips from Source to Target."
+    }
+  },
+  "sankey-ribbon-avoid": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing avoid = 'none' against avoid = 'smooth' around a plus-strand CDS arrow on sequence A."
+    }
+  },
+  "sankey-point-links": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Connecting exact single-base positions across mirrored banks with curved geom_link_line() arrows."
+    }
+  },
+  "sankey-both-banks-genes": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Outward-offset CDS arrows on both mirrored banks sharing one unified Strand legend via scale_for()."
+    }
+  },
+  "sankey-asymmetric-roles": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Query-bank candidate SNPs on left:A paired with subject-bank reference CDS on right:B."
+    }
+  },
+  "sankey-gene-lanes": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Separating plus- and minus-strand CDS arrows automatically with position_lanes_strand()."
+    }
+  },
+  "sankey-regions-sites": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Translucent genomic island band behind the backbone paired with spread SNP diamonds."
+    }
+  },
+  "sankey-seq-label-anchors": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing geom_seq_label() anchors at start, center, and end on vertical mirrored rails."
+    }
+  },
+  "sankey-label-subset-elbow": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Outward horizontal gene labels via feature_id with elbow leaders and auto dashed crossings."
+    }
+  },
+  "sankey-track-area-tile": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Dual-flank GC% area track and clipped categorical tile strip with generous row gap."
+    }
+  },
+  "sankey-real-multitrack": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Live 5 kb binned CDS coverage track computed via stat = 'coverage' on two bacteriophages."
+    }
+  },
+  "sankey-scoped-scales": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three independent scales isolated via scale_for() across ribbons, genes, and a depth track."
+    }
+  },
+  "sankey-themes-compare": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Comparing theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "sankey-from-files": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "End-to-end mirrored Sankey plot parsed directly from tutorial GFF3 and BLAST TSV files."
+    }
+  },
+  "sankey-facets": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Splitting high- and lower-identity BLAST hits cleanly across facet_wrap(~tier) panels."
+    }
+  },
+  "sankey-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "en": "Measured layout issue count and mirrored left/right source-to-display coordinate lookup."
+    }
+  },
+  "circular-intro-styled": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Styled single-ring plasmid map with outer ticks, priority gene lanes, and a centered title."
+    }
+  },
+  "circular-start-direction": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Side-by-side comparison of default clockwise start_angle = 0, rotated start_angle = 90, and counterclockwise sweep."
+    }
+  },
+  "circular-radius-sweep": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Effect of shrinking coord_circular(radius) from 0.90 to 0.78 and 0.65 to leave outer callout room."
+    }
+  },
+  "circular-backbone-shapes": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Four circular backbone profiles: single, double, band, and arrow."
+    }
+  },
+  "circular-axis-sides": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Switching guide_seq_axis(side) between positive (outer clockwise) and negative (inner clockwise) flanks."
+    }
+  },
+  "circular-axis-orientation": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Comparing horizontal, parallel, and perpendicular circular tick label orientations."
+    }
+  },
+  "circular-shape-presets": {
+    "kind": "plot",
+    "width": 7.0,
+    "height": 7.0,
+    "dpi": 144,
+    "caption": {
+      "en": "Circular feature shape presets including arrow_block, arrow_flush, block, and midpoint diamond site."
+    }
+  },
+  "circular-priority-lanes": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Priority-ordered inner lane packing keeping long coding sequences closest to the DNA rail."
+    }
+  },
+  "circular-cut-shapes": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Zoomed multiple cloning site comparing geom_cuts() shape presets (tick, diamond, arrow, and circle)."
+    }
+  },
+  "circular-self-ribbons": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Direct and inverted intra-ring repeat ribbons drawn inside a single circular plasmid."
+    }
+  },
+  "circular-regulatory-arcs": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Point-to-point regulatory arcs drawn with geom_link_line() inside a single plasmid ring."
+    }
+  },
+  "circular-track-inside-outside": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Dual circular tracks combining an outer diverging GC% bar track with an inner categorical state tile ring."
+    }
+  },
+  "circular-real-gc-coverage": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Sliding-window GC% track computed directly from real pUC19.fna sequence around a circular plasmid map."
+    }
+  },
+  "circular-repeats-collect": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Feature labeling with repeats = 'collect' preserving every bar while preparing duplicate callouts for crowding."
+    }
+  },
+  "circular-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "en": "Measured layout issue count and four compass-point coordinate lookups on a circular plasmid."
+    }
+  },
+  "circular-ring-gap-header": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Concentric rings with aligned 12 o'clock angular_gap openings carrying stacked ring headers."
+    }
+  },
+  "circular-ring-scoped-tracks": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 7.5,
+    "dpi": 144,
+    "caption": {
+      "en": "Independent GC% and Depth quantitative tracks scoped to separate concentric rings."
+    }
+  },
+  "circular-two-sided-cassettes": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 7.5,
+    "dpi": 144,
+    "caption": {
+      "en": "Three-ring layout featuring two-sided strand cassettes and negative position_offset_ends() ribbon breathing gaps."
+    }
+  },
+  "circular-kmer-compare": {
+    "kind": "plot",
+    "width": 7.9,
+    "height": 7.9,
+    "dpi": 144,
+    "caption": {
+      "en": "Exact 19-mer homology blocks discovered directly from plasmid DNA with find_kmer_matches()."
+    }
+  },
+  "circular-themes-compare": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Side-by-side comparison of theme_ggchord_plasmid(), theme_ggchord_minimal(), and theme_ggchord_dark()."
+    }
+  },
+  "circular-workflow-files": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Complete circular plasmid map built from raw pUC19.fna with outer primers and inner unique restriction cuts."
+    }
+  },
+  "dotplot-ratio-expand": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "caption": {
+      "en": "Comparing coord_dotplot() defaults across ratio = 1, expand = TRUE, and ratio = NULL."
+    }
+  },
+  "dotplot-order-gaps": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Reordering sequences and widening source-unit x_gap and y_gap from 5 bp to 35 bp."
+    }
+  },
+  "dotplot-axis-orientations-named": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Flipping a single sequence horizontally using a named x_orientation vector."
+    }
+  },
+  "dotplot-xlim-ylim": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "en": "Non-destructive zoom onto 0..25 kb of a phage self-dotplot via xlim and ylim."
+    }
+  },
+  "dotplot-ratio-compare": {
+    "kind": "plot",
+    "width": 7.2,
+    "height": 6.8,
+    "dpi": 144,
+    "caption": {
+      "en": "True 45-degree slope at ratio = 1 versus vertically stretched display at ratio = 2.5."
+    }
+  },
+  "dotplot-filter-helper": {
+    "kind": "plot",
+    "width": 12.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Screening 78 phage HSPs down to 4 strong cross-genome anchors with filter_ggchord_links()."
+    }
+  },
+  "dotplot-identity-scale": {
+    "kind": "plot",
+    "width": 12.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Continuous (binned = FALSE) versus stepped discrete (binned = TRUE) identity colour scales."
+    }
+  },
+  "dotplot-kmer-compare": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Exact k-mer matches between Opuntia chloroplast sequences at k = 5, 9, and 15."
+    }
+  },
+  "dotplot-strand-modes": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "en": "Recovering a reverse-complement motif by switching find_kmer_matches() from strand = 'forward' to 'both'."
+    }
+  },
+  "dotplot-self-repeats": {
+    "kind": "plot",
+    "width": 6.8,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Self-dotplot exposing direct (+) parallel stripes and inverted (-) perpendicular repeats."
+    }
+  },
+  "dotplot-self-binned": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "en": "Comparing raw 9-mer points against 150 bp 2D binned tile counts on pUC19.fna."
+    }
+  },
+  "dotplot-asymmetric-matrix": {
+    "kind": "plot",
+    "width": 12.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Full 4 x 4 phage matrix versus clearing self-comparison diagonals via drop_self_links = TRUE."
+    }
+  },
+  "dotplot-grouped-axes": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Grouped 4 x 4 phage dot plot with 22 kb clade gutters and outer bracket labels."
+    }
+  },
+  "dotplot-themes-compare": {
+    "kind": "plot",
+    "width": 11.4,
+    "height": 4.6,
+    "dpi": 144,
+    "caption": {
+      "en": "Side-by-side comparison of theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "dotplot-from-files": {
+    "kind": "plot",
+    "width": 7.2,
+    "height": 5.6,
+    "dpi": 144,
+    "caption": {
+      "en": "Pairwise phage dot plot imported directly from bundled BLAST TSV output via read_blast()."
+    }
+  },
+  "dotplot-facets": {
+    "kind": "plot",
+    "width": 12.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Splitting phage HSPs into >= 90% and < 90% identity panels with facet_wrap(~tier)."
+    }
+  },
+  "dotplot-fusion-dual-margin": {
+    "kind": "plot",
+    "width": 7.6,
+    "height": 7.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Self-dotplot framed by top and right GC% marginal tracks using a layout_fusion_grid() design matrix."
+    }
+  },
+  "dotplot-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "en": "Measured dot-plot layout issue count and explicit axis = 'x'/'y' coordinate lookups."
+    }
+  },
+  "grid-representation-modes": {
+    "kind": "plot",
+    "width": 6.8,
+    "height": 6.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Comparing geom_grid() representation modes: tile_text, tile, and text."
+    }
+  },
+  "grid-order-wrap": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Reordering rows, wrapping into 8-column blocks, and toggling repeat_labels."
+    }
+  },
+  "grid-groups-gap": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Grouping alignment rows into Primate and Rodent clades with right-side rotated brackets."
+    }
+  },
+  "grid-column-vs-source": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Highlighting the same motif using coord_space = 'column' versus gap-bridging 'source'."
+    }
+  },
+  "grid-dna-palettes": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 7.0,
+    "dpi": 144,
+    "caption": {
+      "en": "Comparing DNA palettes: nucleotide, base_pairing, and purine_pyrimidine."
+    }
+  },
+  "grid-aa-palettes": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 6.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Comparing protein palettes: chemistry, clustalx_static, and taylor."
+    }
+  },
+  "grid-logo-correction": {
+    "kind": "plot",
+    "width": 7.6,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Effect of Schneider-Stephens small-sample correction (correction = TRUE) on a 4-sequence protein logo."
+    }
+  },
+  "grid-stats-bars": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "en": "Per-column Shannon conservation track attached above a protein alignment via scale_for()."
+    }
+  },
+  "grid-cross-row-links": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 4.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Cross-row homology ribbon (geom_link_ribbon()) and point link (geom_link_line()) inside one grid block."
+    }
+  },
+  "grid-top-bottom-tracks": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Top column occupancy bars paired with a bottom categorical motif tile strip."
+    }
+  },
+  "grid-left-right-tracks": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Flanking left gap-percent and right non-gap length row tracks mapped by seq_id."
+    }
+  },
+  "grid-themes-compare": {
+    "kind": "plot",
+    "width": 7.6,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Comparing theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark() on a grid."
+    }
+  },
+  "grid-from-fasta": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Catalytic window (cols 316-335) loaded from bundled protein-aligned.fasta with conservation bars and bits logo."
+    }
+  },
+  "grid-map-query": {
+    "kind": "data",
+    "caption": {
+      "en": "Mapping source coordinates onto alignment columns across internal gaps with map_alignment_position()."
+    }
+  },
+  "grid-diff-table": {
+    "kind": "data",
+    "caption": {
+      "en": "Structured substitution and deletion table returned by alignment_differences()."
+    }
+  },
+  "fusion-same-seq-zoom": {
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Bridging 200-420 bp on a reversed circular backbone straight to the same windowed collinear view."
+    },
+    "kind": "plot"
+  },
+  "fusion-grid-design": {
+    "width": 8.8,
+    "height": 5.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Spanning a chord overview across two stacked collinear tracks using a layout_fusion_grid() design character matrix."
+    },
+    "kind": "plot"
+  },
+  "fusion-grid-weights-gap": {
+    "width": 8.4,
+    "height": 5.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Unequal widths = c(2, 1), heights = c(1, 1.4), gap = 6 mm, and an explicit NA_character_ empty slot."
+    },
+    "kind": "plot"
+  },
+  "fusion-guides-modes": {
+    "width": 9.0,
+    "height": 3.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Two panels sharing the legend title Kind with incompatible discrete domains stay local even under guides = collect."
+    },
+    "kind": "plot"
+  },
+  "fusion-instance-links": {
+    "width": 9.4,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Disambiguating repeated sequence B inside a horizontal Sankey panel using instance_id2 = right:B."
+    },
+    "kind": "plot"
+  },
+  "fusion-nested-tree": {
+    "width": 8.8,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Nested upper composition (guides = keep) linked to a lower collinear view via list-column panel_path = list(c(upper, arc))."
+    },
+    "kind": "plot"
+  },
+  "fusion-magnify-padding": {
+    "width": 8.2,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "en": "expand = 120 bp widens the derived detail window to 220-610 bp while keeping the dashed highlight locked to 340-490 bp."
+    },
+    "kind": "plot"
+  },
+  "fusion-magnify-coords": {
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Zooming two intervals from a chord overview straight into rotated horizontal spokes windows without crossing cones."
+    },
+    "kind": "plot"
+  },
+  "fusion-character-alignment": {
+    "width": 9.0,
+    "height": 3.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Zooming RefA 3-12 bp from a source-backed gapped alignment preserves internal gap columns and maps ticks back to true source positions."
+    },
+    "kind": "plot"
+  },
+  "fusion-inset-overlay": {
+    "width": 8.4,
+    "height": 5.6,
+    "dpi": 144,
+    "caption": {
+      "en": "Overlapping magnifying-glass inset built with layout_fusion(..., allow_overlap = TRUE) and z stacking order."
+    },
+    "kind": "plot"
+  },
+  "fusion-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "en": "Measured Fusion magnification diagnostics, zoom_regions bounds, and feature-level decision metadata."
     }
   }
 }

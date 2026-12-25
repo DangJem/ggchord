@@ -1,37 +1,42 @@
-如果把四基因组比较中的每条参考都画成从圆心向外伸出的直尺，会怎样？选一根辐条，顺着连带追到另一根，用各自的刻度读出两端区间。输入数据与[弦图案例](case-chord.md)完全相同，都是 12 条 HSP 和 20 个编码序列。复用同一份数据，就能把注意力放在两个新问题上：哪些辐条彼此相邻，连带该怎样从一根走到另一根？[三根辐条的入门课](radial-synteny.md#draw)展示了连带与辐条刻度的对应关系，这里只是把同样的读法应用到每一对基因组。
+把四条基因组换成从共同轮毂向外辐射的笔直标尺——既保持刻度毫无弯曲畸变，又让全部 20 个编码基因清晰可辨——整张比较图会呈现怎样的读感？本旗舰案例复用与[四基因组弦图旗舰](case-chord.md)完全相同的 **12 条 BLAST HSP 与 20 条 CDS 注释**，仅将投影从 `coord_chord()` 切换为 `coord_spokes()`。
 
-## 沿用弦图的观测记录 {#inputs}
+{{figure:case-radial}}
 
-脚本读取 `flagship_comparison_example$radial`，并通过 `coord_spokes()` 投影。参考次序决定辐条之间的相邻关系，此图从 45 度起排并留出中心空隙。轮廓线型按辐条之间的序位距离映射，连带填色表示比对一致性。
+**快速读图路线：** 先扫视四角外端的登录号（`MT108731.1`、`MT118296.1`、`OQ646790.1`、`OR222515.1`）——`start_angle = -45` 把它们稳稳收进了 `45°` 对角角落。顺着彩色骨架箭头辨认展示方向（`orientation = comparison$orientation`）。注意**实线边框**（`neighbour`）连接圆周相邻辐条，而**虚线边框**（`across`）跨越非相邻序列对；连带内部填充色则完全独立地编码核苷酸一致性（`Identity (%)`）。
 
-参考表确定绕中心一周的排列顺序。弦图案例也使用这些参考号、CDS 标识及比对记录，可以选定同一条记录，核对换成辐条后两端落在哪里。
+## 1. 读取共享数据并构建稳定 CDS 键 {#inputs}
+
+脚本载入 `flagship_comparison_example$radial`，为每条编码序列生成确定的 `feature_id` 键（`seq_id/start/end/strand`），并将较长的基因功能注释按固定宽度折行（`OQ646790.1` 按 `15` 字符，其余按 `19` 字符），使标签框紧凑地安放在对角扇区留白里。
 
 {{snippet:case-radial:inputs}}
 
-对照连带层的两项映射：本体填色读一致性，边线线型读辐条排列中的邻接关系。骨架颜色另用于辨认参考号。
+## 2. 独立于一致性对辐条连接路线分类 {#layers}
 
-{{snippet:case-radial:drawing}}
-
-本旗舰图针对 12 × 10.5 英寸的印刷画布尺寸，为每条 CDS 手工微调了 `label_fixed()` 偏移量，使标注精确落在连带通道之外的开阔扇区中。日常探索绘图时，只需单次调用 `geom_gene_label(aes(label = label), layer = "genes", label_layout = label_repel())` 即可自动完成避让排布，无需手工指定坐标。边线线型表示辐条是否相邻，并不表示连带是否避让了特征。
-
-<a id="small-example"></a>
-
-## 按环形顺序判断辐条是否相邻 {#layers}
-
-这里共有四条辐条。序号差一的是邻居；差三的第四条和第一条在绕回起点时也相邻。差二则中间隔着一条辐条。连带层把这个类别映射为轮廓线型，同时用填色表示一致性。
+绘图之前，脚本先计算四辐圆周上的索引间距：距离为 `1` **或** `3`（`length(spokes) - 1L`）均属于**相邻辐条**（第 4 条在圆周上紧邻第 1 条）；距离为 `2` 则属于**跨辐条**（`across`）正对连接。
 
 {{snippet:case-radial:routes}}
 
-按路径类型数一数记录。辐条两侧都可能有相邻辐条，第一根和最后一根也彼此相邻；其余配对需要穿过内侧。
+查看 12 条 HSP 分别落在两类路线中的数量统计：
 
 {{step:case-radial:routes-count}}
 
-<a id="reading"></a>
+## 3. 解耦连带美学、骨架与独立作用域 CDS 配色 {#drawing}
 
-找到 MT108731.1 与 MT118296.1 之间的带，分别对照两根辐条上的刻度读取端点。弦图案例把这两个区间放在弧上，可以直接比较两种布局。
+绘图链路中**三条视觉规则彼此完全解耦**：连带填充映射 `identity_pct`（`scale_fill_identity_pct()`），连带边框线型 `linetype` 映射 `route_class`（`solid` 对 `dashed`，隐藏图例以免分散配色注意力），而 `geom_gene(id = "genes")` 则借助 `scale_for(..., layers = "genes")` 独占离散 `Strand` 填充调色板。开启 `avoid = "smooth"` 后，凡是连带逼近辐条处都会自动沿基因箭头雕出平滑避让领口。
 
-## 完整代码与成图 {#map}
+{{snippet:case-radial:drawing}}
 
-在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 12 × 10.5 英寸画布、144 dpi。
+## 4. 设计取舍与按自身数据改写指南 {#adapt}
+
+| 设计要素 | `case-radial.R` 实现方式 | 为何有效及如何改写 |
+| --- | --- | --- |
+| 对角四角构图 | `coord_spokes(start_angle = -45, inner_radius = 0.27, fit = "labels", clip = "off")` | 把四条长序列名收进方形画布四角，避开 3/9 点钟边缘 |
+| 相邻 vs. 跨辐条 | `route_class` 映射至 `linetype`（`solid` / `dashed`） | 一眼区分邻近扇区连接与横跨轮毂连接 |
+| 作用域基因标签 | 针对 `12 × 10.5 in` 画布精调的逐 CDS `label_fixed()` 偏移 | 日常探索草图可直接替换为单次 `geom_gene_label(..., label_layout = label_repel())` |
+| 底部共享色条 | `guide_coloursteps(direction = "horizontal", even.steps = FALSE, show.limits = TRUE)` | 在底边呈现清晰的 `50/80/90/95/100` 非均匀一致性分档 |
+
+## 完整可运行脚本 {#map}
+
+在干净的 R 会话中使用 `ggchord` v0.50.0-beta.2 即可复现本页顶部 `12 × 10.5 in`、`144 dpi` 的完整成图。
 
 {{example:case-radial}}

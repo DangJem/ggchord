@@ -1,55 +1,230 @@
 {
-  "source_sha256": "13b18444fc8ff2c0902ef4172cdea0c9b50f60bc9d8fb5aa48217e89b5ff0ab5",
+  "source_sha256": "407f6309807d01ac25a8e374f694f1b021772e8d81ce3304613f3b5b962be878",
   "blocks": {
     "0": {
-      "source_sha256": "f084deb18ba821599c269b1539543639fbf5c055975aa44df8d115ddc14cfcfc",
+      "source_sha256": "7e43ec2d32017a338c2b3159e37bfe89058603486afc2d2434a0b5a76b6f6e65",
       "status": "reviewed",
-      "translation": "蛋白质多序列比对涵盖 20 种氨基酸，每列最高可携带 `log2(20)` ≈ 4.32 比特的香农信息量。两项内置功能让保守催化核心与单点替换一目了然：`geom_grid()` 的参考点差模式与 `geom_logo()` 的可选高度标度。\n"
+      "translation": "蛋白质多序列比对覆盖二十种标准氨基酸，每列最高可携带 **`log2(20)` ≈ `4.32` 比特**的香农信息量。当超过 `90%` 的位点都与野生型或参考蛋白相同时，给每一个格子涂满颜色反而会造成沉重视觉噪声。参考点差模式、`alignment_differences()` 与可切换缩放模式的 `geom_logo()`，能瞬间把密集蛋白家族变成清爽的突变图谱。\n"
     },
     "1": {
       "source_sha256": "e9cbbdd1b469e654bab69d1e08382bacb382dcee801a1a5a38a75c46a809be90",
       "status": "reviewed",
-      "translation": "## 用参考点差模式凸显氨基酸替换 {#reference-diff}\n"
+      "translation": "## 开启参考点差模式让氨基酸突变一目了然 {#reference-diff}\n"
     },
     "2": {
-      "source_sha256": "ca94f1d575448b493bd1b821d1269964f82ef0d9c91fedc65c244b41692fc080",
+      "source_sha256": "f942577b2b8cf20a86fadbd8e8373d6881a4d05787bae23905b842240f2350a7",
       "status": "reviewed",
-      "translation": "当 90% 的残基都与焦点序列一致时，给每个格子上色反而制造视觉噪音。向 `geom_grid()` 传入 `reference = \"Ref\"` 后，参考行照常显示完整氨基酸序列，其余行与参考相同的位点自动淡化为安静的点号（`.`），只有真正的替换与缺口（`-`）才着色显示——配合 `ggchord(aln)` 只需六行代码即可成图。\n"
+      "translation": "只要在 **`geom_grid()`** 中传入 **`reference = \"Ref\"`**，参考行就会完整展示所有氨基酸字母，而下方各行中与参考完全一致的位置都会自动退化为安静的居中圆点（`.`）。只有真正的点突变与空位（`-`）才会亮出颜色，短短六行代码就能让突变位点瞬间跳出画面：\n"
     },
-    "3": {
-      "source_sha256": "058b03c9f8e2d17a28cbdebd6f436663c9ad2012860d3f4bddd8865905eef929",
+    "4": {
+      "source_sha256": "08db5db9687baa53200461fe228f29fa5a228843f379cc404fec6776155a5814",
       "status": "reviewed",
-      "translation": "`scale_fill_residue(\"AA\", palette = ...)` 内置 `\"default\"`、`\"chemistry\"`、`\"chemistry2\"`、`\"clustalx_static\"` 与 `\"taylor\"` 等蛋白质调色板，也可以像 CHS 旗舰图那样传入自定义命名十六进制色表。\n"
+      "translation": "扫一眼这两个 `12` 列折行块，每条序列的差异立刻清晰可读：`Seq2` 仅含 `V19I`，`Seq3` 在第 `2` 列缺失并含 `V7I`、`I22V`，`Seq4` 则含 `V4A`、`E5D` 与 `V19I`——完全不必在一堆相同色块里苦苦找不同！\n"
     },
     "5": {
-      "source_sha256": "f862cea3bfaea369f81810a62753a76eb81b4325cf258d313100df83e94ae88c",
+      "source_sha256": "873209efe96d8bd675b124eaa612df9e464ec241322244ecfbb5b09da6b407d8",
       "status": "reviewed",
-      "translation": "## 比较概率高度与香农信息量（bits）序列标识 {#logo-methods}\n"
+      "translation": "## 用 `alignment_differences()` 导出与点差图逐格对应的差异表 {#diff-table}\n"
     },
     "6": {
-      "source_sha256": "96631201f55bba8e76a9f58300efbb7dbbc6883cc32a9995a0774535f1c7cf9e",
+      "source_sha256": "af87a7ce55b4b15bfb17e0da641bc331f7bf0e39eae381fe15d3cdc17c9f1fb2",
       "status": "reviewed",
-      "translation": "`geom_logo()` 提供两种最常用的高度标度（另支持 `\"count\"`）：\n"
-    },
-    "7": {
-      "source_sha256": "d3b8581255cecc32ba171a9161424bd32eb44b0f10c36dcb8c2fdf8276523fad",
-      "status": "reviewed",
-      "translation": "- **`method = \"probability\"`** 将每列拉满至统一高度（`0..1`），即使在高度变异位点也能读出精确的残基组成比例。\n"
+      "translation": "每张参考点差图都能无缝配套 **`alignment_differences(aln, reference = \"Ref\")`**——直接输出“每处差异一行”的整洁表格，精准列出 `column`、源坐标 `pos`、`reference_letter`、`reference_pos` 与 `difference` 类型（`\"substitution\"` / `\"deletion\"`）：\n"
     },
     "8": {
-      "source_sha256": "b4f73ddc0f61d9173d77692c70bb3b1f120ec31e6c5b7cc06554bca65e912a74",
+      "source_sha256": "d24b6da69fc0d1eab17a975b523c8ec337686f1ea70a60e702ba1214c1c997ff",
       "status": "reviewed",
-      "translation": "- **`method = \"bits\"`** 按香农信息量缩放列高，让严格保守的催化位点在变异背景中一目了然地高高耸立。\n"
+      "translation": "细看 `alignment_differences()` 的三行精确输出：`Seq2` `V7I` 替换、`Seq3` 第 `2` 列缺失（源坐标诚实记为 `pos = NA`）、`Seq3` `A10T` 替换（自身源坐标 `pos = 9`）——每一行都与画面上亮色的突变格严格一一对应，可直接导出为论文附表！\n"
+    },
+    "9": {
+      "source_sha256": "f862cea3bfaea369f81810a62753a76eb81b4325cf258d313100df83e94ae88c",
+      "status": "reviewed",
+      "translation": "## 对比频率占比（probability）与信息量（bits）标识高度 {#logo-methods}\n"
     },
     "10": {
-      "source_sha256": "47691db69f1992f89fc73506f696d422b57e63190a82c3764f34c83da59c2b7e",
+      "source_sha256": "bc4ba6d03e81614318cbfbf9b65e649e285045b31e8862c01974c549c8d6b895",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [字符位置与比对](residue-positions.md)、[主题与调色板](themes-palettes.md)以及[序列检索、翻译与统计](sequence-biology.md)。\n"
+      "translation": "`geom_logo()` 提供两种核心高度标度（另支持原始频数 `\"count\"`）：**`method = \"probability\"`** 把每一列都统一从 `0` 拉满到 `1`，便于在高变异位点清晰读出各残基占比；**`method = \"bits\"`** 则按香农信息量（蛋白 `0..4.32` 比特、DNA `0..2.0` 比特）缩放列高，让高度保守的催化中心如山峰般高耸突出：\n"
     },
-    "11": {
-      "source_sha256": "cf2dd2033b8c3cc0f8e32c52349463a175c1c6132f9896813ea137bb1d6eb58b",
+    "12": {
+      "source_sha256": "0c1e8b2532528b02db8e05142c8f0278786ca0e458bb4485871553ef8eb08f8b",
       "status": "reviewed",
-      "translation": "继续阅读 60 列真实植物蛋白质比对实战案例：[查尔酮合酶催化核心比对网格图旗舰案例](case-grid.md)。\n"
+      "translation": "细看下方 `bits` 面板：完全保守的 `G1–G5`、`T7–T10` 与 `V11` 高耸齐平，而发生第 `6` 列（`M`/`L`）与第 `11` 列（`V`/`I`）替换的可变列明显矮了一截——不用查阅数字表，进化约束强弱一眼洞穿。\n"
+    },
+    "13": {
+      "source_sha256": "39ffb5b3ced4b4706aa7f75591a42ea50ce812970c1073a848847854985a143d",
+      "status": "reviewed",
+      "translation": "## 理解 `geom_consensus()` 对平票列与全空位列的诚实处理 {#consensus-rules}\n"
+    },
+    "14": {
+      "source_sha256": "afe7cc397f5c0153e823560b4c990b14a5119eab7ca78d6150c8f0309961a9f7",
+      "status": "reviewed",
+      "translation": "当某个四序列位点恰好出现 `50% / 50%` 平票（如两份 `V` 对两份 `I`）时，`geom_consensus()` 绝不会按字母序随便挑一个胜者，而是诚实地在灰格中印出 **`+`**！同理，全空位列显示 **`-`**。这份克制的诚实能彻底防止读者把偶然的字母排序误当成保守共有残基。\n"
+    },
+    "15": {
+      "source_sha256": "dd3b43b20b1fd991c2e68b9dae783269d629099292c43c0a41dac482efb90fab",
+      "status": "reviewed",
+      "translation": "## 在多物种蛋白比较中挑选最合理的 `reference` 参考行 {#pick-reference}\n"
+    },
+    "16": {
+      "source_sha256": "f6b65f48490d510b605c5326395d45467318ee4c2cdb1f92f687cdb7f38838fc",
+      "status": "reviewed",
+      "translation": "请优先挑选真正具备实验权威性的序列作为 `reference`：临床错义突变分析选人源野生型，催化机制图选 PDB 晶体结构对应序列，演化分支追踪则选祖先外群。再用 `layout_grid(order = c(\"Ref\", ...))` 把它锁在第一行，自上而下的阅读逻辑会格外自然。\n"
+    },
+    "17": {
+      "source_sha256": "8b671fe417de47d79c8a6ba5c135799174c83b1223c203e20eb1983ef7db5c02",
+      "status": "reviewed",
+      "translation": "## 在点差模式下搭配高对比蛋白配色方案 {#diff-palettes}\n"
+    },
+    "18": {
+      "source_sha256": "7ad1614df2585b980fa9322a8f984ea221b7de1643802e35a29ca3870f6f2843",
+      "status": "reviewed",
+      "translation": "由于点差模式把 `85–95%` 的矩阵留成安静的淡点白底，只给稀疏的突变格上色，像 `\"clustalx_static\"` 或 `\"taylor\"` 这样原本偏鲜亮的配色方案在此反而大放异彩——克制的留白让饱和生化色变成了精准的视觉焦点。\n"
+    },
+    "19": {
+      "source_sha256": "9e6109752cdc37e1ce2c8a461cf775540992759fc05ab1d94d5255794edda393",
+      "status": "reviewed",
+      "translation": "## 蛋白比对与点差视图的常见报错排查 {#protein-troubleshoot}\n"
+    },
+    "20": {
+      "source_sha256": "16cd82b5e1835d68f5b059e054a03ee6ee27f027570cea32003ec27487e49a33",
+      "status": "reviewed",
+      "translation": "- **报错找不到 `reference` 序列：** 确认 `geom_grid(reference = ...)` 与比对里的 `seq_id` 大小写及拼写逐字一致。\n"
+    },
+    "21": {
+      "source_sha256": "2a5555ef2bde835ca51630452348f6fa0bf6473dc27696f0ba0cdb0f651c1c8b",
+      "status": "reviewed",
+      "translation": "- **疏水暗块遮蔽字母：** 在 `\"tile_text\"` 模式下将 `palette = \"chemistry\"` 改为 `\"clustalx_static\"` 或柔和自定义色板。\n"
+    },
+    "22": {
+      "source_sha256": "ab917ec778add0cc4d87c7d7ee3a8bb5a4e3d148aec7e25518280ee970cf7991",
+      "status": "reviewed",
+      "translation": "- **变异列在 logo 里竟和保守列一样高：** 确认显式传入了 `method = \"bits\"`，而非默认的 `method = \"probability\"`。\n"
+    },
+    "23": {
+      "source_sha256": "f0e1223c8b0991357b028822d89c3cc37c30c9538a51baa6be9e4d662ef41744",
+      "status": "reviewed",
+      "translation": "- **`probability` 标识中担心空位拉歪统计：** `geom_logo()` 会自动把 `gap_chars`（`\"-\"`、`\".\"`）排除在频率之外，全空位列留空。\n"
+    },
+    "24": {
+      "source_sha256": "0ce3f1fa851c15fb2ad20f224f4f0a0de9da7ad61d3c7caf3026fbf3d01abe62",
+      "status": "reviewed",
+      "translation": "## 用 `alignment_differences()` 的源坐标精确对接三维结构位点 {#pdb-mapping}\n"
+    },
+    "25": {
+      "source_sha256": "f4fc4cc164889a9a696a22b34a04f71742b83b25b98c4b705c3814b1ec0f5f0d",
+      "status": "reviewed",
+      "translation": "`alignment_differences()` 同时返回比对列号 `column` 与每条序列自身不含空位的真实 `pos` 及 `reference_pos`。只要你的参考行对应 PDB 晶体结构序列，`reference_pos` 就能无视其他同源蛋白 N 端的插入缺失，直接对接 PyMOL/Chimera 三维残基编号！\n"
+    },
+    "26": {
+      "source_sha256": "72a2dfedee339f203ac9a331b6794b37376de9a56c00c1b6bbc4b8f8a25818fa",
+      "status": "reviewed",
+      "translation": "## 为临床变异报告导出清晰的 `dot-diff` 矢量图 {#clinical-export}\n"
+    },
+    "27": {
+      "source_sha256": "080aa6f14fa953717de5f03d54c6d07ef99a7e5200fead4a0baad7d665d6235a",
+      "status": "reviewed",
+      "translation": "在临床遗传报告或期刊校样中，使用矢量 **PDF（`device = \"pdf\"`）** 或 **SVG（`svglite::svglite()`）** 能让微小的点差圆点（`.`）、粗体突变字母与细灰边框在任何放大倍数下都锐利如刀，远胜压缩模糊的位图截图。\n"
+    },
+    "28": {
+      "source_sha256": "a67bbb02f11a47fce68a54d438ab6d562679672e39df1e6a1ccf0061d30be6c9",
+      "status": "reviewed",
+      "translation": "## 什么时候应该关闭 `reference` 点差模式 {#when-no-diff}\n"
+    },
+    "29": {
+      "source_sha256": "f35016041f672dd8aaa8618c4eeb2a30e1c2c158d3fac2bdf48b9cc0dc7caf8c",
+      "status": "reviewed",
+      "translation": "当序列间一致性低于约 `40–50%`（例如古老酶超家族）时，绝大多数单元格都与参考不同——点差模式不仅省不下颜色，还会隐藏远缘同源蛋白之间的疏水保守特征。一般而言，一致性高于 `70%` 推荐 `reference = ...`；低于 `50%` 则更适合用 `\"clustalx_static\"` 或柔和色板画全彩矩阵。\n"
+    },
+    "30": {
+      "source_sha256": "fb94fb7254ec0018bb4b4c1b6f1cae89d0677daca124c58a9c5bc13f67e36772",
+      "status": "reviewed",
+      "translation": "## 为什么 `log2(20)` 让蛋白 logo 信息量高出一倍多 {#protein-bits-math}\n"
+    },
+    "31": {
+      "source_sha256": "5c9ef81d6409d170ebd77ea4cdd1c7b493a65a7d7ffe0390a05b28165b3b5eef",
+      "status": "reviewed",
+      "translation": "DNA 只有 `4` 种碱基，因此`100%` 保守列的香农信息上限只有 `log2(4) = 2.00` 比特；而蛋白质拥有 `20` 种标准氨基酸，完全保守的催化组氨酸或半胱氨酸高达 **`log2(20) ≈ 4.32` 比特**——理论信息量高出一倍有余！如果把启动子 DNA logo 与蛋白 logo 放在同一张图里比较，请务必在纵轴标清各自上限，免得读者把等高误解为等比特。\n"
+    },
+    "32": {
+      "source_sha256": "e8b19ca29f12109117c842e4d1aa67e1ad5dacb7ca502a318a61c293dafd16a1",
+      "status": "reviewed",
+      "translation": "## 在参考点差图中快速区分保守替换与极端替换 {#cons-vs-rad}\n"
+    },
+    "33": {
+      "source_sha256": "238772c629b25a50b84f8f9f41bc6b495c51344e830704d35f3b118e67008c80",
+      "status": "reviewed",
+      "translation": "开启 `reference = \"Ref\"` 清空所有相同位点（`.`）之后，视线立刻能评估剩下少数彩色突变的*生化严重程度*！回看 `grid-protein-diff.png`：如 `V19I`（同属疏水支链氨基酸）或 `E5D`（同属带负电酸性残基）属于温和保守替换，而疏水变带电（`A → K`）往往预示显著冲击——生化上色直接把差异表翻译成了功能假设。\n"
+    },
+    "34": {
+      "source_sha256": "748e4b39e211e635fbf94d92f68035565ac882e62e67161c08de8f8eb9cb3d62",
+      "status": "reviewed",
+      "translation": "## 对 `alignment_differences()` 结果做极简筛选锁定关键突变 {#filter-diffs}\n"
+    },
+    "35": {
+      "source_sha256": "4b94a9a466aefa079367485c7b37d605c0ec27fc972fb9b44abdec4fb8a4e8bc",
+      "status": "reviewed",
+      "translation": "由于 `alignment_differences(aln, reference = \"Ref\")` 返回规范整洁的数据框，筛选纯点突变只需一行 `dplyr::filter(diffs, difference == \"substitution\")`，提取缺失则写 `dplyr::filter(diffs, difference == \"deletion\")`。再接一句 `dplyr::count(diffs, seq_id, difference)`，建树之前就能迅速锁定变异负担最重的进化支。\n"
+    },
+    "36": {
+      "source_sha256": "2435e0d235dd1cc1a532ecb56bfadcdc2c24f6923e30001896d275f897a2ff28",
+      "status": "reviewed",
+      "translation": "## 解读 `method = \"probability\"` 标识时牢记它不体现样本量 {#prob-caveat}\n"
+    },
+    "37": {
+      "source_sha256": "0afa123392ddaadcfbb6fcd23d17eafd28c3ea0eea3d81fd1a5b354f1b3e1684",
+      "status": "reviewed",
+      "translation": "使用 `method = \"probability\"` 标识时要牢记一个视觉提醒：只有 `1` 条非空位序列（`100% K`）的列，在图上会和 `200` 条序列一致保守（`200/200 K`）的催化位点一样高（都是 `1.0`）！因此用 `probability` 标识展示高变环区时，建议搭配一条顶部 `occupancy` 占用率柱轨（`3.8.8`）或在副标题写明序列总数 `N`，让读者能客观评估统计支撑力度。\n"
+    },
+    "38": {
+      "source_sha256": "4ba11c8e7e42b033021687ddecaf8b1275eb0233448a130b2ff6d54df24e074e",
+      "status": "reviewed",
+      "translation": "## 把 `reference` 参考行放在第一行让点差对照顺理成章 {#ref-first-order}\n"
+    },
+    "39": {
+      "source_sha256": "185efc835dbf0c1fb9a866964e06f609c9f162f2700ff5e5d178bd1f2e55c745",
+      "status": "reviewed",
+      "translation": "尽管无论 `\"Ref\"` 排在哪个垂直行，哪怕不是第一行，`geom_grid(reference = \"Ref\")` 都能准确算点差，但用 `layout_grid(order = c(\"Ref\", ...))` 把它稳放在第一行才最符合生信与临床报告的普遍直觉——读者先看第 `1` 行记住基线残基，再自然顺着向下扫视圆点与突变。\n"
+    },
+    "40": {
+      "source_sha256": "952828020e6189fe803f591631e9a01c41be3d0e12db4111206264242e719085",
+      "status": "reviewed",
+      "translation": "## 把蛋白点差网格与活性结构域高亮框组合呈现 {#diff-plus-domain}\n"
+    },
+    "41": {
+      "source_sha256": "f2af56d55254ccca3eb6921bba06a2d65261328be917ea3d40d0736cd136ac4e",
+      "status": "reviewed",
+      "translation": "当点差模式把 `5` 或 `10` 处关键替换凸显出来之后，只需再叠加一个空心 `geom_feature(..., coord_space = \"source\", fill = NA)` 框住催化基序，就能立刻回答审稿人最关心的追问：“这些替换究竟砸进了活性口袋里，还是仅仅落在外露的柔性表面环上？”\n"
+    },
+    "42": {
+      "source_sha256": "5c31f86b745e20766e07b76308ab309c51288997e357739e0fc75f57d84df1c7",
+      "status": "reviewed",
+      "translation": "## 用 `alignment_differences()` 横向统计不同谱系的突变负荷 {#cohort-diff}\n"
+    },
+    "43": {
+      "source_sha256": "411f454789f0cad0dc06eaffb808a038167d79a8ed0e4b8d2683f84ce2a089f7",
+      "status": "reviewed",
+      "translation": "假设你将 `20` 株临床分离株与一株疫苗参考株（`Ref`）对齐。先从 `alignment_differences()` 按样本汇总替换数，立刻就能揪出高频变异的免疫逃逸株，帮你科学挑选最值得放进正文精读的 `5–8` 条代表性序列。\n"
+    },
+    "44": {
+      "source_sha256": "43180aebb88f2a7cb9af0ac9a7f2f5302a80a207133b7ad7a871d0e6e6fdc1a4",
+      "status": "reviewed",
+      "translation": "## 绘图前确保蛋白质单字母代码格式规范大写 {#upper-aa}\n"
+    },
+    "45": {
+      "source_sha256": "22c89326b63a1785d1e8baab4a835664789621fe339a6efd91d7a16b8d24edf4",
+      "status": "reviewed",
+      "translation": "部分历史序列文件会混杂小写软屏蔽区（`mvtv`）与大写核心区（`EEVR`）。在调用 `as_ggchord_alignment(..., alphabet = \"AA\")` 前统一做一次 `toupper()`，即可保证所有标准氨基酸都准确匹配生化色板与香农熵统计。\n"
+    },
+    "46": {
+      "source_sha256": "c33e38d3e84ed3a57a442e80a92e23b797d93ce1c241f24fe561fe2fa576cb50",
+      "status": "reviewed",
+      "translation": "## 核查导出稿中易混淆字母的字形清晰度 {#aa-export-integrity}\n"
+    },
+    "47": {
+      "source_sha256": "ba1411f9daefa17c63401132e7f346e50609a72b27e1a431325ec052f32623c8",
+      "status": "reviewed",
+      "translation": "字号过小时，`I`（异亮氨酸）、`L`（亮氨酸）与 `1` 在模糊位图里容易看花眼；使用矢量 PDF 配清爽无衬线字体，能确保每一个单字母氨基酸都清晰可辨。\n"
     }
   }
 }

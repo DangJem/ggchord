@@ -1,80 +1,270 @@
 {
-  "source_sha256": "6df87fed57287e664eea71177ae91e6c6e913007613429bc12a315ee6475507e",
+  "source_sha256": "17f39f9011e427648bd0c09207b9b3e2cfd6f4b009b4e69d02ecff93f9071a36",
   "blocks": {
     "0": {
-      "source_sha256": "7328b0a4581259835e6c98cd51664c016b8c9473521e8de014220b3634389b8d",
+      "source_sha256": "93ab824f3511bee007354488a3b66ec374f1c6813aa79473b652a4e87704a385",
       "status": "reviewed",
-      "translation": "`coord_spokes()` 将每条参考序列投影为从中心枢纽向外放射的直线标尺。它既保留了直线刻度的易读性，又在相邻序列之间打开了宽阔的扇形角度空间——特别适合将一个核心基因组与多个伙伴谱系同时对照。\n"
+      "translation": "**辐条图**（`coord_spokes()`）把每条登记在案的序列排布成从中心轮毂向外辐射的笔直标尺。你可以把它理解为同时融合了 `coord_collinear()` 的最大优势（每条分子上的碱基刻度完全线性、毫无弯曲畸变）与 `coord_chord()` 的最大优势（各序列围绕共同圆心享有平等的视觉权重，且序列对之间由宽阔的扇形夹角隔开）。当你需要展示一条焦点基因组与两到五条伙伴谱系的对应关系，或者希望为少数几条噬菌体与质粒提供均衡的展示空间、同时保持标尺笔直时，辐条图是最恰当的选择。\n"
     },
     "1": {
-      "source_sha256": "d4b3ca740bbe6ffc2107a2da4952acc04a3afee69da40ddcdd3b7dea0eef2378",
+      "source_sha256": "e609dfa9a480805e30895141c8335c9bf039c2961c348a8eca8a4639ede660cf",
       "status": "reviewed",
-      "translation": "## 从核心辐条连向两个伙伴序列 {#draw}\n"
+      "translation": "在写下第一行代码之前，务必先牢记它与弦图之间一个核心默认值差异：**`coord_spokes()` 默认从 `start_angle = 0`（12 点钟方向）起步并按 `direction = \"clockwise\"` 顺时针排布**，而 `coord_chord()` 默认沿逆时针方向递增。除此之外，`ggchord` 的其余规则——规范 S3 序列/连接/特征表、显式 `aes()` 映射、独立的 `layer_id` 作用域以及 `layout_sequences()` 控制——在所有视图中完全一致。\n"
     },
     "2": {
-      "source_sha256": "da478fb5a3a04ea7a2c34aab28c184ba3a44d35c024a5b09ecabe96c927ab2e5",
+      "source_sha256": "d4b3ca740bbe6ffc2107a2da4952acc04a3afee69da40ddcdd3b7dea0eef2378",
       "status": "reviewed",
-      "translation": "下图中，三条序列从中心枢纽向外放射：**A**（100 bp）、**B**（80 bp）和 **C**（60 bp）。两条连带分别展开在独立扇区内（`A 20–40` → `B 30–50` 与 `A 70–75` → `C 10–15`）。沿每根骨架箭头向外追踪，即可直接在直线刻度上核对每个端点坐标。\n"
+      "translation": "## 把一条焦点辐条连向两条伙伴序列 {#draw}\n"
     },
-    "4": {
-      "source_sha256": "0980b8d4066ca8255d4c67cce049971f5ec51dbe279b80ab2fcf5b0457e19e48",
+    "3": {
+      "source_sha256": "542c261f8a876692548703ce599b14b13ad7eb58847a18a7281a9e7736d0d33f",
       "status": "reviewed",
-      "translation": "## 核心几何控制参数 {#adapt}\n"
+      "translation": "从三条从中心向外辐射的简短教学序列开始：**A**（`100 bp`）、**B**（`80 bp`）和 **C**（`60 bp`）。两条同源匹配从 **A** 向两侧扇形展开，分别落入互不干扰的宽阔扇区：`A 20–40` ↔ `B 30–50` 以及 `A 70–75` ↔ `C 10–15`。由于序列表只包含 `seq_id` 与 `length` 两列核心信息，每个视觉属性和坐标角色都保持清晰透明。\n"
     },
     "5": {
-      "source_sha256": "ee10db822f67291a5bff345c150cc1fb5ebfc5e582a45a72181f40d83019798f",
+      "source_sha256": "0da5d7422f3dd906e7006cb5c5b566a2d50c95938a844dd838ae949ffcda246c",
       "status": "reviewed",
-      "translation": "`coord_spokes()` 的四个参数让星形布局适配任意数量的谱系：\n"
+      "translation": "先别急着添加任何美化参数，直接从这幅极简图里读出五条最基础的几何事实：\n"
     },
     "6": {
-      "source_sha256": "2b50f6bbcfb8a5235db58e0dbe728e016e0f6a9c273a2e49d4177b76cdf718b8",
+      "source_sha256": "cde0ad7a4bcbab544035af5371deb05ade0583d4aed14fc39c3dbd82ef4e93bd",
       "status": "reviewed",
-      "translation": "- **`start_angle`**：第一根辐条的起始方位角（度，如 `45` 或 `90`）。\n"
+      "translation": "1. **辐条长度与分子真实长度成正比：** 在默认 `length_mode = \"proportional\"` 下，**A** 向外延伸得明显比 **B** 更远，**B** 又比 **C** 更长。因为每条轴都是直线而非弧线，从轮毂端（`1`）到外尖端（`L`）的刻度间距始终完全均匀。\n"
     },
     "7": {
-      "source_sha256": "3b4306ca3ac57af433ff52896dccb58bbffc48122d2c01f354d0f595a07d5dfa",
+      "source_sha256": "f95ff72f7f65e81c05673c24424a4a0521e0223ec047aff35deffe7944a10ec4",
       "status": "reviewed",
-      "translation": "- **`inner_radius`**：拉开中心圆孔半径（通常 `0.20`–`0.35`），避免各序列起点（`pos = 1`）在圆心拥挤。\n"
+      "translation": "2. **骨架箭头指示当前展示方向：** 每个箭头都从中心留白（`inner_radius`）指向外侧。后续一旦用 `layout_sequences(orientation = -1)` 翻转某条辐条，它的箭头就会改为指向圆心，而原有的 `1..L` 刻度编号丝毫不会改变。\n"
     },
     "8": {
-      "source_sha256": "13bbedd32613dee757c4a1a3554ffc1f5576334ccbb60cee5c4cb362c61abde2",
+      "source_sha256": "59cfc6c5cb4355e492836807e48d43a1a8f2240f1c8e0bac4b05195a67eec13b",
       "status": "reviewed",
-      "translation": "- **`curvature`**：在需要柔和弧形扇区时为直线辐条施加曲率。\n"
+      "translation": "3. **连带各自占据独立的扇形夹角：** `A`–`B` 连带位于右上扇区，`A`–`C` 连带位于左侧扇区。不同于水平堆叠的多行共线性图（远距序列对必须横跨中间行），三辐星图天然为每一对基因组留出互不打架的开阔通道。\n"
     },
     "9": {
-      "source_sha256": "89b4402ef6fc5f0f2ad7a18581eb41dddae35263362886967017768900a1e7c6",
+      "source_sha256": "9c8ab7f54a4ae10ac08454e2f25369c47d0f3aff9414960a97147edd4e6c3256",
       "status": "reviewed",
-      "translation": "- **`group_gap`**：配合 `layout_sequences(group_by = seq_groups(...))` 加宽不同支系之间的夹角。\n"
+      "translation": "4. **径向厚度才代表匹配跨度，而非扇形面积：** `A 20–40` 在 **A** 上占 `20 bp` 的径向长度，在 **B** 上各占 `20 bp` 的径向长度，`A 70–75` 只占 `5 bp`。由于星图外圈的圆周弧长远大于内圈，切忌凭连带的“视觉面积”估算同源长度，一定要回到两端标尺直接读取起止刻度。\n"
     },
     "10": {
-      "source_sha256": "c582aa752ef1faaa76a8d2d9ed7bbfefbfbf76330e9de611d3a011fb4ac9cb33",
+      "source_sha256": "b40e0f50b05789ddb4577f4323641c76d8b7c33155c6ebe04642743b28b38a88",
       "status": "reviewed",
-      "translation": "## 绕过中间辐条路由非相邻连带 {#routing}\n"
+      "translation": "5. **中心轮毂留白防止起点叠压：** 即使你没有显式传入 `inner_radius`，`coord_spokes()` 也会默认留出 `0.12` 的中心空腔（取值位于 `[0, 1)` 内的单个标量）。这点间隙足以避免相邻序列的 `pos = 1` 刻度与骨架尾部挤在同一个像素点上。\n"
     },
     "11": {
-      "source_sha256": "90d06c4b4c4efa3e4d9b7bc354ea027ccdaee17abc2fabba165793b2307b21dc",
+      "source_sha256": "eaa8442d19f91107b56874aee7397dded41e59832f8b4d10c3e56d00050f76f7",
       "status": "reviewed",
-      "translation": "当匹配跨越不相邻的辐条时，`geom_link_ribbon(..., avoid = \"smooth\")` 会将连带平滑绕过中间坐标轴，同时保持两端坐标精确不变。将[四基因组辐条图旗舰案例](case-radial.md)与[弦图旗舰案例](case-chord.md)并置比较，可以直观验证连带走线长度绝不会扭曲真实生物区间宽度。\n"
+      "translation": "## 扩展到三条真实噬菌体基因组 {#intermediate}\n"
     },
     "12": {
-      "source_sha256": "5e791e8123a2b5d9929078002a3f88a557a7ce508893c03daf2d88bb8c84f925",
+      "source_sha256": "06107ffaf4eb7a2c1e935207c16f550fc318a1dbc0ebcbe02993eb1cf9d353d0",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [序列排布、窗口与分组](multi-sequence-layout.md)以及[灵活参数规则](parameters.md)。\n"
-    },
-    "13": {
-      "source_sha256": "e58141f779e7a07511b7e98280dcf10b000de387a4e2bc5df9489ce398044c34",
-      "status": "reviewed",
-      "translation": "下一节：在[辐条几何控制、分组扇区与外挂轨带](spokes-layout.md)中深入学习枢纽间距、曲率、支系分组与沿辐条挂载定量轨带。\n"
+      "translation": "教学小表能最快建立几何直觉，但真实的科研图往往同时涉及长度差异显著的登录号、正负双链编码基因注释、连续一致性着色，以及绝不能撞上箭头和刻度的末端标签。下面这个示例从随包数据 `genome_comparison_example` 中选取三条完整病毒基因组：**MT108731.1**（`64,323 bp`）、**MT118296.1**（`32,090 bp`）和 **OQ646790.1**（`57,367 bp`），筛选出长度至少 `1,200 bp` 的 CDS 与一致性不低于 `85%` 的 BLAST 匹配，确保核心共线性连带一目了然。\n"
     },
     "14": {
-      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "source_sha256": "fd1d682cc39340e98eebf9b81c6489aa7c45d48b7b344fc95a14586c3090e7fa",
       "status": "reviewed",
-      "translation": "## 旗舰图 {#flagships}\n"
+      "translation": "逐层拆解从极简图过渡到真实图所新增的四类职责：\n"
     },
     "15": {
-      "source_sha256": "22fb398776d50c568b24d1ed04f0ac093589a7f436af3d19563f689cd8d720bb",
+      "source_sha256": "ca1fca6f0eb0d405036a340f12711ca1a369fd8a02c5518b9bd8c89cdd54d206",
       "status": "reviewed",
-      "translation": "探索整合放射骨架、CDS 箭头、平滑跨辐条连带与末端外置标签的四基因组辐条图旗舰案例。\n"
+      "translation": "- **投影前先定序列排布：** `layout_sequences(order = keep, orientation = c(\"MT108731.1\" = 1, \"MT118296.1\" = 1, \"OQ646790.1\" = -1))` 锁定顺时针排列次序，并将 `OQ646790.1` 翻转朝内，同时保持所有源坐标原封不动。使用按 `seq_id` 命名的向量可以保证即使今后重排星图顺序，翻转依然牢牢绑定在 `OQ646790.1` 身上。\n"
+    },
+    "16": {
+      "source_sha256": "36f66cf21e69b33cd0f1493909631708c16cc39b9e61b55dc3e9ba08f57b18d9",
+      "status": "reviewed",
+      "translation": "- **连带自动绕避辐条上的注释特征：** `geom_link_ribbon(..., avoid = \"smooth\")` 会自动检测宽阔的黄色高一致性连带在 `MT118296.1` 沿线遇到的编码基因，并沿着红色 CDS 箭头平滑雕琢出一道白色避让凹槽，使同源带与注释基因彼此清晰分离、互不遮盖。\n"
+    },
+    "17": {
+      "source_sha256": "5848148a7c08483565fa366f76ad265910a1fffa68159aa2bd4329363e4bdd75",
+      "status": "reviewed",
+      "translation": "- **借助 `scale_for()` 隔离两套填充标度：** 分别为连带层赋予 `id = \"hits\"`、为基因层赋予 `id = \"genes\"`，两套 `fill` 标度就能和平共存而互不覆盖：`scale_fill_identity_pct()` 按核苷酸一致性连续着色连带，`scale_fill_strand()` 则按 `+`/`-` 链方向为 CDS 箭头赋予离散配色。\n"
+    },
+    "18": {
+      "source_sha256": "eedab3b38a5280cb8c637802d46401e4e99e3c9497a0cb2578db20cb39d1f2d2",
+      "status": "reviewed",
+      "translation": "- **外延尖端标签与自动画布留白：** `geom_seq_label(anchor = \"end\", label_layout = label_fixed(side = \"positive\", offset = 8, offset_along = 6))` 把登录号推至箭头尖端之外，再配合 `coord_spokes(start_angle = 30, inner_radius = 0.25, fit = \"labels\", clip = \"off\")` 微旋星图并自动撑开画布边距，确保较长的登录号在导出时绝不会被边缘裁切。\n"
+    },
+    "19": {
+      "source_sha256": "9fc956b91be9f3d155635f906f9396202acf2e0a162d9eba1ee77a8c4c18de9a",
+      "status": "reviewed",
+      "translation": "## 参数归属对照：`coord_spokes()` 与 `layout_sequences()` {#ownership}\n"
+    },
+    "20": {
+      "source_sha256": "e2a8049f8401be245c63979d46789443dfeb09ce26c2e14e494096ea58d56cac",
+      "status": "reviewed",
+      "translation": "旧版辐条图脚本最常见的错误，就是把排布参数塞进坐标系函数，或把水平共线性图的间距参数照搬进放射状星图。请对照下表让每个参数严格留在自己所属的函数里：\n"
+    },
+    "21": {
+      "source_sha256": "00494ed6bdbcc56a406a73bb1f8169c85307c8bb06282b82299afe5a1caa146c",
+      "status": "reviewed",
+      "translation": "| 参数 | 所属函数 | 单位 / 取值 | 几何作用 |\n"
+    },
+    "22": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "23": {
+      "source_sha256": "dc8d708f149806e55a7d8846819987a915989f365be7879672274e236303ff6c",
+      "status": "reviewed",
+      "translation": "| `start_angle` | `coord_spokes()` | 度数（默认 `0`，12 点钟） | 指定第一条辐条的起始罗盘方位 |\n"
+    },
+    "24": {
+      "source_sha256": "5de12c743dc80965f07824964e686c9724321735bcac55836c8af6dd085d2273",
+      "status": "reviewed",
+      "translation": "| `direction` | `coord_spokes()` | `\"clockwise\"`（默认）/ `\"counterclockwise\"` | 控制围绕轮毂的递增旋转方向 |\n"
+    },
+    "25": {
+      "source_sha256": "729f21db4ce1936f05d279e08b71abb6ffa731c9df29bb3c889f90faba0fc22e",
+      "status": "reviewed",
+      "translation": "| `inner_radius` | `coord_spokes()` | `[0, 1)` 内单标量（默认 `0.12`） | 打开中心空腔，隔开各序列的 `pos = 1` 起点 |\n"
+    },
+    "26": {
+      "source_sha256": "b0033fd1f38759c1536aed95b0cb85a5ae43e75851c7d360d437532fa2d5e23d",
+      "status": "reviewed",
+      "translation": "| `curvature` | `coord_spokes()` | 有符号数值标量 | 按需把直线辐条轻柔弯成弧线 |\n"
+    },
+    "27": {
+      "source_sha256": "bcfd8b63b132decf4f4d918db176e1c11bf0e4e315d172153c63cee2cb3dd8dd",
+      "status": "reviewed",
+      "translation": "| `fit`, `clip` | `coord_spokes()` | `\"geometry\"` / `\"labels\"`、`\"on\"` / `\"off\"` | 为末端标签与外挂轨带自动扩展边距 |\n"
+    },
+    "28": {
+      "source_sha256": "e9e873202049056a7f7979f4c0319b839d56003287ed90ff4785077ff13a0c8c",
+      "status": "reviewed",
+      "translation": "| `order`, `orientation` | `layout_sequences()` | `seq_id` 向量 / 命名 `1` 或 `-1` | 控制辐条排列顺序与单条方向翻转 |\n"
+    },
+    "29": {
+      "source_sha256": "8cca3fafd92d86042ffcba53ddf4799b4c2dae5e1887ef45841e0d15a3bcad6e",
+      "status": "reviewed",
+      "translation": "| `length_mode` | `layout_sequences()` | `\"proportional\"` / `\"equal\"` | 选择真实比例长度或等长辐条缩放 |\n"
+    },
+    "30": {
+      "source_sha256": "d734a38b276d120ace290f416d2fcb18a0e9ea912df973ebe1d56bb4a4c08632",
+      "status": "reviewed",
+      "translation": "| `group_by`, `group_gap` | `layout_sequences()` | `seq_groups(...)` / 度数 | 拉大不同支系之间的扇形夹角 |\n"
+    },
+    "31": {
+      "source_sha256": "fcf61a75cf0d671c52af98f16f4fc22ca67b65965e0894c3730bf66672b42b9b",
+      "status": "reviewed",
+      "translation": "| `windows` | `layout_sequences()` | `instance_id`、`seq_id`、`start`、`end` | 裁剪长基因组窗口并保留真实 `1..L` 刻度 |\n"
+    },
+    "32": {
+      "source_sha256": "ecedc996b4c4d33417508820d542babf21f09dab2226ae3f145ea19358bddd72",
+      "status": "reviewed",
+      "translation": "其中有两条规则极易踩坑，必须特别记牢：\n"
+    },
+    "33": {
+      "source_sha256": "c0d8f7661565b108da1e645120678497a1130b9b0eb6db91a9c25ce11ff87c15",
+      "status": "reviewed",
+      "translation": "- **`group_gap` 归属 `layout_sequences()` 而非 `coord_spokes()`：** 用 `group_by = seq_groups(...)` 把辐条划分成多个支系后，支系之间的额外夹角（以度为单位）必须写在 `layout_sequences(group_gap = ...)` 中。\n"
+    },
+    "34": {
+      "source_sha256": "bd89582821065307b84ccf0c18b239d3e444c098c116907e6cba84d6ca6a9c3e",
+      "status": "reviewed",
+      "translation": "- **`coord_spokes()` 不支持 `gap` 与 `segment_gap`：** 放射星图会依据辐条总数自动均分 `360°` 圆周（仅在支系间叠加 `group_gap`）。凡是从 `coord_collinear()` 迁移到 `coord_spokes()` 的脚本，请务必删掉 `gap` 与 `segment_gap`。\n"
+    },
+    "35": {
+      "source_sha256": "dedfa3eb77e9d51ed4a2bcc9c80112e53e5622cdd91662b7c1a73def6e25ea4b",
+      "status": "reviewed",
+      "translation": "## 在 `coord_spokes()`、`coord_chord()` 与 `coord_collinear()` 之间抉择 {#comparison}\n"
+    },
+    "36": {
+      "source_sha256": "6bacecbd1d4187aa18ebbb3a438d83610e899ab4e5a3417dbb93352c1f667a50",
+      "status": "reviewed",
+      "translation": "因为 `ggchord` 把数据语义与坐标投影彻底解耦，同一套 `ggchord_seq_df`、`ggchord_link_df` 与 `ggchord_feature_df` 表可以无缝驱动任何视图。切换视图通常只需替换末尾的 `coord_*()` 图层，并清理 `gap` 等视图专属参数：\n"
+    },
+    "37": {
+      "source_sha256": "74a2d6ac26e9501a05c57596e1750ff917ae08655061aa4d1f3724733aafbf19",
+      "status": "reviewed",
+      "translation": "| 科研表达重点 | 推荐视图 | 结构优势 | 主要取舍 |\n"
+    },
+    "38": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "39": {
+      "source_sha256": "60db718e5431a2af95631b6b0f36b40cd21cf366a2612bd6aa8d792a0cb89c41",
+      "status": "reviewed",
+      "translation": "| 一条焦点基因组对比 `2–5` 条伙伴谱系并保持直尺刻度 | `coord_spokes()` | 宽阔扇形夹角兼顾笔直均匀标尺 | 正对辐条（相隔 `180°`）必须使用 `route = \"curve\"` |\n"
+    },
+    "40": {
+      "source_sha256": "515bd016d32fd87abaf3154c1b63ab9bb2a7174e486572ec8ab1245e66db3abb",
+      "status": "reviewed",
+      "translation": "| `4–12` 条基因组的高密度两两同源网络 | `coord_chord()` | 共享圆内空间能均匀串联全部序列对 | 弧形骨架带来轻微横向读数弯曲 |\n"
+    },
+    "41": {
+      "source_sha256": "4be228da1926f96da7f3a27ae9683e2c9f482323e647ddf7f4fea48585401b2c",
+      "status": "reviewed",
+      "translation": "| 严格对齐局部基因顺序、双链结构或外显子模型 | `coord_collinear()` | 平行水平行便于纵向对齐同源模块 | 相距较远的两行连带会横穿中间序列 |\n"
+    },
+    "42": {
+      "source_sha256": "a61e91a9ac81a0c38f65a548cf1c8ef32e4ac0fddc5e50fd9e638290a308da04",
+      "status": "reviewed",
+      "translation": "| 跨越 `L → 1` 原点的单条环形质粒或细菌染色体 | `coord_circular()` | 真实保留无断口的物理闭环结构 | 不适合多基因组并排对齐比较 |\n"
+    },
+    "43": {
+      "source_sha256": "b4a399c96c490afcd4f526f411775aedf7e10c2b99a404d4faefe0babcd1fca6",
+      "status": "reviewed",
+      "translation": "选定星图前还要先掂量辐条数量。`3` 至 `6` 条辐条时，每个扇区都有 `60°–120°` 的充裕角度，无论是 CDS 箭头还是外挂 GC% 轨带都能舒展排开。一旦对象超过 `8` 条基因组，单个扇区会收窄到 `45°` 以下，中心附近的曲线连带就会彼此拥挤；这时切换为 `coord_chord()`（侧重两两连接密度）或 `coord_collinear()`（侧重纵向堆叠的基因簇）往往比强行塞进星图清晰得多。\n"
+    },
+    "44": {
+      "source_sha256": "bf0b542e48d2f4f1a8fa13068a96e6351b5a44b8000590b5550f4e5b38067e03",
+      "status": "reviewed",
+      "translation": "## 准确阅读任意辐条图的四步核查法 {#reading-guide}\n"
+    },
+    "45": {
+      "source_sha256": "7f97a9f9f557ca82d220c7b9c4862d8a7b5b080bd08bb21f6961a2627e297f6f",
+      "status": "reviewed",
+      "translation": "拿到一张发表级或同事分享的辐条图——尤其是包含真实噬菌体或细菌基因组的比较图——建议按下面四个步骤依次核查，而不是只盯着彩色连带扫一眼：\n"
+    },
+    "46": {
+      "source_sha256": "d3e42d1c4010a3f1ba49416b51c9ba045e563483adf9a93df543265784204510",
+      "status": "reviewed",
+      "translation": "1. **先认罗盘方位与末端序列名：** 从外侧尖端（`anchor = \"end\"`）读出每条登录号，确认 `start_angle` 是把焦点基因组摆在 12 点钟还是微旋了 `30°–45°`，同时留意是否存在区分谱系的 `group_gap` 扇区缺口。\n"
+    },
+    "47": {
+      "source_sha256": "3647106d6369927cfc553f88085618479a53df84725e64d8f60758bcbf147478",
+      "status": "reviewed",
+      "translation": "2. **逐条核验骨架箭头朝向：** 沿着每根标尺追踪箭头。指向圆外说明正向展示（`orientation = 1`）；指向中心轮毂则说明做了展示翻转（`orientation = -1`），但两种方向下刻度读数均保持真实 `1..L` 坐标。\n"
+    },
+    "48": {
+      "source_sha256": "a3d7c2b1f3ab00e435e016f05f4f28157e2b1f668bd6f524564594b428e02e51",
+      "status": "reviewed",
+      "translation": "3. **只按两端刻度判断匹配长度，不看视觉面积：** 对每条重点连带，直接落回两侧直线标尺读出起止值。两段同样长 `5 kb` 的匹配——一段贴近 `pos = 5,000`，另一段靠近 `pos = 50,000`——在直尺上的径向跨度完全相等，但外圈连带扫过的弧形面积会显著大得多。\n"
+    },
+    "49": {
+      "source_sha256": "0ac1a748c19cbc7b0d4ab98d6986f4e272bbbc25008f177d5f83a5ef0df559fd",
+      "status": "reviewed",
+      "translation": "4. **辨认避让凹槽与虚实边框含义：** 连带贴近辐条时，留意 `avoid = \"smooth\"` 为基因箭头留出的平滑避让凹槽；若边框使用了 `linetype` 映射，确认虚线和实线是否表示`neighbour`（相邻辐条）与 `across`（跨辐条）连接（参见四基因组旗舰案例）。\n"
+    },
+    "50": {
+      "source_sha256": "cc4083c134bf2577187990901119699fa37e5e6b2798e515cb60d9b43347349f",
+      "status": "reviewed",
+      "translation": "## 四个最容易提前踩到的常见陷阱 {#checks}\n"
+    },
+    "51": {
+      "source_sha256": "bcbe72eecc9adc5f5f4de212d07c532a8c93dccddbb41971213cec054deb42b1",
+      "status": "reviewed",
+      "translation": "- **把 `group_gap` 误写进 `coord_spokes()`：** 应移入 `layout_sequences()`，那里才负责声明以度为单位的支系夹角 `group_gap`。\n"
+    },
+    "52": {
+      "source_sha256": "a6155c6eb50b7c99e88a701c351acd4a1fccc5689ab98735dfa7f3225d8e1166",
+      "status": "reviewed",
+      "translation": "- **从 `coord_collinear()` 直接照搬 `gap` 或 `segment_gap`：** 在 `coord_spokes()` 上必须删掉它们；如需拉开整体中心空间请调大 `inner_radius`，如需分开支系请配合分组与 `group_gap`。\n"
+    },
+    "53": {
+      "source_sha256": "4b9a6436ba33046fd4a64e878905d982688c87956ecf8b6f4c44539eec30d25e",
+      "status": "reviewed",
+      "translation": "- **3 点或 9 点钟方向的长登录号被画布边缘截断：** 养成在辐条图末尾固定写上 `coord_spokes(fit = \"labels\", clip = \"off\")` 的习惯，让横向长文本在任意导出宽高比下都能自动撑开边距。\n"
+    },
+    "54": {
+      "source_sha256": "a7fc88cda19503d5736e00b394992158a2ce163d8a9662e3a76065cb10ad27e8",
+      "status": "reviewed",
+      "translation": "- **误用连带视觉面积推断碱基长度：** 外圈两个区段之间的弧带在视觉上天然更显“宽大”，下结论前务必逐一核对两端直尺上的真实起止刻度。\n"
     }
   }
 }

@@ -1,0 +1,235 @@
+{
+  "source_sha256": "b67e96c9b37374b97b9ab8ca666701b0280876602bf095c7678e192a49eae7b1",
+  "blocks": {
+    "0": {
+      "source_sha256": "52d3bf029d376db6e1579e3db3ccb2b255454a0d62ca7113fda83ca84575a632",
+      "status": "reviewed",
+      "translation": "在镜像桑基图中，所有文字标签都应该停靠在左右两列的**外翼**，把中央走廊百分之百让给同源流带。由于左右两列分别朝向画布相反的边缘，熟练掌握 **`geom_seq_label()` 锚点**、**按列翻转的 `geom_gene_label()`（`side = \"negative\"` / `\"positive\"`）**、**折线引线**与**自动折行**，就能让 16 条以上的完整基因描述清晰锐利、既不闯入走廊也不撞出画框。\n"
+    },
+    "1": {
+      "source_sha256": "4bcf1a3296e7838bfb546f0a63e496dfe8761ad9698d014e7628b12b0017ea6f",
+      "status": "reviewed",
+      "translation": "## 对比双列序列名的三种锚点：`\"start\"`、`\"center\"` 与 `\"end\"` {#anchors}\n"
+    },
+    "2": {
+      "source_sha256": "d9ff35264b589adcfd76abf3efb53d83c4030b877d14f53571cbaaef6ca8b5c1",
+      "status": "reviewed",
+      "translation": "序列标题该停在竖直镜像标尺的哪个端头？并排对照 **`anchor = \"start\"`**、**`\"center\"`** 与 **`\"end\"`**：\n"
+    },
+    "4": {
+      "source_sha256": "6d28639091ccbb8bcf61cf34bbe28da119f2b3699c10c40deeaad8e29cd3c8ba",
+      "status": "reviewed",
+      "translation": "按骨架密度与注释布局选用合适锚点：\n"
+    },
+    "5": {
+      "source_sha256": "bb38a5049e3f2544cdd6d475d6a876d35c84e9361e82e21c5de5a26099a534de",
+      "status": "reviewed",
+      "translation": "- **`anchor = \"start\"`（左图）：** 将 **Alpha** 与 **Beta** 干净地安放在每列 `pos = 1` 起点*上方*（`offset_along = -4 mm`）——当流带与基因箭头占满整根标尺中段时最利落（`case-sankey.R` 正是配以水平侧偏与 `vjust = 0` 使用该锚点）。\n"
+    },
+    "6": {
+      "source_sha256": "36c39d78d4bbf4287067f3a686072dcbd238f779d1ec58dba4ea33c70cc7eebd",
+      "status": "reviewed",
+      "translation": "- **`anchor = \"center\"`（中图）：** 让名称停靠在标尺中段外侧（`side = \"negative\", offset = 5 mm`）。适合流带稀疏、走廊开阔的概览图，但须留出足够外偏距离以免碰上刻度或外挂轨带。\n"
+    },
+    "7": {
+      "source_sha256": "fb54ed7cef6863d2ea8e61a8602620383fa0de6a06f5963862b8e5e734f2944c",
+      "status": "reviewed",
+      "translation": "- **`anchor = \"end\"`（右图）：** 把名称落在 `pos = L` 箭头*下方*（`offset_along = 5 mm`）。适合上方紧挨大图标题或分面条带的情况——只需保证相邻序列 `gap` 足够宽（`>= 12 mm`），防止第 1 条底标蹭到第 2 条顶刻度！\n"
+    },
+    "8": {
+      "source_sha256": "3cad7a3235655d354558fcea8611cd0ea8ab96980432afe86c858152d98b41d7",
+      "status": "reviewed",
+      "translation": "留意 `R/coord-sankey.R` 内置的一处细节：在竖排 `axis = \"y\"` 桑基图上若未显式设置 `orientation = \"horizontal\"`，投影后的序列名默认顺着竖轴平行排布。凡遇到超过 `4–5` 个字符的真实登录号（如 `MT108731.1`），务必像 `sankey-intermediate` 和 `case-sankey.R` 那样显式指定 `label_layout = label_fixed(orientation = \"horizontal\", ...)` 并配左列 `hjust = 1`、右列 `hjust = 0`，阅读才最为舒展！\n"
+    },
+    "9": {
+      "source_sha256": "5e223d59d0b139e4d4e0256b10a3b100afcd239d7338c1f03273a22ead90fa4d",
+      "status": "reviewed",
+      "translation": "## 用折线引线将精选关键基因向外排布 {#subset-elbow}\n"
+    },
+    "10": {
+      "source_sha256": "de08e79d85a1daeb09a583f4a88fa590ad0774394ebc22d2504c406a5485f289",
+      "status": "reviewed",
+      "translation": "当基因组包含几十个 CDS 且其中一半只是 `\"hypothetical\"` 时，让 **`geom_gene(id = \"genes\")`** 完整保留**全部**基因上下文，再将标签表筛选为重点子集（`key_labels <- genes[genes$name != \"hypothetical\", ]`），通过稳定键 **`feature_id`** 将 **`left_labels`** 朝外向左推（`side = \"negative\", hjust = 1`）、**`right_labels`** 朝外向右推（`side = \"positive\", hjust = 0`）：\n"
+    },
+    "12": {
+      "source_sha256": "09f821c68c9a279c58c4d61aad4b686d7b029ae723016846966f1b3f17dfd783",
+      "status": "reviewed",
+      "translation": "仔细欣赏成图中体现的两项细腻设计：\n"
+    },
+    "13": {
+      "source_sha256": "3156428c3115aa427709f06e380acf51e5c71497991bf3d26446a56caa052559",
+      "status": "reviewed",
+      "translation": "1. **双翼对称且中央走廊彻底留空：** **`recA`**、**`dnaN`** 与 **`parA`** 利落水平排列在双列外侧，把中间全部空间干干净净留给同源流带！\n"
+    },
+    "14": {
+      "source_sha256": "54e6c2cada04525ed282e09db62ebe191eb2b038db930aefd0ec3202da1d4637",
+      "status": "reviewed",
+      "translation": "2. **自动虚线引线诚实提示跨脊骨连接：** 留意左列的 **`recA`**、**`dnaN`** 与右列的 **`parA`**：由于它们位于骨架另一侧的基因上，`ggchord`（`segment_linetype = \"auto\"`）会**自动把跨过骨架的那段引线切为虚线**，让读者一眼看懂引线是绕过脊骨连向对侧箭头，而非误指近侧特征！\n"
+    },
+    "15": {
+      "source_sha256": "915cd52e0a30724e0efb5672f50382ecd1a20e2ff6d1bfb5339f4917329a09cd",
+      "status": "reviewed",
+      "translation": "## 带自动折行的 `label_repel()` 与手工精排 `label_fixed()` 对比 {#repel-vs-fixed}\n"
+    },
+    "16": {
+      "source_sha256": "13934ba0ee37a15f39a71186e27ef9a7aaaef90f69a8334b1bf0b32914775d74",
+      "status": "reviewed",
+      "translation": "| 布局策略 | 最适用场景 | 核心参数 | 取舍 |\n"
+    },
+    "17": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "18": {
+      "source_sha256": "4cbf0f11b1572297d81eec950e03e928fc83440e897441b94b1950be0b927d99",
+      "status": "reviewed",
+      "translation": "| `label_repel(arrangement = \"local\", fit = \"wrap\", ...)` | 正式多基因桑基图（`10–30` 个 CDS，如 `case-sankey.R`） | `orientation = \"horizontal\"`、`wrap = 22`、`max_lines = 3`、`padding = 1` | 无需手工算坐标，自动适应画布宽度 |\n"
+    },
+    "19": {
+      "source_sha256": "ec173938d7b565a0a3238aad9a6707b08dbc9bf2c6b767f65bd400abc8e8807f",
+      "status": "reviewed",
+      "translation": "| `label_fixed(orientation = \"horizontal\", ...)` | 序列标题或少数精选标注 | `offset_along`、`side = \"negative\"` / `\"positive\"`、`offset` | 毫米级精确可复现 |\n"
+    },
+    "20": {
+      "source_sha256": "468b029eab95c2b81566e8105bb3ec7e14bd1aec6f3feb2bb629045f4353525d",
+      "status": "reviewed",
+      "translation": "留意 `case-sankey.R` 中 `fit = \"wrap\", wrap = 22, max_lines = 3` 的巧思：与其把长酶名硬压成几乎看不见的 `2 pt` 小字，`label_repel()` 会把它们自动折成工整的三行短块，并沿双翼整齐向外对齐（左侧 `hjust = 1`、右侧 `hjust = 0`）。\n"
+    },
+    "21": {
+      "source_sha256": "1a14643339544ab2c6b37fe8dcd4f01714f3dc5fcb1b2eb7f9205e8cb7a208bc",
+      "status": "reviewed",
+      "translation": "## 为何 `fit = \"labels\", clip = \"off\"` 在镜像双列中格外关键 {#symmetric-margins}\n"
+    },
+    "22": {
+      "source_sha256": "75ae1cdf79e066a2d20069af3d58f089e9e38b89ca760d7b60b1adf967d80d45",
+      "status": "reviewed",
+      "translation": "与只在右侧外伸标签的单列图不同，镜像桑基图同时向**左右相反两翼**（或 `axis = \"x\"` 下的**上下两端**）外伸文字。在末尾固定加上 **`coord_sankey(..., fit = \"labels\", clip = \"off\")`** 会启用 `ggchord_sankey_label_limits()`，为双侧分配**均衡对称的边距预算**，防止任意一侧文字溢出 PDF 边界或把另一侧挤压扁平。\n"
+    },
+    "23": {
+      "source_sha256": "9499ced080eada78a0c8fad735e3e3ade995e4019104281ce878fefecd9a43d4",
+      "status": "reviewed",
+      "translation": "## 桑基图标签定稿前四项检查 {#labels-checklist}\n"
+    },
+    "24": {
+      "source_sha256": "4bac7089e8f57e36e8ca209f1d93f390f38cb5746052bf41e034dc62497137b1",
+      "status": "reviewed",
+      "translation": "1. **左列外侧 = `side = \"negative\", hjust = 1`；右列外侧 = `side = \"positive\", hjust = 0`：** 每张 `axis = \"y\"` 图都记牢这对镜像口诀。\n"
+    },
+    "25": {
+      "source_sha256": "9d852fee3318bd4293ccaca92abb3c004e385e4aa96d06b5d71f5e7969c0ca65",
+      "status": "reviewed",
+      "translation": "2. **在 `geom_gene_label()` 上给基因箭头加引线时首选 `anchor = \"tail\"`**（如 `case-sankey.R`），让所有引线整齐从箭头尾部出发而不扎进箭尖。\n"
+    },
+    "26": {
+      "source_sha256": "5904494a772d427f4dde6e343638733fa083de4c57bdfbfb75b116a9ac6c0869",
+      "status": "reviewed",
+      "translation": "3. **核对 `layer = \"genes\"` 与 `id = \"genes\"` 一一匹配**，且两层都在 `aes()` 中映射了稳定 `feature_id` 键。\n"
+    },
+    "27": {
+      "source_sha256": "921871088aae6b0affc8120a41c707ede7f89b5b4b0b3711344b0d6d6c6358ee",
+      "status": "reviewed",
+      "translation": "4. **混排 `anchor = \"start\"`/`\"end\"` 标题与密集外翼标签时留足 `layout_sequences(gap = 16–20)`**，避免上下相邻序列互相蹭边。\n"
+    },
+    "28": {
+      "source_sha256": "9d91b0e6537f2e6beaf628ca184491d5ba4a13ef8a5b7620e1a93fe67589b183",
+      "status": "reviewed",
+      "translation": "## 撞线、反转与裁切标签快速排查 {#labels-troubleshoot}\n"
+    },
+    "29": {
+      "source_sha256": "a1e66a5aea497941bc7f4b9cf0c0fbf3c61c6edfa092ed2bfc63998e2c950799",
+      "status": "reviewed",
+      "translation": "- **长基因名闯进了中央流带走廊：** 检查是否写反了 `side`（左列 `left:` 须 `\"negative\"`，右列 `right:` 须 `\"positive\"`）与 `hjust`（左 `1`、右 `0`），确保文字向走廊*外侧*展开。\n"
+    },
+    "30": {
+      "source_sha256": "77a8a00e4cc95e4e135a6d12be0541ea3617c9abd0ac5c915fa5ff34721a00f7",
+      "status": "reviewed",
+      "translation": "- **左右边缘长登录号被裁断：** 在 `coord_sankey()` 中补上 `fit = \"labels\", clip = \"off\"`；若总宽超限，可适当减小 `column_gap` 或增大 `ggsave(..., width = ...)`。\n"
+    },
+    "31": {
+      "source_sha256": "4aa10b3ca4e54a510aa3a5bf69da6fc95edeaf4e8fd544b65474d0b16e346666",
+      "status": "reviewed",
+      "translation": "- **序列标题叠在竖直脊骨线上：** 将 `label_layout` 改为 `label_fixed(orientation = \"horizontal\", side = if (col == \"left\") \"negative\" else \"positive\", offset = 2.5)` 并配左 `hjust = 1`、右 `0`。\n"
+    },
+    "32": {
+      "source_sha256": "355b886f603f6b11b962c490aa93e43dc6650731e89ceb35bbdf54d1a8852080",
+      "status": "reviewed",
+      "translation": "- **个别基因出现意料之外的虚线引线：** 这是 `segment_linetype = \"auto\"` 的正常提示，说明该基因位于骨架对侧；若希望统一实线，显式传入 `segment_linetype = \"solid\"` 即可。\n"
+    },
+    "33": {
+      "source_sha256": "e7dd130c7e89b533982e61e11f444d09224909d604a5353728b390e8399513f4",
+      "status": "reviewed",
+      "translation": "## 横排 `axis = \"x\"` 模式下的外翼标签对齐规律 {#horizontal-labels}\n"
+    },
+    "34": {
+      "source_sha256": "c3a0f1d93d95119560301f8ca2ed8872b45b8cebf698c285067d33567f545fe5",
+      "status": "reviewed",
+      "translation": "一旦把桑基图旋转成**横向双排**（`coord_sankey(axis = \"x\")`），外翼标签的展开方向也会随骨架同步旋转 `90°`：**上方查询排**（`\"left:<seq_id>\"`）应把标签*向上*推离走廊，**下方目标排**（`\"right:<seq_id>\"`）则应把标签*向下*推离走廊。继续在 `label_repel()` 或 `label_fixed()` 内保持 `orientation = \"horizontal\"` 以利从左向右阅读，并配合上排 `vjust = 0`、下排 `vjust = 1`，使多行折行描述严格朝页边空白生长，绝不侵入中央流带！\n"
+    },
+    "35": {
+      "source_sha256": "82124ce6d358cff0e098637d9713db42a3121d3374ee183810b48e92ad9827f2",
+      "status": "reviewed",
+      "translation": "## 在真实病毒蛋白组上平衡 `offset`、`padding` 与 `wrap` {#wrap-tuning}\n"
+    },
+    "36": {
+      "source_sha256": "1e9d2f4c4da74b7e85f0809d3e2fd37c499e9a604d7ee411f3667a9b76e5b34c",
+      "status": "reviewed",
+      "translation": "参考四基因组旗舰案例 `case-sankey.R` 在 `4` 条噬菌体上排布 `16` 个完整蛋白名称的黄金参数组合：**`offset = 7`**（距骨架 `mm`）、**`padding = 1`**（标签框间距 `mm`）、**`fit = \"wrap\", wrap = 22, max_lines = 3`**，以及纤细柔和的引线 **`segment_linewidth = 0.18, segment_colour = \"#767A73\"`**。这组比例让每个名称稳稳紧跟所属 CDS，又避免了粗黑蜘蛛网似的干扰线条。如果画布从 `12 in` 收窄至 `8 in`，只需将 `wrap` 缩紧到 `16–18` 字符并略微减小 `column_gap`，折行文字块就能安稳留在左右两缘之内。\n"
+    },
+    "37": {
+      "source_sha256": "0631ee79bb7bfa052db053fd9f123b9c3dfe35b7e8535bae408dc59a32ddc5da",
+      "status": "reviewed",
+      "translation": "## 为什么筛选关键标签远胜过把字号缩成蚂蚁大小 {#label-curation}\n"
+    },
+    "38": {
+      "source_sha256": "bed7f92800ebb36a85abc9b5e09d14388f23f3623110dbbd43d7cbf29096545a",
+      "status": "reviewed",
+      "translation": "千万别靠 `size = 1.6` 来强行塞下 40 个 `\"hypothetical protein\"` 标签。正确做法是：**在 `geom_gene()` 里完整保留全部 CDS 箭头**以忠实呈现基因组上下文，只在标签表里精选有生物学意义的标记基因（如 `!grepl(\"hypothetical|uncharacterized\", anno, ignore.case = TRUE)`），同时维持舒适可读的字号（`size = 3.0–3.5`）。读者宁愿一眼看清五个干净利落的地标基因，也绝不想在四十个微不可辨的墨点里费力辨认！\n"
+    },
+    "39": {
+      "source_sha256": "69fb00ab43d29cd4c0df53c4cf5d1d4f2999d46a32c14bad42f8b9cf385e3460",
+      "status": "reviewed",
+      "translation": "## 确保 PNG、PDF 与 SVG 三端导出的标签同样锐利 {#label-export}\n"
+    },
+    "40": {
+      "source_sha256": "0a3ec3eeaebf5274f045e16e3c7e6b07a00d28f2e11b3af9cc869ebaf7728766",
+      "status": "reviewed",
+      "translation": "不同图形设备（普通 `png()`、`pdf()` 与 `svglite()`）对字体宽度的测算略有微妙差异。投稿前务必用**完全一致的目标设备与尺寸**调用 `measure_ggchord_layout(p, width = ..., height = ..., units = \"mm\", device = \"pdf\")`，就能提前揪出擦边裁切隐患，确保矢量稿与位图预览丝毫不差。\n"
+    },
+    "41": {
+      "source_sha256": "ea84b778edff06cc0b2379ce9354f3cf57a914f179a292d3de9b6e5ff4f50b03",
+      "status": "reviewed",
+      "translation": "## 在 `geom_gene_label()` 上区分 `anchor = \"tail\"` 与 `\"center\"` {#gene-anchor-choice}\n"
+    },
+    "42": {
+      "source_sha256": "a9be4f2798d61a9bc9c2f370d0f593bb6279e6dbbacf0a2b29dadf399140d57f",
+      "status": "reviewed",
+      "translation": "在 `coord_sankey()` 中把水平外翼标签连回竖直 CDS 箭头时，**`anchor = \"tail\"`**（见 `case-sankey.R`）会把每根折线引线优雅地锚定在箭头尾部外缘，避免戳穿尖锐箭头——当相邻两条对向基因“头碰头”排布时尤其干净利落。相比之下，**`anchor = \"center\"`**（`sankey-label-subset-elbow` 采用的默认模式）则最适合基因间距开阔的精选子集，让水平短引线直指每个基因实体正中。\n"
+    },
+    "43": {
+      "source_sha256": "d7b177c5dc7954c2a76d9d78c9c0689529d50e5ee36d2108764084d8e527ecaf",
+      "status": "reviewed",
+      "translation": "## 桑基图字体排版定稿前的十秒钟快速巡检 {#typo-check}\n"
+    },
+    "44": {
+      "source_sha256": "ee6a4948b998c21411e2c72bbc331a3f35a9650919a282fc1fb4120fd3918e05",
+      "status": "reviewed",
+      "translation": "把桑基图发给合作者审阅前，目光从上至下快速扫过**左右两翼外侧**：确认左列文字没有越界探进 `column_gap` 中央走廊流带、右列登录号没有蹭到画布右边缘、多行折行描述没有被 `max_lines` 生硬截断，以及每一根引线都毫无歧义地指回目标基因而未悄然跨过两条拥挤车道。保留 `segment_linetype = \"auto\"`，让跨脊骨引线诚实地以清爽虚线提示对侧归属！\n"
+    },
+    "45": {
+      "source_sha256": "f5e976238ca5439b6b483f000fa5a2ed6a0c2128598f55dfbb5b2fcd67384c00",
+      "status": "reviewed",
+      "translation": "当最终导出的桑基图承载超过 15 条折行基因名时，不妨借鉴旗舰案例 `case-sankey.R` 采用柔和的暖米纸底色（`#FFFCF5`）并配以低对比 `#767A73` 折线引线，这样密集文字无论在纸质期刊还是电脑 PDF 阅读器里都显得清爽耐看、毫无眩光疲劳。最后在主标题下方补上一句简明副标题交代源基因组与筛选口径，整张图的发表级质感便水到渠成。\n"
+    },
+    "46": {
+      "source_sha256": "9c63a76c7185ecaf1ee56181308017effcc1a4b039eb37753428e5be4d85b3b2",
+      "status": "reviewed",
+      "translation": "日后若需为更窄的期刊栏宽返修插图，建议优先适度收紧 `wrap` 折行宽度与 `offset` 离轴偏移，而不是第一时间猛降字号，这样最终印刷成稿中的每一个基因名依然端庄易读、毫不费眼。\n"
+    },
+    "47": {
+      "source_sha256": "b178e2fc0eec7f4594d8398ac2b73051fdfcd848b6837181ec61c4066ab53177",
+      "status": "reviewed",
+      "translation": "养成这一简单习惯，就能在各种期刊宽高比下让镜像双列两侧的文字同时保持干净清晰、毫不拥挤，省去反复手工挪动偏移的繁琐步骤。\n"
+    }
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "source_sha256": "40afd811433a16f65cd63e36974402df9826ecc2b2a2c268e2e63a94265a05f3",
+  "blocks": {
+    "0": {
+      "source_sha256": "715b18918a9a40f701cc41dc9f3bad1bd0dd441e9620404bbe363292ea60f2b5",
+      "status": "reviewed",
+      "translation": "因为在桑基双列图中每条序列都会镜像出现两次（查询列一次、目标列一次），清爽的**骨架形态**与克制的**刻度排版**所带来的清晰度收益也会翻倍。如果在杂乱的双列四面全都画满深色粗刻度，画面很快就会被墨迹淹没；反之，将合适的 `geom_seq(shape = ...)` 与定向 `guide_seq_axis(sequences = ...)` 及切向跟随刻度旋转搭配起来，就能立刻呈现教科书级的干净读感。\n"
+    },
+    "1": {
+      "source_sha256": "ead2e926b018f4bc6707893bb0773124181bbd9c7bf6233763db66e7ca6b6791",
+      "status": "reviewed",
+      "translation": "## 在镜像双列上对比四种骨架轮廓 {#shapes}\n"
+    },
+    "2": {
+      "source_sha256": "ee541c79aff4c36dff4113c0726948d655ddd09c8d590c34dec7f6a47180824c",
+      "status": "reviewed",
+      "translation": "`ggchord` 在查询列与目标列上完全一致地支持全部四种标准骨架形态，且绝不改变线性 `1..L` 坐标对齐。下面在同一组双序列布局上并排比较 **`shape = \"line\"`**、**`shape = \"band\"`**、**`shape = \"double\"`** 与 **`geom_seq_arrow(..., marker_count = 3)`**：\n"
+    },
+    "4": {
+      "source_sha256": "2d19004a66bf1c1a77a433d7a5f5abc9ad83a4cbd68be07cc7ac186ff506abf4",
+      "status": "reviewed",
+      "translation": "根据你想突出的生物学重点选用对应轮廓：\n"
+    },
+    "5": {
+      "source_sha256": "babf66ead922290db91f2009ec8a258eb83302a8724e9cb125ff8b532d04953a",
+      "status": "reviewed",
+      "translation": "- **`shape = \"line\"`（左上）：** 纤细的单线脊骨，为中央走廊、分链基因车道与外挂轨带留出最大空白——密集多基因组图最推荐的克制选择。\n"
+    },
+    "6": {
+      "source_sha256": "fcb0832013597d0e5b2b569698c3dc8f77331167529cb4deb509a759d59f29ca",
+      "status": "reviewed",
+      "translation": "- **`shape = \"band\"`（右上）：** 具有物理宽度 `thickness`（`mm`）的实心色带，内部响应 `fill` 填充、外框响应 `colour` 描边。适合直接把染色体类别、序列身份或焦点强调编进骨架本身。\n"
+    },
+    "7": {
+      "source_sha256": "b817b2c616b06bc0baeeba747e1c3f101be652ef76e716893c9a8dae3fac9401",
+      "status": "reviewed",
+      "translation": "- **`shape = \"double\"`（左下）：** 绘制平行双链线条以显式象征双链 DNA（`thickness = 2.6 mm` 可让双链在左右两列上都清晰分开不粘连）。\n"
+    },
+    "8": {
+      "source_sha256": "f0c50f0db1b6c54d0e51f061bacdea9454d5aea97efaed0f1a3d7ae5bc7e0477",
+      "status": "reviewed",
+      "translation": "- **`geom_seq_arrow(..., marker_count = 3)`（右下）：** 沿每条骨架均匀重复绘制 3 枚方向箭头，让读者即便在中段被密集流带或注释遮蔽时也能一眼看清 `1 → L` 方向。\n"
+    },
+    "9": {
+      "source_sha256": "5178327d8b52f88df0a54ba7d1a0680113c292316746e5b6194939d96c941ea1",
+      "status": "reviewed",
+      "translation": "牢记属性分工：**一维线条（`\"line\"`、`\"double\"`、`geom_seq_arrow()`）只响应 `colour`，而填充多边形（`\"band\"`）内部响应 `fill`**（`colour` 仅画外描边）。给 `shape = \"line\"` 映射 `fill = seq_id` 不会出现任何变色效果。\n"
+    },
+    "10": {
+      "source_sha256": "feb677810f4d41a4a87ae59de84968996f0f043724906e9985d731b62c52cb3c",
+      "status": "reviewed",
+      "translation": "## 用 `guide_seq_axis(sequences = ...)` 只高亮焦点序列坐标轴 {#subset}\n"
+    },
+    "11": {
+      "source_sha256": "9f311651c1dd61d85c1a8c6a55f2693618a2bba30fb5e7fef643cb27d685ac19",
+      "status": "reviewed",
+      "translation": "在将 **`Focal`** 对比至 **`Partner`** 的桑基图里，给每条序列都印上同样深粗的刻度只会平添冗余墨迹。在 `scale_seq_continuous()` 中传入 **`guide_seq_axis(sequences = \"Focal\", side = \"negative\", theme = ...)`**，即可**只**在 `Focal` 上绘出暖赤陶色高亮刻度，同时让 `Partner` 保持干爽无刻度：\n"
+    },
+    "13": {
+      "source_sha256": "a010de21d4dab90d655562787748157a155e99795417729c5d0f8409d5aef8d0",
+      "status": "reviewed",
+      "translation": "记牢 `guide_seq_axis()` 的严格校验契约：**局部 `theme = theme(...)` 只接受标准 ggplot2 坐标轴元素——`axis.line`、`axis.ticks`、`axis.ticks.length`、`axis.text` 与 `axis.title`**（绝不接受 `ggchord.axis.*`）。在竖排 `axis = \"y\"` 中设 `side = \"negative\"` 会把高亮标尺安全安放在远离走廊流带的外侧（镜像双列上的两份 `Focal` 副本会同步获得一致的高亮刻度）。\n"
+    },
+    "14": {
+      "source_sha256": "5675808fef5be947f45447f69595b937951b71b0761349978f086e53f05d9857",
+      "status": "reviewed",
+      "translation": "## 在弯曲轨道上对比 `\"horizontal\"`、`\"parallel\"` 与 `\"perpendicular\"` 刻度朝向 {#orientation}\n"
+    },
+    "15": {
+      "source_sha256": "76ce0a4c68a26cb66e93ebb34c3239d403b526de5a9a2ff16be267ba38023087",
+      "status": "reviewed",
+      "translation": "`R/coord-sankey.R` 内部有一处相当讲究的几何细节——**`ggchord_sankey_bent_ticks()`**：一旦 `curvature != 0`，自动刻度会按物理单位重新计算局部法向量并紧贴可见曲线切线旋转，包括首尾端点！下面在弯曲的 `48,000 bp` / `36,000 bp` 轨道上并排对照 **`orientation = \"horizontal\"`**、**`\"parallel\"`** 与 **`\"perpendicular\"`**：\n"
+    },
+    "17": {
+      "source_sha256": "773d6bf957e84f22be2c42520299fbf16c783a799296c8a1bf79476ef9ac79c1",
+      "status": "reviewed",
+      "translation": "逐一观察三幅图，挑出最契合你数据密度的朝向：\n"
+    },
+    "18": {
+      "source_sha256": "3413b372f047fc8f326dd1eaa3e8931142df7f746c0d48b9e5959faaec057059",
+      "status": "reviewed",
+      "translation": "- **`orientation = \"horizontal\"`（左图）：** 不管轨道怎么弯曲，数字始终水平直立，符合标准 Y 轴阅读习惯；只需给短序列留足纵向高度，防止相邻带逗号长数字（`40,000`）互相贴近。\n"
+    },
+    "19": {
+      "source_sha256": "613402a904f142fff4509e84c823e64dc656e4d665234278fbfd2296901089a6",
+      "status": "reviewed",
+      "translation": "- **`orientation = \"parallel\"`（中图）：** 让刻度文字贴着可见弯轨切线顺排（并自动保持正读不倒立），因此 `\"parallel\"` 占宽最小，最适合修长、弯曲或外侧边距紧凑的轨面。\n"
+    },
+    "20": {
+      "source_sha256": "64f9d6a48ef830f53c5237e26d4be119606d62bbac5db6c07c67be31e6f2ca0d",
+      "status": "reviewed",
+      "translation": "- **`orientation = \"perpendicular\"`（右图）：** 让数字垂直法向向外伸展，在短数值（`1`、`50`、`100`）时尤为利落；但面对 `48,000` 这类宽数字会更明显地向两侧外探。\n"
+    },
+    "21": {
+      "source_sha256": "ca3d4b6698c4721f5485a09c65a160ac4f83a11cf9f4717b1e8d27ea70bcaf9a",
+      "status": "reviewed",
+      "translation": "凡序列超过 `10,000 bp`，配合 `scale_seq_continuous(labels = scales::label_number(scale = 1e-3, suffix = \" kb\"))` 把 `48,000` 缩短为 `48 kb`，在任何朝向下都能立刻削减近一半占宽！\n"
+    },
+    "22": {
+      "source_sha256": "580a4c217b63579732ec77dd03ebafb663c374175099b4ce8ee96777611e3723",
+      "status": "reviewed",
+      "translation": "## 把刻度安放在远离流带与外挂轨带的安全一侧 {#side}\n"
+    },
+    "23": {
+      "source_sha256": "941920414d0b1445d5c46d585a112c6aadb6408d210cc8ca7bcdc2f4193cb9af",
+      "status": "reviewed",
+      "translation": "竖向骨架（`axis = \"y\"`）天然带有左右两侧：**`side = \"negative\"`**（左侧）与 **`side = \"positive\"`**（右侧）。由于流带通常从左列向右（`positive` 侧）流出、自左向右（`negative` 侧）落入右列，排布刻度时建议留意两点：\n"
+    },
+    "24": {
+      "source_sha256": "287c5259a3ff8e14b733ffe4de8ecdafdb919db4b6b716dc8cbb9b58627afca7",
+      "status": "reviewed",
+      "translation": "1. **有意识地选择 `guide_seq_axis(side = \"negative\")` 或 `\"positive\"`：** 当外翼挂有长基因描述（如 `case-sankey.R`）时，把柔和浅色刻度放在不易冲突的一侧并适当稀疏断点（`breaks = pretty_breaks(4)`），能大幅减少撞字风险。\n"
+    },
+    "25": {
+      "source_sha256": "c8589ce49fbb9655770838b567ec35a924bd3ff289c644ab4dd2915fca8f07a6",
+      "status": "reviewed",
+      "translation": "2. **纯拓扑示意图干脆隐藏冗余刻度：** 在专门演示支系分组、`column_gap` 或流带路由的图中（如 `sankey-column-gap`、`sankey-groups-gap`），使用 `scale_seq_continuous(guide = \"none\")` 收起多余数字，底层坐标映射依然 100% 精确生效。\n"
+    },
+    "26": {
+      "source_sha256": "30d28cda0543867c10014ff61c4d9ea95f3b48c69b9a88db231f10a4230d3a62",
+      "status": "reviewed",
+      "translation": "## 桑基图骨架与坐标轴参数速查表 {#axis-table}\n"
+    },
+    "27": {
+      "source_sha256": "0846487d6ca8d58a0a43cfc6bd778ad46f2601653d637a3e8729b27fd9bf81d9",
+      "status": "reviewed",
+      "translation": "| 控制参数 | 所属函数 | 关键取值 / 单位 | 视觉结果 |\n"
+    },
+    "28": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "29": {
+      "source_sha256": "90284f509513fce32792a23cc449b545ea69487a6ae3ec0f0376eed4495c175c",
+      "status": "reviewed",
+      "translation": "| `shape` | `geom_seq()` | `\"line\"`、`\"band\"`、`\"double\"` | 切换镜像双列骨架形态 |\n"
+    },
+    "30": {
+      "source_sha256": "f8408039277adeaafbbd65fe9274943fd7195fa131d96da8df7420e5856d0335",
+      "status": "reviewed",
+      "translation": "| `thickness` | `geom_seq()` | `mm`（标量或命名 `seq_id`） | 控制 `\"band\"` 宽度或 `\"double\"` 间距 |\n"
+    },
+    "31": {
+      "source_sha256": "33fc76dc9e87fc2847240358ec6d1de60c1eeb9b4f79e679ea919b8a488a16c0",
+      "status": "reviewed",
+      "translation": "| `marker_count` | `geom_seq_arrow()` | 正整数（如 `3`） | 沿每列重复绘制方向箭头数量 |\n"
+    },
+    "32": {
+      "source_sha256": "516ac11d1d063f43e5d46a61d7b541a22778cafa372d98251d62af4cda2100e6",
+      "status": "reviewed",
+      "translation": "| `sequences` | `guide_seq_axis()` | `seq_id` 字符向量 | 限定仅在选中序列上渲染刻度 |\n"
+    },
+    "33": {
+      "source_sha256": "5995aef9fe7a0719341b39361f48d55ee234300efd1ac17fe810b84e473a02bf",
+      "status": "reviewed",
+      "translation": "| `side` | `guide_seq_axis()` | `\"positive\"`、`\"negative\"`、`\"auto\"` | 选择标尺刻度停靠在哪一侧 |\n"
+    },
+    "34": {
+      "source_sha256": "05c299190d50c060f1aaa702549467f3db975144ddd1a0fbae567543003dbdfe",
+      "status": "reviewed",
+      "translation": "| `orientation` | `guide_seq_axis()` | `\"horizontal\"`、`\"parallel\"`、`\"perpendicular\"` | 控制直线或弯轨上刻度文字旋转 |\n"
+    },
+    "35": {
+      "source_sha256": "4244b9011038b0ebbf71a3073c50af6cf8eb6669dfca0f133b5ee34889fbf1cf",
+      "status": "reviewed",
+      "translation": "| `theme` | `guide_seq_axis()` | `axis.line`、`axis.ticks`、`axis.ticks.length`、`axis.text`、`axis.title` | 局部定制选中轴样式 |\n"
+    },
+    "36": {
+      "source_sha256": "4ac47b8637152c6193f5485e287edd5cb1b518e6becc6eab46143796b3eb8f2d",
+      "status": "reviewed",
+      "translation": "## 常见骨架与刻度陷阱排查 {#axis-troubleshoot}\n"
+    },
+    "37": {
+      "source_sha256": "1df1985631f961a0c2c99c8704386d980774b598501f691a2a7a648678398015",
+      "status": "reviewed",
+      "translation": "- **`guide_seq_axis(theme = ...)` 报不支持的元素名：** 仅允许使用标准 ggplot2 轴元素名（`axis.line`、`axis.ticks`、`axis.ticks.length`、`axis.text`、`axis.title`），绝不可写 `ggchord.axis.*`。\n"
+    },
+    "38": {
+      "source_sha256": "eb9d47aa623a7af917b68b1c48e872163b00efd013b5c947c0acad0dff6b1020",
+      "status": "reviewed",
+      "translation": "- **给 `geom_seq(shape = \"line\")` 映射 `fill = seq_id` 无变化：** 线条只读 `colour`；如需填充矩形色带请改用 `shape = \"band\"`。\n"
+    },
+    "39": {
+      "source_sha256": "2b15e6d22761d0548b9ce49513bfeb2f53bb469c898f338320b4cfa6f0b820cc",
+      "status": "reviewed",
+      "translation": "- **方向箭头被高密度同源流带盖住：** 在 `geom_seq_arrow()` 中调大 `marker_count = 3`，并确保骨架层写在 `geom_link_ribbon()` *之后*。\n"
+    },
+    "40": {
+      "source_sha256": "ff163c1dbd80b328ca3219a712120d6f527eb868387665c50c1a1a8a23d9cd78",
+      "status": "reviewed",
+      "translation": "- **宽刻度标签撞上外侧基因描述：** 把标签格式化为千碱基（`scales::label_number(scale = 1e-3, suffix = \" kb\")`），或在 `scale_seq_continuous()` 中减少 `breaks` 数量。\n"
+    },
+    "41": {
+      "source_sha256": "fa5fb812bb7294a5317676c0816a71a307a2cd779c7379d7e8f6a1aa5bc08f0a",
+      "status": "reviewed",
+      "translation": "- **弯轨（`|curvature| > 0.30`）端点刻度倾斜别扭：** 把 `curvature` 收敛至 `0.10–0.20`，并对照 `orientation = \"horizontal\"` 与 `\"parallel\"` 挑出最顺眼的读数角度。\n"
+    },
+    "42": {
+      "source_sha256": "732137f8267d88b32d6cf498b5d305d97301e47f2a28b177f97378f33b0c6104",
+      "status": "reviewed",
+      "translation": "## 用 `shape = \"band\"` 让镜像骨架直接承载分类图例 {#band-semantics}\n"
+    },
+    "43": {
+      "source_sha256": "f9ac61bd3fd5aea695b6d89ece733e6b21ec380ac888b27296fa2200c0490e14",
+      "status": "reviewed",
+      "translation": "在涉及多个**分类群、宿主属或质粒复制子类型**的跨物种比较中，把细线换为 **`geom_seq(shape = \"band\", thickness = 3.2, colour = \"grey25\")`**，能让镜像双列本身化作一目了然的语义色条。由于查询端与目标端共享严格对应的 `fill` 色值，哪怕站在学术会议室最后一排，观众也能瞬间分辨同组内匹配（两端同色）与跨组水平转移（两端异色）。唯独记得：一旦在 `geom_seq()` 上启用 `fill` 映射，请务必用 `scale_for(..., layers = \"hits\")` 隔离连带的连续 `fill = identity_pct` 标度，防止离散骨架配色与连续一致性渐变互相冲突！\n"
+    },
+    "44": {
+      "source_sha256": "10307a75cc5f29329620f47887915c44007149dcc944c9df99bef6f1addb8d2f",
+      "status": "reviewed",
+      "translation": "## 在基因组坐标上保持清晰可信的端点刻度 {#endpoint-breaks}\n"
+    },
+    "45": {
+      "source_sha256": "7096ba65f953f334cdf896d225db2709eed28116ed680fa7c37fbf941e6d7707",
+      "status": "reviewed",
+      "translation": "区分新手标尺与投稿级标尺的一个细节，是读者能否一眼看清序列真实起止长度：若 `scale_seq_continuous()` 默认刻度只停在整齐的 `20,000`、`40,000`、`60,000`，读者根本猜不出一条噬菌体究竟终止于 `60,000 bp` 还是 `64,323 bp`。配合 `labels = scales::label_comma()` 并确认首尾端点（`1` 与 `L`）完整呈现，能让读者在镜像双列上立即读出真实分子边界。当某条参考轴旁边紧挨着密集基因簇时，适当减少断点数量或改为 `orientation = \"parallel\"`，即可让端点数字清爽落位而不蹭到 CDS 箭头。\n"
+    },
+    "46": {
+      "source_sha256": "6ef2b94668aff0646beab0646b559536db8be8db88812558c8c9c6c4b726c92a",
+      "status": "reviewed",
+      "translation": "## 为什么 `geom_seq_arrow()` 图层顺序保护了翻转线索 {#arrow-order}\n"
+    },
+    "47": {
+      "source_sha256": "9c424764946bef4feaf2bf8237bc2d48b03fe9ee3e58f202c336cf7661b64ca3",
+      "status": "reviewed",
+      "translation": "在 `+` 图层链中，请始终把 `geom_seq_arrow()` 写在 `geom_link_ribbon()` 与 `geom_seq_region()` 的*后面*。一旦半透明黄色连带盖在了骨架箭头之上，`pos = L` 尖头对比度就会骤降，读者很容易漏掉某条基因组关键的 `orientation = -1` 反向翻转信号。面对厚重连带和密集基因组时，顺手加上 `marker_count = 3`，就能确保重复方向箭头在每个无遮挡间隙里清晰可见。\n"
+    },
+    "48": {
+      "source_sha256": "9a067610906b44eefa0bff7e400d735cbeb8e4309d93a14a6fab4ef23c40c4ab",
+      "status": "reviewed",
+      "translation": "## 用 `marker_count` 与 `linewidth` 均衡长短骨架的方向标记密度 {#marker-balance}\n"
+    },
+    "49": {
+      "source_sha256": "b9ddaa97aa1977e3be85136e22e3645241a86d12623ff6f4b05ff851c1fbb5f5",
+      "status": "reviewed",
+      "translation": "当把 `64 kb` 噬菌体与 `32 kb` 噬菌体并排放在同一列时，统一设置 `marker_count = 3` 会让短骨架上的方向箭头明显比长骨架排得更密。想在长度不一的分子之间保持克制统一的视觉节奏，可将 `geom_seq_arrow()` 保持纤细（`linewidth = 1.0–1.2`）：较短序列只需保留**默认单个终端箭头（`marker_count = 1`）**，而仅在修长弯曲或被密集流带遮蔽的长骨架上启用 `marker_count = 3`，确保读者在中段也能随时辨认方向。\n"
+    },
+    "50": {
+      "source_sha256": "ff1c7e56e544b618343e510d54e947a545b6b501f8147e00c7f888199ff34630",
+      "status": "reviewed",
+      "translation": "## 在亮色印刷主题与深色演示主题之间核查刻度对比度 {#tick-contrast}\n"
+    },
+    "51": {
+      "source_sha256": "65f5ec38539def86270069b5cbb0bbc486476c7f6dae76b96867f4ded81a705f",
+      "status": "reviewed",
+      "translation": "每当把成图从 `theme_ggchord_publication()` 切换至 `theme_ggchord_dark()` 时，务必重新检查 `axis.line` 与 `axis.text` 的明暗对比度：深石板灰底色会瞬间吞没默认深灰刻度，此时只需在 `guide_seq_axis(theme = ...)` 内局部提亮即可（例如 `axis.line = element_line(colour = \"grey75\")`、`axis.text = element_text(colour = \"grey85\")`）。把配色修正严格限定在 `guide_seq_axis()` 局部导引主题内，既清晰易读又不破坏其余图层的协调样式。\n"
+    },
+    "52": {
+      "source_sha256": "5f602084ff5ca7c3e40498ce2933e635a37a7d76541e167689d3759c648ee391",
+      "status": "reviewed",
+      "translation": "同时别忘了合理设置 `geom_seq(shape = \"double\")` 的厚度（推荐 `2.4–2.8 mm`）：过窄时双链平行线条会在缩小的 PDF 缩略图里粘合在一起，失去双链 DNA 的直观辨识度。\n"
+    }
+  }
+}

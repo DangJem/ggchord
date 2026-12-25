@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d5bed30c578d88087791c107d7890998a2158386df9667ab02895c146f7508ac",
+  "source_sha256": "ed5068b3423d7a8a80ece9dcea7034ff1ff301bf3d4d0a61922f0002f8aa3093",
   "topic_sha256": {
     "ggchord": "1b8b4607c44810b5a1999dfeead29b2d39dafe5cfb9a6d14a0ec0fb43dbd1b0a",
     "ggchord_data": "24792d894d5d1a0b4230463225ab42f4175bf3fc0a511c51a2490a3fad175138",
@@ -22,9 +22,9 @@
     "layout_dotplot": "972dee1a8bd67dea51c83b8f7b226bcf9eb297814cf6f11436c7e3a7d0992ed6",
     "geom_seq": "e6d3024c5439aca767715f7cd771adf8c31d514f9412caac6e6727c33bc4e7d5",
     "geom_seq_arrow": "061b6295b97696b4dd64ae6568bf8b7aa89b27d95c107a0b263e87ac4cc27a7b",
-    "geom_seq_label": "130035b61c80e857c0b0e236cecc7cd71765dcef6a37979400f3686e3fbbf51e",
-    "geom_seq_label_circle_center": "d86f2ec3e66c679b7e0fb1ce9f0557246a9fe316f64aa4246c4bb7d9f3c212c4",
-    "geom_seq_group_label": "61c6339ed14e261bdfc24d1b4c2495c4a7f736f51b2ee6ea79b4ca0a40905c09",
+    "geom_seq_label": "616e9dc02fe56b9c0a9b410118984287cbadf27c8d4fa3bced8e69b6460ba432",
+    "geom_seq_label_circle_center": "a47c81f29d830ef84e7f3c97c9dccd68af2409464e62b831175cd1d329b685b5",
+    "geom_seq_group_label": "7fa0b7e27ec843caa7185ed6c09e013380e3fb612945cb0cb44ef4a96a1d31fa",
     "geom_seq_break": "7051a124b667f6b0bf666957e9092906dad425f0c616f8cd348dd4b81c40f918",
     "geom_feature": "058699ea30c63da0c744e13ede27496c5d9c4446834be4e7bedad464ce97fabc",
     "geom_gene": "f6c65e6e24c31e68fc40ad2bbff3f89dbf44b85bfbf7eec8dcedc3f49fa8d9ca",
@@ -185,94 +185,92 @@
     "layout_pair": "e7e3678dd752fcf9ad083e09b6ae9a1eef4649efe4a5a31a297d8244db9f1fc4",
     "layout_ring": "02764488f718468c486652f77c2f9fcb357ffe23770e871e6bfb898ab1b8cba6"
   },
-  "description": "面向熟练用户的 ggchord 工具书，按 10 个功能分架完整收录全部 180 个导出函数与 3 个原生 ggplot2 分面辅助函数，便于快速查检函数签名、数据角色、默认值、返回结构与错误契约。初次接触 ggchord 的读者请先阅读「绘图指南」与「数据与操作」。",
+  "description": "面向熟练用户的 ggchord 工具书，按 10 个功能章节共 89 页收录全部 180 个导出函数与 3 个原生 ggplot2 分面辅助函数，便于快速查检函数签名、参数、数据角色、返回值与示例讲解。初次接触 ggchord 的读者请先阅读「绘图指南」与「数据与操作」。",
   "groups": {
-    "core": {
-      "title": "核心构图、映射与分面",
-      "intro": "绘图入口、显式美学映射、图层身份标识、原生 ggplot2 分面与渲染策略。",
+    "setup_coords": {
+      "title": "构图入口、坐标系与布局",
+      "intro": "绘图入口、显式视觉映射、图层标识、原生 ggplot2 分面、全部七套坐标系，以及序列、多环、双链配对、点阵图与网格布局控制。",
       "sections": {
-        "entry": "构图入口、映射与图层标识",
-        "facets": "分面与渲染策略"
-      }
-    },
-    "coordinates": {
-      "title": "坐标系与布局控制",
-      "intro": "全部七套坐标系，以及配套的序列、多环、双链配对、点阵图、网格与注释布局控制。",
-      "sections": {
-        "coords": "七大坐标系（coord_*）",
+        "entry": "构图入口、映射与分面",
+        "coords": "七套坐标系（coord_*）",
         "layouts": "序列、多环、双链、点阵与网格布局"
       }
     },
     "geoms": {
-      "title": "几何图层：骨架、特征、连接与网格",
-      "intro": "序列骨架、残基字符、区间/位点/切口特征、形状规格、连接带与连线、点阵图、字符网格及尺度/末端注释图层。",
+      "title": "骨架、特征、连接与网格几何",
+      "intro": "序列骨架、截断记号、残基字符、区间/位点/切口特征、形状规格、区间连带与点连接、点阵图以及字符网格、共识行和 Logo。",
       "sections": {
         "sequence": "骨架、截断记号与残基",
         "features": "区间特征、位点、切口与形状规格",
         "links": "区间连带与点连接",
-        "dotplot_grid": "点阵图与字符网格图层",
-        "annotations": "比例尺与链末端极性标注"
-      }
-    },
-    "labels_positions": {
-      "title": "标签、位置调整与统计层",
-      "intro": "序列与特征标签图层、固定/避让排布策略、偏移与分道位置调整，以及覆盖度与连接汇总统计层。",
-      "sections": {
-        "labels": "序列、特征与位点标签及排布引擎",
-        "positions": "偏移、分道堆叠与疏散位置调整",
-        "stats": "覆盖度与连接统计汇总"
+        "dotplot_grid": "点阵图与字符网格图层"
       }
     },
     "tracks": {
       "title": "定量数据轨",
-      "intro": "定量轨带容器，以及点线序列、柱状、面积、热图瓦片和满带区间几何图层。",
+      "intro": "轨带容器、已拟合数值范围查询，以及点、线、路径、阶梯、柱状、面积、瓦片与区间轨带图层。",
       "sections": {
-        "containers": "轨带布局与共享容器",
+        "containers": "轨带布局、共享容器与数值范围",
         "geoms": "点线序列与柱状/面积/瓦片/区间几何"
+      }
+    },
+    "labels_annotations": {
+      "title": "标签与辅助注释",
+      "intro": "序列、分组、特征、位点与切口标签、固定/避让排布策略、序列比例尺、链末端极性标注以及视图内注释布局。",
+      "sections": {
+        "labels": "序列、特征与位点标签及排布策略",
+        "annotations": "比例尺、链末端极性标注与注释布局"
+      }
+    },
+    "positions_stats": {
+      "title": "位置调整与统计层",
+      "intro": "偏移、分道堆叠、按链向/转录本/读码框分道与疏散位置调整，以及覆盖度与连接归并/密度统计层。",
+      "sections": {
+        "positions": "偏移、分道堆叠与疏散位置调整",
+        "stats": "覆盖度与连接统计汇总"
       }
     },
     "scales_themes": {
       "title": "标度、坐标轴、调色板与主题",
-      "intro": "局部视觉与轨带标度作用域、序列坐标轴、按语义成对组织的配色标度、预设调色板与出版级主题。",
+      "intro": "局部图层与轨带标度作用域、序列位置坐标轴、按语义成对组织的配色标度、预设调色板与主题样式。",
       "sections": {
         "scope_axes": "标度作用域与序列位置轴",
-        "colour_scales": "语义颜色与填充标度对",
+        "colour_scales": "颜色与填充标度",
         "palettes": "预设调色板",
         "themes": "主题样式"
       }
     },
-    "fusion": {
-      "title": "Fusion 多视图组合",
-      "intro": "将独立构建的子图组合为联动多面板布局，支持跨面板源区间连带与自动/手动局部放大。",
+    "fusion_inspect": {
+      "title": "多视图组合、反查与预览",
+      "intro": "将独立子图组合为联动多面板与局部放大视图，导出并测量最终布局、反查来源或比对位置、诊断布局问题，以及按导出尺寸静态预览。",
       "sections": {
-        "compose": "组合入口、面板网格与局部放大"
+        "compose": "多视图组合、网格与局部放大",
+        "inspect": "布局导出、测量诊断、位置反查与静态预览"
       }
     },
     "readers": {
       "title": "文件读取器",
-      "intro": "将主流生物信息学文件直接读入标准 ggchord 数据表，不在绘图阶段隐式运行比对或推断。",
+      "intro": "将主流生物信息学文件读入 ggchord 标准数据表，绘图阶段不会隐式运行比对或推断。",
       "sections": {
         "seq_ann": "序列、注释与变异（FASTA、GenBank、GFF3、VCF）",
         "alignments": "成对与多序列比对（BLAST、PAF、chain、delta、MAF）",
         "bed_signals": "BED 区间与定量信号（BED、BEDPE、bedGraph、BigWig）"
       }
     },
-    "data_ops": {
-      "title": "数据构造、筛选与序列分析",
-      "intro": "标准表容器与转换器、数据校验、连接筛选与归并、窗口聚焦、引物/酶切检索、CDS 投影、比对统计及 k-mer 匹配。",
+    "data_prep": {
+      "title": "数据构造、校验与表处理",
+      "intro": "标准表容器与转换器、比对逐格展开、数据校验与清理、连接筛选/归并/聚类以及窗口聚焦。",
       "sections": {
         "construct_validate": "容器、标准表构造与校验",
-        "links_loci": "连接归并、聚类、位点检索与窗口聚焦",
-        "search_project": "引物、酶切、常见特征、CDS 翻译与跨坐标投影",
-        "stats_kmers": "比对与序列统计及 k-mer 匹配"
+        "links_loci": "连接筛选归并与局部聚焦"
       }
     },
-    "inspect": {
-      "title": "测量、坐标反查、导出与预览",
-      "intro": "查询已拟合的轨带值域、导出并测量最终布局几何、反查来源或比对位置、诊断布局问题，以及按真实导出尺寸静态预览。",
+    "sequence_analysis": {
+      "title": "序列分析、特征检索与投影",
+      "intro": "引物与酶切位点检索、常见特征识别、CDS 构建与翻译、跨坐标投影、比对与序列统计以及精确 k-mer 匹配。",
       "sections": {
-        "measure_query": "布局导出、测量、诊断、坐标反查与轨带范围",
-        "preview": "目标尺寸静态预览"
+        "search_project": "引物、酶切、常见特征、CDS 翻译与跨坐标投影",
+        "stats_kmers": "比对与序列统计及 k-mer 匹配"
       }
     }
   },
@@ -1174,19 +1172,17 @@
     },
     "geom_seq_label": {
       "title": "标注参考序列",
-      "intro": "为参考实体显示文字；文字位置、样式和排版不改变序列长度或参考布局。",
+      "intro": "沿骨架路径为每条序列（或每个显示窗口）放置一个文字标签。",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
-          "in_prose": [
-            "format",
-            "default"
-          ]
+          "description": "用 `aes()` 指定的局部视觉映射。`NULL` 时默认使用 `label = seq_id`。`inherit.aes = TRUE` 时全局映射也在参考表上求值，局部映射会覆盖同名通道。",
+          "in_prose": []
         },
         {
-          "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。 本函数只能消费参考，不能成为新的参考声明入口；局部表可增加 label 元数据，但须按 seq_id 明确匹配。"
+          "format": "数据框 / 函数 / NULL",
+          "description": "参考表子集，或一个接收当前参考表并返回待标注行的函数。`NULL` 标注全部已显示序列。可通过额外列提供自定义标签文字，按 `seq_id`（或 `instance_id`）匹配。",
+          "in_prose": []
         },
         {
           "format": "identity / position_offset",
@@ -1194,16 +1190,17 @@
         },
         {
           "format": "具名参数",
-          "description": "文字 colour、size=3.5（mm）、family=\"\"、fontface=\"plain\"、angle、hjust=0.5、vjust=0.5、alpha、lineheight=1.2，以及引线 segment_colour、segment_linewidth=0.3、segment_linetype=1。未指定 angle 时使用 label_layout 的方向策略；不允许用文字参数改参考半径。"
+          "description": "固定文字样式（`colour`、`size`（mm）、`family`、`fontface`、`angle`、`hjust`、`vjust`、`alpha`、`lineheight`）和引线样式（`segment_colour`、`segment_linewidth`、`segment_linetype`、`segment_alpha`）。",
+          "in_prose": []
         },
         {
           "format": "字符 / auto_layer / NULL",
-          "description": "绑定的目标图层标识、`auto_layer()` 自动唯一绑定，或 `NULL` 表示独立数据。",
+          "description": "要绑定的目标骨架图层 ID。`auto_layer()` 自动选择唯一兼容图层；设为 `NULL` 表示不绑定图层。",
           "in_prose": []
         },
         {
           "format": "字符 / NULL",
-          "description": "指定该图层归属的成对链成员（`\"first\"`、`\"second\"` 或自定义成员标识）。",
+          "description": "在双链配对布局中选择标注哪一成员（`\"first\"`、`\"second\"` 或自定义 ID）。",
           "in_prose": []
         },
         {
@@ -1216,49 +1213,56 @@
         },
         {
           "format": "character(1)",
-          "description": "可选 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。自动模式按需把移开的文字连接到锚点。"
+          "description": "当文字偏离锚点时如何绘制引线：`\"auto\"`（默认）、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。",
+          "in_prose": []
         },
         {
-          "format": "logical",
-          "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃缺失美学值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
         },
         {
-          "format": "logical / 具名逻辑向量",
-          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目，默认 `FALSE`。可传入按美学属性命名的逻辑向量以单独控制。",
+          "in_prose": []
         },
         {
-          "format": "logical",
-          "description": "TRUE 合并图级 aes；FALSE 仅使用局部 aes 和该 Geom 公开的规范角色默认。即使显式给 data，默认也仍然继承映射；缺列不自动从参考表连接补齐。"
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 的全局映射；如果全局映射引用了参考表中不存在的列，请设为 `FALSE`。",
+          "in_prose": []
         },
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "默认自动分配图内 ID。可使用唯一名称显式引用该图层。"
+          "description": "可选的唯一图层 ID，便于在其他层中引用。默认使用 `auto_id()`。",
+          "in_prose": []
         }
       ],
-      "value": "一个参考文字层；不生成、推断或修改参考数据。",
-      "details": "1. 默认 label 为规范 seq_id；自定义文字通过 aes(label=...)，不会猜 description/name 等列。\n\n2. data=NULL 和函数式 data 从已解析参考取数据；inherit.aes 默认 TRUE，观察表特有的全局映射若在参考中不存在则报错。\n\n3. 参考窗口有多个实例时每个实例单独标注；可用包含 instance_id 的明确子集选择目标，不把实例 ID 写回 seq_id。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. center 是支持坐标的明确锚点；普通 start/middle/end 不改变数据参考顺序。",
-      "errors": "- 没有已解析参考。\n\n- center 在无唯一参考中心的 Coord 中使用；center 与非 identity Position 或 repel 排版组合。",
+      "value": "一个 ggplot2 图层，用于向 `ggchord()` 图形添加序列标签。",
+      "details": "适用于带序列路径的坐标系（`coord_chord()`、`coord_collinear()`、`coord_spokes()`、`coord_sankey()` 以及单序列 `coord_circular()`）。\n\n- 默认文字取自 `seq_id`；如需显示参考表中的其他列，请用 `aes(label = ...)` 指定。\n- 当同一条序列拆成多个显示窗口时，每个窗口会各自标注；可在 `data` 中传入含 `instance_id` 的子集，仅标注指定窗口。\n- 设置 `label_layout = label_fixed(orientation = \"tangent\")` 可让文字沿骨架排布，并在旋转或翻转后自动保持正向可读。",
+      "errors": "- 图中没有任何序列参考数据时报错。\n- 在非单序列圆图面板中使用 `anchor = \"circle_center\"`，或将其与非 `\"identity\"` 的 `position` / 避让布局混用时报错。\n- 继承的全局映射引用了参考表中不存在的列时报错。",
       "roles": [
-        "要显示的文字；默认 seq_id。",
-        "文字视觉属性；显式 angle 优先于自动方向。"
+        "标签文字（`label`，默认取 `seq_id`）。",
+        "文字样式：`colour`、`size`、`family`、`fontface`、`angle`、`alpha`。"
       ],
-      "example_setup": ""
+      "example_setup": "构建两条直线序列（`A` 长 1,000 bp，`B` 长 800 bp），分别在共线图和弦图中标注名称。",
+      "example_steps": [
+        "在 `coord_collinear()` 中，`anchor = \"start\"` 把标签锚定在每条序列的左端，`offset = 6` 和 `offset_along = 4`（单位：mm）将文字略微上移并内缩；`fit = \"labels\"` 会自动扩充画布留白，避免文字裁切。",
+        "在 `coord_chord()` 中，`label_fixed(orientation = \"tangent\", offset = 4)` 让标签贴合带箭头圆弧的切线方向，同时自动避免文字倒置。"
+      ]
     },
     "geom_seq_label_circle_center": {
-      "title": "在单参考圆心标注序列",
-      "intro": "为参考实体显示文字；固定采用圆心锚点，是 geom_seq_label 的快捷函数。",
+      "title": "标注圆图中心",
+      "intro": "`geom_seq_label()` 的快捷入口，用于把文字放在单序列圆环的中心。",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
-          "in_prose": [
-            "format",
-            "default"
-          ]
+          "description": "用 `aes()` 指定的局部视觉映射。`NULL` 时默认使用 `label = seq_id`。`inherit.aes = TRUE` 时全局映射也在参考表上求值，局部映射会覆盖同名通道。",
+          "in_prose": []
         },
         {
-          "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。 本函数只能消费参考，不能成为新的参考声明入口；局部表可增加 label 元数据，但须按 seq_id 明确匹配。"
+          "format": "数据框 / 函数 / NULL",
+          "description": "参考表子集，或一个接收当前参考表并返回待标注行的函数。`NULL` 标注全部已显示序列。可通过额外列提供自定义标签文字，按 `seq_id`（或 `instance_id`）匹配。",
+          "in_prose": []
         },
         {
           "format": "identity",
@@ -1266,16 +1270,17 @@
         },
         {
           "format": "具名参数",
-          "description": "文字 colour、size=3.5（mm）、family=\"\"、fontface=\"plain\"、angle、hjust=0.5、vjust=0.5、alpha、lineheight=1.2，以及引线 segment_colour、segment_linewidth=0.3、segment_linetype=1。未指定 angle 时使用 label_layout 的方向策略；不允许用文字参数改参考半径。"
+          "description": "固定文字样式（`colour`、`size`（mm）、`family`、`fontface`、`angle`、`hjust`、`vjust`、`alpha`、`lineheight`）和引线样式（`segment_colour`、`segment_linewidth`、`segment_linetype`、`segment_alpha`）。",
+          "in_prose": []
         },
         {
           "format": "字符 / auto_layer / NULL",
-          "description": "绑定的目标图层标识、`auto_layer()` 自动唯一绑定，或 `NULL` 表示独立数据。",
+          "description": "要绑定的目标骨架图层 ID。`auto_layer()` 自动选择唯一兼容图层；设为 `NULL` 表示不绑定图层。",
           "in_prose": []
         },
         {
           "format": "字符 / NULL",
-          "description": "指定该图层归属的成对链成员（`\"first\"`、`\"second\"` 或自定义成员标识）。",
+          "description": "在双链配对布局中选择标注哪一成员（`\"first\"`、`\"second\"` 或自定义 ID）。",
           "in_prose": []
         },
         {
@@ -1283,47 +1288,54 @@
           "description": "默认将水平文字放在中心锚点，位移量为零。"
         },
         {
-          "format": "logical",
-          "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃缺失美学值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
         },
         {
-          "format": "logical / 具名逻辑向量",
-          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目，默认 `FALSE`。可传入按美学属性命名的逻辑向量以单独控制。",
+          "in_prose": []
         },
         {
-          "format": "logical",
-          "description": "TRUE 合并图级 aes；FALSE 仅使用局部 aes 和该 Geom 公开的规范角色默认。即使显式给 data，默认也仍然继承映射；缺列不自动从参考表连接补齐。"
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 的全局映射；如果全局映射引用了参考表中不存在的列，请设为 `FALSE`。",
+          "in_prose": []
         },
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "默认自动分配图内 ID。可使用唯一名称显式引用该图层。"
+          "description": "可选的唯一图层 ID，便于在其他层中引用。默认使用 `auto_id()`。",
+          "in_prose": []
         }
       ],
-      "value": "一个参考文字层；不生成、推断或修改参考数据。",
-      "details": "1. 默认 label 为规范 seq_id；自定义文字通过 aes(label=...)，不会猜 description/name 等列。\n\n2. data=NULL 和函数式 data 从已解析参考取数据；inherit.aes 默认 TRUE，观察表特有的全局映射若在参考中不存在则报错。\n\n3. 参考窗口有多个实例时每个实例单独标注；可用包含 instance_id 的明确子集选择目标，不把实例 ID 写回 seq_id。\n\n4. 严格展开为 geom_seq_label(anchor=\"center\", position=\"identity\", label_layout=label_fixed(orientation=\"horizontal\"), ...)；anchor 固定为 center，其他公开样式可覆盖。\n\n5. 仅支持当前规范中每面板一个参考的 Circular；多参考 Chord、Radial、线性与 Dotplot 无唯一“序列中心”时明确拒绝。",
-      "errors": "- 没有已解析参考。\n\n- center 在无唯一参考中心的 Coord 中使用；center 与非 identity Position 或 repel 排版组合。",
+      "value": "一个 ggplot2 图层，用于在 `coord_circular()` 图中添加中心文字。",
+      "details": "等价于调用 `geom_seq_label(anchor = \"circle_center\", leader = \"none\", label_layout = label_fixed(orientation = \"horizontal\", offset = 0), ...)`。仅适用于每个面板恰好包含 1 条序列的 `coord_circular()` 图形。",
+      "errors": "- 面板包含多条序列，或使用了没有唯一圆心的坐标系（如 Chord、Collinear、Spokes、Sankey、Grid、Dotplot）时报错。\n- 与非 `\"identity\"` 的 `position` 或避让型 `label_layout` 混用时报错。",
       "roles": [
-        "要显示的文字；默认 seq_id。",
-        "文字视觉属性；显式 angle 优先于自动方向。"
+        "标签文字（`label`，默认取 `seq_id`）。",
+        "文字样式：`colour`、`size`、`family`、`fontface`、`angle`、`alpha`。"
       ],
-      "example_setup": "绘制 1,000 bp 环形参考序列，并将序列名称居中标注在圆环内部。"
+      "example_setup": "筛选出单条序列 `A`（1,000 bp），将其名称放在圆环中心。",
+      "example_steps": [
+        "设置 `size = 5` 后，`geom_seq_label_circle_center()` 会把 `A` 水平居中放在圆环正中央，不带偏移和引线。"
+      ]
     },
     "geom_seq_group_label": {
-      "title": "标注跨坐标系的序列分组",
-      "intro": "为通过 `seq_groups()` 声明的序列分组绘制组名标签及可选括弧。",
-      "value": "单个 ggchord 分组标签图层对象。",
-      "details": "支持连续坐标系、`coord_grid()` 与 `coord_dotplot()`（通过 `axis` 选择 `\"x\"`、`\"y\"` 或 `\"both\"`），并在共享布局中预留物理占用空间。",
-      "errors": "当 `axis` 与当前坐标系不兼容或参数非法时报错。",
-      "example_setup": "在分组共线性图上使用 `geom_seq_group_label()` 绘制组标签。",
+      "title": "标注序列分组",
+      "intro": "为通过 `seq_groups()` 或 `group_by` 定义的序列分组绘制组标题及可选括弧。",
+      "value": "一个 ggplot2 图层，用于在支持的坐标系中绘制分组标签及可选括弧。",
+      "details": "支持 Chord、Collinear、Spokes、Sankey、Grid（`layout_grid(group_by = ...)`）以及 Dotplot（`layout_dotplot(x_group_by = ..., y_group_by = ...)`）。\n\n- 分组汇总表自动生成，包含 `seq_group_id`、`n_members`、`n_sequences` 和 `total_length` 4 列；可在 `aes()` 中组合使用，例如 `aes(label = paste0(seq_group_id, \" (n=\", n_sequences, \")\"))`。\n- Dotplot 中 `axis = \"x\"` 的 `side` 只能取 `\"top\"`/`\"bottom\"`，`axis = \"y\"` 只能取 `\"left\"`/`\"right\"`；Grid 中 `side` 只能取 `\"left\"` 或 `\"right\"`。\n- Sankey 和折行 Grid 中，`repeat_labels` 控制是否在两侧或每个折行块重复组标签（`NULL` 沿用布局默认值）。",
+      "errors": "- 未通过 `layout_sequences(group_by = ...)`、`layout_grid(group_by = ...)` 或 `layout_dotplot(*_group_by = ...)` 声明分组时报错。\n- 传入的 `data` 缺少 `seq_group_id` 列、存在重复组键，或包含未知分组名时报错。\n- `position` 不是 `\"identity\"`，或 `side` 与当前轴/坐标系不兼容时报错。",
+      "example_setup": "创建两条同属 `sample = \"one\"` 的序列（`A` 长 20 bp，`B` 长 30 bp），在 `layout_sequences()` 中分组后绘制组标题。",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "由 `aes()` 构造的视觉映射与规范数据角色映射。",
+          "description": "在**分组汇总表**（`seq_group_id`、`n_members`、`n_sequences`、`total_length`）上求值的局部映射。位置简写直接对应 `label`。设为 `NULL` 时，标签默认取 `seq_group_id`。",
           "in_prose": []
         },
         {
           "format": "数据框 / 函数 / NULL",
-          "description": "图层观测数据框、回调函数，或设为 `NULL` 以继承主图或绑定图层数据。",
+          "description": "可选的分组附加信息表，必须包含唯一的 `seq_group_id` 主键列；也可传入一个接收分组汇总表并返回待标注行的函数。`NULL` 标注全部已显示分组。",
           "in_prose": []
         },
         {
@@ -1333,17 +1345,17 @@
         },
         {
           "format": "具名参数",
-          "description": "以具名方式传入的其他固定视觉样式或坐标系/图层选项。",
+          "description": "固定文字样式（如 `colour`、`size`、`family`、`fontface`、`alpha`）以及括弧线宽 `bracket_linewidth`（默认 `0.3`）。",
           "in_prose": []
         },
         {
           "format": "字符 / NULL",
-          "description": "点阵图分组标签或布局的目标轴选择器（`\"x\"`、`\"y\"` 或 `\"both\"`）。",
+          "description": "Dotplot 中要标注的轴：`\"x\"`、`\"y\"` 或 `\"both\"`。非 Dotplot 坐标系会忽略此参数；`NULL` 表示标注所有已分组的轴。",
           "in_prose": []
         },
         {
           "format": "字符",
-          "description": "相对于序列骨架的法向侧（`\"positive\"`、`\"negative\"`、`\"both\"`、`\"inside\"`、`\"outside\"`）。",
+          "description": "组标签相对序列的放置侧：`\"auto\"`、`\"inside\"`、`\"outside\"`、`\"start\"`、`\"end\"`、`\"top\"`、`\"bottom\"`、`\"left\"` 或 `\"right\"`。具体可用值取决于坐标系和轴。",
           "in_prose": []
         },
         {
@@ -1357,38 +1369,41 @@
           "in_prose": []
         },
         {
-          "format": "逻辑值 / 字符 / NULL",
-          "description": "是否以及如何绘制跨越多条重复项或分组项的括弧。",
+          "format": "逻辑值",
+          "description": "为 `TRUE` 时在组标签旁绘制跨越整组成员的括弧，默认 `FALSE`。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / NULL",
+          "description": "是否在镜像 Sankey 两侧或折行 Grid 各块重复显示组标签。`NULL` 使用坐标系默认值。",
           "in_prose": []
         },
         {
           "format": "逻辑值",
-          "description": "是否在折行的 Grid 块中重复显示分组或序列标签。",
+          "description": "为 `FALSE`（默认）时，丢弃缺失美学值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目，默认 `FALSE`。",
           "in_prose": []
         },
         {
           "format": "逻辑值",
-          "description": "是否静默跳过含缺失值的观测行。",
+          "description": "默认 `FALSE`，因为全局映射通常指向序列或特征表的列，而非分组汇总表。",
           "in_prose": []
         },
         {
-          "format": "逻辑值",
-          "description": "该图层是否参与图例生成。",
-          "in_prose": []
-        },
-        {
-          "format": "逻辑值",
-          "description": "是否继承 `ggchord()` 中兼容且未被局部覆盖的映射。",
-          "in_prose": []
-        },
-        {
-          "format": "字符 / auto_id",
-          "description": "图层、圆环或注释的稳定标识符。",
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "可选的唯一图层 ID，便于在其他层中引用。默认使用 `auto_id()`。",
           "in_prose": []
         }
       ],
       "roles": [
-        "分组标签文字（`label`，可选；默认使用分组标识）。"
+        "标签文字（`label`，默认取分组汇总表的 `seq_group_id`）。"
+      ],
+      "example_steps": [
+        "`layout_sequences(group_by = \"sample\")` 会创建分组 `\"one\"`，并自动生成以 `seq_group_id` 为主键的分组汇总表。示例显式写了 `aes(seq_group_id)`（等价于 `aes(label = seq_group_id)`）；实际省略 `aes()` 也会得到同样结果。`fit = \"labels\"` 为组标签自动预留页边空间，防止裁切。"
       ]
     },
     "geom_seq_break": {
@@ -8756,24 +8771,36 @@
       }
     },
     "geom_seq_label": {
-      "intro": "用 `geom_seq_label()` 在已登记参考的路径旁添加标签。要在单序列圆图中心放置文字，可用 `geom_seq_label_circle_center()`。它将 `anchor` 固定为 `\"center\"`，默认同样使用水平固定布局。\n\n第一个示例从 `seq_id` 列取出名称，沿两段带箭头的圆弧分别标出 A 与 B。第二个示例只有一条环状参考，把它的名字写在圆心。",
+      "intro": "本页收录了 3 个用于标注序列或序列分组的图层：\n\n- `geom_seq_label()`：沿序列骨架路径，为每条序列（或每个显示窗口）放置一个标签。\n- `geom_seq_label_circle_center()`：单序列圆图的快捷入口，把文字直接放在圆环中心（固定 `anchor = \"circle_center\"`、`leader = \"none\"`，水平文字且 `offset = 0`）。\n- `geom_seq_group_label()`：为 `seq_groups()` 或 `group_by` 定义的序列分组绘制组标题及可选括弧，支持 Chord、Collinear、Spokes、Sankey、Grid 和 Dotplot。",
       "arguments": {
-        "anchor": "仅在 `geom_seq_label()` 中提供。沿参考路径可选 `\"start\"`、`\"middle\"`（默认）或 `\"end\"`；圆图中心用 `\"center\"`。中心标签快捷入口固定使用 `\"center\"`。",
-        "position": "默认 `\"identity\"`。可用 [`position_offset()`](position_offset.html#api-position_offset) 偏移路径标签。中心标签要求使用恒等 Position。",
-        "label_layout": "路径标签默认使用 `label_fixed(orientation = \"horizontal\", offset = 3)`，偏移单位为毫米。中心标签的默认偏移为零，并要求固定布局。路径文字沿参考方向排列时，在 [`label_fixed()`](label_fixed.html#api-label_fixed) 中设 `orientation = \"tangent\"`。"
+        "anchor": "标签在序列或分组上的锚定位置。`geom_seq_label()` 可选 `\"start\"`、`\"center\"`（默认）、`\"end\"` 或 `\"circle_center\"`（仅限单序列圆图）。`geom_seq_label_circle_center()` 将其固定为 `\"circle_center\"`。`geom_seq_group_label()` 可选组范围的 `\"start\"`、`\"center\"`（默认）或 `\"end\"`。",
+        "position": "默认为 `\"identity\"`。`geom_seq_label()` 可配合 [`position_offset()`](position_offset.html#api-position_offset) 偏移路径标签。`geom_seq_label_circle_center()` 与 `geom_seq_group_label()` 要求使用 `\"identity\"`。",
+        "label_layout": "控制文字方向和物理偏移（单位：mm）。`geom_seq_label()` 默认为 `label_fixed(orientation = \"horizontal\", offset = 3)`；需要在 [`label_fixed()`](label_fixed.html#api-label_fixed) 中设为 `orientation = \"tangent\"` 才能沿弯曲骨架排布。`geom_seq_label_circle_center()` 默认为 `label_fixed(orientation = \"horizontal\", offset = 0)`。`geom_seq_group_label()` 使用其中的数值 `offset`（mm），未指定时按坐标系取默认值（路径和 Grid 为 2 mm；Dotplot 依 `side` 和序列数量为 3–25 mm）。"
       },
-      "roles": "两个入口都读取已登记的参考。省略标签映射时，文字为参考的 `seq_id`。用 `aes(label = ...)` 映射参考表中的其他文字。每个选定的显示实例可分别标注。文字属性包括 `colour`、`size`、`family`、`fontface`、`angle` 和 `alpha`。",
-      "details": "两个入口均返回 ggplot2 图层。沿路径的标签适用于具有序列路径的坐标系。中心文字使用 [`coord_circular()`](coord_circular.html#api-coord_circular)，每个面板须有一条有效参考。",
-      "example_intro": "先在共线图中标出各参考的起点，再在圆图中心放置文字。",
+      "roles": "**`geom_seq_label()` 与 `geom_seq_label_circle_center()`** 在序列参考表上求值 `mapping`（默认标签为 `seq_id`）。可用 `aes(label = ...)` 映射其他列，并支持 `colour`、`size`、`family`、`fontface`、`angle`、`alpha` 等文字样式。\n\n**`geom_seq_group_label()`** 在自动生成的**分组汇总表**上求值 `mapping`，该表固定包含 4 列：`seq_group_id`（分组名称）、`n_members`（该组的显示成员/行数）、`n_sequences`（去重后的源序列数）、`total_length`（组成员长度总和）。省略 `mapping` 时，标签默认取 `seq_group_id`。",
+      "value": "一个 ggplot2 图层，可直接用 `+` 叠加到 `ggchord()` 图形上。",
+      "details": "这三个图层只读取图中已声明的序列与分组布局，不会修改序列记录、顺序或长度。",
+      "example_intro": "下面三个示例依次演示：沿共线和弦图骨架标注序列、在单序列圆环中心放标题，以及标注 `layout_sequences(group_by = ...)` 生成的分组。",
       "examples": {
         "geom_seq_label": {
-          "title": "标出两条序列的名称",
-          "description": "使用默认映射时，标签显示两条参考序列的标识 A 和 B。"
+          "title": "沿直线和弯曲骨架标注序列",
+          "description": "通过 `anchor` 和 `label_layout` 控制标签停靠在骨架哪一端，以及保持水平还是贴合圆弧方向。"
         },
         "geom_seq_label_circle_center": {
-          "title": "标注圆图中心",
-          "description": "使用一条参考，并在圆图中心添加字号较大的标签。"
+          "title": "在圆图中心放置标题",
+          "description": "筛选出单条序列，用 `geom_seq_label_circle_center()` 把序列名居中放在圆环内部。"
+        },
+        "geom_seq_group_label": {
+          "title": "标注序列分组",
+          "description": "使用 `layout_sequences(group_by = \"sample\")` 对序列分组；标签图层读取自动生成的分组汇总表，其主键列为 `seq_group_id`。"
         }
+      },
+      "related_notes": {
+        "geom_seq": "绘制标签所依附的序列骨架。",
+        "seq_groups": "在标注之前声明命名分组、组顺序与组方向。",
+        "layout_sequences": "通过 `group_by = ...` 和 `group_gap` 配置分组与组间留白，供 `geom_seq_group_label()` 读取。",
+        "label_fixed": "设置固定朝向（`\"horizontal\"` 或 `\"tangent\"`）与毫米偏移量。",
+        "coord_circular": "`geom_seq_label_circle_center()` 所需的坐标系（每个面板限 1 条序列）。"
       }
     },
     "geom_track": {

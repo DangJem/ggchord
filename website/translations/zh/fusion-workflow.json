@@ -1,0 +1,260 @@
+{
+  "source_sha256": "add377492dec14f5031c23b70ca719770969c38fbe5fd8d81b5f4c1ae3a5bec8",
+  "blocks": {
+    "0": {
+      "source_sha256": "f61b88ab2cbe925a3ac8296964ac1efd8dece884d2ea0dd31e57f3b53c8cd440",
+      "status": "reviewed",
+      "translation": "多面板组合会引入单面板图从未遇到过的故障模式：连带拼错了面板名、图例框超出目标画布高度、放大窗口触及序列边界被默默截断，或是子图在宽屏预览里看着挺好、一导出到窄栏期刊 PDF 就文字互撞。与其对着像素猜原因，`ggchord` 为 `ggchord_fusion()` 组合开放了与单图完全相同的测量、诊断与导出工具。\n"
+    },
+    "1": {
+      "source_sha256": "f0f28cc0ea9be94401990a44da73d7ef3bf73bc67c9871fdbc426c9d9e9659b7",
+      "status": "reviewed",
+      "translation": "## 使用 `diagnose_ggchord()` 与 `export_ggchord_layout()` 审计组合 {#audit}\n"
+    },
+    "2": {
+      "source_sha256": "af19a9f9fe879adb904a0008dc485489028ba9c032901d661ea2a14f39436978",
+      "status": "reviewed",
+      "translation": "`diagnose_ggchord()` 与 `export_ggchord_layout()` 都直接接受 `ggchord_fusion()` 对象以及显式目标设备尺寸（`width`、`height`、`units`、`device`、`dpi`）。传入 `stages = c(\"source\", \"geometry\")` 可同时检查原始生物学输入与最终毫米级测量布局——包括 `geometry$zoom_regions`，其中记录了每个 `fusion_magnify_auto()` 或 `fusion_magnify_manual()` 声明的原始请求区间、实际外扩窗口、生效显示级别（`\"feature\"` 或 `\"residue\"`）、判定原因，以及 `expand` 外扩是否触界（`\"complete\"` 对比 `\"expand_clipped\"`）。\n"
+    },
+    "4": {
+      "source_sha256": "29575874cfba9a55a27beef2bb7540e5de6e96cca3ea2d7c564e7eb40a49ec9a",
+      "status": "reviewed",
+      "translation": "仔细读懂返回的关键字段：\n"
+    },
+    "5": {
+      "source_sha256": "cc51ac279a56a89caf8450d58362c33826c2fd7f6c4ac453c96a8e7c8a6a8c66",
+      "status": "reviewed",
+      "translation": "- `measurement_status = \"measured\"` 确认此次布局是在真实的 `8 × 4 in` PDF 设备上精确测量的，而非私有估算回退。\n"
+    },
+    "6": {
+      "source_sha256": "13485dfd1f5fcd730b29513260a8bc4db959e285a2f4ce711bea14a2f70309fd",
+      "status": "reviewed",
+      "translation": "- `n_issues = 0` 确认两张面板均无引用错位、边界溢出或标签碰撞问题。\n"
+    },
+    "7": {
+      "source_sha256": "9f12afdd647f672307905ec5dbea0c6461b77e6f0c54068589f5ab9fb8e0e486",
+      "status": "reviewed",
+      "translation": "- `detail_start = 70` 与 `detail_end = 560` 体现了 `start = 150, end = 480` 向两端各外扩 `expand = 80 bp` 的结果，而 `start = 150` 与 `end = 480` 依然保持精确未扩的高亮边界。\n"
+    },
+    "8": {
+      "source_sha256": "c4cf3eadb29a8401b179d84bebe1188430fa2562f62f257d9862a4839b65dfc2",
+      "status": "reviewed",
+      "translation": "- `effective_level = \"feature\"` 与 `level_reason = \"explicit_feature\"` 清楚记录了为何渲染特征箭头而非字符瓦片。\n"
+    },
+    "9": {
+      "source_sha256": "556555e8d56aa56c95e48fd1a88abedd444c1624b4c5fe15ee7fe6c8de0f9a95",
+      "status": "reviewed",
+      "translation": "当某个子面板或根级连接在 `export_ggchord_layout()` 中报错时，Fusion 会把错误精确挂在它的完整 `panel_path` 与 `layer_id` 名下，而其他健康的兄弟面板仍会正常完成导出。这种故障隔离让排查六面板旗舰图的效率远高于追查一段模糊的全局报错栈。\n"
+    },
+    "10": {
+      "source_sha256": "1a7c2047b2d6c797bb0cdc0d17d9ed0517c56f859556331670a1c52f5de47205",
+      "status": "reviewed",
+      "translation": "## 为根级图例选择 `render_policy()` {#policy}\n"
+    },
+    "11": {
+      "source_sha256": "c99f26ae75c621c3510836f0d0337e5b70037cdc5014d5df7c26aead3c7ef3ae",
+      "status": "reviewed",
+      "translation": "需要精细控制跨面板图例如何与面板矩形协商空间时，可直接向 `ggchord_fusion()` 根对象添加 `render_policy(mode = \"fixed\")`（或 `\"adaptive\"`）：\n"
+    },
+    "12": {
+      "source_sha256": "1ea31cf6cdf4845b1fff532d4526303667568e01cb6f4cf908e66fc490bff197",
+      "status": "reviewed",
+      "translation": "- **`mode = \"fixed\"`**（精心调好字号的发表图常用）：严格尊重你显式指定的 `legend.key.width`、`legend.key.height` 与 `text` 大小。若标签超出手工固定色条长度，函数会发出警告而不会静默缩放一切。\n"
+    },
+    "13": {
+      "source_sha256": "8a2fa47bb170b9e182bdb8597b5d51073cff14783ba54858e72ee8b4806ca96e",
+      "status": "reviewed",
+      "translation": "- **`mode = \"adaptive\"`**：通过 `ggchord_guide_joint_layout()` 迭代评估剩余面板空间；一旦收集后的图例框导致任一自动分配面板窄于 `15 mm`，便会立即报错提醒调整。\n"
+    },
+    "14": {
+      "source_sha256": "1239f5057eb3b46daf768acf26e92165f9dfab7cf9fa6aa93279c9f91a05b7cf",
+      "status": "reviewed",
+      "translation": "留意在六面板旗舰研究（`case-fusion`）中，各总览面板均显式设置了 `render_policy(mode = \"fixed\")`，从而让共享的 `Identity` 色标始终保持清晰易读的刻度字号，而不会在拥挤布局里被压缩变形。\n"
+    },
+    "15": {
+      "source_sha256": "f1005b055c990e4b319e19993ece4aa64bd7048f359e4ee41e1975cfb9e28119",
+      "status": "reviewed",
+      "translation": "## 根级图形装饰与安全纸张边距 {#decorations}\n"
+    },
+    "16": {
+      "source_sha256": "691f32a1f0f0364ec85a8581a99612412b54d2ac0f70b739c3ab2c4ffac27be0",
+      "status": "reviewed",
+      "translation": "你可以直接用 `labs()` 与 `theme(plot.title = ..., plot.margin = ...)` 为 `ggchord_fusion()` 根对象添加发表级标题、副标题、脚注、面板标签与外边距。内部函数 `ggchord_fusion_decoration()` 会构建一个原生 gtable 外壳，隐藏无意义的 `0..1` 占位坐标轴，同时为标题、副标题、脚注与外边距预留精确的物理毫米空间。所有子面板、跨面板连带与收集后的图例框都会渲染在剩余的内层内容视口中，`export_ggchord_layout()` 也会把所有导出边界平移回全画布毫米坐标，确保避障检测与最终文件完全一致。\n"
+    },
+    "17": {
+      "source_sha256": "85019084d71a1de6e8348c4c14ef9dfb6ea5c92f5ed3e9f74dd6a82cea4d197a",
+      "status": "reviewed",
+      "translation": "如果根级标题与外边距把内部组合区压缩到不足 `15 mm`，Fusion 会立即报错停止（`native plot decorations and margins leave insufficient composition space`），绝不会把子图挤成无法辨认的窄缝。\n"
+    },
+    "18": {
+      "source_sha256": "d2a34f06071fd8d770d74fadc80f434e64d433a1bbb2771a62536fcdb7b86ac7",
+      "status": "reviewed",
+      "translation": "## 按精确目标尺寸预览与导出 {#export}\n"
+    },
+    "19": {
+      "source_sha256": "0fd9d05c89383b6a910c9470f9db46ee0ede045039c6b9b7cbc6525fd000880a",
+      "status": "reviewed",
+      "translation": "由于 `grid.draw.ggchord_fusion()` 把整幅组合封装在 `grid::recordGrob()` 中，在不同宽高比下重放同一个图形对象都会按**新设备度量**重建所有面板、区间前沿与贝塞尔控制柄。不过，在任意缩放的 IDE 预览窗格里查看依然可能掩盖真实期刊尺寸下的标签拥挤。迭代阶段请使用带精确物理单位的 `view_ggchord()`，定稿时使用标准的 `ggplot2::ggsave()`：\n"
+    },
+    "21": {
+      "source_sha256": "27ade95524469bbf3119826a272da158e5171766f97ee1ef0267d2fb01bef2b1",
+      "status": "reviewed",
+      "translation": "在定稿任何多面板 Fusion 图形之前，建议逐项走一遍这份五点检查表：\n"
+    },
+    "22": {
+      "source_sha256": "ad60acb2f9e83b9d38e8439043e111542a9af9a4f062aae2f6b62b26e9f410d1",
+      "status": "reviewed",
+      "translation": "1. 按最终导出尺寸运行 `diagnose_ggchord(comp, width = ..., height = ..., units = ..., device = \"pdf\")`，确认 `measurement$status == \"measured\"`。\n"
+    },
+    "23": {
+      "source_sha256": "a17565b1ebe9d78f1b03d021b422fdfb4e45c9e7f161c20fa555824c39551f2b",
+      "status": "reviewed",
+      "translation": "2. 检查 `export_ggchord_layout(comp, stages = \"geometry\", ...)$geometry$zoom_regions`，核实 `window_status`、`effective_level` 与精确源边界。\n"
+    },
+    "24": {
+      "source_sha256": "2acf464fbf09db737f939f12d318654b10d5c228c18e3d974104bacb70e19a24",
+      "status": "reviewed",
+      "translation": "3. 确认所有重复出现同一序列的视图（`coord_sankey()`、分面图、多窗口图）都显式带有 `instance_id` / `facet` / `ring_id` 选择器。\n"
+    },
+    "25": {
+      "source_sha256": "4d0ad6b90f8fc0d6ff6b9bd8626be18d6c2176864d5781a730109d9316d6800d",
+      "status": "reviewed",
+      "translation": "4. 核查相连面板之间的物理走廊（`gap >= 6 mm` 或相对留白 `0.05–0.08`），确保曲线干净避开刻度标签。\n"
+    },
+    "26": {
+      "source_sha256": "ef1a91a0a997cd75911507f762c9ecb86b45840a6f64d345b3449c172b1ed5c6",
+      "status": "reviewed",
+      "translation": "5. 以 `100%` 缩放同步检查导出的 **PDF/SVG** 与 PNG，核对字体嵌入、线条锐度以及面板边界处暖象牙白背景的一致性。\n"
+    },
+    "27": {
+      "source_sha256": "b6e4bf1d646468c5ad66a8a97734097379c2bc5cf6991ae0a8fa617306bc2990",
+      "status": "reviewed",
+      "translation": "## Fusion 导出表与诊断字段全景速查 {#export-tables}\n"
+    },
+    "28": {
+      "source_sha256": "ab80f70611b36e18f3fe09d67c18cc83fc8f036455afb80c7af3c5628e43bfe5",
+      "status": "reviewed",
+      "translation": "为多面板图编写自动化质检脚本时，`export_ggchord_layout(comp, stages = c(\"source\", \"mapped\", \"statistic\", \"position\", \"geometry\"), width = ..., height = ..., units = \"in\", device = \"pdf\")` 会返回专为组合图设计的结构化字段：\n"
+    },
+    "29": {
+      "source_sha256": "991f27202c39ee38f086c92f294f1a2e8d5a3cb936bd08b9c760cab4ed4d2010",
+      "status": "reviewed",
+      "translation": "| 导出对象字段 | 内容说明 | 可回答的实际审计问题 |\n"
+    },
+    "30": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "31": {
+      "source_sha256": "b61690ffe3ef0840f860d4da9048a3c901f310ccc6a43a668919e69a0829778a",
+      "status": "reviewed",
+      "translation": "| `measurement$status` | `\"measured\"` 或估算回退状态 | 面板矩形与字体度量是否真正在目标导出设备上完成实测？ |\n"
+    },
+    "32": {
+      "source_sha256": "2cc6993445186566ecf3057044c9182d4bdfb690d66f97742857c69b6d39e431",
+      "status": "reviewed",
+      "translation": "| `geometry$zoom_regions` | 原始请求与派生边界、`effective_level`、`level_reason`、`window_status` | `expand` 是否触及边界？为何选择了 Feature 或 Residue 级别？ |\n"
+    },
+    "33": {
+      "source_sha256": "d10d30a4d7483029a997f33474d6d040219c72230c67d13c8903533600b66b8c",
+      "status": "reviewed",
+      "translation": "| `geometry$residue_cells` | 真实观测碱基/残基、`column`、`source_pos`、`panel_path` | 内部缺口是否完好保留？每个字母是否绑定到真实源位置？ |\n"
+    },
+    "34": {
+      "source_sha256": "5b4bb8864c1fe287ca715fdd2326009c31c6cb274463b539b3a7454ed6547b8d",
+      "status": "reviewed",
+      "translation": "| `geometry$metrics` | 每张面板的测量状态、收敛状态与细化迭代轮数 | 所有叶子面板是否都在无溢出前提下顺利收敛？ |\n"
+    },
+    "35": {
+      "source_sha256": "adbadef570f537c2212a69f3c5e5f46c66e42c63a69e3d816676a26ee7db1be9",
+      "status": "reviewed",
+      "translation": "| `routing_obstacles` | 标题、脚注、坐标轴、图例与标签的实测毫米包围盒 | 根级装饰是否挤压或遮挡了任何跨面板连接路径？ |\n"
+    },
+    "36": {
+      "source_sha256": "cbe18c4d0e05ea5b6abfc9555e74575a7b45ca6c23988234e85ca31d83a1685b",
+      "status": "reviewed",
+      "translation": "| `stage_status` | 按 `panel_path` 索引的各层阶段可用性与报错信息 | 是否有某个兄弟面板悄悄失败而掩盖在成功面板背后？ |\n"
+    },
+    "37": {
+      "source_sha256": "6c53a01b2976f12799d4a0aacccbb7f17e3cc4600ad9e8b127d14752eed0f489",
+      "status": "reviewed",
+      "translation": "## 清晰定位跨面板局部故障 {#partial-failures}\n"
+    },
+    "38": {
+      "source_sha256": "8ec468703902906afae69983a8b5c83a434a3f10c5d9ca3f2cf79f11449c0746",
+      "status": "reviewed",
+      "translation": "不同于某个子图出错就整个崩溃、只吐出一行模糊报错栈的简单拼图工具，Fusion 在来源准备与样式构建两个阶段都内置了故障隔离机制：\n"
+    },
+    "39": {
+      "source_sha256": "ee3a1e4623d2504c6ae5b87bf650c17686d156d84d9f73b5ecd6871b294a8150",
+      "status": "reviewed",
+      "translation": "- 若某条根级 `geom_link_ribbon()` 在美学映射阶段出错，`ggchord_build_fusion_core()` 会重试剩余合法子集（`ggchord_fusion_subset_ribbons()`），让健康兄弟连带在 `diagnose_ggchord()` 中仍保留共享标度与图例。\n"
+    },
+    "40": {
+      "source_sha256": "16c5b5da523d5ab8aa99a5a571edff8668df288c3f6a073bb7a165c5c1694730",
+      "status": "reviewed",
+      "translation": "- 若嵌套组合里的某张叶子面板出错，父级会精确记录它的嵌套 `panel_path` 向量（如 `c(\"upper\", \"arc\")`）与错误详情，其他健康子面板依然照常完成全部阶段表导出。\n"
+    },
+    "41": {
+      "source_sha256": "27f16582eb1f274cd9936e7663477ac1b03b45e14fb030ad500cfe17fb435e7b",
+      "status": "reviewed",
+      "translation": "在向期刊投稿或发布网站配图前，始终把 `diagnose_ggchord(comp, width = ..., height = ..., units = ..., device = \"pdf\", action = \"report\")` 返回的非空 `issues` 表当作可执行排查清单。而在自动化报告构建流水线中，传入 `action = \"stop\"` 即可把错误级诊断直接转为硬性中止信号，在图形流入排版印刷之前提前拦截断链路径、裁切图例或缺失源坐标。\n"
+    },
+    "42": {
+      "source_sha256": "faf1dc01240fc3a02554125e949a7efedf1c3cac94c7692950efb441a268c132",
+      "status": "reviewed",
+      "translation": "## PNG、PDF 与 SVG 跨设备一致性核查 {#devices}\n"
+    },
+    "43": {
+      "source_sha256": "938c5a08a9849523fc06fbf4e76de80602f5fb140f6cf9ad930ebc2eea9044c1",
+      "status": "reviewed",
+      "translation": "不同图形后端对字体宽高的度量略有差异：\n"
+    },
+    "44": {
+      "source_sha256": "3d164307a6e95c46a6211e63b45399b3849ced1f6b761ea4217db470cf93a9f0",
+      "status": "reviewed",
+      "translation": "- 在 **PDF** 上：涉及紧凑 `identity_pct` 色条或多行基因标签时，务必直接指定 `device = \"pdf\"` 审计字体度量；PDF 能以纯矢量呈现锐利曲线且无位图锯齿。\n"
+    },
+    "45": {
+      "source_sha256": "c4ea7a2e708c9c1f8e5edaf30418f6b267561c0403afcd7ec22f911116cda6fd",
+      "status": "reviewed",
+      "translation": "- 在 **SVG** 上：在浏览器 `100%` 缩放下核查文字宽度与面板拼接缝隙，确保相邻面板之间的 `ggchord_ivory` 背景无缝衔接。\n"
+    },
+    "46": {
+      "source_sha256": "6d75d5db59f38f731bdfe1ef42fe6a654744c84d548e31ff568c4ccc53e92107",
+      "status": "reviewed",
+      "translation": "- 在 **PNG** 上：印刷定稿保持 `dpi >= 300`，屏幕预览用 `120–150` 即可（`view_ggchord()` 默认 `dpi = 150`）；留意由于 `ggchord_fusion()` 从物理设备毫米而非原始像素数推导所有视口，因此 `ggsave()` 在三种设备上都能保持完全一致的物理毫米间距。\n"
+    },
+    "47": {
+      "source_sha256": "e41084b199cfe8afdde896af7b71a2c5ee19502acb06ed5a92f6727d1daa5c4a",
+      "status": "reviewed",
+      "translation": "## 让多面板脚本保持高效、可复现且易维护 {#repro}\n"
+    },
+    "48": {
+      "source_sha256": "25c29cdbb7002d06564c10b02feaa59999156d3d43338212404c6f6d7d3c482e",
+      "status": "reviewed",
+      "translation": "大型多基因组 Fusion 组合往往涉及多张注释表、派生放大窗口与精确的毫米设备测量。以下四个工程习惯可以让脚本在合作者与不同 R 会话之间始终高效稳健：\n"
+    },
+    "49": {
+      "source_sha256": "88bced8b84871b487455fea4b197bf3f796377fc7b23a280635f8a7730748573",
+      "status": "reviewed",
+      "translation": "1. **在绘图辅助函数之外一次性读入数据**：先把 GFF3、BLAST 或比对表解析成内存对象再传入子图构建器，避免在匿名回调里重复调用 `read_*()`。\n"
+    },
+    "50": {
+      "source_sha256": "70d6bca67d717820cf6f9baf8b235db8d5712ad6bc7532210f7e769bf831a98f",
+      "status": "reviewed",
+      "translation": "2. **显式写明 `panel_path`、`layer_id` 与 `instance_id`**：避免使用未命名的 `panels` 列表（`view-1`、`view-2`），也避免在 `ggplot2` 晚于 `ggchord` 加载时容易失效的位置简写 `aes()`。\n"
+    },
+    "51": {
+      "source_sha256": "aa45bde0f63dc09aa9487938102c88b80afdf78283ef3c2c9b418a99e0ecc151",
+      "status": "reviewed",
+      "translation": "3. **统一管理导出尺寸参数**：把 `width`、`height`、`units` 与 `dpi` 收拢在同一个具名列表里，供 `diagnose_ggchord()`、`export_ggchord_layout()`、`view_ggchord()` 与 `ggsave()` 共同引用，确保诊断报告始终对应最终保存的那一张图。\n"
+    },
+    "52": {
+      "source_sha256": "2b1929c27bfb4d05582606974454c51690b9a8ec1f8b8a6522b8f1ebf073a436",
+      "status": "reviewed",
+      "translation": "4. **随 PDF 一并存档来源溯源表**：整理补充材料时顺手导出 `export_ggchord_layout()$geometry$zoom_regions`（或 `data_report()`），让审稿人无需重跑完整流水线也能逐行核对每个放大窗口与过滤区间。\n"
+    }
+  }
+}

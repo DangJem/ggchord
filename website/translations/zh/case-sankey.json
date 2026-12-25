@@ -1,60 +1,95 @@
 {
-  "source_sha256": "bfeb219d11587aad10cd0650144f75a3573877b6e33cd0d726de591c3db9bc5e",
+  "source_sha256": "5475c5b1fd134afdeed0bfaa33f871073b9705fb8c855be430033cf6d7f0dea8",
   "blocks": {
     "0": {
-      "source_sha256": "4e01228fd068c26efd0649d58d17cff15affb57af840d5d4dafce12c859b0a27",
+      "source_sha256": "dba2e588d3e5aefc311d4e7c3450b2dee462585e2b7945b97726ff7b20f3b2a4",
       "status": "reviewed",
-      "translation": "在左列选一个参考序列名，沿连带去右列找与它匹配的区间。再去右列找到同名序列，看看有哪些带子接到这里。对同一个基因组，这两次分别在问“它在哪些比对里是查询端”和“它在哪些比对里是目标端”。图中为这两个角色分别画了一份骨架。即使两份骨架都需要标注，16 段编码序列仍然各自对应原来的参考位置。 想先看清一条序列为什么会出现在左右两侧，可以先[追踪一对查询和目标](sankey.md#draw)，再回到完整图中选一对阅读。\n"
-    },
-    "1": {
-      "source_sha256": "3e80b9016a6b35b61bed49e6678dcef22434454dc408779ecd1fa0c4be8fb28f",
-      "status": "reviewed",
-      "translation": "## 区分每对记录的左右两端 {#inputs}\n"
+      "translation": "当四条完整噬菌体基因组各自镜像出现两次——左列作为**查询端**，右列作为**目标端**——让 10 条保留比对流带清爽地自左向右流过走廊，同时把 16 条完整 CDS 功能描述妥帖安放在两翼外侧时，整张比较图会有多清晰？本旗舰案例使用 `coord_sankey()` 呈现 `flagship_comparison_example$sankey`（承接自[共线性旗舰案例](case-collinear.md)的 7 条相邻行 HSP 与 3 条跨行 HSP）。\n"
     },
     "2": {
-      "source_sha256": "8468f860ec5c7014c97cb7779417e2c7563ff15b7b90b1b8ddc6018c2a08ab54",
+      "source_sha256": "26fb5a28b3924ce74bed376d443b60a7f9d52d755c39c1346020980772c22500",
       "status": "reviewed",
-      "translation": "此图使用 `flagship_comparison_example$sankey`，沿用[平行行比较](case-collinear.md)中的七条相邻行 HSP、三条跨行 HSP，以及 16 条 CDS。换成双列布局后，输入表中的端点坐标仍可逐条对应。\n"
+      "translation": "**快速读图路线：** 先从左侧查询列选中一条登录号（`MT108731.1`、`MT118296.1`、`OQ646790.1`、`OR222515.1`），顺着一条流带平缓穿过 `145 mm` 宽的中央走廊，在右侧目标列读取落地刻度。两侧同色骨架代表同一分子的两份镜像副本；流带填充色独立编码核苷酸一致性（`Identity (%)`）；朝外展开的基因标签让走廊始终干净留白。\n"
     },
     "3": {
-      "source_sha256": "6d936dd1cb6ffac0f79906c4bd5707bb01e66aac61a50e2c71c462cd5a475e74",
+      "source_sha256": "9f1a766781595060a9652b29ad13707293b3e63a8df0e9096d69d10763e3f0da",
       "status": "reviewed",
-      "translation": "每条比对记录已有查询端和目标端。两组观测由两个连带层绘制，共用一致性标度；双列布局让每条参考在左右两侧各显示一次。\n"
+      "translation": "## 1. 读取共享数据并区分相邻行与跨行连接 {#inputs}\n"
     },
-    "5": {
-      "source_sha256": "251caa15c3a0b5e5649894b9d7cb319097d446fba898dfba852e92245990cef0",
+    "4": {
+      "source_sha256": "74eb46dac7869afb7785f492bef52e9252046a6ce859d5f4178adf63a106fb78",
       "status": "reviewed",
-      "translation": "先看两类输入记录各有多少项。相邻列之间的带和跨越中间列的带来自不同记录。可在成图中各找一条，沿带核对。\n"
+      "translation": "脚本载入 `flagship_comparison_example$sankey`，为全部 16 条编码序列构建稳定 `feature_id` 键（`seq_id/start/end/strand`），并分别保留 `adjacent_links` 与 `cross_links` 两张子表，使它们共享同一套一致性色标的同时采用不同的透明度与边框权重。\n"
     },
-    "7": {
-      "source_sha256": "b9d56f1fcc77fb077a3b95ff36228c14e21df02776892e38db55a3a201f41bd2",
+    "6": {
+      "source_sha256": "a072075b66367889d7caad6bcd089eed20e0175dc62fa28bad05ebad59dd1d5f",
       "status": "reviewed",
-      "translation": "相邻与跨行两组记录源自平行行视图的选取。在此两层都从查询列连到目标列。分别绘制后，第二组可用更淡的填色和单独的轮廓，两端仍为原坐标。\n"
+      "translation": "查看进入两个流带图层的精确记录行数：\n"
     },
-    "10": {
-      "source_sha256": "b6d963d64badb199feb2d17ea0b48cd7806a5f7caf19ac11f66f1340286332c1",
+    "8": {
+      "source_sha256": "56292d09105e2c8f4ee62210fe93c4e04e2ee42210bf6dbbde0fd63a32fb383a",
       "status": "reviewed",
-      "translation": "## 把名称绑定到正确的副本 {#layers}\n"
+      "translation": "## 2. 绘制双层流带、骨架与独立作用域 CDS 配色 {#drawing}\n"
+    },
+    "9": {
+      "source_sha256": "5c3d3ba61b9ab868ad6bcacae8bd502ad7f87b47652804ce870e10e71cd5d4e3",
+      "status": "reviewed",
+      "translation": "两个流带图层均严格自左向右流向目标列，并开启 `avoid = \"smooth\"` 在基因箭头旁雕出平滑避让领口。把 `adjacent_links`（`alpha = 0.50`）与 `cross_links`（`alpha = 0.33`、柔和 `#547568` 细边框）分层绘制，即可在不改动任何源端点的前提下清晰分辨重叠流带。`geom_gene(id = \"genes\")` 则借 `scale_for(..., layers = \"genes\")` 独占离散 `Strand` 调色板，与 `scale_fill_identity_pct()` 毫无冲突。\n"
     },
     "11": {
-      "source_sha256": "440d03cf7fab407bca95f04797537dcb82a15f683410ed8c947e1d5ecce80543",
+      "source_sha256": "d42dec9bab5250f73ef27051bd87324274d5da16934447e307c7d5ea7c43d5fb",
       "status": "reviewed",
-      "translation": "同一条 CDS 能在两个副本上出现。标签表用列名和参考号组成显示实例名，将名称锚定在对应基因箭头的尾部。左列标签向左排，右列向右排，中间留给连带。\n"
+      "translation": "## 3. 将外翼标签精准绑定至对应镜像副本 {#layers}\n"
+    },
+    "12": {
+      "source_sha256": "9359bf9031b0d7339852079139142f6eb1fc621d6ef8eabb6b24216148e5b9c8",
+      "status": "reviewed",
+      "translation": "由于每个 CDS 都会在镜像双列上各出现一次，标签循环会显式拼出 **`instance_id`**（`\"left:<seq_id>\"` 与 `\"right:<seq_id>\"`）。左列基因描述向左外展（`side = \"negative\", hjust = 1`），右列基因描述向右外展（`side = \"positive\", hjust = 0`），并自动折行（`fit = \"wrap\", wrap = 22, max_lines = 3`），把 `145 mm` 中央走廊完完整整留给流带。\n"
     },
     "14": {
-      "source_sha256": "fd7d6aecdde8990bfac552175a3363661b298bd71ce54721f59849b25159cb03",
+      "source_sha256": "48584305993f89b8fac2e0adb1470dd358fe370174884fd1cefa4e782180b74a",
       "status": "reviewed",
-      "translation": "沿两列外侧读 CDS 名称，再顺着一条带穿过列间空隙。每个带端的宽度表示它在本条参考上的跨度。左右两列相同的骨架颜色表示同一条参考的两个显示副本。\n"
+      "translation": "## 4. 设计取舍与按自身数据改写指南 {#adapt}\n"
     },
     "15": {
-      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "source_sha256": "384fa86ca4362c890cdfe1be4f9fa4ba5dab4f90a1a5caabbcdbc9f9d6856720",
       "status": "reviewed",
-      "translation": "## 完整代码与成图 {#map}\n"
+      "translation": "| 设计要素 | `case-sankey.R` 实现方式 | 为何有效及如何改写 |\n"
     },
     "16": {
-      "source_sha256": "a7ae6f146bc141a44351e76170de2fce124da41e78e49f5ca96dcd587b3f5955",
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
-      "translation": "在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 12 × 16 英寸画布、144 dpi。\n"
+      "translation": "| --- | --- | --- |\n"
+    },
+    "17": {
+      "source_sha256": "c4db4e25b8fd6382b42340736c66b7b6c2269409fa5a762bc108b7e37385f5b3",
+      "status": "reviewed",
+      "translation": "| 宽幅中央走廊 | `coord_sankey(column_gap = 145, fit = \"labels\", clip = \"off\")` | 在 `12 × 16 in` 画布上清晰舒展 10 条交叉流带；`8 in` 常规图建议减至 `45–60 mm` |\n"
+    },
+    "18": {
+      "source_sha256": "cf059c2623ac891124375e7a6fb7a15dcc7994aea51f1b210c3887823ef063b8",
+      "status": "reviewed",
+      "translation": "| 镜像双翼标签 | `instance_id = paste(column, seq_id, sep = \":\")` | 配合 `side = \"negative\"` / `\"positive\"` 让 `left:` 与 `right:` 文本始终背离走廊 |\n"
+    },
+    "19": {
+      "source_sha256": "1fb02605e82f3460e33b00cbf9a13f1a843f6b46e32dfce778d5945e8cb59f32",
+      "status": "reviewed",
+      "translation": "| 自动折行描述 | `label_repel(fit = \"wrap\", wrap = 22, max_lines = 3)` | 无需手工计算 XY 偏移即可在 `3.25 pt` 等效字号下排布完整酶名 |\n"
+    },
+    "20": {
+      "source_sha256": "f98934ed567deb24fad69b2c92a278bd4b19305c423940002e52901737df9509",
+      "status": "reviewed",
+      "translation": "| 底部共享色条 | `guide_coloursteps(direction = \"horizontal\", even.steps = FALSE)` | 在 `Strand` 与 `Sequence` 下方呈现清晰的 `50/80/90/95/100` 非均匀一致性分档 |\n"
+    },
+    "21": {
+      "source_sha256": "5f74e5ecc0f1583989de66eb82923bb1674c895484ae450b8ca48450dcea460a",
+      "status": "reviewed",
+      "translation": "## 完整可运行脚本 {#map}\n"
+    },
+    "22": {
+      "source_sha256": "be4a27b80f544344d556aa3e0574d8b6e8b7342e819c5438cf69fdc0110a9eb3",
+      "status": "reviewed",
+      "translation": "在干净的 R 会话中使用 `ggchord` v0.50.0-beta.2 即可复现本页顶部 `12 × 16 in`、`144 dpi` 的完整成图。\n"
     }
   }
 }

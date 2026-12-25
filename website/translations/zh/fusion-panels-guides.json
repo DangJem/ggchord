@@ -1,50 +1,200 @@
 {
-  "source_sha256": "fce230e679fef7145a617ac12be1b2896a35d4bbe569099a28429a9de48ed2ce",
+  "source_sha256": "e1e561b1eb80be9e88e2d2b263552c4694e641996f7a5f602d8c2812ddf24f73",
   "blocks": {
     "0": {
-      "source_sha256": "a0a4ce381584ca21e35daab8786de75594000b3373cce63f68b58d2560933078",
+      "source_sha256": "31f67a654805c92661d3f86e2d7e0bbdfadc27977ccfaa4e2e4c56809bb55f65",
       "status": "reviewed",
-      "translation": "示例中的 `reference` 是一张序列表，里面有 A（100 bp）和 B（80 bp）两行。先把这两条序列画成圆弧，再用平行行绘制一次。在两幅图中都把颜色映射到 `seq_id`，就可以用同一份图例辨认同一条序列。两个面板的宽度则可以根据标签和坐标轴所需的空间设置。\n"
+      "translation": "当两张或更多面板展示相同序列或基因类别时，相互独立的面板标度会带来双重风险：要么每张面板各自为政地发明一套配色，要么重复出现的图例吞掉大半画布。`ggchord_fusion()` 将**视觉标度训练**（决定哪些图层共享同一个映射定义域）与**图例收集**（决定已完成的图例框放在画布何处、如何合并）清晰分开。理解这两部分机制，才能让跨任意坐标系的共享图例在数学和视觉上都诚实可信。\n"
     },
     "1": {
-      "source_sha256": "8ab84b2c5081c7c9695a52c4cf1a839be5e25a83a4a0353f5efa3f92a578d040",
+      "source_sha256": "78d256451fb6c2b1e05d4e192fdf2ab3db532ffb1eba20e3d60a8eb3b54d3fc9",
       "status": "reviewed",
-      "translation": "## 按阅读任务分配空间 {#space}\n"
+      "translation": "## 在选定图层间联合训练一条颜色标度 {#colour}\n"
     },
     "2": {
-      "source_sha256": "eb6904271a4f592742e132a4d11e21a8065a21f23dc94f97c662c7d8cc72482a",
+      "source_sha256": "136c38d534864c492032cb5426f4234be5c397618765dfdc1db7d5cc48ed76c9",
       "status": "reviewed",
-      "translation": "行视图需要横向空间以沿直线刻度比较位置。双列 `layout_fusion_grid()` 让行视图的宽度为弧线视图的 1.4 倍，列间留出 4 mm。调整面板宽度时，原始参考长度和各视图的几何规则仍适用。\n"
+      "translation": "假设 `reference` 表包含序列 `A`（100 bp）与 `B`（80 bp），分别在 `coord_chord()` 与 `coord_collinear()` 中各绘制一次，且两张图的 `geom_seq_arrow(aes(colour = seq_id))` 都声明了图层 ID `id = \"backbone\"`。若要强制这两个图层共享同一个经过联合训练的 `scale_colour_sequence()` 定义域——即使后续某张面板新增了额外序列或只展示子集——只需构造一张包含列表列 `panel_path` 与字符列 `layer_id` 的目标表。\n"
     },
-    "3": {
-      "source_sha256": "48d8b2c708d26fb695730eb81319d32fdff67199c021f390bcfd9036307f247f",
+    "4": {
+      "source_sha256": "27e096a65d0ced5b4aee4817c4b6fadf56c65753523b5b4d781f30a12a3e9741",
       "status": "reviewed",
-      "translation": "给标度指出它要训练的每个图层的地址。两层都叫 backbone，要靠面板名加以区分。最后两幅图共用图例，用相同颜色表示同一条参考序列。\n"
+      "translation": "把 `scale_for(scale_colour_sequence(), layers = members)` 加到 Fusion 根对象后，系统会探测列表中的每个目标图层，在调色板映射前收集各自经变换后的观测值，冻结它们的并集定义域，再把这条锁定后的标度注入每一个参与图层。最终成图里，被收集到右侧的单一图例在弧形视图与横向直链视图中为 `A` 和 `B` 赋予完全一致的颜色。\n"
     },
-    "5": {
-      "source_sha256": "7fbcba0870cd8c020fe65de67fa4969365cd61c6162bc983cf34c4615c04aa37",
+    "6": {
+      "source_sha256": "7726e757f6d2f399109be020acc2e31061a57678ac3f5f411a52bc06a2419c91",
       "status": "reviewed",
-      "translation": "按这两条地址选中组合图中的骨架，再对照两个面板读共用的图例。\n"
+      "translation": "留意 `panel_path` 与 `layer_id` 的分工：即使两张不同面板里的图层都叫 `\"backbone\"`，坐标对 `(\"arc\", \"backbone\")` 与 `(\"rows\", \"backbone\")` 也能把它们无歧义地区分开来。跨面板 `scale_for()` 支持原生连续与离散标度（`ScaleContinuous`、`ScaleDiscrete`），但拒绝分箱标度（`ScaleBinned`）以及位置作用域（`y` 或 `tracks`）。若两个被选中图层在同一视觉美学上映射了携带冲突 `unit` 或 `units` 属性的列，`ggchord_fusion()` 会立即停止，避免错误合并量纲不相容的数据。\n"
     },
     "7": {
-      "source_sha256": "d51895dfbdc140df868442ffe51926a7c9774c977565fafc8479f2b9839ff0aa",
+      "source_sha256": "636156f761e90f09b51e5e20f3ca2e973801b7dc8c150e17f9474726c197062e",
       "status": "reviewed",
-      "translation": "## 在选定图层间共同训练颜色 {#colour}\n"
+      "translation": "## 理解 `guides` 的三种收集策略 {#policies}\n"
     },
     "8": {
-      "source_sha256": "49d8a4087bedb403d993b8735e52fe64a1add3b307071eee5d485a63d425230b",
+      "source_sha256": "8c1703d8ab7b13735d17c1138bd7e40819c5fb528145a22035f36f9b6f17cb02",
       "status": "reviewed",
-      "translation": "两处图层 ID 均为 `backbone`。由 `panel_path` 和 `layer_id` 组成的表，在每个视图中分别选定一个图层。`scale_for()` 在选出的图层上共同训练颜色标度。若只在其中一幅图中再加入一条序列，联合值域也可以包含该序列。\n"
+      "translation": "`ggchord_fusion()` 的 `guides` 参数决定了局部子图图例与根级共享图例之间的边界：\n"
     },
     "9": {
-      "source_sha256": "da726a26b6375a3f4141f8a95df6eb899fcfcecd52a69dafc086e601e9018b0d",
+      "source_sha256": "2afd62c091e00a38dbbf6a9f27f0f5b3f3bb914c312520763803b4c8e2f53846",
       "status": "reviewed",
-      "translation": "## 安排图例键的位置 {#legends}\n"
+      "translation": "| `guides` 取值 | 行为说明 | 适用场景 |\n"
     },
     "10": {
-      "source_sha256": "cc2b50b723a2d229a0f938cf3e04fdbbd60efcd74298c011a61e7aaa7473f7c1",
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
-      "translation": "`guides = \"collect\"` 会把画布外可合并的图例集中在一起。若要在多个面板间共同训练一个标度，按上面的方式显式指定目标图层即可。如果是嵌套组合，给每个视图起稳定的名称，在路径中保留逐层名称，并决定哪个子组合保留自己的图例。单图内各图层如何参与生成图例，见[图例与图示](legends.md)。下一步：[跨面板连接源位标与区间](fusion-source-links.md)。\n"
+      "translation": "| --- | --- | --- |\n"
+    },
+    "11": {
+      "source_sha256": "a7c141dcc4289e373781537252843dc968fcc9b8e6f0d972337529d7c69b1195",
+      "status": "reviewed",
+      "translation": "| `\"auto\"`（默认） | 允许上层父 Fusion 收集本组合的外侧图例 | 需要继续嵌入更大面板树的可复用子组合 |\n"
+    },
+    "12": {
+      "source_sha256": "a0acdccb0a8ed080be609e752dad4cc8eb10ddf8c7347e531f76bb44a2c7c3de",
+      "status": "reviewed",
+      "translation": "| `\"collect\"` | 将子图符合条件的外侧图例收集到根级共享图例框，并对完全相同的键去重 | 共享统一图例的常规并排图或网格图 |\n"
+    },
+    "13": {
+      "source_sha256": "5191e041d198dd6d22b1752a9f9a569eb931181b531b7f88da2152630e173609",
+      "status": "reviewed",
+      "translation": "| `\"keep\"` | 维持硬性的局部边界；子图图例留在自身面板内，绝不被上层拉走 | 相互独立的子图或含有冲突图例的面板 |\n"
+    },
+    "14": {
+      "source_sha256": "6e81ae49450ae459b567799477fd4163baf89f7ec7317da6af62f10e24b766f5",
+      "status": "reviewed",
+      "translation": "两个被收集的图例框只有在这**三项条件全部一致**时才会合并为一个共享图例：目标方位 `side`（`top`、`bottom`、`left`、`right`）、已训练的标度语义（标题、美学变量、范围、变换、刻度与标签）以及最终图形签名。仅凭图例标题相同，绝不足以合并两个图例。\n"
+    },
+    "15": {
+      "source_sha256": "38d262f536d240679fda751f6b1437e7e036ad404473729d2da14be673b51ea6",
+      "status": "reviewed",
+      "translation": "## 标题冲突时的自动保护机制 {#conflict}\n"
+    },
+    "16": {
+      "source_sha256": "56f4b68e5f6acb70b44e28cc431be0b88c083206f17e1bae6bcaaf1dd459df4e",
+      "status": "reviewed",
+      "translation": "设想两张面板都把填充图例命名为 `\"Kind\"`，但第一张映射的是 `CDS` 与 `tRNA`，第二张映射的是 `Promoter` 与 `Terminator`。盲目合并或丢弃其中之一，都会让一半彩色箭头失去解释。在图例收集阶段，`ggchord_fusion_collect_guides()` 会两两比较来自不同面板、共享同一视觉通道与标题的图例框：一旦发现它们的标度定义不一致，系统便会自动把这两侧的图例恢复回各自面板的**局部位置**，而不是将它们剥离到根级。\n"
+    },
+    "18": {
+      "source_sha256": "62119624cd266d61aa07dc003c550607e800fdc5af1b93fb7b872d149dff634d",
+      "status": "reviewed",
+      "translation": "仔细观察上图：尽管根级显式请求了 `guides = \"collect\"`，两个 `\"Kind\"` 图例依然稳妥地停留在各自面板右侧。如果你确实希望只保留一个涵盖全部四个类别的合并图例，就应当通过 `scale_for(scale_fill_manual(...), layers = target_table)` 为两个图层提供包含完整四项 `limits` 的共享标度，让两者真正共享同一定义域与同一条诚实图例。\n"
+    },
+    "19": {
+      "source_sha256": "3bc2ac8a4eeae5a3139c1f0e34e02a690f26f2fdbc254c8631195a5508ab25f8",
+      "status": "reviewed",
+      "translation": "## 用根级 `theme()` 与 `legend.position` 控制停靠位置 {#legends}\n"
+    },
+    "20": {
+      "source_sha256": "7fe78453e6f8a0348f617914b11a327fb5e77b45420714203ca9274462f1d132",
+      "status": "reviewed",
+      "translation": "要将收集后的外侧图例统一移动到整幅组合图的底部、顶部、左侧或右侧，只需在 `ggchord_fusion()` 根对象上添加 `theme(legend.position = \"bottom\")`（或 `\"top\"`、`\"left\"`、`\"right\"`）。如果某张子图内部显式使用了 `inside` 内置图例（例如 `legend.position = c(0.8, 0.2)`），收集器会把它安全地留在面板内部（`reason = \"local_inside\"`），因为它不属于外侧停靠槽。而在根级设置 `theme(legend.position = \"none\")` 会隐藏根级收集到的图例框，同时仍尊重子图显式声明的 `\"keep\"` 边界。\n"
+    },
+    "21": {
+      "source_sha256": "ebde92afa87fbde5a4e6a9c3da6480198a7c9955f6da0d27280564e9a2cc7aa3",
+      "status": "reviewed",
+      "translation": "当多个收集框在同一侧排列时，`ggchord_fusion_shared_guides()` 会用毫米精确测量每个图例 grob 的物理宽高，并在超出单行或单列可用长度时以 4–5 mm 间距自动换排。如果单个原生图例本身就超过了画布对应边长减去 8 mm（`canvas - 8`），Fusion 会直接停止并提示修改原生图例排版（例如用 `guide_legend(nrow = 2)` 分行或切换为横向排列）。\n"
+    },
+    "22": {
+      "source_sha256": "145a8c9a2b0ec820e2b7e22d47fbc0fcbdedf1b59544cd25b9ab3ca9ea475252",
+      "status": "reviewed",
+      "translation": "## 根级跨面板连带的联合样式 {#root-ribbons}\n"
+    },
+    "23": {
+      "source_sha256": "e046f324a9c197bd459a57f02f19a42b148f0d0a0db255fa3132ca8fec6d040c",
+      "status": "reviewed",
+      "translation": "除了收集子图图例外，Fusion 组合还可以在自身的根级 `geom_link_ribbon()` 或 `geom_link_line()` 图层上训练标度——例如用 `scale_fill_identity_pct()` 按 `identity_pct` 为所有跨面板桥梁统一着色。只要根级存在 `identity_pct` 色标，`ggchord_fusion_identity_guide()` 就会测量刻度文字（`0, 50, 80, 90, 95, 100`）的真实字体尺寸，并选用不会挤碰标签的默认色条长度（空间允许时横向 `>= 100 mm`、纵向 `>= 85 mm`）。在紧凑的多面板导出中，若需要锁定手工指定的图例键宽与色条长度，可搭配 `render_policy(mode = \"fixed\")`，具体做法可见六面板旗舰案例。\n"
+    },
+    "24": {
+      "source_sha256": "d95a445a9575a99924f2b1107a8af9eb3fc3a8ea31d4094aff84f12bfaa2b257",
+      "status": "reviewed",
+      "translation": "## `ggchord_fusion_guide_semantics()` 如何判定两个图例是否等价 {#semantics}\n"
+    },
+    "25": {
+      "source_sha256": "8847830a43fb969bedad930f5b06aeddd202418c42221a9dec4a77fc08383fea",
+      "status": "reviewed",
+      "translation": "在决定两张子图剥离出来的图例能否合并为一个共享图例框时，Fusion 绝不满足于只比较标题文字。`ggchord_fusion_guide_semantics()` 会为每个候选图例提取一份完整的结构化契约，涵盖三部分事实：\n"
+    },
+    "26": {
+      "source_sha256": "14c6c35d2523f468568b42d4c69c2cfbc8bbed1b6e22cca0c5248beaa5f30a26",
+      "status": "reviewed",
+      "translation": "1. **视觉通道**：剥离内部 `ggchord_scope_<n>_` 前缀后的原始美学名（如 `colour`、`fill`、`linewidth` 等）。\n"
+    },
+    "27": {
+      "source_sha256": "ddda85438f12a332435d2f70e1bf960ae76de6f926ee51b9b698b0eeb3046cea",
+      "status": "reviewed",
+      "translation": "2. **标度定义**：离散或连续类型、`limits` 范围、映射后的 `breaks`、连续变换 `transform` 名称以及格式化后的 `labels`。\n"
+    },
+    "28": {
+      "source_sha256": "3777b80d844ed1892b8701c5a2a08a6e6380c67468d86ef7271ace9df51491ee",
+      "status": "reviewed",
+      "translation": "3. **映射变量与单位**：所有参与该图例的图层（`show.legend != FALSE`）的表达式标签，以及底层数据列上附加的 `unit`、`units` 或 `measure` 属性。\n"
+    },
+    "29": {
+      "source_sha256": "940362a66e39422b602c69fbeddc7265fd413ae8328031205d9fdde56059a74e",
+      "status": "reviewed",
+      "translation": "只有当两个图例的停靠方位 `side`、上述语义列表以及最终图形 grob 签名（忽略 grid 自动生成的节点名）**完全一致**时，`ggchord_fusion_shared_guides()` 才会将它们去重合并为单一图例。只要存在哪怕一处差异——例如两张面板都叫 `\"Score\"`，但一张跨越 `0..100`、另一张只跨越 `50..100`——两侧就会自动保留各自独立的局部图例框，杜绝读者按错误标度误读颜色值。\n"
+    },
+    "30": {
+      "source_sha256": "117e595db8ca6ef68283793ac64a4800706e74beee48d2972cea920f0b03a60e",
+      "status": "reviewed",
+      "translation": "## 图例收集排障与常见误区速查 {#guide-debug}\n"
+    },
+    "31": {
+      "source_sha256": "0c61f71a54f9e14af8c402b167d0165cdb84d2d62dad8d3a674b921f77c8b882",
+      "status": "reviewed",
+      "translation": "当收集后的图例出现重复、未合并或报错时，可直接对照下表定位：\n"
+    },
+    "32": {
+      "source_sha256": "42b1f21a165e72d350aab379f31ba058f157bd99ce407a1ea2f279ce5b2e6304",
+      "status": "reviewed",
+      "translation": "| 现象 | `R/fusion.R` 中的根因 | 干净的修复方式 |\n"
+    },
+    "33": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "34": {
+      "source_sha256": "623ef700de4aa534066ad63875ce3274b97a83be9e4352386f72bade2eff6c0a",
+      "status": "reviewed",
+      "translation": "| 看起来一模一样的 `seq_id` 图例出现两次 | 子面板的 `limits`、`drop` 或因子顺序存在细微差异 | 通过 `scale_for(scale_colour_sequence(), layers = members)` 共享定义域，或统一设置 `drop = FALSE` 与相同 `limits` |\n"
+    },
+    "35": {
+      "source_sha256": "fac96c594bb6f3f2b3af37ad78296d5c9b53c9d0f871566b5cb884334e171fa1",
+      "status": "reviewed",
+      "translation": "| 根级设了 `guides = \"collect\"`，图例仍留在子图内 | 相同标题与美学映射了不相容标度（`reason = \"conflicting_scale\"`） | 为不同含义修改各自标题，或通过 `scale_for()` 统一两层的完整定义域 |\n"
+    },
+    "36": {
+      "source_sha256": "db19e8d087c2b6d8e1a1958e03fb2dfcb9ea2325b0a5fcaacd898a3d4b4b6620",
+      "status": "reviewed",
+      "translation": "| 某子图图例一直钉在图框内部角落 | 子图使用了 `legend.position = c(x, y)`（`reason = \"local_inside\"`） | 若希望被根级收集，将子图改为外侧方位（`\"right\"`、`\"bottom\"`） |\n"
+    },
+    "37": {
+      "source_sha256": "968619b8d44f08d6d955b8fd3d928b2eb814900aa7993ee952a0364b3641a022",
+      "status": "reviewed",
+      "translation": "| 报错：`a collected legend exceeds the canvas` | 单个图例的物理宽高超过了 `canvas - 8 mm` | 用 `guide_legend(nrow = 2)` / `ncol = 2` 分行、精简标签或增大导出画布尺寸 |\n"
+    },
+    "38": {
+      "source_sha256": "19c41dbaa45d9f32b1acc09f8cbbe6f115210986247f4b043298d6a9ff97562c",
+      "status": "reviewed",
+      "translation": "| 报错：`cross-panel guide boxes overlap` | 两个显式外侧图例框在较窄画布下发生重叠 | 在根级用 `theme(legend.position = \"bottom\")` 将收集图例统一收拢到同一边缘 |\n"
+    },
+    "39": {
+      "source_sha256": "8afaaee38c2d88326c44038bff55fbe153315d4e16f4968b971ace04bf06d58a",
+      "status": "reviewed",
+      "translation": "当组合图中同时存在 `identity_pct` 连续色条与离散 `Sequence`、`Strand` 图例时，可检查 `export_ggchord_layout(comp, stages = \"geometry\")$geometry$guide_layout` 中的诊断信息（包括 `report$local_guides` 与 `report$collected`），明确核实哪些图例成功合并、哪些保持局部。透明可审计的图例归属机制，能从根源上杜绝密集多基因组图里肉眼极易漏看的标度矛盾。\n"
+    },
+    "40": {
+      "source_sha256": "143468a2a0868712d3301c4f9efc1fba238faa50020325130b483e70e816c86c",
+      "status": "reviewed",
+      "translation": "## 共享图例与局部图例的实用判断准则 {#rule-of-thumb}\n"
+    },
+    "41": {
+      "source_sha256": "7fae4a9bf9ecc328ff011d3c0c1190f94f82b6fb3ee9abc4f7deca7843d7acb3",
+      "status": "reviewed",
+      "translation": "在交付任何多面板组合图之前，不妨站在读者视角逐一审视每一条颜色、填充与线宽通道：只要两张面板表达的是同一个生物学概念（相同登录号、相同链方向约定或相同相似度梯度），就务必用 `scale_for()` 显式绑定，让读者只对照一个统一图例；若两张面板编码的是截然不同的分类体系，则应赋予明确区分的标题并保留 `guides = \"keep\"`，或让冲突保护机制把各自图例稳稳留在对应面板身旁。信息清晰永远比硬省几毫米留白更重要。\n"
     }
   }
 }

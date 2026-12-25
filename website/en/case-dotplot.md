@@ -1,35 +1,33 @@
-Pick a reference on the horizontal query axis and one on the vertical subject axis. A dot summarizes the matching nine-letter word starts in a bin. A line marks a reported local alignment, or HSP. The sixteen rectangles compare the same four references in all ordered pairs, including each reference against itself.
+When comparing four complete bacteriophage genomes all-vs-all (`16` ordered cells total), exact word matches and local alignments tell two complementary stories at once. Look directly at the finished matrix first, then step through how its `952,368` forward `9`-mer starts and `78` archived BLASTN HSPs layer cleanly onto one canvas.
 
-## Two observations with different meanings {#inputs}
+{{figure:case-dotplot}}
 
-The four complete FASTA records underpin the points. `find_kmer_matches()` computes all 952,368 pairs of forward nine-letter word starts. Rather than overplotting nearly one million raw dots, this flagship counts pairs in 1 kb by 1 kb bins and overlays the pre-binned summary grid with `geom_point()`; for routine unbinned k-mer plots on shorter sequences or larger `k`, pass `find_kmer_matches()` directly to `geom_dotplot_point()` without manual binning.
+**Quick reading route:** Pick one phage along the horizontal query axis and one along the vertical subject axis. Blue-green shaded dots summarize binned `9`-mer word-start density inside `1 kb × 1 kb` squares, while crisp coloured line segments trace reported BLASTN HSPs shaded by stepped identity (`0, 50, 80, 90, 95, 100%`). Exact corner numbers print the raw unbinned word-start count inside every rectangle before aggregation.
 
-The second table, `flagship_dotplot_example$links`, contains the original 78 HSPs from the sixteen archived comparisons. These intervals and their identity values were reported by BLASTN. The longest HSP between different references spans 24,856 bp; 27 of the 65 cross-reference HSPs span less than 1,000 bp. A local alignment and a short exact word answer different questions about the same two sequences.
+## Two observations with distinct biological meanings {#inputs}
+
+`find_kmer_matches()` scans the four complete FASTA records for all `952,368` pairs of forward `9`-letter word starts. Rather than overplotting nearly one million raw dots directly, this flagship aggregates hits into `1 kb × 1 kb` bins and draws the density grid via `geom_point()`—whereas routine comparisons on shorter molecules or larger `k` can pass `find_kmer_matches()` straight into `geom_dotplot_point()`. Alongside it, `flagship_dotplot_example$links` contributes the `78` reported BLASTN HSPs (longest cross-genome HSP: `24,856 bp`; `27` of `65` cross-genome HSPs span under `1,000 bp`).
 
 {{snippet:case-dotplot:inputs}}
 
-Blue-green points are shaded by the total number of pairs in their bin. The line colour gives HSP identity on the stepped scale marked at 0, 50, 80, 90, 95 and 100%. Each colour band spans its interval on that scale. Line width shows HSP length in bp. Alternating white and pale green rectangles separate the reference pairs. A plot made only of reported segments will have a different texture, as illustrated in the [MUMmer tutorial](https://mummer4.github.io/tutorial/tutorial.html).
+## Layering density bins beneath stepped-identity HSPs {#drawing}
+
+Visual hierarchy keeps both layers readable at once: translucent `1 kb` density circles sit in the background, `geom_dotplot_segment()` draws HSPs on top using stepped `Identity (%)` bands and length-scaled linewidths, and alternating white and pale green rectangles frame every ordered phage pair cleanly—contrasting sharply with segment-only plots such as the [MUMmer tutorial](https://mummer4.github.io/tutorial/tutorial.html).
 
 {{snippet:case-dotplot:drawing}}
 
-<a id="small-example"></a>
+## Reading cumulative axes and real aligner asymmetry {#axes}
 
-## Read the cell counts and both axes {#layers}
-
-The query and subject axes both preserve reference lengths. The 4,000 bp spaces separate references on the page. Each corner label counts all exact word-start pairs in that rectangle before binning.
+Both axes preserve true reference lengths separated by `4,000 bp` source-unit gaps (`x_gap`, `y_gap`). Each cell corner reports the pre-binned exact word-start count.
 
 {{snippet:case-dotplot:axes}}
 
-Look at the first two references. Exchanging the axes gives 53,778 matching word starts in both orders. The independent alignment runs reported seven HSPs in one order and eight in the other.
+Notice a textbook demonstration of exact vs. heuristic comparison on the first pair: swapping axes returns the exact same **`53,778` matching `9`-mer word starts** in both orders, yet independent BLASTN runs reported `7` HSPs in one direction and `8` HSPs in the reverse direction!
 
 {{step:case-dotplot:pair-count}}
 
-<a id="reading"></a>
+## Adapting this template and complete reproducible script {#map}
 
-## Complete code and figure {#map}
-
-The code uses the plotting tables bundled with the development version of ggchord and a 13 × 12 in canvas. The [step-by-step tutorial](dotplot.md#words) shows how two much shorter cactus sequences yield a dot at each pair of matching word starts.
+To adapt this matrix to your own viral or plasmid cohort, swap `genome_comparison_example$sequences` and `flagship_dotplot_example$links` for your own `read_fasta_lengths()` and `read_blast()` tables, tune `bin_width` so each axis spans `30–80` bins, and export at `13 × 12 in` (or adjust `x_gap` proportionally to sequence length). Complete runnable code follows below:
 
 {{example:case-dotplot}}
-
-<a id="words"></a>

@@ -1,66 +1,295 @@
 {
-  "source_sha256": "aaaf691a8b6cb90d24b83e231a2479767e4288b08a54bb81b71822171b6a43fb",
+  "source_sha256": "89869942a8b6f0df3732234b66a2668df3b71adcb5436d747620638d64c5f91e",
   "blocks": {
     "0": {
-      "source_sha256": "d4139b8fbb1aeb42af9a227122badfc246353324c8c0dd139b719fb1cefc43ec",
+      "source_sha256": "57896623342ab459d1fc6135d90f240295870b80e3d3484b9009daa50adf0bd0",
       "status": "reviewed",
-      "translation": "在闭合的质粒圆环上，有两种结构情况需要格外留心：一是跨越坐标原点（`L -> 1`）的特征，二是启动子、终止子、复制起点与编码区等多样注释共享有限的环内空间。\n"
+      "translation": "在闭合质粒圆环上，有两类结构情形比普通色条更考验作图功底：**跨越坐标原点（`L → 1`）的注释特征**，以及**在有限环内空间相互重叠的多类型元件**（启动子、RBS、复制起点与编码框）。灵活运用 **`segments` 列表列**、**`shape_spec()` 形状预设**与**优先级分道排布**，就能在严格忠实源坐标的前提下让每一枚元件清晰分明。\n"
     },
     "1": {
-      "source_sha256": "8fbf628a028a7ba5c3b02af83295766923814bc9de899a28506da5c549403b6d",
+      "source_sha256": "691df3ed2ecba1ec09b3854ed0ef73f78add8e60b3102a7d80a46557dee19024",
       "status": "reviewed",
-      "translation": "## 追踪跨越碱基 1 的分段注释 {#origin}\n"
+      "translation": "## 追踪跨越第 `1` 位碱基的分段注释 {#origin}\n"
     },
     "2": {
-      "source_sha256": "de0aa1191c3a73e97ca6a1554ae32e4bc452f7ea531f8ca5ff87f260246fd26c",
+      "source_sha256": "6ca9c407775fc9408ebbc46c3be417df6e54f1c0afb0420fadc39babf691aaea",
       "status": "reviewed",
-      "translation": "[pETDuet-1 图谱](plasmid-duet.md)中有一段 T7 启动子位于 `5,404–5,420 bp` 与 `1–2 bp`。不要人为改写坐标，而是将两段写入同一特征行的 **`segments`** 列表列，明确告知 `ggchord` 这两段在碱基 1 处相连。如果草率取最小和最大坐标（`1..5420`）绘成单一区间，就会把 19 bp 的启动子错画成绕满整条质粒。\n"
+      "translation": "真实的 [pETDuet-1 图谱](plasmid-duet.md) 中包含一个 T7 启动子，它从 **`5,404–5,420 bp`** 出发并无缝跨越原点延续至 **`1–2 bp`**。切忌把这类特征简单写成 `start = 1, end = 5420`——那样会把短短 `19 bp` 的启动子错误铺满*整张* `5.4 kb` 质粒！正确做法是把两段升序区间放进同一行的 **`segments`** 列表列，让 `ggchord` 明白它们共同构成同一个在 12 点钟闭合接缝处首尾相接的生物学特征：\n"
     },
-    "3": {
-      "source_sha256": "90e68533cd04f14f6fdbaa02ee5c5b64bf50646fd71f364d405f1f450acfa2b3",
+    "4": {
+      "source_sha256": "652b5a0b4505648171fd3edb87cfb8f917fa3ac96e057cd8a67612a546432571",
       "status": "reviewed",
-      "translation": "先检查这条启动子记录的两段坐标——第一段止于 `5,420`，第二段紧接着从 `1` 开始：\n"
+      "translation": "运行完整脚本并盯住 12 点钟位置，确认该启动子利落跨越 `5,420 → 1` 而绝未绕向反侧：\n"
     },
-    "5": {
-      "source_sha256": "ec1ebfc9c367f5e18c4258d6f48e6a517f73548c62880be143a396139e0b80fe",
+    "6": {
+      "source_sha256": "7f1996ebf6b69f0a34d4de51db99bc712a38ee13de708754af6cfac48e5d25cb",
       "status": "reviewed",
-      "translation": "运行完整绘图，观察这一单个特征如何平滑跨越 12 点钟原点：\n"
+      "translation": "体会 `segments` 带来的三条科学保障：\n"
     },
     "7": {
-      "source_sha256": "329a010a24978d461dd1b25bf8e545a663fa8b33c55bc4ecf7730d5ebdbf7216",
+      "source_sha256": "950c1c7fb6cf3fb9a667bb9cf97524383d422448ee451f0d80f7129c6c77f431",
       "status": "reviewed",
-      "translation": "## 圆图上的特征形状与优先级分道 {#directions}\n"
+      "translation": "1. **一行对应唯一生物学实体：** 两段区间共居一行，统计启动子总数或绑定单一 `geom_feature_label()` 时绝不会重复计数。\n"
     },
     "8": {
-      "source_sha256": "266914dbdf71ad20e3355b9181d6bd38dbd07ac8a3ec66351b66b93945570dcb",
+      "source_sha256": "cacb3029debd719e445641e1a8f50dc5253686eafa41829ea00d329831cfbd15",
       "status": "reviewed",
-      "translation": "环形质粒图常同时借助形状与颜色区分不同功能元件：\n"
+      "translation": "2. **每段坐标均保持严格升序（`start <= end`）：** `5404..5420` 与 `1..2` 忠实保留一基闭区间坐标——绝不使用负数或超过长度的 `5422` 伪坐标！\n"
     },
     "9": {
-      "source_sha256": "039e5d95f49a6972b5e51ad0bee33fb0144c6c75c560225cb2e7aab307874bcd",
+      "source_sha256": "f38311f5411530887e3cb0c841206a1d4dab166e48afa96a89d3d0a02bfbac3a",
       "status": "reviewed",
-      "translation": "- **有向区间**（CDS、启动子、复制起点）常用 `shape = \"arrow_block\"` 或 `shape = shape_spec(\"arrow_flush\", head_length = 1.6)`，箭头会沿圆弧自然贴合弯曲。\n"
+      "translation": "3. **接缝处无缝熔合：** 在 `coord_circular()` 的 12 点钟闭合接缝处，两段弧线平滑拼合成一条完整的 `19 bp` 短弧。\n"
     },
     "10": {
-      "source_sha256": "4e9ece07d668b68b6c91d674a75747c6b751ebd1c7d908dea1333d5d6298c9e8",
+      "source_sha256": "cd985e1dc9e4fb979b8c0c751a135b5b16490759f501cd0fa9e5b30ef7e1d30a",
       "status": "reviewed",
-      "translation": "- **短调控标记**（RBS、操纵基因、起始密码子）可用 `shape = \"block\"` 或中点符号（`shape = \"diamond\"`、`\"circle\"`）保持辨识度。\n"
+      "translation": "## 用 `shape_spec()` 定制环形特征轮廓 {#directions}\n"
     },
     "11": {
-      "source_sha256": "e902a2f87e93cc2ec378dcbb4ea00ff7d24bc408d972a57d2b363f0b9792bd2d",
+      "source_sha256": "fe6da80073781cdc4bd548765c5866c3a0ee2407755745f8eec1de369f53995d",
       "status": "reviewed",
-      "source_for_review": "- **Priority lane packing**: pass `position = position_lanes(side = \"inside\", order = \"priority\", priority = ~ end - start + 1)` so long genes occupy the outer-most inner lane while shorter overlapping elements pack neatly inward — the exact technique used in the [pUC19 plasmid map](case-circular.md).\n",
-      "translation": "- **优先级分道**：使用 `position = position_lanes(side = \"inside\", order = \"priority\", priority = ~ end - start + 1)`，即可让长基因稳居贴近骨架的外侧轨道、短重叠元件整齐向内排布——这正是[pUC19 质粒图谱](case-circular.md)采用的做法。\n"
-    },
-    "12": {
-      "source_sha256": "a51dce2e6e594218724a9d98f5d113cb1214543d8882425d2d6a8bbe1f56e1f8",
-      "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** 参见[用 `shape_spec()` 定制特征形状](feature-shapes.md)与[特征排布与标签绑定](annotations.md)。\n"
+      "translation": "专业质粒图谱同时用**形状与颜色**区分功能类别，确保在黑白印刷版中也能一眼分辨 CDS、启动子、终止子与点状基序。下面在同一圆环上并排展示 **`\"arrow_block\"`**、**`shape_spec(\"arrow_flush\", head_length = 2.6)`**、**`\"block\"`** 与单点 **`geom_site(shape = \"diamond\")`**：\n"
     },
     "13": {
-      "source_sha256": "5764a013bd2ff42273641f87259e1365197d5ab632e684cbfe8d89f883de37ad",
+      "source_sha256": "1e2b5d37f72451898ab6ec25eea82c90b52e0e230f7ec5827c1c6aa46c696d07",
       "status": "reviewed",
-      "translation": "下一节：在[引物位点与酶切边界](circular-cuts.md)中直接检索限制性酶切位点并在圆环上绘制引物与切口。\n"
+      "translation": "对照分子生物学经典制图习惯选用轮廓：\n"
+    },
+    "14": {
+      "source_sha256": "365efb3d7a5dca86106f98dc1be04f20535d2960c59b672b5b0ee85577d46268",
+      "status": "reviewed",
+      "translation": "- **`shape = \"arrow_block\"`（青绿）：** 经典的带柄弯曲箭头，由弧形矩形主体和等比例三角箭尖组成——CDS、抗性基因与有向复制起点的绝对主力。\n"
+    },
+    "15": {
+      "source_sha256": "58871ed53797ae2b47854aa18c1394a7146108cc070d4cf1e365b66614d3cecc",
+      "status": "reviewed",
+      "translation": "- **`shape_spec(\"arrow_flush\", head_length = 2.6)`（赤陶橙）：** 利落的平尾箭头，并可精确锁定箭尖物理长度（`2.6 mm`），非常适合短小启动子或紧凑基因盒，避免过大的默认箭尖吞没主体。\n"
+    },
+    "16": {
+      "source_sha256": "501c616048f5ea52b102a89f4943f6c84ac095ce821dc7a9066ed808904232fd",
+      "status": "reviewed",
+      "translation": "- **`shape = \"block\"`（琥珀黄）：** 无方向弯曲色带，专用于无链区段、多克隆位点（MCS）或序列标签。\n"
+    },
+    "17": {
+      "source_sha256": "208394e5e2f509e12fca8e39eefe208bf7c452bd3bbc54b4abebae4a3681c99b",
+      "status": "reviewed",
+      "translation": "- **`geom_site(shape = \"diamond\")`（灰蓝）：** 精准锚定在单碱基位置（`pos = 890`）的点标记——注意 `geom_site(side = ...)` 仅接受 `\"auto\"`、`\"positive\"`、`\"negative\"` 或 `\"both\"`（不接受 `\"inside\"`）。\n"
+    },
+    "18": {
+      "source_sha256": "f8c504190c5b090edcec59e9377045e65d0e5d9de9d3e0d0ccf28b8ba3c6c0ec",
+      "status": "reviewed",
+      "translation": "## 用优先级分道让长 CDS 稳居最外环 {#priority}\n"
+    },
+    "19": {
+      "source_sha256": "44c59874c19bbac0fe952c8c4d4610029cae0e0979021e3915df132a79f35175",
+      "status": "reviewed",
+      "translation": "默认车道排布仅按起点排序，有时会把短短 `35 bp` 的 RBS 顶到最醒目的外道，却把长达 `520 bp` 的编码框挤到环心内侧。传入 **`position = position_lanes(side = \"inside\", order = \"priority\", priority = ~ end - start + 1, clearance = 2.0, lane_gap = 1.4)`**，即可确保**越长的特征越靠外紧贴 DNA 轨道**，越短的嵌套元件越整齐向内收缩——这正是 [pUC19 图谱](case-circular.md) 采用的经典技巧：\n"
+    },
+    "21": {
+      "source_sha256": "30ac25461c703a749ca7e5c5de6d3f1afa7b2b8bc3308de8734b4fdc8ed06ed0",
+      "status": "reviewed",
+      "translation": "检查 `pPri` 内部整齐的同心层次：`long_CDS`（`521 bp`）稳坐紧贴双链轨道的第 1 道；`med_CDS`（`301 bp`）退入第 2 道；`short_prom`（`101 bp`）落入第 3 道；极短的 `rbs`（`36 bp`）乖巧收于最内侧——所有重叠位置在径向上依然严丝合缝对齐！\n"
+    },
+    "22": {
+      "source_sha256": "4ae35036d2b5cf53f0c837b042ce1caa539356658889d004feb6845f236d2724",
+      "status": "reviewed",
+      "translation": "## 环形区间与分道控制参数速查表 {#interval-table}\n"
+    },
+    "23": {
+      "source_sha256": "f045121e7f3cf0ad08ab13236bccd1956aa4c0f870a732e3fbebd349facfc991",
+      "status": "reviewed",
+      "translation": "| 控制参数 | 所属函数 | 关键选项 / 取值 | 用途 |\n"
+    },
+    "24": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "25": {
+      "source_sha256": "ede37bff6f1d077b77c6af0aea90600b00dde0c6bd3529777014ad0c1c014a3f",
+      "status": "reviewed",
+      "translation": "| `segments` | 特征 `data.frame` 列表列 | `data.frame(start, end)` 列表 | 将单个跨原点特征平滑包裹 `L → 1` |\n"
+    },
+    "26": {
+      "source_sha256": "429d65e166a8d413863edd8ede888cf6eb22628ac222667f7745c0f9c6d4f214",
+      "status": "reviewed",
+      "translation": "| `shape` | `geom_feature()` / `geom_gene()` | `\"arrow_block\"`、`\"arrow_flush\"`、`\"block\"` | 区分有向与无向区间元件 |\n"
+    },
+    "27": {
+      "source_sha256": "745f19d38266e1339cff83ea1e2c83de89ff5cc80b077734ddb0a11372a3e510",
+      "status": "reviewed",
+      "translation": "| `shape_spec()` | 传给 `shape` | `head_length`（`mm`）、宽高比 | 精调箭尖物理尺寸 |\n"
+    },
+    "28": {
+      "source_sha256": "3fe4a7793f2f9d09f8328f2359134ebd12a836fbc0eae74946c8fcd377fd1cf4",
+      "status": "reviewed",
+      "translation": "| `order = \"priority\"` | `position_lanes()` | 搭配 `priority = ~ end - start + 1` | 长 CDS 靠外、短调控元件向内收拢 |\n"
+    },
+    "29": {
+      "source_sha256": "ca4e331a111f3df0a7abd40074b92511c28a667cf557e9aeffb9f251501ed2d4",
+      "status": "reviewed",
+      "translation": "| `clearance`, `lane_gap` | `position_lanes()` | 物理 `mm` | 控制离轴距离与同心车道间距 |\n"
+    },
+    "30": {
+      "source_sha256": "a401905429b8b23e207c7d65e2fb111e6d727cf35f36407b3e9b49ee47f5d94d",
+      "status": "reviewed",
+      "translation": "## 跨原点与分道排布常见问题排查 {#interval-troubleshoot}\n"
+    },
+    "31": {
+      "source_sha256": "c7446233feebd8f4edf4a85337f59b17cfa9dddd211b7123433f579c270e0459",
+      "status": "reviewed",
+      "translation": "- **一个短启动子莫名绕了质粒 `99%` 一整圈：** 检查它是否跨过 `L → 1` 却只写了 `start = 1, end = 5420` 而没配 `segments` 列表列！应把升序两段 `c(5404, 1)` 与 `c(5420, 2)` 放进 `segments`。\n"
+    },
+    "32": {
+      "source_sha256": "cb91b61e31a5870b34b3609254310eaf24933eb317bf9380b4425d9e45313333",
+      "status": "reviewed",
+      "translation": "- **`geom_site()` 报错 `side must be one of auto, positive, negative, both`：** 请将 `\"inside\"`/`\"outside\"` 替换为 **`\"negative\"`** 或 **`\"positive\"`**。\n"
+    },
+    "33": {
+      "source_sha256": "1418eeec1e5b4f32b9435dd53e7781c34abce564f9996388da222929b17a6f57",
+      "status": "reviewed",
+      "translation": "- **短小 RBS 把长 CDS 挤进环内深处：** 将 `position_lanes()` 切换为 `order = \"priority\", priority = ~ end - start + 1`，让长度决定车道优先级。\n"
+    },
+    "34": {
+      "source_sha256": "4ced37188cb47b7063a7627f4aac19017ad9470ce9041a3f1382cbd584c290fe",
+      "status": "reviewed",
+      "translation": "- **两条相邻弧形箭头彼此擦碰：** 将 `lane_gap` 从 `1.4` 增大至 `2.0`（`mm`），或适当收窄 `geom_feature()` 的 `thickness`。\n"
+    },
+    "35": {
+      "source_sha256": "e7dea2939945ee838daa6a96469d6153d52804b8bc20ba2d714aee8e50a31a7e",
+      "status": "reviewed",
+      "translation": "- **跨原点特征接缝处出现缺口：** 检查两段坐标是否在 `end = L` 与 `start = 1` 严密相接（一基闭区间，切勿写成 `0` 或 `L + 1`）。\n"
+    },
+    "36": {
+      "source_sha256": "70e182ad355b77e7eecb330b163260fe4c0c5f81ab07c2bd9ee0a5230b684384",
+      "status": "reviewed",
+      "translation": "## 在 `dplyr` 管线中安全构造 `segments` 列表列 {#segments-dplyr}\n"
+    },
+    "37": {
+      "source_sha256": "028a0705ef75b0e51fd9deaa854e2bca3f431ba81fe3f11ca04859b17e898ff6",
+      "status": "reviewed",
+      "translation": "读入形如 `join(5404..5420,1..2)` 的真实 GenBank 跨原点记录时，请用 base R 或 `dplyr` 按以下三条安全规范构造 **`segments`** 列表列，切勿把两段错误拍扁：\n"
+    },
+    "38": {
+      "source_sha256": "7653c3851dcb98c40feaa4febc8da5cae3d6f9b10d63b8482010b610a6ca05fb",
+      "status": "reviewed",
+      "translation": "- 父行仍保留 `start = 1`、`end = 5420` 仅作容器占位，但**务必**挂载 `segments = list(data.frame(start = c(5404, 1), end = c(5420, 2)))`，确保 `ggchord` 只绘出真实的 `17 bp + 2 bp = 19 bp` 两段弧，绝不画出虚假的 `5,420 bp` 满圈！\n"
+    },
+    "39": {
+      "source_sha256": "f5027034306d8f72c49acd9d715be99acd241f6b63ce5786a791cdf973605182",
+      "status": "reviewed",
+      "translation": "- 确保每段子区间都严格满足升序闭区间（`start <= end`，且严格位于 `1..L` 内）。\n"
+    },
+    "40": {
+      "source_sha256": "0b01cf1de8ea2c5fd2dd5b173af41f0dfbb1159007fcf269fb30289702e6976a",
+      "status": "reviewed",
+      "translation": "- 这一机制同样适用于**真核多外显子基因**（例如 `pcDNA3.1(+)` 中的内含子剪接表达盒），只需把各个外显子区间填入同一行的 `segments` 即可！\n"
+    },
+    "41": {
+      "source_sha256": "b57367643609098d4302358c89704af3c5565fde0735aa185c8d2c3b32b664c1",
+      "status": "reviewed",
+      "translation": "## 理解 `shape_spec()` 为何能让长短基因的箭尖同样匀称 {#shape-spec-scale}\n"
+    },
+    "42": {
+      "source_sha256": "de2b079ce9caaf10c38e7aeb7f82bc12b9a6fbf67869a56dd0eefc03730d4bcc",
+      "status": "reviewed",
+      "translation": "在普通按比例缩放的箭头里，`100 bp` 短启动子的箭尖会细小得几乎看不见，而 `1,200 bp` 长基因的箭尖又笨重失调！**`shape_spec(\"arrow_flush\", head_length = 2.6)`** 用**物理毫米（`mm`）**锁定箭尖长度，使得 `50 bp` 调控盒与 `1,500 bp` 编码框的箭尖视觉比例始终和谐统一！日常把 `head_length` 在 `1.6 mm`（高密度 `pUC19` 精细图）至 `3.0 mm`（教学演示大图）之间微调即可。\n"
+    },
+    "43": {
+      "source_sha256": "853f79702b87e1640cd7853684d4268ba447c2d65723a5016b1056255a72451e",
+      "status": "reviewed",
+      "translation": "## 在 `position_lanes()` 中明智选择 `side = \"inside\"` 与 `\"outside\"` {#lane-sides}\n"
+    },
+    "44": {
+      "source_sha256": "e9b31791630669e8779beb4bc19e3fef140ec9c3a2cad057f94363f33a7ce2bd",
+      "status": "reviewed",
+      "translation": "经典克隆质粒图通常把所有 CDS、启动子和复制起点收在双链轨道**内侧**（`side = \"inside\"`），从而把环外周界完完整整让给水平折线标注、引物与单酶切位点。只有当**圆环内腔已经放了内部重复弧带（`3.6.6`）或厚实的内环 GC% 面积轨带（`3.6.7`）**时，才应把基因车道翻转到 `side = \"outside\"`，确保每一类信息各守一条干净的同心圆带！\n"
+    },
+    "45": {
+      "source_sha256": "bc0fb72f0565280f0d6806d45d1ca81798b9098c4a054cfed0289a6c5e82c76f",
+      "status": "reviewed",
+      "translation": "## 当多个重叠基因等长时如何精调 `priority` 优先级 {#priority-ties}\n"
+    },
+    "46": {
+      "source_sha256": "97e8bd5e71729b13dc9256c7bf47dd3c6d58d057febf4fd6bebea9f14d7f8ebd",
+      "status": "reviewed",
+      "translation": "若两条重叠基因长度恰好完全一致（比如都是 `300 bp`），`priority = ~ end - start + 1` 会按输入顺序稳定决出胜负。如果想强行规定**“永远把 `CDS` 排在最外第 1 道、把 `promoter`/`RBS` 压向内道”**，只需写一条极透明的组合表达式：**`priority = ~ ifelse(type == \"CDS\", 1e6, 0) + (end - start + 1)`**！这一行规则即可在承载 `50+` 元件的繁忙表达载体上守住清晰耐看的层级秩序。\n"
+    },
+    "47": {
+      "source_sha256": "ffec484592b9ebef9398087a6508e4fe20a225ca9388629efde917fd84a2a96a",
+      "status": "reviewed",
+      "translation": "## 在整篇论文的克隆载体间统一形状与配色语法 {#shape-conventions}\n"
+    },
+    "48": {
+      "source_sha256": "74d67704734fc15c542c1f40fc971c54ea672172fdf4b1f993e4ce29a5f60eed",
+      "status": "reviewed",
+      "translation": "阅读分子克隆论文的同行通常期待一套高度一致的视觉符号语法。为项目固化如下的“形状 + 色彩”对照表，就能让所有载体图谱不言自明：\n"
+    },
+    "49": {
+      "source_sha256": "003f5fd632a97da58cad6cb7b09363c3b4cd5553ffe7fab3e651775acf2f07cb",
+      "status": "reviewed",
+      "translation": "- **编码框与抗性筛选基因（`AmpR`、`KanR`、`GFP`、`Cas9`）：** `shape = \"arrow_block\"` 配沉稳区分色（抗性用赤陶 `#B54F39`、报告或目的基因用青绿 `#2A837C`）。\n"
+    },
+    "50": {
+      "source_sha256": "3cbea854be4736ec8c7034514a0b4fd7feb697df01adf16bb87da69075230556",
+      "status": "reviewed",
+      "translation": "- **启动子与操纵序列（`T7`、`CMV`、`lacO`）：** 精巧的 `shape_spec(\"arrow_flush\", head_length = 1.8)`，严格指向 `5' → 3'` 转录方向。\n"
+    },
+    "51": {
+      "source_sha256": "c129a0950870f08c562607584c1105fa3f17d6ddc08cf72dffed43e0d621bdc8",
+      "status": "reviewed",
+      "translation": "- **复制起点（`ori`、`f1 ori`、`ColE1`）：** 温暖琥珀黄（`#D59B17`）弧形箭头或色块，清晰区别于表达插入区。\n"
+    },
+    "52": {
+      "source_sha256": "ed96ec8bc748fccf39c72667608bf04b1549503ce42eaf44d50c2fada1f7c72a",
+      "status": "reviewed",
+      "translation": "- **无向标签、多克隆位点（MCS）与 poly(A) 信号：** 平直弯曲的 `shape = \"block\"`，绝不给无链注释元件强行加上方向箭头。\n"
+    },
+    "53": {
+      "source_sha256": "b5906560b3a3a580ecccb9f0f802bb2601a307af2f1bf840178a4cee19b2bf82",
+      "status": "reviewed",
+      "translation": "- **极短点状基序（`RBS`、切点标记、单碱基 SNP）：** 以 `geom_site(shape = \"diamond\")` 精准钉在真实坐标（`1..L`）上。\n"
+    },
+    "54": {
+      "source_sha256": "0f1ca45d1ccbbd68efb0449155b24abf2d1cc540b2e0c53d24534473a6b4823a",
+      "status": "reviewed",
+      "translation": "## 排查高密质粒上“神秘失踪”的微小特征 {#invisible-features}\n"
+    },
+    "55": {
+      "source_sha256": "00063e30c7189d5f257332c45c450fefeb377517f94e3bdc635e736fa2e9a040",
+      "status": "reviewed",
+      "translation": "如果新导入的一段 `12 bp` RBS 或 `20 bp` 操纵子在 `5,400 bp` 载体图上似乎看不见了，先算算它的圆心角（`12 / 5400 × 360° ≈ 0.8°`）——在普通屏幕分辨率下，`0.8°` 的窄缝几乎只有一根描边线那么细！切忌为了“看得见”去篡改夸大它的 `start`/`end` 坐标（那样会彻底毁掉科学诚实性！）；正确做法是把极短调控基序改画为锚定中点的 **`geom_site(shape = \"diamond\", size = 2.8)`**，或者改用物理定长箭尖的 `shape_spec(\"arrow_flush\", head_length = 2.0)`，既清晰可辨又严守真实碱基跨度！\n"
+    },
+    "56": {
+      "source_sha256": "3898363661395b922162f74a92aa0d626cead8a070a3ae623843072e6c428c15",
+      "status": "reviewed",
+      "translation": "## 对比 `position_lanes()` 中 `collision = \"shape\"` 与跨度碰撞模式 {#collision-modes}\n"
+    },
+    "57": {
+      "source_sha256": "7da6704304f5a24826bcdad2a41edd88ec6a03576092a446a67c919b99dfcdf4",
+      "status": "reviewed",
+      "translation": "在 `position_lanes()` 中，`collision` 参数决定系统按哪一种几何轮廓判断两个特征是否发生碰撞并需要换道。默认值 `collision = \"shape\"` 会直接检测最终绘制出的实际轮廓——包括收尖的箭头头部与局部偏移——因此在箭头尖端与相邻特征之间仍有空隙时，不会贸然跳道浪费宝贵的径向空间。如果你在处理密集操纵子或调控盒时更希望保留保守的矩形净空带，可以把 `collision` 切为按整段 `[start, end]` 跨度判重。同时配合以毫米计量的 `padding` 与 `lane_gap`，就能确保高密度质粒在不同导出尺寸下都维持均匀利落的留白。\n"
+    },
+    "58": {
+      "source_sha256": "d2be8a87821fb8e9abb82a46656215d69038e5dcf2d70c356c4ca73d1f0d31f2",
+      "status": "reviewed",
+      "translation": "## 用 `max_lanes` 与 `order` 控制最大径向堆叠深度 {#max-lanes-order}\n"
+    },
+    "59": {
+      "source_sha256": "ecd0ebf6391fb15747fed6194f7f5276332bae096b7330b14c272c7c6c2d360e",
+      "status": "reviewed",
+      "translation": "高度注释的克隆载体常常在短短 `1 kb` 的区段内同时叠着多种启动子变体、亲和标签以及嵌套 ORF。如果不设上限，`position_lanes()` 会持续向内或向外开辟新轨道，直到所有特征互不触碰，这很容易把内侧特征挤进圆环中心标题区。配合 `order = \"priority\"` 和清晰的 `priority` 表达式，可以把主干基因优先锁在最贴近骨架的主轨道上；同时用 `max_lanes` 作为探索绘图时的安全护栏，能够及早暴露失控的冗余注释，避免它们悄悄挤压质粒核心视觉区。\n"
+    },
+    "60": {
+      "source_sha256": "45b93e3fc65a4f54f6a07d08a7c9f582180e771d64f95d5626aa6ed5a38c2d34",
+      "status": "reviewed",
+      "translation": "## 需要按正负链固定分道时改用 `position_lanes_strand()` {#lanes-strand}\n"
+    },
+    "61": {
+      "source_sha256": "7b4c81acb669718ed0c123d170b14095cd42d125a07c5dababfcc49faeaf4da4",
+      "status": "reviewed",
+      "translation": "在展示质粒或噬菌体转录极性时，如果所有 `+` 链基因都稳定位于骨架一侧、所有 `-` 链基因稳定位于另一侧，读者的理解负担会大幅下降。此时与其手工计算带正负号的偏移量，不如直接调用 `position_lanes_strand()`。它提供的 `neutral` 与 `bidirectional` 参数可以明确规定无链向标记（例如复制起点或筛选注释）应当停靠在哪一侧，即使后续对特征表做了子集筛选，正负链的空间语义依然稳定可预测。\n"
     }
   }
 }

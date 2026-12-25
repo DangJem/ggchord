@@ -1,29 +1,64 @@
-在单一坐标系里同时看清整条基因组与 60 bp 的碱基基序在物理上是不可能的——在全基因组尺度下，单个碱基连一个像素都占不到。`ggchord_fusion()` 将多个独立的 `ggchord` 面板排在同一画布上，并用真实的生物学区间跨面板桥接对应关系。
+在单一坐标系里同时展示一条完整的病毒基因组与一个 200 bp 基因簇或 60 bp 核苷酸基序，在物理尺度上是不可能完成的任务：在全基因组尺度下，单个碱基会缩小到不足一个像素，相邻的编码箭头也会挤成难以辨认的色条。`ggchord_fusion()` 通过把多张独立的 `ggchord` 图、笛卡尔 `ggplot2` 图或嵌套的 Fusion 组合树排布到同一张画布上解决这一问题，同时完全保留每张子图各自的坐标系、刻度尺与来源证据。随后，根级跨面板图层便可以直接锚定到每张子图自身的骨架上，无需拼造统一的虚假坐标网格。
 
-## 并排放置两个独立视图 {#draw}
+## 为什么独立面板优于强行扭曲的单一图框 {#why}
 
-先准备两张独立的图：圆图 `coord_circular()` 中的 A（100 bp）与竖向共线性图 `coord_collinear()` 中的 B（80 bp）。将它们按命名列表传给 `ggchord_fusion()`，再用 `layout_fusion_grid()` 并排排布。
+多尺度生物学图形经常失败于把不相容的分辨率硬塞进同一个 `facet_wrap()` 或手动平移过的单一坐标轴。分面仍然共享同一个 `Coord` 实现并假定各面板几何结构相容；若把环形弦图、竖向共线性栈图和核苷酸比对网格强行压进同一个坐标对象，不仅物理比例会失真，刻度尺的科学语义也会被破坏。`ggchord_fusion()` 采取相反的架构立场：`panels` 列表中的每一项都是自给自足的 `ggplot` 对象，各自拥有独立的 `data`、`mapping`、`Coord`、`scale_*()` 与面板样式。组合对象只负责在设备局部空间内分配各面板矩形，以及可选的根级图形装饰（`labs()`、`theme()`）、图例收集策略与跨面板连接或放大覆盖层。
+
+这种职责分离同样保护了科学完整性。把同一条序列放进两张面板，绝不会复制或篡改底层来源记录，不会合并互不相容的坐标单位（如 `bp` 与 `aa`），也不会在后台静默改写局部坐标轴范围。每张子图都在相同的目标设备毫米尺寸下测量渲染，因此最终的区间前沿、曲线控制点与图例框在 PNG、PDF 和 SVG 输出中能够精确一致。默认画布背景为暖象牙色（`ggchord_ivory`），覆盖面板之间的间隙；需要更换背景色时，在根级调用 `theme(plot.background = element_rect(fill = ...))` 即可，每张子图各自的 `panel.background` 仍会完整保留。
+
+## 将独立视图并排放置在画布上 {#draw}
+
+先从两张彼此不共享序列也不共享坐标族的独立图形开始：序列 `A`（100 bp）使用 `coord_circular()` 绘制成环，序列 `B`（80 bp）使用竖向 `coord_collinear(axis = "y")` 绘制成直链骨架。把它们装入具名列表传给 `ggchord_fusion()`，即可赋予每张视图稳定的面板标识（`"overview"` 与 `"detail"`）。未命名的列表元素会自动获得顺序标识（`"view-1"`、`"view-2"` 等），但只要后续打算添加跨面板连接、放大声明或自定义布局，都强烈建议显式写出面板名。
 
 {{example:fusion-panels}}
 
-两个面板各自保留自己的坐标系与刻度尺（`1..100` 对 `1..80`）；此时它们只是共享版面网格，尚未建立跨面板关联。
+留意组合在这一阶段保留的内容：左图完整保留了它的环形 `1..100` 标尺与闭合弧段，右图完整保留了它的竖向 `1..80` 方向箭头；两张子图此时尚不知彼此存在。通过 `+` 添加 `layout_fusion_grid(ncol = 2)` 会替换默认的自动网格布局（传入 `NULL` 时选择接近正方形的自动 `layout_fusion_grid()`）。每张子图在放进列表前都可以单独打印、保存或检查，这使得复杂的多面板脚本保持模块化，并能一次排查一张子图的问题。
 
-## 用跨面板连带桥接对应区间 {#adapt}
+## 跨两条不同序列桥接匹配区间 {#adapt}
 
-直接在 `ggchord_fusion()` 根对象上叠加 `geom_link_ribbon()`，同时映射 `panel_path` / `panel_path2` 与标准 `seq_id/start/end`。连带随即把 `overview` 中 A 的 20–40 bp 精确连接到 `detail` 中 B 的 30–50 bp。
+要表达两张视图之间的生物学匹配关系，应把 `geom_link_ribbon()` 直接添加到 `ggchord_fusion()` 根对象上，而不是写进任一子图。在映射中同时提供规范区间列（`seq_id`、`start`、`end`、`seq_id2`、`start2`、`end2`）以及 `panel_path` 与 `panel_path2`。由于两端坐标都直接在目标叶子面板已注册的来源映射中解析，这条连带会精确地从左图圆环上的 `A` 序列 `20–40 bp` 出发，精准连入右图竖向骨架上的 `B` 序列 `30–50 bp`。
 
 {{example:first-fusion}}
 
-此例中 `overview` 与 `detail` 展示的是两条不同序列（A 与 B），因此桥接代表跨序列匹配；若两个面板展示的是**同一条序列**的全长与局部窗口，同样的跨面板连带就会自然充当精确的局部放大引线。
+根级连接层只接受恒等 `Stat` 与恒等 `Position`（仅支持 `geom_link_ribbon()` 和 `geom_link_line()`），并支持 `curve` 或 `straight` 路径路由，以及标量固定样式（`fill`、`colour`、`alpha`、`linewidth`、`linetype`）或数据映射美学。由于跨面板桥接工作在已完成投影的物理毫米骨架前沿之间，参数 `bulge` 与非恒等统计变换会在注册阶段直接报错拒绝。若某个面板路径不存在，或区间落在该面板的可见范围之外，`ggchord_fusion()` 会立即停止并给出包含问题路径与候选端点的诊断信息，绝不静默丢弃科学关系。
 
-## 后续阅读 {#shared-guides}
+## 用同一座连带桥梁实现单序列放大 {#same-seq}
 
-按需进阶学习[面板排列、标度与图例](fusion-panels-guides.md)、[连接跨面板源区间](fusion-source-links.md)、[自动放大与手工对应](fusion-magnification.md)、[放大到真实字符](fusion-characters.md)以及[自由面板矩形定位与跨尺度桥接](fusion-custom-layout.md)。
+`geom_link_ribbon()` 并不强制两张面板必须展示不同登录号。当两张面板展示的是**同一条**来源序列——一张通过 `coord_circular()` 展示全长（`1–1,000 bp`），另一张通过 `layout_sequences(windows = ...)` 在 `coord_collinear()` 中截取局部窗口（`180–440 bp`）——完全相同的跨面板连带就立即变成了精确的放大指示框。把 `full` 上的 `200–420 bp` 连向 `zoom` 上的 `200–420 bp`，无需手绘多边形批注即可把窗口内的每支编码箭头严格对应回全局位置。
 
-> **数据与操作延伸阅读**：[标度作用域](scale-scope.md)、[图例与图例键](legends.md)、[测量与导出](output.md)。
+{{example:fusion-same-seq-zoom}}
 
-## 旗舰图 {#flagships}
+这里需要格外关注方向一致性。当顺时针圆环直接放在从左到右的直链标尺上方时，圆环底部的 `200..420` 碱基实际上是从右向左排布的，因此把 `200 -> 200` 与 `420 -> 420` 连接起来会如实让连带在中间交叉一次。通过设置 `layout_sequences(orientation = -1)` 并配合 `coord_circular(start_angle = 90)`，底部弧段就会与下方共线性窗口同向从左到右展开，连带也会笔直向下张开而不再扭转。发现交叉连带时，务必先核对两侧骨架的真实方向：`ggchord_fusion()` 中的每一次交叉都忠实反映了各面板注册的端点顺序。
 
-在六面板旗舰组合图中，沿一个同源区段从四基因组全局一路追踪至局部基因簇与 60 个真实碱基。
+## 核心契约与根级合法组件 {#contract}
 
-{{flagships:fusion}}
+`ggchord_fusion()` 对象通过 `+` 只接受一组职责清晰、边界明确的组件：
+
+| 组件 | 在 Fusion 根级的作用 | 关键约束 |
+| --- | --- | --- |
+| `geom_link_ribbon()` | 跨面板区间桥接（`start..end`、`start2..end2`） | 恒等 `Stat`/`Position`；必须映射 `panel_path`、`panel_path2` |
+| `geom_link_line()` | 跨面板单位点连线（`pos`、`pos2`） | 必须映射 `panel_path`、`panel_path2` |
+| `fusion_magnify_auto()` / `fusion_magnify_manual()` | 总览到细节的放大指示覆盖层 | 使用 `+` 添加时必须提供 `from` 与 `to` 路径 |
+| `layout_fusion_grid()` / `layout_fusion()` | 面板矩形空间分配 | 会替换此前已声明的根级布局 |
+| `scale_for()` | 在选定图层之间联合训练视觉标度 | 仅限视觉美学；拒绝 `y` 与 `tracks` |
+| `render_policy()` | 固定或自适应图例尺寸策略 | 控制根级图例的测量行为 |
+| 视觉 `scale_*()`、`theme()`、`guides()`、`labs()` | 共享样式与根级标题、脚注、页边距 | 根级标度不得映射 `x` 或 `y` |
+
+直接对 Fusion 组合对象调用 `ggplot_build()` 会主动报错并提示改用 `print()`、`grid.draw()`、`ggsave()` 或 `export_ggchord_layout()`，因为物理毫米布局取决于真实的目标图形设备，而不是单一的占位面板。
+
+## 入门 Fusion 时的常见误区 {#pitfalls}
+
+首先，若把 `library(ggplot2)` 放在 `library(ggchord)` 之后加载，则务必在 `aes()` 中显式写出角色名：`ggplot2::aes()` 会遮蔽 `ggchord::aes()`，导致类似 `aes(seq_id, start, end)` 的位置简写在 `geom_gene()` 与 `geom_link_ribbon()` 中报错。统一写出具名角色（`seq_id = seq_id, start = start, end = end`）在任何包加载顺序下都能稳妥工作。其次，显式面板 ID 必须是唯一、非缺失、非空白且不含控制字符的字符串；纯空格或重名会立即被拒绝。第三，`coord_dotplot()` 面板不会注册单轴骨架端点，因此根级桥接连带不能直接锚定到点阵图面板——把点阵图与边缘共线性轨带组合时，应改用带 `axis = "x"` 或 `axis = "y"` 的 `map_ggchord_position()`。
+
+最后，尽早按照最终的 `width` 与 `height` 尺寸审阅组合图。由于 `ggchord_fusion()` 将构建过程封装在 `grid::recordGrob()` 中，调整预览窗格大小或以不同尺寸导出时都会触发全新的毫米级精确重建，确保连带、刻度与页边距始终紧密贴合各自序列而不会拉伸脱节。
+
+
+## `ggchord_fusion()` 的内部三阶段构建顺序 {#build-order}
+
+理解这套三阶段构建流程，就能明白为何 Fusion 在 PNG、PDF 与 SVG 设备之间表现得如此稳定可靠：
+
+1. **来源准备阶段（`ggchord_fusion_prepare_sources()`）**：每张叶子图的数据回调在单次渲染中只执行一次；由 `fusion_magnify_auto()` 派生的细节窗口会直接复用父图中未改动图层的准备结果，因此大型 GFF3 或比对表绝不会被重复读取或解析两次。
+2. **联合标度训练阶段（`ggchord_fusion_train_scales()`）**：根级 `scale_for()` 目标表会探测各目标图层，在调色板映射前收集经过变换后的观测值，冻结并集定义域，再将锁定后的标度分发回所有参与的叶子视图。
+3. **自动放大继承阶段（`ggchord_fusion_auto_scales()`）**：派生细节面板会从父图继承已冻结的视觉标度与轨带定义域，除非用户在 `detail = function(p) ...` 回调中显式覆盖。
+
+只有在这三个阶段全部完成后，`ggchord_build_fusion_core()` 才会先预留外层标题、脚注与收集图例框的空间，在物理毫米坐标系中测量所有子视口，将每个跨面板 `panel_path` 解析到对应叶子已注册的来源映射上，并把桥接连带绘制在各面板背景之上。这种严格分层正是修改 `layout_fusion_grid()` 权重或更换面板底色绝不会篡改来源统计、颜色映射或生物学端点坐标的根本原因。

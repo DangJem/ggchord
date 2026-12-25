@@ -1,0 +1,325 @@
+{
+  "source_sha256": "4cba7bea18679a7ed4fa5a4f09eda33a21c39b7e6362cc79eea122540d07fba0",
+  "blocks": {
+    "0": {
+      "source_sha256": "bec361a70b2c29feaf21fa2b2a964746d546860e142dd98986bddf4ec0e243e6",
+      "status": "reviewed",
+      "translation": "在环形质粒图或细菌染色体图上，**骨架形态**与**刻度朝向**早在读者看清任何基因名之前就奠定了整图的气质。双链轨道让人一眼认出环状质粒 DNA；外置刻度把环内完整让给优先分道基因；而精简的 `kb` 格式则避免长串千分位数字在 `360°` 圆周上互相拥挤。\n"
+    },
+    "1": {
+      "source_sha256": "3f6633e2ec460d7c56c80ecaf05ed24f66da678ff80097f287d52777862a9700",
+      "status": "reviewed",
+      "translation": "## 对比四种环形骨架轮廓 {#shapes}\n"
+    },
+    "2": {
+      "source_sha256": "6633cdae20f85c3e1300edc18860161863e257afa143db1ef100ee87ecccbaa4",
+      "status": "reviewed",
+      "translation": "`ggchord` 在闭合圆环上无缝支持全部四种标准骨架形态，且完整保留相同的 `1..L` 坐标。下面并排比较 **`shape = \"line\"`**、**`shape = \"band\"`**、**`shape = \"double\"`** 与 **`geom_seq_arrow(..., marker_count = 4)`**：\n"
+    },
+    "4": {
+      "source_sha256": "9bd4e8d6c117fa6e67efa56ba45e4f72393d05f310a805ffc0ca6a585d9fafa9",
+      "status": "reviewed",
+      "translation": "按你的科研表达重点选用轮廓：\n"
+    },
+    "5": {
+      "source_sha256": "80f1c045bc712782048b1f522258c8754b84660678bccab55a31b44e886f5945",
+      "status": "reviewed",
+      "translation": "- **`shape = \"line\"`（左上）：** 纤细克制的单线环，最适合同心多环比较（`3.6.9`）或内外挂满多层轨带的细菌染色体。\n"
+    },
+    "6": {
+      "source_sha256": "a5e8fe359ba1fa10ebb46e6a39e9ec929c7257a731bb1907f35edc12a58ebbec",
+      "status": "reviewed",
+      "translation": "- **`shape = \"band\"`（右上）：** 具有物理宽度 `thickness`（`mm`）的实心环带，内部响应 `fill` 填充、外框响应 `colour` 描边——非常适合直接把质粒复制子类型或染色体身份编入骨架本身。\n"
+    },
+    "7": {
+      "source_sha256": "c20725bbbb4118f7b688415751bd21c1a3351110d88518005c2f97ec08526c8f",
+      "status": "reviewed",
+      "translation": "- **`shape = \"double\"`（左下）：** 绘制经典平行双链以象征双链环状 DNA（缩小预览图建议取 `thickness = 2.4–2.8 mm`，确保双链清晰分开）。\n"
+    },
+    "8": {
+      "source_sha256": "dabc423ce949cccbc9f6b84d0990319460bcfa8c1c00dfb6f14f70d98a65b2e3",
+      "status": "reviewed",
+      "translation": "- **`geom_seq_arrow(..., marker_count = 4)`（右下）：** 沿圆周均匀盖上 4 枚方向箭头——用来教学复制方向（`ori → ter`）或提示顺时针刻度走向尤为直观！\n"
+    },
+    "9": {
+      "source_sha256": "bf2d17020754983743cbc8d169eff28672e205ec382dfcf796b293a7126bfc55",
+      "status": "reviewed",
+      "translation": "牢记严格的属性分工：**一维线条（`\"line\"`、`\"double\"`、`geom_seq_arrow()`）消费 `colour`，而填充多边形（`\"band\"`）消费 `fill`**。给 `shape = \"line\"` 映射 `fill` 不会有任何颜色变化。\n"
+    },
+    "10": {
+      "source_sha256": "b51cd5130e10efc85bcb23316b6ee325b1bb2b10501f502e5289668004c4d242",
+      "status": "reviewed",
+      "translation": "## 在 `\"positive\"` 与 `\"negative\"` 两侧切换环形刻度 {#sides}\n"
+    },
+    "11": {
+      "source_sha256": "e1d730e012fdc785644f47c5f48b82874f35d2e45db59a00910f9c5fcc80efa9",
+      "status": "reviewed",
+      "translation": "早期 `coord_circular()` 脚本里有人偶尔会把 `\"outside\"` 或 `\"inside\"` 猜填进 `guide_seq_axis(side = ...)`。经核对 `R/` 源码，**`guide_seq_axis(side = ...)` 仅接受 `\"positive\"` 或 `\"negative\"`**（相对顺时针圆环的有符号局部法向）。下面在 `4,800 bp` 双链质粒上并排对比两者：\n"
+    },
+    "13": {
+      "source_sha256": "eec1d28e85b8a72de8e24f636c816ad6669aa66dba870032295a75d276ecd7c3",
+      "status": "reviewed",
+      "translation": "直接从默认顺时针圆环上牢记正负侧约定：\n"
+    },
+    "14": {
+      "source_sha256": "4cddecfb3d75a4fd987c4f47a67c58cd6c562ebb973f60f031dfb658ec7c43c1",
+      "status": "reviewed",
+      "translation": "- **左图（`side = \"positive\"`）：** 将刻度线与数字放在圆环**外侧**——适合环内密布重叠 CDS 箭头、启动子或 GC% 面积曲线时使用。\n"
+    },
+    "15": {
+      "source_sha256": "98ada920f9ff3608a687562944ea365e1c64dc793ead65d0f0d7e020e0c26016",
+      "status": "reviewed",
+      "translation": "- **右图（`side = \"negative\"`）：** 将刻度线与数字放在圆环**内侧**——适合环外挂有水平折线标注、引物箭头或外挂定量轨带时使用！\n"
+    },
+    "16": {
+      "source_sha256": "f8f424998450f544fbb87100c24ca75613a52afdc8e605587d2aa9f6c5528062",
+      "status": "reviewed",
+      "translation": "留意：一旦切换为 `direction = \"counterclockwise\"`，圆环切向随之反向，`\"positive\"` 与 `\"negative\"` 对应的物理 `in` 与 `out` 两侧也会同步互换。切换 `direction` 后务必预览复核成图。\n"
+    },
+    "17": {
+      "source_sha256": "ee11056281726e293a8b32c525514f464299955a60da4a380bea28bda5b8eeb8",
+      "status": "reviewed",
+      "translation": "## 对比 `\"horizontal\"`、`\"parallel\"` 与 `\"perpendicular\"` 三种刻度朝向 {#orientation}\n"
+    },
+    "18": {
+      "source_sha256": "05ff0d0e20c70d092d065419f471129d1ddcd30df400d3bc94c7f43727103995",
+      "status": "reviewed",
+      "translation": "在 `6 kb` 圆环上以千碱基格式（`scales::label_number(scale = 1e-3, suffix = \" kb\")`）并排对照三种文字旋转模式：\n"
+    },
+    "20": {
+      "source_sha256": "072f68329ac4de308afdbe02426c2694237a5d51bd015eb7523bfb373e38224c",
+      "status": "reviewed",
+      "translation": "按刻度密度挑出最清爽的旋转方式：\n"
+    },
+    "21": {
+      "source_sha256": "52908dbf852df25fcd1d4dfb47826594ed12b1446be48710113251530c39521b",
+      "status": "reviewed",
+      "translation": "1. **`\"horizontal\"`（左图）：** 让每个数字保持水平直立（`1.5 kb`、`3 kb`、`4.5 kb`），无需歪头——稀疏质粒刻度（`4–6` 个主断点）的首选。\n"
+    },
+    "22": {
+      "source_sha256": "be80015e4763fc5e6f8e14561200d0d9eeb3dc442324fab7291bb7394833a6c0",
+      "status": "reviewed",
+      "translation": "2. **`\"parallel\"`（中图）：** 让数字紧贴圆环切线排列（下半圈自动翻转保持正读），既不扎进环内车道也不蹭到环外标签——最适合带 `8–16` 个刻度的密集微生物染色体！\n"
+    },
+    "23": {
+      "source_sha256": "0c4b72c420e88329e84a5185187f404433e50176a3b8f06fb684dd2d2e4d3f6f",
+      "status": "reviewed",
+      "translation": "3. **`\"perpendicular\"`（右图）：** 像钟表指针一样沿半径向外/向内辐射，适合简短数字（`1`、`2`、`3`）；较长字符串（如 `4.5 kb`）会占去较多径向宽度。\n"
+    },
+    "24": {
+      "source_sha256": "5a44aba70392b2a4eb989009328cdef2e966a0412490f1627054ff3434b1922a",
+      "status": "reviewed",
+      "translation": "## 环形骨架与坐标轴控制参数速查表 {#axis-table}\n"
+    },
+    "25": {
+      "source_sha256": "d2785fd706dd499afbe0f1c9f85e037f59ce4a20792b69b7e2a4d8d67c89f04d",
+      "status": "reviewed",
+      "translation": "| 控制参数 | 所属函数 | 有效值 / 单位 | 视觉效果 |\n"
+    },
+    "26": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "27": {
+      "source_sha256": "c04ade74d70c93a50a38ba637b32cac67de905984170895dc7af67860b6d78f5",
+      "status": "reviewed",
+      "translation": "| `shape` | `geom_seq()` | `\"line\"`、`\"band\"`、`\"double\"` | 设定 `360°` 骨架轮廓 |\n"
+    },
+    "28": {
+      "source_sha256": "2b4a59d7654b7a31a92de196f9220d8f59b3dd4e9cf1642789e5ff2ccf648966",
+      "status": "reviewed",
+      "translation": "| `thickness` | `geom_seq()` | 数值（`mm`） | 控制色带宽度或双链间距 |\n"
+    },
+    "29": {
+      "source_sha256": "e85cd57c17ee508d6313c0d88a09cadc007bf0dbbac246d06567c107f42ab048",
+      "status": "reviewed",
+      "translation": "| `marker_count` | `geom_seq_arrow()` | 正整数（如 `4`） | 沿圆环重复绘制方向箭头 |\n"
+    },
+    "30": {
+      "source_sha256": "0bb3c7f18e251eb25e514c06c6c490e8378ed33b1041a8cd46f2687028e3c9bd",
+      "status": "reviewed",
+      "translation": "| `side` | `guide_seq_axis()` | `\"positive\"` / `\"negative\"` | 选择圆环外侧或内侧放置刻度 |\n"
+    },
+    "31": {
+      "source_sha256": "3acf1fd52b54b3a9fad9f13cde5c3f6ab26176a417322280d55fba3f79e94877",
+      "status": "reviewed",
+      "translation": "| `orientation` | `guide_seq_axis()` | `\"horizontal\"`、`\"parallel\"`、`\"perpendicular\"` | 设定刻度文字相对切线的旋转角度 |\n"
+    },
+    "32": {
+      "source_sha256": "7be601d3911a9bc144477ee098dc1798683e1418924e9b5d3e1cf62713085e3b",
+      "status": "reviewed",
+      "translation": "| `theme` | `guide_seq_axis()` | `axis.line`、`axis.ticks`、`axis.ticks.length`、`axis.text`、`axis.title` | 局部定制环轴外观 |\n"
+    },
+    "33": {
+      "source_sha256": "a746567cab99bfbd5c7015f96d55f05a3e96c131a2fc0ce0abaa3dd5851faf3f",
+      "status": "reviewed",
+      "translation": "## 优雅格式化 `kb` / `Mb` 刻度并读懂接缝标注 {#breaks-tips}\n"
+    },
+    "34": {
+      "source_sha256": "1a381fc230f26368bb143203c86612e64ade82af69d3f1a2e5ccb72e6f1f5971",
+      "status": "reviewed",
+      "translation": "对于常见质粒（`2–15 kb`），搭配 `scales::label_comma()` 与 `4–6` 个均匀断点（如 `c(1, 1000, 2000, ...)`）即可清晰报告精确坐标。遇到细菌染色体（`1–6 Mb`）时，请切换为 `scales::label_number(scale = 1e-6, suffix = \" Mb\")` 缩短字符宽度，避免底部圆弧挤字。同时留意 `ggchord` 在 12 点钟闭合接缝处会自动标出 **`1 / L`**（例如 `pUC19` 上的 `1 / 2686`），让读者一眼核实起点碱基与质粒总长！\n"
+    },
+    "35": {
+      "source_sha256": "cf5680cda9fe0dc5fd117c65505af47c0c265f9f94be078dc12a03c9cec013e2",
+      "status": "reviewed",
+      "translation": "## 常见骨架与刻度报错排查 {#axis-troubleshoot}\n"
+    },
+    "36": {
+      "source_sha256": "577eb4991a33e4d7ca877d78528c2dabbbb0e9a051915ffe69bb1b405f81e640",
+      "status": "reviewed",
+      "translation": "- **报错 `side must be one of positive, negative`：** 把 `guide_seq_axis()` 中的 `\"outside\"`/`\"inside\"` 替换为 **`\"positive\"`** 或 **`\"negative\"`**。\n"
+    },
+    "37": {
+      "source_sha256": "c02114fca306323530e1eeaa3733dc902900d8b25d71af1e2ceb14f6df4d1bf2",
+      "status": "reviewed",
+      "translation": "- **`guide_seq_axis(theme = ...)` 报不支持的元素名：** 仅允许标准 ggplot2 轴元素（`axis.line`、`axis.ticks`、`axis.ticks.length`、`axis.text`、`axis.title`），切勿写 `ggchord.axis.*`。\n"
+    },
+    "38": {
+      "source_sha256": "a45996cd98ef69370576efaf6823f08eb73693d13156f00c6413a92f7eaf13f7",
+      "status": "reviewed",
+      "translation": "- **双链环线在缩略图里糊成一条粗线：** 将 `geom_seq(shape = \"double\")` 的 `thickness` 提至 **`2.4–2.8 mm`**（`8–10 in` 整页矢量图则取 `1.4–1.8 mm`）。\n"
+    },
+    "39": {
+      "source_sha256": "da43cf4ff119774d3fc45b4ae5af312bbc2a09f7127fd750a5674ff1a3d5c9f0",
+      "status": "reviewed",
+      "translation": "- **刻度数字压住环内基因箭头：** 切换至 `guide_seq_axis(side = \"positive\")`（顺时针环的外侧），或适当调大 `position_lanes()` 的 `clearance`。\n"
+    },
+    "40": {
+      "source_sha256": "b30fe8a352246997dfcabbb381e485a17d30201da7e423c80ad2e4f41eac9bc7",
+      "status": "reviewed",
+      "translation": "- **12 点钟接缝刻度 `1 / L` 与启动子标签碰撞：** 将 `start_angle` 轻轻旋偏（`-10°` 至 `15°`），或在 `breaks` 中略去紧挨 `1` 的冗余内部刻度。\n"
+    },
+    "41": {
+      "source_sha256": "589cbadd08a2aa618e514ee2ced0834a1d8ae44deaa4dde20223089d1977255c",
+      "status": "reviewed",
+      "translation": "## 让双链轨道 `shape = \"double\"` 与环内车道、环外刻度和谐共处 {#double-lane-harmony}\n"
+    },
+    "42": {
+      "source_sha256": "c07848c9fce32f5a26272d7e345996b29a65d077c51f5247dd287ebcc769334b",
+      "status": "reviewed",
+      "translation": "经典分子生物学期刊最偏爱**双链质粒轨道**（`geom_seq(shape = \"double\", thickness = 1.4–1.6)`）。当双链环同时夹着内侧基因车道与外侧刻度时，请核对两处细腻净距：将 `position_lanes(clearance = 2.0)` 留足，确保最外道环内箭头与内层 DNA 链之间保有清爽白边；刻度则选用 `guide_seq_axis(side = \"positive\")`（顺时针环的外侧）或克制的短刻度线，使刻度干脆地自*外层*链伸出而不扎穿双链之间的白色空腔！\n"
+    },
+    "43": {
+      "source_sha256": "5faf32566820ab61963dea244f08f82caade058445b311c286e262f597240adb",
+      "status": "reviewed",
+      "translation": "## 从 `1 kb` 扩增子到 `5 Mb` 染色体的刻度密度速查 {#tick-density}\n"
+    },
+    "44": {
+      "source_sha256": "c32e124c6669e4598e6c05cbe9cad49e2d1e4ee4d86641ac09366a6b9497bbc4",
+      "status": "reviewed",
+      "translation": "刻度太多会把圆环挤成繁杂的腕表表盘，太少又让人难定位基因坐标。按分子真实长度套用下面的实用断点表：\n"
+    },
+    "45": {
+      "source_sha256": "2772f7119bfce2563de0afd64b96406e1754ea4d204399fb11206fcd1d0ca5cd",
+      "status": "reviewed",
+      "translation": "| 分子长度 | 推荐断点间距 | 清爽格式化器 | 推荐朝向 |\n"
+    },
+    "46": {
+      "source_sha256": "3f2bce3e6a885fb32d63f88754f0b36a1b181ea95941cd4a668a4646836c3f9a",
+      "status": "reviewed",
+      "translation": "| --- | :---: | --- | --- |\n"
+    },
+    "47": {
+      "source_sha256": "081eb8c3bd4b8acd23db3881b0ba06bf5b88e43c54a69fbc5f8be9704863bbf7",
+      "status": "reviewed",
+      "translation": "| `<= 1.5 kb`（扩增子 / 合成微环） | 每 `200–250 bp` | `scales::label_comma()` | `\"horizontal\"` |\n"
+    },
+    "48": {
+      "source_sha256": "1b939df7fa99dea5d582b1074f5b6c898016c3388eed3560141ff0e068cc9e7f",
+      "status": "reviewed",
+      "translation": "| `2–15 kb`（克隆与表达质粒） | `4–8` 个主断点（`500`–`2000 bp`） | `label_comma()` 或 `\" kb\"` | `\"horizontal\"` / `\"parallel\"` |\n"
+    },
+    "49": {
+      "source_sha256": "33800d226ca176f464c09be4347b8bf12e2def06d547bf8e8553839eb037f3b0",
+      "status": "reviewed",
+      "translation": "| `20–150 kb`（大噬菌体、BAC、叶绿体） | `6–10` 个主断点（`5–20 kb`） | `label_number(scale = 1e-3, suffix = \" kb\")` | `\"parallel\"` |\n"
+    },
+    "50": {
+      "source_sha256": "1c4e5fefad677cd6a2ddabc078dab3ddab4e5655b9c1865b9a75afd4f1151515",
+      "status": "reviewed",
+      "translation": "| `1–6 Mb`（细菌染色体） | `6–12` 个主断点（`0.5–1 Mb`） | `label_number(scale = 1e-6, suffix = \" Mb\")` | `\"parallel\"` |\n"
+    },
+    "51": {
+      "source_sha256": "d627e74add8a1176f14bc270b80a44e08c7f1afe30026c5f0bdf595d7fe58791",
+      "status": "reviewed",
+      "translation": "## 教学场景为何推荐 `geom_seq_arrow()` 而非纯圆环 {#replication-cues}\n"
+    },
+    "52": {
+      "source_sha256": "a0b107178dacf7e3f5c80d390e36f001ca017de1147872690585da9143a20600",
+      "status": "reviewed",
+      "translation": "在讲解细菌双向复制（`oriC → ter`）或质粒滚环复制时，加上 **`geom_seq_arrow(marker_count = 4, colour = \"#B54F39\")`** 会在圆周每 `90°` 重复提示一次方向极性，观众无需反复回头寻找 12 点钟的 `1 / L` 接缝就能一眼判断顺逆时针递增方向！\n"
+    },
+    "53": {
+      "source_sha256": "85e7bc38c6a11a722ac28ff445ee173138fa9c4c3c1b3eeef4abf5c3af425931",
+      "status": "reviewed",
+      "translation": "## 在深色演示主题中精准提亮环轴刻度 {#dark-ring-axes}\n"
+    },
+    "54": {
+      "source_sha256": "5edfa651a264a8fe435d7b21da2a4de2159ef83478252fd87504cde613ae6a31",
+      "status": "reviewed",
+      "translation": "切换为 `theme_ggchord_dark()` 制作学术大会报告时，默认深灰刻度会瞬间隐身在炭黑背景里。只需在 `guide_seq_axis(theme = theme(axis.line = element_line(colour = \"grey75\"), axis.ticks = element_line(colour = \"grey75\"), axis.text = element_text(colour = \"grey85\")))` 中局部提亮，既锐利醒目又不干扰其他图层。切记：**`guide_seq_axis(theme = ...)` 仅接受这五项标准 ggplot2 轴元素**（`axis.line`、`axis.ticks`、`axis.ticks.length`、`axis.text`、`axis.title`），绝不可写 `ggchord.axis.*`。\n"
+    },
+    "55": {
+      "source_sha256": "b3b53e83a60c6b9eb88c1fbc35a3b6a4c0666c2aa502279c5620069a0a1f4ef0",
+      "status": "reviewed",
+      "translation": "## 将实心环带 `\"band\"` 与环内 CDS 箭头干净搭配 {#band-plus-cds}\n"
+    },
+    "56": {
+      "source_sha256": "64185d9055d67ee31f5f837ad77a34464d2091f00f8fe9d389ab5c748ad251a3",
+      "status": "reviewed",
+      "translation": "当使用 **`geom_seq(shape = \"band\", thickness = 3.2, colour = \"grey25\")`** 把质粒复制子或物种类别直接编进环身，同时在环内排布 `geom_feature()` 箭头时，请守住两条简单护栏：把 `position_lanes(clearance = 2.6)` 适当调高，使环内箭头与宽厚的 `3.2 mm` 环身之间留出清爽白边；并将环带填充色调压柔和（如 `alpha = 0.85`），让环内鲜明的启动子与抗性基因箭头稳坐视觉主角！此外，只要 `geom_seq()` 与 `geom_feature()` 两层同时映射了 `fill`，务必各自用 `scale_for(..., layers = ...)` 彻底隔离两份离散图例。\n"
+    },
+    "57": {
+      "source_sha256": "d8049e4b753e53eef9ba4d9c6ffcb7e870d8df9ceefed041f889ff99df7de073",
+      "status": "reviewed",
+      "translation": "## 重点巡检 `3` 点、`6` 点与 `9` 点钟位置的横向刻度余量 {#compass-ticks}\n"
+    },
+    "58": {
+      "source_sha256": "b9b8b8ed058aaf2e43d506ee21da0e0089456dbba27b864837c5284c808c4bec",
+      "status": "reviewed",
+      "translation": "在 `orientation = \"horizontal\"` 模式下，**3 点与 9 点钟位置的刻度文字**横向伸出最远，最容易蹭到外圈水平折线标注；而 **12 点与 6 点钟**则相对紧凑。一旦某张质粒图左右两翼挤满了酶名或引物标签，立刻切换到 `guide_seq_axis(orientation = \"parallel\")`，3 点与 9 点的数字便会乖巧贴合在轨道边缘，瞬间在左右两侧各腾出好几毫米宝贵空白！\n"
+    },
+    "59": {
+      "source_sha256": "0e5f22e2416fc5ae52f539fadba0a5170a713de43cecaf3085806593b3f180ac",
+      "status": "reviewed",
+      "translation": "## 在不同量级环状分子上复核 12 点钟接缝刻度 {#seam-format}\n"
+    },
+    "60": {
+      "source_sha256": "12498b780a947216ff32831f10315f387fcd65f2f265926d6387f842d2a2f994",
+      "status": "reviewed",
+      "translation": "记住 `ggchord` 会在 12 点钟闭合接缝处清晰印出 **`1 / L`**（如 `pUC19` 的 `1 / 2686` 或 `pETDuet-1` 的 `1 / 5420`）。遇到长达数兆碱基的细菌染色体（如 `4,641,652 bp`）时，换用 `labels = scales::label_number(scale = 1e-6, suffix = \" Mb\")` 能大幅压缩接缝文字宽度，防止长串千分位数字碰上附近的 `oriC` 标注。每次调整 `labels` 或 `direction` 后都别忘了直接放大看一眼 12 点接缝！\n"
+    },
+    "61": {
+      "source_sha256": "40259c49ac0a4874290f9892984c7590949bdd0180930701a3f104f4e59fc6e8",
+      "status": "reviewed",
+      "translation": "## `guide_seq_axis()` 如何处理圆环接缝处的 `check.overlap` 与 `gap` {#seam-overlap}\n"
+    },
+    "62": {
+      "source_sha256": "30ab8b03ec8e31029c9e5d08575c492dfad14414194fa2d7c2885efd21e12691",
+      "status": "reviewed",
+      "translation": "在环状质粒上，终点坐标 `L` 与起点坐标 `1` 紧挨在一起，最大与最小数值刻度天然容易发生重叠。`guide_seq_axis()` 默认开启 `check.overlap = TRUE`，正是为了让相互撞车的刻度数字自动隐去多余项，避免叠成一团难以辨认的黑块。如果读者需要同时看到起始位点 `1` 与质粒总长度，可以适当增大 `gap` 把刻度文字外推一些，或在圆环中心放置简洁的总标题，让接缝处只保留一个清爽的边界刻度。除非已经拉大刻度间距并逐字检查过最终导出矢量图，否则不建议在小型质粒上关闭 `check.overlap = FALSE`。\n"
+    },
+    "63": {
+      "source_sha256": "0ff134856602b2e4fb75a00d50e0b1fe1713cebbde9918c17acb8ec8a9ad2ebe",
+      "status": "reviewed",
+      "translation": "## 协调 `theme_ggchord_plasmid()` 与 `guide_seq_axis(theme = ...)` 局部轴样式 {#axis-theme-layering}\n"
+    },
+    "64": {
+      "source_sha256": "dfb9597a8198f0a05a8953787cdcf12c8c7c606c6e50fd5d1af6ec3fe9e9113a",
+      "status": "reviewed",
+      "translation": "保持清晰的视觉层次，应当让全局主题负责字体家族与背景色，而把 `guide_seq_axis(theme = theme(...))` 严格限定在真正归属圆环坐标轴的五个元素上：`axis.line`、`axis.ticks`、`axis.ticks.length`、`axis.text` 与 `axis.title`。在局部轴主题里混入无关的面板或图例元素会被忽略或报错，这能避免圆环轴线与整幅图框的样式互相串扰。实践中建议给刻度短线选用偏浅的中性灰，给刻度数字选用略深的炭灰或黑色，让细密的径向刻度安静地起到定位作用，而不与彩色的 CDS 箭头抢夺注意力。\n"
+    },
+    "65": {
+      "source_sha256": "f2259be05a15144da5c39cc0ae0533a66050c46159433fe0dd4b68786d48132e",
+      "status": "reviewed",
+      "translation": "## 在紧凑细菌质粒上核验 `orientation = \"parallel\"` 刻度方向 {#parallel-validation}\n"
+    },
+    "66": {
+      "source_sha256": "35376943e5ffdbf6f9a43e1c831c8d3ec684f1800c8654558ce2fcb7cdbca920",
+      "status": "reviewed",
+      "translation": "切向排列的 `\"parallel\"` 刻度文字紧贴圆弧走势，能显著压缩窄幅多环布局或小型插图的径向占用空间。不过在圆环下半部分，绘制器会自动翻转文字朝向，确保读者不必歪头倒着读数字。只要把小于 `5 kb` 的质粒从 `\"horizontal\"` 切换到 `\"parallel\"`，就应重点复查 `3` 点和 `9` 点钟附近的刻度：如果 `gap` 保持为零，像 `12,500 bp` 这样带千位分隔符的长标签容易紧蹭骨架；改用简短的 `kb` 刻度或略微增大 `gap`，就能立刻恢复舒适的视觉呼吸感。\n"
+    }
+  }
+}

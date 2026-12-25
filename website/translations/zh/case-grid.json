@@ -1,50 +1,50 @@
 {
-  "source_sha256": "f16cf8679be4f2ff1d0b0facf4b10fb4909181e60df218de1b2db6e08657c8b6",
+  "source_sha256": "c3a78859b7cdad644fa11d16163a30df03878a702dcd7a30b3f509304906bcd8",
   "blocks": {
     "0": {
-      "source_sha256": "a3f82eb28d3f0212563a38cc51c20ffce22295c8fca7f827de2f4ff36a804103",
+      "source_sha256": "37ffc6bd1d91c56ec5965ba2fcbcdc399ebe01a7242a4ef368137ac83894edff",
       "status": "reviewed",
-      "translation": "本序列网格旗舰案例可视化了真实植物**查尔酮合酶（CHS）**蛋白质多序列比对（`inst/extdata/tutorial/protein-aligned.fasta`，Biopython 教学数据集）的第 **306–365** 列，完整展示 `coord_grid()` 如何将氨基酸生化调色板、真实演化插入缺失、一致序列投票、4.3 比特蛋白质序列标识、香农保守性柱图与底部催化基序条带融为一体。\n"
-    },
-    "1": {
-      "source_sha256": "78f00a12a606d48196a0afe538f2bb3cc741b134d1ce6cf46e3e0727c9e4d13d",
-      "status": "reviewed",
-      "translation": "## 计算逐列保守性与催化基序轨带 {#inputs}\n"
+      "translation": "如何在同一幅出版级图谱里兼顾真实的进化空位、定量香农保守度、4.3 比特序列标识与柔和生化残基配色？先直接浏览下方完整的 **60 列查尔酮合酶（CHS）催化核心比对成图**，再按构图层次逐一拆解。\n"
     },
     "2": {
-      "source_sha256": "aac99a3b89122f24ddd5a16e4d4735b71d0ba229627815ad8ea2bc5adda782ad",
+      "source_sha256": "aa2fa686982db75f98871b944cc5509a8258658327d5ae330778821d577a3d9c",
       "status": "reviewed",
-      "translation": "用 `alignment_cells()` 提取横跨蕨类（*Equisetum*）与被子植物（*Ipomoea* 及近缘类群）的八条 CHS 同源蛋白。留意第 306–307 列：七条被子植物序列相对蕨类外群 `Equisetum CHSY` 携带真实比对缺口（`-`），其后紧接高度保守的催化组氨酸基序 **`HPGGPAILDQVE`**（起自第 319 列 `His303`）以及围绕 **`Asn336`**（第 352 列）的催化天冬酰胺环。`alignment_statistics()` 计算每列精确香农熵，并除以 `log2(20)` 归一化为保守百分比。\n"
+      "translation": "**快速读图路线：** 沿上下两个 `30` 列折行块通读 `inst/extdata/tutorial/protein-aligned.fasta` 的第 **`306–365`** 列。先看第 `306–307` 列七条被子植物相对蕨类外群 `Equisetum CHSY` 的真实缺失空位，再定位始于 `His303`（第 `319` 列）的极度保守催化组氨酸基序 **`HPGGPAILDQVE`**，最后对照底部离散色条确认 **`Asn336`**（第 `352` 列）活性中心。\n"
+    },
+    "3": {
+      "source_sha256": "78f00a12a606d48196a0afe538f2bb3cc741b134d1ce6cf46e3e0727c9e4d13d",
+      "status": "reviewed",
+      "translation": "## 计算逐列香农保守度与催化基序轨带 {#inputs}\n"
     },
     "4": {
-      "source_sha256": "bedfc38881d946f9218a8597d1997b820f6e6a20e6024c2c8bb2a034047b9bd2",
+      "source_sha256": "4f0ff95df0831a1329f6191250048f9a20b207c460f35311b584796b0920d994",
       "status": "reviewed",
-      "translation": "## 核心比对矩阵、一致序列与 4.3 比特序列标识 {#grid-core}\n"
+      "translation": "通过 `alignment_cells()` 展开跨越蕨类（*Equisetum*）与被子植物（*Ipomoea* 等）的八条 CHS 同源蛋白，再由 `alignment_statistics()` 计算精确香农熵并按 `log2(20)` 归一化为百分比保守度。\n"
     },
-    "5": {
-      "source_sha256": "a20152f43b0fdb171980ff541a45cae0b5e0407c01673143527759cffd7eadd6",
+    "6": {
+      "source_sha256": "d9b9991cce9d0c90c0e7ef348a1d2ed6a67f497aee1fe75bb3df97b8e4a2c5ec",
       "status": "reviewed",
-      "translation": "柔和低饱和的生化氨基酸色板让深炭色字母始终清晰可辨，`geom_consensus()` 与 `geom_logo(method = \"bits\")` 则整齐叠放在比对单元格上方。\n"
+      "translation": "## 核心残基矩阵、共有序列与 4.3 比特标识 {#grid-core}\n"
     },
     "7": {
+      "source_sha256": "c748ac3973d1525a8b1cd6500a2637733cc1db8fd60fb7ec3b9da61d99cd61d1",
+      "status": "reviewed",
+      "translation": "柔和低饱和的生化氨基酸色板让深炭灰字符清晰悦目，`geom_consensus()` 与 `geom_logo(method = \"bits\")` 整齐叠置在残基方格上方。\n"
+    },
+    "9": {
       "source_sha256": "00955b72d9cbc7ea0a415f122d6d8f2d430a1a90451b27ae3b046f8e6259f151",
       "status": "reviewed",
-      "translation": "## 独立作用域的保守性与催化基序轨带 {#tracks-layout}\n"
-    },
-    "8": {
-      "source_sha256": "ab4bc3e9b77f803288e0dad066d2179a8f3d0f0d0b6fdb6623f27cf44949d1a2",
-      "status": "reviewed",
-      "translation": "在每个 30 列折行区块（`columns_per_line = 30`）的上下两侧挂载两条独立轨带：顶部为连续香农保守性渐变柱（`tracks = \"conservation\"`），底部为离散催化位点色带（`tracks = \"motif\"`），通过 `scale_for()` 各自拥有独立标度与图例。\n"
+      "translation": "## 上下独立作用域的保守度与催化基序轨带 {#tracks-layout}\n"
     },
     "10": {
-      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "source_sha256": "fa0b134967870314597024d03e9cdaaf3d44b042c1dda1e3d2fc8997355db5d6",
       "status": "reviewed",
-      "translation": "## 完整代码与成图 {#complete}\n"
+      "translation": "每个 `30` 列折行块（`columns_per_line = 30`）上下各挂载一条独立轨带：上方为连续香农保守度渐变柱条（`tracks = \"conservation\"`），下方为离散催化位点色条（`tracks = \"motif\"`），二者经 `scale_for()` 彻底隔离。\n"
     },
     "12": {
-      "source_sha256": "6ba6511ecf5293d16b5693158cff0a3965521b9d632b476a991aad8575a49a16",
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
       "status": "reviewed",
-      "translation": "> **延伸阅读：** 循序掌握网格各积木见[普通序列网格与多序列比对](grid-guide.md)、[网格上的轨带、切点与弧线](grid-annotations.md)以及[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)。\n"
+      "translation": "## 完整可复现代码与成图 {#complete}\n"
     }
   }
 }

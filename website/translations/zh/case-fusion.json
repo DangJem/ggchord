@@ -1,65 +1,80 @@
 {
-  "source_sha256": "6f844a2c6558a11d5d714f3097b80c390a2961d6ff70093e9234d9695ad2bd52",
+  "source_sha256": "13fc23c222af4084377ebe155792580264aca622fd773b3169048a4787fbc366",
   "blocks": {
-    "0": {
-      "source_sha256": "b9df8097d22d19367237754b3b6600be945c7d0c114f88eee0e4f8062e6de203",
-      "status": "reviewed",
-      "translation": "同样的四条基因组可以有四种读法。先在弦图（A）、横向桑基图（B）和辐条图（C）中找到相似区段，再看共线性图（D），每条基因组都摊开在一把直尺上。从这四行里选一对匹配，沿引导线到 E 看附近的基因，再由其中一个基因到 F 读出 60 个碱基。想先试试追踪一条带，可以[用一对区间连接两个小面板](fusion.md#adapt)。\n"
-    },
     "1": {
-      "source_sha256": "076d076576b40daced8e1385236dd47c16f82c6eaea3f43b3497733c9f3e70a5",
+      "source_sha256": "e36a9676df1131e363cb37606506fdf713686154c7ab8137434c182207b1ce74",
       "status": "reviewed",
-      "translation": "## 确定同一数据的六种读法 {#inputs}\n"
+      "translation": "这幅六面板组合图跨越了三个数量级，追踪了四条完整噬菌体基因组上的同一个同源基因座：从四张全基因组总览（**A** 弦图、**B** 横向桑基图、**C** 辐条图、**D** 共线性行图）出发，下钻到双序列基因簇特写（**E**），最后落到单个编码序列的 **60 个真实核苷酸**（**F**）。面板 **A–B–C–D–E–F** 之间的每一条连接都严格锚定在经核验的生物学源坐标上。\n"
     },
     "2": {
-      "source_sha256": "09d3c7a4228e8eb0adca4f176d6446088611d08ed444a9451bc68cd88b604c20",
+      "source_sha256": "e5d94cb7c655f9a1f7253c5be5db8a1d1b0705f8db32f6796bb8d4255de2defa",
       "status": "reviewed",
-      "translation": "前四幅总览共用六条实际匹配（HSP）。每对参考序列取一条长度最接近 4,000 bp 的 HSP。来源注释给出了具体产物名（通称 `hypothetical protein` 除外）的编码区（CDS）都会显示。与已显示 HSP 的任一端或两个放大窗口之一相交的 CDS 也会显示。一条 CDS 同时满足多个条件时，在同一条参考的每个副本上只画一次。按这批注释筛选，MT108731.1、MT118296.1、OQ646790.1、OR222515.1 分别留下 5、24、41、30 条 CDS。\n"
+      "translation": "## 选择六个视图与输入数据 {#inputs}\n"
     },
     "3": {
-      "source_sha256": "63bf053da2f3dca73af28388718f86aa30f4d0d39f0cd976eb0ab86474e1c5fc",
+      "source_sha256": "5c21046e686da343af06f28835f16604885501ac3db4bd1ebf99834f3a638f34",
       "status": "reviewed",
-      "translation": "D 中两个放大框各包含六支箭头。E 画出这十二条 CDS 落在窗口内的部分。为了让名字易读，每行只标出可见跨度最长的 CDS，另标出 F 放大的那一条。例如上方 MT118296.1 的六条 CDS 都叫 `hypothetical protein`，这个名称只需出现一次。沿下方一行进入 F，就可以阅读所标 CDS 的 60 个碱基。\n"
+      "translation": "四张总览图展示完全相同的六条实测匹配（HSP），每对基因组各取长度最接近 4,000 bp 的一条。当某个编码序列（CDS）的源注释产物名不是 `hypothetical protein`，或与任一展示 HSP 的端点、任一放大窗口重叠时，即纳入绘制——`MT108731.1`、`MT118296.1`、`OQ646790.1` 与 `OR222515.1` 分别贡献了 5、24、41 与 30 个 CDS。**D** 中两个描边窗口各自包含 6 支 CDS 箭头，**E** 展示全部 12 支箭头的可见区段，并标注每行最长可见 CDS 以及在 **F** 中继续放大的目标 CDS。\n"
     },
     "5": {
-      "source_sha256": "946f39f1276226c266a3eeca1b13a3e09c61ba35f57486037ca9a1c3b730c642",
+      "source_sha256": "45fc9eaf8eba22c1105c6e3e0d2ebe2ba7ceaa4029067480e49321d7742465eb",
       "status": "reviewed",
-      "translation": "在 B 中，上排是四条参考的查询副本，下排是它们的目标副本。一条带把上下两排中对应的区间连起来。在 D 中，每条参考只出现一次，各占一行并按全长展开，于是很容易找到接下来 E 要放大的两个窗口。\n"
+      "translation": "在 **B**（`coord_sankey()`）中，上排存放查询端副本，下排存放目标端副本，半透明连带按 HSP 相似度连接对应区间。在 **D**（`coord_collinear()`）中，四条基因组各占一条完整直链标尺，让读者一眼定位两个放大窗口。\n"
+    },
+    "8": {
+      "source_sha256": "6d33953fee326094a0ddee927df84a995a8c9e775a73cb66435b41eb10e6fbe5",
+      "status": "reviewed",
+      "translation": "## 区分生物学匹配连带与放大指示窗口 {#layers}\n"
     },
     "9": {
-      "source_sha256": "fa308800f3c97ecd57dce1b5b472b51374c11c52a22f8e892f5e0924b2ee6d2f",
+      "source_sha256": "c0b4c3434d76579320691a158a22a8679dcdede715abf23b66239bd04278f1b7",
       "status": "reviewed",
-      "translation": "## 区分跨面板关系与放大窗口 {#layers}\n"
+      "translation": "三组跨面板 `geom_link_ribbon()` 分别连接 **A–B**、**A–C** 与 **C–D**。每个端点都显式声明面板路径；由于 **B** 在上下两排中把每个登录号画了两遍，因此通过 `instance_id2` 选中 `\"right:\"` 目标端副本（即使桑基图横向排布时，内部前缀仍保持不变）。相比之下，**D→E** 与 **E→F** 改用 `fusion_magnify_manual()`，以半透明高亮框和清晰指示线呈现，从而在视觉上与匹配连带明确区分。\n"
     },
-    "10": {
-      "source_sha256": "4e7b21da24cfb77cebd4ca5b824dffde40c54b2351b177ca3ce83128f82ea34d",
+    "11": {
+      "source_sha256": "389d6f99e87433ba7c6147300c19412fcbdfc3c1fe8af6f7fd3372eaf27431a5",
       "status": "reviewed",
-      "translation": "三组区间分别连接 A–B、A–C 和 C–D。每一端都要指明面板。B 把每条参考画了两次，因此还用 `instance_id2` 选中目标副本。横向桑基把目标副本排在下方，代码中这个副本仍沿用 `right:` 前缀。接下来的 D→E 和 E→F 用边框和引导线标出下一幅图要放大的区间。\n"
+      "translation": "阅读下方汇总表的每一行，即可核对六个视图之间究竟有多少条生物学区间连接或放大窗口：\n"
     },
-    "12": {
-      "source_sha256": "d7e05bd4699bd391aa1cbe7be8d4a95c313a4f43423f9b8c9e46123513ca7964",
+    "13": {
+      "source_sha256": "9902f18b365ef79d446c16827a16f45b4a20991e9551e0c327b1cdaccd309f7a",
       "status": "reviewed",
-      "translation": "每行读一对面板名，计数告诉你应在这两幅图之间找到多少条区间连接。D→E 和 E→F 使用放大窗口，可以沿边框与引线辨认。\n"
+      "translation": "## 从全基因组逐级读到单个碱基 {#reading}\n"
+    },
+    "14": {
+      "source_sha256": "9eb9f685058a7a5f77473bd3b362a00e2e537aacb4b9ae070cd5e2c8657efb80",
+      "status": "reviewed",
+      "translation": "在 **D** 中找到 `MT118296.1` 与 `OQ646790.1`。面板 **E** 放大了 `MT118296.1` 的 `7,122–11,192 bp` 与 `OQ646790.1` 的 `10,615–14,691 bp`（在 `OQ646790.1` 的 `11,415–13,891 bp` HSP 两侧各保留 800 bp 上下文）。顺着下排高亮的 `WGH15551.1` 进入 **F**，即可在 `coord_grid()` 中读出它的前 60 个碱基（`11,006–11,065 bp`）：比对列号负责排布瓦片位置，而 x 标度把刻度标签直接映射回真实源坐标（左端 `11,006`，右端 `11,065`）。\n"
     },
     "15": {
-      "source_sha256": "03e0ead681443073f76736c1c74e64ac852533f1c398ebd34e156f62b861c0bf",
+      "source_sha256": "b70171c9545b1b81a264873ce87c5d228a10575f92cbfa925bc1dfad0f31607d",
       "status": "reviewed",
-      "translation": "在 D 中找到 MT118296.1 和 OQ646790.1 两行。E 分别放大前者的 7,122–11,192 bp 和后者的 10,615–14,691 bp。OQ646790.1 上选中的 HSP 跨 11,415–13,891 bp，两端各保留 800 bp。就在这个窗口里，顺着编码区到 F，可以读出它的头 60 个碱基。第一个字符格下方的刻度为 11,006，末格下方为 11,065，单位是 bp。比对坐标决定哪些列画刻度，横轴标度把列号换成来源序列上的位置。\n"
+      "translation": "## 值得复用的设计要点 {#design-notes}\n"
     },
     "16": {
-      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "source_sha256": "b333dbe929eeff35f656f6c71e66bb47dd641f1820ebf04cc64348f815afb3a9",
       "status": "reviewed",
-      "translation": "## 完整代码与成图 {#map}\n"
+      "translation": "- **按任务留出呼吸空间**：**A** 通过 `layout_fusion()` 获得充裕宽度，**B** 从横向双列向外标注，**C** 用 `offset_along` 把序列名推离外侧弧段，**D** 拉开行距让放大高亮框清晰醒目。\n"
     },
     "17": {
-      "source_sha256": "e9dbfd919bb60cc0a3bdde2a1e48627dd2491e5190cacd6c3bb8a52a2f26100d",
+      "source_sha256": "3992fc0ebea2ef3c754f81d60fdc92bbd6af1a8dda6d9aa001db0e67462bd53f",
       "status": "reviewed",
-      "translation": "在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 16 × 14 英寸画布、120 dpi。\n"
+      "translation": "- **锁定图例字号**：每张总览图都设置了 `render_policy(mode = \"fixed\")`，确保共享的 `Identity` 色标在双行 `Sequence` 与 `Strand` 图例旁仍保持清晰易读的刻度数字。\n"
     },
     "18": {
-      "source_sha256": "8f1436455c8cdce32276be22e39bf6a8c183cda839f5863ca61122ce2891c3d2",
+      "source_sha256": "dbf2df135442eee196ce31f22b340c064088dda9a04607d3e44b1759bcbb7285",
       "status": "reviewed",
-      "translation": "各面板采用不同的调整：A 让弦图占用更多分配宽度；B 两排名称各向外侧排；C 把序列名称从外侧弧带移开；D 拉开四把尺子之间的行距。重排概览不改变通往 E、F 的连接或来源区间。\n"
+      "translation": "- **共享视觉标度**：`scale_for()` 在全部基因图层（`id = \"genes\"`）间锁定同一个 `Strand` 填充定义域，让正向（`+`）与反向（`-`）箭头在 **A**、**B**、**C**、**D**、**E** 中始终保持一致配色。\n"
+    },
+    "19": {
+      "source_sha256": "0aad9b21aa90dec672af49868fc27fb4afa685775a3e229be28c72947d7b0a4b",
+      "status": "reviewed",
+      "translation": "## 完整可复现脚本 {#map}\n"
+    },
+    "20": {
+      "source_sha256": "3d953d10c2cdeea22be62e9b6f053cd0152c93180309754ba2b9898bd05df24d",
+      "status": "reviewed",
+      "translation": "在全新的 R 会话中运行下方完整脚本，即可在 `16 × 14 in`、`120 dpi` 的画布上复现整幅六面板图形。\n"
     }
   }
 }

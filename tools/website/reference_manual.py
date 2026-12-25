@@ -215,6 +215,13 @@ def load():
             arguments = {key for name in members for key in topics[name]['defaults']}
             notes = article.get('examples', {})
             arguments_here = article.get('arguments', {})
+            related_notes = article.get('related_notes')
+            if related_notes is not None and (
+                    not isinstance(related_notes, dict) or
+                    set(related_notes) != set(locales['en']['articles'][head].get('related_notes', {})) or
+                    not set(related_notes) <= set(articles[head]['related']) or
+                    any(not isinstance(v, str) or not v.strip() for v in related_notes.values())):
+                raise ValueError(f'{lang}/{head}: invalid or mismatched shared article related_notes')
             if (set(notes) != set(locales['en']['articles'][head].get('examples', {})) or
                     not set(notes) <= set(members) or
                     set(arguments_here) != set(locales['en']['articles'][head].get('arguments', {})) or
@@ -229,6 +236,13 @@ def load():
             if (len(cues) != len(locales['en']['topics'][key].get('example_steps', [])) or
                     any(not cue.strip() for cue in cues)):
                 raise ValueError(f'{lang}/{key}: incomplete example walkthrough')
+            topic_rel_notes = body.get('related_notes')
+            if topic_rel_notes is not None and (
+                    not isinstance(topic_rel_notes, dict) or
+                    set(topic_rel_notes) != set(locales['en']['topics'][key].get('related_notes', {})) or
+                    not set(topic_rel_notes) <= set(part['related']) or
+                    any(not isinstance(v, str) or not v.strip() for v in topic_rel_notes.values())):
+                raise ValueError(f'{lang}/{key}: invalid or mismatched related_notes')
             if not re.fullmatch(r'[a-z][a-z0-9_]+', key) or not set(part['related']) <= set(topics):
                 raise ValueError(f'{key}: invalid topic identity or related link')
             if not part['usage'].startswith(('ggplot2::' if part['native'] else '') + key + '('):
@@ -644,6 +658,22 @@ def family_behavior(members, plan, article, topics, pandoc):
     return result, indexed
 
 
+def render_related_list(targets, owners, notes, pandoc):
+    """Render cross-links with practical pairing notes, or skip bare filler lists."""
+    items = []
+    for name in targets:
+        if notes is not None and name not in notes:
+            continue
+        item = topic_link(name, owners)
+        if notes and notes.get(name):
+            note = markdown(notes[name], pandoc).strip()
+            if note.startswith('<p>') and note.endswith('</p>'):
+                note = note[3:-4]
+            item += ' — ' + note
+        items.append(f'<li>{item}</li>')
+    return items
+
+
 def render_shared_article(primary, structure, locale, lang, owners, output, flexible, pandoc):
     members = structure['families'][primary]
     plan = structure['articles'][primary]
@@ -743,9 +773,10 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
     order = [*featured, *(name for name in members if name not in featured)]
     example_body = (markdown(sample, pandoc) if sample else '') + ''.join(examples[name] for name in order)
 
-    related = [topic_link(name, owners) for name in plan['related']]
-    related.extend(link('https://ggplot2.tidyverse.org/reference/' + name + '.html', name + '() · ggplot2')
-                   for name in members if topics[name]['native'])
+    related = render_related_list(plan['related'], owners, article.get('related_notes'), pandoc)
+    if related:
+        related.extend(link('https://ggplot2.tidyverse.org/reference/' + name + '.html', name + '() · ggplot2')
+                       for name in members if topics[name]['native'])
     intro_aliases = anchors(prefix + 'ref-' + key for prefix in prefixes.values()
                             for key in ('purpose', 'description'))
     body = (
@@ -965,7 +996,11 @@ def prepare(root, pandoc, cache=None, environment=None, *, selected_families=Non
                 add('examples', example_note + example_content(output, name, lang, text.get('example_steps')))
                 search.append(example_search(url, name, titles['examples'], prefix + 'ref-examples',
                                              lang, text['example_setup'] or text['intro']))
-                add('related', '<ul>' + ''.join(f'<li>{topic_link(target, owners)}</li>' for target in shared['related']) + '</ul>')
+                rel_items = render_related_list(shared['related'], owners, text.get('related_notes'), pandoc)
+                if rel_items:
+                    add('related', '<ul>' + ''.join(rel_items) + '</ul>')
+                else:
+                    bodies.append(anchors([prefix + 'ref-related']))
                 sections.append(f'<section data-api="{name}"><h2 id="api-{name}">{code(name + "()")}</h2>'
                                 + ''.join(bodies) + '</section>')
                 row = dict(url=f'{url}#api-{name}', title=f'{name}() — {text["title"]}',

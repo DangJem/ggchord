@@ -1,60 +1,120 @@
 {
-  "source_sha256": "ccc908105f3256c12728b73efd633dd7d29721d4bd4d38f245e6dc6e2e5d3d4a",
+  "source_sha256": "a5d3f63e2c4427e4047d206430497d8a2857dec763561d4b36df492cc10be730",
   "blocks": {
     "0": {
-      "source_sha256": "3a2a9d31cfc2f753a1aa9c4ea46ff2d9f24641c8db3b7a2b9aec911ea6da1e20",
+      "source_sha256": "e57f86803790d266926a2a45636696b448779000fa74bb4c1f9c04b1a75536f3",
       "status": "reviewed",
-      "translation": "两组匹配区间在各自基因组上是否按同样的顺序出现？把四条序列排成行，就能沿一行读出先后，再去另一行比对对应区间的顺序。有些参考序列紧挨着，有些中间隔着另一行，所以图中给后者的带子安排了单独的路径和轮廓。两类带子的落点都由各自的比对记录决定。 如果两条带交叉后难以追踪，先看[平行行上的两段匹配](collinear.md#draw)，再回到四基因组图。\n"
-    },
-    "1": {
-      "source_sha256": "9228bac627079aeb06bc4f2493e18086671ff8414cba44612bfa5e6c322e3b93",
-      "status": "reviewed",
-      "translation": "## 确定行序与观测 {#inputs}\n"
+      "translation": "两组同源区块在四条完整噬菌体基因组上的排列次序是否一致？哪些匹配跨越了中间行？这幅四基因组共线性旗舰案例将本章核心技法融为一体——按真实全长排布的四条水平行、实线相邻连带与虚线跨行路由连带、上下交替排布的 CDS 注释标签，以及利落的 `10,000 bp` 物理比例尺。\n"
     },
     "2": {
-      "source_sha256": "c8b7a3bd9fc9229f5ac6ada7ea6327da7874c0aca060d7956b4fbf39efd328dd",
+      "source_sha256": "a8ff17fe08133691933a984f76c6c7a14b628b2f0329fb2c3f1086e19671a884",
       "status": "reviewed",
-      "translation": "脚本使用 `flagship_comparison_example$collinear`。七条 HSP 连接相邻行，另有三条跨行。四条参考的全长和选中的 16 条 CDS 与[双列案例](case-sankey.md)相同；行序决定哪些连接需要跨行。\n"
+      "translation": "快速读懂整幅成图：沿左至右认出四条彩色参考骨架（**MT108731.1**、**MT118296.1**、**OQ646790.1** 与 **OR222515.1**），先扫视连接相邻行的**实线**连带，再追踪带**虚线**轮廓绕过中间行的跨行远距匹配；借助千分位局部刻度与底部 `10,000 bp` 比例尺核对真实跨度，并对照链向图例读取 CDS 箭头方向。\n"
     },
     "3": {
-      "source_sha256": "5465e7dba04d56153d46864b7be63ad3696b8f74ec1e2b6b8506ef4b6e9d2ab6",
+      "source_sha256": "14704ab127b52e41cb0decca7b5d4eb1585594ebc7a3419727d2d2d507a5bc5a",
       "status": "reviewed",
-      "translation": "每个参考号占一行，坐标覆盖该参考的完整长度。入选的 16 条 CDS 各自提供箭头及其名称。在同一行两侧交替摆放名称，能给相邻标签留出空间，同时保留各自的箭头锚点。\n"
+      "translation": "## 一、确定行序、参考全长与稳定 CDS 键 {#inputs}\n"
+    },
+    "4": {
+      "source_sha256": "f4ed6c9a60ec2837c586589466633c562be04e8af5147f28011e6cf553e1adb9",
+      "status": "reviewed",
+      "translation": "脚本读取 `flagship_comparison_example$collinear`，包含四条完整病毒基因组、`10` 条实测局部比对（HSP：7 条相邻行匹配与 3 条跨行匹配）以及 `16` 条精选 CDS 区间。四条参考全长与这 `16` 条 CDS 与[双列区间案例](case-sankey.md)完全共享；仅行序差异就决定了哪些连带需要跨越中间行。\n"
     },
     "5": {
-      "source_sha256": "193bbb5b4654fe82aa1cb723ae6ef544fed864f8c46e866559e2620ebbc6dab6",
+      "source_sha256": "0b6872909499dd533bf38dcf2c20947a486111eeb8674997aebb120178c37712",
       "status": "reviewed",
-      "translation": "第一层读取相邻行的连带表，随后加入为跨行连接分别布置的连带。骨架箭头画在上面，因此带端仍可辨认行的方向。\n"
+      "translation": "在同一条序列内部将相邻 CDS 标签上下交替排布，既能为长蛋白名称腾出充裕空间，又让每条引线依然牢牢指向本体箭头。\n"
     },
-    "8": {
-      "source_sha256": "cee54a8be6c2f196e29ba227e077dae1e202288f15f863af341cc01e51e80f46",
+    "7": {
+      "source_sha256": "ff91f134d9a55e25258f60f52886fbc4e584080399e57051a5b07309b78f00e6",
       "status": "reviewed",
-      "translation": "## 让连带绕开中间行 {#layers}\n"
+      "translation": "第一层连带绘制相邻行表，随后叠加逐条单独路由的跨行连带，最后将方向骨架箭头画在最顶层，保证端点处的序列方向始终清晰锐利。\n"
     },
     "9": {
-      "source_sha256": "417ab2becf8429c4288ba7e27c0ae0752836689103d25d50d7cef07e419c1fa4",
+      "source_sha256": "96566781a36b180e325868da4bf464d4d040c92b4e2a5050d12a5bd8f67805be",
       "status": "reviewed",
-      "translation": "相邻行的连带由同一层绘制。其余每条连接先找出两端的行号，再以行号差和起始行号决定向外弯曲的程度。虚线轮廓标出这类跨行连接。弯曲程度只影响绘图路径，四个端点坐标仍取自同一条记录。\n"
+      "translation": "## 二、将非相邻行连带清晰路由跨越中间行 {#layers}\n"
     },
-    "11": {
-      "source_sha256": "3d408101913b1b1db6eedec4b37e3e0b6a43537e0f9f0113f293ab86a631727c",
+    "10": {
+      "source_sha256": "1e56b1aab24bc0bac5f80796dab25656d3873e73b5b11cd723ce9bb6b69fda0a",
       "status": "reviewed",
-      "translation": "加图层之前先数清两类路径。相邻行的记录直接画在两行之间；第二个计数中的每一项都要单独跨过中间的行。\n"
+      "translation": "脚本没有让远距连带生硬地直穿无关的中间行，而是根据每条连带的行索引跨度与起始行计算独立的外弧弯曲度，并配上虚线轮廓。改变弯曲弧度绝不会改动已存储的四个端点坐标（`start`、`end`、`start2`、`end2`）。\n"
+    },
+    "12": {
+      "source_sha256": "e026c5e533a97fc92133cebe0eaba315dd689abe67fffdeef7fbc94c30b46446",
+      "status": "reviewed",
+      "translation": "在叠加图层前直接核对两类路由的数量统计：\n"
     },
     "14": {
-      "source_sha256": "bee8b8531dfe0de51df9e933e4b9de3f36c44f116387724e27a4d6c1623ccfe5",
+      "source_sha256": "49894cac930af7c62764d4bf804593f56c7d7e99a45956a14c0aa95cc66bf7a3",
       "status": "reviewed",
-      "translation": "在成图中，对照相邻两行之间的实线连带和绕过中间行的虚线连带。两种带宽都可以对照行上的坐标读取；同行的距离可以用 10,000 bp 比例尺比较。\n"
+      "translation": "## 设计拆解：每项视觉决策解决了什么问题 {#design-table}\n"
     },
     "15": {
-      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "source_sha256": "3973b41d8758be7a888708a5b21476119c29cade59de35feead8842144302971",
       "status": "reviewed",
-      "translation": "## 完整代码与成图 {#map}\n"
+      "translation": "| 视觉决策 | 关键参数 / 技法 | 解决的具体问题 |\n"
     },
     "16": {
-      "source_sha256": "e4d383f0a2727fa66cdbb64394441a133940c0ec944f6520f0a2576bfd0d5f94",
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
-      "translation": "在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 12 × 8 英寸画布、144 dpi。\n"
+      "translation": "| --- | --- | --- |\n"
+    },
+    "17": {
+      "source_sha256": "0fc2e3094062d4d4fda602b27634f0d53d2691770ca3769834aef76dbdbf0d12",
+      "status": "reviewed",
+      "translation": "| 相邻实线与跨行虚线分层 | 两个独立的 `geom_link_ribbon()` 图层 | 避免远距连带被误读为命中中间行 |\n"
+    },
+    "18": {
+      "source_sha256": "0ebbc010031563ceaae213836fc66b9f1419668cf71cb09231ac2cbc3e2ed6d9",
+      "status": "reviewed",
+      "translation": "| 按行距计算的向外弯曲 | 逐条跨行连带定制 `curvature` | 在多行跨越处打开清晰视觉区分度 |\n"
+    },
+    "19": {
+      "source_sha256": "4cb5dbfc466620e513159d8e5e8916417039a56915430f2cdd9b47efe940585f",
+      "status": "reviewed",
+      "translation": "| 骨架箭头置顶绘制 | 图层顺序（连带 → 骨架 → 基因） | 确保端点处序列方向始终清晰可辨 |\n"
+    },
+    "20": {
+      "source_sha256": "41d4621e682887bbe68b35b193dc5174205efc5f47ba72e185c1fc247f213e0a",
+      "status": "reviewed",
+      "translation": "| 上下交替的 CDS 标签 | 按序列拆分 `side` 分配 | 在不删减箭头的前提下将横向文字空间翻倍 |\n"
+    },
+    "21": {
+      "source_sha256": "c723cda64c6c3cbe4eb3a3f3b1871af8985bdef0188a9175443aeadd2dc74451",
+      "status": "reviewed",
+      "translation": "| 物理长度参照 | `annotation_seq_scalebar(length = 10000)` | 便于读者在页面任意位置快速估算 kb 跨度 |\n"
+    },
+    "22": {
+      "source_sha256": "545339c813207f95a1d64301b40722c789b5fb3885feca3c36a6394e8b85cc35",
+      "status": "reviewed",
+      "translation": "## 将本旗舰案例迁移到你的自有基因组 {#adapt}\n"
+    },
+    "23": {
+      "source_sha256": "72b36a6693632fb87f88422a918da14c3b9b774f5d907e9ba9c3c86efd3d0f2c",
+      "status": "reviewed",
+      "translation": "1. **替换输入表：** 准备完整长度表（`seq_id`、`length`），用 `read_blast()` 或 `read_paf()` 读入归一化比对，并用 `read_gff3(feature_types = \"CDS\")` 读入编码区。\n"
+    },
+    "24": {
+      "source_sha256": "2b7376fc74529bf49ce2f11e8cf911ae1e8ae27768469c314687b5ee8e5d08fb",
+      "status": "reviewed",
+      "translation": "2. **先跑 `suggest_sequence_layout()` 优化行序：** 在编写自定义跨行曲率前先自动减少交叉，让绝大多数同源区块尽量落在相邻行上。\n"
+    },
+    "25": {
+      "source_sha256": "90cfd0ca08000c397ec276d5041548b4c1a11ab8392fabdd964ab4977c63a793",
+      "status": "reviewed",
+      "translation": "3. **在 `12 × 8 in` 目标尺寸下复核标签净距：** 换入更长的基因功能描述后，按需略微加大 `gap` 或将紧邻标签翻至上下异侧。\n"
+    },
+    "26": {
+      "source_sha256": "40d9094b6b74d92efc012e78d7544ed1ed881fd5f68a61bfa503bd3f963c1e85",
+      "status": "reviewed",
+      "translation": "## 完整可运行代码与成图 {#map}\n"
+    },
+    "27": {
+      "source_sha256": "c9d327a4978d71e3f882cd3b9c533027f8ee34c78941a00faa3fab472d0de1a7",
+      "status": "reviewed",
+      "translation": "在已安装 `ggchord v0.50.0-beta.2` 的新 R 会话中运行下方完整脚本。下图按 `12 × 8 in`、`144 dpi` 渲染输出。\n"
     }
   }
 }

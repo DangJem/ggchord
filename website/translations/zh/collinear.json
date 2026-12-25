@@ -1,116 +1,245 @@
 {
-  "source_sha256": "960f965f7e3ef49fd34bf608e9c605efd1cccc8d5030c5c5207bde1e19d48399",
+  "source_sha256": "54976408b83a30649849ab070ae7019f8e6389c99d53746d4cecbedd88b0aa0e",
   "blocks": {
     "0": {
-      "source_sha256": "2ccbfc2222a2d82ea5f31be9cd68a76ca81b7aecf32a16204dd16637b56e1f03",
+      "source_sha256": "8afa95db780aa8015c123c0c2adb4eaafff7d8b5825abbdafcc603cfbde4e19e",
       "status": "reviewed",
-      "translation": "当核心科学问题是**基因排列顺序、倒位或相对物理距离**时，平行的直线标尺比弯曲圆弧更容易精读。`coord_collinear()` 将每条序列排布在独立的水平行（或竖直列）上，同时沿每条标尺完整保留真实 `1..L` 坐标。\n"
+      "translation": "当核心科学问题是**基因排列顺序、局部重排、倒位或相对物理距离**时，平直的平行标尺往往比弯曲圆弧更容易一眼对比。`coord_collinear()` 将每条序列排布在独立的水平行（默认 `axis = \"x\"`）或竖直列（`axis = \"y\"`）上，同时在每条标尺上完整保留真实的 `1..L` 坐标。\n"
     },
     "1": {
-      "source_sha256": "0ea1d378c7356d48deae04a7df4c939e2d65bb6437fef76f2cc3989e7ae47f3a",
+      "source_sha256": "da4f60b71622869198d33408d2ee87d1e680208e9a89ad2489296a9debbfce7b",
       "status": "reviewed",
-      "translation": "## 用交叉连带辨认顺序重排 {#draw}\n"
+      "translation": "不同于功能单一的传统共线性绘图脚本，`coord_collinear()` 原生融入了完整的 `ggchord` 语法：连带、基因箭头、转录本外显子、引物、蛋白结构域、配对双链、定量轨带与肘形引线标签全部共享同一套统一坐标引擎，无需手工合并多张数据表。\n"
     },
     "2": {
-      "source_sha256": "06f8bbf2b3f205979d0fb0fc2b9828a93c0ae579bf25450c9de2e6d50e671156",
+      "source_sha256": "e5da4dea302b482976973b7926cff78afc2bf5701ac1fbe4c0563da04b3f5833",
       "status": "reviewed",
-      "translation": "默认（`axis = \"x\"`）下，`coord_collinear()` 自上而下水平堆叠参考序列。下图中，A（`100 bp`）与 B（`80 bp`）之间有两条匹配：21 bp（`A 20–40` ↔ `B 30–50`）与 6 bp（`A 70–75` ↔ `B 10–15`）。连带两端严格按真实碱基跨度呈宽窄差异，两者的交叉一眼就能看出这两个位点在 A 和 B 上顺序相反。\n"
+      "translation": "## 在平行行上区分交叉重排与反链倒位 {#draw}\n"
     },
-    "4": {
-      "source_sha256": "6877e18dd3b117055514f63f5e602fed3fdc389c149cf3e5270952f50073bfbe",
+    "3": {
+      "source_sha256": "a2a641a2f33bdc8970883a59c08eae89fd68e3f6862a2988c4bde2b8e45827bf",
       "status": "reviewed",
-      "translation": "两条连带相交代表当前展示行之间的**相对顺序变化**。若要判断单条匹配是否处于反向链倒位，请核对它的 `strand` 与 `strand2` 字段（或用 `layout_sequences(orientation = ...)` 反转其中一行观察）。\n"
+      "translation": "先从两条简短的教学参考 **A**（`100 bp`）与 **B**（`80 bp`）起步。比对表 `hits` 中包含两条正向匹配：一条 `21 bp` 的主匹配（`A 20–40` ↔ `B 30–50`）与一条较短的 `6 bp` 匹配（`A 70–75` ↔ `B 10–15`）。\n"
     },
     "5": {
-      "source_sha256": "445ca776813d08e98cb98a1b7a47c9f36ac406ba85863afeb804951a08a6012b",
+      "source_sha256": "d19d900b9054d9a23df558ba8caca71115f7380c6fcc4e66cdb6b87b45df4b07",
       "status": "reviewed",
-      "translation": "## 进阶实战：三条真实噬菌体基因组共线性图 {#adapt}\n"
+      "translation": "沿着每条连带从 **A** 行向下追踪到 **B** 行：\n"
     },
     "6": {
-      "source_sha256": "1a5f94260948047f7178dfa09918e0479125b1f2e8c5178bb29214b493a3d7e9",
+      "source_sha256": "3e0bcd5910e19b6e400bfa32eff58f89c5e5d36be4a8e8a255e9992917ac94db",
       "status": "reviewed",
-      "translation": "面对真实基因组时，一次方向翻转往往就能解开大量交叉连带。下例取自 `genome_comparison_example` 的三条噬菌体基因组：通过 `layout_sequences(orientation = c(\"MT108731.1\" = 1, \"MT118296.1\" = 1, \"OQ646790.1\" = -1))` 反转底部的 `OQ646790.1`，用 `position_lanes_strand()` 将正负链 CDS 分道排布，并用 `scale_for()` 隔离两套填充标度。\n"
+      "translation": "- **带宽忠实反映碱基跨度：** 在 **A** 上，`20..40` 跨 `21` 个碱基，`70..75` 跨 `6` 个碱基——两条带体宽度都严格对应各自的 `1..L` 刻度。\n"
+    },
+    "7": {
+      "source_sha256": "83c569de2e549106b17347a4818f86e6516301f6835252907cd7fcae9ebc4522",
+      "status": "reviewed",
+      "translation": "- **两条带体交叉反映相对顺序变化：** 两条连带自身都没有扭转，因为两者都位于正链（`+` / `+`）。它们之所以交叉，仅因为 `6 bp` 位点在 **A** 上排在 `21 bp` 位点*之后*（`70–75`），在 **B** 上却排在它*之前*（`10–15`）。\n"
     },
     "8": {
-      "source_sha256": "8fd7965e8608ac8796d484159e2806afbc8381c3dfabc5f36d3d0437c6fb9bc7",
+      "source_sha256": "f1607afe3a4d3d7b81a12be0847d0c58b38939c00438e1f18cce80836c21b6ff",
       "status": "reviewed",
-      "translation": "留意底部那条骨架（`OQ646790.1`）：它的末端箭头指向左侧、刻度反向递减，而其上的基因箭头依然保留真实生物链方向，每一条同源连带都精准落在原始坐标上。\n"
+      "translation": "- **单条带体扭转反映反链倒位：** 只要某一条比对记录满足 `strand != strand2`，带体就会在自身腰部自然扭转，而双端坐标仍严格保持升序 `start <= end` 与 `start2 <= end2`。\n"
     },
     "9": {
-      "source_sha256": "eb2dbf43d94a9a8bfc931e66c53212b2aec4c846dbbff649615f4efc15065244",
+      "source_sha256": "3f3f32bb6b0bf9103c4e514516e511614021f338c8cd60db63e8fb2e7b0e9a87",
       "status": "reviewed",
-      "translation": "## `coord_collinear()` 的核心排布选项 {#shared-axis}\n"
+      "translation": "## 在三行序列间读取多条不等宽连带 {#multi-span}\n"
     },
     "10": {
-      "source_sha256": "15b168d2b3886f0bf6ead41a831ec14362ecca06b09dc575812ffa89c9af1071",
+      "source_sha256": "e998373f26ef47f2c948d750e9588b8a2067f55843959a8e236204aa512e8321",
       "status": "reviewed",
-      "translation": "以下五个常用排布选项即可覆盖绝大多数线性共线性布局：\n"
-    },
-    "11": {
-      "source_sha256": "7ae0fa08d322a3cee271a1fca99dfc659464dcc7956678b069f3fa8bd948b9cc",
-      "status": "reviewed",
-      "translation": "- `axis = \"y\"`：将水平行旋转为竖直列，适合期刊窄栏纵向排版。\n"
+      "translation": "当三条序列（**A** `120 bp`、**B** `90 bp`、**C** `60 bp`）共享多条长度不一的匹配时，`geom_link_ribbon()` 会按比例精准连接每一对端点。下例中 `A-B` 两端均跨 `31 bp`，`A-C` 跨过中间行连接 `16 bp`，`B-C` 则从 **B** 端的 `21 bp` 平滑收窄至 **C** 端的 `16 bp`：\n"
     },
     "12": {
-      "source_sha256": "0a2e7124273403f4b2a42ed72767f95cd2094a42bfcb836eb7625035dc452757",
+      "source_sha256": "a5e974daaa65bd6ae865f7c092c5dd4d716c8d1b6db8ff58abdc166b17deb025",
       "status": "reviewed",
-      "source_for_review": "- `layout_sequences(gap = ..., segment_gap = ...)` controls physical spacing (mm) between sequences and between display windows sharing a row.\n",
-      "translation": "- `layout_sequences(gap = ..., segment_gap = ...)` 控制序列间及同行多段显示窗口之间的物理间距（mm）。\n"
+      "translation": "从第一张多行共线性图起，就值得养成以下三个清晰习惯：\n"
     },
     "13": {
-      "source_sha256": "96e31b51ea0eb5e5e956c04f3ebd6f09908a3043d93edb198ada340123224bd1",
+      "source_sha256": "b2bb7817fb553c7bb0aea336cafa20f9cb6b43c4de5bbdafd40727f09a64d954",
       "status": "reviewed",
-      "translation": "- `align`（`\"start\"`、`\"center\"` 或 `\"end\"`）按端点或中点对齐不等长序列；传入 `anchor = data.frame(seq_id = ..., pos = ...)` 则将所有行按指定同源地标坐标纵向对齐。\n"
+      "translation": "1. **先画连带，再画骨架：** 把 `geom_link_ribbon()` 放在 `geom_seq_arrow()` 之前，能让彩色标尺与方向箭头稳稳压在连带端点之上，边界清晰锐利。\n"
     },
     "14": {
-      "source_sha256": "c88bedb430452d6c16110494ea4f6f08ca304a4bbce03acf889fc370f534ae97",
+      "source_sha256": "219c4abc5dba7d8d10695f8939e1a374b4aaa4b1e0f77c0125b914e85089cd2c",
       "status": "reviewed",
-      "translation": "- `curvature` 可为骨架施加柔和弧度。\n"
+      "translation": "2. **使用适度透明度（`alpha = 0.55`）：** 半透明连带确保即便跨行连接 `A-C` 从 **B** 行背后穿过，交叉处的上下走势依然清晰可辨。\n"
     },
     "15": {
-      "source_sha256": "aee660f521eed0c3bfb1c18f72b73e14022de04621df4dbf04cb3f92a4048c83",
+      "source_sha256": "d6f1d62aebb48acfb76c0c60aa7c728e26ddf87477b913514ea25ccf028a6b93",
       "status": "reviewed",
-      "translation": "- `layout_sequences(group_by = seq_groups(...))` 配合 `geom_seq_group_label()` 绘制支系分组括线。\n"
+      "translation": "3. **在左端整齐标注行名：** `geom_seq_label(anchor = \"start\")` 让各条序列编号沿左侧边缘整齐排列，不与圆内或行间连带互相竞争空间。\n"
     },
     "16": {
-      "source_sha256": "d57ca104bbba606b8230d72ba6a08f92b9dd08e4da1d4946da71b69b43b0a97f",
+      "source_sha256": "74338d89608e1850abd5377539ed14e202d0043430208be8bac537e3891a2006",
       "status": "reviewed",
-      "translation": "当所有行拥有相同起点、相同长度比例且方向一致时，可用一条全局标尺替代重复的逐行刻度：\n"
+      "translation": "## 扩展至三条真实噬菌体基因组 {#adapt}\n"
     },
-    "18": {
-      "source_sha256": "c3701ba19de090e43152166dbaf8082d1852dbfbcbc3d223c2178a85fed28ca7",
+    "17": {
+      "source_sha256": "0e845023e58410f31865112a5be4fb6bbf5049d9ec70f9538799ee771a84f9e9",
       "status": "reviewed",
-      "translation": "一旦各行起点不一致（例如使用 `anchor` 对齐后）、方向翻转或启用了 `length_mode = \"equal\"`，请保留逐行局部刻度轴。\n"
+      "translation": "现在用 `genome_comparison_example` 中的三条完整病毒基因组替换教学表：**MT108731.1**、**MT118296.1** 与 **OQ646790.1**。通过 `layout_sequences(orientation = c(\"MT108731.1\" = 1, \"MT118296.1\" = 1, \"OQ646790.1\" = -1))` 翻转 `OQ646790.1` 即可解开大片交叉连带，配合 `position_lanes_strand()` 将正负链 CDS 分离在骨架上下两侧，再由两套 `scale_for()` 分别隔离连续的 `identity_pct` 色标与离散的 `strand` 填色：\n"
     },
     "19": {
-      "source_sha256": "c88fc721edabccbf65d045995ada9ef9155e8557515283f3ca6f78145d5359aa",
+      "source_sha256": "014efa1e5ab8f4b409e6fecddb0394e7ad2fe71103967c0b3c0eb082e0522084",
       "status": "reviewed",
-      "translation": "## 解读跨行连接 {#neighbours}\n"
+      "translation": "仔细核对最底部的 `OQ646790.1` 行：\n"
     },
     "20": {
-      "source_sha256": "83be6f9f987f4d7ed6526c9b5d430231262204ef22bec134e2b28335b5fe4187",
+      "source_sha256": "39c5bee98927b86d9edbcce33d3f5b18136d471a2b8d169fc2475df2f973aa69",
       "status": "reviewed",
-      "translation": "在[四基因组共线性旗舰案例](case-collinear.md)中，一层连带负责连接相邻行，另一层则将跨行远距离匹配优雅绕过中间骨架。遇到反转过的行时，请先看骨架刻度与方向箭头。\n"
+      "translation": "- 它的末端骨架箭头指向**左侧**，坐标刻度从 `57,367` 向 `1` 递减——一眼就能看出该行以反向展示。\n"
     },
     "21": {
-      "source_sha256": "b4881c4baead4e31ea4a9c52c97fa7d12b35e0d63126409735897b6c7883445c",
+      "source_sha256": "e928447b06b987f297d741047f8dafd96511131f647b62c6a9db27be1410fa4b",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [序列排布、窗口与分组](multi-sequence-layout.md)、[特征排布与标签绑定](annotations.md)以及[定量轨带](tracks.md)。\n"
+      "translation": "- 该行上的每支 CDS 箭头依然严格保持相对这条反向标尺的真实生物 `strand`（不受 `OQ646790.1` 显示翻转影响）。\n"
     },
     "22": {
-      "source_sha256": "b4ba124e43c1468f0e96218533b5553454b608ba17bff8acb8b72d7b5b948672",
+      "source_sha256": "1a87df9f04da946b916fa2d0f37c9e132a702815cf73d4757f4a41b349ad9123",
       "status": "reviewed",
-      "translation": "下一节：在[双链配对与酶切视图](collinear-pairs.md)中同时绘制 DNA 互补双链、5′/3′ 极性端与交错酶切边界。\n"
+      "translation": "- 每条同源连带依然精确连接原始记录的 BLAST 坐标，没有篡改任何一个碱基编号。\n"
     },
     "23": {
-      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "source_sha256": "c938c7e2b15245103b93df88e76830183a28836bc07c4175057c10aa55758fd4",
       "status": "reviewed",
-      "translation": "## 旗舰图 {#flagships}\n"
+      "translation": "## 什么时候选 `coord_collinear()`，什么时候选 `coord_chord()` {#comparison}\n"
     },
     "24": {
-      "source_sha256": "c084ee9710c076874fc9d8387a460652de26fb371c16667441a4178aca2584df",
+      "source_sha256": "7429d17d9cf36de814c3dd3df134bc0f424a5c4c7fdea40d9d2d241563015aed",
       "status": "reviewed",
-      "translation": "查看四基因组共线性旗舰图如何整合分链 CDS 箭头、相邻与跨行连带以及地标标注。\n"
+      "translation": "两种坐标系读取完全相同的规范 S3 数据表（`ggchord_seq_df`、`ggchord_link_df`、`ggchord_feature_df`）——往往只需替换最后一行 `coord_*()` 就能在直线共线性条带与环形弦图之间无缝切换。按核心科学诉求选型最为高效：\n"
+    },
+    "25": {
+      "source_sha256": "827bcdb8c6cc56efafd553097de5c456827f99aae9c2a12ad2ea0eba12079c1d",
+      "status": "reviewed",
+      "translation": "| 可视化任务 | 首选坐标系 | 核心优势 |\n"
+    },
+    "26": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "27": {
+      "source_sha256": "886bab737cd8513511e1e63b9758fb0fcdb51b5071c6c7de63e11a5a202303fe",
+      "status": "reviewed",
+      "translation": "| 比较 `2–6` 条基因组的基因次序、操纵子与物理共线性 | `coord_collinear()` | 平行水平行对齐位点，符合教科书级阅读习惯 |\n"
+    },
+    "28": {
+      "source_sha256": "a6b2689c5926b4646b2ca316e3ddd46e953da19476f4e308d33c272bf7d65440",
+      "status": "reviewed",
+      "translation": "| 展示 `4–12` 条基因组之间的全对全网状同源关系 | `coord_chord()` | 所有序列共享同一个圆心空间，长度较均衡时最舒展 |\n"
+    },
+    "29": {
+      "source_sha256": "c97cbfe60bdb54ba71e9c867b7accf0e0eff2c92ed5a4d029a903431615de105",
+      "status": "reviewed",
+      "translation": "| 展示双链 DNA 反向互补配对、粘性末端与引物 | `coord_collinear()` + `layout_pair()` | 两条平直反平行链使碱基对沿竖直方向严丝合缝对齐 |\n"
+    },
+    "30": {
+      "source_sha256": "132fb5c989276f7d4a534154cc2f386993c4b1a9e9b6973bb2ec79c83c891e2f",
+      "status": "reviewed",
+      "translation": "| 排布多转录本外显子异构体与六阅读框 ORF | `coord_collinear()` | 平直轨道与核苷酸刻度严格对应，便于精准核查剪接边界 |\n"
+    },
+    "31": {
+      "source_sha256": "c446d130ba36019c80d9e319603c329dcba72619390ab88597921d12a0c40f4f",
+      "status": "reviewed",
+      "translation": "| 展示闭合质粒或跨越原点 `L → 1` 的环形区段 | `coord_circular()` | 忠实保留分子物理闭环特性 |\n"
+    },
+    "32": {
+      "source_sha256": "1d02f4f11ecc55fc7068352c70645b15876b82810b1ace3d4271fe7fee7ab075",
+      "status": "reviewed",
+      "translation": "## 理清 `coord_collinear()` 的三层解耦分工 {#mental-model}\n"
+    },
+    "33": {
+      "source_sha256": "f8160486f5cd85bce005c76b0bd310da45d1dd7110bc82a3e6b21cf9d65f4a05",
+      "status": "reviewed",
+      "translation": "在继续往共线性条带上叠加基因、轨带和标签之前，先掌握 `coord_collinear()` 背后**三层互不纠缠的职责分工**至关重要。第一层是**完全保持原样的规范数据表**（`ggchord` 标准格式）：`reference` 只登记完整 `1..L` 分子全长，`hits` 保存双端升序的比对区间（`start <= end`、`start2 <= end2`）以及显式的 `strand` / `strand2`，`genes` 保存带真实生物 `strand` 的注释记录。既无需合并成一张臃肿大表，翻转或放大某一行时也不会改动任何一个原始编号。\n"
+    },
+    "34": {
+      "source_sha256": "a087d5cfc8f92086fd429f66c32bd35ef8a072b85bfb28d7a6c2b0c6f285baae",
+      "status": "reviewed",
+      "translation": "第二层 **`layout_sequences()`** 负责决定各条已登记参考的*显示行序*、*正反方向*、*物理毫米行距*（`gap`）与*宽度缩放模式*（`length_mode = \"proportional\"` 或 `\"equal\"`）。第三层 **`coord_collinear()`** 则负责把所有图层投射到平直水平行（`axis = \"x\"`）或竖直列（`axis = \"y\"`），处理行对齐（`align` 或同源 `anchor`），并自动测量外围文字留白（`fit = \"labels\"`、`clip = \"off\"`）。\n"
+    },
+    "35": {
+      "source_sha256": "a7a3608a7cf14751cde55d0fc39974d56c44fe61de5a1ce245a0d98b28388006",
+      "status": "reviewed",
+      "translation": "正因为这三层职责彻底解耦，当你把 `OQ646790.1` 设为 `orientation = -1` 时，它的骨架箭头、刻度数字、基因位置、定量轨带和连带端点会严丝合缝地联动翻转，而无需手工改写一行 CSV、GFF3 或 BLAST 源文件。\n"
+    },
+    "36": {
+      "source_sha256": "a735cba52bd1caa7e6d7d8a03651702dd46d18eef2b1981ee12164406790acf5",
+      "status": "reviewed",
+      "translation": "## 像比较基因组学审稿人一样逐层解读共线性图 {#reading-guide}\n"
+    },
+    "37": {
+      "source_sha256": "105698c299b617d4c87a9b537a2585b94a414133a192d016677fdfcda537df7b",
+      "status": "reviewed",
+      "translation": "面对论文中三至六条基因组的线性共线性图，审稿人通常会按以下**四个层次**依次核验科学结论：\n"
+    },
+    "38": {
+      "source_sha256": "0cbb24f24bc0db6f09e09b99090d4b27a78c6eacc519ffcaa53341fcadd833b8",
+      "status": "reviewed",
+      "translation": "1. **先确认行编号与展示极性：** 先扫左侧序列名与每行末端的骨架箭头。一旦看到向左箭头与递减刻度（`57,367 → 1`），立刻明白该行是*为了减少交叉而做的展示翻转*，绝非组装方向错误。\n"
+    },
+    "39": {
+      "source_sha256": "3560d2d14b49080d69245e9499d2cca343f9e90bbe574d20c321ba1076ca57d6",
+      "status": "reviewed",
+      "translation": "2. **再借主干连带判断宏观共线性：** 上下平直贯通的连续色带证明基因次序高度保守；明显斜向交叉揭示操纵子易位或顺序调换；单条带体中央拧成沙漏状扭转则提示局部反链倒位（`strand != strand2`）。\n"
+    },
+    "40": {
+      "source_sha256": "3a0bb9c0e984922cacda96b5e50eccbc77a476b71c149b248f7627e712aa098d",
+      "status": "reviewed",
+      "translation": "3. **对照阶梯色条读取分化程度：** 将连带颜色对照 `scale_fill_identity_pct()`（`0/50/80/90/95/100%`）读取——明黄 `>= 95%` 核心区往往代表近期分化或强纯化选择模块，蓝绿 `75–85%` 走廊则常反映更古老的噬菌体主干。\n"
+    },
+    "41": {
+      "source_sha256": "1f4f08128b542bb47b7d9f9f610da337cff51e2372ae77a684796a6e41f10081",
+      "status": "reviewed",
+      "translation": "4. **重点审视保守区块之间的空白缺口：** 同源连带之间的空白区间往往与连带本身同样富有生物学意义——直接查看落入缺口里的 `geom_gene()` 箭头，就能一眼捕捉附属基因、尾丝转换模块或水平转移基因盒。\n"
+    },
+    "42": {
+      "source_sha256": "29b42a39df275a76c4dd9141d42c4ed487a27a5b4171aa3f1447c645f72054fe",
+      "status": "reviewed",
+      "translation": "## 共线性初学者的六个快速自查项 {#checks}\n"
+    },
+    "43": {
+      "source_sha256": "2ac411dfec9214e4cd98d146b534c4ad63a141e9288257b20ed9c2bf409f1eb7",
+      "status": "reviewed",
+      "translation": "- **拼写不一致或缺失 `seq_id`：** `hits` 与 `genes` 中的每个 `seq_id` 都必须与 `reference` 完全一致，保留 `.1` 等版本后缀。未知键会立刻报错，绝不会静默丢行。\n"
+    },
+    "44": {
+      "source_sha256": "4090c9396b2d1283085bf222b5f171b3a90c218b7abfd728a68781d59fe9e8bc",
+      "status": "reviewed",
+      "translation": "- **坐标越界（超出 `1..L`）：** 务必在 `ggchord(reference, aes(...))` 中登记完整分子全长，不要用比对表中出现的最大坐标截短 `length`。\n"
+    },
+    "45": {
+      "source_sha256": "f7682be174328e4d67dcb36e406499075b0c03d538bff56a927ca69826d5801a",
+      "status": "reviewed",
+      "translation": "- **切勿混淆交叉与倒位：** 两条平直连带相互交叉代表区间相对顺序发生了调换；单条连带自身拧转才代表该比对记录存在 `strand != strand2` 的反链倒位。\n"
+    },
+    "46": {
+      "source_sha256": "b5e286ad467ab36b8a9bae88982e805be2d9c28a50da4894c5b354cb78e7cc85",
+      "status": "reviewed",
+      "translation": "- **不要混用 `bp` 与 `aa`：** 除非提前完成了显式坐标投影，同一面板内的所有行必须共享单一分子单位（核酸用 `bp`，蛋白用 `aa`）。\n"
+    },
+    "47": {
+      "source_sha256": "20e6f3f105fd794bb44a3f83368ae1041b6589d4fcf0252fcabe34656b37a336",
+      "status": "reviewed",
+      "translation": "- **行距 `gap` 不足导致上下撞层：** 在 `coord_collinear()` 中 `gap` 以物理毫米计算——如果下方行的基因箭头顶到了上方行底缘，请直接把 `layout_sequences(gap = ...)` 放宽到 `20–28 mm`，不要把箭头压扁成细线。\n"
+    },
+    "48": {
+      "source_sha256": "5a2a8bea567ef258d7af846ce84619b494c92cfd66af422a9d737df444853922",
+      "status": "reviewed",
+      "translation": "- **忘记为长行名开启 `fit = \"labels\"`：** 像 `MT108731.1` 这类较长编号经常伸出裸骨架 `1..L` 外框之外。养成在每张线性图末尾加上 `coord_collinear(fit = \"labels\", clip = \"off\")` 的习惯，导出任何宽度都不会切字。\n"
+    },
+    "49": {
+      "source_sha256": "35f3251ae60918786aef9bda804bcc08caa481f2200406e2c9a75cdf56ab83d0",
+      "status": "reviewed",
+      "translation": "## 上手自有数据前的最小核查清单 {#minimal-checklist}\n"
+    },
+    "50": {
+      "source_sha256": "178d2f1247ca8d2edef83dc3b995da19e5827e67fa69046e5f563b192065950a",
+      "status": "reviewed",
+      "translation": "把自己的课题数据放进 `coord_collinear()` 之前，花十秒核对三条不变量即可省掉九成报错：序列参考表中的 `seq_id` 唯一非空且 `length` 为分子真实全长；比对表双端均为升序（`start <= end` 且 `start2 <= end2`）并保留明确 `strand` / `strand2`；基因注释统一采用规范链向 `\"+\"`、`\"-\"` 或 `\".\"`。一旦这三项达标，本章后续全部十二节功能都能零改表即插即用，平滑从双序列教学图进阶到多基因组发表级共线性图谱。\n"
     }
   }
 }

@@ -1,0 +1,245 @@
+{
+  "source_sha256": "91f8d2cbf3dc524b79b8463ab06bb8470da9f948f8ba45ac13bd6e81d70f5137",
+  "blocks": {
+    "0": {
+      "source_sha256": "f256b609b95f0bfe90cf80d818c7b08cf7ff76a85bf56f55c1d1b1b029950112",
+      "status": "reviewed",
+      "translation": "色彩是扫视高密度比对最快的视觉通道——人眼甚至不用逐字拼读，隔着半个房间就能先一步锁定疏水核心、酸性斑块、嘌呤转换或碱基配对变化。**`scale_fill_residue()`**、**`scale_colour_residue()`** 与 **`pal_residue()`** 为核酸和蛋白质内置了多套经过科学校验的经典配色方案。\n"
+    },
+    "1": {
+      "source_sha256": "6d906d2e5af3b5a31fc057fcb9c1830c7a617a7e6a894a4386cd79cffae4f5c1",
+      "status": "reviewed",
+      "translation": "## 对比 DNA/RNA 三套内置配色方案 {#dna-palettes}\n"
+    },
+    "2": {
+      "source_sha256": "b14fd4d865c3767d1224b0124d5de9e92c195b38b489f47dac8d14fdc1ef6478",
+      "status": "reviewed",
+      "translation": "经直接核对 `R/scale-residue.R`，核酸内置方案涵盖 `\"default\"`、**`\"nucleotide\"`**（绿 `A`、蓝 `C`、黄 `G`、红 `T`）、**`\"base_pairing\"`**（突出 `A–T` 对 `G–C` 的配对强弱）以及 **`\"purine_pyrimidine\"`**（将嘌呤 `A/G` 与嘧啶 `C/T` 归组，一眼分辨转换与颠换！）。在下方同一段 DNA 上直观对比三者（留意模糊碱基 `N` 自动落入灰蓝 `#B8C1C5`，空位保持干净白底）：\n"
+    },
+    "4": {
+      "source_sha256": "4fb44fea880a28a9549fe727e3a266c4c5c50cea9008632a2675a3610d722741",
+      "status": "reviewed",
+      "translation": "研究富 GC 启动子或双链热稳定性时优先用 `\"base_pairing\"`；分析突变偏好性时优先用 `\"purine_pyrimidine\"`（同色即为转换，变色即为颠换！）。\n"
+    },
+    "5": {
+      "source_sha256": "6eb8f1bd54274d39bd6278a3f173494e8ef69729581e9c25ff5c1f9c6167304f",
+      "status": "reviewed",
+      "translation": "## 直观对比蛋白质三套经典生化配色方案 {#aa-palettes}\n"
+    },
+    "6": {
+      "source_sha256": "1c90835b848f05c5271117316b2f47df13b7d8f8b6f2fedf5a17528db7350e84",
+      "status": "reviewed",
+      "translation": "蛋白质字母表（`alphabet = \"AA\"`）内置了 `\"default\"`、**`\"chemistry\"`**、**`\"chemistry2\"`**、**`\"clustalx_static\"`** 与 **`\"taylor\"`**。下面并排展示全部 `19` 种标准残基的三套代表方案——请特别留意**深色字母与底色之间的明度反差**：\n"
+    },
+    "8": {
+      "source_sha256": "eef07a28c2c0eb79f57c63204f02445d42911b4ddb7f38eb07719e92b66fb0e8",
+      "status": "reviewed",
+      "translation": "从 `grid-aa-palettes.png` 实渲图中立刻能看出一项极有价值的配色洞见：**`\"chemistry\"`** 将疏水氨基酸（`P, A, V, I, L, M, F, W`）涂成极深炭灰（`#221E22`），放在深色黑字下面对比度偏弱——因此 `\"chemistry\"` 最适合搭配白底彩色字母（如 **`geom_logo()`** 或 **`representation = \"text\"`**）；而 **`\"clustalx_static\"`** 与 **`\"taylor\"`** 的明快色块，在常规 `\"tile_text\"` 方格矩阵上可读性远胜一筹！\n"
+    },
+    "9": {
+      "source_sha256": "5f203d4c8f5f3a65fbe1023637e1127c44bf13369adf3a02739ea0cc0c97f97c",
+      "status": "reviewed",
+      "translation": "## 通过 `values = ...` 传入克制的自定义科研配色 {#custom-palettes}\n"
+    },
+    "10": {
+      "source_sha256": "a5063408243af1b20b3946e2b2db1e57dfcb3a78500d5b3911c4ed1b16d67931",
+      "status": "reviewed",
+      "translation": "不同期刊的美学风格各异：有时饱和度很高的 `\"taylor\"` 色块放在柔和的通路图旁会显得过于刺眼。只需把一个**命名十六进制颜色向量**传给 `scale_fill_residue(\"AA\", values = my_pal)`（旗舰图 `case-grid.R` 正是借此打造了温润优雅的低饱和生化配色！），深色字符立刻清晰悦目。\n"
+    },
+    "11": {
+      "source_sha256": "4e217e8773ff705a9b6ff5f4ab7bbfbe57107ae507ca9681397bf97559f80cbf",
+      "status": "reviewed",
+      "translation": "## 用 `geom_residue_tile()` 与 `geom_residue_text()` 精细拆控图层 {#split-layers}\n"
+    },
+    "12": {
+      "source_sha256": "0d4bf12b0742fd673548e9fa55df99df589a66c7562842a734019e628ac7d1c7",
+      "status": "reviewed",
+      "translation": "`geom_grid()` 是把背景色块与居中字母打包好的便捷图层。当你希望分别控制两者样式——例如把背景方块调淡到 `alpha = 0.45` 同时保持前景字母浓黑锐利（`alpha = 1.0`），或者在底色块与字母之间巧妙夹入一条半透明高亮带——只需按先后顺序分别添加 **`geom_residue_tile()`** 与 **`geom_residue_text()`**！\n"
+    },
+    "13": {
+      "source_sha256": "c43c3f93d42cdfd98d3615f71af01687c2c2288bf2026f74da23cb81e7ffda75",
+      "status": "reviewed",
+      "translation": "## 用 `pal_residue()` 在代码其他位置复用同一套配色 {#pal-helper}\n"
+    },
+    "14": {
+      "source_sha256": "308193f708da629c821c4fe3848ee6aa19a8938fbf5b30e99d3526e7d6a455a2",
+      "status": "reviewed",
+      "translation": "如果伴随的箱线图、汇总表或网页报告也需要严格复用完全相同的 `\"clustalx_static\"` 色值，直接调用 `pal_residue(alphabet = \"AA\", palette = \"clustalx_static\")` 即可取出权威命名向量，保证全篇论文图文配色毫厘不差。\n"
+    },
+    "15": {
+      "source_sha256": "cf20401de31d962d80736820e25e040d96c72a1a679d2166d362d11885b1a847",
+      "status": "reviewed",
+      "translation": "## 核验核酸与蛋白配色的色盲友好度 {#cb-grid}\n"
+    },
+    "16": {
+      "source_sha256": "d5a6e19bc3e7b73e0b434af3abe430e215f9029a5b7c28db53c75d1ecaa15194",
+      "status": "reviewed",
+      "translation": "经典的 `\"nucleotide\"` 把绿色 `A` 与红色 `T` 并列，在红绿色觉障碍者眼中色相接近——但好在 `representation = \"tile_text\"` 在每格中央都印有清晰字母，信息并不*完全*依赖颜色！若画的是 `> 100` 列、不含文字的纯色条带（`\"tile\"`），建议通过 `values = ...` 换用蓝橙系色盲友好调色盘，兼顾彩色与黑白印刷。\n"
+    },
+    "17": {
+      "source_sha256": "f39e36143a98430591b35930b8754900cf50e40bf4e693c62d7897a8152849dd",
+      "status": "reviewed",
+      "translation": "## `scale_fill_residue()` 与 `scale_colour_residue()` 常见排查 {#pal-troubleshoot}\n"
+    },
+    "18": {
+      "source_sha256": "7a6756b603dc67641ed6383b816e18079cf97f5b479946508d830a08ca48ddb6",
+      "status": "reviewed",
+      "translation": "- **疏水暗色块上的黑字难以辨认：** 在 `representation = \"tile_text\"` 模式下将 `palette = \"chemistry\"` 改为 `\"clustalx_static\"` 或自定义柔和浅色调 `values = ...`。\n"
+    },
+    "19": {
+      "source_sha256": "914f4fc660931a2a73826edeb8d690ecea55e56479ac0e51d05baa0874f5aa59",
+      "status": "reviewed",
+      "translation": "- **全部残基都变成灰色（`#B8C1C5`）：** 核对 `alphabet = \"DNA\"` 是否匹配 `\"AA\"`，并确保字符大写。\n"
+    },
+    "20": {
+      "source_sha256": "446d75bb8d79e1aa0b827e03cd44e49e2bd08a43e3fbe9a6fe7c31434454c23d",
+      "status": "reviewed",
+      "translation": "- **冗余图例挤占宝贵宽度：** 格内已印有明确字符时，在 `scale_fill_residue()` 中传入 `guide = \"none\"`。\n"
+    },
+    "21": {
+      "source_sha256": "ab69cc69085f7e07e1461350a4dee0624a18ff2f6c1bb893a91fdf0f50e00aa4",
+      "status": "reviewed",
+      "translation": "- **切换到 `representation = \"text\"` 模式后配色失效：** `\"text\"` 模式请改用 `scale_colour_residue()` 而非 `scale_fill_residue()`。\n"
+    },
+    "22": {
+      "source_sha256": "576bb34445785952b47b9fa831c948e80e4064ee8bc95c166c9dc71866d32dd5",
+      "status": "reviewed",
+      "translation": "## 为自定义配色向量保留清晰图例或脚注说明 {#doc-custom-pal}\n"
+    },
+    "23": {
+      "source_sha256": "e74f9f1f95d30e620e0c9efda54246cd022d4add1479e4b0e9ba6c204779df36",
+      "status": "reviewed",
+      "translation": "只要采用了自定义柔和色板，或改用了非默认的 `\"purine_pyrimidine\"`、`\"base_pairing\"` 而非 `\"nucleotide\"`，都应在图注里用半句话点明化学分组规则（例如“按嘌呤 A/G 与嘧啶 C/T 着色”），让初次读图的读者瞬间领会颜色背后的生物学含义。\n"
+    },
+    "24": {
+      "source_sha256": "3f91907b970e5a14d4c02ff6eec3a0ecb448eeb205b6c1e7978a041472b16bef",
+      "status": "reviewed",
+      "translation": "## 合理设定 `na.value` 区分简并符号与终止密码子 {#na-value-tips}\n"
+    },
+    "25": {
+      "source_sha256": "d62c305810ba3805c468f81935c1f6b1c95087a452c42c2bee1ae7045f96eb7d",
+      "status": "reviewed",
+      "translation": "`scale_fill_residue()` 默认使用柔和灰蓝 `na.value = \"#B8C1C5\"`，巧妙地把简并未知符（`N`、`X`、`B`、`Z`）与真实标准残基（鲜明彩色）及进化空位（`-`，纯白底）三者清晰区分开。切忌设 `na.value = \"white\"`，否则未测序的 `N` 缺口会被误看作真实缺失！\n"
+    },
+    "26": {
+      "source_sha256": "395f6a4d61466dab3fe37135495785f64e152c2fae04fff5aeaf3f34b558e003",
+      "status": "reviewed",
+      "translation": "## 用半透明 `geom_residue_tile()` 衬托前景 `geom_feature()` 框 {#alpha-tiles}\n"
+    },
+    "27": {
+      "source_sha256": "2019356d315207237fae20a7fd889f8ab9a6e2f5bf8e76b85a6f84b11041bea0",
+      "status": "reviewed",
+      "translation": "在一张同时挂着三个基序框与酶切标记的 `40` 列密集比对图上，先用 `geom_residue_tile(alpha = 0.55)` 略微放轻底色，再叠上 `geom_residue_text()`，既能让前景注释线利落凸显，又保留了底层清晰的生化分组底韵。\n"
+    },
+    "28": {
+      "source_sha256": "abfa2f80034c76d83331beaae87808461fba148afa7a34e41f2a87fca6ad8273",
+      "status": "reviewed",
+      "translation": "## 让配色方案服务于具体科学问题而非随手默认 {#pal-question}\n"
+    },
+    "29": {
+      "source_sha256": "0a3b17cd3fd56ba06db5c86f2f4bafad279416e9e0ebc2c395093fb0149a2738",
+      "status": "reviewed",
+      "translation": "不要仅仅因为“看着好看”就随手选色！教学入门读 `A/C/G/T` 序列用 **`\"nucleotide\"`**；比较富 GC 基序、CpG 岛或热稳定性用 **`\"base_pairing\"`**；分析近缘病毒的转换与颠换突变偏好用 **`\"purine_pyrimidine\"`**；扫描蛋白质疏水核心、酸性裂缝与正电结合口袋则用 **`\"clustalx_static\"`** 或 **`\"taylor\"`**。\n"
+    },
+    "30": {
+      "source_sha256": "a9a0ce7c80d75fe8a896b7e3e62032fcef0b4614328c3407da17317d723c4970",
+      "status": "reviewed",
+      "translation": "## 为什么 `\"chemistry\"` 在 `geom_logo()` 上表现极佳却慎用于暗砖矩阵 {#chem-logo-tip}\n"
+    },
+    "31": {
+      "source_sha256": "8ea34cf4e742c3a1a8552cf21331e9f022dddec63630ee0677b77608e0bb3dfd",
+      "status": "reviewed",
+      "translation": "回顾 `grid-aa-palettes.png` 实渲图，在 `\"chemistry\"` 色板里疏水残基（`P, A, V, I, L, M, F, W`）是极深炭灰底色，压在黑字底下确实偏暗；但一旦把背景换成纯白（例如 **`geom_logo()`** 或 **`geom_grid(representation = \"text\")`**），这些深炭灰疏水字母反而变成了**极其锐利的印刷黑墨**！把 `\"clustalx_static\"` 留给彩砖、把 `\"chemistry\"` 留给白底标识，正是扬长避短的搭配。\n"
+    },
+    "32": {
+      "source_sha256": "45bb9038e10c3556084345b3d3221f40e69e658b660f4f65b9e0b18b825e8023",
+      "status": "reviewed",
+      "translation": "## 打造低饱和柔和色板提升期刊主图质感 {#pastel-pal}\n"
+    },
+    "33": {
+      "source_sha256": "767d3b4930b8c0fa30f864da88ea602a5d5ed6ca1ea9eb91c2b67637daa08a62",
+      "status": "reviewed",
+      "translation": "在一张包含代谢通路图、统计柱图与 `60` 列比对矩阵的多面板主图里，过高饱和度的原色会让比对矩阵抢走全部视觉焦点。像旗舰图 `case-grid.R` 那样把各生化分组的饱和度略微调柔、同时保留足够明度衬托深炭灰 `#1F2428` 文字，整版论文主图立刻变得优雅克制且极适合印刷。\n"
+    },
+    "34": {
+      "source_sha256": "fd92f49dd0d80f799671ab2c514ea0a2bc94bf9b0284a2b425fc4c72d9108206",
+      "status": "reviewed",
+      "translation": "## 用 `scale_for()` 隔离 `scale_fill_residue()` 与轨带填充色 {#grid-fill-iso}\n"
+    },
+    "35": {
+      "source_sha256": "470dd624ecaf055aa055537ac0aa71577bd8070c4d48b50d54c4b974c1937e2f",
+      "status": "reviewed",
+      "translation": "因为 `geom_grid()` 把 `fill` 映射到残基类别，而顶部的 `geom_track_col()` 保守柱也常把 `fill` 映射到连续 `%` 保守度（参考 `grid-stats-bars.R`），直接挂一个全局 `scale_fill_signal()` 会瞬间冲毁残基配色！务必把定量轨带的填充标度包进 **`scale_for(scale_fill_signal(...), tracks = \"cons\")`**，让离散生化色与连续热图色井水不犯河水。\n"
+    },
+    "36": {
+      "source_sha256": "16f219bd70356a84363d5b2c80f98702f21b68727f9ac3eef85ab58c51ec66c0",
+      "status": "reviewed",
+      "translation": "## 拆分 `geom_residue_tile()` 与 `geom_residue_text()` 实现局部强调 {#custom-emphasis}\n"
+    },
+    "37": {
+      "source_sha256": "772bd2b751c89e298ed05f85d891dbfdaf7feb2c811da575f0f8009de7b78db0",
+      "status": "reviewed",
+      "translation": "把 `geom_grid()` 拆成显式的 `geom_residue_tile()` 与 `geom_residue_text()` 后，你能拥有像素级的视觉控制权：让催化活性列保持饱满实色（`alpha = 1`），把两侧可变区淡化至 `alpha = 0.28`，甚至把高亮框精确夹在底砖与文字*之间*，避免粗边框压住字母笔画。\n"
+    },
+    "38": {
+      "source_sha256": "feaed9070db8de059ed2e6eddccd0528fbd6583bfcb000e7f59505f8ac889b0c",
+      "status": "reviewed",
+      "translation": "## 用黑白灰度视角复核纯色条带与字符对比 {#grayscale-grid}\n"
+    },
+    "39": {
+      "source_sha256": "ec3cd3920af44d8a65f2db5a6165fe985c843e6941cd9a8a7896f3044a11f97c",
+      "status": "reviewed",
+      "translation": "即便期刊网页版支持绚丽全彩，仍有许多读者习惯打印黑白稿件阅读。在 `\"tile_text\"` 模式下，清晰的深色字母天然充当了安全保底；而在没有文字的纯色条带（`\"tile\"`）鸟瞰图里，务必检查 `purine_pyrimidine` 或自定义 `values` 各组颜色在明度上是否拉开层次，避免仅靠亮度相同的红绿对比。\n"
+    },
+    "40": {
+      "source_sha256": "155efc3eb977f2b94f41a3a386ba199c14d921b027515bbb3ce98adac333a825",
+      "status": "reviewed",
+      "translation": "## 用 `pal_residue()` 提前预览任意残基配色表 {#preview-pal}\n"
+    },
+    "41": {
+      "source_sha256": "23c5bd4832cca4f1a7e1b6838519debbedadee348b4e452760e8ef7c23130738",
+      "status": "reviewed",
+      "translation": "想提前看看 `\"taylor\"` 和 `\"clustalx_static\"` 哪一套更衬你的论文主图，完全不必每次重渲整张 `80` 列大图——用 `pal_residue(alphabet = \"AA\", palette = \"taylor\")` 一秒钟就能取出原始色值表做核对，并顺便与相邻通路图检查整体色彩协调度。\n"
+    },
+    "42": {
+      "source_sha256": "9e4673e9052507fd4ed36c500070ccd35aa582381bf43269d93517559d1acac4",
+      "status": "reviewed",
+      "translation": "## 在无文字 `\"tile\"` 条带图上保留 `guide = \"legend\"` {#tile-legend-when}\n"
+    },
+    "43": {
+      "source_sha256": "48434f2dcbff7b8bec15b47d70c421d03b8a7b3d015556982406f96ad13405f4",
+      "status": "reviewed",
+      "translation": "在格内印有清晰字母的 `\"tile_text\"` 模式下，加 `guide = \"none\"` 最清爽省地；可一旦切换为不含文字的 `representation = \"tile\"` 纯色条带图，请务必恢复 **`guide = \"legend\"`**，因为此时颜色是传达碱基或生化分组的唯一视觉线索！\n"
+    },
+    "44": {
+      "source_sha256": "2a3e8c0956562388a888381ebc6f10cd1612282d1e18aabc3ecc8efc98c34d13",
+      "status": "reviewed",
+      "translation": "## 保持单元格边框克制轻盈（`grey35` 或更细） {#cell-border-ink}\n"
+    },
+    "45": {
+      "source_sha256": "1fdcef62ed0206e569a713278f67e4597b8a8230f859069feaa6342dcea8055f",
+      "status": "reviewed",
+      "translation": "过粗过黑的方格边框会在窄小单元格里与字母本身激烈争抢注意力。`ggchord` 默认采用克制的柔和细线框定列界，既保持行列齐整，又让生化底色与残基轮廓稳稳占据视觉主导。\n"
+    },
+    "46": {
+      "source_sha256": "f1874236d19d12875a1a3cd76623dd1034c4b906c1e5e940ab7919dc5cd25559",
+      "status": "reviewed",
+      "translation": "## 为自定义 `values` 色板保持清晰图例顺序 {#custom-key-order}\n"
+    },
+    "47": {
+      "source_sha256": "8291517e800db78fe4fe6bca61a85f9eeaec513577ea6b1a1917651536485445",
+      "status": "reviewed",
+      "translation": "在需要保留图例而非设为 `guide = \"none\"` 时，按“带电 → 极性 → 中性 → 疏水”的直观化学顺序排列色板分组，读者对照阅读会顺畅得多。\n"
+    },
+    "48": {
+      "source_sha256": "f3a9e7d683145ac3d5ae16d081c780e7ae650a789ac23eb4a8f090eb17d1095e",
+      "status": "reviewed",
+      "translation": "## 在灰度校样中复核色板亮度阶梯 {#pal-gray-proof}\n"
+    },
+    "49": {
+      "source_sha256": "1c677b2bd3b3f9e8262a816894edb162e8e2ba968463009ceb6ce1299e867ed8",
+      "status": "reviewed",
+      "translation": "打印一份黑白灰度草稿即可立刻看清：相邻的两类生化分组是否会坍缩成完全相同的灰色，提前规避印刷辨识难题。\n"
+    }
+  }
+}

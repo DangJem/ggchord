@@ -1,0 +1,250 @@
+{
+  "source_sha256": "5b4e95bf6e48a34faeece08a08c9c4b4fe72e66f97e0381285ea6864bdf202ee",
+  "blocks": {
+    "0": {
+      "source_sha256": "e4ee8fabe3228de0fffca96fa704e6a9992da3e7af965ca3fc4a073c7de19cc6",
+      "status": "reviewed",
+      "translation": "在经典弦图中，每条序列都落在半径为 `1` 的同一圆周上，并统一按曲率 `1` 弯成标准圆弧。这种完全对称的圆环固然清爽熟悉，但在真实科研叙事中，刻意打破对称性往往能大幅提升可读性：把注释密集的核心序列略微外推给标签腾出空间，将某个参照序列内收以缩短跨圆连带，或者把焦点骨架拉成一条直尺，让读者像读线性基因组一样直观比较基因间距。\n"
+    },
+    "1": {
+      "source_sha256": "f1d90efd2123fc63cea4a1f4c2bfbc0c3e5bc941db8a161475ae14d8511c17bb",
+      "status": "reviewed",
+      "translation": "`coord_chord()` 同时支持 **`radius`**（相对半径）与带符号的 **`curvature`**（曲率），两者既可以传入全局单值，也可以传入按 `seq_id` 命名的向量。本节拆解这两个参数的几何机制，并演示如何组合它们构建四基因组弦图旗舰案例那种高辨识度的异形构图。\n"
+    },
+    "2": {
+      "source_sha256": "4db858e7a45969104c12a9c7558df010d81522bab749221bdc7fa16476fd5d99",
+      "status": "reviewed",
+      "translation": "## 用命名 `radius` 将特定序列径向内收或外扩 {#radius}\n"
+    },
+    "3": {
+      "source_sha256": "f34a0a3cacc7d1ae5a33f55b282f0812dbb046bdc490666f08bfca54a6b0fdac",
+      "status": "reviewed",
+      "translation": "默认状态下，所有序列弧线都位于相对半径 `1` 处。向 `coord_chord(radius = ...)` 传入命名数值向量后，即可把单条序列径向外扩（大于 `1`）或内收（`0` 到 `1` 之间），而不会改动任何序列长度或刻度数字。\n"
+    },
+    "4": {
+      "source_sha256": "4559d34bb6d8719cd0a697f17c08fab8b8954c159fb470e526088c22a02fd905",
+      "status": "reviewed",
+      "translation": "对照**左图**均匀半径圆环与**右图**径向错落构图——其中 **A** 外扩至 `1.08`，**B** 内收至 `0.72`：\n"
+    },
+    "6": {
+      "source_sha256": "3ee8d6b5d3253b2f5b21815c923c6ec3826060ee343fd263f343abed061440cf",
+      "status": "reviewed",
+      "translation": "仔细观察**右图**产生的几何变化：\n"
+    },
+    "7": {
+      "source_sha256": "8f18d916643d74f52f844fd9bc14da5733c932b3cdcf0b416e42eb2bbe2bdba0",
+      "status": "reviewed",
+      "translation": "- **径向分层增强辨识度：** 将 **B** 内收至 `0.72` 后，它与 **A**、**C** 之间自然拉开了清晰的径向台阶。即使角度间隙仍保持 `14°`，三条序列也不再拥挤在同一个圆周上。\n"
+    },
+    "8": {
+      "source_sha256": "bc8b253d7da3f7541b72a159b78f88cbe4e78ec6be395d64e3f2e6d67b9c9404",
+      "status": "reviewed",
+      "translation": "- **连带边缘严丝合缝跟随新骨架：** 连接 **B** 的两条连带会自动缩短跨圆弧程，精准贴合在 `0.72` 的新圆弧上，同时两端依然严格落在 `B 45–70` 与 `B 15–40`。\n"
+    },
+    "9": {
+      "source_sha256": "e773bd8b442ec99177d9932d37cd9112a28098eabf52f7185ecba769f1cea2ff",
+      "status": "reviewed",
+      "translation": "- **保持 `radius` 半径为正且幅度克制：** 在常规发表尺寸下，`0.65`–`1.20` 的相对半径最为舒展。若把某条序列拉得过于靠近圆心 `0`，刻度数字和圆内连带会被挤压成无法辨认的一团。\n"
+    },
+    "10": {
+      "source_sha256": "e8c29bc2072e62d9d12b2f2e80c14916b3520005b7c6affc66c6a7327f37e35c",
+      "status": "reviewed",
+      "translation": "- **优先使用命名向量而非按位数值：** 始终写作 `radius = c(A = 1.08, B = 0.72, C = 1.0)`，而不是无名的 `c(1.08, 0.72, 1.0)`。如此一来，日后在 `layout_sequences(order = ...)` 中重排序列时，`0.72` 依然会准确跟随 **B**，不会误缩排到第二位的其他序列。\n"
+    },
+    "11": {
+      "source_sha256": "58761c305ac5bd882dda9e40bb3976210c7f66926b336d4a845283a9a9fe8892",
+      "status": "reviewed",
+      "translation": "## 用带符号曲率从外凸圆弧过渡到直线与内凹弧 {#curvature}\n"
+    },
+    "12": {
+      "source_sha256": "d4b1add4e22eb373b4eb261ef06bfbf5a35a55ea6d1801f8750903dc5e91069e",
+      "status": "reviewed",
+      "translation": "`coord_chord()` 的 `curvature` 参数控制每条序列在自身起止点之间的弯曲程度。不同于许多只能画标准圆弧的环形库，`ggchord` 将 `curvature` 定义为**带符号的曲率**：\n"
+    },
+    "13": {
+      "source_sha256": "cf7a8c81e84fd63f57e02500805198657dda0faf20fa03bc0b7e04c0565bc2ee",
+      "status": "reviewed",
+      "translation": "- **`curvature = 1`**（默认）：标准外凸圆弧，严密贴合共同圆周。\n"
+    },
+    "14": {
+      "source_sha256": "792b37bf8cd0dcdda617e824e99c140e279743bad0cf567a0e0e885e59fa5f37",
+      "status": "reviewed",
+      "translation": "- **`0 < curvature < 1`**（例如 `0.5`）：更柔和的外凸弧线，向弦线方向略微拉平。\n"
+    },
+    "15": {
+      "source_sha256": "206e9555fbb65356e2385b5e85c6813120c89137051840b2e9f772b29cf7bdcd",
+      "status": "reviewed",
+      "translation": "- **`curvature = 0`**：完全笔直的线段，直接连接该序列的起点与终点。\n"
+    },
+    "16": {
+      "source_sha256": "8d99c92c7cbdc678f3c86d972d508ce9e1caaadd03d699c823e4c4d00c5b8fba",
+      "status": "reviewed",
+      "translation": "- **`curvature < 0`**（例如 `-0.65`）：向圆心方向*内凹*弯曲的反向弧线。\n"
+    },
+    "17": {
+      "source_sha256": "a9d034bf88e25aa3701b0ff6559a4b31582a07d1ecddf12cfec89dead38463e4",
+      "status": "reviewed",
+      "translation": "下方四联对照图完全保留同一组序列、间隙与匹配（`A 20–50` ↔ `B 25–55`），仅改变 `curvature` 数值：\n"
+    },
+    "19": {
+      "source_sha256": "4e67ab8a090dd1cf4837f2361520b2408e92ab468076467676a67f5328ef882c",
+      "status": "reviewed",
+      "translation": "逐一观察四个子面板的几何变化：\n"
+    },
+    "20": {
+      "source_sha256": "0e5a5c04af610129a54f25e32683adbe8e465312184cf92d7c7c02ef427d547c",
+      "status": "reviewed",
+      "translation": "1. **左上（`curvature = 1`）：** 经典弦图圆周布局，三条标尺共同构成平滑正圆。\n"
+    },
+    "21": {
+      "source_sha256": "e03be0f6ae68f49613bbbe8a91e4a6736b436e8713afd5240fc6805a14d830d1",
+      "status": "reviewed",
+      "translation": "2. **右上（`curvature = 0.5`）：** 圆周柔化为圆角三角形，每条标尺内部的刻度比例依旧严格均匀。\n"
+    },
+    "22": {
+      "source_sha256": "4dcd9390f2e50ca509d0012137a88058e0a03d35f7cdf6682eaa0e3aa621908d",
+      "status": "reviewed",
+      "translation": "3. **左下（`curvature = 0`）：** 三条序列全部拉直成围绕圆心的平行直尺，兼顾直线标尺的精确读数体验与多序列全对全对称性。\n"
+    },
+    "23": {
+      "source_sha256": "669b74221274988cdb7332d789be262e4e694a243fe3ca8d639ce9d38af1325d",
+      "status": "reviewed",
+      "translation": "4. **右下（`curvature = -0.65`）：** 三条骨架集体向圆心内凹，显著打开了圆周外侧的开阔空间，非常适合布置高密度标签或多层外置轨带。\n"
+    },
+    "24": {
+      "source_sha256": "cf37e6d308eb21ed8b164fc32b21367f07851c3f8e58c0adebe5061ec65520a8",
+      "status": "reviewed",
+      "translation": "使用负曲率时需留意一个几何细节：如果连带恰好连接深度内凹弧线中段的区间（如右下角的 **A**，即 `A`），带体可能会贴近向内拱起的骨架边缘。实践中通常将负曲率控制在 `-0.4` 至 `-0.7` 之间，必要时配合 `gap` 或 `position_offset_ends()` 拉开连带端距。\n"
+    },
+    "25": {
+      "source_sha256": "209dc942a1ff50a7dd412ca5b1163ad77cb39f9109bc181dc9922828b2750d99",
+      "status": "reviewed",
+      "translation": "## 混合配置逐序列半径与正负曲率 {#mixed}\n"
+    },
+    "26": {
+      "source_sha256": "547a2911925849796d62c9f7ef06b5a30079d5fdf0dd1600cd88ac0dc5d9a4f0",
+      "status": "reviewed",
+      "translation": "与 `radius` 一样，**`curvature`** 也支持按 `seq_id` 命名的向量。你可以依据每条基因组在故事中的角色为其量身定制轮廓——焦点参考拉成直线、内侧配对保持圆弧、底部外侧序列做成内凹弧、第四条则采用柔和微凸弧：\n"
+    },
+    "28": {
+      "source_sha256": "ed8b3fd69ed75dcb03885c7289c177681deb047ee9ce2a0044afb7b7e3159a9f",
+      "status": "reviewed",
+      "translation": "沿圆周逐条追踪这四条序列的造型组合：\n"
+    },
+    "29": {
+      "source_sha256": "d73b4d1b2d130c9b40ff87565d24d75851e5f25240d936d8bc78601bcac45818",
+      "status": "reviewed",
+      "translation": "- **S1**（`radius = 1.08, curvature = 0`）配合 `start_angle = -40` 横架于顶部，形成笔直清晰的水平标尺。\n"
+    },
+    "30": {
+      "source_sha256": "e92c1d42a3734338c7d1fbdccdd6e7de156a5e4fcd6e2e954ae82a1a6115d456",
+      "status": "reviewed",
+      "translation": "- **S2**（`radius = 0.82, curvature = 1`）收拢在左侧内部，保持紧凑的标准圆弧。\n"
+    },
+    "31": {
+      "source_sha256": "d5f773656d0aa3dfc4708b2f672eaf26feade70c42a90fc29f16883c7dd98827",
+      "status": "reviewed",
+      "translation": "- **S3**（`radius = 1.15, curvature = -0.65`）外移至底部并向上内凹拱起，留出舒展的下部空间。\n"
+    },
+    "32": {
+      "source_sha256": "e0cb801970abef257b7ec6fc838da6e055ce88e352b81004df3632f5543bcdaa",
+      "status": "reviewed",
+      "translation": "- **S4**（`radius = 1.0, curvature = 0.75`）以微柔弧度收束右侧边缘。\n"
+    },
+    "33": {
+      "source_sha256": "ae47527b7332a5baf98324cb1cd5b2cb25666472db5989e468812e75db5b558c",
+      "status": "reviewed",
+      "translation": "这种按序列混合 `radius` 与带符号 `curvature`（如把主参考拉直为 `curvature = 0`）的手法，正是四基因组弦图旗舰案例的造型基础。在部分序列发生外扩、内收或拉直后，请始终搭配 `fit = \"labels\"` 与 `clip = \"off\"`，防止位移后的边缘刻度或标签被面板边界裁切。\n"
+    },
+    "34": {
+      "source_sha256": "0dc50848eef2700c76cc7184bcbeb0ebec374ac6e92743036bd6e4ce587c9a27",
+      "status": "reviewed",
+      "translation": "## 结合焦点半径与物理厚度建立视觉主次 {#hierarchy}\n"
+    },
+    "35": {
+      "source_sha256": "6c156f55fc7fa97434f79b6cc1483647c331ed70426e36f887c1c5be99883799",
+      "status": "reviewed",
+      "translation": "将径向分层与 **`geom_seq(shape = \"band\", thickness = ...)`** 搭配使用时，无需依赖刺眼的高饱和配色，就能让主次关系一目了然。`thickness` 同样接受按 `seq_id` 命名的向量，单位为**物理毫米（`mm`）**，与碱基长度完全独立：\n"
+    },
+    "37": {
+      "source_sha256": "ca4dcd267e875911d3ad97889f4ac906ce40b34bc09b61dfc42f166427d1caf5",
+      "status": "reviewed",
+      "translation": "上图中 `Focal` 一眼就能被识别为核心参照：更宽的 `4.2 mm` 实心带与略微外扩的 `1.10` 半径赋予它清晰的视觉分量，而两条对比伙伴（`Ref1` 与 `Ref2`）则以 `1.6 mm` 的纤细带体和 `0.92` 半径安静退居内层。\n"
+    },
+    "38": {
+      "source_sha256": "f901781c8acf6e6525b2bf1dc06006a145db849a55b82e3038a9a6cf089a16cd",
+      "status": "reviewed",
+      "translation": "使用 `shape = \"band\"` 时，请按最终导出尺寸把握 `thickness` 比例——在 `160 mm` 宽幅图上 `3–5 mm` 显得扎实而克制，而在窄栏单图上 `8 mm` 则会显得笨重。另外务必牢记：`thickness` 仅控制实心带（`\"band\"`）与双轨（`\"double\"`）骨架；若使用单线骨架（`\"line\"`），应通过 `linewidth` 调节线宽。\n"
+    },
+    "39": {
+      "source_sha256": "0a0563a0aab3bb1a85aea50acadc0fd8148119cad49ccba96aeb2a15ff722e48",
+      "status": "reviewed",
+      "translation": "## 径向与曲率变化如何联动影响刻度、轨带和标签 {#interactions}\n"
+    },
+    "40": {
+      "source_sha256": "fc948dc2be3a9df2db54346a2b2b1b40493b59a2b55e8177e875227b5dfa3087",
+      "status": "reviewed",
+      "translation": "调整一条骨架的 `radius` 或 `curvature` 并不只是弯曲一根线条——挂载在这条序列上的全部图层都会沿着新的局部切向与法向自动重投影：\n"
+    },
+    "41": {
+      "source_sha256": "d30c3d40ad2e835e0e2744c78108ce533f1cbbceeb53c2ac6833188a132980e9",
+      "status": "reviewed",
+      "translation": "- **坐标轴与刻度：** 当骨架被拉直（`curvature = 0`）时，刻度线彼此严格平行，读感与线性基因组浏览器无异；当骨架呈内凹弧（`curvature = -0.65`）时，外侧刻度标签微微散开而内侧刻度相互靠拢。如果内侧文字因此显得拥挤，只需改用 `guide_seq_axis(side = \"positive\")` 将刻度移到更宽敞的外侧。\n"
+    },
+    "42": {
+      "source_sha256": "6ae2de4b01b44223d710c4f536dd5bcc43ed37047076b4b4082f2b3cf941c2cf",
+      "status": "reviewed",
+      "translation": "- **定量轨带：** `layout_track()` 沿骨架法向径向展开。在内凹弧的外侧（`side = \"positive\"`）挂轨带时，柱顶对应的弧长会比柱底更宽；如果在同一张图上需要严格目测比较不同序列的柱体面积，建议为携带轨带的序列保留较为温和的曲率（`0` 或 `0.5`–`1.0`）。\n"
+    },
+    "43": {
+      "source_sha256": "fbb39221ed30a92b7d2005d8587342c3c82a2a172a61eb6adc9bcb05de4c17fc",
+      "status": "reviewed",
+      "translation": "- **连带端点无缝贴合：** 无论母弧是强外凸还是内凹，连带端缘都会沿 `start`–`end` 之间的骨架曲线精确插值（配合 `route = \"straight\"` 可呈现直边多边形），绝不会在带体和骨架之间露出三角缝隙。\n"
+    },
+    "44": {
+      "source_sha256": "3c217e9f94df3525f57f96c341dfe68557d52ba791dd8e80995034fec9e21a65",
+      "status": "reviewed",
+      "translation": "## 常见半径与曲率问题排查表 {#troubleshoot}\n"
+    },
+    "45": {
+      "source_sha256": "e3c5b148000d1f2c6ea5492201eb3ae1f190e6e4e2599a315f7e1cda33011ecc",
+      "status": "reviewed",
+      "translation": "| 现象或报错 | 常见根因 | 推荐解决方式 |\n"
+    },
+    "46": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "47": {
+      "source_sha256": "c35e41ee2871fd36657eb80f90252325f3bb71aa968137b9198a4bb40e54088a",
+      "status": "reviewed",
+      "translation": "| 报错提示未知半径键（例如 `\"+\"`） | 误把链符号或序号当成了键名 | 严格使用精确的 `seq_id` 字符串命名 `radius` 与 `curvature` |\n"
+    },
+    "48": {
+      "source_sha256": "6aa467e64cee83902059faddd8454356147c2bdeb0a50dad289b98e637c51358",
+      "status": "reviewed",
+      "translation": "| 调整 `radius` 后相邻弧线端部发生重叠 | 某条序列外扩或内收侵入了相邻序列的圆弧范围 | 增大 `layout_sequences(gap = ...)`，或将 `radius` 控制在 `0.75–1.18` |\n"
+    },
+    "49": {
+      "source_sha256": "b29d08e81085ce1dfef0e3b6a8eedb094bd22b854719c3cca5003d75249aa6f3",
+      "status": "reviewed",
+      "translation": "| 外扩弧（`radius = 1.15`）上的标签被切掉 | 默认 `fit = \"geometry\"` 不计入文字框尺寸 | 改为 `coord_chord(fit = \"labels\", clip = \"off\")` |\n"
+    },
+    "50": {
+      "source_sha256": "72a8851c73ec327aae61bf35437726918b101dc6884215af1d8802218ab24941",
+      "status": "reviewed",
+      "translation": "| 修改 `thickness` 对骨架粗细毫无变化 | `geom_seq()` 当前使用 `shape = \"line\"` | 改用 `shape = \"band\"` / `\"double\"`，或改调 `linewidth` |\n"
+    },
+    "51": {
+      "source_sha256": "5cebf50dd827cd5b4c3bcf2d0efaba214ce027dd6ad3c1accefe3eff161e8709",
+      "status": "reviewed",
+      "translation": "| 深度内凹弧的连带擦过自身弧段中点 | 负曲率（`curvature`）过大导致弧中点向圆心回折 | 将 `curvature` 收敛至 `-0.4`–`-0.65`，或叠加 `position_offset_ends()` |\n"
+    },
+    "52": {
+      "source_sha256": "a5e6a009a283a7896783f0c55b06fefece7532406a36123d03d2e7f477f5550e",
+      "status": "reviewed",
+      "translation": "在正式论文中使用混合几何弦图时，建议让每次非对称调整都服务于清晰可读的目的（例如为密集标签腾出空间或拉直焦点参考），并在图注中向读者说明：尽管各序列的弯曲形态不同，但每条标尺沿自身路径仍严格保持真实长度比例。\n"
+    }
+  }
+}

@@ -1,95 +1,290 @@
 {
-  "source_sha256": "683300487510e676a7f2b7904f919aaa2e360df4180cff15450d16d15e92eb17",
+  "source_sha256": "5727d66fbaa0b02c2a1f6b800de3df4b2d3954065f426ab00b916f4d7bb1087b",
   "blocks": {
     "0": {
-      "source_sha256": "d35172aa95e7df2369917312b676aa52d2911c6adfb92b739391aaf25aae83e3",
+      "source_sha256": "f879dadfbbf1d3875dfad0f9773fcecd6f92afc460705ebd09405920425b8068",
       "status": "reviewed",
-      "translation": "质粒、细菌染色体和细胞器基因组没有物理末端：碱基 `L` 直接首尾相连回到碱基 `1`。`coord_circular()` 将单条参考闭合成连续 360° 圆环（或将多条参考排布为同心多环），同时完整保留精确的 `1..L` 坐标并平滑处理跨原点特征。\n"
+      "translation": "质粒、细菌染色体、线粒体基因组以及众多环状噬菌体都**没有物理端点**：第 `L` 个碱基会以共价键直接连回第 `1` 个碱基。直线横排或放射辐条会人为把闭环剪开，迫使读者在脑中把右端重新拼回左端。**`coord_circular()`** 将单条分子无缝闭合为连续的 `360°` 圆环——也可把多条相关环状分子叠成同心多环（`rings = \"groups\"` 或 `\"sequences\"`，详见 `3.6.9`）——同时完整保留真实的 `1..L` 坐标，并让跨越 12 点钟原点的特征平滑环绕闭合。\n"
     },
     "1": {
-      "source_sha256": "0bf7c1c90b59ee326fdb403b18b93fd7bdb530ad790ec1320ff10fc6a05b4a0b",
+      "source_sha256": "e4b197d203a4c9f0a3655c21e4b1ad7698c8f09b012dccdf6249c6a0b654881e",
       "status": "reviewed",
-      "translation": "## 绘制并定向环形骨架 {#draw}\n"
+      "translation": "## 绘制并闭合一条环形骨架 {#draw}\n"
     },
     "2": {
-      "source_sha256": "6bd0d48ae667b8b8e25d2f5edf1bc70af3136830d53c1fea792793e05e12440f",
+      "source_sha256": "0afa1db23da40e8abc2d35ed3890d950e187d4b9f2a64d7e797a51c965e3a6f2",
       "status": "reviewed",
-      "translation": "在参考表中登记分子名称和全长（通过 `as_ggchord_seq(..., topology = \"circular\")` 添加 `topology = \"circular\"` 可为读取器与校验器显式标记环状拓扑，而 `coord_circular()` 也能直接闭合普通两列表格）。默认情况下，`coord_circular()` 将碱基 `1` 置于 12 点钟方向并按顺时针递增刻度。\n"
+      "translation": "每一幅环图都从 `ggchord` 通用的两列核心信息起步：`seq_id` 与 `length`。通过 `as_ggchord_seq(..., topology = \"circular\")` 显式标注环状拓扑后，下游序列校验器、酶切扫描器（`find_restriction_sites()`）与引物匹配器（`find_primer_bindings()`）就会自动识别跨原点连接——当然，`coord_circular()` 也能直接闭合一张普通的双列 `data.frame`。默认情况下，第 **`1`** 个碱基位于 **12 点钟方向**（`start_angle = 0`），刻度沿 **`direction = \"clockwise\"`** 顺时针递增。\n"
     },
     "4": {
-      "source_sha256": "6cb3e61e302167a43cb4297e432c5ed5a47e59c1379d2ee52aa53c7b194648ec",
+      "source_sha256": "5eb09f60d0090db091893d29274d7f7af8bf08c69b960ff84cb8534007530144",
       "status": "reviewed",
-      "translation": "## 在不改坐标的前提下堆叠重叠特征 {#adapt}\n"
+      "translation": "一眼就能看出原点闭合有多干脆：第 `L` 与第 `1` 个碱基之间没有任何生硬缺口，无论保存为方形 PNG 还是宽幅 PDF，`coord_circular()` 都始终保持严格正圆比例。\n"
     },
     "5": {
-      "source_sha256": "8d2383ec8d3f572c0ae8dec193c8f85818de0e319b9a48db09cb3e5b1dc5b44b",
+      "source_sha256": "6cb3e61e302167a43cb4297e432c5ed5a47e59c1379d2ee52aa53c7b194648ec",
       "status": "reviewed",
-      "translation": "在 R 上叠加两个重叠基因：12–40 bp 的正链箭头与 32–55 bp 的负链箭头。`position_lanes()` 会将它们沿径向排布在环内不同轨道上，使 32–40 碱基在两个特征上依然沿半径严格对齐。\n"
+      "translation": "## 不改动坐标的前提下堆叠重叠特征 {#adapt}\n"
     },
-    "7": {
-      "source_sha256": "343ccd3d7417891d99c423d32673fe5fc6530861e7906933ae7028a3b7cfa775",
+    "6": {
+      "source_sha256": "6e361fe80811854c106416d233c8475cb82504df50bf24226965ffb70f5e2137",
       "status": "reviewed",
-      "translation": "由于分道只沿径向调整毫米偏移，两支箭头的起止点仍精确对应记录中的碱基位置。\n"
+      "translation": "真实质粒常常把启动子、操纵序列、抗性基因与编码框紧紧排在相互重叠的区段上。在环 `R` 上添加两条重叠基因：一条 `12–40 bp` 的正链箭头与一条 `32–55 bp` 的负链箭头。调用 **`position_lanes()`** 会把两者自动排入环内不同同心车道，同时保证重叠的 `32–40 bp` 区间沿完全相同的径向角度对齐：\n"
     },
     "8": {
-      "source_sha256": "4b3bc491225061791f39eb84f03a365b526cbe3d51dfbf7589daa291462440ab",
+      "source_sha256": "e563a5976a1ff9bff3d7f550283a281361fae87e028932aef593074e3db1cb21",
       "status": "reviewed",
-      "translation": "## 单环质粒图常用控制项 {#single-ring-controls}\n"
+      "translation": "直接从这张极简质粒图读出三条基本几何不变量：\n"
     },
     "9": {
-      "source_sha256": "f2533c2592883674edc9752f7528e089546a83f1bcc1f413308c220ff2c90aa3",
+      "source_sha256": "0665f963b04883e0bf86b2a918d6a4bda32c6a305f85bfc1e8b2f017ebd42b66",
       "status": "reviewed",
-      "translation": "四个简洁控制项即可把基础圆环打造成清爽的质粒图谱：\n"
+      "translation": "1. **车道排布仅微调物理毫米半径：** 两个箭头的真实起止坐标丝毫未动——`32..40 bp` 沿同一条半径直穿两道同心弧带，让转录重叠关系一眼可辨。\n"
     },
     "10": {
-      "source_sha256": "7134c16be97af0404dc31069a5a0d88090aece8ed6f376c806710d1fdd56b831",
+      "source_sha256": "8fca0329a69e3c7f2c0ec3d86e7b60b202761606e9abd1147095beb1f6540cae",
       "status": "reviewed",
-      "translation": "| 控制项 | 用途 |\n"
+      "translation": "2. **链极性顺着圆环自然弯曲：** 正链（`+`）箭头顺时针指向坐标递增方向（`1 → L`），负链（`-`）箭头则逆时针指向相反方向（`end → start`）。\n"
     },
     "11": {
-      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "source_sha256": "810986bb9d8577fdfdb3ec14fccb298e52e1809fc99dc75ada7b728e26883bbb",
       "status": "reviewed",
-      "translation": "| --- | --- |\n"
+      "translation": "3. **等半径圆环保持均匀角度刻度：** 在半径恒定的圆周上，相同的碱基长度永远对应相同的圆心角，读者凭肉眼即可公平比较不同基因的相对跨度。\n"
     },
     "12": {
-      "source_sha256": "0fcfcdd16f62851344e31c00ce555084e1d1974e6da4f6048eb1e9162356c278",
+      "source_sha256": "0b6d0930bb65d04b08dfa1c2d4ac7561b99ae87b7cb878b35fdb094f02fcb868",
       "status": "reviewed",
-      "translation": "| `coord_circular(start_angle = 90, radius = 0.85, fit = \"labels\")` | 旋转碱基 `1` 方位、适当收小半径给外侧引线留白，并自动扩展标签边距 |\n"
+      "translation": "## 升级为精致的发表级质粒图谱 {#styled}\n"
     },
     "13": {
-      "source_sha256": "d71a8356dec5bc14825968148e176e50edd2608c5bed6c87ec9eb9fc285676bf",
+      "source_sha256": "52a187d35aec02b5d39655673a8915197c78f853ca2d9c10381d4f4e579b59d6",
       "status": "reviewed",
-      "translation": "| `geom_seq(shape = \"double\", thickness = 1.4)` | 绘制经典双线质粒双链轨道而非单线 |\n"
-    },
-    "14": {
-      "source_sha256": "35f782ea65a2a3c904981dd638636926ae85002b794f74accade99861db9354c",
-      "status": "reviewed",
-      "translation": "| `geom_seq_label_circle_center(aes(label = ...))` | 将质粒名称与全长居中放置在圆环中央 |\n"
+      "translation": "只需叠加四层克制的构件，极简圆环立刻焕发印刷级质感：**`geom_seq(shape = \"double\", thickness = 1.6)`** 绘制经典双链质粒轨道；**`geom_seq_label_circle_center()`** 把分子名称与总长度端庄居中在环内；**`geom_feature_label(layer = \"feats\", label_layout = label_repel(region = \"outside\", offset = 5))`** 向环外拉出水平虚线折线标注；**`theme_ggchord_plasmid()`** 则提供专为质粒图调校的清爽白底主题：\n"
     },
     "15": {
-      "source_sha256": "2d0a64dce93c55100ad1dd855c0b32d02b2f1ba010f5af6d3ff6e561d11b5306",
+      "source_sha256": "4efb9ae82066f9294ecb2d6a35653e74257660604f0765c1a7dcd27829ced5ef",
       "status": "reviewed",
-      "translation": "| `theme_ggchord_plasmid()` | 专为环形质粒图调优的简洁画布主题 |\n"
+      "translation": "欣赏 `pMini`（`2,400 bp`）呈现出的克制精致细节：\n"
     },
     "16": {
-      "source_sha256": "78d351ed0d6350290cd48c5dbab3498cffef74b114778413528fcc20ea75d112",
+      "source_sha256": "aa204c9b004c34c22368bd47c65cb9ecb0ed9b9519dd5ce86b3faf9dadc44746",
       "status": "reviewed",
-      "translation": "下一节：在[圆图特征与跨原点区间](circular-intervals.md)中处理跨越碱基 1 的分段特征并定制特征形状。\n"
+      "translation": "- **环外标注在左右半圆均衡舒展：** `ori` 停靠右上，`ampR` 停靠右下，`prom` 停靠左下，`lacZ` 正对左侧——四根细腻的水平虚线折线跨过双链轨道，精准连回环内各自的彩色特征弧条！\n"
     },
     "17": {
-      "source_sha256": "816cd7dc650955ebabd5183a4e32cca71889b69f9182d4e6341404142950ddc0",
+      "source_sha256": "28113a3be2016e9e77ac3a71a8a365ddd8d2d1aac7cf9578bc0618e3c328ad38",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [用 `shape_spec()` 定制特征形状](feature-shapes.md)、[特征排布与标签绑定](annotations.md)以及[定量轨带](tracks.md)。\n"
+      "translation": "- **特征类型图例低调横排在底边：** `Marker`、`Origin`、`Promoter` 与 `Resistance` 齐整收拢在底部单行图例里，把最大面积留给圆环主体。\n"
     },
     "18": {
-      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "source_sha256": "745d966d846e991cd6b65c3274d851ef94f94d9f97cd27ca12008bf979f481ca",
       "status": "reviewed",
-      "translation": "## 旗舰图 {#flagships}\n"
+      "translation": "- **略收 `radius = 0.86` 为外侧标注留足呼吸空间：** 在 `coord_circular(radius = 0.86, fit = \"labels\", clip = \"off\")` 中轻微收缩 `radius`，即可让四个外圈名称在方形画布内从容落位而不被裁断。\n"
     },
     "19": {
-      "source_sha256": "e99e055be188d15adf2e7bba97aeec79fb637bb080e92eda86750d27f606eed1",
+      "source_sha256": "ff1a68b3e19c5738ce6bc62da861aa38fd6099127e79b19d61ef68407944e140",
       "status": "reviewed",
-      "translation": "探索 `coord_circular()` 的两种核心模式：高密度单环[pETDuet-1 质粒图](plasmid-duet.md)、入门[pUC19 图谱](case-circular.md)，以及同心[三环质粒谱系比较旗舰图](case-circular-rings.md)。\n"
+      "translation": "## 单环核心控制参数速查表 {#single-ring-controls}\n"
+    },
+    "20": {
+      "source_sha256": "5b91196c6262ee592c39f794448172898633f7b65f120982317948211b87e665",
+      "status": "reviewed",
+      "translation": "| 控制参数 | 所属函数 | 默认值 / 可选值 | 在质粒环图上的作用 |\n"
+    },
+    "21": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "22": {
+      "source_sha256": "a3c3e2b9a898e3e03d00593fe6cac2508962d1134b66b91be13f0058a2468a63",
+      "status": "reviewed",
+      "translation": "| `start_angle` | `coord_circular()` | 自 12 点逆时针度数（`0`） | 围绕圆环旋转第 `1` 个碱基位置 |\n"
+    },
+    "23": {
+      "source_sha256": "a220ebcf72de03e2efe12883e477cf60a2a8ea9d5365a3066fad15131900369c",
+      "status": "reviewed",
+      "translation": "| `direction` | `coord_circular()` | `\"clockwise\"` / `\"counterclockwise\"` | 设定刻度递增方向 |\n"
+    },
+    "24": {
+      "source_sha256": "1fdf1bf79a791e11b28b27c8af0ed7db9eb30ea5bc45d94809f50b0946dfc274",
+      "status": "reviewed",
+      "translation": "| `radius` | `coord_circular()` | `(0, 1]` 内标量（如 `0.86`） | 为外圈标注预留页边空白 |\n"
+    },
+    "25": {
+      "source_sha256": "c0ac6ba48d1fd90aec6b506017ff3116d108e2199c9493b997f1f99c9c52215b",
+      "status": "reviewed",
+      "translation": "| `rings` | `coord_circular()` | `\"single\"`、`\"groups\"`、`\"sequences\"` | 单环质粒 vs. 同心多环序列比较 |\n"
+    },
+    "26": {
+      "source_sha256": "6b691de35e4b0e4b3c7ee394b23fc0948e8bfcac0fc99b92872e36705d760226",
+      "status": "reviewed",
+      "translation": "| `fit`, `clip` | `coord_circular()` | `\"geometry\"` / `\"labels\"`、`\"on\"` / `\"off\"` | 为外圈文本自动撑开画布边距 |\n"
+    },
+    "27": {
+      "source_sha256": "e00d97c4284136ae5508cd799ff41c58856d5efdbeb66d2a35ce9e93951e44ad",
+      "status": "reviewed",
+      "translation": "| `shape`, `thickness` | `geom_seq()` | `\"line\"`、`\"band\"`、`\"double\"` / `mm` | 双链质粒轨道 vs. 简洁单线环 |\n"
+    },
+    "28": {
+      "source_sha256": "f69a66c25720915edb748ea56bfdda5621ca754dc07934e9e916b6186ffd1af9",
+      "status": "reviewed",
+      "translation": "| `region`, `offset` | `label_repel()` | `\"outside\"`、`\"inside\"`、`\"on_feature\"` / `mm` | 在密集质粒上灵活安放文字标注 |\n"
+    },
+    "29": {
+      "source_sha256": "543423e801ad62a87a8b8bdafccb4d61837e9bc226cf1af17f19185ffccb6ca3",
+      "status": "reviewed",
+      "translation": "| `theme_ggchord_plasmid()` | 主题预设 | 预设 | 专为环状质粒图打磨的干净外观 |\n"
+    },
+    "30": {
+      "source_sha256": "298dfa4d2473b5e010bb7a459c86504420c99cbdc8dc7bddbf78a7282a5089fc",
+      "status": "reviewed",
+      "translation": "## 何时选用单环 `coord_circular()` 而非其他 `ggchord` 视图 {#view-choice}\n"
+    },
+    "31": {
+      "source_sha256": "4b024ac1de2067ce3404210f1e1f98aec4660d70de28641ba7b708a39e4b9419",
+      "status": "reviewed",
+      "translation": "| 科研目标 | 最佳坐标系 | 核心优势 |\n"
+    },
+    "32": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "33": {
+      "source_sha256": "fcb6607653e67a002141230f346c2db7b9a0406858c0dec69ed09ed18ff695f2",
+      "status": "reviewed",
+      "translation": "| 单条闭合质粒、染色体或细胞器（`L → 1`） | `coord_circular(rings = \"single\")` | 真实保留物理闭环并平滑包裹跨原点特征 |\n"
+    },
+    "34": {
+      "source_sha256": "47558b2fbe22a53b472fbe501831dd25fa7bbbd4ab2003b341e1255699e9ae02",
+      "status": "reviewed",
+      "translation": "| `2–4` 条共享功能模块的同源质粒比较 | `coord_circular(rings = \"groups\")` | 同心圆环让保守模块沿径向清晰对齐 |\n"
+    },
+    "35": {
+      "source_sha256": "06c5b3547ea091b77374a845af720dce55349719eec35cb00a540797001764ab",
+      "status": "reviewed",
+      "translation": "| 线性操纵子排列或外显子-内含子基因结构 | `coord_collinear()` | 堆叠横行最便于严格自左向右逐基因对照 |\n"
+    },
+    "36": {
+      "source_sha256": "6f0a6f49592b2097c963f83a2f14977cf7e25e145069b6fb61b029e0fb47bdb2",
+      "status": "reviewed",
+      "translation": "| `4–12` 条基因组的高密度全对全同源网络 | `coord_chord()` | 共享圆内空间避免多层同心环间距紧张 |\n"
+    },
+    "37": {
+      "source_sha256": "e8cc359d8d92318bcbd7a740f6fea6b9d735d5cadc5783f8dd66b854632f93f8",
+      "status": "reviewed",
+      "translation": "## 告别第一张质粒图前的四项检查 {#first-checks}\n"
+    },
+    "38": {
+      "source_sha256": "07646344fc1f189fea9ce19e9435d9fba177bcd192fd3b800abf0e4ac39905cf",
+      "status": "reviewed",
+      "translation": "1. **做 DNA 搜索时显式标注 `topology = \"circular\"`：** `find_restriction_sites()` 与 `find_primer_bindings()` 需要环状拓扑（或 `circular = TRUE`），才不会漏掉跨越 `L → 1` 的 EcoRI 位点或引物！\n"
+    },
+    "39": {
+      "source_sha256": "2960728c9d59f407c2c1f1026ab801eed14da8f28c03b5d07b7fd98eb22ddd31",
+      "status": "reviewed",
+      "translation": "2. **配合 `geom_feature_label()` 时务必携带 `feature_id` 键：** 稳定键能让每个标注牢牢跟随自身色条，即使日后筛选掉次要注释也绝不错位。\n"
+    },
+    "40": {
+      "source_sha256": "259e7ecfed118d7568f6b1dc92a9068c582647aebd09d6dd81641c241f818ab6",
+      "status": "reviewed",
+      "translation": "3. **切忌用 `start = 1, end = L` 糊弄跨 `L → 1` 原点特征：** 请使用 `3.6.4` 介绍的 **`segments`** 列表列，否则 `19 bp` 的跨原点启动子会错误裹满整个质粒！\n"
+    },
+    "41": {
+      "source_sha256": "f4b4e73a9a0bcf369c9ae79046e6bbb8b1ae7ad5a26cb176071e42a0cbdca00b",
+      "status": "reviewed",
+      "translation": "4. **始终以 `fit = \"labels\", clip = \"off\"` 收尾：** 向 3 点与 9 点钟方向伸出的水平折线标签会自动扩展导出边距，绝不会在 PDF 边缘被削平。\n"
+    },
+    "42": {
+      "source_sha256": "60ab79327f83b69a5a9999d98c98eaca9a4c566b6fb81c4aa7910e8d84f36148",
+      "status": "reviewed",
+      "translation": "## 配合 `plasmid-catalog` 查阅 13 个真实载体案例 {#catalog-note}\n"
+    },
+    "43": {
+      "source_sha256": "308193017e86cbe8ce13c6ad0a6b0b3be0cd8e0bc75d141d661d4e97863202f0",
+      "status": "reviewed",
+      "translation": "`3.6.1` 至 `3.6.11` 的全部教学节都会由极简小例循序渐进至同心多环演化比较。无论何时想参考真实实验室载体的完整发表级脚本——从 **`pUC19`**、**`pBR322`** 到 **`pETDuet-1`**、**`pcDNA3.1(+)`** 与 **`Cas9`** 编辑载体——都可随时在左侧 `3.6` 导航栏展开折叠的质粒目录（`plasmid-catalog`）查阅。\n"
+    },
+    "44": {
+      "source_sha256": "65666a29928d3f289ec76f563a594ec1dcd2501f838eaa52e29d5bb3662fc44a",
+      "status": "reviewed",
+      "translation": "## 初绘环图常见问题排查 {#first-troubleshoot}\n"
+    },
+    "45": {
+      "source_sha256": "a866f832951b43e19a0ec6612059d71676ab46ebc26f54ae8df45f0d1a932c76",
+      "status": "reviewed",
+      "translation": "- **3 点或 9 点钟方向的环外标签被截断：** 在 `coord_circular()` 中设为 `radius = 0.80–0.86` 并加上 `fit = \"labels\", clip = \"off\"`。\n"
+    },
+    "46": {
+      "source_sha256": "97b71fcdb0a21f324f9e5bf8a56f86d35d7a12c0bffc3bd155b6f88bd95c098d",
+      "status": "reviewed",
+      "translation": "- **两个重叠特征互相遮盖不见了：** 给 `geom_feature()` 或 `geom_gene()` 传入 `position = position_lanes(side = \"inside\")`，重叠元件即会自动退让至同心车道。\n"
+    },
+    "47": {
+      "source_sha256": "df3c2ba6367429debf5f21847d8ad2fb00ea6f591911b9716b5b47e630a3a9ed",
+      "status": "reviewed",
+      "translation": "- **刻度方向与常用质粒图谱软件相反：** 若参考图谱从 12 点逆时针走数，只需在 `coord_circular()` 中传入 `direction = \"counterclockwise\"`。\n"
+    },
+    "48": {
+      "source_sha256": "e4002441923eb255cc53cd37b5e35cfe0d273b46135295d72aed34798a33e743",
+      "status": "reviewed",
+      "translation": "- **跨越第 `1` 位碱基的酶切位点漏检：** 调用 `find_restriction_sites()` 时传入 `circular = TRUE`（并在 `as_ggchord_seq()` 中标注 `topology = \"circular\"`）。\n"
+    },
+    "49": {
+      "source_sha256": "d75c82ba59125a5faf18096828c0bbdb1c0fbb0ebda811c71a42ef9d99c3863f",
+      "status": "reviewed",
+      "translation": "## 理解闭环接缝坐标与线性文本坐标的本质区别 {#seam-semantics}\n"
+    },
+    "50": {
+      "source_sha256": "4af678b38e1bc8a45cfa8726590064a1bbd78f35b3be015e33f77323ed822f26",
+      "status": "reviewed",
+      "translation": "在普通文本编辑器查看线性序列时，第 `1` 位碱基被任意切在最左侧，第 `L` 位落在最右侧——导致一段真实连续的 `5,404..5,420 → 1..2` 启动子在文件里看起来像被劈成两半、遥遥相隔。而在 `coord_circular()` 中，`ggchord` 底层严格维护**一基闭区间升序整数（`1..L`）**，同时在渲染投影时让第 `L` 位紧挨第 `1` 位闭合在 12 点钟接缝处！这种分离同时守住了**几何真实性与数据可移植性**：导回 GFF3 或 GenBank 时所有 `1..L` 坐标依旧合法规范，而画布上的每一道弧线都顺畅绕过物理闭环、毫无人工缺口。\n"
+    },
+    "51": {
+      "source_sha256": "d9850bf14abc25be72d08a71511777b726f090c772c19859ea3060bd5a8977aa",
+      "status": "reviewed",
+      "translation": "## 像分子生物学家一样系统阅读质粒图谱的五步顺序 {#read-plasmid}\n"
+    },
+    "52": {
+      "source_sha256": "24fec1d343f0a571ef235aed809a21bc6d3fe93d67aefa8702528fba6ca13072",
+      "status": "reviewed",
+      "translation": "打开一张用 `coord_circular()` 绘制的陌生实验室载体图谱时，按下面五个地标依次扫读最为高效：\n"
+    },
+    "53": {
+      "source_sha256": "3fdc67273e18086254fc150fa534165a3aa97f5c32ed47b4f8a8fca24308a9ec",
+      "status": "reviewed",
+      "translation": "1. **载体名称与精确总长（`geom_seq_label_circle_center()`）：** 先确认总长度（如 `pUC19` 为 `2,686 bp`、`pETDuet-1` 为 `5,420 bp`），再心算插入片段占比。\n"
+    },
+    "54": {
+      "source_sha256": "d3886c30143f2c0a4dd2e4de5295cb6aaa79ebd38e71add3e8206f7c94917591",
+      "status": "reviewed",
+      "translation": "2. **原点接缝（`1 / L`）与旋转方向：** 确认刻度沿顺时针（`ggchord` 默认）还是逆时针递增，确保启动子上下游方向读数无误。\n"
+    },
+    "55": {
+      "source_sha256": "2d4f7b1a9c151138b41f573d83387c1909b5e9e88b622d3941c3af62dab32e02",
+      "status": "reviewed",
+      "translation": "3. **复制起点与抗性筛选标记：** 先定位 `ori` 与 `AmpR`/`KanR` 箭头建立全局参照系，再细看克隆插入区。\n"
+    },
+    "56": {
+      "source_sha256": "452e6e945f402eb1c4b76115dcf3d5b520ced98ebcf724fe7cf2d808201fb173",
+      "status": "reviewed",
+      "translation": "4. **编码框与调控元件的链极性：** 同时结合箭尖指向（顺时针 `+` / 逆时针 `-`）与颜色辨认转录方向，而非只靠色块猜测。\n"
+    },
+    "57": {
+      "source_sha256": "5b7c2605506e2fabfe9d77ef36b5d03454b8e3601a66f3939a1cb9e77ccd8573",
+      "status": "reviewed",
+      "translation": "5. **酶切位点与测序引物（详见 `3.6.5`）：** 检查单酶切位点（`EcoRI`、`BamHI`、`HindIII`）与测序引物（`M13 fwd` / `M13 rev`）是否准确夹住多克隆位点！\n"
+    },
+    "58": {
+      "source_sha256": "ee100315e65c95300a8f044165de3d3c537d399c1818ef721b9639dba8389521",
+      "status": "reviewed",
+      "translation": "## 为实验室沉淀一份可复用的标准质粒模板 {#lab-template}\n"
+    },
+    "59": {
+      "source_sha256": "d583a54e02a097c4549b4a2dcb3fc6d6bd27d8be49c4ba5bdccc0e00382c2d05",
+      "status": "reviewed",
+      "translation": "如果课题组需要为同一克隆系列的数十种构建质粒出图，请把**原始序列数据**（由 `read_fasta_lengths(..., keep_sequence = TRUE)` 或 `read_genbank()` 读入）与**统一视觉模板**彻底分开：在轻量辅助函数里固化 `Origin`/`Resistance`/`Marker`/`Promoter` 标准配色、双链轨道厚度（`1.4–1.6 mm`）以及 `theme_ggchord_plasmid()`。每当拿到新构建载体，几秒钟就能输出风格高度一致的发表级质粒图！\n"
     }
   }
 }

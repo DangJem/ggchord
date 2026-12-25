@@ -1,0 +1,245 @@
+{
+  "source_sha256": "c00f0cf6421942101a92f90da3949fc243f6f66c0c22ab5ccba75ff3ada08f5b",
+  "blocks": {
+    "0": {
+      "source_sha256": "0c5d077b94e220902a4f3f19e9c542df2980c0421572d91ba9f80098ecc0fcea",
+      "status": "reviewed",
+      "translation": "在真实科研项目中，我们往往从磁盘上的 GFF3 与 BLAST/PAF 文件起步，有时需要比较以氨基酸（`aa`）为单位的蛋白结构域，借助分面横向对比不同一致性层级，并在投稿前于精确的期刊印刷尺寸下完成碰撞诊断与坐标核验。\n"
+    },
+    "1": {
+      "source_sha256": "1eb8e402e357c4c320ab43a26eafd9798250926e4be26d10900cdaba46b448a2",
+      "status": "reviewed",
+      "translation": "作为本章收尾实战，这一节把 `coord_collinear()` 的四条完整工程工作流串联在一起。\n"
+    },
+    "2": {
+      "source_sha256": "ec41b5bc6ffd532b6f17184f15c522857279b0da9593e547b9f0a83212fec2a5",
+      "status": "reviewed",
+      "translation": "## 直接从 GFF3 与 BLAST 文件构建线性共线性图 {#from-files}\n"
+    },
+    "3": {
+      "source_sha256": "667aee2d4ce45cc43bf9fa24589cda2c0750478ee7ea287bc178be16e9a38b5d",
+      "status": "reviewed",
+      "translation": "`ggchord` 在 `inst/extdata/tutorial/` 内置了真实的噬菌体注释与比对文件。**`read_gff3(path, feature_types = \"CDS\")`** 返回规范的 `ggchord_feature_df`，**`read_blast(path)`** 返回规范的 `ggchord_link_df`，自动把反向命中归一化为升序并保留 `strand` 与 `strand2`。正因结构契约完整，`geom_link_ribbon()` 与 `geom_gene()` 只需书写视觉映射：\n"
+    },
+    "5": {
+      "source_sha256": "f6eab2e450b43a9f9c0dd53cc16dd5a511968b6c7d3a5f454eb45914feedeeb1",
+      "status": "reviewed",
+      "translation": "## 以原生氨基酸单位（`aa`）比较蛋白结构域 {#protein}\n"
+    },
+    "6": {
+      "source_sha256": "53d9d143169d6bf89e411592c973d80cc96d17732c356a73699da1af9eccf513",
+      "status": "reviewed",
+      "translation": "线性共线性图同样适合展示蛋白结构域与同源多肽。提供氨基酸（`aa`）单位的全长和区间，在 `geom_seq_arrow()` 上显式设置 **`seq_unit = \"aa\"`**，并用 `scale_seq_continuous(\"Position (aa)\")` 标明单位：\n"
+    },
+    "8": {
+      "source_sha256": "99874cdb84f9592a9c35ea42d4ad431feee4aa1ecca2486d2a7e142e934329f7",
+      "status": "reviewed",
+      "translation": "切勿在未做显式坐标投影（如 `project_ggchord_features()` / `project_ggchord_links()`）的前提下，把 `bp` 与 `aa` 混画在同一面板里。\n"
+    },
+    "9": {
+      "source_sha256": "6e4081f456093d4d9518e739bce66792de82652bdfcdac8f5013ba5d60bb434d",
+      "status": "reviewed",
+      "translation": "## 用 `facet_wrap()` 按相似度层级分面比较 {#facets}\n"
+    },
+    "10": {
+      "source_sha256": "f7a770a245577fffeb810ffca32e1e0300d56b11aa57831a86dd9cf187972c4f",
+      "status": "reviewed",
+      "translation": "得益于 `ggchord` 对标准 `ggplot2` 语法的原生继承，**`facet_wrap(~tier)`** 可以轻松将高一致性核心同源（`>= 90%`）与较弱匹配（`< 90%`）拆分到左右面板，同时锁定每条基因组行的相对位置：\n"
+    },
+    "12": {
+      "source_sha256": "7e872cab9182a4da755600b8d1628f86035a33f2c743d6a4684e4467cbabd3f8",
+      "status": "reviewed",
+      "translation": "若分面图中同时挂载了定量轨带，跨分面直接比较峰高时用 `scale_for(..., by = \"shared\")`，各分面量级悬殊时则用 `by = \"panel\"`。\n"
+    },
+    "13": {
+      "source_sha256": "18a8037d1b7d5386db738bc25871d6c2c3051f2cf9ebfda72949323311fc4d7b",
+      "status": "reviewed",
+      "translation": "## 导出前执行布局测量、诊断与坐标反查 {#diagnose}\n"
+    },
+    "14": {
+      "source_sha256": "fb267a1dc2aad4388798832bd2ce6ae6705eb213ff6a87aceb026f3c2a5110cd",
+      "status": "reviewed",
+      "translation": "投稿前请在目标印刷尺寸（如 `160 × 100 mm`，PDF 设备）下调用 **`measure_ggchord_layout()`** 执行一次实测求解。随后将同一份快照复用于 **`diagnose_ggchord()`**（碰撞与溢出审计）和 **`map_ggchord_position()`**（使用 **`source_seq_id`** 与 **`source_position`** 正反查坐标）：\n"
+    },
+    "16": {
+      "source_sha256": "24f4a6227dc29a68d06e67a0810e19c2b025ff32be53dd144bb61122b85517dd",
+      "status": "reviewed",
+      "translation": "直接读取核验输出：\n"
+    },
+    "17": {
+      "source_sha256": "58b0dcbb5590a839c937f0992658198c36f68ebde6bbdd6c7930c0cb198307a1",
+      "status": "reviewed",
+      "translation": "- **`issues = 0`**：在 `160 × 100 mm` 下没有任何文字重叠、丢弃或越界。\n"
+    },
+    "18": {
+      "source_sha256": "84f617d4b7ce16295eb01232c83bd0c100dc8662217b46cec1a2339815686da0",
+      "status": "reviewed",
+      "translation": "- **`mapped`**：准确返回 `A` 的 `30 bp` 与 `B` 的 `40 bp` 对应的归一化画布坐标（`x`、`y`）及状态 `status = \"available\"`。\n"
+    },
+    "19": {
+      "source_sha256": "1c246f910e385d160c27e12aa4709ef6748923e5f70914fd792612859fed6263",
+      "status": "reviewed",
+      "translation": "## 可复现线性共线性脚本的四段式模板 {#template}\n"
+    },
+    "20": {
+      "source_sha256": "b8c2dd79165e27db132818ab6e07622317981f7931322ad2b7e42183494a34ba",
+      "status": "reviewed",
+      "translation": "将每份生产级共线性脚本整理为以下四个清晰区块，哪怕半年后审稿人要求调整色标或调换菌株行序，也能在数秒内精准修改：\n"
+    },
+    "21": {
+      "source_sha256": "0a030c61948dd258f2405d2436cc1162608929e1bbe051574b03f5f9703fb611",
+      "status": "reviewed",
+      "translation": "1. **载入包与规范读取器：** 显式加载 `ggchord` 与 `dplyr`，指向受版本管理的原始 GFF3/BLAST/PAF 文件路径，统一经由 `read_gff3()`、`read_blast()` 或 `read_paf()` 读入，不在绘图层内部手工重命名外部表头。\n"
+    },
+    "22": {
+      "source_sha256": "0e7b9345f394ae7103859b801314f5094cc4695e68109827aa2a801f4a92a614",
+      "status": "reviewed",
+      "translation": "2. **显式筛选与稳定主键：** 并行保留 `raw_hits` 与 `clean_hits`，用 `paste(seq_id, start, end, strand, sep = \"_\")` 或 GFF3 基因座编号构造确定性 `feature_id`，并在筛选前后打印行数，确保图注统计真实可追溯。\n"
+    },
+    "23": {
+      "source_sha256": "8bf0c9839900f35ee7939ff3a41c6d863f3c944d45d404927743faf3b6372387",
+      "status": "reviewed",
+      "translation": "3. **模块化图对象（`p`）：** 将 `layout_sequences()`、几何层（`geom_link_ribbon()`、`geom_seq_arrow()`、`geom_gene()`）、标签层、`scale_for()` 局部标度、`annotation_seq_scalebar()`、`coord_collinear(fit = \"labels\", clip = \"off\")` 与 `theme_ggchord_publication()` 逐行清晰叠加。\n"
+    },
+    "24": {
+      "source_sha256": "3045ed94c0e37c933f07e5c777aa6718e2c89339b9e4e05ed58694934d95d135",
+      "status": "reviewed",
+      "translation": "4. **单次实测质检快照与定稿导出：** 在脚本顶部将 `WIDTH`、`HEIGHT`、`UNITS = \"mm\"` 与 `DPI` 定义为命名常量，统一传给 `measure_ggchord_layout()`（复用同一快照运行 `diagnose_ggchord()` 与 `map_ggchord_position()`）、`view_ggchord()` 和 `ggsave()`，确保质检报告与最终导出 PDF 描述完全同一张物理图。\n"
+    },
+    "25": {
+      "source_sha256": "8d017ea328fa934625ba0636a7827da31f6e5dd0256ad362865024584ce065fa",
+      "status": "reviewed",
+      "translation": "### 跨平台字体与单位一致性\n"
+    },
+    "26": {
+      "source_sha256": "0345e1c7d931aa7638171449693588f3ce6626cce1fade9f1bce678d369eb5fa",
+      "status": "reviewed",
+      "translation": "若团队在 macOS、Linux 与 Windows 之间协作复现，建议导出时统一使用 `grDevices::cairo_pdf` 或 `ragg::agg_png` 并指定通用无衬线字体族，保证不同操作系统上的刻度宽度、换行长度与肘形引线几何高度一致。在补充材料仓库中同步记录当时的 `ggchord` 版本号（`sessionInfo()`），便于长期复核。\n"
+    },
+    "27": {
+      "source_sha256": "e3c9a798de178009e07ff0948afb0802654fd49f5a8234d35c12cfa28327e86b",
+      "status": "reviewed",
+      "translation": "### 将共线性图无缝嵌入多视图综合排版\n"
+    },
+    "28": {
+      "source_sha256": "188aff1410f4bd2009fae3c87d96570603036f7b7ce0d3dffa80349d289eff62",
+      "status": "reviewed",
+      "translation": "每个 `coord_collinear()` 图对象都可以直接与环形图、弦图、序列点阵图或局部碱基网格一同并入 **`ggchord_fusion()`** 组建多面板出版图（详见后续 Fusion 多视图组合章节）。只要提前为关键图层配好唯一 `id` 与显式 `scale_for()`，单图脚本无需重构即可直接升级为跨视图综合图。\n"
+    },
+    "29": {
+      "source_sha256": "17ef88c336b02e65bbfeac3e545fbfca873bd14ddd671fb15edccdb713caa9dc",
+      "status": "reviewed",
+      "translation": "## 规范读取器速查与投稿导出四步清单 {#export-checklist}\n"
+    },
+    "30": {
+      "source_sha256": "815097414863488a99de5490a0889b8a91378cdad8500f298c50ff40d0e88a64",
+      "status": "reviewed",
+      "translation": "| 原始格式 | 读取器函数 | 返回规范类 | 关键说明 |\n"
+    },
+    "31": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "32": {
+      "source_sha256": "b0275d1333596aedc02ade5707de7251a44eb329c7356c18e01add761852324c",
+      "status": "reviewed",
+      "translation": "| GFF3 注释 | `read_gff3(path, feature_types = \"CDS\")` | `ggchord_feature_df` | 在入口精确筛出所需特征类型 |\n"
+    },
+    "33": {
+      "source_sha256": "946b5d54ac4a27156da0b7ae5db797d3eef03c462ffbaafc63f53e2509461b52",
+      "status": "reviewed",
+      "translation": "| BLAST 制表符 | `read_blast(path)` | `ggchord_link_df` | 自动归一化反向命中为升序区间 |\n"
+    },
+    "34": {
+      "source_sha256": "dbdade1714bf53842dca69001f8a16761b2d5e2671732bc86f6724d61bdf8975",
+      "status": "reviewed",
+      "translation": "| PAF（`minimap2`） | `read_paf(path)` | `ggchord_link_df` | 保留查询与目标链向元数据 |\n"
+    },
+    "35": {
+      "source_sha256": "8c867ae69fbf56c9369de079df884bdbad092fdf596acd78f005b4621d87ab9f",
+      "status": "reviewed",
+      "translation": "| GenBank（`.gb`/`.gbk`） | `read_genbank(path)` | 序列与特征组合 | 可选 `GGCHORD_PYTHON`（Biopython）解析 |\n"
+    },
+    "36": {
+      "source_sha256": "998e9b115b08182da2c36da9e16c573e8d3f27bb70418ad9d770f5312a786884",
+      "status": "reviewed",
+      "translation": "1. **锁定预览与导出尺寸：** 先用 `view_ggchord(width = 180, height = 110, units = \"mm\")` 预览，再用完全相同的宽高与单位调用 `ggsave()`。\n"
+    },
+    "37": {
+      "source_sha256": "a1868bde5364d39c8f63c253d55e955530e666ad8d4400595864855a3759451d",
+      "status": "reviewed",
+      "translation": "2. **出版图优先矢量格式：** 使用 `grDevices::cairo_pdf` 或 SVG 确保刻度、箭头与文字锐利清晰；幻灯片与网页预览使用 `300–600 dpi` 白底 PNG（`ragg::agg_png`）。\n"
+    },
+    "38": {
+      "source_sha256": "d3b5904d75bc82044249bf4340011de098d3090172c5d875739c53d3bc28b28a",
+      "status": "reviewed",
+      "translation": "3. **随脚本归档筛选口径：** 将 `raw_hits`、`clean_hits` 与精确阈值一并纳入版本管理，方便审稿复核时一键重现。\n"
+    },
+    "39": {
+      "source_sha256": "06a663b3fc2cc838c3155dda6b76cc169fd03e94923821a81cdd9f5ee29f379e",
+      "status": "reviewed",
+      "translation": "4. **无缝接入多视图组合：** 任何完成的 `coord_collinear()` 图对象都能直接与弦图、点阵图或局部放大视图并入 `ggchord_fusion()`。\n"
+    },
+    "40": {
+      "source_sha256": "66be8f5ec5f7fbd9342f9de58039d1e5d26961f4117b2e690f172f4319f7ebe2",
+      "status": "reviewed",
+      "translation": "## 真实文件、分面与质检工作流的五个高频排错点 {#workflow-troubleshoot}\n"
+    },
+    "41": {
+      "source_sha256": "d883b03892408721803cc82153848b439a24c317bd99fa408865cf1e639936b5",
+      "status": "reviewed",
+      "translation": "从简洁教学表切换到真实磁盘文件时，以下五个细节最容易在多人协作或投稿返修中引发意外：\n"
+    },
+    "42": {
+      "source_sha256": "ca54915416f7d0619897d47ad5d799c8557f1077124c38f78a00f2b92c9cc9e0",
+      "status": "reviewed",
+      "translation": "- **表格软件擅自剥离版本号或改写基因名：** 绝不要用 Excel 打开再另存带 `.1` / `.2` 后缀的 BLAST 或序列长度表——始终直接通过 `read_blast()` 与 `read_gff3()` 从纯文本 TSV/GFF3 读取原始记录。\n"
+    },
+    "43": {
+      "source_sha256": "ef014d29093ed84e62c103f04935b2271f9b52fae5de26a86b93578cff089de5",
+      "status": "reviewed",
+      "translation": "- **GFF3 注释与参考全长版本不匹配：** 若 `read_gff3()` 读出的某条特征 `end` 略微超过 `length`，请立刻核查注释文件与 FASTA 全长表是否来自同一版基因组组装，切勿盲目截断坐标。\n"
+    },
+    "44": {
+      "source_sha256": "ae07899b8e6401237cb6d9ef9b68410c07883fe7fcaf514f04479cdaf4282c50",
+      "status": "reviewed",
+      "translation": "- **在 `map_ggchord_position()` 中写错列名：** 针对实测布局快照（`measure_ggchord_layout()`）做正反坐标查询时，务必使用精确的规范列名 `source_seq_id` 与 `source_position`，并检查返回的 `status` 列是否为 `\"available\"`，确认每个目标位点都解析成功。\n"
+    },
+    "45": {
+      "source_sha256": "0a38e465b6b3ace407d297cfceb7bef2e5d9e396d1e7f7db3eb892fc8c0ef07e",
+      "status": "reviewed",
+      "translation": "- **分面图未显式声明轨带纵轴共享方式：** 在 `facet_wrap()` 分面图中叠加定量轨带时，提前想清读者是要跨面板直接对比绝对高度（`by = \"shared\"`）还是各面板独立放大（`by = \"panel\"`），并在图注里简短说明，避免误导跨分面比较。\n"
+    },
+    "46": {
+      "source_sha256": "56a862aa82e80025109ac5b8127c3ff8a61f7d6c3fc5ffda14225121ffb4fe83",
+      "status": "reviewed",
+      "translation": "- **用低分辨率截图替代矢量 PDF 投稿：** 截图在期刊清样缩放时会立刻导致刻度数字与肘形引线发虚。始终把矢量 PDF（`cairo_pdf`）或 SVG 作为权威投稿产物，并用同一份脚本与同一组尺寸常量同步生成 `300–600 dpi` 白底 PNG 预览。当你养成把读取器、筛选统计、模块化绘图、单次实测质检与矢量导出串进同一份干净脚本的习惯后，不仅能稳定产出发表级共线性图谱，还能在任何审稿复核与跨平台复现中做到有据可查、一步到位。\n"
+    },
+    "47": {
+      "source_sha256": "8ff5fd84bb2a41545190921f9c4fb5283c1aa84b4b26a38ab3ae24bda945a575",
+      "status": "reviewed",
+      "translation": "## 蛋白质结构域与多源证据协同实战要点 {#workflow-protein-tips}\n"
+    },
+    "48": {
+      "source_sha256": "aeed6479b18a3842c7ea44a42af67b7f99c1a7baf468b3b6bdd71f5f358aa2b7",
+      "status": "reviewed",
+      "translation": "当使用 `coord_collinear()` 比较蛋白结构域（`seq_unit = \"aa\"`）时，BLASTP 或 HMMER 输出的坐标天然以氨基酸残基计数。请在序列登记表与 `geom_seq_arrow()` 上同时显式声明 `seq_unit = \"aa\"`，在标尺标题中写明 `\"Position (aa)\"`，并用 `geom_feature()` 配合 `position_lanes()`（或用 `position_follow()` 嵌套催化基序）整齐呈现 Pfam / InterPro 结构域块。\n"
+    },
+    "49": {
+      "source_sha256": "9b82ff39938cd6a0e4cc07cc8f83f125d70d794e6067b208b55ac2ac74bb3860",
+      "status": "reviewed",
+      "translation": "若审稿人希望同时对照上游核酸操纵子与下游蛋白结构域，最严谨优雅的做法是在同一份脚本里分别构建一张 `bp` 单位图和一张 `aa` 单位图（各自使用 `coord_collinear()`），再通过 `ggchord_fusion()` 并排组合展示——绝不把两种互不兼容的分子单位混塞进同一条标尺上。\n"
+    },
+    "50": {
+      "source_sha256": "bc882b38f1e35292a5e224e647fcfeb3a4dee5c884294580c827fd656793dd77",
+      "status": "reviewed",
+      "translation": "### 留存轻量质检摘要便于数月后无痛返修\n"
+    },
+    "51": {
+      "source_sha256": "3d4d6256678fc38e402e6d9d1402fc48f224e6069f48c6db279945d6ffdf4522",
+      "status": "reviewed",
+      "translation": "导出最终 PDF 时，顺手把 `diag$issues` 的碰撞计数与 `map_ggchord_position()` 的坐标核验输出一并打印到运行日志中。数月后返修论文只需微调图例文字或换用期刊推荐色板时，重跑一次脚本即可立刻确认在 `160 × 100 mm` 印刷尺寸下所有标签与引线依然零重叠、零越界，真正把“可复现出版绘图”落到实处。记住核心工程信条：原始文件只读入不篡改，筛选条件显式写进脚本，布局测量与正式导出共用同一套物理尺寸常量——这正是高水准生物信息学可视化区别于一次性手工拼图的根本所在，也能让你在多年后的复核与协作中随时精准重现每一幅成图。\n"
+    }
+  }
+}

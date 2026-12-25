@@ -1,97 +1,235 @@
 {
-  "source_sha256": "bc8ae4acaa863a9130144916ce7f18e56c9c066525fd03fec9edb191bde817d8",
+  "source_sha256": "bbb05524f2bf1d855be93a683a7cfb80d766c745fd1748c663911e2f10c942f9",
   "blocks": {
     "0": {
-      "source_sha256": "937bf1fe800b7826415014d7a4a952a4958b9d38b4ab55bcfd6980007e09dc32",
+      "source_sha256": "49c6ec418f511eab4b1d521473616a7fc12a2acdbaa1cfaa1c5866576815441c",
       "status": "reviewed",
-      "translation": "当分析深入到单个核苷酸或氨基酸残基时，切换到 `coord_grid()`。每一行代表一条序列，每一列对应一个离散位置，让缺口、替换、一致序列条带与序列标识保持严格纵列对齐。\n"
+      "translation": "当比较分析一路下钻到单个核苷酸或氨基酸残基时，请从连带图和点阵图切换到 **`coord_grid()`**。图上的每一行对应一条序列，每一列代表一个离散位置，空位、点突变、共有序列条带与序列标识（logo）在每一个换行块中都保持严格竖向对齐。\n"
     },
     "1": {
-      "source_sha256": "159fcb8dba3c39fa613596e88fd4a5a83b1c0773d4c5ef0f427824a5f6eec3f2",
+      "source_sha256": "57e3109b0ec6de623ec7b204164b139260388ebab77c228a37d231abe0f57d8e",
       "status": "reviewed",
-      "translation": "## 向 `coord_grid()` 传入数据的三种方式 {#ordinary}\n"
+      "translation": "## 向 `coord_grid()` 传入序列数据的三种规范方式 {#ordinary}\n"
     },
     "2": {
-      "source_sha256": "fb1625e545e22510eb1c3372e9328d5c1cd7c731c82c0e9fb8d97144ef65a8e6",
+      "source_sha256": "d24310ce764740ba7070b60b0a446575a91c4ff201f57054d9f23a33539f3042",
       "status": "reviewed",
-      "translation": "`ggchord` 在概念上严格区分未比对序列与多序列比对，同时让绘图调用极其简洁：\n"
+      "translation": "`ggchord` 在概念上严格区分未比对序列与多序列比对，同时保持绘图语法极度简洁。请按真实生物学证据选择最贴切的入口，切勿用虚构的短划线去凑齐不等长序列：\n"
     },
     "3": {
-      "source_sha256": "aad96e287fa378d67cef9e870a8e0b8915143250f08fd0bebec916401ca0cc7e",
+      "source_sha256": "7dc60f36227e01d7d2275ad4dcc3ec8063a89b6e66ac06b3f3582a24eaa16bcb",
       "status": "reviewed",
-      "translation": "1. **普通未比对序列网格（`as_ggchord_grid()`）**：各序列均从局部第 1 位起步，不虚构缺口也不暗示列同源。将返回的规范表直接传给 `ggchord(cells)` 即可。\n"
+      "translation": "1. **普通未比对网格（`as_ggchord_grid()`）：** 每条序列都从局部第 `1` 位起步，绝不捏造空位或暗示跨行同源。直接传给 `ggchord(cells)` 即可。\n"
     },
     "4": {
-      "source_sha256": "21d42a73553a08467e9e45d33685f6efb00110625f59f2fd9dfe3e26ed5c51e8",
+      "source_sha256": "717613a86830452d1e91a86428c6d552a80feecdacb1b591b627c427a1fc042e",
       "status": "reviewed",
-      "source_for_review": "2. **Multiple sequence alignments (`as_ggchord_alignment()` or `read_aligned_fasta()`)**: every cell records alignment `column` and either a true 1-based source residue index `pos` or `NA` on gap cells (`-`). Pass the alignment object directly to **`ggchord(aln)`** with zero `aes()`.\n",
-      "translation": "2. **多序列比对（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）**：每个单元格记录比对列号 `column`，以及真实的 1 基源残基位置 `pos`（缺口 `-` 记为 `NA`）。把比对对象直接传入 **`ggchord(aln)`** 即可，无需编写 `aes()`。\n"
+      "translation": "2. **多序列比对（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）：** 每个单元格同时记录比对列号 `column`，以及该行自身的一基源坐标 `pos`（空位 `\"-\"` 或 `\".\"` 记为 `NA`）。把比对对象直接传给 **`ggchord(aln)`**，无需手写 `aes()`。\n"
     },
     "5": {
-      "source_sha256": "f6530c52f4f4fa5b0a60474c5f19f08f725ac5343b4ba765c23b4c4cb67c1b64",
+      "source_sha256": "2bc57043f768d2ad05488267391261d4e78687f0b38d0aedc7119fa9bb05c17f",
       "status": "reviewed",
-      "source_for_review": "3. **Plain untyped data frames**: if you start from a custom `data.frame`, map `aes(seq_id = ..., pos = ..., letter = ...)` (or the 3-slot positional shorthand `ggchord(df, aes(seq_id, pos, letter))`) and pass `alphabet` as a layer parameter on `geom_grid()` when needed — gaps and arbitrary single characters are supported directly.\n",
-      "translation": "3. **普通无类型数据框**：若从自定义 `data.frame` 起步，映射 `aes(seq_id = ..., pos = ..., letter = ...)`（或使用三参数位置简写 `ggchord(df, aes(seq_id, pos, letter))`），按需在 `geom_grid()` 中传入 `alphabet` 普通参数——缺口与任意单字符均可直接绘制。\n"
+      "translation": "3. **普通数据框：** 若从自定义 `data.frame` 出发，只需显式映射 `aes(seq_id = ..., pos = ..., letter = ...)`（或在 `geom_grid()` 上传入 `alphabet`），同样原生支持空位与任意单字符。\n"
     },
     "6": {
-      "source_sha256": "380a162c2e366bcebde582eb517096c5256ea8ef42c2e0c3f9b0f96b46c1852b",
+      "source_sha256": "f32481f3967ca3b6415c290a097362c113b05c6befe37512a7ceed50c51bf8bb",
       "status": "reviewed",
-      "translation": "先看一个用 `as_ggchord_grid()` 绘制的未比对启动子基序网格——三条不等长序列分别止于 12、10 和 14 位，绝不凭空补齐短横线：\n"
+      "translation": "先看一张用 `as_ggchord_grid()` 构建的未比对启动子基序网格——三条不等长序列干脆利落地分别终止在第 `12`、`10` 与 `14` 位，没有任何伪造的空位短划线：\n"
     },
     "8": {
-      "source_sha256": "eeaba69bd0f7bf44bb282e3693aafcd89ca3c67f5fd50d89b1df757b307b67b2",
+      "source_sha256": "13636ea70b79fefac14d64d115442ef26608d2e61a1cee7ffb2da8aac790a74d",
       "status": "reviewed",
-      "translation": "## 比对矩阵、一致序列、序列标识与自动换行 {#alignment}\n"
+      "translation": "## 核心比对矩阵、共有序列、标识与自动换行 {#alignment}\n"
     },
     "9": {
-      "source_sha256": "a6268199ec8824d9287e74efadf14a59281984377900b6b72d7073a73a006c9e",
+      "source_sha256": "d671aa943b42250fc2a38b9fe91ffac07121e3fe132db5408fe26212ffdcdbcf",
       "status": "reviewed",
-      "translation": "接下来将四序列 DNA 比对对象（`as_ggchord_alignment()`）直接传入 `ggchord(aln)`，并组合 `geom_grid()`、`geom_consensus()` 与 `geom_logo()`。`layout_grid(columns_per_line = 7)` 可将较长的比对优雅折行，同时完整保留精确列号刻度。\n"
+      "translation": "现在将四条 DNA 序列组成的多序列比对（`as_ggchord_alignment()`）直接传给 `ggchord(aln)`，依次叠加 `geom_grid()`、`geom_consensus()` 与 `geom_logo()`。配合 `layout_grid(columns_per_line = 7, block_gap = 5)`，较长的比对会自动折成上下对齐的多段视图，同时在每一段下方保留真实列号刻度：\n"
     },
     "11": {
-      "source_sha256": "8d99c76160a5572ef3b378b64ce3c3110e22abb2566b90c97db1aee096b7f6d9",
+      "source_sha256": "c9359ae7351000e05a1a09c206a3e2ef45616b718ce3ad528221e5aa5b6259bb",
       "status": "reviewed",
-      "translation": "在每个折行区块中由下至上依次阅读：\n"
+      "translation": "在每一个换行块中从下往上看，即可清晰读出这套分层语法：**`geom_grid()`** 绘制彩色残基方格与干净白底空位（`-`）；**`geom_consensus()`** 显示每列多数非空位字符（平票显示 `+`，全空位列显示 `-`）；而 **`geom_logo(method = \"bits\")`** 则按香农信息量缩放字母堆叠高度（同时支持 `method = \"probability\"` 与 `\"count\"`）。当超过 `90%` 的位点都与参考序列相同时，还可把 `geom_grid(reference = ...)` 切为点差模式（见 `3.8.5`）让突变位点瞬间跳出画面。\n"
     },
     "12": {
-      "source_sha256": "ddc226ae6e9bc1b517a70a10efabde946f63af69afd12239b9eaa638c3628086",
+      "source_sha256": "afa54609407db43c0fe7030aeb43179beb0574385c46325126f7bd1921fa8853",
       "status": "reviewed",
-      "translation": "1. **`geom_grid()`** 绘制着色残基单元格与显式缺口单元格（`-`）。\n"
+      "translation": "## 对比 `tile_text`、`tile` 与 `text` 三种呈现模式 {#representations}\n"
     },
     "13": {
-      "source_sha256": "62847b8c55639589816c67e8b55d42075ba66247b7674b73fdc9e6fcca7d0754",
+      "source_sha256": "9115d2d5601089a1cf63093d66445d7aa5d48f560cdaf1bc296ebe135658be32",
       "status": "reviewed",
-      "translation": "2. **`geom_consensus()`** 展示每列占多数的非缺口字母（平票记为 `+`，全缺口列记为 `-`）。\n"
-    },
-    "14": {
-      "source_sha256": "e80b31d3a10957a5ba3549fba0f3f34e2f7ee1ea43cc8f189bad1013ea360401",
-      "status": "reviewed",
-      "translation": "3. **`geom_logo(method = \"bits\")`** 按香农信息量缩放字母高度（也支持 `method = \"probability\"` 与 `\"count\"`）。\n"
+      "translation": "在 `geom_grid()` 中，`representation` 参数让你能根据比对宽度自如切换信息密度。下面在同一段 `10` 列 DNA 比对上并排对比三种内置模式：**`\"tile_text\"`**（默认，色块配深色字母，最适合 `10–40` 列细读）、**`\"tile\"`**（无文字纯色条带，最适合 `100–300` 列宏观鸟瞰）与 **`\"text\"`**（纯白底彩色字母，最适合克制清爽的期刊排版）：\n"
     },
     "15": {
-      "source_sha256": "4d8bb123a5a26b905c824348d5130da3b78cd0df60b7e6a8412325d1ea2c896d",
+      "source_sha256": "44adce370be817b1a7cd86ce3b9e5dd7dfdcaa8dc55395849ef7bd9252f6cdde",
       "status": "reviewed",
-      "translation": "4. **`geom_grid(reference = ...)`** 切换至参考点差模式，将与参考行相同的残基弱化为点号，让变异一目了然。\n"
+      "translation": "留意一个实用分工：`\"text\"` 模式直接消费 `scale_colour_residue()`（给字符本身上色），而 `\"tile_text\"` 与 `\"tile\"` 则消费 `scale_fill_residue()`（给背景单元格填色）。在对比模式时同时挂上这两条标度，就能确保各面板配色完全统一。\n"
     },
     "16": {
-      "source_sha256": "3f7a87cd9daf4e63a4e843edb2a7d288d8aec757fdd0dfcdfa89626ffb44cc82",
+      "source_sha256": "3a7d23e008f6d7d06ae8fb83d13293cf2ac7c3a58383999640e99ac3ec1b07b4",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [字符位置与换行查询](residue-positions.md)以及[标准数据表](standard-tables.md)。\n"
+      "translation": "## 合理控制窄格溢出 `overflow` 与 `gap_chars` {#overflow-gap}\n"
     },
     "17": {
-      "source_sha256": "98fd6f8421f38d08505ef462b864278b7e9cd48027778441e0de3a44c13463df",
+      "source_sha256": "35b384a870c8bef6a3d99c5c3594d5cf53182a1aabe9c73f2a03bbd30112bf05",
       "status": "reviewed",
-      "translation": "下一节：在[网格上的轨带、切点与弧线](grid-annotations.md)中叠加定量轨带、源坐标基序框、交错酶切边界与配对弧线。\n"
+      "translation": "经直接核对 `man/geom_grid.Rd`，`geom_grid()` 默认采用 `gap_chars = c(\"-\", \".\")` 与 `overflow = \"tile\"`。每当一段 `80` 列宽的比对被塞进窄小的期刊单栏 PDF、单元格细得根本容不下字母时，`overflow = \"tile\"` 会优雅退回到干净的彩色方块，绝不硬印成糊成一团的重叠黑字！如果需要在独立文字层上直接隐藏过挤字符，也可调用 `geom_residue_text(overflow = \"hide\")`。\n"
     },
     "18": {
-      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "source_sha256": "6b7b696f06dcb06be5765ef93288717bb9ddaae41cc30885a89ac39504857113",
       "status": "reviewed",
-      "translation": "## 旗舰图 {#flagships}\n"
+      "translation": "## 分清何时用 `as_ggchord_grid()`，何时用 `as_ggchord_alignment()` {#grid-vs-aln}\n"
     },
     "19": {
-      "source_sha256": "b285e9a8e02be713b262ece897253d5694d6e125fe4e381efcb86bb5b2570315",
+      "source_sha256": "78033f2388c17ac7b7012c15c11359b4269068b279b629af1948182836e01e32",
       "status": "reviewed",
-      "translation": "查看 60 列真实植物**查尔酮合酶（CHS）**蛋白质比对旗舰图：整合催化位点注释、香农比特序列标识、保守性柱轨带与柔和生化残基配色。\n"
+      "translation": "展示从未做过多序列比对的原始基序、启动子框、CRISPR 间隔序列或引物清单时，请选用 **`as_ggchord_grid()`**——每一行都诚实从第 `1` 位起步展示自身碱基，绝不凭空暗示同源。而当各列确实代表 MAFFT、MUSCLE、Clustal 或结构比对推断出的**真实进化同源位点**时，再使用 **`as_ggchord_alignment()`**（或 `read_aligned_fasta()`），并同步解锁 `geom_consensus()`、`geom_logo()`、`alignment_statistics()` 与 `coord_space = \"source\"` 跨空位高亮。\n"
+    },
+    "20": {
+      "source_sha256": "4cbd4d724a71c649108c086afc991d75fb7a78519a6e2ef752b790c8cb6b3c83",
+      "status": "reviewed",
+      "translation": "## 保持 `ggchord()` 与 `geom_grid()` 简洁的五个好习惯 {#minimal-grid}\n"
+    },
+    "21": {
+      "source_sha256": "79cbac97ad959d8ea2e7d2c7e67b46575eb613695792aa83859efe450ba5b368",
+      "status": "reviewed",
+      "translation": "1. **直接传规范对象 `ggchord(aln)`：** 从 `as_ggchord_alignment()`、`as_ggchord_grid()` 或 `read_aligned_fasta()` 出发时，省去繁琐的 `aes(seq_id = ..., pos = ..., letter = ...)` 重复映射。\n"
+    },
+    "22": {
+      "source_sha256": "fb543b2b61f4ac2ddcee962fc5c053685d05bf191b8f75330011c3db145db688",
+      "status": "reviewed",
+      "translation": "2. **字母已明示残基时隐藏冗余图例：** 格内已印有清晰字符时，可在 `scale_fill_residue()` 里加上 `guide = \"none\"` 让版面更清爽。\n"
+    },
+    "23": {
+      "source_sha256": "38f3751f762e83938ac2ecb642a3130da716f1f9874c35096960f598c3ee2b33",
+      "status": "reviewed",
+      "translation": "3. **宽比对及时折行：** 超过 `30–40` 列时用 `layout_grid(columns_per_line = 30)` 折行，保住舒适方格比例。\n"
+    },
+    "24": {
+      "source_sha256": "14b3f638f3a96f67589efd9008f9ba45906a6bae07034e30eb9fb8cf1b3c881c",
+      "status": "reviewed",
+      "translation": "4. **坚持 `coord_grid(ratio = 1)`：** 正方形格子能让文字与 `geom_logo()` 比例协调自然。\n"
+    },
+    "25": {
+      "source_sha256": "feee5a81dcd0ac71b2d0954a16ae97396fe9410ea61c690e13f0450bf8f63ba0",
+      "status": "reviewed",
+      "translation": "5. **忠实对待空位语义：** 切忌为了强行调用 `geom_consensus()` 而给未比对序列末尾硬补 `\"-\"`。\n"
+    },
+    "26": {
+      "source_sha256": "981d9ba4db8becfcbef48478a3d5cc54d10fb34554b9e89b477e759e822d30d1",
+      "status": "reviewed",
+      "translation": "## 为什么 `geom_grid()` 刻意用白底短线区分真实空位 {#gap-cells}\n"
+    },
+    "27": {
+      "source_sha256": "e73c141e3b49eac0cc05318a67a4b9a4fca251fef33255c0015d2acdbe24a14c",
+      "status": "reviewed",
+      "translation": "自制比对图常犯的一个毛病，是把 `\"-\"` 空位涂成显眼的深灰或黑色方砖，反而与保守残基抢戏。`ggchord` 默认用干净白底配居中短横渲染空位，让真实的进化缺失自然读作彩色保守块里的*缺口*——哪怕面对数十条序列，视线扫过也能瞬间捕捉到谱系特异性插入缺失。\n"
+    },
+    "28": {
+      "source_sha256": "8fca1b92386c50a5daaef6a420dea4378f4915706d4dfd3754679c845ebb1b91",
+      "status": "reviewed",
+      "translation": "## 新手绘制第一张序列网格图的常见排查 {#grid-guide-troubleshoot}\n"
+    },
+    "29": {
+      "source_sha256": "f4700d644b66372a4b3bce699d71f9b662958f2b15c32b5b56d37a6826154ed9",
+      "status": "reviewed",
+      "translation": "- **给未比对网格加 `geom_consensus()` 时报错：** `geom_consensus()` 要求输入经过比对的同源列（`as_ggchord_alignment()`），不能直接用于 `as_ggchord_grid()`。\n"
+    },
+    "30": {
+      "source_sha256": "baac7517ecc02cfe2db8cbdd91edff08783752a57a0532636fe2bb2864772f10",
+      "status": "reviewed",
+      "translation": "- **宽比对里字母自动消失变成纯色块：** 单元格过窄时 `geom_grid()` 按 `overflow = \"tile\"` 优雅降级——用 `layout_grid(columns_per_line = 25–35)` 折行或适当加宽 `ggsave()` 即可恢复文字。\n"
+    },
+    "31": {
+      "source_sha256": "a2287b4dde0b54c009b23bbac0734cae277734055f1c203cf7c2c50ffc6907d8",
+      "status": "reviewed",
+      "translation": "- **设为 `representation = \"text\"` 后文字仍是黑色：** 纯文字模式需使用 `scale_colour_residue()` 而非 `scale_fill_residue()`。\n"
+    },
+    "32": {
+      "source_sha256": "9f901bb087351c4f65c68a9c2be4e347f0ec9de5b98722911152b8939f0f3a8e",
+      "status": "reviewed",
+      "translation": "- **序列长度异常或出现意外符号：** 确认 `gap_chars` 已覆盖比对器输出的空位字符（默认同时支持 `\"-\"` 与 `\".\"`）。\n"
+    },
+    "33": {
+      "source_sha256": "293b196438f1c3558ae223599e472ee856a322fb293cc4446dd23d1bc0331db3",
+      "status": "reviewed",
+      "translation": "## 从极简比对草图一步步迈向出版级网格图 {#grid-roadmap}\n"
+    },
+    "34": {
+      "source_sha256": "33e53b1cbcacf2fd8becf68041f179ba0eb573721a70fd5503799c6233605460",
+      "status": "reviewed",
+      "translation": "把 `coord_grid()` 想象成一叠秩序井然的积木：从输入对象起步（`as_ggchord_alignment()` → `geom_grid()`），用 `layout_grid()` 排好行序与折行，用 `scale_fill_residue()` 赋予清晰的生化配色，再用 `geom_consensus()`、`geom_logo()` 与 `alignment_statistics()` 提炼列统计，最后按需叠加 `geom_feature()` 跨空位高亮或 `layout_track()` 四侧轨带，并用 `diagnose_ggchord()` 核验边距。\n"
+    },
+    "35": {
+      "source_sha256": "d7c686a1eb63ff4bf94289ce12ff55f985a0a4543aa6be285ae449a88ad4853d",
+      "status": "reviewed",
+      "translation": "## 尽早拦截多序列比对长度不一致的输入错误 {#unequal-len-guard}\n"
+    },
+    "36": {
+      "source_sha256": "5ea5f4f132cc8542184c0dbef35e821c3c2df997f11614c922c98cdcc4bfc66c",
+      "status": "reviewed",
+      "translation": "与欣然接纳不等长序列（如上例 `12`、`10`、`14` 碱基）的 `as_ggchord_grid()` 不同，`as_ggchord_alignment()` 会严格校验每条比对序列都具有**完全相同的列数**！如果某条序列在编辑过程中不小心少了一个末尾短划线，`ggchord` 会立刻报错中止，绝不让后续所有列悄悄错位。\n"
+    },
+    "37": {
+      "source_sha256": "9ea7f41aebf9f753d412779ae0f201831723727357d9131d0536201008b62da1",
+      "status": "reviewed",
+      "translation": "## 配色前先确认 `alphabet` 参数与真实分子类型一致 {#alphabet-verify}\n"
+    },
+    "38": {
+      "source_sha256": "af01bd48ce309076f3e2a4531fa458e81a6b10324368eb5eb748fd24ebbf3727",
+      "status": "reviewed",
+      "translation": "从字符向量构建网格时，务必显式写明 `alphabet = \"DNA\"`、`\"RNA\"` 或 `\"AA\"`。正确声明 `\"AA\"` 能避免 `E`、`L`、`M`、`W` 等氨基酸在 DNA 标度下被错染成灰色 `na.value` 缺失块，同时确保香农信息量按 `log2(20)` 而非 `log2(4)` 准确计算。\n"
+    },
+    "39": {
+      "source_sha256": "1f42fe292a6326f908a2bae9a372198d931c963f910df3d236e305277c288258",
+      "status": "reviewed",
+      "translation": "## 为什么在单碱基尺度上离散网格比平滑曲线更诚实 {#discrete-honesty}\n"
+    },
+    "40": {
+      "source_sha256": "015b3577f4caaa98ac0a4c7ba69a106a9b2b0c36d74261f8df891b5ddf92917b",
+      "status": "reviewed",
+      "translation": "平滑折线适合展示兆碱基尺度的 GC% 起伏，却会抹平序列进化的真正最小单位——单个核苷酸替换或单个活性中心残基变异。在 `coord_grid()` 中，每个单元格为唯一一个字符保留等宽几何空间，绝不在 `A` 与 `G` 之间做虚假插值，也绝不把单密码子缺失平滑掉。正是这种毫不妥协的离散保真度，让酶催化机制图与临床突变报告都离不开序列网格图。\n"
+    },
+    "41": {
+      "source_sha256": "c60335aea279922135cbfeb8a2965c5a5d74b1a4cd8d54801afa91fff9673df3",
+      "status": "reviewed",
+      "translation": "## 使用 `alphabet = \"RNA\"` 规范绘制 RNA 比对网格 {#rna-alphabet}\n"
+    },
+    "42": {
+      "source_sha256": "0d91f057ac92ab83aaec318d9086a5969088b80eed9e21b9e2259cfe93e99dad",
+      "status": "reviewed",
+      "translation": "分析 tRNA 反密码子环、核酶或病毒茎环时，请在 `as_ggchord_alignment()` 或 `read_aligned_fasta()` 中显式传入 `alphabet = \"RNA\"`。尿嘧啶 `U` 会在 `scale_fill_residue(\"RNA\")` 标度与序列标识中自然替换胸腺嘧啶 `T`，搭配分子内配对弧线（见 `3.8.7` 的 `geom_link_line(route = \"arc\")`）即可把经典茎环配对直接架在碱基上方。\n"
+    },
+    "43": {
+      "source_sha256": "5a0e81fd4db69c99e93883b27dbb5a25273e37f8bdcc7e1327559d40127b2957",
+      "status": "reviewed",
+      "translation": "## 从普通数据框构图时显式标明 `aligned`（`TRUE` / `FALSE`） {#plain-aligned}\n"
+    },
+    "44": {
+      "source_sha256": "2865241784e0d2e16bd701aefd8d37eb1a7e2d80845ee15a8e8051df4c298f81",
+      "status": "reviewed",
+      "translation": "如果分析流程直接传入自定义长表、并未经过 `as_ggchord_alignment()` 或 `as_ggchord_grid()`，那么 `geom_grid()` 与 `geom_consensus()` 都提供了显式的 `aligned` 开关。设为 `aligned = TRUE` 表示你承诺列号确实代表同源位点；保持 `aligned = FALSE` 则能防止误把未比对原始序列拿去做跨行共有统计。\n"
+    },
+    "45": {
+      "source_sha256": "61253cee338515cea085b9d9e8b00a09b75de459fb8b8ae3db6ef903fca8c360",
+      "status": "reviewed",
+      "translation": "## 坚持 `ratio = 1.0` 避免残基字母被压扁或拉瘦 {#square-typography}\n"
+    },
+    "46": {
+      "source_sha256": "3b4e794a93bc5f4911703b90bc99c9db01abbfd3fc5ffcbf55adf873eaeb98c1",
+      "status": "reviewed",
+      "translation": "像 `W`、`M`、`Q`、`G` 这类较宽或带尾巴的字母，放在端正正方形格砖（`coord_grid(ratio = 1.0)`）里最为舒展清晰。面对 `50` 列较宽比对时，切忌为了硬塞一行而随意设为 `ratio = 3`——改用 `layout_grid(columns_per_line = 25)` 优雅换行，才是保住字形比例与舒适阅读体验的正道。\n"
+    },
+    "47": {
+      "source_sha256": "b7afe2b4809e8205aa195ce5d1353f2f36295460292bb77056aa1a8dd45098bd",
+      "status": "reviewed",
+      "translation": "## 构造网格对象后顺手执行的两秒体检 {#grid-obj-qc}\n"
+    },
+    "48": {
+      "source_sha256": "520bcbb1600f53c35aa80b96d0f19aa0dd21154fb495ab5ec53a71c49550f839",
+      "status": "reviewed",
+      "translation": "在急着叠加标识、共有行与四侧轨带之前，不妨先在控制台用 `head(cells)` 或 `dim(aln)` 检查一眼维度与字母表（`\"DNA\"`、`\"RNA\"` 或 `\"AA\"`）。花两秒确认序列数与列数无误，就能避免一连串下游图层报错。\n"
     }
   }
 }

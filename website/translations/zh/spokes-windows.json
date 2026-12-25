@@ -1,0 +1,200 @@
+{
+  "source_sha256": "429ce5edab65444e3a12b88e7a253c9bfdf8c5f7d9b87c290b300feaf183b88a",
+  "blocks": {
+    "0": {
+      "source_sha256": "bd3e1f3f9516e2c3f317445d618ca1bd82ea08f3dafb3a1213e68ae4dbdf764a",
+      "status": "reviewed",
+      "translation": "在真实比较基因组学研究中，最值得细看的同源基因组岛往往只占大型细菌染色体或噬菌体里的 `20–40 kb`。如果把整条未裁剪的分子全部画出来，每一根放射辐条的大半篇幅都会浪费在无关的侧翼序列上。**`layout_sequences(windows = ...)`** 可以让你精准聚焦目标区间、以独立方向**重复展示同一条源序列的多个副本**，并用 **`geom_seq_break()`** 诚实标出真正被截断的边界——同时在所有地方完整保留真实的 `1..L` 源坐标。\n"
+    },
+    "1": {
+      "source_sha256": "f4e7a7829a8b5a59716e6d7105c809e585cce8812e5f568bb36bfd228930ef34",
+      "status": "reviewed",
+      "translation": "## 诚实裁剪焦点辐条并标注真实断口 {#crop}\n"
+    },
+    "2": {
+      "source_sha256": "199d11912bdc8a8f5a156e3350becedb71baf73e964951911b836ec4c8464fbb",
+      "status": "reviewed",
+      "translation": "窗口表需要四列核心字段：**`instance_id`**（全局唯一的展示实例名）、**`seq_id`**（原始源登录号）、**`start`** 与 **`end`**（一基闭区间升序坐标）。下例中源表里的 **A** 长 `1,000 bp`，而 **B**（`800 bp`）与 **C**（`900 bp`）本就接近感兴趣区间。只把 **A** 裁剪至 `120–480`，就能在不丢失任何真实坐标的前提下显著提升两条同源连带的视觉分辨率：\n"
+    },
+    "4": {
+      "source_sha256": "0cc52ec0757537eb291fae64351252f2cfe75b9940136db07f55087c9d051c94",
+      "status": "reviewed",
+      "translation": "对照左图（`full`）与右图（`crop`）逐项确认三条不变量：\n"
+    },
+    "5": {
+      "source_sha256": "2fd99de12902c46031f54c3ad2a9f8aea5f789b69a743070722c54e288320d6d",
+      "status": "reviewed",
+      "translation": "1. **刻度始终报告真实基因组位置：** 在裁剪图里，**A** 的标尺读数为 **120..480**（而非重新编号），完整保留真实位置，绝不会被归零重置为 `1..361`。读者可凭刻度直接回溯未裁剪的原始组装文件。\n"
+    },
+    "6": {
+      "source_sha256": "a8c3b76552ac904f419fe86a97f909d1a40ea22962bfb6f30fc9b754df6a48f8",
+      "status": "reviewed",
+      "translation": "2. **`geom_seq_break()` 仅用于真实截断边界：** 注意双斜杠 `double_slash` 标记**只**出现展示区间 `120..480` 真正裁掉了上游（`1..119`）与下游（`481..1000`）碱基的 **A** 上；完整展示的 **B** 和 **C** 没有任何断口符号——严禁把 `geom_seq_break()` 当作装饰画在未裁剪的序列上。\n"
+    },
+    "7": {
+      "source_sha256": "58bd34f274c9f6c74f46ef7d4403d5254026dbbd08903f2adbd56f079b10e377",
+      "status": "reviewed",
+      "translation": "3. **比例长度反映的是展示窗口跨度：** 在默认 `length_mode = \"proportional\"` 下，把 **A** 从 `1,000 bp` 裁到 `361 bp` 会使它的辐条相对完整展示的 **B**（`800 bp`）与 **C**（`900 bp`）明显变短。如果希望焦点窗口与参考序列同样显眼，可以把 **B** 和 **C** 也一并裁到同源区段附近，或在图注中明确说明后切换为 `length_mode = \"equal\"`。\n"
+    },
+    "8": {
+      "source_sha256": "c691db68e58a6b0c9c92dd30460002e3633025aa555f1a089667646e8185ae02",
+      "status": "reviewed",
+      "translation": "需要留意与水平共线性图的一处结构差异：`coord_collinear()` 允许用 `segment_gap` 把同一条序列的多段窗口排在同一水平行上；而 **`coord_spokes()` 不支持 `segment_gap`**——在星图里，`wins` 表中的每一行都会作为一根独立辐条围绕 `360°` 圆周放射展开。\n"
+    },
+    "9": {
+      "source_sha256": "c06eafe7a8339518830d79cf8dc89fdb8a7e37e59c4c385e5654806fe6deccb3",
+      "status": "reviewed",
+      "translation": "## 借助 `instance_id` 重复展示同一序列的两个副本 {#repeated}\n"
+    },
+    "10": {
+      "source_sha256": "eb9efc86cd09789bdb2959343cec78581351a9b3b0e391a1b4e2e725a29582a6",
+      "status": "reviewed",
+      "translation": "有时同一条基因组需要在单张辐条图里**出现两次**——例如在 **B** 一侧摆正向的 **A** 观察正向重复，在 **B** 另一侧摆翻转的 **A** 揭示反向拷贝，从而无需让连带横穿圆心。只要在 `wins` 中填入两行相同 `seq_id = \"A\"` 但不同 **`instance_id`**（`orientation = 1` 的 `\"A_copy1\"` 与 `orientation = -1` 的 `\"A_copy2\"`），就能为同一分子建立两个互不干扰的展示实例：\n"
+    },
+    "12": {
+      "source_sha256": "5eff093d4571fedd4f1b62a7623d44b27876b06de36109317bfff9892d04b970",
+      "status": "reviewed",
+      "translation": "引入 `instance_id` 后，务必同时追踪数据绑定与标签几何两处细节：\n"
+    },
+    "13": {
+      "source_sha256": "495283fea812f46689d15e6cc5d6e372a3c393fe85d508456382a83b4de54163",
+      "status": "reviewed",
+      "translation": "- **连带端点显式绑定至指定实例：** 在 `hits` 的 `aes()` 中映射 `instance_id` 与 `instance_id2`，可确保正向 `A 15–35 ↔ B 10–30` 只连到 **`A_copy1`**，而 `A 60–80 ↔ B 45–65` 只连到 **`A_copy2`**。如果不写明 `instance_id`，`ggchord` 会拒绝猜测该把连带挂到哪一份副本上，从根源上杜绝静默复制错误。\n"
+    },
+    "14": {
+      "source_sha256": "57989c9c7299abdd310426d05a7cf8f4057a712083e895fdada7e784d71fe86e",
+      "status": "reviewed",
+      "translation": "- **标签层须显式传入 `data = wins`：** 由于主图 `ggchord(ref)` 的序列表 `ref` 里 **A** 只有一行且不含 `instance_id` 列，因此 `geom_seq_label()` 必须显式指定 `data = wins` 与 `inherit.aes = FALSE`，才能分别把 **`A_copy1`** 与 **`A_copy2`** 贴回各自的辐条。\n"
+    },
+    "15": {
+      "source_sha256": "ba15df004fe8a95b2a040a1e4b18948bf67441683f62e176397b39f81915d3f8",
+      "status": "reviewed",
+      "translation": "- **翻转副本会把 `anchor = \"end\"` 拉向轮毂中心：** 仔细观察 4 点钟位置的 **`A_copy2`**：因为 `orientation = -1` 让箭头改为指向圆心，`anchor = \"end\"`（即 `pos = 100`）随之落在内侧轮毂端，使得 `A_copy2` 标签紧挨内侧箭头。理解这一点后就能明白，混排正反副本时只需把翻转辐条的标签改为 `anchor = \"start\"`（或改为 `anchor = \"center\", offset = ...` 配法向偏置），就能让所有序列名齐整地排布在星图外圈。\n"
+    },
+    "16": {
+      "source_sha256": "3aca1b8cb1a7ddf41a0c79e96433f040ea402c2071b56ae2e410fa7bf0430b86",
+      "status": "reviewed",
+      "translation": "请牢记 `ggchord` 的证据分离铁律：**展示实例绝不虚增源序列计数**。即使 **A** 在画面上化身为两根辐条，它在底层科学统计中依然只算一条源序列。\n"
+    },
+    "17": {
+      "source_sha256": "57d4c96fb419959f873eeb0f1c80c6e8e853e0ff47999bf6a8879e3f65eb8231",
+      "status": "reviewed",
+      "translation": "## 裁剪三条真实噬菌体基因组的保守区段 {#real-window}\n"
+    },
+    "18": {
+      "source_sha256": "79028dc80c3c9e7134f7f87293b0e233c0968deb9ad746ccf34d018ef90088a9",
+      "status": "reviewed",
+      "translation": "接下来把窗口裁剪应用于 `genome_comparison_example` 的三条真实病毒基因组：**MT108731.1**（`20,000–55,000 bp`）、**MT118296.1**（`1,000–32,090 bp`）与 **OQ646790.1**（`5,000–42,000 bp`）。把 `hits` 传入 `geom_link_ribbon()` 前，先严格筛选完全落入窗口内的匹配行，可让图形既整洁又可审计：\n"
+    },
+    "20": {
+      "source_sha256": "4b532cc5a1da4264e22be8a1ea0c61cdfd490b6aa972b2e2f3a9b8e46c9c52fd",
+      "status": "reviewed",
+      "translation": "`dplyr::inner_join()` 配合 `filter(start >= w1, end <= w2, start2 >= v1, end2 <= v2)` 为真实 BLAST 记录提供了极其透明的前置过滤。之所以推荐显式过滤而不是任由跨边界命中随意截断，是因为**这样能保证画出的每一条连带都对应一段完整落入观察窗口的真实比对**，并且方便你在方法部分或图注中如实报告“已展示 / 已排除”的命中条数。\n"
+    },
+    "21": {
+      "source_sha256": "4619aaab8380eef77c9054b746fc60bfc10df9ae2bcb66e49c915dd5255eda1d",
+      "status": "reviewed",
+      "translation": "如果某些场景确实需要保留跨窗口边界的部分重叠比对，请先核实局部裁剪后的宽度是否会误导读者。无论画面如何裁剪，计算基因组间总共享长度等汇总指标时，务必始终基于未裁剪的原始连接表统计。\n"
+    },
+    "22": {
+      "source_sha256": "3c3b546763de6cd6b81a5bce6364d40c9ccb5999d54eb54b09b590e24966da46",
+      "status": "reviewed",
+      "translation": "## 跨视图窗口功能对比表 {#window-table}\n"
+    },
+    "23": {
+      "source_sha256": "795e1db860d1705e77401238aa5fbe1ebaee5cf65a07dd086309dc7f1464c18f",
+      "status": "reviewed",
+      "translation": "| 窗口能力 | `coord_spokes()` | `coord_collinear()` | 说明 |\n"
+    },
+    "24": {
+      "source_sha256": "81c894b24547fa7239e862f404b300003fafa3a470918ed3a654bb6446903bfa",
+      "status": "reviewed",
+      "translation": "| --- | :---: | :---: | --- |\n"
+    },
+    "25": {
+      "source_sha256": "a4dc186cc636a6b73d94ccebc8a8111dc3c38f49572045417c662831282c59e1",
+      "status": "reviewed",
+      "translation": "| 带 `instance_id`、`seq_id`、`start`、`end` 的 `windows` | 支持 | 支持 | 保留真实 `1..L` 刻度编号 |\n"
+    },
+    "26": {
+      "source_sha256": "02ae67d879556300dabbd3f9bfe69daffe057bde3db696d4a9a171b646b3d022",
+      "status": "reviewed",
+      "translation": "| 在 `windows` 中逐实例指定 `orientation` | 支持 | 支持 | 允许正反副本同图并排展示 |\n"
+    },
+    "27": {
+      "source_sha256": "a6077452b5f2db9dbf2d5d2cf0949a151af3782c26b1278ac5d8c2e14301cb49",
+      "status": "reviewed",
+      "translation": "| 在真实裁切端点绘制 `geom_seq_break()` | 支持 | 支持 | 仅标注确实省去碱基的边界 |\n"
+    },
+    "28": {
+      "source_sha256": "e22850ce36f9eb59b18c5b7638904cef38cd7c45fdfb39349db4dfaf433c8bf8",
+      "status": "reviewed",
+      "translation": "| `segment_gap`（同一行内排多段碎片） | 不支持 | 支持 | 每个窗口在 `360°` 中各自成为一根辐条 |\n"
+    },
+    "29": {
+      "source_sha256": "5ff9ed74f423ae3e2b3c3a478257385c9a84bb1f40dc02cac3dd1f7c73adfa24",
+      "status": "reviewed",
+      "translation": "| 窗口与 `group_by` + `group_gap` 联用 | 支持 | 支持 | 支配列既可放在 `wins` 也可放在源 `seq_data` |\n"
+    },
+    "30": {
+      "source_sha256": "f11af6ceb961879028800923639c5520f315a693b46c2ccdf8716dacd8444c09",
+      "status": "reviewed",
+      "translation": "## 发布窗口化辐条图前的四项核查 {#window-checklist}\n"
+    },
+    "31": {
+      "source_sha256": "8ae98b1ab60509d4c42eeb45015475d568ce19ea6843e8b8042334314336bce4",
+      "status": "reviewed",
+      "translation": "1. **确保 `instance_id` 全局唯一：** 哪怕每条序列只出现一次，为 `wins` 写清语义化的 `instance_id` 也能让后续连带与注释关联毫无歧义。\n"
+    },
+    "32": {
+      "source_sha256": "bf2f488b67614cd31a7620fa7c369c36ad053c500bb9ee5bc4a25d39fecd3733",
+      "status": "reviewed",
+      "translation": "2. **只在真实截断端放 `geom_seq_break()`：** 确认满足 `start > 1` 或 `end < length` 后再画双斜杠断口，防止读者误以为完整质粒或重叠群缺了碱基。\n"
+    },
+    "33": {
+      "source_sha256": "274600183ea5f748b8c9f85fea73b3b17c411fea57e49fcb53438a938a4725b4",
+      "status": "reviewed",
+      "translation": "3. **涉及重复 `seq_id` 的连接表 `hits` 须写明 `instance_id` 与 `instance_id2`：** 存在歧义的引用会主动报错拦截，绝不会悄悄把同一条命中复制给所有副本。\n"
+    },
+    "34": {
+      "source_sha256": "841b381fb52a32291e6cc8c500412d7deef469a6af25c24df38a0cf434458a71",
+      "status": "reviewed",
+      "translation": "4. **检查翻转副本的标签锚点位置：** 只要 `wins` 中存在 `orientation = -1` 的行，预览时务必确认 `anchor = \"end\"` 的落点；若想让全部名字统一朝外排列，请对翻转副本改用 `anchor = \"start\"`。\n"
+    },
+    "35": {
+      "source_sha256": "303531a6e0d05b65261387323ec2f9f34282aec9dfc362bbde0429e62414bb74",
+      "status": "reviewed",
+      "translation": "## 妥善处理窗口边界、跨界比对与统计口径分离 {#boundary-audit}\n"
+    },
+    "36": {
+      "source_sha256": "36d290c89be2bac3dade9bbb3f9436a4d9d661d6948c2a826097528837d3d203",
+      "status": "reviewed",
+      "translation": "比较基因组分析中一个极具隐蔽性的统计陷阱，是误拿**裁剪窗口后的展示子表**去计算全基因组平均一致性或总共享长度。请始终把窗口表视作纯粹的**放大镜镜头**：将 `read_blast()` 与 `read_gff3()` 读入的完整源表原封不动保存在独立变量中，只为出图派生 `wins` 与 `hits_in_window`；凡在正文里报告全基因组层面的保守度或特征总数时，一律回溯未裁剪的完整源表。\n"
+    },
+    "37": {
+      "source_sha256": "ae8761115ea98e18de2b4666b31f82cfe563b52a1a19f0ab4a3d9019ac8f3d28",
+      "status": "reviewed",
+      "translation": "当你遇到某段 BLAST HSP 起点落在窗口内（`start >= w1`）而终点却冲出裁剪边界（`end > w2`）时，务必在脚本与图注中显式选择并交代一种透明策略：\n"
+    },
+    "38": {
+      "source_sha256": "76419d68136a062af14a1699e32c4131a7dbeae9b6ffbfeb9274ff4f997569e7",
+      "status": "reviewed",
+      "translation": "- **严格包含策略（星图总览强烈推荐）：** 仅保留同时满足 `start >= w1 & end <= w2 & start2 >= v1 & end2 <= v2` 的完整匹配（正如 `spokes-real-locus-window` 示范的那样）。这样画出的每一条连带都对应一段未截断的完整同源块，其起止长度与标尺刻度严丝合缝。\n"
+    },
+    "39": {
+      "source_sha256": "825e442134ee4311be42327ce5d8b94e352d23a8f99874febe3e630814cdbe03",
+      "status": "reviewed",
+      "translation": "- **显式裁剪策略（适合局部操纵子边界特写）：** 绘图前显式把跨界区间截断至 `[max(start, w1), min(end, w2)]`，并在图注中注明触边连带在窗口外仍有延伸，绝不让读者误以为比对在断口处天然结束。\n"
+    },
+    "40": {
+      "source_sha256": "4524176298a5d9ac63b69bc11e15ef8bc642ca64732d1714a72d3893c045f7bb",
+      "status": "reviewed",
+      "translation": "## 在同一张星图里展示同一染色体的多个远距位点 {#multi-window-tips}\n"
+    },
+    "41": {
+      "source_sha256": "bf621c1b87b434753f3ccebe9d653cc29ceccbee0d2044076a4c0aba1c08ff6a",
+      "status": "reviewed",
+      "translation": "由于 `coord_spokes()` 不像共线性图那样支持通过 `segment_gap` 把同一分子的多段碎片拼成单根折断轴，从同一条大染色体上取出三个远距位点时，会生成**三根各自独立辐射的辐条**（分别赋予唯一的 `instance_id`，如 `\"Chr_ori\"`、`\"Chr_island1\"` 与 `\"Chr_island2\"`）。你可以在 `wins` 表里增加一列分类标记（如 `region_class`），再在 `layout_sequences()` 中传入 `group_by = seq_groups(by = \"region_class\")` 与 `group_gap = 24`——这样读者一眼就能辨认哪些辐条来自同一染色体、哪些来自伙伴质粒，同时确保 `geom_seq_break()` 严格只画在 `start > 1` 或 `end < length` 的真实裁剪端上。别忘了在连接表中显式映射 `instance_id` 与 `instance_id2`，让每座同源桥梁准确无误地落回目标副本。\n"
+    }
+  }
+}

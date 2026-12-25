@@ -1,0 +1,30 @@
+library(ggchord)
+library(ggplot2)
+
+ref <- data.frame(seq_id = c("Focal", "Partner_1", "Partner_2"), length = c(100, 80, 70))
+links <- data.frame(
+  seq_id = c("Focal", "Focal"), start = c(15, 55), end = c(40, 80),
+  seq_id2 = c("Partner_1", "Partner_2"), start2 = c(20, 15), end2 = c(45, 40)
+)
+
+ggchord(ref, aes(seq_id = seq_id, length = length)) +
+  layout_sequences(gap = 16) +
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2),
+    data = links, alpha = 0.5
+  ) +
+  geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
+  scale_colour_sequence(guide = "none") +
+  scale_seq_continuous(
+    breaks = c(1, 25, 50, 75, 100),
+    guide = guide_seq_axis(
+      sequences = "Focal",
+      theme = theme(
+        axis.line = element_line(colour = "#B54F39", linewidth = 0.6),
+        axis.text = element_text(colour = "#B54F39", face = "bold")
+      )
+    )
+  ) +
+  coord_chord(fit = "labels")

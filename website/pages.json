@@ -169,21 +169,23 @@
     "parent": "installation",
     "module": "plots",
     "apis": [
-      "geom_seq_arrow",
-      "coord_chord",
       "ggchord",
-      "geom_seq_label",
+      "geom_seq_arrow",
       "geom_link_ribbon",
-      "geom_gene"
+      "geom_gene",
+      "geom_seq_label",
+      "coord_chord"
     ],
     "recipe_ids": [
       "first-backbones",
       "first-chord",
+      "chord-multi-span",
       "first-features"
     ],
     "figure_ids": [
       "first-backbones",
       "first-chord",
+      "chord-multi-span",
       "first-features"
     ],
     "translation_key": "chord",
@@ -200,25 +202,32 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "zh": "在弦图骨架上标注基因",
-      "en": "Genes on a chord backbone"
+      "zh": "基因、特征、车道与自定义形状",
+      "en": "Genes, features, lanes, and custom shapes"
     },
     "apis": [
-      "position_lanes_strand",
-      "ggchord",
-      "geom_seq_arrow",
       "geom_gene",
-      "scale_fill_strand",
-      "geom_seq_label",
-      "coord_chord",
-      "geom_link_ribbon"
+      "geom_feature",
+      "geom_seq_region",
+      "geom_site",
+      "position_lanes_strand",
+      "position_lanes",
+      "position_lanes_group",
+      "position_spread",
+      "shape_spec"
     ],
     "recipe_ids": [
       "chord-gene-lanes",
+      "chord-lane-strategies",
+      "chord-regions-sites",
+      "chord-custom-shapes",
       "chord-intermediate"
     ],
     "figure_ids": [
       "chord-gene-lanes",
+      "chord-lane-strategies",
+      "chord-regions-sites",
+      "chord-custom-shapes",
       "chord-intermediate"
     ]
   },
@@ -325,8 +334,8 @@
   {
     "slug": "collinear",
     "title": {
-      "zh": "共线性图",
-      "en": "Compare sequences on parallel rows"
+      "zh": "从平行横行开始",
+      "en": "Start with parallel rows"
     },
     "group": "plots",
     "id": "collinear",
@@ -339,14 +348,18 @@
       "ggchord",
       "geom_seq_arrow",
       "geom_link_ribbon",
-      "geom_seq_label"
+      "geom_gene",
+      "position_lanes_strand",
+      "scale_for"
     ],
     "recipe_ids": [
       "first-collinear",
+      "collinear-multi-span",
       "collinear-intermediate"
     ],
     "figure_ids": [
       "first-collinear",
+      "collinear-multi-span",
       "collinear-intermediate"
     ],
     "translation_key": "collinear",
@@ -355,8 +368,8 @@
   {
     "slug": "radial-synteny",
     "title": {
-      "zh": "阅读辐条共线性图",
-      "en": "Read a spokes synteny plot"
+      "zh": "从一条焦点辐条开始",
+      "en": "Start with a spokes plot"
     },
     "group": "plots",
     "id": "radial-synteny",
@@ -368,13 +381,17 @@
       "ggchord",
       "geom_seq_arrow",
       "geom_link_ribbon",
-      "coord_spokes"
+      "coord_spokes",
+      "layout_sequences",
+      "scale_for"
     ],
     "recipe_ids": [
-      "first-radial"
+      "first-radial",
+      "spokes-intermediate"
     ],
     "figure_ids": [
-      "first-radial"
+      "first-radial",
+      "spokes-intermediate"
     ],
     "translation_key": "radial-synteny",
     "aliases": []
@@ -382,8 +399,8 @@
   {
     "slug": "sankey",
     "title": {
-      "zh": "双列区间关系图",
-      "en": "Follow intervals across two columns"
+      "zh": "从镜像查询与目标双列开始",
+      "en": "Start with mirrored query and subject banks"
     },
     "group": "plots",
     "id": "sankey",
@@ -392,17 +409,22 @@
     "parent": "installation",
     "module": "plots",
     "apis": [
-      "layout_sequences",
       "ggchord",
       "geom_seq_arrow",
       "geom_link_ribbon",
-      "coord_sankey"
+      "coord_sankey",
+      "layout_sequences",
+      "scale_for"
     ],
     "recipe_ids": [
-      "first-sankey"
+      "first-sankey",
+      "sankey-self-links",
+      "sankey-intermediate"
     ],
     "figure_ids": [
-      "first-sankey"
+      "first-sankey",
+      "sankey-self-links",
+      "sankey-intermediate"
     ],
     "translation_key": "sankey",
     "aliases": []
@@ -486,6 +508,280 @@
     ]
   },
   {
+    "slug": "spokes-orientation",
+    "id": "spokes-orientation",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-orientation.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-orientation",
+    "aliases": [],
+    "title": {
+      "zh": "起始角度、顺序、翻转与等长缩放",
+      "en": "Angles, order, orientation and length scaling"
+    },
+    "apis": [
+      "coord_spokes",
+      "layout_sequences"
+    ],
+    "recipe_ids": [
+      "spokes-start-direction",
+      "spokes-order-flip",
+      "spokes-length-mode"
+    ],
+    "figure_ids": [
+      "spokes-start-direction",
+      "spokes-order-flip",
+      "spokes-length-mode"
+    ]
+  },
+  {
+    "slug": "spokes-hub-curvature",
+    "id": "spokes-hub-curvature",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-hub-curvature.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-hub-curvature",
+    "aliases": [],
+    "title": {
+      "zh": "轮毂留白、曲率与焦点粗细",
+      "en": "Hub clearance, curvature and focal emphasis"
+    },
+    "apis": [
+      "coord_spokes",
+      "geom_seq"
+    ],
+    "recipe_ids": [
+      "spokes-hub-sizes",
+      "spokes-curvature-spectrum",
+      "spokes-focal-thickness"
+    ],
+    "figure_ids": [
+      "spokes-hub-sizes",
+      "spokes-curvature-spectrum",
+      "spokes-focal-thickness"
+    ]
+  },
+  {
+    "slug": "spokes-axes-ticks",
+    "id": "spokes-axes-ticks",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-axes-ticks.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-axes-ticks",
+    "aliases": [],
+    "title": {
+      "zh": "骨架形态、焦点轴与刻度朝向",
+      "en": "Backbone shapes, focal axes and tick orientation"
+    },
+    "apis": [
+      "geom_seq",
+      "geom_seq_arrow",
+      "scale_seq_continuous",
+      "guide_seq_axis"
+    ],
+    "recipe_ids": [
+      "spokes-backbone-shapes",
+      "spokes-axis-subset",
+      "spokes-axis-orientation"
+    ],
+    "figure_ids": [
+      "spokes-backbone-shapes",
+      "spokes-axis-subset",
+      "spokes-axis-orientation"
+    ]
+  },
+  {
+    "slug": "spokes-windows",
+    "id": "spokes-windows",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-windows.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-windows",
+    "aliases": [],
+    "title": {
+      "zh": "窗口裁剪、断口与重复实例",
+      "en": "Windows, breaks and repeated instances"
+    },
+    "apis": [
+      "layout_sequences",
+      "geom_seq_break",
+      "geom_seq_label"
+    ],
+    "recipe_ids": [
+      "spokes-window-crop",
+      "spokes-repeated-instances",
+      "spokes-real-locus-window"
+    ],
+    "figure_ids": [
+      "spokes-window-crop",
+      "spokes-repeated-instances",
+      "spokes-real-locus-window"
+    ]
+  },
+  {
+    "slug": "spokes-ribbons",
+    "id": "spokes-ribbons",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-ribbons.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-ribbons",
+    "aliases": [],
+    "title": {
+      "zh": "避让、连带路由、渐变与单点连线",
+      "en": "Avoidance, curve routes, gradients and point links"
+    },
+    "apis": [
+      "geom_link_ribbon",
+      "geom_link_line"
+    ],
+    "recipe_ids": [
+      "spokes-ribbon-avoid",
+      "spokes-ribbon-routes",
+      "spokes-ribbon-gradient-tips",
+      "spokes-point-links"
+    ],
+    "figure_ids": [
+      "spokes-ribbon-avoid",
+      "spokes-ribbon-routes",
+      "spokes-ribbon-gradient-tips",
+      "spokes-point-links"
+    ]
+  },
+  {
+    "slug": "spokes-features",
+    "id": "spokes-features",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-features.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-features",
+    "aliases": [],
+    "title": {
+      "zh": "分链基因车道、区段底带与拥挤位点",
+      "en": "Strand lanes, regions and crowded sites"
+    },
+    "apis": [
+      "geom_gene",
+      "position_lanes_strand",
+      "geom_seq_region",
+      "geom_site",
+      "position_spread"
+    ],
+    "recipe_ids": [
+      "spokes-gene-lanes",
+      "spokes-regions-sites"
+    ],
+    "figure_ids": [
+      "spokes-gene-lanes",
+      "spokes-regions-sites"
+    ]
+  },
+  {
+    "slug": "spokes-labels",
+    "id": "spokes-labels",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-labels.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-labels",
+    "aliases": [],
+    "title": {
+      "zh": "标签锚点、基因子集与折线引线",
+      "en": "Label anchors, subsets and elbow leaders"
+    },
+    "apis": [
+      "geom_seq_label",
+      "geom_gene_label",
+      "label_repel",
+      "label_fixed"
+    ],
+    "recipe_ids": [
+      "spokes-seq-label-anchors",
+      "spokes-label-subset-elbow"
+    ],
+    "figure_ids": [
+      "spokes-seq-label-anchors",
+      "spokes-label-subset-elbow"
+    ]
+  },
+  {
+    "slug": "spokes-scales-themes",
+    "id": "spokes-scales-themes",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-scales-themes.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-scales-themes",
+    "aliases": [],
+    "title": {
+      "zh": "作用域标度、主题预设与配色层级",
+      "en": "Scoped scales, themes and colour hierarchy"
+    },
+    "apis": [
+      "scale_for",
+      "scale_fill_identity_pct",
+      "scale_fill_strand",
+      "theme_ggchord_minimal",
+      "theme_ggchord_publication",
+      "theme_ggchord_dark"
+    ],
+    "recipe_ids": [
+      "spokes-scoped-scales",
+      "spokes-themes-compare"
+    ],
+    "figure_ids": [
+      "spokes-scoped-scales",
+      "spokes-themes-compare"
+    ]
+  },
+  {
+    "slug": "spokes-density-workflow",
+    "id": "spokes-density-workflow",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "spokes-density-workflow.html",
+    "parent": "radial-synteny",
+    "translation_key": "spokes-density-workflow",
+    "aliases": [],
+    "title": {
+      "zh": "自动排布、原始文件、分面与诊断",
+      "en": "Auto layout, raw files, facets and diagnostics"
+    },
+    "apis": [
+      "suggest_sequence_layout",
+      "read_gff3",
+      "read_blast",
+      "measure_ggchord_layout",
+      "diagnose_ggchord",
+      "map_ggchord_position"
+    ],
+    "recipe_ids": [
+      "spokes-auto-order-compare",
+      "spokes-from-files",
+      "spokes-facets",
+      "spokes-diagnose-query"
+    ],
+    "figure_ids": [
+      "spokes-auto-order-compare",
+      "spokes-from-files",
+      "spokes-facets"
+    ]
+  },
+  {
     "slug": "case-radial",
     "id": "case-radial",
     "group": "plots",
@@ -521,6 +817,281 @@
     ],
     "figure_ids": [
       "case-radial"
+    ]
+  },
+  {
+    "slug": "sankey-orientation",
+    "id": "sankey-orientation",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-orientation.html",
+    "parent": "sankey",
+    "translation_key": "sankey-orientation",
+    "aliases": [],
+    "title": {
+      "zh": "竖排双列、横排双排与等长缩放",
+      "en": "Vertical columns, horizontal banks and length scaling"
+    },
+    "apis": [
+      "coord_sankey",
+      "layout_sequences"
+    ],
+    "recipe_ids": [
+      "sankey-axis-compare",
+      "sankey-order-flip",
+      "sankey-length-mode"
+    ],
+    "figure_ids": [
+      "sankey-axis-compare",
+      "sankey-order-flip",
+      "sankey-length-mode"
+    ]
+  },
+  {
+    "slug": "sankey-spacing-curvature",
+    "id": "sankey-spacing-curvature",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-spacing-curvature.html",
+    "parent": "sankey",
+    "translation_key": "sankey-spacing-curvature",
+    "aliases": [],
+    "title": {
+      "zh": "走廊宽距、骨架曲率与支系分组",
+      "en": "Column gap, curvature and clade spacing"
+    },
+    "apis": [
+      "coord_sankey",
+      "layout_sequences",
+      "seq_groups"
+    ],
+    "recipe_ids": [
+      "sankey-column-gap",
+      "sankey-curvature-spectrum",
+      "sankey-groups-gap"
+    ],
+    "figure_ids": [
+      "sankey-column-gap",
+      "sankey-curvature-spectrum",
+      "sankey-groups-gap"
+    ]
+  },
+  {
+    "slug": "sankey-backbones-axes",
+    "id": "sankey-backbones-axes",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-backbones-axes.html",
+    "parent": "sankey",
+    "translation_key": "sankey-backbones-axes",
+    "aliases": [],
+    "title": {
+      "zh": "骨架形态、焦点轴与弯轨切向刻度",
+      "en": "Backbone silhouettes, focal axes and bent ticks"
+    },
+    "apis": [
+      "geom_seq",
+      "geom_seq_arrow",
+      "scale_seq_continuous",
+      "guide_seq_axis"
+    ],
+    "recipe_ids": [
+      "sankey-backbone-shapes",
+      "sankey-axis-subset",
+      "sankey-axis-orientation"
+    ],
+    "figure_ids": [
+      "sankey-backbone-shapes",
+      "sankey-axis-subset",
+      "sankey-axis-orientation"
+    ]
+  },
+  {
+    "slug": "sankey-windows",
+    "id": "sankey-windows",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-windows.html",
+    "parent": "sankey",
+    "translation_key": "sankey-windows",
+    "aliases": [],
+    "title": {
+      "zh": "窗口裁剪与真实断口标注",
+      "en": "Display windows and honest break marks"
+    },
+    "apis": [
+      "layout_sequences",
+      "geom_seq_break"
+    ],
+    "recipe_ids": [
+      "sankey-window-crop",
+      "sankey-real-locus-window"
+    ],
+    "figure_ids": [
+      "sankey-window-crop",
+      "sankey-real-locus-window"
+    ]
+  },
+  {
+    "slug": "sankey-instances",
+    "id": "sankey-instances",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-instances.html",
+    "parent": "sankey",
+    "translation_key": "sankey-instances",
+    "aliases": [],
+    "title": {
+      "zh": "按列实例过滤与非对称双翼角色",
+      "en": "Per-bank instance filtering and asymmetric roles"
+    },
+    "apis": [
+      "geom_gene",
+      "geom_site",
+      "geom_seq_label",
+      "scale_for"
+    ],
+    "recipe_ids": [
+      "sankey-instance-filter",
+      "sankey-both-banks-genes",
+      "sankey-asymmetric-roles"
+    ],
+    "figure_ids": [
+      "sankey-instance-filter",
+      "sankey-both-banks-genes",
+      "sankey-asymmetric-roles"
+    ]
+  },
+  {
+    "slug": "sankey-features",
+    "id": "sankey-features",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-features.html",
+    "parent": "sankey",
+    "translation_key": "sankey-features",
+    "aliases": [],
+    "title": {
+      "zh": "分链基因车道、区段底带与拥挤位点",
+      "en": "Strand lanes, genomic islands and crowded sites"
+    },
+    "apis": [
+      "geom_gene",
+      "position_lanes_strand",
+      "geom_seq_region",
+      "geom_site",
+      "position_spread"
+    ],
+    "recipe_ids": [
+      "sankey-gene-lanes",
+      "sankey-regions-sites"
+    ],
+    "figure_ids": [
+      "sankey-gene-lanes",
+      "sankey-regions-sites"
+    ]
+  },
+  {
+    "slug": "sankey-labels",
+    "id": "sankey-labels",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-labels.html",
+    "parent": "sankey",
+    "translation_key": "sankey-labels",
+    "aliases": [],
+    "title": {
+      "zh": "双列标题、外翼基因标签与折线引线",
+      "en": "Bank titles, outer gene labels and elbow leaders"
+    },
+    "apis": [
+      "geom_seq_label",
+      "geom_gene_label",
+      "label_repel",
+      "label_fixed"
+    ],
+    "recipe_ids": [
+      "sankey-seq-label-anchors",
+      "sankey-label-subset-elbow"
+    ],
+    "figure_ids": [
+      "sankey-seq-label-anchors",
+      "sankey-label-subset-elbow"
+    ]
+  },
+  {
+    "slug": "sankey-tracks",
+    "id": "sankey-tracks",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-tracks.html",
+    "parent": "sankey",
+    "translation_key": "sankey-tracks",
+    "aliases": [],
+    "title": {
+      "zh": "定量轨带与实时覆盖度曲线",
+      "en": "Quantitative tracks and live coverage profiles"
+    },
+    "apis": [
+      "layout_track",
+      "geom_track_area",
+      "geom_track_tile",
+      "scale_for"
+    ],
+    "recipe_ids": [
+      "sankey-track-area-tile",
+      "sankey-real-multitrack"
+    ],
+    "figure_ids": [
+      "sankey-track-area-tile",
+      "sankey-real-multitrack"
+    ]
+  },
+  {
+    "slug": "sankey-workflow",
+    "id": "sankey-workflow",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "sankey-workflow.html",
+    "parent": "sankey",
+    "translation_key": "sankey-workflow",
+    "aliases": [],
+    "title": {
+      "zh": "作用域标度、主题、原始文件、分面与诊断",
+      "en": "Scoped scales, themes, raw files, facets and diagnostics"
+    },
+    "apis": [
+      "scale_for",
+      "theme_ggchord_minimal",
+      "theme_ggchord_publication",
+      "theme_ggchord_dark",
+      "read_gff3",
+      "read_blast",
+      "measure_ggchord_layout",
+      "diagnose_ggchord",
+      "map_ggchord_position"
+    ],
+    "recipe_ids": [
+      "sankey-scoped-scales",
+      "sankey-themes-compare",
+      "sankey-from-files",
+      "sankey-facets",
+      "sankey-diagnose-query"
+    ],
+    "figure_ids": [
+      "sankey-scoped-scales",
+      "sankey-themes-compare",
+      "sankey-from-files",
+      "sankey-facets"
     ]
   },
   {
@@ -579,18 +1150,78 @@
       "geom_seq",
       "scale_seq_continuous",
       "geom_gene",
-      "position_lanes"
+      "position_lanes",
+      "geom_seq_label_circle_center"
     ],
     "recipe_ids": [
       "puc-backbone",
-      "first-circular"
+      "first-circular",
+      "circular-intro-styled"
     ],
     "figure_ids": [
       "puc-backbone",
-      "first-circular"
+      "first-circular",
+      "circular-intro-styled"
     ],
     "translation_key": "circular",
     "aliases": []
+  },
+  {
+    "slug": "circular-orientation",
+    "id": "circular-orientation",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "circular-orientation.html",
+    "parent": "circular",
+    "translation_key": "circular-orientation",
+    "aliases": [],
+    "title": {
+      "zh": "起始角、旋转方向与环半径",
+      "en": "Start angle, direction and radius"
+    },
+    "apis": [
+      "coord_circular",
+      "theme_ggchord_plasmid"
+    ],
+    "recipe_ids": [
+      "circular-start-direction",
+      "circular-radius-sweep"
+    ],
+    "figure_ids": [
+      "circular-start-direction",
+      "circular-radius-sweep"
+    ]
+  },
+  {
+    "slug": "circular-backbones-axes",
+    "id": "circular-backbones-axes",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "circular-backbones-axes.html",
+    "parent": "circular",
+    "translation_key": "circular-backbones-axes",
+    "aliases": [],
+    "title": {
+      "zh": "环形骨架、刻度侧与轴标签方向",
+      "en": "Circular backbones, ticks and axis labels"
+    },
+    "apis": [
+      "geom_seq",
+      "guide_seq_axis",
+      "coord_circular"
+    ],
+    "recipe_ids": [
+      "circular-backbone-shapes",
+      "circular-axis-sides",
+      "circular-axis-orientation"
+    ],
+    "figure_ids": [
+      "circular-backbone-shapes",
+      "circular-axis-sides",
+      "circular-axis-orientation"
+    ]
   },
   {
     "slug": "circular-intervals",
@@ -609,17 +1240,21 @@
     "apis": [
       "ggchord",
       "geom_seq",
-      "geom_gene",
+      "geom_feature",
+      "geom_site",
+      "shape_spec",
       "position_lanes",
-      "scale_seq_continuous",
-      "coord_circular",
-      "geom_feature"
+      "coord_circular"
     ],
     "recipe_ids": [
-      "circular-split-origin"
+      "circular-split-origin",
+      "circular-shape-presets",
+      "circular-priority-lanes"
     ],
     "figure_ids": [
-      "circular-split-origin"
+      "circular-split-origin",
+      "circular-shape-presets",
+      "circular-priority-lanes"
     ]
   },
   {
@@ -639,23 +1274,87 @@
     "apis": [
       "geom_site",
       "geom_cuts",
-      "ggchord",
-      "layout_sequences",
-      "geom_seq",
       "geom_primer",
-      "coord_collinear",
-      "geom_seq_region",
-      "scale_seq_continuous"
+      "find_restriction_sites",
+      "find_primer_bindings",
+      "coord_circular",
+      "coord_collinear"
     ],
     "recipe_ids": [
       "circular-primers-cuts-ring",
       "circular-primer-sites",
-      "circular-cut-detail"
+      "circular-cut-detail",
+      "circular-cut-shapes"
     ],
     "figure_ids": [
       "circular-primers-cuts-ring",
       "circular-primer-sites",
-      "circular-cut-detail"
+      "circular-cut-detail",
+      "circular-cut-shapes"
+    ]
+  },
+  {
+    "slug": "circular-links",
+    "id": "circular-links",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "circular-links.html",
+    "parent": "circular",
+    "translation_key": "circular-links",
+    "aliases": [],
+    "title": {
+      "zh": "环内重复连带与调控弧线",
+      "en": "Internal ribbons and regulatory arcs"
+    },
+    "apis": [
+      "geom_link_ribbon",
+      "geom_link_line",
+      "geom_seq_label_circle_center",
+      "coord_circular"
+    ],
+    "recipe_ids": [
+      "circular-self-ribbons",
+      "circular-regulatory-arcs"
+    ],
+    "figure_ids": [
+      "circular-self-ribbons",
+      "circular-regulatory-arcs"
+    ]
+  },
+  {
+    "slug": "circular-tracks",
+    "id": "circular-tracks",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "circular-tracks.html",
+    "parent": "circular",
+    "translation_key": "circular-tracks",
+    "aliases": [],
+    "title": {
+      "zh": "单环内外定量轨带与独立标度",
+      "en": "Quantitative tracks around a single ring"
+    },
+    "apis": [
+      "add_track",
+      "layout_track",
+      "geom_track_area",
+      "geom_track_bar",
+      "geom_track_col",
+      "geom_track_line",
+      "geom_track_tile",
+      "scale_for"
+    ],
+    "recipe_ids": [
+      "circular-gc-overlay",
+      "circular-track-inside-outside",
+      "circular-real-gc-coverage"
+    ],
+    "figure_ids": [
+      "circular-gc-overlay",
+      "circular-track-inside-outside",
+      "circular-real-gc-coverage"
     ]
   },
   {
@@ -769,20 +1468,21 @@
     },
     "apis": [
       "diagnose_ggchord",
-      "ggchord",
-      "geom_seq",
-      "geom_feature",
-      "position_lanes",
+      "map_ggchord_position",
+      "layout_annotations",
       "geom_feature_label",
       "label_repel",
-      "scale_seq_continuous",
       "coord_circular"
     ],
     "recipe_ids": [
-      "feature-subset-labels"
+      "feature-subset-labels",
+      "circular-repeats-collect",
+      "circular-diagnose-query"
     ],
     "figure_ids": [
-      "feature-subset-labels"
+      "feature-subset-labels",
+      "circular-repeats-collect",
+      "circular-diagnose-query"
     ]
   },
   {
@@ -1316,23 +2016,25 @@
     "parent": "installation",
     "module": "plots",
     "apis": [
-      "ggchord",
-      "geom_dotplot_segment",
-      "layout_dotplot",
       "coord_dotplot",
-      "geom_dotplot_point"
+      "geom_dotplot_segment",
+      "geom_dotplot_point",
+      "find_kmer_matches",
+      "layout_dotplot"
     ],
     "recipe_ids": [
       "first-dotplot",
       "dotplot-pair",
       "dotplot-block-patterns",
-      "dotplot-word-matches"
+      "dotplot-word-matches",
+      "dotplot-ratio-expand"
     ],
     "figure_ids": [
       "first-dotplot",
       "dotplot-pair",
       "dotplot-block-patterns",
-      "dotplot-word-matches"
+      "dotplot-word-matches",
+      "dotplot-ratio-expand"
     ],
     "translation_key": "dotplot",
     "aliases": []
@@ -1353,15 +2055,46 @@
     },
     "apis": [
       "layout_dotplot",
-      "ggchord",
-      "geom_dotplot_segment",
-      "coord_dotplot"
+      "coord_dotplot",
+      "geom_dotplot_segment"
     ],
     "recipe_ids": [
-      "dotplot-flip-axis"
+      "dotplot-flip-axis",
+      "dotplot-order-gaps",
+      "dotplot-axis-orientations-named"
     ],
     "figure_ids": [
-      "dotplot-flip-axis"
+      "dotplot-flip-axis",
+      "dotplot-order-gaps",
+      "dotplot-axis-orientations-named"
+    ]
+  },
+  {
+    "slug": "dotplot-zoom",
+    "id": "dotplot-zoom",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-zoom.html",
+    "parent": "dotplot",
+    "translation_key": "dotplot-zoom",
+    "aliases": [],
+    "title": {
+      "zh": "局部放大、宽高比与裁剪策略",
+      "en": "Zooming, aspect ratio and clipped views"
+    },
+    "apis": [
+      "coord_dotplot",
+      "layout_dotplot",
+      "map_ggchord_position"
+    ],
+    "recipe_ids": [
+      "dotplot-xlim-ylim",
+      "dotplot-ratio-compare"
+    ],
+    "figure_ids": [
+      "dotplot-xlim-ylim",
+      "dotplot-ratio-compare"
     ]
   },
   {
@@ -1379,16 +2112,78 @@
       "en": "Filter HSPs and map colour and linewidth"
     },
     "apis": [
-      "ggchord",
+      "filter_ggchord_links",
+      "scale_colour_identity_pct",
       "geom_dotplot_segment",
-      "layout_dotplot",
       "coord_dotplot"
     ],
     "recipe_ids": [
-      "dotplot-length-filter"
+      "dotplot-length-filter",
+      "dotplot-filter-helper",
+      "dotplot-identity-scale"
     ],
     "figure_ids": [
-      "dotplot-length-filter"
+      "dotplot-length-filter",
+      "dotplot-filter-helper",
+      "dotplot-identity-scale"
+    ]
+  },
+  {
+    "slug": "dotplot-kmer",
+    "id": "dotplot-kmer",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-kmer.html",
+    "parent": "dotplot",
+    "translation_key": "dotplot-kmer",
+    "aliases": [],
+    "title": {
+      "zh": "精确 k-mer 词匹配与双链极性",
+      "en": "Exact k-mer matching and strand polarity"
+    },
+    "apis": [
+      "find_kmer_matches",
+      "geom_dotplot_point",
+      "read_aligned_fasta",
+      "coord_dotplot"
+    ],
+    "recipe_ids": [
+      "dotplot-kmer-compare",
+      "dotplot-strand-modes"
+    ],
+    "figure_ids": [
+      "dotplot-kmer-compare",
+      "dotplot-strand-modes"
+    ]
+  },
+  {
+    "slug": "dotplot-self",
+    "id": "dotplot-self",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-self.html",
+    "parent": "dotplot",
+    "translation_key": "dotplot-self",
+    "aliases": [],
+    "title": {
+      "zh": "自点阵图与内部重复几何签名",
+      "en": "Self-dotplots and repeat signatures"
+    },
+    "apis": [
+      "find_kmer_matches",
+      "geom_dotplot_point",
+      "scale_fill_signal",
+      "coord_dotplot"
+    ],
+    "recipe_ids": [
+      "dotplot-self-repeats",
+      "dotplot-self-binned"
+    ],
+    "figure_ids": [
+      "dotplot-self-repeats",
+      "dotplot-self-binned"
     ]
   },
   {
@@ -1406,16 +2201,45 @@
       "en": "Read a comparison matrix"
     },
     "apis": [
-      "ggchord",
-      "geom_dotplot_segment",
       "layout_dotplot",
+      "filter_ggchord_links",
+      "geom_dotplot_segment",
       "coord_dotplot"
     ],
     "recipe_ids": [
-      "dotplot-observed-pairs"
+      "dotplot-observed-pairs",
+      "dotplot-asymmetric-matrix"
     ],
     "figure_ids": [
-      "dotplot-observed-pairs"
+      "dotplot-observed-pairs",
+      "dotplot-asymmetric-matrix"
+    ]
+  },
+  {
+    "slug": "dotplot-groups",
+    "id": "dotplot-groups",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-groups.html",
+    "parent": "dotplot",
+    "translation_key": "dotplot-groups",
+    "aliases": [],
+    "title": {
+      "zh": "进化支分组、源单位槽宽与括弧标签",
+      "en": "Clade grouping, group gaps and bracket labels"
+    },
+    "apis": [
+      "layout_dotplot",
+      "seq_groups",
+      "geom_seq_group_label",
+      "coord_dotplot"
+    ],
+    "recipe_ids": [
+      "dotplot-grouped-axes"
+    ],
+    "figure_ids": [
+      "dotplot-grouped-axes"
     ]
   },
   {
@@ -1472,11 +2296,13 @@
     ],
     "recipe_ids": [
       "fusion-panels",
-      "first-fusion"
+      "first-fusion",
+      "fusion-same-seq-zoom"
     ],
     "figure_ids": [
       "fusion-panels",
-      "first-fusion"
+      "first-fusion",
+      "fusion-same-seq-zoom"
     ],
     "translation_key": "fusion",
     "aliases": []
@@ -1492,7 +2318,7 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "zh": "面板排列、标度与图例",
+      "zh": "面板标度、图例作用域与收集策略",
       "en": "Panel layout, scales and guides"
     },
     "apis": [
@@ -1506,10 +2332,12 @@
       "scale_colour_sequence"
     ],
     "recipe_ids": [
-      "fusion-scales-and-guides"
+      "fusion-scales-and-guides",
+      "fusion-guides-modes"
     ],
     "figure_ids": [
-      "fusion-scales-and-guides"
+      "fusion-scales-and-guides",
+      "fusion-guides-modes"
     ]
   },
   {
@@ -1523,25 +2351,26 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "zh": "连接跨面板源区间",
-      "en": "Connect source intervals across panels"
+      "zh": "跨面板连接位点与源区间",
+      "en": "Connect points and intervals across panels"
     },
     "apis": [
       "geom_link_line",
-      "ggchord",
-      "geom_seq",
-      "coord_circular",
-      "geom_seq_arrow",
-      "coord_collinear",
+      "geom_link_ribbon",
+      "coord_sankey",
       "ggchord_fusion",
       "layout_fusion_grid",
-      "geom_link_ribbon"
+      "coord_circular",
+      "coord_chord",
+      "coord_collinear"
     ],
     "recipe_ids": [
-      "fusion-point-links"
+      "fusion-point-links",
+      "fusion-instance-links"
     ],
     "figure_ids": [
-      "fusion-point-links"
+      "fusion-point-links",
+      "fusion-instance-links"
     ]
   },
   {
@@ -1555,7 +2384,7 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "zh": "自动放大与手工对应",
+      "zh": "自动派生与手工配对放大视图",
       "en": "Automatic and manual detail views"
     },
     "apis": [
@@ -1591,22 +2420,27 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "zh": "放大到真实字符",
+      "zh": "放大到真实碱基与比对字符",
       "en": "Zoom to observed characters"
     },
     "apis": [
       "ggchord",
       "geom_grid",
+      "geom_residue_tile",
+      "as_ggchord_residues",
       "fusion_magnify_auto",
       "as_ggchord_alignment",
+      "alignment_cells",
       "layout_fusion_grid",
       "geom_residue"
     ],
     "recipe_ids": [
-      "fusion-character-window"
+      "fusion-character-window",
+      "fusion-character-alignment"
     ],
     "figure_ids": [
-      "fusion-character-window"
+      "fusion-character-window",
+      "fusion-character-alignment"
     ]
   },
   {
@@ -2368,37 +3202,32 @@
   {
     "slug": "chord-geometry",
     "title": {
-      "zh": "Chord：弧形骨架与几何",
-      "en": "Chord: backbone geometry"
+      "zh": "逐序列半径、曲率与焦点造型",
+      "en": "Per-sequence radius, curvature, and focal shaping"
     },
     "group": "plots",
     "id": "chord-geometry",
-    "kind": "alias",
+    "kind": "tutorial",
     "canonical_path": "chord-geometry.html",
-    "parent": "index",
+    "parent": "installation",
     "module": "plots",
     "apis": [
-      "library",
-      "ggchord",
-      "geom_seq",
-      "geom_seq_label",
       "coord_chord",
-      "layout_sequences",
-      "c"
+      "geom_seq",
+      "geom_seq_arrow",
+      "geom_link_ribbon"
     ],
     "recipe_ids": [
-      "courseblockb",
-      "frontbackbone",
-      "frontrotation",
-      "frontgap",
-      "frontradius",
-      "frontcurvature"
+      "chord-radius-named",
+      "chord-curvature-spectrum",
+      "chord-mixed-geometry",
+      "chord-focal-thickness"
     ],
     "figure_ids": [
-      "frontrotation",
-      "frontgap",
-      "frontradius",
-      "frontcurvature"
+      "chord-radius-named",
+      "chord-curvature-spectrum",
+      "chord-mixed-geometry",
+      "chord-focal-thickness"
     ],
     "translation_key": "chord-geometry",
     "aliases": []
@@ -2436,25 +3265,32 @@
   {
     "slug": "chord-labels",
     "title": {
-      "zh": "放置序列和基因标签",
-      "en": "Place sequence and gene labels"
+      "zh": "序列标签、子集绑定与肘形引线",
+      "en": "Sequence labels, subset binding, and elbow leaders"
     },
     "group": "plots",
     "id": "chord-labels",
-    "kind": "alias",
+    "kind": "tutorial",
     "canonical_path": "chord-labels.html",
-    "parent": "index",
+    "parent": "installation",
     "module": "plots",
     "apis": [
-      "geom_gene_label_repel"
+      "geom_seq_label",
+      "geom_gene_label",
+      "label_fixed",
+      "label_repel"
     ],
-    "recipe_ids": [],
+    "recipe_ids": [
+      "chord-seq-label-orient",
+      "chord-label-subset",
+      "chord-label-repel-elbow",
+      "chord-label-auto-linetype"
+    ],
     "figure_ids": [
-      "frontseqlabels",
-      "frontgenelabels",
-      "compareseqlabelarc",
-      "compareseqlabelhorizontal",
-      "compareseqlabelrotation"
+      "chord-seq-label-orient",
+      "chord-label-subset",
+      "chord-label-repel-elbow",
+      "chord-label-auto-linetype"
     ],
     "translation_key": "chord-labels",
     "aliases": []
@@ -3106,45 +3942,32 @@
   {
     "slug": "collinear-layout",
     "title": {
-      "zh": "Collinear：对齐与排列",
-      "en": "Collinear: alignment and ordering"
+      "zh": "行序、方向、间隙与长度模式",
+      "en": "Row order, orientation, gaps, and length mode"
     },
     "group": "plots",
     "id": "collinear-layout",
-    "kind": "alias",
+    "kind": "tutorial",
     "canonical_path": "collinear-layout.html",
-    "parent": "index",
+    "parent": "installation",
     "module": "plots",
     "apis": [
-      "library",
-      "head",
-      "c",
-      "ggchord",
-      "prepare_ggchord_data",
-      "geom_seq",
-      "geom_link_ribbon",
-      "geom_seq_label",
+      "layout_sequences",
       "coord_collinear",
-      "setNames",
-      "layout_sequences"
+      "geom_seq_arrow",
+      "geom_seq_label"
     ],
     "recipe_ids": [
-      "courseblocky",
-      "frontlinks",
-      "alignbase",
-      "aligncenter",
-      "alignright",
-      "alignanchor",
-      "alignauto",
-      "frontlineargap"
+      "collinear-order-flip",
+      "collinear-named-gaps",
+      "collinear-length-mode",
+      "collinear-align-modes"
     ],
     "figure_ids": [
-      "alignleft",
-      "aligncenter",
-      "alignright",
-      "alignanchor",
-      "alignauto",
-      "frontlineargap"
+      "collinear-order-flip",
+      "collinear-named-gaps",
+      "collinear-length-mode",
+      "collinear-align-modes"
     ],
     "translation_key": "collinear-layout",
     "aliases": []
@@ -4701,18 +5524,110 @@
       "en": "Sequence grids and alignments"
     },
     "apis": [
+      "coord_grid",
       "geom_grid",
+      "as_ggchord_grid",
+      "as_ggchord_alignment",
       "geom_consensus",
-      "geom_logo",
-      "alignment_cells"
+      "geom_logo"
     ],
     "recipe_ids": [
       "grid-unaligned",
-      "grid-basic-alignment"
+      "grid-basic-alignment",
+      "grid-representation-modes"
     ],
     "figure_ids": [
       "grid-unaligned",
-      "grid-basic-alignment"
+      "grid-basic-alignment",
+      "grid-representation-modes"
+    ]
+  },
+  {
+    "slug": "grid-layout",
+    "id": "grid-layout",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "grid-layout.html",
+    "parent": "grid-guide",
+    "translation_key": "grid-layout",
+    "aliases": [],
+    "title": {
+      "zh": "行顺序、折行、间隙与进化支分组",
+      "en": "Row order, wrapping, gaps and sequence groups"
+    },
+    "apis": [
+      "layout_grid",
+      "seq_groups",
+      "geom_seq_group_label",
+      "coord_grid"
+    ],
+    "recipe_ids": [
+      "grid-order-wrap",
+      "grid-groups-gap"
+    ],
+    "figure_ids": [
+      "grid-order-wrap",
+      "grid-groups-gap"
+    ]
+  },
+  {
+    "slug": "grid-spaces",
+    "id": "grid-spaces",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "grid-spaces.html",
+    "parent": "grid-guide",
+    "translation_key": "grid-spaces",
+    "aliases": [],
+    "title": {
+      "zh": "列空间、源空间与跨空位坐标反查",
+      "en": "Column space vs. source space and lookup"
+    },
+    "apis": [
+      "map_alignment_position",
+      "alignment_cells",
+      "geom_feature",
+      "coord_grid"
+    ],
+    "recipe_ids": [
+      "grid-column-vs-source",
+      "grid-map-query"
+    ],
+    "figure_ids": [
+      "grid-column-vs-source",
+      "grid-map-query"
+    ]
+  },
+  {
+    "slug": "grid-palettes",
+    "id": "grid-palettes",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "grid-palettes.html",
+    "parent": "grid-guide",
+    "translation_key": "grid-palettes",
+    "aliases": [],
+    "title": {
+      "zh": "残基字母表、内置色板与砖字拆层",
+      "en": "Residue alphabets, palettes and split layers"
+    },
+    "apis": [
+      "scale_fill_residue",
+      "scale_colour_residue",
+      "pal_residue",
+      "geom_residue_tile",
+      "geom_residue_text"
+    ],
+    "recipe_ids": [
+      "grid-dna-palettes",
+      "grid-aa-palettes"
+    ],
+    "figure_ids": [
+      "grid-dna-palettes",
+      "grid-aa-palettes"
     ]
   },
   {
@@ -4726,22 +5641,28 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "zh": "双链配对与酶切视图",
-      "en": "Double-stranded pairs and cuts"
+      "zh": "双链配对、极性与交错切口",
+      "en": "Paired duplex strands and staggered cuts"
     },
     "apis": [
       "layout_pair",
-      "coord_collinear",
-      "geom_seq",
+      "as_ggchord_residues",
+      "geom_residue",
       "geom_cuts",
-      "geom_feature",
-      "annotation_seq_ends"
+      "annotation_seq_ends",
+      "geom_primer"
     ],
     "recipe_ids": [
-      "collinear-pair-strands"
+      "collinear-pair-strands",
+      "collinear-pair-order",
+      "collinear-pair-features",
+      "collinear-pair-mismatch"
     ],
     "figure_ids": [
-      "collinear-pair-strands"
+      "collinear-pair-strands",
+      "collinear-pair-order",
+      "collinear-pair-features",
+      "collinear-pair-mismatch"
     ]
   },
   {
@@ -4759,18 +5680,84 @@
       "en": "Multi-ring circular comparisons"
     },
     "apis": [
-      "coord_circular",
       "layout_ring",
       "layout_sequences",
       "seq_groups",
-      "geom_link_ribbon",
-      "geom_track_col"
+      "coord_circular",
+      "geom_link_ribbon"
     ],
     "recipe_ids": [
-      "circular-multi-ring"
+      "circular-multi-ring",
+      "circular-three-rings",
+      "circular-ring-gap-header"
     ],
     "figure_ids": [
-      "circular-multi-ring"
+      "circular-multi-ring",
+      "circular-three-rings",
+      "circular-ring-gap-header"
+    ]
+  },
+  {
+    "slug": "circular-ring-tracks",
+    "id": "circular-ring-tracks",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "circular-ring-tracks.html",
+    "parent": "circular",
+    "translation_key": "circular-ring-tracks",
+    "aliases": [],
+    "title": {
+      "zh": "分环轨带、双侧模块与径向净距",
+      "en": "Per-ring tracks, two-sided cassettes and spacing"
+    },
+    "apis": [
+      "layout_ring",
+      "layout_track",
+      "position_offset_ends",
+      "geom_track_area",
+      "geom_track_col",
+      "scale_for"
+    ],
+    "recipe_ids": [
+      "circular-ring-scoped-tracks",
+      "circular-two-sided-cassettes"
+    ],
+    "figure_ids": [
+      "circular-ring-scoped-tracks",
+      "circular-two-sided-cassettes"
+    ]
+  },
+  {
+    "slug": "circular-workflow",
+    "id": "circular-workflow",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "circular-workflow.html",
+    "parent": "circular",
+    "translation_key": "circular-workflow",
+    "aliases": [],
+    "title": {
+      "zh": "序列比较、主题风格与真实文件工作流",
+      "en": "Sequence comparison, themes and real file workflows"
+    },
+    "apis": [
+      "find_kmer_matches",
+      "find_restriction_sites",
+      "find_primer_bindings",
+      "read_fasta_lengths",
+      "theme_ggchord_plasmid"
+    ],
+    "recipe_ids": [
+      "circular-kmer-compare",
+      "circular-themes-compare",
+      "circular-workflow-files"
+    ],
+    "figure_ids": [
+      "circular-kmer-compare",
+      "circular-themes-compare",
+      "circular-workflow-files"
     ]
   },
   {
@@ -4821,17 +5808,106 @@
       "en": "Tracks, cuts and arcs on a grid"
     },
     "apis": [
-      "coord_grid",
-      "geom_grid",
-      "geom_track_col",
+      "geom_feature",
       "geom_cuts",
-      "geom_link_line"
+      "geom_link_line",
+      "geom_link_ribbon",
+      "geom_site",
+      "coord_grid"
     ],
     "recipe_ids": [
-      "grid-cuts-arcs"
+      "grid-cuts-arcs",
+      "grid-cross-row-links"
     ],
     "figure_ids": [
-      "grid-cuts-arcs"
+      "grid-cuts-arcs",
+      "grid-cross-row-links"
+    ]
+  },
+  {
+    "slug": "grid-tracks",
+    "id": "grid-tracks",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "grid-tracks.html",
+    "parent": "grid-guide",
+    "translation_key": "grid-tracks",
+    "aliases": [],
+    "title": {
+      "zh": "四侧轨带：上、下、左、右独立定量与注释",
+      "en": "Four-side tracks: top, bottom, left and right"
+    },
+    "apis": [
+      "layout_track",
+      "geom_track_col",
+      "geom_track_tile",
+      "alignment_statistics",
+      "scale_for"
+    ],
+    "recipe_ids": [
+      "grid-top-bottom-tracks",
+      "grid-left-right-tracks"
+    ],
+    "figure_ids": [
+      "grid-top-bottom-tracks",
+      "grid-left-right-tracks"
+    ]
+  },
+  {
+    "slug": "grid-zoom-themes",
+    "id": "grid-zoom-themes",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "grid-zoom-themes.html",
+    "parent": "grid-guide",
+    "translation_key": "grid-zoom-themes",
+    "aliases": [],
+    "title": {
+      "zh": "视口放大、预设主题与布局诊断",
+      "en": "Viewport zoom, themes and diagnostics"
+    },
+    "apis": [
+      "coord_grid",
+      "theme_ggchord_minimal",
+      "theme_ggchord_publication",
+      "theme_ggchord_dark",
+      "diagnose_ggchord"
+    ],
+    "recipe_ids": [
+      "grid-themes-compare"
+    ],
+    "figure_ids": [
+      "grid-themes-compare"
+    ]
+  },
+  {
+    "slug": "grid-workflow",
+    "id": "grid-workflow",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "grid-workflow.html",
+    "parent": "grid-guide",
+    "translation_key": "grid-workflow",
+    "aliases": [],
+    "title": {
+      "zh": "真实比对 FASTA 文件工作流",
+      "en": "Real aligned FASTA workflows"
+    },
+    "apis": [
+      "read_aligned_fasta",
+      "as_ggchord_alignment",
+      "alignment_statistics",
+      "geom_logo",
+      "geom_consensus"
+    ],
+    "recipe_ids": [
+      "grid-from-fasta"
+    ],
+    "figure_ids": [
+      "grid-from-fasta"
     ]
   },
   {
@@ -4874,22 +5950,32 @@
     "aliases": [],
     "group": "plots",
     "module": "plots",
-    "parent": "chord",
+    "parent": "installation",
     "title": {
-      "zh": "高密连线聚合、序列分组与自动排布",
-      "en": "Bundling dense links, sequence groups and layout"
+      "zh": "自动减交叉、筛选、聚合与分组",
+      "en": "Crossing reduction, filtering, bundling, and groups"
     },
     "apis": [
+      "suggest_sequence_layout",
+      "filter_ggchord_links",
+      "deduplicate_ggchord_links",
       "stat_link_bundle",
       "stat_link_density",
       "seq_groups",
-      "geom_seq_group_label",
-      "geom_seq_break",
-      "position_offset_ends",
-      "suggest_sequence_layout"
+      "geom_seq_group_label"
     ],
-    "recipe_ids": [],
-    "figure_ids": []
+    "recipe_ids": [
+      "chord-auto-order-compare",
+      "chord-filter-dedup",
+      "chord-bundle-density",
+      "chord-groups-brackets"
+    ],
+    "figure_ids": [
+      "chord-auto-order-compare",
+      "chord-filter-dedup",
+      "chord-bundle-density",
+      "chord-groups-brackets"
+    ]
   },
   {
     "slug": "collinear-alignment",
@@ -4900,28 +5986,29 @@
     "aliases": [],
     "group": "plots",
     "module": "plots",
-    "parent": "collinear",
+    "parent": "installation",
     "title": {
-      "zh": "竖向排布、对齐锚点与共享标尺",
-      "en": "Vertical rows, alignment anchors and shared scalebars"
+      "zh": "竖向分栏、锚点对齐与共享标尺",
+      "en": "Vertical columns, anchor alignment, and shared rulers"
     },
     "apis": [
       "coord_collinear",
       "guide_seq_axis",
       "annotation_seq_scalebar",
-      "annotation_seq_end_label",
       "annotation_seq_end_line",
-      "geom_seq_break"
+      "annotation_seq_end_label"
     ],
     "recipe_ids": [
       "collinear-vertical-anchor",
       "collinear-anchor-demo",
-      "collinear-shared-scalebar"
+      "collinear-shared-ruler",
+      "collinear-end-annotations"
     ],
     "figure_ids": [
       "collinear-vertical-anchor",
       "collinear-anchor-demo",
-      "collinear-shared-scalebar"
+      "collinear-shared-ruler",
+      "collinear-end-annotations"
     ]
   },
   {
@@ -4935,17 +6022,28 @@
     "module": "plots",
     "parent": "radial-synteny",
     "title": {
-      "zh": "辐条几何控制、分组扇区与外挂轨带",
-      "en": "Spoke geometry, grouped sectors and tracks"
+      "zh": "支系分组与定量轨带",
+      "en": "Clade groups and quantitative tracks"
     },
     "apis": [
       "coord_spokes",
+      "layout_sequences",
       "seq_groups",
       "layout_track",
-      "geom_track_area"
+      "geom_track_area",
+      "geom_track_bar",
+      "geom_track_tile"
     ],
-    "recipe_ids": [],
-    "figure_ids": []
+    "recipe_ids": [
+      "spokes-geometry-tracks",
+      "spokes-track-bar-tile",
+      "spokes-real-multitrack"
+    ],
+    "figure_ids": [
+      "spokes-geometry-tracks",
+      "spokes-track-bar-tile",
+      "spokes-real-multitrack"
+    ]
   },
   {
     "slug": "sankey-controls",
@@ -4958,16 +6056,29 @@
     "module": "plots",
     "parent": "sankey",
     "title": {
-      "zh": "水平双行、方向箭头端与单侧实例注释",
-      "en": "Horizontal banks, arrow tips and per-instance layers"
+      "zh": "聚合、路由、渐变、避让与单点连线",
+      "en": "Bundling, routes, gradients, avoidance and point links"
     },
     "apis": [
-      "coord_sankey",
+      "bundle_ggchord_links",
       "geom_link_ribbon",
-      "bundle_ggchord_links"
+      "geom_link_line",
+      "coord_sankey"
     ],
-    "recipe_ids": [],
-    "figure_ids": []
+    "recipe_ids": [
+      "sankey-horizontal-tips",
+      "sankey-ribbon-routes",
+      "sankey-gradient-tips",
+      "sankey-ribbon-avoid",
+      "sankey-point-links"
+    ],
+    "figure_ids": [
+      "sankey-horizontal-tips",
+      "sankey-ribbon-routes",
+      "sankey-gradient-tips",
+      "sankey-ribbon-avoid",
+      "sankey-point-links"
+    ]
   },
   {
     "slug": "dotplot-tracks",
@@ -4984,19 +6095,82 @@
       "en": "Grouped dot-plot matrices and k-mer tuning"
     },
     "apis": [
-      "layout_dotplot",
-      "find_kmer_matches",
-      "geom_dotplot_point",
-      "geom_dotplot_segment",
-      "geom_seq_group_label"
+      "ggchord_fusion",
+      "layout_fusion_grid",
+      "coord_collinear",
+      "layout_track",
+      "geom_track_area",
+      "coord_dotplot"
     ],
     "recipe_ids": [
       "dotplot-marginal-tracks",
-      "dotplot-fusion-marginal"
+      "dotplot-fusion-marginal",
+      "dotplot-fusion-dual-margin"
     ],
     "figure_ids": [
       "dotplot-marginal-tracks",
-      "dotplot-fusion-marginal"
+      "dotplot-fusion-marginal",
+      "dotplot-fusion-dual-margin"
+    ]
+  },
+  {
+    "slug": "dotplot-density",
+    "id": "dotplot-density",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-density.html",
+    "parent": "dotplot",
+    "translation_key": "dotplot-density",
+    "aliases": [],
+    "title": {
+      "zh": "防过绘、主题切换与坐标反查诊断",
+      "en": "Overplotting control, themes and diagnostics"
+    },
+    "apis": [
+      "diagnose_ggchord",
+      "map_ggchord_position",
+      "theme_ggchord_minimal",
+      "theme_ggchord_publication",
+      "theme_ggchord_dark"
+    ],
+    "recipe_ids": [
+      "dotplot-themes-compare",
+      "dotplot-diagnose-query"
+    ],
+    "figure_ids": [
+      "dotplot-themes-compare",
+      "dotplot-diagnose-query"
+    ]
+  },
+  {
+    "slug": "dotplot-workflow",
+    "id": "dotplot-workflow",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-workflow.html",
+    "parent": "dotplot",
+    "translation_key": "dotplot-workflow",
+    "aliases": [],
+    "title": {
+      "zh": "真实 BLAST、PAF 与 FASTA 文件工作流",
+      "en": "Real-file BLAST, PAF and FASTA workflows"
+    },
+    "apis": [
+      "read_blast",
+      "read_paf",
+      "read_fasta_lengths",
+      "read_aligned_fasta",
+      "coord_dotplot"
+    ],
+    "recipe_ids": [
+      "dotplot-from-files",
+      "dotplot-facets"
+    ],
+    "figure_ids": [
+      "dotplot-from-files",
+      "dotplot-facets"
     ]
   },
   {
@@ -5014,14 +6188,52 @@
       "en": "Protein alignments, reference diffs and logo methods"
     },
     "apis": [
-      "read_aligned_fasta",
       "geom_grid",
-      "scale_fill_residue",
+      "alignment_differences",
+      "geom_consensus",
       "geom_logo",
-      "geom_consensus"
+      "scale_fill_residue"
     ],
-    "recipe_ids": [],
-    "figure_ids": []
+    "recipe_ids": [
+      "grid-protein-diff",
+      "grid-diff-table",
+      "grid-logo-methods"
+    ],
+    "figure_ids": [
+      "grid-protein-diff",
+      "grid-diff-table",
+      "grid-logo-methods"
+    ]
+  },
+  {
+    "slug": "grid-logo-stats",
+    "id": "grid-logo-stats",
+    "group": "plots",
+    "module": "plots",
+    "kind": "tutorial",
+    "canonical_path": "grid-logo-stats.html",
+    "parent": "grid-guide",
+    "translation_key": "grid-logo-stats",
+    "aliases": [],
+    "title": {
+      "zh": "标识小样本校正、频数与香农保守度",
+      "en": "Logo scaling, frequencies and Shannon entropy"
+    },
+    "apis": [
+      "geom_logo",
+      "alignment_statistics",
+      "alignment_frequencies",
+      "geom_track_col",
+      "scale_for"
+    ],
+    "recipe_ids": [
+      "grid-logo-correction",
+      "grid-stats-bars"
+    ],
+    "figure_ids": [
+      "grid-logo-correction",
+      "grid-stats-bars"
+    ]
   },
   {
     "slug": "fusion-custom-layout",
@@ -5034,17 +6246,26 @@
     "module": "plots",
     "parent": "fusion",
     "title": {
-      "zh": "自由面板矩形定位与跨尺度桥接",
-      "en": "Custom panel rectangles and multi-scale bridges"
+      "zh": "自定义面板矩形与画中画布局",
+      "en": "Custom panel rectangles and insets"
     },
     "apis": [
       "layout_fusion",
       "ggchord_fusion",
       "geom_link_ribbon",
-      "fusion_magnify_auto"
+      "fusion_magnify_manual",
+      "coord_chord",
+      "coord_collinear",
+      "coord_circular"
     ],
-    "recipe_ids": [],
-    "figure_ids": []
+    "recipe_ids": [
+      "fusion-custom-panels",
+      "fusion-inset-overlay"
+    ],
+    "figure_ids": [
+      "fusion-custom-panels",
+      "fusion-inset-overlay"
+    ]
   },
   {
     "slug": "sequence-biology",
@@ -5110,6 +6331,645 @@
       "scales_ggchord"
     ],
     "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "chord-layout",
+    "id": "chord-layout",
+    "kind": "tutorial",
+    "canonical_path": "chord-layout.html",
+    "translation_key": "chord-layout",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "环序、方向、间隙与弧长模式",
+      "en": "Ring order, orientation, gaps, and arc lengths"
+    },
+    "apis": [
+      "layout_sequences",
+      "coord_chord",
+      "geom_seq_arrow",
+      "geom_seq_label"
+    ],
+    "recipe_ids": [
+      "chord-start-direction",
+      "chord-order-flip",
+      "chord-named-gaps",
+      "chord-length-mode"
+    ],
+    "figure_ids": [
+      "chord-start-direction",
+      "chord-order-flip",
+      "chord-named-gaps",
+      "chord-length-mode"
+    ]
+  },
+  {
+    "slug": "chord-backbones-axes",
+    "id": "chord-backbones-axes",
+    "kind": "tutorial",
+    "canonical_path": "chord-backbones-axes.html",
+    "translation_key": "chord-backbones-axes",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "序列骨架与弧形坐标轴",
+      "en": "Sequence backbones and curved coordinate axes"
+    },
+    "apis": [
+      "geom_seq",
+      "geom_seq_arrow",
+      "scale_seq_continuous",
+      "guide_seq_axis"
+    ],
+    "recipe_ids": [
+      "chord-backbone-shapes",
+      "chord-axis-sides",
+      "chord-axis-orientation",
+      "chord-axis-subset"
+    ],
+    "figure_ids": [
+      "chord-backbone-shapes",
+      "chord-axis-sides",
+      "chord-axis-orientation",
+      "chord-axis-subset"
+    ]
+  },
+  {
+    "slug": "chord-windows",
+    "id": "chord-windows",
+    "kind": "tutorial",
+    "canonical_path": "chord-windows.html",
+    "translation_key": "chord-windows",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "显示窗口、断口与重复展示实例",
+      "en": "Display windows, breaks, and repeated instances"
+    },
+    "apis": [
+      "layout_sequences",
+      "geom_seq_break",
+      "focus_ggchord_data",
+      "map_ggchord_position"
+    ],
+    "recipe_ids": [
+      "chord-window-crop",
+      "chord-break-shapes",
+      "chord-repeated-instances",
+      "chord-real-locus-window"
+    ],
+    "figure_ids": [
+      "chord-window-crop",
+      "chord-break-shapes",
+      "chord-repeated-instances",
+      "chord-real-locus-window"
+    ]
+  },
+  {
+    "slug": "chord-ribbons",
+    "id": "chord-ribbons",
+    "kind": "tutorial",
+    "canonical_path": "chord-ribbons.html",
+    "translation_key": "chord-ribbons",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "连带、倒位、路径与点连接",
+      "en": "Ribbons, inversions, routing, and point links"
+    },
+    "apis": [
+      "geom_link_ribbon",
+      "geom_link_line",
+      "position_offset_ends"
+    ],
+    "recipe_ids": [
+      "chord-ribbon-inversion",
+      "chord-ribbon-routes",
+      "chord-ribbon-avoid",
+      "chord-ribbon-gradient-tips",
+      "chord-point-links"
+    ],
+    "figure_ids": [
+      "chord-ribbon-inversion",
+      "chord-ribbon-routes",
+      "chord-ribbon-avoid",
+      "chord-ribbon-gradient-tips",
+      "chord-point-links"
+    ]
+  },
+  {
+    "slug": "chord-tracks",
+    "id": "chord-tracks",
+    "kind": "tutorial",
+    "canonical_path": "chord-tracks.html",
+    "translation_key": "chord-tracks",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "定量轨带与覆盖度环",
+      "en": "Quantitative tracks and coverage rings"
+    },
+    "apis": [
+      "layout_track",
+      "geom_track_area",
+      "geom_track_line",
+      "geom_track_bar",
+      "geom_track_tile",
+      "stat_coverage"
+    ],
+    "recipe_ids": [
+      "chord-track-area-line",
+      "chord-track-bar-tile",
+      "chord-track-coverage",
+      "chord-real-multitrack"
+    ],
+    "figure_ids": [
+      "chord-track-area-line",
+      "chord-track-bar-tile",
+      "chord-track-coverage",
+      "chord-real-multitrack"
+    ]
+  },
+  {
+    "slug": "chord-scales-themes",
+    "id": "chord-scales-themes",
+    "kind": "tutorial",
+    "canonical_path": "chord-scales-themes.html",
+    "translation_key": "chord-scales-themes",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "局部标度、图例与主题",
+      "en": "Scoped scales, legends, and themes"
+    },
+    "apis": [
+      "scale_for",
+      "scale_fill_identity_pct",
+      "scale_fill_strand",
+      "scale_colour_sequence",
+      "theme_ggchord_minimal",
+      "theme_ggchord_publication",
+      "theme_ggchord_dark"
+    ],
+    "recipe_ids": [
+      "chord-scoped-scales",
+      "chord-identity-guides",
+      "chord-legend-clean",
+      "chord-themes-compare"
+    ],
+    "figure_ids": [
+      "chord-scoped-scales",
+      "chord-identity-guides",
+      "chord-legend-clean",
+      "chord-themes-compare"
+    ]
+  },
+  {
+    "slug": "chord-workflow",
+    "id": "chord-workflow",
+    "kind": "tutorial",
+    "canonical_path": "chord-workflow.html",
+    "translation_key": "chord-workflow",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "文件读入、蛋白单位、分面与布局诊断",
+      "en": "Files, protein units, facets, and layout diagnostics"
+    },
+    "apis": [
+      "read_gff3",
+      "read_blast",
+      "facet_wrap",
+      "measure_ggchord_layout",
+      "diagnose_ggchord",
+      "map_ggchord_position"
+    ],
+    "recipe_ids": [
+      "chord-from-files",
+      "chord-protein-aa",
+      "chord-facets",
+      "chord-diagnose-query"
+    ],
+    "figure_ids": [
+      "chord-from-files",
+      "chord-protein-aa",
+      "chord-facets",
+      "chord-diagnose-query"
+    ]
+  },
+  {
+    "slug": "collinear-windows",
+    "id": "collinear-windows",
+    "kind": "tutorial",
+    "canonical_path": "collinear-windows.html",
+    "translation_key": "collinear-windows",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "显示窗口、同行多段与断口",
+      "en": "Display windows, multi-segment rows, and breaks"
+    },
+    "apis": [
+      "layout_sequences",
+      "geom_seq_break",
+      "focus_ggchord_data",
+      "map_ggchord_position"
+    ],
+    "recipe_ids": [
+      "collinear-window-crop",
+      "collinear-segment-gap",
+      "collinear-repeated-instances",
+      "collinear-real-locus-window"
+    ],
+    "figure_ids": [
+      "collinear-window-crop",
+      "collinear-segment-gap",
+      "collinear-repeated-instances",
+      "collinear-real-locus-window"
+    ]
+  },
+  {
+    "slug": "collinear-ribbons",
+    "id": "collinear-ribbons",
+    "kind": "tutorial",
+    "canonical_path": "collinear-ribbons.html",
+    "translation_key": "collinear-ribbons",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "连带、倒位、跨行路由与点连接",
+      "en": "Ribbons, inversions, cross-row routing, and point links"
+    },
+    "apis": [
+      "geom_link_ribbon",
+      "geom_link_line",
+      "position_offset_ends"
+    ],
+    "recipe_ids": [
+      "collinear-ribbon-inversion",
+      "collinear-ribbon-routes",
+      "collinear-cross-row",
+      "collinear-ribbon-gradient-tips",
+      "collinear-point-links"
+    ],
+    "figure_ids": [
+      "collinear-ribbon-inversion",
+      "collinear-ribbon-routes",
+      "collinear-cross-row",
+      "collinear-ribbon-gradient-tips",
+      "collinear-point-links"
+    ]
+  },
+  {
+    "slug": "collinear-features",
+    "id": "collinear-features",
+    "kind": "tutorial",
+    "canonical_path": "collinear-features.html",
+    "translation_key": "collinear-features",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "基因、转录本外显子、阅读框与结构域",
+      "en": "Genes, transcripts, reading frames, and domains"
+    },
+    "apis": [
+      "geom_gene",
+      "geom_feature",
+      "geom_primer",
+      "geom_seq_region",
+      "geom_site",
+      "position_lanes_transcript",
+      "position_lanes_frame",
+      "position_follow",
+      "position_spread"
+    ],
+    "recipe_ids": [
+      "collinear-lane-transcripts",
+      "collinear-lane-frames",
+      "collinear-follow-domains",
+      "collinear-primers-regions-sites"
+    ],
+    "figure_ids": [
+      "collinear-lane-transcripts",
+      "collinear-lane-frames",
+      "collinear-follow-domains",
+      "collinear-primers-regions-sites"
+    ]
+  },
+  {
+    "slug": "collinear-labels",
+    "id": "collinear-labels",
+    "kind": "tutorial",
+    "canonical_path": "collinear-labels.html",
+    "translation_key": "collinear-labels",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "行名标签、精选绑定与肘形引线",
+      "en": "Row labels, gene callouts, and elbow leaders"
+    },
+    "apis": [
+      "geom_seq_label",
+      "geom_gene_label",
+      "label_fixed",
+      "label_repel"
+    ],
+    "recipe_ids": [
+      "collinear-seq-label-anchors",
+      "collinear-label-subset",
+      "collinear-label-repel-elbow",
+      "collinear-label-auto-linetype"
+    ],
+    "figure_ids": [
+      "collinear-seq-label-anchors",
+      "collinear-label-subset",
+      "collinear-label-repel-elbow",
+      "collinear-label-auto-linetype"
+    ]
+  },
+  {
+    "slug": "collinear-tracks",
+    "id": "collinear-tracks",
+    "kind": "tutorial",
+    "canonical_path": "collinear-tracks.html",
+    "translation_key": "collinear-tracks",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "线性定量轨带与覆盖度曲线",
+      "en": "Linear quantitative tracks and coverage profiles"
+    },
+    "apis": [
+      "layout_track",
+      "geom_track_area",
+      "geom_track_line",
+      "geom_track_bar",
+      "geom_track_tile",
+      "geom_track_col",
+      "stat_coverage"
+    ],
+    "recipe_ids": [
+      "collinear-track-area-line",
+      "collinear-track-bar-tile",
+      "collinear-track-coverage",
+      "collinear-real-multitrack"
+    ],
+    "figure_ids": [
+      "collinear-track-area-line",
+      "collinear-track-bar-tile",
+      "collinear-track-coverage",
+      "collinear-real-multitrack"
+    ]
+  },
+  {
+    "slug": "collinear-scales-themes",
+    "id": "collinear-scales-themes",
+    "kind": "tutorial",
+    "canonical_path": "collinear-scales-themes.html",
+    "translation_key": "collinear-scales-themes",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "局部标度、图例与主题",
+      "en": "Scoped scales, legends, and publication themes"
+    },
+    "apis": [
+      "scale_for",
+      "scale_fill_identity_pct",
+      "scale_fill_strand",
+      "scale_colour_sequence",
+      "theme_ggchord_minimal",
+      "theme_ggchord_publication",
+      "theme_ggchord_dark"
+    ],
+    "recipe_ids": [
+      "collinear-scoped-scales",
+      "collinear-identity-guides",
+      "collinear-legend-clean",
+      "collinear-themes-compare"
+    ],
+    "figure_ids": [
+      "collinear-scoped-scales",
+      "collinear-identity-guides",
+      "collinear-legend-clean",
+      "collinear-themes-compare"
+    ]
+  },
+  {
+    "slug": "collinear-density",
+    "id": "collinear-density",
+    "kind": "tutorial",
+    "canonical_path": "collinear-density.html",
+    "translation_key": "collinear-density",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "自动减交叉、筛选、聚合与分组",
+      "en": "Crossing reduction, filtering, bundling, and groups"
+    },
+    "apis": [
+      "suggest_sequence_layout",
+      "filter_ggchord_links",
+      "deduplicate_ggchord_links",
+      "stat_link_bundle",
+      "stat_link_density",
+      "seq_groups",
+      "geom_seq_group_label"
+    ],
+    "recipe_ids": [
+      "collinear-auto-order-compare",
+      "collinear-filter-dedup",
+      "collinear-bundle-density",
+      "collinear-groups-brackets"
+    ],
+    "figure_ids": [
+      "collinear-auto-order-compare",
+      "collinear-filter-dedup",
+      "collinear-bundle-density",
+      "collinear-groups-brackets"
+    ]
+  },
+  {
+    "slug": "collinear-workflow",
+    "id": "collinear-workflow",
+    "kind": "tutorial",
+    "canonical_path": "collinear-workflow.html",
+    "translation_key": "collinear-workflow",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "文件读入、蛋白单位、分面与布局诊断",
+      "en": "Files, protein units, facets, and layout diagnostics"
+    },
+    "apis": [
+      "read_gff3",
+      "read_blast",
+      "facet_wrap",
+      "measure_ggchord_layout",
+      "diagnose_ggchord",
+      "map_ggchord_position"
+    ],
+    "recipe_ids": [
+      "collinear-from-files",
+      "collinear-protein-aa",
+      "collinear-facets",
+      "collinear-diagnose-query"
+    ],
+    "figure_ids": [
+      "collinear-from-files",
+      "collinear-protein-aa",
+      "collinear-facets",
+      "collinear-diagnose-query"
+    ]
+  },
+  {
+    "slug": "fusion-grid-layout",
+    "id": "fusion-grid-layout",
+    "kind": "tutorial",
+    "canonical_path": "fusion-grid-layout.html",
+    "translation_key": "fusion-grid-layout",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "fusion",
+    "title": {
+      "zh": "使用网格分配面板空间",
+      "en": "Allocate panels on a grid"
+    },
+    "apis": [
+      "layout_fusion_grid",
+      "ggchord_fusion",
+      "coord_chord",
+      "coord_collinear",
+      "geom_seq_arrow",
+      "geom_link_ribbon"
+    ],
+    "recipe_ids": [
+      "fusion-grid-design",
+      "fusion-grid-weights-gap"
+    ],
+    "figure_ids": [
+      "fusion-grid-design",
+      "fusion-grid-weights-gap"
+    ]
+  },
+  {
+    "slug": "fusion-nested",
+    "id": "fusion-nested",
+    "kind": "tutorial",
+    "canonical_path": "fusion-nested.html",
+    "translation_key": "fusion-nested",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "fusion",
+    "title": {
+      "zh": "嵌套组合多级 Fusion 面板树",
+      "en": "Compose nested Fusion trees"
+    },
+    "apis": [
+      "ggchord_fusion",
+      "layout_fusion_grid",
+      "geom_link_ribbon",
+      "coord_chord",
+      "coord_spokes",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "fusion-nested-tree"
+    ],
+    "figure_ids": [
+      "fusion-nested-tree"
+    ]
+  },
+  {
+    "slug": "fusion-magnify-coords",
+    "id": "fusion-magnify-coords",
+    "kind": "tutorial",
+    "canonical_path": "fusion-magnify-coords.html",
+    "translation_key": "fusion-magnify-coords",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "fusion",
+    "title": {
+      "zh": "跨坐标系放大与窗口边距扩展",
+      "en": "Cross-coordinate magnification and padding"
+    },
+    "apis": [
+      "fusion_magnify_auto",
+      "coord_chord",
+      "coord_spokes",
+      "coord_collinear",
+      "coord_circular",
+      "layout_fusion_grid",
+      "geom_gene"
+    ],
+    "recipe_ids": [
+      "fusion-magnify-padding",
+      "fusion-magnify-coords"
+    ],
+    "figure_ids": [
+      "fusion-magnify-padding",
+      "fusion-magnify-coords"
+    ]
+  },
+  {
+    "slug": "fusion-workflow",
+    "id": "fusion-workflow",
+    "kind": "tutorial",
+    "canonical_path": "fusion-workflow.html",
+    "translation_key": "fusion-workflow",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "fusion",
+    "title": {
+      "zh": "多视图诊断、布局导出与印刷尺寸",
+      "en": "Diagnostics, export and print sizing"
+    },
+    "apis": [
+      "diagnose_ggchord",
+      "export_ggchord_layout",
+      "view_ggchord",
+      "render_policy",
+      "fusion_magnify_auto",
+      "ggchord_fusion"
+    ],
+    "recipe_ids": [
+      "fusion-diagnose-query"
+    ],
     "figure_ids": []
   }
 ]

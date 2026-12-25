@@ -1065,17 +1065,6 @@
       "en": "Chord diagram ordered by suggest_sequence_layout(), summarizing dense hits with stat_link_bundle() and stat_link_density()."
     }
   },
-  "chord-groups-breaks": {
-    "kind": "plot",
-    "width": 8.2,
-    "height": 7.8,
-    "dpi": 144,
-    "background": "#FFFCF5",
-    "caption": {
-      "zh": "带分组括号标题（geom_seq_group_label()）、断轴记号（geom_seq_break()）与连带端点偏置的分组弦图。",
-      "en": "Grouped chord diagram with clade brackets (geom_seq_group_label()), break marks (geom_seq_break()) and offset ribbon ends."
-    }
-  },
   "collinear-vertical-anchor": {
     "kind": "plot",
     "width": 7.8,
@@ -1085,17 +1074,6 @@
     "caption": {
       "zh": "竖向共线性布局（axis = \"y\"），配弯曲连带与 5'/3' 序列端点标记。",
       "en": "Vertical collinear layout (axis = \"y\") with curved ribbons and 5'/3' terminal end caps and labels."
-    }
-  },
-  "collinear-shared-scalebar": {
-    "kind": "plot",
-    "width": 8.8,
-    "height": 5.5,
-    "dpi": 144,
-    "background": "#FFFCF5",
-    "caption": {
-      "zh": "起点对齐的共线性行，共享底部单一标尺（placement = \"shared\"）、5 kb 比例尺与锯齿断轴记号。",
-      "en": "Start-aligned collinear rows sharing one bottom coordinate ruler (placement = \"shared\"), a 5 kb scalebar and zigzag break marks."
     }
   },
   "spokes-geometry-tracks": {
@@ -1389,6 +1367,2251 @@
     "caption": {
       "zh": "Phage_A 被拆分为带断口标记的两段显示窗口，Phage_B 在不改变源坐标的前提下反向展示。",
       "en": "Phage_A is split into two display windows separated by a break mark, while Phage_B is reversed without altering source coordinates."
+    }
+  },
+  "start-asymmetric": {
+    "kind": "plot",
+    "width": 7,
+    "height": 6,
+    "dpi": 144,
+    "caption": {
+      "zh": "将 A 端的 end 从 40 改为 50 后，只有 A 端连带展宽至 31 bp，B 端仍锚定在 21 bp。",
+      "en": "Extending end from 40 to 50 widens only the A ribbon edge to 31 bp while B remains anchored at 21 bp."
+    }
+  },
+  "start-canonical-vs-plain": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "左图使用规范 S3 表自动携带结构角色；右图使用普通 data.frame 并通过 aes() 显式映射列名。",
+      "en": "Canonical S3 tables infer structural roles automatically (left); plain data frames require explicit aes() mappings (right)."
+    }
+  },
+  "chord-multi-span": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "连接 A、B、C 三条序列的三条不同宽度比对连带，展示按长度比例分配的弧长。",
+      "en": "Three alignments of different widths connecting A, B, and C, demonstrating proportional arc lengths."
+    }
+  },
+  "chord-start-direction": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "并排对比 start_angle = 0（12 点方向）、90（3 点方向）以及逆时针 direction = -1。",
+      "en": "Side-by-side comparison of start_angle = 0 (12 o'clock), 90 (3 o'clock), and counter-clockwise direction = -1."
+    }
+  },
+  "chord-order-flip": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过重排序列顺序并设置 orientation = -1 翻转链向以解开交叉连带。",
+      "en": "Reordering sequences and reversing orientation = -1 to untangle crossing ribbons."
+    }
+  },
+  "chord-named-gaps": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "均匀角距与按相邻序列对命名的定制间隙对比。",
+      "en": "Uniform angular gaps versus per-gap named spacing between adjacent sequence pairs."
+    }
+  },
+  "chord-length-mode": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "长度比 10:1 的序列上，按真实比例缩放弧长与等弧长模式对比。",
+      "en": "Proportional arc scaling versus equal arc lengths on sequences spanning a 10:1 length ratio."
+    }
+  },
+  "chord-radius-named": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "统一圆环半径与按 seq_id 逐序列调整焦点半径对比。",
+      "en": "Uniform ring radius versus per-sequence named radius pulling one focal sequence outward or inward."
+    }
+  },
+  "chord-curvature-spectrum": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "曲率从内凹 curvature = -0.7、平直 0 到外凸 1.0 的连续演变。",
+      "en": "Visual progression from concave curvature = -0.7 through flat 0 to convex 1.0."
+    }
+  },
+  "chord-mixed-geometry": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "逐序列混合半径与带符号曲率，为圆内交叉连带留出呼吸空间。",
+      "en": "Mixed per-sequence radius and signed curvature opening interior space for crossing ribbons."
+    }
+  },
+  "chord-focal-thickness": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "用更宽的实心带状骨架突出焦点基因组，搭配较细的伙伴序列。",
+      "en": "Visual hierarchy emphasizing a focal genome with a wider band backbone and thinner partners."
+    }
+  },
+  "chord-backbone-shapes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 7.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "四种骨架形态对比：单线、实心带、双线轨以及带均匀方向标记的箭头。",
+      "en": "Four backbone geometries: single line, filled band, double rail, and arrow with repeated direction markers."
+    }
+  },
+  "chord-axis-sides": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "坐标标尺置于外侧（positive）、内侧（negative）或通过 guide = \"none\" 隐藏。",
+      "en": "Coordinate rulers placed outside (positive), inside (negative), or hidden via guide = \"none\"."
+    }
+  },
+  "chord-axis-orientation": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "带千分位格式的刻度文字水平、切线平行（parallel）与径向垂直（perpendicular）方向对比。",
+      "en": "Tick text oriented horizontally, tangentially (parallel), or radially (perpendicular) with comma formatting."
+    }
+  },
+  "chord-axis-subset": {
+    "kind": "plot",
+    "width": 7.2,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "仅在焦点序列上显示并单独定制样式的局部坐标轴。",
+      "en": "Showing a styled local coordinate axis exclusively on the focal sequence."
+    }
+  },
+  "chord-window-crop": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "完整参考全长与保留原始源坐标并标注断口的焦点显示窗口对比。",
+      "en": "Full reference lengths versus a cropped focus window preserving original source coordinates and adding break marks."
+    }
+  },
+  "chord-break-shapes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "自动出现在真实省略接缝处的三种断口样式：slash、double_slash 与 zigzag。",
+      "en": "Three break mark styles (slash, double_slash, zigzag) placed automatically at genuine omitted window junctions."
+    }
+  },
+  "chord-repeated-instances": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 instance_id 与 instance_id2 无歧义区分参考序列 A 的两份展示副本。",
+      "en": "Two displayed copies of reference A resolved unambiguously through instance_id and instance_id2."
+    }
+  },
+  "chord-real-locus-window": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "真实噬菌体基因组 MT108731.1 与 MT118296.1 同源热区的显示窗口比较图。",
+      "en": "Windowed comparison of homologous loci between real bacteriophages MT108731.1 and MT118296.1."
+    }
+  },
+  "chord-ribbon-inversion": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "升序端点绘制正向平带（左）与反链倒位扭转连带（右）对比。",
+      "en": "Ascending coordinates producing a flat forward ribbon (left) versus a twisted reverse-strand inversion (right)."
+    }
+  },
+  "chord-ribbon-routes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "三种连带走线路径对比：curve、straight 与 shared。",
+      "en": "Three ribbon routing modes: curve, straight, and shared."
+    }
+  },
+  "chord-ribbon-avoid": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "紧贴零间距连带与平滑避让加径向端点内退效果对比。",
+      "en": "Tight zero-gap ribbons compared with smooth avoidance and radial endpoint insets."
+    }
+  },
+  "chord-ribbon-gradient-tips": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 fill_mode = \"endpoint\" 的双端渐变色带及方向箭头尖端。",
+      "en": "Endpoint colour gradients using fill_mode = \"endpoint\" with directional chevron tips."
+    }
+  },
+  "chord-point-links": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 geom_link_line() 与方向箭头连接的单碱基配对位点。",
+      "en": "Single-base paired positions connected with geom_link_line() and directional arrows."
+    }
+  },
+  "chord-lane-strategies": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "自动紧密分道与按功能分类分组分道对比。",
+      "en": "Automatic compact lane packing compared against category-grouped lanes."
+    }
+  },
+  "chord-regions-sites": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "半透明 seq_region 背景高亮带与径向散开的拥挤点位标记。",
+      "en": "Translucent seq_region background highlights paired with radially spread point sites."
+    }
+  },
+  "chord-custom-shapes": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "用 shape_spec() 定制的双色弯曲基因箭头。",
+      "en": "Two-tone curved gene arrows defined with shape_spec()."
+    }
+  },
+  "chord-seq-label-orient": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "相同圆弧上的三种序列名排布方向：tangent、normal 与 horizontal。",
+      "en": "Sequence label orientations: tangent, normal, and horizontal around identical arcs."
+    }
+  },
+  "chord-label-subset": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 feature_id 仅标注精选基因子集，同时完整保留其余编码箭头。",
+      "en": "Labeling a curated gene subset via feature_id while keeping unlabelled CDS arrows intact."
+    }
+  },
+  "chord-label-repel-elbow": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "固定偏移重叠撞字与带自动换行的肘形引线避让对比。",
+      "en": "Overlapping fixed offsets versus clean elbow-leader repulsion with text wrapping."
+    }
+  },
+  "chord-label-auto-linetype": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "真实噬菌体 CDS 的肘形引线标签及跨骨架自动虚线切换效果。",
+      "en": "Real phage CDS callouts with elbow leaders and automatic dashed crossing segments."
+    }
+  },
+  "chord-track-area-line": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "面积与折线几何共享同一外圈定量轨带与局部 Y 轴。",
+      "en": "Area and line geometries sharing one outer quantitative track and local Y axis."
+    }
+  },
+  "chord-track-bar-tile": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "围绕 50% 基线的外圈 GC% 柱形轨与内圈离散分类热图色环。",
+      "en": "Outer GC% bar track around a 50% baseline paired with an inner categorical tile ring."
+    }
+  },
+  "chord-track-coverage": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "由 stat_coverage() 从原始区间直接计算的分箱平均重叠深度。",
+      "en": "Binned mean interval depth computed directly from raw intervals by stat_coverage()."
+    }
+  },
+  "chord-real-multitrack": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "三条真实噬菌体基因组融合同源连带与外圈 5,000 bp CDS 覆盖度环。",
+      "en": "Three real phage genomes combining homology ribbons with an outer 5,000 bp CDS coverage ring."
+    }
+  },
+  "chord-scoped-scales": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 scale_for() 彻底隔离连续一致性填色、离散链向填色与轨带 Y 标度。",
+      "en": "Continuous ribbon identity fill, discrete gene strand fill, and track Y scale isolated via scale_for()."
+    }
+  },
+  "chord-identity-guides": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "阶梯式（binned = TRUE）与连续式（binned = FALSE）identity_pct 色条对比。",
+      "en": "Stepped (binned = TRUE) versus continuous (binned = FALSE) identity_pct colourbars."
+    }
+  },
+  "chord-legend-clean": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "用命名逻辑向量 show.legend 清除 Sequence 图例中的重复连带图符。",
+      "en": "Removing duplicate ribbon keys from the Sequence colour legend with a named show.legend vector."
+    }
+  },
+  "chord-themes-compare": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "并排对比 theme_ggchord_minimal()、theme_ggchord_publication() 与 theme_ggchord_dark()。",
+      "en": "Side-by-side comparison of theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "chord-auto-order-compare": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "打乱布局与 suggest_sequence_layout() 自动减交叉后的四噬菌体弦图对比。",
+      "en": "Scrambled four-phage layout compared with crossings reduced automatically by suggest_sequence_layout()."
+    }
+  },
+  "chord-filter-dedup": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "显式筛选与去重前后的比对条数直观对比。",
+      "en": "Explicit link filtering and deduplication comparing raw and retained hit counts."
+    }
+  },
+  "chord-groups-brackets": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 seq_groups()、更宽的 group_gap 与外围弧形括号标示进化支系。",
+      "en": "Clade grouping via seq_groups(), wider group_gap, and bracketed outer group labels."
+    }
+  },
+  "chord-from-files": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "直接从随包 GFF3 与 BLAST 文件读取并构建的弦图。",
+      "en": "Chord diagram constructed directly from bundled GFF3 and BLAST files."
+    }
+  },
+  "chord-protein-aa": {
+    "kind": "plot",
+    "width": 7.6,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用氨基酸残基坐标（seq_unit = \"aa\"）的原生蛋白质弦图。",
+      "en": "Native protein chord diagram using amino-acid residue coordinates (seq_unit = \"aa\")."
+    }
+  },
+  "chord-facets": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "按高一致性（>= 90%）与较低一致性（< 90%）分面展示的比对弦图。",
+      "en": "Alignments faceted into high-identity (>= 90%) and lower-identity (< 90%) panels."
+    }
+  },
+  "chord-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "zh": "实测物理布局诊断摘要以及 A 30 bp 与 B 40 bp 的精确坐标反查输出。",
+      "en": "Measured layout diagnostic summary and exact coordinate lookup output for A 30 bp and B 40 bp."
+    }
+  },
+  "collinear-multi-span": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "三条平行行（A、B、C）之间的三条不等宽同源比对连带。",
+      "en": "Three unequal alignments across three parallel rows (A, B, and C)."
+    }
+  },
+  "collinear-order-flip": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "原始行序与翻转中间行 B（orientation = -1）以解开交叉连带的对比。",
+      "en": "Original row order compared against flipping middle row B (orientation = -1) to untangle crossings."
+    }
+  },
+  "collinear-named-gaps": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "均匀物理毫米行距与逐行命名间距对比。",
+      "en": "Uniform physical mm row gaps versus per-row named spacing."
+    }
+  },
+  "collinear-length-mode": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "长度比 4:1 的序列上，按真实比例行宽与等宽行模式对比。",
+      "en": "Proportional row widths versus equal row widths on a 4:1 length ratio."
+    }
+  },
+  "collinear-align-modes": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "并排对比 align = \"start\"、\"center\" 与 \"end\"。",
+      "en": "Side-by-side comparison of align = \"start\", \"center\", and \"end\"."
+    }
+  },
+  "collinear-shared-ruler": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "单一共享坐标标尺（placement = \"shared\"）配合 200 bp 物理比例尺。",
+      "en": "Single shared coordinate ruler (placement = \"shared\") paired with a 200 bp physical scalebar."
+    }
+  },
+  "collinear-end-annotations": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "末端封口线与随行方向自动翻转的 5'/3' 极性标签。",
+      "en": "Terminal end-caps and automatic 5'/3' polarity labels tracking row orientation."
+    }
+  },
+  "collinear-window-crop": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "完整参考全长与保留原始坐标并标注双斜线断口的显示窗口对比。",
+      "en": "Full reference lengths versus a cropped window preserving original coordinates with double-slash breaks."
+    }
+  },
+  "collinear-segment-gap": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "序列 A 的两个不连续窗口通过 row_id 与 segment_gap 共享同一行并标注锯齿断口。",
+      "en": "Two non-contiguous windows of sequence A sharing one row via row_id and segment_gap with zigzag breaks."
+    }
+  },
+  "collinear-repeated-instances": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 instance_id 与 instance_id2 无歧义区分参考 A 的正反两份副本。",
+      "en": "Forward and reversed display copies of reference A resolved through instance_id and instance_id2."
+    }
+  },
+  "collinear-real-locus-window": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "真实噬菌体基因组 MT108731.1 与 MT118296.1 同源热区的显示窗口比较图。",
+      "en": "Windowed comparison of homologous loci between real bacteriophages MT108731.1 and MT118296.1."
+    }
+  },
+  "collinear-pair-order": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 layout_pair(order = ...) 交换双链上下显示顺序。",
+      "en": "Swapping top and bottom duplex strands via layout_pair(order = ...)."
+    }
+  },
+  "collinear-pair-features": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 pair_member 显式挂载到双链不同成员的正反向 PCR 引物。",
+      "en": "Forward and reverse PCR primers explicitly assigned to duplex strands via pair_member."
+    }
+  },
+  "collinear-pair-mismatch": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "实测错配 DNA 双链并在第 6 位标出 G:A 错配位点。",
+      "en": "Explicit mismatched DNA duplex with a flagged G:A mismatch site at position 6."
+    }
+  },
+  "collinear-ribbon-inversion": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "升序端点绘制正向平带（左）与反链倒位扭转连带（右）对比。",
+      "en": "Flat forward ribbon (left) versus twisted reverse-strand inversion (right) with ascending coordinates."
+    }
+  },
+  "collinear-ribbon-routes": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "三种线性连带路径对比：curve、straight 与 shared。",
+      "en": "Three linear ribbon routing modes: curve, straight, and shared."
+    }
+  },
+  "collinear-cross-row": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "实线相邻行连带与跨越中间行 Row2 的虚线外弧连带组合。",
+      "en": "Solid adjacent-row ribbons paired with a dashed cross-row curved match spanning Row2."
+    }
+  },
+  "collinear-ribbon-gradient-tips": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 fill_mode = \"endpoint\" 的双端渐变色带及方向箭头尖端。",
+      "en": "Dual-endpoint colour gradients (fill_mode = \"endpoint\") with directional chevron tips."
+    }
+  },
+  "collinear-point-links": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 geom_link_line() 与方向箭头连接的单碱基配对位点。",
+      "en": "Single-base paired positions connected with geom_link_line() and directional arrows."
+    }
+  },
+  "collinear-lane-transcripts": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 3.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 position_lanes_transcript() 将不同转录本异构体锁定在独立水平轨道。",
+      "en": "Alternative transcript isoforms locked on separate horizontal lanes via position_lanes_transcript()."
+    }
+  },
+  "collinear-lane-frames": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 position_lanes_frame() 确定性分离六个阅读框。",
+      "en": "Six reading frames separated deterministically with position_lanes_frame()."
+    }
+  },
+  "collinear-follow-domains": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 position_follow() 紧贴母基因箭头移动的嵌套蛋白结构域。",
+      "en": "Nested protein domains riding directly on solved parent gene arrows via position_follow()."
+    }
+  },
+  "collinear-primers-regions-sites": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "半透明背景区段高亮、正反向引物与径向散开 SNP 位点协同叠加。",
+      "en": "Combined translucent region highlight, directional primers, and spread SNP site markers."
+    }
+  },
+  "collinear-seq-label-anchors": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "分别锚定在 \"start\"、\"center\" 与 \"end\" 的行名标签。",
+      "en": "Row labels anchored at \"start\", \"center\", and \"end\"."
+    }
+  },
+  "collinear-label-subset": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 feature_id 仅标注精选基因子集，同时完整保留其余 CDS 箭头。",
+      "en": "Curated gene label subset bound via feature_id while preserving unlabelled CDS arrows."
+    }
+  },
+  "collinear-label-repel-elbow": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "固定偏移重叠撞字与带折行的直角肘形引线避让对比。",
+      "en": "Colliding fixed offsets compared against orthogonal elbow-leader repulsion with text wrapping."
+    }
+  },
+  "collinear-label-auto-linetype": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "真实噬菌体 CDS 的肘形引线标签及跨骨架自动虚线切换效果。",
+      "en": "Real phage CDS callouts with elbow leaders and automatic dashed crossing segments."
+    }
+  },
+  "collinear-track-area-line": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "面积与折线几何共享同一线性定量轨带与局部 Y 轴。",
+      "en": "Area and line geometries sharing one quantitative linear track and local Y axis."
+    }
+  },
+  "collinear-track-bar-tile": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "围绕 50% 基线的上方 GC% 柱形轨与下方离散分类热图色带。",
+      "en": "Upper GC% baseline bars (50% midpoint) paired with a lower discrete categorical tile strip."
+    }
+  },
+  "collinear-track-coverage": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "由 stat_coverage() 从原始区间直接计算的分箱平均重叠深度。",
+      "en": "Binned mean interval depth computed directly from raw spans by stat_coverage()."
+    }
+  },
+  "collinear-real-multitrack": {
+    "kind": "plot",
+    "width": 9.0,
+    "height": 5.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "三条真实噬菌体基因组结合同源连带与 5,000 bp CDS 覆盖度曲线。",
+      "en": "Three real phage genomes combining homology ribbons with a 5,000 bp CDS coverage track."
+    }
+  },
+  "collinear-scoped-scales": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 scale_for() 彻底隔离连续一致性填色、离散链向填色与轨带 Y 轴。",
+      "en": "Continuous ribbon identity fill, discrete gene strand fill, and track Y axis isolated via scale_for()."
+    }
+  },
+  "collinear-identity-guides": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "阶梯式（binned = TRUE）与连续式（binned = FALSE）identity_pct 色条对比。",
+      "en": "Stepped (binned = TRUE) versus smooth continuous (binned = FALSE) identity_pct colourbars."
+    }
+  },
+  "collinear-legend-clean": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "用命名逻辑向量 show.legend 清除 Sequence 图例中的重复连带图符。",
+      "en": "Removing duplicate ribbon keys from the Sequence legend via a named show.legend vector."
+    }
+  },
+  "collinear-themes-compare": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "并排对比 theme_ggchord_minimal()、theme_ggchord_publication() 与 theme_ggchord_dark()。",
+      "en": "Side-by-side comparison of theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "collinear-auto-order-compare": {
+    "kind": "plot",
+    "width": 10.4,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "打乱四噬菌体行序与 suggest_sequence_layout() 自动减交叉后的对比。",
+      "en": "Scrambled four-phage rows compared against crossings reduced by suggest_sequence_layout()."
+    }
+  },
+  "collinear-filter-dedup": {
+    "kind": "plot",
+    "width": 10.4,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "显式筛选与去重前后比对条数的直观对比。",
+      "en": "Explicit link filtering and deduplication displaying raw versus retained counts."
+    }
+  },
+  "collinear-bundle-density": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "直接从原始命中计算的四噬菌体匹配密度与汇总共线走廊。",
+      "en": "Four-phage alignment density and bundled collinear corridors computed from raw hits."
+    }
+  },
+  "collinear-groups-brackets": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 seq_groups() 将同支系成员同行并列并加右侧括号标签。",
+      "en": "Clade grouping via seq_groups() arranging members side by side per row with right-hand bracket labels."
+    }
+  },
+  "collinear-from-files": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "直接从随包 GFF3 与 BLAST 文件构建的线性共线性图。",
+      "en": "Linear synteny plot constructed directly from bundled GFF3 and BLAST files."
+    }
+  },
+  "collinear-protein-aa": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用氨基酸残基坐标（seq_unit = \"aa\"）的原生蛋白质结构域共线性图。",
+      "en": "Native protein domain synteny using amino-acid residue coordinates (seq_unit = \"aa\")."
+    }
+  },
+  "collinear-facets": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "按高一致性（>= 90%）与较低一致性（< 90%）分面展示的比对图。",
+      "en": "Alignments faceted into high-identity (>= 90%) and lower-identity (< 90%) panels."
+    }
+  },
+  "collinear-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "zh": "实测物理布局诊断摘要以及 A 30 bp 与 B 40 bp 的精确坐标反查输出。",
+      "en": "Measured layout diagnostic summary and exact coordinate lookup for A 30 bp and B 40 bp."
+    }
+  },
+  "spokes-intermediate": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在 coord_spokes() 上绘制三条完整噬菌体基因组，配合 avoid = 'smooth'、按链分道的 CDS 箭头与隔离填充标度。",
+      "en": "Three complete bacteriophages on coord_spokes() with avoid = 'smooth', strand-laned CDS arrows, and scoped fill scales."
+    }
+  },
+  "spokes-start-direction": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对照默认 start_angle = 0 顺时针、旋转至 start_angle = 90 顺时针与逆时针排布。",
+      "en": "Default start_angle = 0 clockwise, rotated start_angle = 90 clockwise, and counterclockwise progression."
+    }
+  },
+  "spokes-order-flip": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过命名 orientation 向量翻转辐条 B 解开交叉连带，并完整保留 1..L 刻度。",
+      "en": "Untangling crossing ribbons by flipping spoke B with a named orientation vector while retaining 1..L ticks."
+    }
+  },
+  "spokes-length-mode": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在四倍长度跨度下对比真实比例辐条与等长辐条。",
+      "en": "Comparing proportional spoke lengths against equal-length spokes for a 4x length span."
+    }
+  },
+  "spokes-hub-sizes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在四辐星图上扫描 inner_radius = 0.08、0.24 与 0.42 的轮毂留白变化。",
+      "en": "Hub opening sweep across inner_radius = 0.08, 0.24, and 0.42 on a four-spoke star."
+    }
+  },
+  "spokes-curvature-spectrum": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对照辐条曲率 -0.25、0（直线）与 0.25 的整体轮廓。",
+      "en": "Spoke curvature sweep across -0.25, 0 (straight), and 0.25."
+    }
+  },
+  "spokes-focal-thickness": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在 geom_seq(shape = 'band') 上使用按 seq_id 命名的毫米厚度向量突出焦点基因组。",
+      "en": "Highlighting a focal genome using a named mm thickness vector on geom_seq(shape = 'band')."
+    }
+  },
+  "spokes-backbone-shapes": {
+    "kind": "plot",
+    "width": 9.0,
+    "height": 7.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "四种辐条骨架轮廓对比：单线、色带、双平行链与重复方向标记箭头。",
+      "en": "Four spoke backbone silhouettes: line, band, double, and repeating directional markers."
+    }
+  },
+  "spokes-axis-subset": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 guide_seq_axis() 仅在焦点辐条上绘制并高亮坐标刻度。",
+      "en": "Rendering and styling axis ticks exclusively on the focal spoke via guide_seq_axis()."
+    }
+  },
+  "spokes-axis-orientation": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "三种刻度文字朝向对比：水平、平行切向与垂直法向。",
+      "en": "Tick text rotation comparison: horizontal, parallel, and perpendicular."
+    }
+  },
+  "spokes-window-crop": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "将辐条 A 裁剪至 120..480，完整保留真实刻度并在截断处绘制双斜杠断口。",
+      "en": "Cropping spoke A to 120..480 while retaining true ticks and double-slash break markers."
+    }
+  },
+  "spokes-repeated-instances": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "借助唯一 instance_id 在同一张星图中正反两次展示序列 A。",
+      "en": "Showing sequence A twice (forward and reversed) using unique instance_id values."
+    }
+  },
+  "spokes-real-locus-window": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "裁剪三条真实噬菌体的保守同源区段并显式过滤完全落入窗口内的匹配。",
+      "en": "Windowed homologous loci across three real bacteriophages with explicit containment filtering."
+    }
+  },
+  "spokes-ribbon-avoid": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对比 avoid = 'none' 与 avoid = 'smooth' 在辐条 B 正链 CDS 箭头上的避让效果。",
+      "en": "Comparing avoid = 'none' against avoid = 'smooth' around a plus-strand CDS arrow on spoke B."
+    }
+  },
+  "spokes-ribbon-routes": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "正对 180 度辐条路由对比：curve、侧扁坍缩的 straight 与 avoid = 'smooth'。",
+      "en": "Route comparison on opposite 180-degree spokes: curve, edge-on collapsed straight, and avoid = 'smooth'."
+    }
+  },
+  "spokes-ribbon-gradient-tips": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "从 Source 指向目标辐条的端点渐变色与尖端箭头连带。",
+      "en": "Directed endpoint colour gradient with pointed landing tips from Source to targets."
+    }
+  },
+  "spokes-point-links": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "用弯曲的 geom_link_line() 箭头精准连接跨辐条单碱基位点。",
+      "en": "Connecting exact single-base positions across spokes with curved geom_link_line() arrows."
+    }
+  },
+  "spokes-gene-lanes": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 position_lanes_strand() 自动分开正负链 CDS 箭头。",
+      "en": "Separating plus- and minus-strand CDS arrows automatically with position_lanes_strand()."
+    }
+  },
+  "spokes-regions-sites": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在骨架背后铺设半透明基因组岛底带，并用 position_spread() 散开拥挤 SNP 菱形。",
+      "en": "Layering a translucent genomic island behind the backbone with spread SNP diamonds."
+    }
+  },
+  "spokes-seq-label-anchors": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对照 geom_seq_label() 在放射辐条上的 end、center 与 start 三种锚点。",
+      "en": "Comparing geom_seq_label() anchors at end, center, and start on radiating spokes."
+    }
+  },
+  "spokes-label-subset-elbow": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "经 feature_id 仅标注精选关键基因，采用水平文字与直角折线引线。",
+      "en": "Labelling only curated key genes via feature_id with horizontal text and elbow leaders."
+    }
+  },
+  "spokes-track-bar-tile": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在辐条两侧分挂 GC% 偏差柱状轨带与边界裁剪的分类色块轨带。",
+      "en": "Dual-flank GC% deviation bar track and clipped categorical tile strip on opposite spoke sides."
+    }
+  },
+  "spokes-real-multitrack": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在三条噬菌体上以 stat = 'coverage' 实时绘制 5 kb 分箱 CDS 覆盖度面积轨带。",
+      "en": "Live 5 kb binned CDS coverage area track computed with stat = 'coverage' on three phages."
+    }
+  },
+  "spokes-scoped-scales": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 scale_for() 在连带、基因与深度轨带之间隔离三套独立标度。",
+      "en": "Three independent visual scales isolated via scale_for() across ribbons, genes, and a depth track."
+    }
+  },
+  "spokes-themes-compare": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对比 theme_ggchord_minimal()、theme_ggchord_publication() 与 theme_ggchord_dark()。",
+      "en": "Comparing theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "spokes-auto-order-compare": {
+    "kind": "plot",
+    "width": 10.4,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "打乱顺序的四噬菌体星图与 suggest_sequence_layout() 优化排布对比。",
+      "en": "Scrambled four-phage star compared against suggest_sequence_layout() ordering and flips."
+    }
+  },
+  "spokes-from-files": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "直接从教学 GFF3 与 BLAST TSV 文件读取并构建完整辐条图。",
+      "en": "End-to-end spokes plot parsed directly from tutorial GFF3 and BLAST TSV files."
+    }
+  },
+  "spokes-facets": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 5.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 facet_wrap(~tier) 将高、低一致性 BLAST 命中拆分至并排星图。",
+      "en": "Splitting high- and lower-identity BLAST hits cleanly across facet_wrap(~tier) panels."
+    }
+  },
+  "spokes-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "zh": "布局测量问题计数及源坐标至画布坐标反查输出（status = 'available'）。",
+      "en": "Measured layout issue count and source-to-display coordinate lookup returning status = 'available'."
+    }
+  },
+  "sankey-self-links": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "自身重复流带水平穿过镜像走廊，与跨基因组 A -> B 流带并排展示。",
+      "en": "Self-links flowing horizontally across the mirrored corridor alongside an A -> B cross-genome ribbon."
+    }
+  },
+  "sankey-intermediate": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在 coord_sankey() 上绘制三条完整噬菌体基因组，配合 avoid = 'smooth'、分链 CDS 箭头与外侧水平标题。",
+      "en": "Three complete bacteriophages on coord_sankey() with avoid = 'smooth', strand-laned CDS arrows, and outward bank labels."
+    }
+  },
+  "sankey-axis-compare": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "并排对照竖排镜像双列（axis = 'y'）与横排镜像双排（axis = 'x'）。",
+      "en": "Comparing vertical mirrored columns (axis = 'y') against horizontal mirrored banks (axis = 'x')."
+    }
+  },
+  "sankey-order-flip": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "用命名 orientation 向量翻转序列 B 解开交叉流带，同时保留真实 1..L 刻度。",
+      "en": "Untangling crossing ribbons by reversing sequence B with a named orientation vector while retaining 1..L ticks."
+    }
+  },
+  "sankey-length-mode": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在四倍长度跨度下对照真实比例与等长缩放。",
+      "en": "Comparing proportional lengths against equal-length scaling across a 4x size span."
+    }
+  },
+  "sankey-column-gap": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "扫描 column_gap = 14、28 与 46 mm 的走廊净宽变化。",
+      "en": "Corridor clearance sweep across column_gap = 14, 28, and 46 mm."
+    }
+  },
+  "sankey-curvature-spectrum": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对照 curvature = -0.22、0 与 0.22 的弯曲双列及切向跟随刻度。",
+      "en": "Curved mirrored Sankey rails at curvature = -0.22, 0, and 0.22 with tangent-aligned ticks."
+    }
+  },
+  "sankey-groups-gap": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "借 seq_groups()、gap = 6 与 group_gap = 22 在镜像双列同步分隔两个演化支系。",
+      "en": "Mirroring two clade groups symmetrically using seq_groups(), gap = 6, and group_gap = 22."
+    }
+  },
+  "sankey-backbone-shapes": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 7.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "四种镜像骨架形态对比：单线、色带、双平行链与重复方向标记箭头。",
+      "en": "Four mirrored backbone silhouettes: line, band, double, and repeating directional markers."
+    }
+  },
+  "sankey-axis-subset": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "经 guide_seq_axis() 仅在焦点序列上渲染并高亮坐标刻度。",
+      "en": "Highlighting coordinate ticks exclusively on the focal sequence via guide_seq_axis()."
+    }
+  },
+  "sankey-axis-orientation": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "弯曲桑基骨架上三种刻度朝向对比：水平、平行切向与垂直法向。",
+      "en": "Tick text rotation comparison on curved Sankey rails: horizontal, parallel, and perpendicular."
+    }
+  },
+  "sankey-window-crop": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "将序列 A 裁剪至 120..480，完整保留真实刻度并在截断处标注双斜杠断口。",
+      "en": "Cropping sequence A to 120..480 while retaining true ticks and double-slash break marks."
+    }
+  },
+  "sankey-real-locus-window": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "裁剪两条真实噬菌体的保守同源区段并严格筛选窗口内完整匹配。",
+      "en": "Windowed homologous loci across two bacteriophages with strict containment filtering."
+    }
+  },
+  "sankey-ribbon-routes": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对比平滑 S 形弧带（route = 'curve'）与直线斜带（route = 'straight'）。",
+      "en": "Comparing smooth S-curve ribbons (route = 'curve') against straight diagonal polygons (route = 'straight')."
+    }
+  },
+  "sankey-gradient-tips": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "从 Source 流向 Target 的端点渐变色与尖端箭头流带。",
+      "en": "Directed endpoint colour gradient with pointed landing tips from Source to Target."
+    }
+  },
+  "sankey-ribbon-avoid": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对照 avoid = 'none' 与 avoid = 'smooth' 在序列 A 正链 CDS 箭头上的避让效果。",
+      "en": "Comparing avoid = 'none' against avoid = 'smooth' around a plus-strand CDS arrow on sequence A."
+    }
+  },
+  "sankey-point-links": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "用弯曲的 geom_link_line() 箭头精准连接跨双列单碱基位点。",
+      "en": "Connecting exact single-base positions across mirrored banks with curved geom_link_line() arrows."
+    }
+  },
+  "sankey-both-banks-genes": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "双列外推对称 CDS 箭头通过 scale_for() 共享唯一一份 Strand 图例。",
+      "en": "Outward-offset CDS arrows on both mirrored banks sharing one unified Strand legend via scale_for()."
+    }
+  },
+  "sankey-asymmetric-roles": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "左列查询端候选 SNP（left:A）配右列目标端参考 CDS（right:B）。",
+      "en": "Query-bank candidate SNPs on left:A paired with subject-bank reference CDS on right:B."
+    }
+  },
+  "sankey-gene-lanes": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 position_lanes_strand() 自动分开正负链 CDS 箭头。",
+      "en": "Separating plus- and minus-strand CDS arrows automatically with position_lanes_strand()."
+    }
+  },
+  "sankey-regions-sites": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 6.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "骨架后方铺设半透明基因组岛底带，并用 position_spread() 散开拥挤 SNP 菱形。",
+      "en": "Translucent genomic island band behind the backbone paired with spread SNP diamonds."
+    }
+  },
+  "sankey-seq-label-anchors": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对照竖向镜像骨架上的 start、center 与 end 三种序列标题锚点。",
+      "en": "Comparing geom_seq_label() anchors at start, center, and end on vertical mirrored rails."
+    }
+  },
+  "sankey-label-subset-elbow": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "经 feature_id 向外水平排布关键基因标签，配折线引线与跨脊骨自动虚线。",
+      "en": "Outward horizontal gene labels via feature_id with elbow leaders and auto dashed crossings."
+    }
+  },
+  "sankey-track-area-tile": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "双翼分挂 GC% 面积轨带与边界裁剪分类色块带，并留足纵向行距。",
+      "en": "Dual-flank GC% area track and clipped categorical tile strip with generous row gap."
+    }
+  },
+  "sankey-real-multitrack": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在两条真实噬菌体上以 stat = 'coverage' 实时绘制 5 kb 分箱 CDS 覆盖度曲线。",
+      "en": "Live 5 kb binned CDS coverage track computed via stat = 'coverage' on two bacteriophages."
+    }
+  },
+  "sankey-scoped-scales": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "借 scale_for() 在流带、基因与深度轨带之间隔离三套独立标度。",
+      "en": "Three independent scales isolated via scale_for() across ribbons, genes, and a depth track."
+    }
+  },
+  "sankey-themes-compare": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 4.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "对比 theme_ggchord_minimal()、theme_ggchord_publication() 与 theme_ggchord_dark()。",
+      "en": "Comparing theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "sankey-from-files": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "直接从教学 GFF3 与 BLAST TSV 文件读入构建完整桑基双列图。",
+      "en": "End-to-end mirrored Sankey plot parsed directly from tutorial GFF3 and BLAST TSV files."
+    }
+  },
+  "sankey-facets": {
+    "kind": "plot",
+    "width": 9.8,
+    "height": 5.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "经 facet_wrap(~tier) 将高、低一致性 BLAST 命中拆至并排桑基面板。",
+      "en": "Splitting high- and lower-identity BLAST hits cleanly across facet_wrap(~tier) panels."
+    }
+  },
+  "sankey-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "zh": "布局测量问题计数及双列镜像源坐标反查输出（status = 'available'）。",
+      "en": "Measured layout issue count and mirrored left/right source-to-display coordinate lookup."
+    }
+  },
+  "circular-intro-styled": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "带外侧刻度、优先级基因分道与居中标题的进阶单环质粒图。",
+      "en": "Styled single-ring plasmid map with outer ticks, priority gene lanes, and a centered title."
+    }
+  },
+  "circular-start-direction": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "并排对比默认顺时针 start_angle = 0、旋转 start_angle = 90 与逆时针扫掠方向。",
+      "en": "Side-by-side comparison of default clockwise start_angle = 0, rotated start_angle = 90, and counterclockwise sweep."
+    }
+  },
+  "circular-radius-sweep": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比将 coord_circular(radius) 从 0.90 依次收窄到 0.78 与 0.65 后的外圈留白。",
+      "en": "Effect of shrinking coord_circular(radius) from 0.90 to 0.78 and 0.65 to leave outer callout room."
+    }
+  },
+  "circular-backbone-shapes": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "四种环形骨架轮廓对比：single、double、band 与 arrow。",
+      "en": "Four circular backbone profiles: single, double, band, and arrow."
+    }
+  },
+  "circular-axis-sides": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比 guide_seq_axis(side) 在顺时针环上的 positive（外侧）与 negative（内侧）刻度位置。",
+      "en": "Switching guide_seq_axis(side) between positive (outer clockwise) and negative (inner clockwise) flanks."
+    }
+  },
+  "circular-axis-orientation": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比水平（horizontal）、切向（parallel）与法向（perpendicular）三种环形刻度文字方向。",
+      "en": "Comparing horizontal, parallel, and perpendicular circular tick label orientations."
+    }
+  },
+  "circular-shape-presets": {
+    "kind": "plot",
+    "width": 7.0,
+    "height": 7.0,
+    "dpi": 144,
+    "caption": {
+      "zh": "环形特征形状预设对比：arrow_block、arrow_flush、block 与单点菱形 geom_site()。",
+      "en": "Circular feature shape presets including arrow_block, arrow_flush, block, and midpoint diamond site."
+    }
+  },
+  "circular-priority-lanes": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "按长度优先级排列的环内分道，让较长编码框始终紧贴 DNA 骨架外车道。",
+      "en": "Priority-ordered inner lane packing keeping long coding sequences closest to the DNA rail."
+    }
+  },
+  "circular-cut-shapes": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "放大多克隆位点对比 geom_cuts() 的 tick、diamond、arrow 与 circle 切点符号预设。",
+      "en": "Zoomed multiple cloning site comparing geom_cuts() shape presets (tick, diamond, arrow, and circle)."
+    }
+  },
+  "circular-self-ribbons": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "在单个环状质粒内绘制正向与反向重复序列连带。",
+      "en": "Direct and inverted intra-ring repeat ribbons drawn inside a single circular plasmid."
+    }
+  },
+  "circular-regulatory-arcs": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "用 geom_link_line() 在单环质粒内绘制点对点调控互作弧线。",
+      "en": "Point-to-point regulatory arcs drawn with geom_link_line() inside a single plasmid ring."
+    }
+  },
+  "circular-track-inside-outside": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "双轨带单环图：外圈发散 GC% 偏差柱状轨带配内圈离散状态瓦片轨带。",
+      "en": "Dual circular tracks combining an outer diverging GC% bar track with an inner categorical state tile ring."
+    }
+  },
+  "circular-real-gc-coverage": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "直接由真实 pUC19.fna 序列计算滑窗 GC% 并叠加至环形质粒图。",
+      "en": "Sliding-window GC% track computed directly from real pUC19.fna sequence around a circular plasmid map."
+    }
+  },
+  "circular-repeats-collect": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "启用 repeats = 'collect' 在保留全部特征色条的同时按拥挤度折叠重复标注。",
+      "en": "Feature labeling with repeats = 'collect' preserving every bar while preparing duplicate callouts for crowding."
+    }
+  },
+  "circular-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "zh": "环形质粒在精确导出尺寸下的布局测量问题数与四个方向锚点坐标反查输出。",
+      "en": "Measured layout issue count and four compass-point coordinate lookups on a circular plasmid."
+    }
+  },
+  "circular-ring-gap-header": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "在 12 点钟对齐 angular_gap 缺口内竖排显示环名称的同心多环图。",
+      "en": "Concentric rings with aligned 12 o'clock angular_gap openings carrying stacked ring headers."
+    }
+  },
+  "circular-ring-scoped-tracks": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 7.5,
+    "dpi": 144,
+    "caption": {
+      "zh": "通过 layout_track(rings = ...) 将独立的 GC% 与 Depth 定量轨带分别绑定至内外两环。",
+      "en": "Independent GC% and Depth quantitative tracks scoped to separate concentric rings."
+    }
+  },
+  "circular-two-sided-cassettes": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 7.5,
+    "dpi": 144,
+    "caption": {
+      "zh": "展示双侧链向基因盒与负值 position_offset_ends() 连带留白间隙的三环对比图。",
+      "en": "Three-ring layout featuring two-sided strand cassettes and negative position_offset_ends() ribbon breathing gaps."
+    }
+  },
+  "circular-kmer-compare": {
+    "kind": "plot",
+    "width": 7.9,
+    "height": 7.9,
+    "dpi": 144,
+    "caption": {
+      "zh": "直接由真实质粒 DNA 序列经 find_kmer_matches() 发现的 19-mer 同源共线性模块。",
+      "en": "Exact 19-mer homology blocks discovered directly from plasmid DNA with find_kmer_matches()."
+    }
+  },
+  "circular-themes-compare": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "并排对比 theme_ggchord_plasmid()、theme_ggchord_minimal() 与 theme_ggchord_dark() 三套主题。",
+      "en": "Side-by-side comparison of theme_ggchord_plasmid(), theme_ggchord_minimal(), and theme_ggchord_dark()."
+    }
+  },
+  "circular-workflow-files": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "从原始 pUC19.fna 构建的完整质粒工作流成图：外圈引物、内圈单切点酶切位点。",
+      "en": "Complete circular plasmid map built from raw pUC19.fna with outer primers and inner unique restriction cuts."
+    }
+  },
+  "dotplot-ratio-expand": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 4.0,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比 coord_dotplot() 在 ratio = 1、expand = TRUE 与 ratio = NULL 下的倾角与留白差异。",
+      "en": "Comparing coord_dotplot() defaults across ratio = 1, expand = TRUE, and ratio = NULL."
+    }
+  },
+  "dotplot-order-gaps": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "重排三序列矩阵并将源单位间隙 x_gap/y_gap 从 5 bp 拉宽至 35 bp。",
+      "en": "Reordering sequences and widening source-unit x_gap and y_gap from 5 bp to 35 bp."
+    }
+  },
+  "dotplot-axis-orientations-named": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "使用按 seq_id 命名的 x_orientation 向量仅翻转横轴上的 Chr2。",
+      "en": "Flipping a single sequence horizontally using a named x_orientation vector."
+    }
+  },
+  "dotplot-xlim-ylim": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "zh": "用 xlim 与 ylim 无损放大噬菌体自点阵图的 0..25 kb 局灶窗口。",
+      "en": "Non-destructive zoom onto 0..25 kb of a phage self-dotplot via xlim and ylim."
+    }
+  },
+  "dotplot-ratio-compare": {
+    "kind": "plot",
+    "width": 7.2,
+    "height": 6.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比 ratio = 1 的真实 45° 斜率与 ratio = 2.5 的纵向拉伸显示。",
+      "en": "True 45-degree slope at ratio = 1 versus vertically stretched display at ratio = 2.5."
+    }
+  },
+  "dotplot-filter-helper": {
+    "kind": "plot",
+    "width": 12.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "用 filter_ggchord_links() 将 78 条噬菌体 HSP 精炼为 4 条最强跨基因组锚点。",
+      "en": "Screening 78 phage HSPs down to 4 strong cross-genome anchors with filter_ggchord_links()."
+    }
+  },
+  "dotplot-identity-scale": {
+    "kind": "plot",
+    "width": 12.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比连续（binned = FALSE）与离散分箱（binned = TRUE）的相似度色阶表现。",
+      "en": "Continuous (binned = FALSE) versus stepped discrete (binned = TRUE) identity colour scales."
+    }
+  },
+  "dotplot-kmer-compare": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 4.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比两条 Opuntia 叶绿体序列在 k = 5、9 与 15 下的精确词匹配信噪比。",
+      "en": "Exact k-mer matches between Opuntia chloroplast sequences at k = 5, 9, and 15."
+    }
+  },
+  "dotplot-strand-modes": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "zh": "将 find_kmer_matches() 从 strand = 'forward' 切换为 'both' 后完整捕获反向倒位模块。",
+      "en": "Recovering a reverse-complement motif by switching find_kmer_matches() from strand = 'forward' to 'both'."
+    }
+  },
+  "dotplot-self-repeats": {
+    "kind": "plot",
+    "width": 6.8,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "自点阵图清晰区分正向（+）平行重复条带与反向（-）垂直重复短线。",
+      "en": "Self-dotplot exposing direct (+) parallel stripes and inverted (-) perpendicular repeats."
+    }
+  },
+  "dotplot-self-binned": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "zh": "在真实 pUC19.fna 上对比原始 9-mer 散点与 150 bp 二维分箱热图。",
+      "en": "Comparing raw 9-mer points against 150 bp 2D binned tile counts on pUC19.fna."
+    }
+  },
+  "dotplot-asymmetric-matrix": {
+    "kind": "plot",
+    "width": 12.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比完整 4×4 噬菌体矩阵与启用 drop_self_links = TRUE 清除自比对主对角线。",
+      "en": "Full 4 x 4 phage matrix versus clearing self-comparison diagonals via drop_self_links = TRUE."
+    }
+  },
+  "dotplot-grouped-axes": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "按进化支分组的 4×4 噬菌体点阵图：22 kb 组间白沟与外侧括弧标签。",
+      "en": "Grouped 4 x 4 phage dot plot with 22 kb clade gutters and outer bracket labels."
+    }
+  },
+  "dotplot-themes-compare": {
+    "kind": "plot",
+    "width": 11.4,
+    "height": 4.6,
+    "dpi": 144,
+    "caption": {
+      "zh": "并排对比 theme_ggchord_minimal()、theme_ggchord_publication() 与 theme_ggchord_dark()。",
+      "en": "Side-by-side comparison of theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark()."
+    }
+  },
+  "dotplot-from-files": {
+    "kind": "plot",
+    "width": 7.2,
+    "height": 5.6,
+    "dpi": 144,
+    "caption": {
+      "zh": "用 read_blast() 直接从随包 BLAST TSV 导入绘制的双噬菌体点阵图。",
+      "en": "Pairwise phage dot plot imported directly from bundled BLAST TSV output via read_blast()."
+    }
+  },
+  "dotplot-facets": {
+    "kind": "plot",
+    "width": 12.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "通过 facet_wrap(~tier) 将噬菌体 HSP 拆为高一致性与低一致性并排面板。",
+      "en": "Splitting phage HSPs into >= 90% and < 90% identity panels with facet_wrap(~tier)."
+    }
+  },
+  "dotplot-fusion-dual-margin": {
+    "kind": "plot",
+    "width": 7.6,
+    "height": 7.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "使用 layout_fusion_grid() 矩阵同时挂载顶部与右侧 GC% 边际轨带的组合点阵图。",
+      "en": "Self-dotplot framed by top and right GC% marginal tracks using a layout_fusion_grid() design matrix."
+    }
+  },
+  "dotplot-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "zh": "点阵图在精确导出尺寸下的布局测量问题数与显式 axis = 'x'/'y' 坐标反查输出。",
+      "en": "Measured dot-plot layout issue count and explicit axis = 'x'/'y' coordinate lookups."
+    }
+  },
+  "grid-representation-modes": {
+    "kind": "plot",
+    "width": 6.8,
+    "height": 6.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比 geom_grid() 的 tile_text、tile 与 text 三种呈现模式。",
+      "en": "Comparing geom_grid() representation modes: tile_text, tile, and text."
+    }
+  },
+  "grid-order-wrap": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "重排行序、按 8 列折块并对比 repeat_labels 开关效果。",
+      "en": "Reordering rows, wrapping into 8-column blocks, and toggling repeat_labels."
+    }
+  },
+  "grid-groups-gap": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "用 seq_groups() 将蛋白比对分成灵长类与啮齿类进化支并挂右侧括弧。",
+      "en": "Grouping alignment rows into Primate and Rodent clades with right-side rotated brackets."
+    }
+  },
+  "grid-column-vs-source": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "跨真实空位直观对比 coord_space = 'column' 与自动跨空位的 'source'。",
+      "en": "Highlighting the same motif using coord_space = 'column' versus gap-bridging 'source'."
+    }
+  },
+  "grid-dna-palettes": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 7.0,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比 DNA 内置配色方案：nucleotide、base_pairing 与 purine_pyrimidine。",
+      "en": "Comparing DNA palettes: nucleotide, base_pairing, and purine_pyrimidine."
+    }
+  },
+  "grid-aa-palettes": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 6.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比蛋白质内置配色方案：chemistry、clustalx_static 与 taylor。",
+      "en": "Comparing protein palettes: chemistry, clustalx_static, and taylor."
+    }
+  },
+  "grid-logo-correction": {
+    "kind": "plot",
+    "width": 7.6,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "对比 4 序列蛋白标识开启小样本校正（correction = TRUE）前后的高度差异。",
+      "en": "Effect of Schneider-Stephens small-sample correction (correction = TRUE) on a 4-sequence protein logo."
+    }
+  },
+  "grid-stats-bars": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "zh": "经 scale_for() 独立绑定的顶部香农保守度百分比柱状轨带。",
+      "en": "Per-column Shannon conservation track attached above a protein alignment via scale_for()."
+    }
+  },
+  "grid-cross-row-links": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 4.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "在同一折行块内绘制跨行同源连带（geom_link_ribbon()）与点连线（geom_link_line()）。",
+      "en": "Cross-row homology ribbon (geom_link_ribbon()) and point link (geom_link_line()) inside one grid block."
+    }
+  },
+  "grid-top-bottom-tracks": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "顶部列占用率柱轨配底部离散功能区段瓦片色条。",
+      "en": "Top column occupancy bars paired with a bottom categorical motif tile strip."
+    }
+  },
+  "grid-left-right-tracks": {
+    "kind": "plot",
+    "width": 8.6,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "左右双侧行轨带：左侧空位百分比与右侧非空位碱基长度（均按 seq_id 映射）。",
+      "en": "Flanking left gap-percent and right non-gap length row tracks mapped by seq_id."
+    }
+  },
+  "grid-themes-compare": {
+    "kind": "plot",
+    "width": 7.6,
+    "height": 7.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "并排对比网格图上的 minimal、publication 与 dark 三套预设主题。",
+      "en": "Comparing theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark() on a grid."
+    }
+  },
+  "grid-from-fasta": {
+    "kind": "plot",
+    "width": 9.6,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "从随包 protein-aligned.fasta 读入催化窗口（316–335 列），叠加保守柱与 bits 标识。",
+      "en": "Catalytic window (cols 316-335) loaded from bundled protein-aligned.fasta with conservation bars and bits logo."
+    }
+  },
+  "grid-map-query": {
+    "kind": "data",
+    "caption": {
+      "zh": "用 map_alignment_position() 跨内部空位将源坐标映射至比对列号的输出。",
+      "en": "Mapping source coordinates onto alignment columns across internal gaps with map_alignment_position()."
+    }
+  },
+  "grid-diff-table": {
+    "kind": "data",
+    "caption": {
+      "zh": "alignment_differences() 返回的逐处替换与缺失结构化明细表。",
+      "en": "Structured substitution and deletion table returned by alignment_differences()."
+    }
+  },
+  "fusion-same-seq-zoom": {
+    "width": 7.8,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "将反向排列圆环骨架上的 200-420 bp 无扭转地直连到同一序列的共线性局部窗口。",
+      "en": "Bridging 200-420 bp on a reversed circular backbone straight to the same windowed collinear view."
+    },
+    "kind": "plot"
+  },
+  "fusion-grid-design": {
+    "width": 8.8,
+    "height": 5.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "使用 layout_fusion_grid() 字符矩阵让弦图总览跨越右侧两行叠放的共线性轨带。",
+      "en": "Spanning a chord overview across two stacked collinear tracks using a layout_fusion_grid() design character matrix."
+    },
+    "kind": "plot"
+  },
+  "fusion-grid-weights-gap": {
+    "width": 8.4,
+    "height": 5.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "不等权重 widths = c(2, 1)、heights = c(1, 1.4)、6 mm 绝对间距与显式 NA_character_ 留白槽位。",
+      "en": "Unequal widths = c(2, 1), heights = c(1, 1.4), gap = 6 mm, and an explicit NA_character_ empty slot."
+    },
+    "kind": "plot"
+  },
+  "fusion-guides-modes": {
+    "width": 9.0,
+    "height": 3.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "标题均为 Kind 但定义域不相容的两个离散图例，即使在 guides = collect 下也自动保持局部独立。",
+      "en": "Two panels sharing the legend title Kind with incompatible discrete domains stay local even under guides = collect."
+    },
+    "kind": "plot"
+  },
+  "fusion-instance-links": {
+    "width": 9.4,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "使用 instance_id2 = right:B 在横向桑基图中精确消歧并锚定目标端副本 B。",
+      "en": "Disambiguating repeated sequence B inside a horizontal Sankey panel using instance_id2 = right:B."
+    },
+    "kind": "plot"
+  },
+  "fusion-nested-tree": {
+    "width": 8.8,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "嵌套子组合 upper（guides = keep）通过列表列 panel_path 与下方共线性面板实现跨层级连带桥接。",
+      "en": "Nested upper composition (guides = keep) linked to a lower collinear view via list-column panel_path = list(c(upper, arc))."
+    },
+    "kind": "plot"
+  },
+  "fusion-magnify-padding": {
+    "width": 8.2,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "expand = 120 bp 将派生细节窗口外扩至 220-610 bp，同时保持虚线高亮精确锁定在 340-490 bp。",
+      "en": "expand = 120 bp widens the derived detail window to 220-610 bp while keeping the dashed highlight locked to 340-490 bp."
+    },
+    "kind": "plot"
+  },
+  "fusion-magnify-coords": {
+    "width": 8.4,
+    "height": 6.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "将弦图总览中的两个区间直接放大至旋转后的水平辐条窗口，两条放大锥体互不交叉。",
+      "en": "Zooming two intervals from a chord overview straight into rotated horizontal spokes windows without crossing cones."
+    },
+    "kind": "plot"
+  },
+  "fusion-character-alignment": {
+    "width": 9.0,
+    "height": 3.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "从携带来源元数据的带缺口比对中放大 RefA 3-12 bp，完整保留内部缺口列并将刻度映射回真实源位置。",
+      "en": "Zooming RefA 3-12 bp from a source-backed gapped alignment preserves internal gap columns and maps ticks back to true source positions."
+    },
+    "kind": "plot"
+  },
+  "fusion-inset-overlay": {
+    "width": 8.4,
+    "height": 5.6,
+    "dpi": 144,
+    "caption": {
+      "zh": "使用 layout_fusion(..., allow_overlap = TRUE) 与 z 层序构建叠置画中画放大插图。",
+      "en": "Overlapping magnifying-glass inset built with layout_fusion(..., allow_overlap = TRUE) and z stacking order."
+    },
+    "kind": "plot"
+  },
+  "fusion-diagnose-query": {
+    "kind": "data",
+    "caption": {
+      "zh": "实测 Fusion 放大诊断、zoom_regions 边界与 Feature 级别判定元数据。",
+      "en": "Measured Fusion magnification diagnostics, zoom_regions bounds, and feature-level decision metadata."
     }
   }
 }

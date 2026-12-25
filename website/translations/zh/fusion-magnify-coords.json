@@ -1,0 +1,230 @@
+{
+  "source_sha256": "d9bef59f266ab6dd2f1b5cf33d9f86add81ae91a9feb77c5574b76fd2afc1eaf",
+  "blocks": {
+    "0": {
+      "source_sha256": "26e822c5866c45ee620f3f5303e4672db0a43699b6134f08e6d368205c09a25d",
+      "status": "reviewed",
+      "translation": "把放大窗口紧紧卡在目标区间上，往往会裁掉读者理解基因组背景所需的两侧侧翼基因；但若直接把总览图的高亮框本身放大，又会误导读者以为整段背景区都是真正的目标区间。`fusion_magnify_auto()` 将**高亮的目标关注区**（`region`）与**展示的上下文窗口**（`expand`）严格分开，支持通过 `detail` 回调函数安全微调派生图，还支持用 `detail_coord` 切换坐标系——包括一次性放大多条序列的多个窗口。\n"
+    },
+    "1": {
+      "source_sha256": "a175ce7a8d5cc004bd4a9f6367323fd155c24e134a6dc1634f44e23a6abdeabc",
+      "status": "reviewed",
+      "translation": "## 用 `expand` 增加侧翼上下文同时保持高亮精确 {#padding}\n"
+    },
+    "2": {
+      "source_sha256": "de97675b4bc9df872745e4b2526d6e8d6fc7afa4d68354b80b7bd7d7be74a18f",
+      "status": "reviewed",
+      "translation": "`expand` 参数接受一个以**源坐标单位**（`bp` 或 `aa`）计量的非负整数。设置 `expand = 120` 会在派生细节窗口两端各向外拓展 120 bp（遇到父面板可见边界时自动安全截断），而**不会扩大总览图上的红色高亮框**——它依然精确锁定在 `340–490 bp`。一旦任一侧外扩触及序列端点，`export_ggchord_layout()` 就会记录 `window_status = \"expand_clipped\"`，让你明确知道请求的上下文是否被截断。\n"
+    },
+    "3": {
+      "source_sha256": "1bdecd7d91bb0b7ad58353c6fe809ed2e9630d5c35463365d0d7fb5b135e5a4d",
+      "status": "reviewed",
+      "translation": "在下例中，`connector = \"border\"` 配合 `linetype = \"dashed\"` 从 `340–490 bp` 高亮区引出清晰的虚线包络，直连下方 `220–610 bp` 扩展细节面板的外框；同时 `detail` 回调函数更新了派生面板标题，却完全没有触碰任何已注册的源坐标。\n"
+    },
+    "5": {
+      "source_sha256": "77bd32f6cdd4975faab0a8f9d430303221285f4cfd2f84085f3e5bdea89b89e3",
+      "status": "reviewed",
+      "translation": "这种视觉层级非常直观：读者先在全基因组上锁定红色核心区间（`340–490 bp`），顺着虚线框落入更宽的局部邻域（`220–610 bp`），立刻就能看清目标基因左右两侧相邻的正向与反向编码箭头。\n"
+    },
+    "6": {
+      "source_sha256": "af863a859fc2701d880fef7d53aab523a58d2144ad4af5a35ed9492380de12cc",
+      "status": "reviewed",
+      "translation": "## 使用 `detail = function(p) ...` 安全编辑派生图 {#editor}\n"
+    },
+    "7": {
+      "source_sha256": "3cd99f97411ca259227580a7eafed0dd712f3ae02b985af7302e66ede915ef26",
+      "status": "reviewed",
+      "translation": "在 `fusion_magnify_auto()` 中，`detail` 必须是一个接收自动派生图 `p` 并返回修改后图形的函数。典型的安全编辑包括更新标题或图注（`labs()`）、调整刻度（`scale_seq_continuous()`）、隐藏重复图例（`theme(legend.position = \"none\")`）、微调页边距或追加主题样式。但 `fusion_magnify_auto()` 会严格校验回调是否保留了派生的参考数据、`Coord`、`FacetNull` 与窗口布局：若试图在 `detail` 中偷换坐标系或替换 `p$data`，函数会立即报错停止，确保放大桥接绝不会静默偏离来源。\n"
+    },
+    "8": {
+      "source_sha256": "9120a015ec7c83d4af33b5bb3af4a87eab0d95406ad55468f1e95050a1c977cb",
+      "status": "reviewed",
+      "translation": "只要在 `level = \"auto\"` 模式下显式传入了 `detail` 或 `detail_coord`，Fusion 就会自动锁定 **Feature** 契约（`effective_level = \"feature\"`），而不会意外切换到字符瓦片视图。\n"
+    },
+    "9": {
+      "source_sha256": "f26ee7a854c6e226c25f288e171e619ecbcb56e88a2b3336ab8697ae4ccc5188",
+      "status": "reviewed",
+      "translation": "## 使用 `detail_coord` 切换坐标系与多行 `region` {#coords}\n"
+    },
+    "10": {
+      "source_sha256": "25527ede90fb2790622251ff8b844329658cb611e458241bd7bdcb4f39f2f675",
+      "status": "reviewed",
+      "translation": "`detail_coord` 接受任意序列路径坐标系：`coord_collinear()`（默认）、`coord_chord()`、`coord_circular()` 或 `coord_spokes()`。这意味着只需传入一个两行的 `region` 数据框，并设置 `detail_coord = coord_spokes(start_angle = 90, inner_radius = 0.25, fit = \"labels\")`，就能直接把 `coord_chord()` 总览中的两个同源区间放进 `coord_spokes()` 辐条图细节面板中查看。\n"
+    },
+    "12": {
+      "source_sha256": "41b65bd9606b2df51428c77e7471014949f03445e8136ad66f870fbe3bdf5c53",
+      "status": "reviewed",
+      "translation": "观察两条绿色放大锥体从弦图弧段笔直向下张开到下方的水平辐条窗口：把 `coord_spokes()` 旋转到 `start_angle = 90` 后，序列 `A` 位于左侧弧段正下方，序列 `B` 位于右侧弧段正下方，两条锥体完全不交叉。在 `detail` 回调里加上 `theme(legend.position = \"none\")`，既隐藏了细节面板重复的 `seq_id` 图例，又完整保留了右侧的总览图例。\n"
+    },
+    "13": {
+      "source_sha256": "8e0aee0399e6fabcbf39eddaa2d9a45effbf6078a54c65a4551bad45743c7745",
+      "status": "reviewed",
+      "translation": "`fusion_magnify_auto()` 中有三条刻意的坐标保护规则值得牢记：\n"
+    },
+    "14": {
+      "source_sha256": "1f7532a326bad61d7cfab333356a17027716a872d91534a7ae73dc0f7d8d96d7",
+      "status": "reviewed",
+      "translation": "1. **同一序列的重复窗口**：当 `region` 包含两行相同 `seq_id` 时，`detail_coord` 必须是 `coord_collinear()`，因为非共线性布局要求每条弧段对应唯一参考副本。\n"
+    },
+    "15": {
+      "source_sha256": "0590ccf2f61274694d79847f4481ddf0f89b97da1714b3534e3c9cb5479ba455",
+      "status": "reviewed",
+      "translation": "2. **环形细节视图**：仅当 `region` 选中了单一完整参考序列（`1..L`）时才允许 `detail_coord = coord_circular()`，局部线性窗口不能强行闭合成虚假圆环。\n"
+    },
+    "16": {
+      "source_sha256": "63d99c33b036439f2081441d56a583c85770fb65779775d1b3adb16c1a7c9a5b",
+      "status": "reviewed",
+      "translation": "3. **跨环形原点拆分**：单个放大窗口行不能跨越 `L -> 1` 原点——跨原点高亮应拆成 `region` 中的两行（一行截至 `L`，一行从 `1` 开始）。\n"
+    },
+    "17": {
+      "source_sha256": "886beb2054cf6105629185678a156dcd8046274c87e24603584aabe5e3c2b030",
+      "status": "reviewed",
+      "translation": "## 合理选择 `level = \"auto\"`、`\"feature\"` 或 `\"residue\"` {#levels}\n"
+    },
+    "18": {
+      "source_sha256": "8bbda2d74c6a9918f49cfba953b41fd89ec92de70f2cb5daf4751c8b023ed956",
+      "status": "reviewed",
+      "translation": "`level` 参数决定 `fusion_magnify_auto()` 究竟派生特征窗口视图，还是真实的碱基/氨基酸字符瓦片：\n"
+    },
+    "19": {
+      "source_sha256": "aaca141cd10bd4757d1a83d5dfabf83a96ebefcea223346a314040991c215cb1",
+      "status": "reviewed",
+      "translation": "| `level` 取值 | 行为说明 | 适用场景 |\n"
+    },
+    "20": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "21": {
+      "source_sha256": "eb03096131b1c8b7fafd04ba5b7578b31947d490746b5af50597cc10a7987350",
+      "status": "reviewed",
+      "translation": "| `\"auto\"`（默认） | 仅当存在真实源映射字符**且**字形物理尺寸放得进目标面板矩形时才显示字符，否则派生 Feature 细节 | 通用放大，短窗口可在空间充裕时自动升级为字符视图 |\n"
+    },
+    "22": {
+      "source_sha256": "8286f89400b88679bd8e5f9b29e227835f469e7e67b1add9ed902cc6791f07cb",
+      "status": "reviewed",
+      "translation": "| `\"feature\"` | 始终派生 Feature 序列窗口（即使源图附带了碱基字符） | 展示基因箭头与侧翼上下文的基因座尺度放大 |\n"
+    },
+    "23": {
+      "source_sha256": "8031e3fc8e060ed1020fff5b614f30d0df057c1065c17ae87a0ee0967687d206",
+      "status": "reviewed",
+      "translation": "| `\"residue\"` | 强制输出真实字符瓦片；若缺少已核验字符源或显式传入了 `detail_coord` 则立即报错 | 发表级碱基或氨基酸基序特写放大 |\n"
+    },
+    "24": {
+      "source_sha256": "a1e31c0e28e75a7820e077a46577ef78fd66c95ed3b13b83eed453c3d57067a6",
+      "status": "reviewed",
+      "translation": "你随时可以在 `export_ggchord_layout(...)$geometry$zoom_regions` 中查看实际生效的级别与判定原因（如 `\"glyphs_fit\"`、`\"glyphs_do_not_fit\"`、`\"explicit_feature\"`、`\"feature_editor_or_coord\"`），让自动化多尺度脚本完全透明可追溯。\n"
+    },
+    "25": {
+      "source_sha256": "4b5ee49df221078b39a6d59b1cb71f28920d675ab86f8b02f14a6e478e29f7b7",
+      "status": "reviewed",
+      "translation": "## 跨坐标系放大时布局参数与视觉标度如何继承 {#inheritance}\n"
+    },
+    "26": {
+      "source_sha256": "7b1c6aed9f18eef5d0b8649fddbb2c67664d45ee66a053e7ed5b1c72a693bcaa",
+      "status": "reviewed",
+      "translation": "当 `detail_coord` 在不同坐标族之间切换——例如从 `coord_chord()` 切到 `coord_spokes()`，或从 `coord_circular()` 切到 `coord_collinear()`——`ggchord_magnify_derive()` 只会复制在目标坐标系中依然具有几何意义的布局字段：\n"
+    },
+    "27": {
+      "source_sha256": "bfea29e6061ee98b9546ccda3ac440e6adeb579f74db4b5371794a0dc253fbb7",
+      "status": "reviewed",
+      "translation": "- **相同坐标系类型**：`coord_circular()` 保留 `gap` 与 `radius`；`coord_spokes()` 保留 `inner_radius` 与 `curvature`；`coord_collinear()` 保留 `gap`、`align` 与 `curvature`；`coord_chord()` 保留 `gap`、`radius` 与 `curvature`。\n"
+    },
+    "28": {
+      "source_sha256": "48a6df03e52b53730dbcb50d3a176a4be060d177d8692260e56607a897b41316",
+      "status": "reviewed",
+      "translation": "- **跨坐标系切换**：互不相容的字段（如弦图的 `radius` 之于线性共线性图）会被刻意舍弃并记录在 `omitted_layout` 中，让目标坐标系计算干净默认值，而不会把角度错误解释成线性距离。\n"
+    },
+    "29": {
+      "source_sha256": "8159a6c0d78f6d38a364d1134c8d156a9f090e6d84bd0f082ad9c51c4c628153",
+      "status": "reviewed",
+      "translation": "对于视觉美学（`fill`、`colour`、`alpha`、`linewidth`、`linetype`、`shape`、`size`、`stroke`、`fill_from`、`fill_to`），`ggchord_magnify_inherit_scales()` 会调用 `ggchord_fusion_freeze_scale()` 冻结父图已训练的定义域，再挂回细节视图里每一个未改动图层上。这确保了在总览图上代表 `\"+\"` 链的蓝色基因，即便放大窗口里恰好只剩下 `\"+\"` 基因而没有 `\"-\"` 基因，依然会严格保持完全一致的蓝色！\n"
+    },
+    "30": {
+      "source_sha256": "b4d6b7f8f6e5c6ce3e670ea56e3295982562ffd531ba0f55c4c5aff3a5cfd888",
+      "status": "reviewed",
+      "translation": "## `detail = function(p) ...` 回调中禁止修改的五条不变量 {#forbidden-edits}\n"
+    },
+    "31": {
+      "source_sha256": "21c14f5f17b3e848360eab4d3ae5b922a908e8e96744cb52b05e3260137aaaaa",
+      "status": "reviewed",
+      "translation": "为了捍卫来源完整性，`fusion_magnify_auto()` 会在调用 `detail` 回调前后逐项比对五条硬性不变量：\n"
+    },
+    "32": {
+      "source_sha256": "580c9a1156515b03e3e4d95fdc8e508ad3858b94404114b655de1ef41f362768",
+      "status": "reviewed",
+      "translation": "1. 图形对象仍为合法的序列路径 `ggchord` 图（字符级放大时仍为已注册的 `ggchord_grid_plot`）。\n"
+    },
+    "33": {
+      "source_sha256": "2a9b55464b82400a05b32a7ac0aa647f0d6d3023b9019d859baa97a547622377",
+      "status": "reviewed",
+      "translation": "2. `detail$facet` 仍保持 `FacetNull` 未分面状态。\n"
+    },
+    "34": {
+      "source_sha256": "bac2988112d4b0ec338458195cb199048ac0ec32442b50a15ee90c54740e5d65",
+      "status": "reviewed",
+      "translation": "3. `detail$coordinates` 与请求的 `detail_coord` 完全一致。\n"
+    },
+    "35": {
+      "source_sha256": "d02ab2ebef85fd3929dddca7b2d1f792c23c5213292d9ccc4fac0920762aa249",
+      "status": "reviewed",
+      "translation": "4. `detail$ggchord$data` 底层参考元数据未被篡改。\n"
+    },
+    "36": {
+      "source_sha256": "a187d6007ae785b2fb48c3adea1ea8d0f1ba604205b5d801d9c2cb2f9e5cd5b7",
+      "status": "reviewed",
+      "translation": "5. `detail$ggchord$sequence_layout`（窗口起止与顺序）未被改写。\n"
+    },
+    "37": {
+      "source_sha256": "22c3246cf03f162f0d5394121f9c0c096d2dcbad07e5e762fc12841c08aabe81",
+      "status": "reviewed",
+      "translation": "安全的自定义操作包括 `labs()`、`theme()`、`guides()`、`scale_seq_continuous()`（定制刻度与标签），以及用 `scale_fill_manual()` 或 `scale_for()` 覆盖某条视觉标度。只要确实需要更换不同 `Coord`、启用分面或换入重新过滤的基因表，就请切换至 `fusion_magnify_manual()` 显式声明新视图契约。\n"
+    },
+    "38": {
+      "source_sha256": "3a02411d1be3b1c3b476287d6f7c2eb88977d50c6b4419c624ee2f9018e2e6aa",
+      "status": "reviewed",
+      "translation": "## 多窗口 `region` 表与 `seq_unit` 单位校验 {#multi-window}\n"
+    },
+    "39": {
+      "source_sha256": "50ba68cf5da97b1b627c499f2e1093e9c4e7b846b3b477b67d7b3902c1b9d742",
+      "status": "reviewed",
+      "translation": "当你的分析流水线同时处理核酸与蛋白序列时，建议在向 `fusion_magnify_auto()` 传入的多行 `region` 表中顺带附上可选的 `seq_unit` 列（`\"bp\"` 或 `\"aa\"`）。Fusion 会逐行核验声明单位是否与源序列注册单位一致，若冲突则立即停止（`region unit differs from the source reference`）。如果省略 `to_instance`，派生细节窗口会自动命名为 `\"window-1\"`、`\"window-2\"` 等；显式给出可读 `to_instance` 名称（如 `c(\"locus_A\", \"locus_B\")`）会让坐标轴标签与导出表清晰得多。\n"
+    },
+    "40": {
+      "source_sha256": "beaa85ce9b96d11e1482a4e69105463ae7eaea17a3478554477494e527fa43df",
+      "status": "reviewed",
+      "translation": "另外，当 `expand` 把某端外扩到小于 `1` 或超过 `L` 时，Fusion 会安全截断至可见边界并标记 `expand_clipped = TRUE` 而不是直接报错——这让 `expand` 可以放心用于批量自动化脚本，即便目标基因紧贴基因组起点或末端也不会中断。\n"
+    },
+    "41": {
+      "source_sha256": "29cfcfe3e6628352075797e1ca5ab313920bce191ef479a9b74183236905f294",
+      "status": "reviewed",
+      "translation": "## 调优多窗口跨坐标放大的三步工作流 {#tuning-multi}\n"
+    },
+    "42": {
+      "source_sha256": "fb9d3bbdd84f8dad6e65ec0523d1dd94bb53e90c680c566b530db320bae4ef6c",
+      "status": "reviewed",
+      "translation": "同时放大不同序列上的两个及以上同源基因座时，建议按以下三个轻快步骤迭代推进：\n"
+    },
+    "43": {
+      "source_sha256": "c9504aee444d22c044af107017192322cd97190880b17576b536ec1166b3eac4",
+      "status": "reviewed",
+      "translation": "1. **先核对精确源边界**：在操心配色或标签之前，先对照各序列总长度校验 `region` 与 `expand` 参数；读取 `export_ggchord_layout()` 中的 `window_status`，及时发现任何非预期的边界截断。\n"
+    },
+    "44": {
+      "source_sha256": "1b0e8076b4b97432cde2a9d01aa339f2e75653912dc1e076971d40b9d2f5fb14",
+      "status": "reviewed",
+      "translation": "2. **用方向与 `start_angle` 消除交叉锥体**：正如前文 `coord_chord()` → `coord_spokes()` 示例所示，适度旋转 `coord_spokes(start_angle = 90)` 或调整 `layout_sequences()` 的序列 `order`，即可在不改变任何生物学坐标的前提下解开交叉的放大锥体。\n"
+    },
+    "45": {
+      "source_sha256": "0f418b9bb97311245df5c5c22ae02fc8a7f5f7fa64daebcdf063d746da6ea141",
+      "status": "reviewed",
+      "translation": "3. **最后打磨图例留隐**：只要派生细节面板仅仅复用了总览图已解释清楚的颜色分类，就在 `detail` 回调中加上 `theme(legend.position = \"none\")`，把宝贵画布宽度让给标尺与基因箭头。\n"
+    },
+    "46": {
+      "source_sha256": "43c51aa2c547b2609583701c36b94b732702570581debc833ff68b026cc17d72",
+      "status": "reviewed",
+      "translation": "坚持“先定坐标、再顺几何、最后修图例”的顺序，可以避免在尚未对齐的窗口上白费工夫微调外观。另外请留意 `expand` 会统一作用于多行 `region` 表的每一行；若不同基因座需要不对称的侧翼宽度（例如启动子上游留 100 bp、下游跨越操纵子留 400 bp），直接在 `fusion_magnify_manual()` 中显式写出各自窗口的 `start` 与 `end` 即可。\n"
+    }
+  }
+}

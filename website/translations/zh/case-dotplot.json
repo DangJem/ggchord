@@ -1,55 +1,60 @@
 {
-  "source_sha256": "0e28e0c33d622ad326abc43cb69831e0848a32ed7f17dab4f5c30a4d8d26741e",
+  "source_sha256": "23961ff909d58ee09d58eb690f294f17cfe8a439d189030e88bd6d740d2e0ff5",
   "blocks": {
     "0": {
-      "source_sha256": "41f24c4bd87f81058ad7f40d8a4b58b521ea8566896ff6a0d4572fe1f9a60493",
+      "source_sha256": "b05bd2d26c6db5596260f17b5ce3149579bf2c1094a6a406fe37e2a7d9475e9e",
       "status": "reviewed",
-      "translation": "在横向查询轴和纵向目标轴上各选一条参考序列。两者相交的矩形中，一个点汇总一个分箱内完全相同的九字母词的起点对，一条线表示已报告的一段局部比对（HSP）。十六个矩形覆盖四条参考的所有有序组合，包括每条参考与自身的比较。\n"
-    },
-    "1": {
-      "source_sha256": "e920e0f519050ceb3e8dfe9a9e71d58435bf752814fd8252588eea57ba6191e8",
-      "status": "reviewed",
-      "translation": "## 读懂两种观测 {#inputs}\n"
+      "translation": "对四条完整噬菌体基因组执行全对全比较（共 `16` 个有序单元格）时，精确词匹配与局部比对同时讲述了两层互补的进化证据。先直接浏览完整成图，再分层拆解 `952,368` 对正向 `9`-mer 起始匹配与 `78` 条 BLASTN HSP 是如何干净叠合在同一张矩阵画布上的。\n"
     },
     "2": {
-      "source_sha256": "e8afd9daabadb996179ed1b8ca86a01638b513caa6b069facbc4910d0405e3c9",
+      "source_sha256": "acc770d87de4efac5ca5ef7089b2139540f52c6b2982d2478eda71a5c548c60e",
       "status": "reviewed",
-      "translation": "四条完整 FASTA 记录为散点提供原始依据。`find_kmer_matches()` 共检出 952,368 对正向 9-mer 词起始配对。为了避免直接叠绘近百万个原始点，本旗舰案例按 1 kb × 1 kb 网格统计频次并用 `geom_point()` 叠加分箱密度层；日常对较短序列或较大 `k` 值绘图时，直接将 `find_kmer_matches()` 传给 `geom_dotplot_point()` 即可，无需手工分箱。\n"
+      "translation": "**快速读图路线：** 在横轴选取一条查询噬菌体、在纵轴选取一条目标噬菌体。蓝绿色渐变圆点汇总了每个 `1 kb × 1 kb` 方格内的 `9`-mer 精确词匹配密度，锐利的彩色斜线段则表示按阶梯相似度（`0, 50, 80, 90, 95, 100%`）上色的 BLASTN HSP；每格角落数字标注分箱之前的原始精确匹配总数。\n"
     },
     "3": {
-      "source_sha256": "700f7f5bf7344a398b1ce7e45582846689c296a55f1fb295a1af1dc2a79750f2",
+      "source_sha256": "d0e26cfb8a5e79899dee2ce9a85115197128cca1b67694f69c4da435fd5786d9",
       "status": "reviewed",
-      "translation": "第二张表 `flagship_dotplot_example$links` 保存十六次归档比较中 BLASTN 原样报告的 78 条 HSP 及其一致性。不同参考之间最长的一条 HSP 跨越 24,856 bp；65 条跨参考 HSP 中有 27 条不到 1,000 bp。局部比对和精确短词让读者从两个角度观察同一对序列。\n"
+      "translation": "## 两种具有不同生物学含义的观测表 {#inputs}\n"
     },
-    "5": {
-      "source_sha256": "883328c3e8e22e56c2d6e0f5102a832989146d4d8aa2c1ec271f5ec233594777",
+    "4": {
+      "source_sha256": "2ebdd102a1cf5b7058746e395627895bffcec122fdddee8150da26f318b32c44",
       "status": "reviewed",
-      "translation": "青绿色点越深，该分箱的起点对越多。线段颜色表示 HSP 一致性，阶梯色条标出 0、50、80、90、95 和 100%，每一段的宽度对应其百分比区间。线宽表示 HSP 长度，单位为 bp。白色和浅绿色交替的矩形分隔不同参考组合。只画已报告线段时，图面的疏密会不同，可以对照 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)。\n"
+      "translation": "`find_kmer_matches()` 直接从四条完整 FASTA 序列计算出全部 `952,368` 对正向 `9`-mer 起始匹配。为避免近百万散点严重过绘，本旗舰案例将它们按 `1 kb × 1 kb` 格网分箱并用 `geom_point()` 呈现密度（在较短序列或更大 `k` 值下，日常可直接把 `find_kmer_matches()` 传给 `geom_dotplot_point()`）。与此同时，`flagship_dotplot_example$links` 提供了 `78` 条真实 BLASTN HSP（最长跨基因组 HSP 达 `24,856 bp`；`65` 条跨基因组 HSP 中有 `27` 条短于 `1,000 bp`）。\n"
     },
-    "8": {
-      "source_sha256": "04c918b067896fcc0d8adbc5435dbf3893e68645e33201b632d497246e00c9ee",
+    "6": {
+      "source_sha256": "532f4720c2282d2c8e774eacda05d2f14a6686722c0ac9500d8de59ad8955486",
       "status": "reviewed",
-      "translation": "## 读取格内计数和两条坐标轴 {#layers}\n"
+      "translation": "## 将二维密度分箱铺设在阶梯相似度 HSP 之下 {#drawing}\n"
+    },
+    "7": {
+      "source_sha256": "f86d6b02d791c6569186b4dff56708ffcd71eb976b1a8fa3b1fd5834dbb66006",
+      "status": "reviewed",
+      "translation": "清晰的图层秩序让两种证据互不干扰：半透明 `1 kb` 密度圆点铺在底层，`geom_dotplot_segment()` 在上层以阶梯 `Identity (%)` 色带与按长度缩放的线宽绘制 HSP，白与浅绿交替的矩形底框把 16 个有序单元格分得井井有条——与仅绘线段的常规 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html) 图谱相比层次更加丰富。\n"
     },
     "9": {
-      "source_sha256": "59bf04b9b56ed487193fbffc35154ec11ef7f62008b0991db41b791ac3acaa9b",
+      "source_sha256": "097fc022f072b893f2b21f2e13c3ac9e2d0fea239f7068c42608ab0a0786ec39",
       "status": "reviewed",
-      "translation": "横轴和纵轴都按各条参考的实际长度绘制，图面用 4,000 bp 的空隙分隔相邻参考。每格角落的数字是该格分箱前的全部精确起点对数。\n"
+      "translation": "## 读取拼接坐标轴与真实比对算法的不对称性 {#axes}\n"
     },
-    "11": {
-      "source_sha256": "aefde11feeae3185ccc24020cbd00fd79d8e7d786e432cdad0e89af29b75b75a",
+    "10": {
+      "source_sha256": "372a6bc6203bc257a9579cf3153b8648365d194d634ad50a7cecd5e5054c47af",
       "status": "reviewed",
-      "translation": "看前两条参考。调换横纵轴后，两种顺序各有 53,778 对短词起点。独立运行的区间比对一组报告了七条 HSP，调换顺序后是八条。\n"
+      "translation": "横纵两轴完整保留四条噬菌体的真实长度，序列间留出 `4,000 bp` 源单位间隙（`x_gap`、`y_gap`）；每个单元格角落标出分箱前的精确词匹配总数。\n"
+    },
+    "12": {
+      "source_sha256": "27c437151145112322e63b0d0c08f2825cc158338ea2bdb01d92627f624d2bba",
+      "status": "reviewed",
+      "translation": "前两条噬菌体的对比恰如教科书般展示了“精确搜索”与“启发式比对”的本质区别：互换横纵轴后，精确 `9`-mer 计数在两个方向上分毫不差地等于 **`53,778`**；然而独立运行的 BLASTN 在一个方向上报出 `7` 条 HSP，反向却报出 `8` 条！\n"
     },
     "14": {
-      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "source_sha256": "5d8fb169d3a065f434a69cd6907faed8c2e44374674f1aa9b417495eca85c930",
       "status": "reviewed",
-      "translation": "## 完整代码与效果图 {#map}\n"
+      "translation": "## 模板复用要点与完整可复现脚本 {#map}\n"
     },
     "15": {
-      "source_sha256": "786433cbeb3e45d0b09cbc5683fe05be7184aa7305f8f5205d14f1c83296ff96",
+      "source_sha256": "ca8a30689cf22c240d44d153030d9fe84d44297e4898d3bc080ed9c3153bf96f",
       "status": "reviewed",
-      "translation": "代码使用 ggchord 开发版随包提供的绘图表，画布为 13 × 12 英寸。[点图入门教程](dotplot.md#words)用两段更短的仙人掌属序列示范，如何在每一对短词匹配起点处画出一个点。\n"
+      "translation": "想把这套旗舰版式套用到自己的病毒或质粒队列，只需把 `genome_comparison_example$sequences` 与 `flagship_dotplot_example$links` 替换为你的 `read_fasta_lengths()` 与 `read_blast()` 读入结果，按每轴 `30–80` 格微调 `bin_width`，并按序列量级同步调整 `x_gap` 与 `13 × 12 in` 导出画布。完整可运行代码如下：\n"
     }
   }
 }

@@ -1,0 +1,265 @@
+{
+  "source_sha256": "58fb172d9caa669c1877b7f501a4261615fd5e5044ea02564b18fcdb37484231",
+  "blocks": {
+    "0": {
+      "source_sha256": "65181d83d602fe8965af40a605452ceb2bf6dc9390fc3a2ecd46e9a65fe6e876",
+      "status": "reviewed",
+      "translation": "多序列比对里的每一个非空位单元格，其实同时背负着**两套完全不同的坐标**：所有行共享的比对列号 **`column`**，以及该行自己不含空位的一基真实残基编号 **`pos`**。一旦序列内部出现插入缺失空位，混淆这两套坐标就会让高亮框或酶切标记悄悄移位！\n"
+    },
+    "1": {
+      "source_sha256": "7a513f283144ce73c91d5361bba2e9eb25f5017f0f6105d25b0298cb923cc4c3",
+      "status": "reviewed",
+      "translation": "## 跨越真实空位直观对比 `coord_space = \"column\"` 与 `\"source\"` {#compare-spaces}\n"
+    },
+    "2": {
+      "source_sha256": "224294584f394e5f3142f72b4b65444327cfa07985a2ab2a1821d3cb13093ac6",
+      "status": "reviewed",
+      "translation": "细看序列 `Mut = \"GGAA--CCATGCTAG\"`，它的第 `5` 与第 `6` 列是两个比对空位。对比上下两张红青线框：上方 **`coord_space = \"column\"`**（`start = 3, end = 8`）直接锁死固定的六个比对列（`AA--CC`）；下方 **`coord_space = \"source\"`**（`start = 3, end = 6`）精确选取 `Mut` 自身真正的四个碱基 **`3..6`（`AACC`）**，并自动跨过内部空位把青绿框拉伸到第 `5–6` 空位之外的两端：\n"
+    },
+    "4": {
+      "source_sha256": "cc170b5521b14b6bcacb95cfac1e1ca701666369e158ba36b5382e663d27efb3",
+      "status": "reviewed",
+      "translation": "这种自动跨空位投影是 `ggchord` 最护航的设计之一：你可以直接把原始 GFF3 活性位点、UniProt 注释坐标或引物边界原样传给 `geom_feature(..., coord_space = \"source\")`，完全不必为上游每一个插入缺失手工加减列偏移。\n"
+    },
+    "5": {
+      "source_sha256": "f1fc230bd48862833a35caeb57630f26ae1bc19ae4aeb96e1dd7eaf70aa261e6",
+      "status": "reviewed",
+      "translation": "## 用 `map_alignment_position()` 在源坐标与比对列之间精确换算 {#map-api}\n"
+    },
+    "6": {
+      "source_sha256": "eba52903005465ae3c147f9f8bbc41be432aed3d8969cf78e3b149b6090e32ed",
+      "status": "reviewed",
+      "translation": "在标注复杂的蛋白活性中心之前，调用 **`map_alignment_position(aln, pts, from = \"source\", to = \"alignment\")`** 即可批量审计含空位行在比对中的真实列号。看下方 `Ref` / `Mut` 真实输出：\n"
+    },
+    "8": {
+      "source_sha256": "2f7fc49747a88105c9d24f5b3872504e058440bea45a1145af002374167cbd7b",
+      "status": "reviewed",
+      "translation": "逐行读出这份精确结果：无空位的 `Ref` 第 `5` 位落在 `column = 5`（`T`）；而在含两格空位的 `Mut` 中，第 `4` 位在 `column = 4`（`A`），第 **`5`** 位直接跳过空位落到 **`column = 7`（`C`）**，第 `6` 位落在 **`column = 8`（`C`）**——每行均明确返回 `status = \"available\"`！\n"
+    },
+    "9": {
+      "source_sha256": "59fc7b3f9fec55eb55a1cd2c7088e255a8dfce0b6caf31c72f531a4ab8c8ce69",
+      "status": "reviewed",
+      "translation": "## 按生物学语义果断选择 `column` 或 `source` 坐标空间 {#when-which}\n"
+    },
+    "10": {
+      "source_sha256": "b9536dfb2d555b353afb197c4c402d60b80e3da9d6880233c76e657498f69cba",
+      "status": "reviewed",
+      "translation": "| 注释来源 | 推荐 `coord_space` | 选择理由 |\n"
+    },
+    "11": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "12": {
+      "source_sha256": "04e7064071e3a8b779b53a1288b663388b42e60c2670abec86d0d827e0b0e305",
+      "status": "reviewed",
+      "translation": "| 共有保守基序（如 `HPGGPAILDQVE`） | `\"column\"` | 反映全体比对序列共享的同源列区间 |\n"
+    },
+    "13": {
+      "source_sha256": "4eb62a759265b08e3eef2b950ba8fafbde0691884e41ed2d3f9c87dfbe561e51",
+      "status": "reviewed",
+      "translation": "| 逐列保守度、占用率或 logo 高度 | `\"column\"` | 天然按纵向比对列计算定义 |\n"
+    },
+    "14": {
+      "source_sha256": "e49d400c9625a5724fe263fb61d67763d215d177a664922604c0cad60d737b2b",
+      "status": "reviewed",
+      "translation": "| 某条参考蛋白上的 UniProt 活性残基号 | `\"source\"` | 无视上游空位，忠实保留文献报道的残基编号 |\n"
+    },
+    "15": {
+      "source_sha256": "964db9bc2028ac62f3300677120bec961b49833158834961e0f433700c039ba9",
+      "status": "reviewed",
+      "translation": "| 某条 DNA 行上的测序引物或克隆酶切点 | `\"source\"` | 真实 DNA 坐标从不把空位短划线算作碱基 |\n"
+    },
+    "16": {
+      "source_sha256": "3ee4b01a836fd57f138b5299aef278c5d0fd9bb3a793a031ab052121e82be2aa",
+      "status": "reviewed",
+      "translation": "| 单条序列内部配对弧线 | `\"column\"` 或 `\"source\"` | 共有发夹用 `\"column\"`，特定分子精确配对用 `\"source\"` |\n"
+    },
+    "17": {
+      "source_sha256": "82bfaa8b55a6599410074cfd4429f4abb98bc6a7aebf3a0a48f4e43977ada835",
+      "status": "reviewed",
+      "translation": "## 用 `alignment_cells()` 直接检查比对底层长表 {#cells-table}\n"
+    },
+    "18": {
+      "source_sha256": "5c17ae341179ffb95e300bf9d98ae9783c3cc7f64282d97ff19eb0119007af44",
+      "status": "reviewed",
+      "translation": "调用 `alignment_cells(aln)` 会返回整洁的“一格一行”长表，内含 `row_id`、`column`、`seq_id`、`pos`、`is_gap`、`letter`、`alphabet` 与 `alignment_id`。只要某个注释框疑似偏了一列，筛选对应 `seq_id` 查看 `alignment_cells(aln)` 即可——空位格诚实标记为 `is_gap = TRUE` 与 `pos = NA`，偏移原因一目了然。\n"
+    },
+    "19": {
+      "source_sha256": "3f91024f47d6c5eac701f3b7634b4ff6e6348eed8bdf056a99109c82068077bf",
+      "status": "reviewed",
+      "translation": "## 反向反查：从比对列号映射回各序列真实残基号 {#reverse-lookup}\n"
+    },
+    "20": {
+      "source_sha256": "32a41306c0c03e8fdae71bff37f3890c90783ff22595695a2ce977499a2e88aa",
+      "status": "reviewed",
+      "translation": "当保守性扫描提示 `column = 352` 极其保守、你想追问“它对应晶体结构模板上的第几个氨基酸？”时，只需在 `map_alignment_position()` 中切换 `from = \"alignment\", to = \"source\"`。如果目标行在该列恰逢空位，返回结果会诚实给出 `pos = NA`，绝不瞎编相邻编号。\n"
+    },
+    "21": {
+      "source_sha256": "bd82cc97041b7cfa7dd375c618c03f249fa5f2b8fa7e101eab428f66d2eeb04e",
+      "status": "reviewed",
+      "translation": "## 截取子窗口时警惕源坐标与列号偏移 {#slice-warning}\n"
+    },
+    "22": {
+      "source_sha256": "d0b74f8f2796a88b6c4e789a5c9430c3ae23daeba37acc3041bd854b162f6eb6",
+      "status": "reviewed",
+      "translation": "留意用 `substr(raw_aln$strings, 316, 335)` 裁剪出 `20` 列局部窗口时会发生什么：新构造的 `as_ggchord_alignment()` 会从局部 `column = 1..20`、`pos = 1..20` 重新起算！为了保证发表时的严格溯源，请在标题中明文标注原始列范围（如 `cols 316–335`），或在必须保留原编号时直接传全长 `aln` 并用 `coord_grid(xlim = c(316, 335))` 视口缩放。\n"
+    },
+    "23": {
+      "source_sha256": "bf00d596ed382ce7f12b72fb63b1bbe27d6ec1e16f1dcc2368f44c2b92c2abef",
+      "status": "reviewed",
+      "translation": "## 在多人协作脚本中养成显式写明 `coord_space` 的习惯 {#space-discipline}\n"
+    },
+    "24": {
+      "source_sha256": "ebb774ea242fb38ad850b5ede6c38d816babb3dcb3f76c11a800ebdfe39aa924",
+      "status": "reviewed",
+      "translation": "每个叠加图层（`geom_feature()`、`geom_cuts()`、`geom_site()`、`geom_link_line()`、`geom_link_ribbon()`）都支持显式指定 `coord_space`。哪怕恰好与默认值一致，也建议在每层里明文写清 `coord_space = \"column\"` 或 `coord_space = \"source\"`，几个月后协作者接手维护时绝无歧义。\n"
+    },
+    "25": {
+      "source_sha256": "ee841c4f43d4d768bc14a6a4818df63a81532dc513c89daeaf43c3866d20f840",
+      "status": "reviewed",
+      "translation": "## 在下游表格拼接中妥善处理空位返回的 `NA` {#na-gap-safety}\n"
+    },
+    "26": {
+      "source_sha256": "e8d58bc346ce5ff23fdf66cceb57fa5c90adacc60e9d837ed757e31420a9d2f3",
+      "status": "reviewed",
+      "translation": "将比对结果回填至 UniProt 结构域或变异表时，务必先显式处理 `is.na(pos)` 的空位行，切忌直接做数值区间连接。悄悄丢弃 `NA` 行等同于把缺失突变从分析里抹除——而缺失往往是比对中最具生物学意义的变异类型之一。\n"
+    },
+    "27": {
+      "source_sha256": "f07d396ccf6f5245c310e21d295083daa6c054ef95b05878b5110ba49df4224b",
+      "status": "reviewed",
+      "translation": "## 坐标空间错位的常见排查 {#spaces-troubleshoot}\n"
+    },
+    "28": {
+      "source_sha256": "f08273a0913a5826f072c28e68362d2e3f6f6e04a7b5d1066aff4c243757028a",
+      "status": "reviewed",
+      "translation": "- **高亮框恰好偏离目标基序一两格：** 检查上游是否出现了空位导致列号与 `pos` 脱钩——序列编号注释请切换为 `coord_space = \"source\"`。\n"
+    },
+    "29": {
+      "source_sha256": "593f282fd2ea8c91eddb6fc00ab939caa497989dca2cc49578040ff0887ba3aa",
+      "status": "reviewed",
+      "translation": "- **`map_alignment_position()` 提示缺少列：** 确认查询表包含 `seq_id` 与 `pos`（对应 `from = \"source\"`）。\n"
+    },
+    "30": {
+      "source_sha256": "f0fad1e32033ea727add787fe9e1bc4509ca6f036291972f8f66654241fdc413",
+      "status": "reviewed",
+      "translation": "- **青绿高亮框意外横跨两格空位：** 这是 `coord_space = \"source\"` 诚实且正确的表现——第 `4` 与第 `5` 碱基确实分居缺失两端！\n"
+    },
+    "31": {
+      "source_sha256": "7ffab6c4e971b85bc2d7f4ea161c272219b39030b641e3121ea2e2ef07db02ec",
+      "status": "reviewed",
+      "translation": "- **裁剪窗口后刻度变成 `1..20` 而非 `316..335`：** 改为把全长比对传给 `coord_grid(xlim = c(316, 335))` 做视口放大，而非用 `substr()` 截短字符串。\n"
+    },
+    "32": {
+      "source_sha256": "1b3ebad89f95a5b9ac9dd6f07490b2ae280f8a0e1fcd4922031a30fe8484bf2f",
+      "status": "reviewed",
+      "translation": "## 配合 `alignment_cells()` 与 `dplyr` 快速审计覆盖率 {#cells-dplyr}\n"
+    },
+    "33": {
+      "source_sha256": "555683f6c1ec272cc5624f24050f3b46b75d707ad27aa5f0fcdf3629407763d2",
+      "status": "reviewed",
+      "translation": "因为 `alignment_cells(aln)` 是标准的整洁数据框，核查每条序列的非空位长度或揪出过短残缺片段只需一行简洁代码（`alignment_cells(aln) |> dplyr::count(seq_id, is_gap)`）。读入 `read_aligned_fasta()` 后立即跑一次，就能把残缺序列提前拦在共性计算之外。\n"
+    },
+    "34": {
+      "source_sha256": "92efc53dd38b952e6c5692958a301706b0132d7fd5048b8d7176726ed9712399",
+      "status": "reviewed",
+      "translation": "## 叠加酶切或配对弧线前先用单框复核坐标 {#verify-before-overlay}\n"
+    },
+    "35": {
+      "source_sha256": "24c56d4411773e2efefae35002602174364606bf6451d05a8e52f0799aa43f97",
+      "status": "reviewed",
+      "translation": "制作同时包含轨带、跨空位框、酶切口与配对弧线的复杂网格图时，先单独加上一个 `geom_feature()` 核验框渲染一遍，确认左右边框严丝合缝卡在目标碱基上，再继续叠加其余复杂图层。\n"
+    },
+    "36": {
+      "source_sha256": "5b7c381a80fe7cdfebd22952d08ede2cfab7d1939df31d8c19bb3472e5368697",
+      "status": "reviewed",
+      "translation": "## `coord_space = \"source\"` 如何忠实表达横跨缺失的连续基序 {#split-deletions}\n"
+    },
+    "37": {
+      "source_sha256": "32f790c55f95f423cca95e874ff5ac0136a8c0737612d18943f6d2e9f765d061",
+      "status": "reviewed",
+      "translation": "想象一段真实位于 `Mut` 第 `3..6` 位（`AACC`）的转录因子结合基序，仅仅因为参考序列 `Ref` 在中间多出两个祖先插入碱基（`TT`），比对就在 `A` 与 `C` 之间插进了两格短划线。在真实的 `Mut` DNA 分子里，磷酸二酯键其实从 `A4` 直接连向 `C5`，毫无断开！使用 `coord_space = \"source\"` 把高亮框忠实横跨过空位，恰恰提醒了读者：短划线只是跨物种对齐工具，物理分子本身连续完整。\n"
+    },
+    "38": {
+      "source_sha256": "53804a255f3b584cea3a1602f6d29b1b80c7788e5c2118fd878a682330c310f0",
+      "status": "reviewed",
+      "translation": "## 用 `map_alignment_position()` 批量核验 PCR 引物落点 {#primer-map}\n"
+    },
+    "39": {
+      "source_sha256": "5423142a318d10ed8cc9b0931790cb12b0a2c56a1fe40e0aeac9b0f965744912",
+      "status": "reviewed",
+      "translation": "在一组 `10` 条已对齐病毒序列上设计简并通用引物时，把参考株的引物 `5'` 与 `3'` 端点直接传给 `map_alignment_position(aln, pts, from = \"source\", to = \"alignment\")`。返回的 `column` 列号会立刻告诉你：引物的 `3'` 端究竟稳落在保守位点上，还是恰好撞上了某个分离株的特异性缺失空位。\n"
+    },
+    "40": {
+      "source_sha256": "52a74a3eca66bc3f916cf00ca3085f06ee026690e2b3e695992b406749ea0044",
+      "status": "reviewed",
+      "translation": "## 核对 `map_alignment_position()` 返回的 `is_gap` 与 `status` 标记 {#status-flags}\n"
+    },
+    "41": {
+      "source_sha256": "13f70d74a71a651ad428534807d7224f4627d4486af913e641223f8b79f93ca0",
+      "status": "reviewed",
+      "translation": "调用坐标映射函数后，千万别跳过 `status` 检查！正常的非空位查询返回 `status = \"available\"` 并附带精确的 `column`、`pos` 与 `letter`；一旦某个查询坐标越界或 `seq_id` 拼错，返回表会给出明确的状态与 `reason` 原因，彻底杜绝自动化流程里的静默漏标。\n"
+    },
+    "42": {
+      "source_sha256": "7eb430000fb6ccf0bec1d273167be820bced4ff69183f9076efe2bd73c6b0d94",
+      "status": "reviewed",
+      "translation": "## 在结构生物学论文中明示残基编号基准 {#struct-numbering}\n"
+    },
+    "43": {
+      "source_sha256": "0895f4559d11002122bf26c04bb762c74f8a64cc910cfd5f1f06410a797674fc",
+      "status": "reviewed",
+      "translation": "结构生物学论文习惯沿用某条代表性晶体结构的经典编号（例如查尔酮合酶里的 **`His303`**，在 `protein-aligned.fasta` 中实际位于 **`column = 319`**）。在图注里把两者一并交代清楚（如 `His303, alignment col 319`）并用 `coord_space = \"source\"` 精确锚定，后续读者就无需对着空位苦苦数格子换算。\n"
+    },
+    "44": {
+      "source_sha256": "08db6424d612c20250986b91d26724982b97c97b54578c8742eb9b89ddfb091e",
+      "status": "reviewed",
+      "translation": "## 认识 `alignment_cells()` 在 `DNA`、`RNA` 与 `AA` 中的统一结构 {#cells-alphabets}\n"
+    },
+    "45": {
+      "source_sha256": "f14c3c036c908722d385064086d3b3e284c19ffe94a58efc3ab0c3f44e074713",
+      "status": "reviewed",
+      "translation": "无论你的比对装的是 DNA 碱基（`seq_unit = \"bp\"`）、RNA 碱基还是氨基酸（`seq_unit = \"aa\"`），`alignment_cells(aln)` 始终保证完全统一的列名契约（`row_id`、`column`、`seq_id`、`pos`、`is_gap`、`letter`、`alphabet`、`alignment_id`）。基于 `alignment_cells()` 编写的质控函数，可以在启动子、核酶与酶活性中心项目之间直接复用。\n"
+    },
+    "46": {
+      "source_sha256": "0b0648a82bbb625a183254481c9976249145d289ac715d5f6f8a2dd60c297623",
+      "status": "reviewed",
+      "translation": "## 出现重复 `seq_id` 行时用 `row_id` 精确区分锚点 {#space-dup-rowid}\n"
+    },
+    "47": {
+      "source_sha256": "80bc72cdc357615864d31fe688b2db676fec58f125154b54ddab637e7641f9b7",
+      "status": "reviewed",
+      "translation": "当同一张网格图里偶尔出现同一条序列的两份展示实例（如分别对齐到不同结构异构体）时，单靠 `seq_id` 会产生歧义。在叠加图层上同时传入唯一的 **`row_id`**，就能让 `coord_grid()` 将高亮框与酶切标记稳稳钉在目标 `seq_id` 行上。\n"
+    },
+    "48": {
+      "source_sha256": "544fe71578c4f790b7658d3a289206fd191b3f5c27e2f795737d1ebdad71eea3",
+      "status": "reviewed",
+      "translation": "## 给结构生物协作者导出一份 `column ↔ pos` 对照表 {#export-map-csv}\n"
+    },
+    "49": {
+      "source_sha256": "c514e45c9d01b11c58631d58822fba67d1eb056ed5e19136c41cbf673e41e12d",
+      "status": "reviewed",
+      "translation": "做定点突变的实验合作者只关心自己质粒上的*源坐标*（如 `His303`），而生信同事交流时常说比对*列号*（如 `col 319`）。把 `map_alignment_position()` 的输出顺手保存为一份轻量对照表，两边沟通瞬间无缝对接，彻底终结“怎么又差了两格”的反复确认。\n"
+    },
+    "50": {
+      "source_sha256": "4a94f2184a4005610b3c4b35a7f52ed4a85375eac583396ef1d3772f2f35a293",
+      "status": "reviewed",
+      "translation": "## 在含空位 DNA 上绘制 `geom_cuts()` 前核查 `coord_space` {#cuts-space-check}\n"
+    },
+    "51": {
+      "source_sha256": "741efd652f5b0b4ac0ff02256ba9983dc7efe08947bc706f508b7885b576dfaf",
+      "status": "reviewed",
+      "translation": "限制性内切酶切割的是真实 DNA 分子的磷酸二酯键，而不是比对软件插进去的短划线。绘制粘性末端之前，务必先确认手中坐标究竟来自 `find_restriction_sites()` 对原始无空位序列的扫描（`coord_space = \"source\"`）还是已经换算过的比对列边界（`coord_space = \"column\"`）。\n"
+    },
+    "52": {
+      "source_sha256": "bcb5fbf116f13ee06b865cc40f5bbd2f670025044882148eb9d055ff2742c623",
+      "status": "reviewed",
+      "translation": "## 在图注里写明无空位参考残基范围 {#doc-ref-bounds}\n"
+    },
+    "53": {
+      "source_sha256": "055a54e90a7bedbeeb1366c633b2cc83ce7fdf625d57c14063285d17db516322",
+      "status": "reviewed",
+      "translation": "只要基序框采用了 `coord_space = \"source\"` 并锚定某条参考行，就在图注里点明（例如“青绿框标出 `Mut` 的 `3..6` 位并跨过比对空位”），读者一眼就能理解线框为何横跨短划线。\n"
+    }
+  }
+}

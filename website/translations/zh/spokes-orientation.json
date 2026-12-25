@@ -1,0 +1,225 @@
+{
+  "source_sha256": "e3ab2fdf0be95db3466a970fcdcf4a89a91ace78ce3135a6956857a5ed562fb6",
+  "blocks": {
+    "0": {
+      "source_sha256": "c5f72c244eb50a77e5ec25a7ddf0567346c61309528dc9e26fcfa92ea339b798",
+      "status": "reviewed",
+      "translation": "默认状态下，`coord_spokes()` 将第一条辐条竖直朝上放在 `start_angle = 0`（12 点钟方向），并沿 **`direction = \"clockwise\"`** 顺时针排布——因此三条辐条大致指向 12 点、4 点与 8 点方向，四条辐条则组成清晰的 12、3、6、9 点十字布局。调整 **`start_angle`**、**`direction`**、**`order`**、**`orientation`** 与 **`length_mode`**，就能把焦点谱系摆到顺眼的罗盘方位、在绘制任何装饰之前先解开无谓交叉，并让短小伙伴清晰可读，同时绝不改动输入表中的任何一个源坐标。\n"
+    },
+    "1": {
+      "source_sha256": "4c5e0a508ac71f118e581f7156bdaac8939fb3aaefb35c68bf8862b4a71c4198",
+      "status": "reviewed",
+      "translation": "## 旋转起始方位角与切换顺逆时针方向 {#angles}\n"
+    },
+    "2": {
+      "source_sha256": "6f02311e35db5e2b5aee01ba34495820fd21b2f3e4c2817ee4c6702926d3adc1",
+      "status": "reviewed",
+      "translation": "`start_angle` 在全部三个极坐标系（`coord_chord()`、`coord_circular()`、`coord_spokes()`）中采用完全统一的定义：**自 12 点钟起逆时针计算的度数**（`0` = 正上方，`90` = 9 点钟，`-40` = 略过 1 点钟，`-45` = 1 点与 2 点正中）。并排对照默认 `start_angle = 0`（`\"clockwise\"`）、逆时针旋转四分之一圈的 `start_angle = 90`（`\"clockwise\"`），以及切换转向后的 `direction = \"counterclockwise\"`：\n"
+    },
+    "4": {
+      "source_sha256": "72b66f8841b737d5e3cc47a399ed00ca71714b8b0d1c9f35e93d36d41ab43426",
+      "status": "reviewed",
+      "translation": "逐一追踪三幅图中 **A → B → C** 的排列走向，牢记正负号约定：\n"
+    },
+    "5": {
+      "source_sha256": "6c79f358ac88975154db94ccbd8e89423cc068261c372ffa29999edeae6331c9",
+      "status": "reviewed",
+      "translation": "- **左图（`start_angle = 0`，`direction = \"clockwise\"`）：** **A** 竖直指向 12 点，**B** 顺时针迈至 4 点，**C** 落在 8 点。\n"
+    },
+    "6": {
+      "source_sha256": "6ee055a104f80318c9f68fa4c9a718d92617632bf87910d5df9dcf488f5b9ac2",
+      "status": "reviewed",
+      "translation": "- **中图（`start_angle = 90`，`direction = \"clockwise\"`）：** **A** 逆时针旋转 `90°` 至 9 点钟方向；由于递增方向仍是顺时针，**B** 随之转至正上方 12 点，**C** 移至 4 点。\n"
+    },
+    "7": {
+      "source_sha256": "4d208e8ca2d9612d627f543db0abe53415af9614c681e3af1efffb0abd0bda7d",
+      "status": "reviewed",
+      "translation": "- **右图（`start_angle = 0`，`direction = \"counterclockwise\"`）：** **A** 稳居 12 点，而 **B** 与 **C** 左右互换，**B** 指向 8 点，**C** 指向 4 点。\n"
+    },
+    "8": {
+      "source_sha256": "82ed927d93aa6015e3e1c18d56969e1469beaea3e5fc000698977a58a42f4d47",
+      "status": "reviewed",
+      "translation": "旋转整张星图不会改变任何生物学坐标、连带端点或扇形夹角大小。它真正的版式价值在于画面均衡：当某条辐条挂着很长的登录号、致密的外挂 GC% 轨带或多条 CDS 引线标签时，把 `start_angle` 轻轻旋偏 `20°–45°`，就能把最宽的横向文字送入开阔的对角留白区，既不撞上右侧的 **Identity (%)** 色条，也不会贴着紧凑的期刊栏宽被截断。\n"
+    },
+    "9": {
+      "source_sha256": "ba13a2fa4da7235e4c279a74a196719e09c4de8202dd7a4271d9c732031e66ca",
+      "status": "reviewed",
+      "translation": "## 重排辐条顺序并用命名向量翻转方向 {#order-flip}\n"
+    },
+    "10": {
+      "source_sha256": "484a0b5a989c544933f059c22031d9c7053f31538894b00e78eadec82b3d0915",
+      "status": "reviewed",
+      "translation": "在真实比较基因组学数据里，交叉连带很少直接代表真实的染色体倒位或易位；更常见的原因是某条病毒或质粒序列恰好以反链形式提交在 GenBank，或者与亲缘最近的伙伴隔着轮毂遥遥相对。在 **`layout_sequences()`** 中，**`order`** 决定围绕 `360°` 圆周谁和谁做邻居，**`orientation`** 则将指定辐条朝内翻转（`-1`），同时完好保留真实 `1..L` 刻度编号：\n"
+    },
+    "12": {
+      "source_sha256": "e66e81fa22e0c78e7f4f4def219bab1b9991abd0c19f0c6de8540f000f8f4c7b",
+      "status": "reviewed",
+      "translation": "仔细对比**右图**相对左图纠缠状态发生的三处变化：\n"
+    },
+    "13": {
+      "source_sha256": "8730fd56100d3ff1258b8ee1d120e055f71ec6f568380a213fe5594cea7f35e5",
+      "status": "reviewed",
+      "translation": "1. **两条连带解开成清晰的局部扇区：** 翻转 **B**（`orientation = c(A = 1, B = -1, C = 1)`）后，它的骨架箭头改为指向中心轮毂；于是 `B 55–75` 立刻转到与 `A 15–35` 正对的内侧扇区，`B 15–35` 则平滑面向相邻扇区的 `C 15–35`。\n"
+    },
+    "14": {
+      "source_sha256": "114e3dad06afa92bc06a963b6abcc1ecd8a6b2a7a3e909338896e20a72893e7c",
+      "status": "reviewed",
+      "translation": "2. **展示刻度忠实保留源坐标：** **B** 的直线标尺依然准确打印 `55..75`，绝不会被改写为 `L - pos + 1`。读者对照图片即可直接回溯 GenBank 或原始比对报告里的真实位点，无需在脑中做减法换算。\n"
+    },
+    "15": {
+      "source_sha256": "d5aa71f52d13d4dd850a6ac57fda7a84ffbccff9e9cc33037587a9b2fed26661",
+      "status": "reviewed",
+      "translation": "3. **始终按 `seq_id` 为 `orientation` 命名：** 如果误写成无名向量 `c(1, -1, 1)`，`-1` 只会悄悄绑定给“当前排在第 2 个槽位”的序列。一旦你日后调整 `order`，该 `orientation`  测试另一种排列，翻转效果就会神不知鬼不觉地套到另一条基因组上。改用按精确序列名命名的向量（`c(A = 1, B = -1, C = 1)`）能永久根除此类静默错位。\n"
+    },
+    "16": {
+      "source_sha256": "34715c61fcec28e04d097be5c021bd0dee7aa96ccfcb90953c0f95cfba1d7cd8",
+      "status": "reviewed",
+      "translation": "另外请记住翻转 `-1` 对后续标签定位的一个微妙影响：**该辐条的几何末端（`pos = L`）会随之移到中心轮毂一侧**，而 `pos = 1` 则跑到了外圈！如果一张星图里混有翻转辐条，又统一给所有序列设置了 `geom_seq_label(anchor = \"end\")`，那么被翻转辐条的名字就会落到中心附近——这时只要对翻转辐条改用 `anchor = \"start\"`，或者改为法向偏置（`side = \"positive\", offset = ...`），就能在混排 `orientation = 1` 与 `-1` 时同样保持整齐对称。\n"
+    },
+    "17": {
+      "source_sha256": "57e07048a8fd50042d5795a4071ee4ba377cf4e73b8bbc72ef53a03f8036ed44",
+      "status": "reviewed",
+      "translation": "## 对比真实比例辐条与等长辐条 {#length-mode}\n"
+    },
+    "18": {
+      "source_sha256": "778a13a18bf1aacc4a38a07c69b426563c07e4f8eeb1aaa0d545dc512d77bbbb",
+      "status": "reviewed",
+      "translation": "比较分析中经常需要把一条大型染色体或参考噬菌体，与一条体积小得多的伴随质粒或缺陷噬菌体画在一起。下例中 **Long**（`200 bp`）、**Med**（`100 bp`）与 **Short**（`50 bp`）相差四倍。按真实比例绘制时，**Short** 只剩不到 **Long** 四分之一长的一小截短臂，既放不下可读刻度也摆不开 CDS 箭头。切换为 **`layout_sequences(length_mode = \"equal\")`** 可让全部辐条伸展至完全相同的径向长度，同时各自保留真实 `1..L` 刻度：\n"
+    },
+    "20": {
+      "source_sha256": "eabe5a114215f0906fe3b3e0a48c122beb40a0c45a4057d3a3c3dc2012a46300",
+      "status": "reviewed",
+      "translation": "在正式把等长模式放进论文配图前，务必先审视两幅图传达的科学语义差异：\n"
+    },
+    "21": {
+      "source_sha256": "7a77c3c3825455fe66d65e06d332724a45afd54912ea266d443f164f54e497f4",
+      "status": "reviewed",
+      "translation": "- **左图（`length_mode = \"proportional\"`）：** 两段长度完全相同的 `25 bp` 匹配（`Long 20–44` ↔ `Med 10–34` 与 `Long 100–124` ↔ `Short 10–34`）在各条标尺上占据**完全相等的径向距离**，视觉长度诚实反映真实碱基长度。\n"
+    },
+    "22": {
+      "source_sha256": "ee07a0364f257a931ab6a99336829fd65755b95800a7d6529a4b48dd59ae6a29",
+      "status": "reviewed",
+      "translation": "- **右图（`length_mode = \"equal\"`）：** 因为 **Short** 被径向拉长了 `4×` 以对齐 **Long**，同样 `25 bp` 的同源块占了它整条辐条的一半（`25 / 50`），在 **Long** 上另一段 `25 bp` 却只占八分之一（`25 / 200`）。凡是启用 `length_mode = \"equal\"`，务必在图注中明确写清“各辐条已等长缩放”，防止读者把相对占比误读成绝对碱基长度。\n"
+    },
+    "23": {
+      "source_sha256": "19aa11e314e325d582dc3c4d09edbba06df2cee2b0cc72b47f8f3fa75917f0f6",
+      "status": "reviewed",
+      "translation": "还要留意 `length_mode` 与 `inner_radius` 的配合：在 `\"proportional\"` 星图上，如果最短基因组只有最长基因组的 `10%`，适当调高 `inner_radius`（例如 `0.24`–`0.30`）能让短辐条从中心留白里清晰凸显出来，而不至于缩进轮毂边缘。若长度悬殊超过 `10×`，且你既想保留真实比例又想看清小分子上的注释，与其默默把小分子拉长，不如用 `layout_sequences(windows = ...)`（详见 `3.4.5`）截取大基因组的同源局部窗口来并排比较。\n"
+    },
+    "24": {
+      "source_sha256": "ab981f43ec60a76d7ed360d26de4861e700a15c6baa9df7276575c4b0cdc97f3",
+      "status": "reviewed",
+      "translation": "## 与配套 `coord_chord()` 弦图保持象限一致 {#chord-comparison}\n"
+    },
+    "25": {
+      "source_sha256": "0f83e50c54ecc05c90a4d99ef7ababbe915e3898c9d1c6dad3ab7fc573095d47",
+      "status": "reviewed",
+      "translation": "很多比较基因组学论文会把一张**弦图**（呈现高密度全对全同源网络）与一张**辐条图**（用直尺刻度突出核心子集）并排放在同一组数据下。如果两张图都保留默认参数，读者往往一眼会迷失方向——因为 **`coord_chord()` 默认沿逆时针排布**，而 **`coord_spokes()` 默认沿顺时针排布**。\n"
+    },
+    "26": {
+      "source_sha256": "6ab6f563ac094de240b41ab3a4fcf5745c0c626762c0f279ee03f173aca03013",
+      "status": "reviewed",
+      "translation": "如果想让 **A、B、C、D** 在并排两幅图中稳稳落在完全相同的罗盘象限，只需显式给 `coord_chord()` 传入 `direction = \"clockwise\"`（或给 `coord_spokes()` 传入 `direction = \"counterclockwise\"`），并统一设置相同的 `start_angle`。这样当读者目光从左边的弦图移向右边的辐条图时，每条谱系都牢牢锚定在同一个时钟位置上，两种截然不同的投影就能构成连贯统一的论证视觉链。\n"
+    },
+    "27": {
+      "source_sha256": "9b9e6f1be565f8a67503eac7dc806f5763560a0d954b95b46feb5801f92a915f",
+      "status": "reviewed",
+      "translation": "## 精调辐条布局的四步实用顺序 {#recipe-tips}\n"
+    },
+    "28": {
+      "source_sha256": "61d4ff862889dd79770a27004fdfbcd025e2f201b338cf0f43041eda4a0be04e",
+      "status": "reviewed",
+      "translation": "从零搭建任何一张辐条图时，建议按下面顺序逐项调整，避免参数之间互相打架：\n"
+    },
+    "29": {
+      "source_sha256": "1cd18d378c76ce849887c0e2e15f4d68035054ba4a42adde4924d2c7abb9a038",
+      "status": "reviewed",
+      "translation": "1. **先锁定 `order` 与 `orientation`：** 把最亲近的同源序列对排成相邻辐条，使连带落在短而宽的侧边扇区里，避免横切正对辐条（`180°`）。以反链为主的组装序列用命名向量翻设为 `-1`——或者直接从 `3.4.11` 介绍的 `suggest_sequence_layout()` 起步。\n"
+    },
+    "30": {
+      "source_sha256": "8d5a99ba0ec77b67055f812b69253d97c002caa25b03c54969ace02d332992ba",
+      "status": "reviewed",
+      "translation": "2. **再按科学结论选定 `length_mode`：** 当长度差距在大约 `5×` 以内，或者长度本身属于核心生物学差异时，坚持使用 `\"proportional\"`；只有小质粒亟需注释空间时才切换 `\"equal\"`，并在图注里清楚注明已做等长缩放。\n"
+    },
+    "31": {
+      "source_sha256": "052b564e05706f74e293ff16f39496fbd07b13e3e5a4210f17c61e0aa50035ae",
+      "status": "reviewed",
+      "translation": "3. **最后微旋 `start_angle` 与 `direction` 平衡版面：** 由于水平序列名和轴刻度在 3 点与 9 点钟方向最占横向宽度，微调 `start_angle`（如 `15°`、`30°` 或 `45°`）直至所有末端文本都远离图例、标题留白与画布边缘。\n"
+    },
+    "32": {
+      "source_sha256": "4f9a3a04116ab12aa24ef16a2c650d04ac16fc433a3a101d334771f2a84ab2ed",
+      "status": "reviewed",
+      "translation": "4. **除非分组，否则让扇区间距保持自动：** 切勿在辐条图里往 `layout_sequences()` 中塞入水平共线图专用的 `gap` 参数。星图默认按总数均分 `360°`；需要按系统发育支系拉开额外夹角时，请专门配合 `group_by = seq_groups(...)` 与以度为单位的 `group_gap`（详见 `3.4.9`）。\n"
+    },
+    "33": {
+      "source_sha256": "126782501f6274ab3c29276404828bad58d3fa01b44230bd36c4178450c86519",
+      "status": "reviewed",
+      "translation": "## 方位与径向缩放参数速查表 {#orientation-table}\n"
+    },
+    "34": {
+      "source_sha256": "4674db4ab6af574b20d86ee43604a0feff328c474da7d36a2c3ad80caf906625",
+      "status": "reviewed",
+      "translation": "| 控制参数 | 所属函数 | 默认值 / 可选取值 | 是否改动源坐标 |\n"
+    },
+    "35": {
+      "source_sha256": "f2ef5f4c8a9e5ef6411857948161f588c58a91dbcf8cc5bf5983ec25f43e1cc7",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | :---: |\n"
+    },
+    "36": {
+      "source_sha256": "69da553c4be68cd84ec273deaf61525840311acccf7a4e6260fc335d22928254",
+      "status": "reviewed",
+      "translation": "| `start_angle` | `coord_spokes()` | 自 12 点逆时针度数（`0`） | 否（整体旋转星图） |\n"
+    },
+    "37": {
+      "source_sha256": "442dc0b13f85f709e2b4b0647b625e6d2353dd7ba67ce69ce412749cca726b4b",
+      "status": "reviewed",
+      "translation": "| `direction` | `coord_spokes()` | `\"clockwise\"`（默认）/ `\"counterclockwise\"` | 否（反转递增方向） |\n"
+    },
+    "38": {
+      "source_sha256": "266b634e2e141ee40f92c4574fb61ae941a1237157bf69b8e2326e0cddf8c3e9",
+      "status": "reviewed",
+      "translation": "| `order` | `layout_sequences()` | 含全部 `seq_id` 的完整字符向量 | 否（改变相邻扇区） |\n"
+    },
+    "39": {
+      "source_sha256": "3b70e230ff45b87d8e952c42222623c9c1b9b9b2ee31286fe3b5f33dc286e023",
+      "status": "reviewed",
+      "translation": "| `orientation` | `layout_sequences()` | `1` / `-1`（强烈建议按 `seq_id` 命名） | 否（刻度保持 `1..L`） |\n"
+    },
+    "40": {
+      "source_sha256": "9c5f0b96c07aa3e014cd26aa69d93432433588beaa4e90c4f8ebe98ed7e9e9de",
+      "status": "reviewed",
+      "translation": "| `length_mode` | `layout_sequences()` | `\"proportional\"` / `\"equal\"` | 否（仅径向缩放） |\n"
+    },
+    "41": {
+      "source_sha256": "12e2508f8fd2ab3eb20afb86a2deb470ac0dfad0544fea42e0b7be8ddb4eaef4",
+      "status": "reviewed",
+      "translation": "| `fit`, `clip` | `coord_spokes()` | `\"geometry\"` / `\"labels\"`、`\"on\"` / `\"off\"` | 否（自适应画布边距） |\n"
+    },
+    "42": {
+      "source_sha256": "249533937558c0619031200211d515933a5dd0f2a3fc6ae3401fa9c2e12126c0",
+      "status": "reviewed",
+      "translation": "## 常见翻转异常、标签内陷与间距报错排查 {#orientation-troubleshoot}\n"
+    },
+    "43": {
+      "source_sha256": "51b0ddaf2aae70414e615476200f7489a0bde62ca1d4890ee2e9df2faf2d5395",
+      "status": "reviewed",
+      "translation": "- **调整 `order` 后某条连带意外翻转：** 检查 `orientation` 是否误用了无名数值向量 `c(1, -1, 1)`，改用按精确 `seq_id` 命名的向量（如 `c(A = 1, B = -1, C = 1)`）即可根治。\n"
+    },
+    "44": {
+      "source_sha256": "4eae15dc2e91d77deee44dba9f33ba2ba9d18175c7d4d764fa7ef74e023305f7",
+      "status": "reviewed",
+      "translation": "- **被翻转辐条的末端标签跑进了中心轮毂：** 因为 `orientation = -1` 把坐标轴向内倒转，`anchor = \"end\"`（`pos = L`）现在位于圆心一侧。可对翻转辐条改设 `anchor = \"start\"`，或统一改为 `anchor = \"center\"` 并配以法向偏置 `side = \"positive\", offset = ...`。\n"
+    },
+    "45": {
+      "source_sha256": "a4f5180a2afbdf1df9541d62cf0ba16d359d2079ef56303fa98e213020509f1b",
+      "status": "reviewed",
+      "translation": "- **左右两侧的长序列名被裁切：** 养成在辐条图末尾加上 `coord_spokes(fit = \"labels\", clip = \"off\")` 的习惯，让横向长登录号自动撑开导出边距。\n"
+    },
+    "46": {
+      "source_sha256": "520973f2d7017e6319c71c41679a1b32262bf088a6ba0d66980a7b174eacca24",
+      "status": "reviewed",
+      "translation": "- **报错提示不支持 `gap` 参数：** `coord_spokes()` 会自动均分 `360°` 圆周，请从 `layout_sequences()` 中移除 `gap`；仅在需要用 `group_by = seq_groups(...)` 隔开不同支系时才使用 `group_gap`。\n"
+    }
+  }
+}

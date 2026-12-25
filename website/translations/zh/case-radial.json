@@ -1,65 +1,95 @@
 {
-  "source_sha256": "9cffc02d1cee77f0ba4244af5008daad099ae30c90aef744283cf82970fe6b81",
+  "source_sha256": "11c1b5d53c9981b9bea74b113c59f568731ef428dd019a0387b1ca5fe2420484",
   "blocks": {
     "0": {
-      "source_sha256": "3d4225f8621ccfaeb84d84506d3c32198d1490a20c9bc34cab6878f5121841d9",
+      "source_sha256": "53c9ec328433e3546e56795e83e0379d913449f0bc14221be3217f46ceb5afdc",
       "status": "reviewed",
-      "translation": "如果把四基因组比较中的每条参考都画成从圆心向外伸出的直尺，会怎样？选一根辐条，顺着连带追到另一根，用各自的刻度读出两端区间。输入数据与[弦图案例](case-chord.md)完全相同，都是 12 条 HSP 和 20 个编码序列。复用同一份数据，就能把注意力放在两个新问题上：哪些辐条彼此相邻，连带该怎样从一根走到另一根？[三根辐条的入门课](radial-synteny.md#draw)展示了连带与辐条刻度的对应关系，这里只是把同样的读法应用到每一对基因组。\n"
-    },
-    "1": {
-      "source_sha256": "ca0e2fcaf04cb3fc0e2424e23af898193d7b783c8d3c9d85e6e3084aa7f8720f",
-      "status": "reviewed",
-      "translation": "## 沿用弦图的观测记录 {#inputs}\n"
+      "translation": "把四条基因组换成从共同轮毂向外辐射的笔直标尺——既保持刻度毫无弯曲畸变，又让全部 20 个编码基因清晰可辨——整张比较图会呈现怎样的读感？本旗舰案例复用与[四基因组弦图旗舰](case-chord.md)完全相同的 **12 条 BLAST HSP 与 20 条 CDS 注释**，仅将投影从 `coord_chord()` 切换为 `coord_spokes()`。\n"
     },
     "2": {
-      "source_sha256": "cc45052481e154af2867f7f94d81ff43f3461ec20a213201ce2e554b3c67f18c",
+      "source_sha256": "4efc19fb4de1b78fe3a182b2d11744fe591e1f7ef913c97594078dc45b424bbd",
       "status": "reviewed",
-      "translation": "脚本读取 `flagship_comparison_example$radial`，并通过 `coord_spokes()` 投影。参考次序决定辐条之间的相邻关系，此图从 45 度起排并留出中心空隙。轮廓线型按辐条之间的序位距离映射，连带填色表示比对一致性。\n"
+      "translation": "**快速读图路线：** 先扫视四角外端的登录号（`MT108731.1`、`MT118296.1`、`OQ646790.1`、`OR222515.1`）——`start_angle = -45` 把它们稳稳收进了 `45°` 对角角落。顺着彩色骨架箭头辨认展示方向（`orientation = comparison$orientation`）。注意**实线边框**（`neighbour`）连接圆周相邻辐条，而**虚线边框**（`across`）跨越非相邻序列对；连带内部填充色则完全独立地编码核苷酸一致性（`Identity (%)`）。\n"
     },
     "3": {
-      "source_sha256": "0c74185ce822c7a465cc0db8112373a3aef99224a91f0fe3592f7a8aaf182140",
+      "source_sha256": "5afcb9298622d6d24cba0ba368fc309da94a4af652b3231ba4de00f3ae02231d",
       "status": "reviewed",
-      "translation": "参考表确定绕中心一周的排列顺序。弦图案例也使用这些参考号、CDS 标识及比对记录，可以选定同一条记录，核对换成辐条后两端落在哪里。\n"
+      "translation": "## 1. 读取共享数据并构建稳定 CDS 键 {#inputs}\n"
     },
-    "5": {
-      "source_sha256": "711d31cde4e334b4a8033d9e7460d21a29fdfbc6178daa55e577ddf2d7b2285b",
+    "4": {
+      "source_sha256": "45f958470f649143e0120429d3003a7fcea4e543c0cf987b41739ed12791e1bf",
       "status": "reviewed",
-      "translation": "对照连带层的两项映射：本体填色读一致性，边线线型读辐条排列中的邻接关系。骨架颜色另用于辨认参考号。\n"
+      "translation": "脚本载入 `flagship_comparison_example$radial`，为每条编码序列生成确定的 `feature_id` 键（`seq_id/start/end/strand`），并将较长的基因功能注释按固定宽度折行（`OQ646790.1` 按 `15` 字符，其余按 `19` 字符），使标签框紧凑地安放在对角扇区留白里。\n"
+    },
+    "6": {
+      "source_sha256": "207536f9399c8e0a73d24ba6ce08a6aec6fc6d7c0d85e3147fdcf8efcea6fc42",
+      "status": "reviewed",
+      "translation": "## 2. 独立于一致性对辐条连接路线分类 {#layers}\n"
     },
     "7": {
-      "source_sha256": "ba2dbbeeab01e00e23df66841f9d7d13fee8da389e5ae0e4a0474929c793ec11",
+      "source_sha256": "e10a2d62f7284ad5965abd695f1f82054552a44fdd77bcf2a6145e2ec9ca4754",
       "status": "reviewed",
-      "translation": "本旗舰图针对 12 × 10.5 英寸的印刷画布尺寸，为每条 CDS 手工微调了 `label_fixed()` 偏移量，使标注精确落在连带通道之外的开阔扇区中。日常探索绘图时，只需单次调用 `geom_gene_label(aes(label = label), layer = \"genes\", label_layout = label_repel())` 即可自动完成避让排布，无需手工指定坐标。边线线型表示辐条是否相邻，并不表示连带是否避让了特征。\n"
+      "translation": "绘图之前，脚本先计算四辐圆周上的索引间距：距离为 `1` **或** `3`（`length(spokes) - 1L`）均属于**相邻辐条**（第 4 条在圆周上紧邻第 1 条）；距离为 `2` 则属于**跨辐条**（`across`）正对连接。\n"
     },
     "9": {
-      "source_sha256": "3d8c6c446dae8ef0fa31b67accf11fda2ecb6626ecb72590d00524fde047d986",
+      "source_sha256": "a67b6b0281ea44f661d91ba9dee40683bb58e194b8bcacf5dc87da79c23a8345",
       "status": "reviewed",
-      "translation": "## 按环形顺序判断辐条是否相邻 {#layers}\n"
+      "translation": "查看 12 条 HSP 分别落在两类路线中的数量统计：\n"
     },
-    "10": {
-      "source_sha256": "dfab8c552c21c4f0d92d61d7778f7b6f7e3d07e04df82ed4eea8aeb520f719d5",
+    "11": {
+      "source_sha256": "eb6d142465c3e6af104f7c5291c877f52c83361d71b4822bc9ceeea0e79dcde2",
       "status": "reviewed",
-      "translation": "这里共有四条辐条。序号差一的是邻居；差三的第四条和第一条在绕回起点时也相邻。差二则中间隔着一条辐条。连带层把这个类别映射为轮廓线型，同时用填色表示一致性。\n"
+      "translation": "## 3. 解耦连带美学、骨架与独立作用域 CDS 配色 {#drawing}\n"
     },
     "12": {
-      "source_sha256": "c977b000a27b4d30777e05acc0ab8590919e595413d6ba4f0093f4cac10156a1",
+      "source_sha256": "c7e7ce93df904e1c924994f87cbcaf3667b67cbda47bbc0a58d2b3f937cf5787",
       "status": "reviewed",
-      "translation": "按路径类型数一数记录。辐条两侧都可能有相邻辐条，第一根和最后一根也彼此相邻；其余配对需要穿过内侧。\n"
+      "translation": "绘图链路中**三条视觉规则彼此完全解耦**：连带填充映射 `identity_pct`（`scale_fill_identity_pct()`），连带边框线型 `linetype` 映射 `route_class`（`solid` 对 `dashed`，隐藏图例以免分散配色注意力），而 `geom_gene(id = \"genes\")` 则借助 `scale_for(..., layers = \"genes\")` 独占离散 `Strand` 填充调色板。开启 `avoid = \"smooth\"` 后，凡是连带逼近辐条处都会自动沿基因箭头雕出平滑避让领口。\n"
+    },
+    "14": {
+      "source_sha256": "48584305993f89b8fac2e0adb1470dd358fe370174884fd1cefa4e782180b74a",
+      "status": "reviewed",
+      "translation": "## 4. 设计取舍与按自身数据改写指南 {#adapt}\n"
     },
     "15": {
-      "source_sha256": "8847836fd8f23ca74ff5525ce4adf391c056fbea096723e0d8a3fb4bda6aba90",
+      "source_sha256": "154b74a7a48d3c428ad8adccd43b95c0a1dfe8bf89dfc318e5704d3570c897f0",
       "status": "reviewed",
-      "translation": "找到 MT108731.1 与 MT118296.1 之间的带，分别对照两根辐条上的刻度读取端点。弦图案例把这两个区间放在弧上，可以直接比较两种布局。\n"
+      "translation": "| 设计要素 | `case-radial.R` 实现方式 | 为何有效及如何改写 |\n"
     },
     "16": {
-      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
-      "translation": "## 完整代码与成图 {#map}\n"
+      "translation": "| --- | --- | --- |\n"
     },
     "17": {
-      "source_sha256": "77fcaf6f0efc90fcb542e3a303ef9c1fd7b55bf4fd90c58a1aed0da2609de309",
+      "source_sha256": "216fa7337972cbf5a9a7d724baa192bc8438f421908bd03109e0c2e301d677ff",
       "status": "reviewed",
-      "translation": "在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 12 × 10.5 英寸画布、144 dpi。\n"
+      "translation": "| 对角四角构图 | `coord_spokes(start_angle = -45, inner_radius = 0.27, fit = \"labels\", clip = \"off\")` | 把四条长序列名收进方形画布四角，避开 3/9 点钟边缘 |\n"
+    },
+    "18": {
+      "source_sha256": "64866fae5b2e7d783f2353b77590e7005e18eb46529dd56fe25b95caaa791a58",
+      "status": "reviewed",
+      "translation": "| 相邻 vs. 跨辐条 | `route_class` 映射至 `linetype`（`solid` / `dashed`） | 一眼区分邻近扇区连接与横跨轮毂连接 |\n"
+    },
+    "19": {
+      "source_sha256": "fb96f7b9b9f0bed57983e296f2d08b92851edf929815a5f4be60d17447c79720",
+      "status": "reviewed",
+      "translation": "| 作用域基因标签 | 针对 `12 × 10.5 in` 画布精调的逐 CDS `label_fixed()` 偏移 | 日常探索草图可直接替换为单次 `geom_gene_label(..., label_layout = label_repel())` |\n"
+    },
+    "20": {
+      "source_sha256": "9de63156537b2052078813e6f2fc213d3bc6ba207016f2321eb59006edb90771",
+      "status": "reviewed",
+      "translation": "| 底部共享色条 | `guide_coloursteps(direction = \"horizontal\", even.steps = FALSE, show.limits = TRUE)` | 在底边呈现清晰的 `50/80/90/95/100` 非均匀一致性分档 |\n"
+    },
+    "21": {
+      "source_sha256": "5f74e5ecc0f1583989de66eb82923bb1674c895484ae450b8ca48450dcea460a",
+      "status": "reviewed",
+      "translation": "## 完整可运行脚本 {#map}\n"
+    },
+    "22": {
+      "source_sha256": "7b75815cf54d8c936fbdbcc79113ad34c4759b14dc5f20e7c230b3c70024370b",
+      "status": "reviewed",
+      "translation": "在干净的 R 会话中使用 `ggchord` v0.50.0-beta.2 即可复现本页顶部 `12 × 10.5 in`、`144 dpi` 的完整成图。\n"
     }
   }
 }

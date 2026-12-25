@@ -1,129 +1,220 @@
 {
-  "source_sha256": "aaf47801c6ca68cdb6a6bdfe561bded30ca4cce08f55ce80dbeec25be12d41b9",
+  "source_sha256": "2203892bb558d4cb0428bab08531fd64b6fc11587768b7763dbd4cb65f25ba3a",
   "blocks": {
     "0": {
-      "source_sha256": "3401658e41521f628c0df40e8cd73c1c473e2ec5fa61d8ad0162041200033346",
+      "source_sha256": "5e5e6c8f6603a47f2255199affc5a86336e1d71c3048ae03bc9c62859ee1591f",
       "status": "reviewed",
-      "translation": "弦图将多条参考序列排布在同一圆周上，让所有成对同源连带横穿圆内空间。由于每段圆弧严格按各参考的全长（`1..L`）成比例绘制，你可以同时读出匹配落在哪一段以及占据了分子的多大比例。\n"
+      "translation": "弦图将多条参考序列排布在同一圆周上，让所有两两比对或同源关系连带横穿同一个中心空间。由于每段圆弧的长度严格与各自记录的完整序列全长（`1..L`）成比例，读者可以同时看清两件事：匹配落在分子的哪一段位置，以及这段匹配占据了整条基因组、质粒或蛋白质的多大比例。\n"
     },
     "1": {
-      "source_sha256": "ed99548b6edb32bf065c0477eea61dd5c7aa6f8df509701beeb9a02cf769d5f5",
+      "source_sha256": "01361285da7bb546d35c0c8d8a4a0795fbad305ef08982eca1de25fcc795caee",
       "status": "reviewed",
-      "translation": "下面分三步渐进构建一张弦图：先画参考序列圆弧，再添加一条同源连带，最后叠加两支带方向的基因箭头。\n"
+      "translation": "本开篇节从零构建一张完整的弦图：先绘制纯粹的比例参考弧线，再添加一条双端匹配连带，接着扩展到三条序列间的多条不等宽连带，最后在不合并任何源表的前提下，叠加带真实生物链方向的基因箭头。\n"
     },
     "2": {
-      "source_sha256": "cf06097fc88cfe3cf1e15494d2fdafba4855fc3d6b8d62420fc3e3cfbbbe50ce",
+      "source_sha256": "7c2084e12c3b112fc441e02310f2fea24892fb136cca1a28c1c0a9e639523e78",
       "status": "reviewed",
-      "translation": "## 在圆周上排布两条参考骨架 {#backbones}\n"
+      "translation": "## 排布按真实长度成比例的参考弧线 {#backbones}\n"
     },
     "3": {
-      "source_sha256": "ac41e7f15d8cb88733b6fce45fe937310476ab0c6ac2e28d556af7791ec4dbd1",
+      "source_sha256": "af1465222bcbb4e8ea23c49b5b4f7894b31db027426d9f351046634ae67b73d3",
       "status": "reviewed",
-      "translation": "参考表登记了序列 **A**（100 bp）和序列 **B**（80 bp）。`geom_seq_arrow()` 将每条骨架绘制为带方向箭头的标尺，`coord_chord()` 则按真实长度将其弯曲为圆弧。\n"
+      "translation": "先准备两条简短的教学参考序列：**A**（`100 bp`）和 **B**（`80 bp`）。将 `reference` 传给 `ggchord()` 会登记两者的坐标域（`1..100` 与 `1..80`）。随后，`geom_seq_arrow()` 将每条参考画成带真实刻度的方向标尺，`geom_seq_label()` 标注序列标识，`coord_chord()` 则把两条标尺弯曲到同一圆周上。\n"
     },
     "5": {
-      "source_sha256": "9794c6e96f1bcf717a227a2c2dd1edc0b5a377b849a0f359e0127d68d3de5bed",
+      "source_sha256": "72619966988dbdbd5295492b0f3d0a3ca585261de5bd95efecb0b4ef3a26af23",
       "status": "reviewed",
-      "translation": "骨架末端的箭头表示该标尺的*展示方向*。后续用 `layout_sequences()` 翻转或重排序列时，这个箭头提示坐标走向；叠加在上面的基因箭头则各自保留真实生物链方向。\n"
+      "translation": "在尚未添加任何数据连带之前，这张最简单的骨架图就已经确立了三条极其重要的几何事实：\n"
     },
     "6": {
-      "source_sha256": "388c555bcbf0f5634cdc0b96cdf043e1158dfc1b00a14836bd40f6851e5b82a9",
+      "source_sha256": "b992583c92b0c33511892f7a98fb272f91cf038a24574527ea07c3d5765a8baf",
       "status": "reviewed",
-      "translation": "对照两条弧上的 40 bp 刻度：它恰好落在 B（80 bp）的中点，以及 A（100 bp）的五分之二处。如实提供完整序列长度，正是保持比例真实的前提。\n"
+      "translation": "1. **弧长忠实反映真实分子长度：** 序列 A 比序列 B 长 25%（`100` 对比 `80`），因此 A 在圆周上占据明显更长的弧段。不妨同时找到两条弧上的 `40` 刻度：它恰好落在 B 的正中（`40 / 80 = 0.50`），以及 A 的五分之二处（`40 / 100 = 0.40`）。向 `reference` 传入数据时，务必提供分子的完整全长——切勿用比对表里的最大坐标截断 `length`，否则全图的比例关系都会失真。\n"
     },
     "7": {
-      "source_sha256": "d8ac122409b4e3943a38a6d54b31d902a3e6a3e122953a5aa4e99114f32918d3",
+      "source_sha256": "c4ca8925d0a18062dfd472aca28e185d88a109adbe0094624da3b7227dc9d476",
       "status": "reviewed",
-      "translation": "## 连接一对区间 {#draw}\n"
+      "translation": "2. **圆周默认从 12 点钟方向起步：** 默认状态下，`coord_chord()` 将第一条序列的起点放在 `start_angle = 0`（正上方 12 点钟），并沿逆时针方向排布。相邻两条弧之间默认留出白色间隙，避免 A 末端的 `100` 刻度与 B 起点的 `1` 刻度混杂在一起。\n"
     },
     "8": {
-      "source_sha256": "4818fa70c6ccb84b115477fdbf1e4efffdd713920b730fa72baa9168fe6a3c88",
+      "source_sha256": "89b9d27a3b6eb1081691c4186af3db5108b69f94dded07d62d295cac6e8b5aa4",
       "status": "reviewed",
-      "translation": "添加 `geom_link_ribbon()`，即可从单行连接表将 A 的 20–40 bp 连向 B 的 30–50 bp。\n"
+      "translation": "3. **骨架箭头表示*展示方向*，而非基因链向：** A（`100`）与 B（`80`）末端的箭头标示的是坐标标尺的递增方向。后续当你用 `layout_sequences(orientation = -1)` 翻转某条序列以解开连带交叉时，这个骨架箭头会随刻度一起反向，提醒读者当前展示轴已翻转。而叠加在其上的每个基因箭头，始终保留各自真实的生物学链方向（`+` 或 `-`）。\n"
+    },
+    "9": {
+      "source_sha256": "0706c3873659fcdbb72b8a74e99ac15f1e7373a9eda4088ae35a1f6defcaf585",
+      "status": "reviewed",
+      "translation": "## 连接一对匹配的区间 {#draw}\n"
     },
     "10": {
-      "source_sha256": "4a6d762f1a65be2cd8ad9e29f6d2a0efdfa06184fc953a7eef45f45788de60a7",
+      "source_sha256": "2ccaab587a2f09fe396f86606573902c71f7bffca6ae7ccefb81b029dd3e6ebb",
       "status": "reviewed",
-      "translation": "`ggchord` 中的区间采用一基闭区间，因此 `20..40` 共跨 21 个碱基。连带两侧边缘精准锚定到对应起止坐标，宽匹配与窄匹配一目了然。\n"
-    },
-    "11": {
-      "source_sha256": "8e7665c85a5f5f0a505b6e0c7aa5b7251f288b84f14ad67263657ab8852ad97e",
-      "status": "reviewed",
-      "translation": "## 在骨架上定位编码区 {#features}\n"
+      "translation": "接下来引入第二张完全独立的表 `hit`，其中只记录一条比对：将 A 的第 `20–40` 个碱基连接到 B 的第 `30–50` 个碱基。留意 `hit` 并不包含 `length` 列，`reference` 也不必作任何修改。`geom_link_ribbon()` 会独立读取 `hit`，在圆内将两段区间平滑相连。\n"
     },
     "12": {
-      "source_sha256": "d53620fad126a0a5fd1b436b2903a39f84aab102a1245c2b9c38ed1f6a023f77",
+      "source_sha256": "80e93cf83463da6375aacacc697173701c50f79d8f007f3d436ea6160f877249",
       "status": "reviewed",
-      "translation": "继续从独立的特征表叠加两个基因：A 上 60–75 bp 的正链编码区与 B 上 12–20 bp 的负链编码区。两个图层共享同一套骨架坐标，无需把基因表和连接表合并。\n"
+      "translation": "读懂弦图里的任何一条连带时，都可以按下面三条原则逐端核对坐标刻度：\n"
+    },
+    "13": {
+      "source_sha256": "11e5b58451daa5ea8d507a7f1985bd85707c669b6d4f4288a5a600c179ef11a9",
+      "status": "reviewed",
+      "translation": "- **一基闭区间规则：** `ggchord` 遵循生物信息学通用规范，残基位置采用 `1..L` 编号，且起止两端均计入跨度。在 A 上，`20..40` 共跨 `40 - 20 + 1 = 21` bp；在 B 上，`30..50` 同样跨 `50 - 30 + 1 = 21` bp。两端实际跨度相等，只是因为 B 总长更短（`80 bp` 对比 `100 bp`），同一段 21 bp 在 B 弧上占的圆心角比例略大。\n"
     },
     "14": {
-      "source_sha256": "c39e9d8fd66e528a6b78949be21abb5f1a9478dc6bc20910bf584333c95833cb",
+      "source_sha256": "44b7fa50756e1bca676df1fd62fbc8e29d4c739da584c779a8a28fcfc3c8e715",
       "status": "reviewed",
-      "translation": "## `coord_chord()` 常用控制参数 {#adapt}\n"
+      "translation": "- **双端均按升序记录：** 无论比对是否涉及反向链，区间始终写作 `start <= end` 与 `start2 <= end2`（即 `start` 不大于 `end`）。绝不要通过调换起止顺序来表示反链方向；连带在圆内是平直铺展还是发生扭转，由独立的 `strand` 与 `strand2` 列决定。\n"
     },
     "15": {
-      "source_sha256": "98a948452092196feda08648840ed5837c5a0d1482d0c9c63098b511e5ec99b9",
+      "source_sha256": "e0ae6fa2cb5e68281a04b9c8c599fe7f0985d1ce9234131ebc5975aa5ca64d41",
       "status": "reviewed",
-      "source_for_review": "Pass any table with unique `seq_id` identifiers (preserving version suffixes such as `.1`) and complete `length` values in matching units, then tune spacing in `layout_sequences()` and arc geometry on `coord_chord()`:\n",
-      "translation": "传入任意含唯一 `seq_id`（保留 `.1` 等版本号后缀）与同单位完整 `length` 的参考表后，即可通过 `layout_sequences()` 调整间距，并在 `coord_chord()` 中精调弧段几何：\n"
+      "translation": "- **独立数据表互不耦合：** 让 `reference` 与 `hit` 分表存放，恰好贴合真实生物信息学分析的产出形式——一份 FASTA 长度表配上一份 BLAST、PAF 或 MUMmer 比对表。如果想在同一张图上再叠加来自另一套比对软件的结果，只需再加一层连带图层，无需重塑或拼接数据框。\n"
     },
     "16": {
-      "source_sha256": "8fb2ef3a3d13145f0256b6ce129e4ecd33bc0cdfd77fd27bc3e4a7ba6a7ea30f",
+      "source_sha256": "4ce03733b609a89932c6253a6da309889b582794f68281696dc0870cd1e59e96",
       "status": "reviewed",
-      "translation": "| 参数 | 控制对象 | 常见用途 |\n"
+      "translation": "## 在三条序列间读取多条不等宽连带 {#multi-span}\n"
     },
     "17": {
+      "source_sha256": "c568c30a08fc60abba4fd5202902e62471909b29a0d7fe8c4dc8087fff84d8d5",
+      "status": "reviewed",
+      "translation": "真实的比较分析通常涉及三条及以上序列，且匹配长度差异悬殊。下例中 **A**（`120 bp`）、**B**（`90 bp`）和 **C**（`60 bp`）共享三条跨度不同的连接：A 与 B 之间是一条 `31 bp` 的宽带（`A 15–45` ↔ `B 50–80`），A 与 C 之间是一条 `16 bp` 的窄带（`A 75–90` ↔ `C 10–25`），B 与 C 之间则是 B 端 `21 bp` 对 C 端 `16 bp` 的不等宽带（`B 20–40` ↔ `C 35–50`）。\n"
+    },
+    "19": {
+      "source_sha256": "8184534a28c7dac2e3dcc314c0de9d714536b38ac3f45d5dc0b9eacd6f951949",
+      "status": "reviewed",
+      "translation": "这个三序列小图演示了贯穿本章其余小节的三项实用绘图习惯：\n"
+    },
+    "20": {
+      "source_sha256": "929ede57e4a0fa252fb882e536dfb9a714f13d807d018a3dcafd34b308740665",
+      "status": "reviewed",
+      "translation": "- **先画连带，再画骨架：** 与 `ggplot2` 一样，`ggchord` 严格按照图层添加顺序自底向上绘制。把 `geom_link_ribbon()` 放在 `geom_seq_arrow()` 之前，可以确保清晰的序列标尺与终端箭头稳稳压在连带边缘之上，不会被半透明色带盖住。\n"
+    },
+    "21": {
+      "source_sha256": "2564b097a427fa6d78999806149e450332bf31c17d2bcc85a70a6eac543b3335",
+      "status": "reviewed",
+      "translation": "- **为圆内连带设置透明度（`alpha = 0.55`）：** 当三条以上基因组存在两两匹配时，连带交叉在所难免。把 `alpha` 控制在 `0.4`–`0.6` 之间，可以让交叉处下方的连带依然清晰可追踪，而不会被不透明填色吞没。\n"
+    },
+    "22": {
+      "source_sha256": "de338973a898d9faeecabc192be19764d0fb1081e634dc1388a7c01718417594",
+      "status": "reviewed",
+      "translation": "- **用一致的颜色区分参考序列并精简图例：** 在 `geom_seq_arrow()` 中映射 `colour = seq_id`，能给圆周上的每条参考分配固定识别色。当每条弧旁都已经直接标出序列名时，可以用 `scale_colour_sequence(guide = \"none\")` 隐藏多余的颜色图例，为圆图本身腾出更宽敞的画布空间。\n"
+    },
+    "23": {
+      "source_sha256": "5b7cab51eb3f3e1be530bfdb810f08496bfc280b76e296d5bdb507a5b680de64",
+      "status": "reviewed",
+      "translation": "仔细核对 `B -> C` 那条连带：它在 `B` 端跨 `21` 个碱基（`20..40`），在 `C` 端却只跨 `16` 个碱基（`35..50`），因此带体朝 C 端平滑收窄。在真实基因组比对中，这种肉眼可见的两端宽窄差异往往直接提示同源区块内部存在插入或缺失。\n"
+    },
+    "24": {
+      "source_sha256": "bf31d145665afbbdd76f8f40b3d0cb102839881e6f71b4dcb3b38c6c12231226",
+      "status": "reviewed",
+      "translation": "## 在同一套骨架上叠加带方向基因箭头 {#features}\n"
+    },
+    "25": {
+      "source_sha256": "1ebe8ae17e4277dbe66ccbf8cf217f8bf0ecd2b45d73639a0b5691a47da75404",
+      "status": "reviewed",
+      "translation": "最后加入第三张独立表格 `genes`，记录两条编码区间：`A 60–75 bp` 的正链基因（`+`）和 `B 12–20 bp` 的负链基因（`-`）。`geom_gene()` 只读取 `genes`，复用完全相同的骨架刻度（无需改动 `reference` 或 `hit`），并按每条记录真实的 `strand` 绘制箭头指向。\n"
+    },
+    "27": {
+      "source_sha256": "3c8d00c047268db6be0a5e813b5d13edb40baaf65e3398e22c12b468c1fe7ce2",
+      "status": "reviewed",
+      "translation": "对照此时画面中同时出现的两种箭头，就能彻底分清它们的语义：\n"
+    },
+    "28": {
+      "source_sha256": "cbfd15ee783ac1b63c8daf8d0ba521bafa20470ab1fae1406a42fc7d340694c4",
+      "status": "reviewed",
+      "translation": "- 在 **A** 上，基因箭头（`60–75 bp`，`strand = \"+\"`）与 A 的骨架箭头同向，因为两者都朝碱基编号增大的方向延伸。\n"
+    },
+    "29": {
+      "source_sha256": "f35fdb9c97eaac8234360f8ff9972d6e9fe3d2657dcde45564b432842528da1f",
+      "status": "reviewed",
+      "translation": "- 在 **B** 上，基因箭头（`12–20 bp`，`strand = \"-\"`）与 B 的骨架箭头*反向*，因为该基因位于反链上，而 B 的坐标标尺依然从 `1` 递增到 `80`。\n"
+    },
+    "30": {
+      "source_sha256": "3ae2576d2c05fbdd8e1f6c12f5411805e425fa6300e5175983c07f4a2c7dc35a",
+      "status": "reviewed",
+      "translation": "值得留意的是，添加 `geom_gene()` 时你完全不需要为没有基因记录的 C 补上空 `NA` 行，也无需复制 `reference` 或修改 `hit`（独立维护 `genes` 表即可）。每个图层只负责自己的观测表，统一针对已登记的参考域完成校验，再精准投射到同一几何圆周上。\n"
+    },
+    "31": {
+      "source_sha256": "75b53cd36d4af721b4e7d07ab0537c386b4b8ba3ad5cb59cd132857c14e9ae28",
+      "status": "reviewed",
+      "translation": "## 初学者最容易踩的四个坑与快速自查 {#adapt}\n"
+    },
+    "32": {
+      "source_sha256": "ad79f4ee5ee7206f6ef5b207ce0f7febe2f390c1e0462dbf0638d38ffc55d27f",
+      "status": "reviewed",
+      "translation": "在继续学习序列排布、曲率塑形、定量轨带和密集标签之前，每当弦图结果与预期不符时，先按以下四点自查：\n"
+    },
+    "33": {
+      "source_sha256": "14515f3d9a1f70e9fd6ab3ec379b5a4a3a2c9d9efd8077c3bc995e118e9e0881",
+      "status": "reviewed",
+      "translation": "- **`seq_id` 重复或拼写不一致：** `reference` 中每一行都必须拥有唯一的非空字符串 `seq_id`（保留 `.1` 等版本后缀，切勿随意删去，因为下游连带和基因表按精确字符串匹配）。任何指向未知 `seq_id` 的记录都会直接报错，绝不会被静默丢弃。\n"
+    },
+    "34": {
+      "source_sha256": "8f2fc5c893cac590a30461eaeb916efc1ee6a2aff7a40d7fa100f12c68bc5fd0",
+      "status": "reviewed",
+      "translation": "- **坐标越界（超出 `1..L`）：** 如果基因或连带报错提示 `end = 105` 超出 `100 bp` 参考范围，请先核查是否误把截短后的子长度而不是分子真实全长传入了参考表。\n"
+    },
+    "35": {
+      "source_sha256": "8962d27fba0253e1d2ef6ad062274326a4172284a4ba1afc4b607cef88c38ca1",
+      "status": "reviewed",
+      "translation": "- **单位混用：** 同一张弦图中的所有序列共享单一坐标单位（默认 `bp`，蛋白弦图为 `aa`）。切勿把核酸长度（`1500 bp`）和氨基酸位置（`500 aa`）直接画到同一套圆弧坐标轴上；若确实需要跨单位比较，请先完成坐标投影。\n"
+    },
+    "36": {
+      "source_sha256": "1bee6290f5993c8e5eb2b78b7e3313bd7f53f77aa28903440cfb6fd5313686c1",
+      "status": "reviewed",
+      "translation": "- **不要把圆心角占比误读成绝对长度：** 同样一段 `20 bp` 的连带，在 `60 bp` 序列上所占的弧角是在 `120 bp` 序列上的两倍。跨不同长度分子比较匹配跨度时，务必直接读取各自弧上的刻度数字，而不要仅凭视觉宽窄下结论。\n"
+    },
+    "37": {
+      "source_sha256": "0273538ff13e6dc7eeda071005a26d7d06e6b24cb4b8d853a57b1c314edd3495",
+      "status": "reviewed",
+      "translation": "## 核心弦图积木速查表 {#summary}\n"
+    },
+    "38": {
+      "source_sha256": "2140f543babffe51c9a821a372c434b40ce0ace3ce04e936c8d1265a9d929ebc",
+      "status": "reviewed",
+      "translation": "后续学习布局、曲率、轨带与高密聚合时，可随时对照下表核验每层职责：\n"
+    },
+    "39": {
+      "source_sha256": "8023f1fd06241d6c5a6f5e84eb3b1f6758bfd2460fb50bf9529d0350ff963bc9",
+      "status": "reviewed",
+      "translation": "| 组件 | 在弦图中的核心职责 | 动笔前必须核查的要点 |\n"
+    },
+    "40": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "18": {
-      "source_sha256": "6fda4856e4f9623842f09ef4bd467652fa6ead818ecac4c07f1747648da548f8",
+    "41": {
+      "source_sha256": "d1a1e37540076ae9dadbf2b2afd5a659908a8b2a9b446f565a918797f12a85af",
       "status": "reviewed",
-      "source_for_review": "| `start_angle` | Angle in degrees counterclockwise from 12 o'clock (`0`) where the first sequence begins | Keep `0` for 12 o'clock, or rotate to highlight a focal genome |\n",
-      "translation": "| `start_angle` | 第一条序列自 12 点钟方向（`0`）起逆时针计算的起始角度（度） | 保持 `0` 指向 12 点钟方向，或旋转以突出焦点基因组 |\n"
+      "translation": "| `ggchord(reference, aes(...))` | 登记完整参考坐标域（`1..L`） | 传入分子真实全长；保留带版本后缀的唯一 `seq_id` 字符串 |\n"
     },
-    "19": {
-      "source_sha256": "66c8ce44edf0e6e9e9f10be6ae8b4ff055b23786c4dcb0dfdfc7cb15af4c34a9",
+    "42": {
+      "source_sha256": "a2d3d97d08752b3899fb26b7d40f423470458d2b7237a2870b60ff06be10685c",
       "status": "reviewed",
-      "source_for_review": "| `layout_sequences(gap = ...)` | Gap in degrees between neighbouring arcs (scalar or named by `seq_id`) | Open breathing room between genomes (`4`–`12`) |\n",
-      "translation": "| `layout_sequences(gap = ...)` | 相邻圆弧之间的角度间隙（标量或按 `seq_id` 命名） | 在基因组之间留出呼吸空间（`4`–`12`） |\n"
+      "translation": "| `geom_seq_arrow()` / `geom_seq()` | 绘制弧形参考标尺 | 末端箭头只代表*展示*方向，独立于基因自身的生物链向 |\n"
     },
-    "20": {
-      "source_sha256": "2d1e793be5fa03e88f30a7def34bef8786164dc17253a97fb40c1a3ac6c7ea21",
+    "43": {
+      "source_sha256": "114ef1b2946062e9f996d12ab669a5812b6e0e6e36685fdd147942936075c735",
       "status": "reviewed",
-      "source_for_review": "| `layout_sequences(group_gap = ...)` | Wider gap between sequence clades declared via `seq_groups()` | Separate lineages or species around the ring |\n",
-      "translation": "| `layout_sequences(group_gap = ...)` | 经 `seq_groups()` 分组后的组间加宽间隙 | 沿圆周区分不同支系或物种 |\n"
+      "translation": "| `geom_link_ribbon()` | 在圆内连接两段同源区间 | 双端均须升序（`start <= end`）；先于骨架绘制并设 `alpha = 0.4–0.6` |\n"
     },
-    "21": {
-      "source_sha256": "78e7f7f04d654c6113d3c580fdfecbb4cba8310a8547b7e1e21e21e2cc8f6aba",
+    "44": {
+      "source_sha256": "e43a3fb3ca7bea1b66596b347870e467e08a3d99dbadef3d32bf4dbf6c858f35",
       "status": "reviewed",
-      "translation": "| `curvature` | 序列弧线曲率（默认 `1` 为圆弧，`0` 为直线） | 经典弦图保持 `1` |\n"
+      "translation": "| `geom_gene()` / `geom_feature()` | 沿圆弧叠加编码或调控区间 | 读取独立特征表；生物 `strand` 决定箭头指向 |\n"
     },
-    "22": {
-      "source_sha256": "d9a88fa348b421e10f33fc1f4e2680eced5ec23b7b054ed4c3d92c0086c9b8bd",
+    "45": {
+      "source_sha256": "9526580e3d60dc15b8ae4557dd8f13e23d590e1b0eb7f03e50b73db0aa313512",
       "status": "reviewed",
-      "translation": "| `radius` | 相对半径（标量或按 `seq_id` 命名，如 `c(B = 0.8)`） | 将某条参考径向内收或外扩 |\n"
+      "translation": "| `geom_seq_label()` | 标注每条参考序列名称 | 配合 `coord_chord(fit = \"labels\")` 防止外围文字裁切 |\n"
     },
-    "23": {
-      "source_sha256": "4b4e1ca55446b7e23ce5c38c2e8331b26d15c5e49e1d8f86987c656c5809f2a9",
+    "46": {
+      "source_sha256": "b0fb9d08d1b35ce376555b8078aeeb9558bfd8e96bd06485bd749f5ba3865216",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** [数据模型与最小表](data.md)、[显式映射与图层语法](layer-grammar.md)、[序列排布、窗口与分组](multi-sequence-layout.md)以及[特征排布与标签绑定](annotations.md)。\n"
-    },
-    "24": {
-      "source_sha256": "61a36793e0b65c8a6b9f3ae0b5372c062c90f24df84752e149a04b9b66c63641",
-      "status": "reviewed",
-      "translation": "下一节：在[在弦图骨架上标注基因](chord-features.md)中学习基因分道，并过渡到三条真实噬菌体基因组的综合弦图。\n"
-    },
-    "25": {
-      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
-      "status": "reviewed",
-      "translation": "## 旗舰图 {#flagships}\n"
-    },
-    "26": {
-      "source_sha256": "7afe064660db5c9246ff23daa8bf46fbf6ba14a4ec77997c6d6457a0a9f0b683",
-      "status": "reviewed",
-      "translation": "查看连带、分链 CDS 箭头与切线序列标签如何扩展到四条完整病毒基因组。\n"
+      "translation": "| `coord_chord()` | 将标尺投影到共同圆周 | 统一管理 `start_angle`、`direction`、`radius`、`curvature`、`fit` 与 `clip` |\n"
     }
   }
 }

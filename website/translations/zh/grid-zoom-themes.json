@@ -1,0 +1,305 @@
+{
+  "source_sha256": "1e39e505c81eaa8e6ca8c6a7d1dc5fe18c1d27c1540565e1633ba3299ebb4c24",
+  "blocks": {
+    "0": {
+      "source_sha256": "3212425123515225307646a5e8569cd38bc85dbc5c0103264561a9cc44f2a94a",
+      "status": "reviewed",
+      "translation": "当比对矩阵、序列标识与轨带都承载好正确的生物学信息后，只需完成最后两步收尾即可优雅成稿：**按发布场景挑选最合适的 `theme_ggchord_*()` 预设**，并**按期刊要求的精确尺寸运行 `diagnose_ggchord()` 核验边距**。\n"
+    },
+    "1": {
+      "source_sha256": "47e268c32752b467247a731a36c0936b2caa111ba3f1a06698946a21ec1e4019",
+      "status": "reviewed",
+      "translation": "## 对比网格图上的 `minimal()`、`publication()` 与 `dark()` 主题 {#themes}\n"
+    },
+    "2": {
+      "source_sha256": "4774b76af1a39ef30b0ee7627efff1f3c36eacdf2351e1b4a852a04144408231",
+      "status": "reviewed",
+      "translation": "下面在同一段带共有序列行的 `12` 列蛋白比对上，直接对比 `theme_ggchord_minimal()`、`theme_ggchord_publication()` 与 `theme_ggchord_dark()`：\n"
+    },
+    "4": {
+      "source_sha256": "f26f337f2aadae452c5e9cbe1840ccc3fcd1ceb002bb7abf201df7d5de501e50",
+      "status": "reviewed",
+      "translation": "可见 `theme_ggchord_minimal()` 与 `theme_ggchord_publication()` 在亮底上最能突出深色残基字母与细灰网格线，而 `theme_ggchord_dark()` 则自动反白行名与刻度以适配深色汇报幻灯片。正式上台前建议在投影环境下再看一眼对比度。\n"
+    },
+    "5": {
+      "source_sha256": "eebd1e82f3ef376b32551418abe8fdce402edae900ef7fe61deb1d2fb7e3b0ed",
+      "status": "reviewed",
+      "translation": "## `coord_grid()` 完整六参数与无损窗口放大 {#zoom-api}\n"
+    },
+    "6": {
+      "source_sha256": "729a4419333cc9f8f293b71a70e350089605c84851623600e9ea5532b6dc0581",
+      "status": "reviewed",
+      "translation": "| 参数名 | 默认值 | 作用说明 |\n"
+    },
+    "7": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "8": {
+      "source_sha256": "750b9f21fd5d66b3a74b84da3c24189e87ce78a5087a42e467235cfdd53c0430",
+      "status": "reviewed",
+      "translation": "| `ratio` | `1` | 保持残基单元格呈 `1:1` 正方形，文字比例最舒展 |\n"
+    },
+    "9": {
+      "source_sha256": "0f60d4a4cd0452d5666c5cdd80e617a0d968eaab786711c0747b007fe1f0d83f",
+      "status": "reviewed",
+      "translation": "| `xlim`、`ylim` | `NULL` | 无损视口放大至目标列区间或行范围 |\n"
+    },
+    "10": {
+      "source_sha256": "3a809afc4539135e66c79bc51929d140cecb962f84a09a3ca483d15cfacf2aab",
+      "status": "reviewed",
+      "translation": "| `expand` | `FALSE` | 紧贴单元格边缘、避免多余留白缝隙 |\n"
+    },
+    "11": {
+      "source_sha256": "923d5a339ba8f2117009a353f0757ee7440c00553e87681ca51d6c5481e75a53",
+      "status": "reviewed",
+      "translation": "| `clip` | `\"on\"` | 挂载外侧 `geom_seq_group_label()` 括号时请切为 `\"off\"` |\n"
+    },
+    "12": {
+      "source_sha256": "932e5f77b2ed94ccbbf8d4eb7c03e8d12a470e6ca4a9ab56ff54dcb4bc620d03",
+      "status": "reviewed",
+      "translation": "| `fit` | `\"geometry\"` | 紧凑贴合核心网格几何 |\n"
+    },
+    "13": {
+      "source_sha256": "e46f1f142669394f6b06fc136d35413b44e5a96a3d38388488c38ba2e2b6c1d3",
+      "status": "reviewed",
+      "translation": "## 主题与导出常见排查 {#zoom-troubleshoot}\n"
+    },
+    "14": {
+      "source_sha256": "eeba1caab710e884cb7df2d97b516f5e5fdf986d44eddffaf6c56b9f1a99aeaa",
+      "status": "reviewed",
+      "translation": "- **右侧括号在边缘被切掉：** 在 `coord_grid()` 中设 `clip = \"off\"` 并加宽右侧 `plot.margin`。\n"
+    },
+    "15": {
+      "source_sha256": "33d8602ef647178535456b87133f3be66f361283a28b26366441d1a9f547c11a",
+      "status": "reviewed",
+      "translation": "- **残基方砖变成细长竖条：** 确认启用 `coord_grid(ratio = 1)` 并让 `ggsave(width, height)` 大致匹配行列比 `ncols / nrows`。\n"
+    },
+    "16": {
+      "source_sha256": "678637217581845561ce35e3175f437b90ee949ed400c01d3e73354de8bede68",
+      "status": "reviewed",
+      "translation": "- **导出后字母退化为纯色块：** 适当加宽画布或在 `layout_grid()` 中减小 `columns_per_line`，让字号稳稳高于 `6 pt`。\n"
+    },
+    "17": {
+      "source_sha256": "8cc56f88444103cd479be6a994380b3b7affc2004f3f9acaa1a26c0ab8754a49",
+      "status": "reviewed",
+      "translation": "## 用 `xlim` 与 `ylim` 无损放大活性中心口袋窗口 {#grid-xlim}\n"
+    },
+    "18": {
+      "source_sha256": "aa54ae3a74f164ce654ed642abf3bc1d53c987b86a2424e6e4fa348ad691d596",
+      "status": "reviewed",
+      "translation": "前面（`3.8.3`）提到过一个隐蔽细节：用 `substr(raw_aln$strings, 316, 335)` 直接截取字符串会把列号重置成 `1..20`。如果你想放大第 `316..335` 列同时保留**真实的原始比对列号（`316..335`）**，只需把完整 `aln` 对象传给 `ggchord(aln)`，并用 **`coord_grid(xlim = c(315.5, 335.5))`** 做视口缩放！这样所有叠加高亮框、标识与保守柱都会严丝合缝锁定在原始全长坐标上。\n"
+    },
+    "19": {
+      "source_sha256": "076ecf334a45f732f7b4c72daf84a0c5afff19e53659072ccb9a640bfd5a820f",
+      "status": "reviewed",
+      "translation": "## 缩放整数列时前后各扩 `0.5` 避免边格被切成一半 {#half-tile-pad}\n"
+    },
+    "20": {
+      "source_sha256": "bcee6038b017a8e4816e4cc37dc42ec459147b755eae48ac2e2ef317bf7b401c",
+      "status": "reviewed",
+      "translation": "记牢这个直观几何事实：第 `k` 列的方形单元格以整数 `k` 为中心，左右边界分别落在 `k - 0.5` 与 `k + 0.5`！如果直接写 `xlim = c(316, 335)`，最左列 `316` 与最右列 `335` 会被劈成半格；改成 **`xlim = c(315.5, 335.5)`** 就能完整保住两端方格的整洁边框。\n"
+    },
+    "21": {
+      "source_sha256": "16295212a5eb79a5f05e037bbbb761e786b3e636bd7f289f66bdc4a049e3294d",
+      "status": "reviewed",
+      "translation": "## 用 `diagnose_ggchord()` 在最终导出尺寸下核验网格图排版 {#grid-diagnose}\n"
+    },
+    "22": {
+      "source_sha256": "8feee7fce8f64b9565e35d6af23f0c6556d63525e8f2f18aa01e0a93fac6f69f",
+      "status": "reviewed",
+      "translation": "哪怕在 `10 in` 电脑预览窗里无懈可击的 `20` 列网格图，缩到 `3.5 in` 期刊单栏 PDF 时也可能突然发生轻微裁切。定稿导出前顺手调用 **`diagnose_ggchord(p, width = 7, height = 4.5, units = \"in\", action = \"report\")`**，就能按出版社要求的精确物理尺寸完成客观体检，提前排查刻度碰撞与边缘越界。\n"
+    },
+    "23": {
+      "source_sha256": "7292f2a378bf93520ff4bd9141942358b0b46ad7c35a0f31424b21470f9dc973",
+      "status": "reviewed",
+      "translation": "## 按场景挑选 `theme_ggchord_minimal()`、`publication()` 与 `dark()` {#grid-theme-guide}\n"
+    },
+    "24": {
+      "source_sha256": "a5c1edd4e62638a9575a5f52f475e3ca0532b58c6c2a927cab1c0e7268fad77b",
+      "status": "reviewed",
+      "translation": "日常探索、网页教程与 HTML 报告首选 **`theme_ggchord_minimal()`**，通透留白让多轨带网格轻盈耐看；正式期刊 PDF 首选 **`theme_ggchord_publication()`**，克制的字体与底置图例能与相邻统计图和谐并排；而 **`theme_ggchord_dark()`** 专供深色汇报幻灯片，上台前记得在真实投影环境下核验一次深底文字反差。\n"
+    },
+    "25": {
+      "source_sha256": "ca9b2792f312404a4799c23b088e2b5a7dea601c2883060075fe8a21004d7279",
+      "status": "reviewed",
+      "translation": "## 按行列比 `ncols / nrows` 合理估算 `ggsave()` 导出尺寸 {#grid-aspect-calc}\n"
+    },
+    "26": {
+      "source_sha256": "e6affc482bafc844ece7e8974837025e7b65169c9b46d01d16f502feda881314",
+      "status": "reviewed",
+      "translation": "由于 `coord_grid(ratio = 1)` 强制每个残基格为端正正方形，一段 `30` 列、`8` 行的比对天然呈 `3.75 : 1` 横向长矩形。估算时给左侧行名留出 `~1.2 in`、给每个折行块上方的 `geom_logo()` 与保守轨留出 `~1.5 in`，就能像 `case-grid.R`（`30` 列 × `2` 块）一样一次算出舒展均衡的物理画布。\n"
+    },
+    "27": {
+      "source_sha256": "a8c4e178d321a30bc58a500d48309c50d4fd66b9ee75be86b090c4ce09237473",
+      "status": "reviewed",
+      "translation": "## 首选矢量 PDF 或 SVG 保障单字符与空位线锐利印刷 {#grid-vector-export}\n"
+    },
+    "28": {
+      "source_sha256": "54d005777816be1806c7610fae578bfb699fe9f24cac114c6374133bdb5d090a",
+      "status": "reviewed",
+      "translation": "与动辄数十万圆点的未分箱 `k`-mer 点阵图不同，常规序列网格图通常只含 `100` 到 `2,000` 个干净矢量方砖，导出为 **PDF（`device = \"pdf\"`）** 或 **SVG（`svglite::svglite()`）** 不仅瞬时完成、体积轻巧，放大到 `300%` 校样时每个字母、空位短线、logo 曲线与列刻度依然清晰锐利。\n"
+    },
+    "29": {
+      "source_sha256": "4b196751d402f2fc6645ba8aefb2812891a300c1c8a9ca6f881e797018b1bae8",
+      "status": "reviewed",
+      "translation": "## 让 `ggchord` 网格图字体与配套插图统一 {#grid-font-match}\n"
+    },
+    "30": {
+      "source_sha256": "8697196a226a8e100d6e84ad5fddca0b3f49e959b4ac3fbfd18fd1880123ad1f",
+      "status": "reviewed",
+      "translation": "直接在 `theme_ggchord_publication(base_size = 11, base_family = \"Arial\")` 中指定 `base_family`（或期刊要求的字体）与论文其他插图一致的无衬线字体，让行名、刻度、轨带标题与图例在整篇稿件里浑然一体，告别不同脚本字体各吹各调的拼凑感。\n"
+    },
+    "31": {
+      "source_sha256": "7511682b3b2b3310434916577ff7b38ffbe7453d88693ec35d2db460a9805c79",
+      "status": "reviewed",
+      "translation": "## 安全使用 `clip = \"off\"` 防止外侧括号与长标题被裁切 {#grid-clip-off}\n"
+    },
+    "32": {
+      "source_sha256": "94406ffde6ebda597b63bea21658e75c22a6d88da8633f70283d8a085e8f6a10",
+      "status": "reviewed",
+      "translation": "使用 `xlim` / `ylim` 放大窗口时保持默认的 `clip = \"on\"`，让边界干脆整齐；仅在挂载外侧 `geom_seq_group_label(bracket = TRUE)` 括号或外延标注时切换为 **`clip = \"off\"`**，并同步留足 `plot.margin`，防止外圈元素跑出 PDF 页面边界。\n"
+    },
+    "33": {
+      "source_sha256": "7793efa79d9c340136d95a81447858639a3db9136afb3303d2a5f3dadf8f2906",
+      "status": "reviewed",
+      "translation": "## 配合多轨带比对理解 `coord_grid()` 的 `fit` 适配行为 {#grid-fit-modes}\n"
+    },
+    "34": {
+      "source_sha256": "8386c6622e0f3eea802047700d1a6db37de0683d3576cb315a2f5d6ee08d8efb",
+      "status": "reviewed",
+      "translation": "默认情况下，`coord_grid()` 使用 `fit = \"geometry\"`，紧紧贴合残基网格本身，并由外挂的 `layout_track()` 与行名顺畅占用外侧留白。切换 `fit` 前务必先看一眼渲染预览，确认每个单元格仍保持端正正方形（`ratio = 1`）且各侧轨带没有被异常压缩。\n"
+    },
+    "35": {
+      "source_sha256": "97b18a7a09a36ff09811c2cf5c277b8db99b6acf630da42939707b03fdd0930c",
+      "status": "reviewed",
+      "translation": "## 结合 `map_ggchord_position()` 精准验证网格列显示位置 {#grid-map-display}\n"
+    },
+    "36": {
+      "source_sha256": "abde3caf77d52e2094eab0135342e969eda94cf7511a7e464787385afda38314",
+      "status": "reviewed",
+      "translation": "如果你想为交互式网页 SVG 悬停提示或矢量排版中的外加指示箭头精准锁定第 `15` 列，`map_ggchord_position()` 能在指定 `width` 与 `height` 下给出确定性的归一化显示坐标，彻底告别凭肉眼微调 `A`、`B` 外部标签像素。\n"
+    },
+    "37": {
+      "source_sha256": "42b2e99d6d5d56be14205bac02c00d29905bd860d14d24714f28e7ffb9e888f0",
+      "status": "reviewed",
+      "translation": "## 适度调节 `base_size` 让行名、刻度与残基比例协调 {#grid-basesize}\n"
+    },
+    "38": {
+      "source_sha256": "4482134ebf6e72831c814f8fc8d9b87b58aa9f15238b56601773b1bf5f129c89",
+      "status": "reviewed",
+      "translation": "在 `7–9 in` 宽度、每块 `15–30` 列的常规图里，默认 `base_size = 11` 比例恰到好处；若要在双栏页里排进 `45–60` 列，只需在 `theme_ggchord_publication(base_size = 9.5)` 中把 `base_size` 轻轻下调到 `9` 或 `9.5`，即可让行名更纤细、为残基方格腾出宝贵横向空间。\n"
+    },
+    "39": {
+      "source_sha256": "f7b1f00edc031621afd38568c9db36826b7a6524efc13447b281e37e2f2445c4",
+      "status": "reviewed",
+      "translation": "## 导出时保持合理宽高比防止 `geom_logo()` 字母变形 {#logo-export-ratio}\n"
+    },
+    "40": {
+      "source_sha256": "e199ec137e5e2b7038e01bf41a15441ddb9c002ea762caae97970da8015783f2",
+      "status": "reviewed",
+      "translation": "序列标识字母是按列宽与轨带高度缩放的矢量多边形。如果把 `20` 列带 logo 的横宽比对硬塞进 `4 × 9 in` 竖长画布，字母会被挤成难看的细针！保持导出画布大致匹配网格天然的宽扁比例（例如 `20 × 6` 网格配 `9 × 5.5 in`），每个标识字母都会舒展挺拔。\n"
+    },
+    "41": {
+      "source_sha256": "9ef2ba01c3c8d73cf8fb7746a9570d8158a577495a7b190840507b299bf3c631",
+      "status": "reviewed",
+      "translation": "## 发给合作者审阅前做一次三秒视觉自检 {#theme-draft-qa}\n"
+    },
+    "42": {
+      "source_sha256": "d760ca5a7dba0e9a9f391cde1b133f6854d898dc2eff7c60aaf733a7e8b6a2fc",
+      "status": "reviewed",
+      "translation": "参照 `grid-themes-compare.png` 做三秒自检：确认左侧行名（`Ref`、`S2`、`S3`）与第 `1` 列之间留白清爽；确认底部 `Consensus` 行一眼可辨；确认深色字母在每块底色上都反差鲜明；确认背景色契合目标载体（论文 PDF 用纯白或暖米白，深色演讲用深炭灰）。\n"
+    },
+    "43": {
+      "source_sha256": "f535e79c85a0f5e3d4d263600d966469284950b334c6306cbca40b3db9191afb",
+      "status": "reviewed",
+      "translation": "## 用 `ggchord_fusion()` 将全长鸟瞰与催化口袋放大上下拼合 {#grid-fusion-overview}\n"
+    },
+    "44": {
+      "source_sha256": "a2d496e08b403b69ac0fa506310cef0b385f0a8fd57b78254e0b73d32541274d",
+      "status": "reviewed",
+      "translation": "展示长达 `300` 个残基的完整酶家族时，上方放一张 `geom_grid(representation = \"tile\")` 全长条形码总览（一眼尽览全部保守块与大段空位），下方用 `ggchord_fusion()` 紧接一张 `coord_grid(xlim = c(315.5, 345.5))` 的 `\"tile_text\"` + `geom_logo()` 催化口袋特写！宏观全局与残基细节一举两得。\n"
+    },
+    "45": {
+      "source_sha256": "e1e596099f643e95b0ce10dd93b30622ea69f94d92b1437c491a2e5426e00900",
+      "status": "reviewed",
+      "translation": "## 保持 `expand = FALSE` 确保网格边缘与上下轨带严丝合缝 {#expand-track-flush}\n"
+    },
+    "46": {
+      "source_sha256": "13d3ff2e482fa9be9e00ce390ece0d4e794e76f77afff6cb03f504b770aeacf0",
+      "status": "reviewed",
+      "translation": "只要挂载了 `layout_track()` 柱轨或 `geom_logo()`，请务必在 `coord_grid()` 中保持默认 **`expand = FALSE`**！随意打开 `expand = TRUE` 会在第 `1` 与第 `L` 列边缘塞进多余空白。\n"
+    },
+    "47": {
+      "source_sha256": "1ed64b95ad128b9da799cc8587708a5c96c70cf9829353f23dca44cc1a012ee0",
+      "status": "reviewed",
+      "translation": "## 适度预留 `plot.margin` 避免期刊排版二次裁切 {#journal-crop-margin}\n"
+    },
+    "48": {
+      "source_sha256": "8b22275a98bcde0c5404ebf40b603948f15e8c62ad1e77e7859b368287499e5d",
+      "status": "reviewed",
+      "translation": "导出终稿 PDF 前给四边留出柔和的 `8–12 pt` 缓冲（`theme(plot.margin = margin(...))`），防止期刊排版系统在嵌入页面时削掉最右列边框或底部刻度数字。\n"
+    },
+    "49": {
+      "source_sha256": "887c0eafe56cd444d12aa7d38101e4e646c4631605c9ab52501a7fcfd294c777",
+      "status": "reviewed",
+      "translation": "## 同时导出矢量 PDF 终稿与 `300 dpi` PNG 审阅副本 {#dual-export-grid}\n"
+    },
+    "50": {
+      "source_sha256": "394a4fb93f90beb19e01181de9c2292351d6e2c6a23abfc27b7f7f2b114ce7cf",
+      "status": "reviewed",
+      "translation": "投稿系统偏好锐利的矢量 PDF，而合作者日常讨论则偏好即点即看的 `300 dpi` PNG；用完全相同的 `width`、`height` 与 `units` 同步导出两份，既省心又绝对一致。\n"
+    },
+    "51": {
+      "source_sha256": "07f0d6da1e76e1b3f3dc2e33a31999bf1314d0ce7555d3d2fb3a71dd1549c816",
+      "status": "reviewed",
+      "translation": "## 先核对目标列区间再执行无损 `xlim` 放大 {#verify-zoom-map}\n"
+    },
+    "52": {
+      "source_sha256": "d9992f48800092289d02612f4e0a995257eab7bd3733a4368fbdcb02a150c06c",
+      "status": "reviewed",
+      "translation": "锁定 `coord_grid(xlim = c(a - 0.5, b + 0.5))` 之前，先核实催化口袋两侧锚点残基的准确列号，确保放大视野端庄完整地囊括核心功能区。\n"
+    },
+    "53": {
+      "source_sha256": "f9a08a973feada3b7370720203e97c96ad7936aa91c3021a32236ae55d9c4295",
+      "status": "reviewed",
+      "translation": "## 窄单栏导出时检查离散图例是否发生挤压 {#grid-narrow-legend}\n"
+    },
+    "54": {
+      "source_sha256": "3963bf6f98bd3112466471919e1f4aadec61ca5a6c3f127a266672d800babb6d",
+      "status": "reviewed",
+      "translation": "当网格图带有离散基序图例并选用 `theme_ggchord_publication()` 时，核对底部横向图例项是否工整排成一至两行，避免文字溢出右边界。\n"
+    },
+    "55": {
+      "source_sha256": "97d3a0315e06ac79f53ffcaaafb0dfb55562b5b6c3b5d913958ad6f5c9ce992c",
+      "status": "reviewed",
+      "translation": "## 避免混用散落 `theme()` 覆写破坏深色主题对比度 {#avoid-mixed-dark}\n"
+    },
+    "56": {
+      "source_sha256": "038381d9633916e313ab793407b1c7186b59657a8c999a93099ecc0ee22d4706",
+      "status": "reviewed",
+      "translation": "为学术报告切至 `theme_ggchord_dark()` 时，记得清理旧印刷草稿里写死的 `colour = \"black\"` 覆写，确保轴标题、行名与刻度均能自动适配深色背景。\n"
+    },
+    "57": {
+      "source_sha256": "23e7690d71330fc4488ad499ddb045dc0787976f03013106a09a3896c60ebc95",
+      "status": "reviewed",
+      "translation": "## 确保无损 `xlim` 放大窗口涵盖正文引用的关键残基 {#zoom-cite-match}\n"
+    },
+    "58": {
+      "source_sha256": "4f052dae8aae84db9143b1cca8adfbdd3420ab7851641c0e8113ea78d71b489a",
+      "status": "reviewed",
+      "translation": "把每幅放大 `coord_grid()` 面板的左右端刻度直接对照正文结果段引用的残基范围，保证文字叙述与图示边界完全一致。\n"
+    },
+    "59": {
+      "source_sha256": "fef00a508e1a2ea574a48e0baab1f59f3a805174889042c04a14748e23c8d6ee",
+      "status": "reviewed",
+      "translation": "## 合理设定预览 PNG 的清晰分辨率 {#grid-png-dpi}\n"
+    },
+    "60": {
+      "source_sha256": "a7de6bf82fc03eacd5ef92d93c14039e22fe12971c55fdadce0913326ddeb3c2",
+      "status": "reviewed",
+      "translation": "日常沟通草图存为 `144–150 dpi` 即可兼顾轻巧与清楚，正式期刊栅格附稿则统一使用 `300 dpi` 与完全一致的物理英寸尺寸。\n"
+    }
+  }
+}

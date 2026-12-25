@@ -1,0 +1,210 @@
+{
+  "source_sha256": "8240645464d11023ecffcef4a45a3889d2ce5c3c9df3965b59fe31ca8bd7d0a3",
+  "blocks": {
+    "0": {
+      "source_sha256": "9469f28069809e733e5e25d798c9869fc274a753193291d3aecfb73a7d53b458",
+      "status": "reviewed",
+      "translation": "一张优秀的辐条图，第一眼就该让人觉得中心空腔舒展、轴线干净利落、焦点参考基因组一目了然。决定这种视觉轮廓的核心参数有三个：**`inner_radius`**（`coord_spokes()` 中的中心轮毂留白）、**`curvature`**（`coord_spokes()` 中让所有辐条轻柔弯曲的曲率），以及 **按序列指定的 `thickness`**（在 `geom_seq(shape = \"band\")` 中突出焦点谱系）。合理搭配这三个旋钮，几乎能解决所有“中心挤成一团”和“主次层次模糊”的常见问题，同时丝毫不改动任何源坐标。\n"
+    },
+    "1": {
+      "source_sha256": "29753fa3211c637f48c2cd0d210efe4a1eec2e48184cd0d939b3b66fe8682f9a",
+      "status": "reviewed",
+      "translation": "## 用 `inner_radius` 打开中心轮毂空间 {#hub}\n"
+    },
+    "2": {
+      "source_sha256": "8e705d2c426abdb455e2899a91dcf1a7c165f493676b8b66796167573470021c",
+      "status": "reviewed",
+      "translation": "默认情况下，`coord_spokes()` 只会留出较小的 **`inner_radius = 0.12`** 中心空腔（严格位于 `[0, 1)` 内的单个标量）。这个默认留白在三条简短序列且连接稀少时够用，但一旦四到六条基因组带有轨带、`pos = 1` 刻度或贴近起点的宽幅同源连带，`0.12` 就会让中心显得异常局促。下面在同一组四辐星图上并排对比 `inner_radius = 0.08`、`0.24` 与 `0.42`：\n"
+    },
+    "4": {
+      "source_sha256": "33dcf56ecae3545dfce5919822b5218fcd1e356281bf2b20947d04e5d3ba1f27",
+      "status": "reviewed",
+      "translation": "随着 `inner_radius` 从 `0.08` 提高到 `0.42`，注意三组此消彼长的几何权衡：\n"
+    },
+    "5": {
+      "source_sha256": "e1cfa1d2676f0fe7e60b199a3f6db699b2b3e1669e30c25de98105041f84a49e",
+      "status": "reviewed",
+      "translation": "1. **起点留白与标尺长度的平衡：** `inner_radius` 每增大一点，可用于绘制标尺的径向跨度（`1 - inner_radius`）就相应缩短一点。`inner_radius = 0.08` 时四个 `pos = 1` 起点几乎拧成一个死结；`0.24` 时各起点干脆地分开，弧形连带能舒展横跨宽阔扇区；到了 `0.42`，中心空洞反客为主，标尺长度明显偏短。\n"
+    },
+    "6": {
+      "source_sha256": "1a53572e145a296ed45e1997bbdc261ad853e07df2fe3e99527b7fc47142b4be",
+      "status": "reviewed",
+      "translation": "2. **为内侧轨带与起点刻度预留半径：** 负侧外挂轨带（`layout_track(side = \"negative\")`）以及靠近 `pos = 1` 的刻度文字都会在轮毂边缘占用实际的毫米宽度。把 `inner_radius` 提高到 `0.25–0.30`，能有效避免相邻辐条的内侧轨带轴线在圆心附近相撞。\n"
+    },
+    "7": {
+      "source_sha256": "aea5c2abf9f3d85b5c8064365bd978f85f0a14b0f563d2b8cc54ba64fdf8c6e5",
+      "status": "reviewed",
+      "translation": "3. **按辐条数量匹配轮毂大小：** `2–3` 条辐条时用 `0.12–0.22` 可保留修长舒展的标尺；`4–5` 条且挂有连带与 CDS 箭头时，`0.24–0.30` 是最稳妥的黄金区间（四基因组旗舰案例采用 `0.27`）；调整 `inner_radius` 达到 `6+` 条以上，建议推高至 `0.32–0.40`，或直接换用整个圆内都可走线的 `coord_chord()`。\n"
+    },
+    "8": {
+      "source_sha256": "4f96bd6f2f750d18fcb5e71d0355e36a4a2e67792f3620b2d1fb79118deee748",
+      "status": "reviewed",
+      "translation": "务必记住一条类型约束：**`inner_radius` 只接收 `[0, 1)` 内的单个数值标量**。如果误像 `thickness` 或 `orientation` 那样传入逐序列向量，函数会直接报错，因为全部放射辐条共享同一个圆形中心轮毂。\n"
+    },
+    "9": {
+      "source_sha256": "991e31eb2b33697ae3d1cbfa1669914236d3fcb56b32431fd403f651aa4abb1a",
+      "status": "reviewed",
+      "translation": "## 用 `curvature` 让辐条轻柔弯曲 {#curvature}\n"
+    },
+    "10": {
+      "source_sha256": "ff567117b20db7fe21b674b5d73ff789151f5f7e0ee618d3164b18623fa40ade",
+      "status": "reviewed",
+      "translation": "经典辐条图采用笔直标尺（`curvature = 0`）。然而当相邻辐条之间的连带十分密集，或者你希望通过风车般的柔和流向区分进出弧线时，**`coord_spokes(curvature = ...)`** 可以把每条辐条平滑弯成圆弧，同时沿弧长严格保持刻度等距。下面并排比较 `curvature = -0.25`、`0` 与 `0.25`：\n"
+    },
+    "12": {
+      "source_sha256": "090546f4f564161312615365a5a6dfff81490e30b0842c075539f079a167cc77",
+      "status": "reviewed",
+      "translation": "观察三幅图中 `curvature` 正负号对弯曲方向的影响：\n"
+    },
+    "13": {
+      "source_sha256": "4f157a2681e9d3611178cb001d581f8e9020a3edbb9d3c2d59c4eae403846e85",
+      "status": "reviewed",
+      "translation": "- **左图（`curvature = -0.25`）：** 所有辐条统一朝一侧轻柔弯成弧线，末端顺势偏向切线一侧，在每个扇区的凹面留出更充裕的视觉空隙。\n"
+    },
+    "14": {
+      "source_sha256": "34bead7e7b6a0162886f72f5e5133bf552eb10f0e9a4441590f3a7b0bb392398",
+      "status": "reviewed",
+      "translation": "- **中图（`curvature = 0`）：** 所有辐条从轮毂起点（`pos = 1`）到外尖端（`pos = L`）保持绝对笔直，最方便读者跨多条基因组目测对比线性刻度位置。\n"
+    },
+    "15": {
+      "source_sha256": "c234a82e6667a4d388e0637b47ded053264c9ee89f9a49ff4d715858c8d6cec3",
+      "status": "reviewed",
+      "translation": "- **右图（`curvature = 0.25`）：** 所有辐条对称地向反方向弯曲，形成利落的顺时针风车感，让外扩连带自然绕开对面辐条的中段。\n"
+    },
+    "16": {
+      "source_sha256": "75ddf3719bd162d6ef286025d51a587d270fcf82f05440ac4bde251b0a1e7de6",
+      "status": "reviewed",
+      "translation": "出于科学严谨性考虑，请克制使用 `curvature`：在 **`-0.20` 到 `0.20`** 之间轻度微弯既能柔化僵硬的放射夹角，又不影响直觉读数；一旦绝对值超过 `|0.35|`，相邻弧线就会卷入邻近扇区，反而拖慢刻度辨认速度。此外，**`curvature` 会等量弯曲所有辐条**，只接收单个有符号标量，不接受逐序列向量。也请务必区分两处同名参数：`coord_spokes(curvature = ...)` 弯曲的是**序列骨架本身**，而 `geom_link_ribbon(curvature = ...)` 调整的仅是**连接连带**在两条直线辐条之间拱起的幅度。\n"
+    },
+    "17": {
+      "source_sha256": "264cf2bde5aff4698cb7375087a0bb92d13243ebea940ec6c87c1f9b8782e654",
+      "status": "reviewed",
+      "translation": "## 用命名 `thickness` 向量突出焦点谱系 {#focal}\n"
+    },
+    "18": {
+      "source_sha256": "8df46e83263891399d568ae27124278a6f63514e0a0b80a8c49ff36be77d5b4c",
+      "status": "reviewed",
+      "translation": "在“一比多”研究里，当你需要把一条新测序的焦点分离株（`Focal`）与三条参考谱系（`Ref1`、`Ref2`、`Ref3`）放在一起比较时，所有同样细的 `geom_seq_arrow()` 线条一眼看去毫无主次。改用 **`geom_seq(shape = \"band\", thickness = ...)`** 搭配**按 `seq_id` 命名的宽度向量**，就能让参考序列克制地维持在 `1.6 mm`，而 `Focal` 以 `4.2 mm` 的厚实带宽牢牢抓住读者视线：\n"
+    },
+    "20": {
+      "source_sha256": "80f4386d4ef29c6c9d9b1f15068cf86aac1143d71ac3d138a4fd1d6a99401f37",
+      "status": "reviewed",
+      "translation": "留意这幅小图同时体现的三条优良作图习惯：\n"
+    },
+    "21": {
+      "source_sha256": "f579e417f67c329ef215a938c8d6d5270e761589c0c120ac64aad8dc26f8739d",
+      "status": "reviewed",
+      "translation": "1. **命名向量防止重排错位：** 写成 `thickness = c(Focal = 4.2, Ref1 = 1.6, Ref2 = 1.6, Ref3 = 1.6)`，即便日后更改 `layout_sequences(order = ...)`，`Focal` 依然稳稳保持最宽轮廓。无名数值向量则会悄悄把 `4.2` 套给排在第 1 位的新序列。\n"
+    },
+    "22": {
+      "source_sha256": "0fb5298b7039d786e039a2457f24949a99f03e441d2d745f726adffa407bc557",
+      "status": "reviewed",
+      "translation": "2. **物理毫米单位在各种导出尺寸下都稳定：** `geom_seq(shape = \"band\")` 的 `thickness` 采用**毫米（`mm`）**度量，因此 `4.2 mm` 的焦点色带无论导出为单栏小图还是整页 PDF，物理视觉粗细都保持完全一致，不会随画布缩放而畸变。\n"
+    },
+    "23": {
+      "source_sha256": "aa03dd8a43dce378334a147f0ed63d7f84bef913db8149d72907ac378450d57b",
+      "status": "reviewed",
+      "translation": "3. **宽带宽骨架配合 `avoid = \"smooth\"`：** 更宽的骨架色带会向扇区内部多占一点空间，给 `geom_link_ribbon()` 开启 `avoid = \"smooth\"` 可使连带端部干净地停留在色带边界外侧，避免半透明填充涂花深灰色描边。\n"
+    },
+    "24": {
+      "source_sha256": "30f2598429d9a7232bda11fe85ad328e1d294273f89061f19ddf6ee2075f4a89",
+      "status": "reviewed",
+      "translation": "## `inner_radius`、`curvature` 与 `thickness` 的协同关系 {#interactions}\n"
+    },
+    "25": {
+      "source_sha256": "f3acc83c0e6e2afe38d4790344e9f9753dba3e7b4ecc08cf060d4c315735ae14",
+      "status": "reviewed",
+      "translation": "同时调整这三个控制项之前，先用下表厘清各自的归属、取值与连带影响：\n"
+    },
+    "26": {
+      "source_sha256": "c238226cb20599d16a024c675510c128f8bbcce0169e834ef1940f82267e2497",
+      "status": "reviewed",
+      "translation": "| 参数 | 所属函数 | 可接受输入 | 主要作用 | 需要留意的次生影响 |\n"
+    },
+    "27": {
+      "source_sha256": "ef9894d869f03461d2ae95c9fa07f44b3863a55ef68482d7d771fe194c904bb5",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- | --- |\n"
+    },
+    "28": {
+      "source_sha256": "d24b6e59f786022ba468de727481cdd0e1dc5ed0f0a3a66c3a383286e9492c3b",
+      "status": "reviewed",
+      "translation": "| `inner_radius` | `coord_spokes()` | `[0, 1)` 内单标量（默认 `0.12`） | 打开中心轮毂空腔 | 缩短标尺可用径向长度 `(1 - inner_radius)` |\n"
+    },
+    "29": {
+      "source_sha256": "7b61ca8f17cd520a9c3b47ac300f5a28e3f9441423e0fce27a0eff535f94504a",
+      "status": "reviewed",
+      "translation": "| `curvature` | `coord_spokes()` | 单个有符号数值标量（默认 `0`） | 等量弯曲所有辐条骨架 | 绝对值过大时会收窄扇区外端并改变标签倾角 |\n"
+    },
+    "30": {
+      "source_sha256": "93168c5fbbbf45895730b49278cbe39836622f690f0a01277d7b4a806ab36714",
+      "status": "reviewed",
+      "translation": "| `thickness` | `geom_seq(shape = \"band\")` | 标量或按 `seq_id` 命名的 `mm` 向量 | 设定每条辐条的物理色带宽度 | 色带过宽且 `offset` 偏小时会压缩轨带与 CDS 间隙 |\n"
+    },
+    "31": {
+      "source_sha256": "97ef4c4975e8e0bdc4576fb09227bd2a919d65260ef562c2eb3548052754c3e4",
+      "status": "reviewed",
+      "translation": "| `fit`, `clip` | `coord_spokes()` | `\"geometry\"` / `\"labels\"`、`\"on\"` / `\"off\"` | 自动扩展外侧画布留白 | `curvature != 0` 引起尖端横移时尤为关键 |\n"
+    },
+    "32": {
+      "source_sha256": "b7e9c6b95dcd4bf3fd09b707775790b763c40fb2b3dcac463fd37b0c9821bade",
+      "status": "reviewed",
+      "translation": "这里还有一个很容易忽略的小细节：当 `curvature != 0` 配合 `geom_seq_label(anchor = \"end\")` 使用时，弯曲辐条外端的切线角度与同样 `start_angle` 下的直线辐条略有不同，水平标签可能会比预期更贴近画布边框。每次改完 `curvature` 后务必重新预览成图，并始终保留 `fit = \"labels\", clip = \"off\"`。\n"
+    },
+    "33": {
+      "source_sha256": "1830668835d2aebcf3cb6558e02281c167bf11968254ed11d994cda531cef158",
+      "status": "reviewed",
+      "translation": "## 面向科研发表的实用参数搭配建议 {#presets}\n"
+    },
+    "34": {
+      "source_sha256": "975703c77f5da88cf762ed233825ee703a7408f7e9b7e034ce25009f4c1f8bee",
+      "status": "reviewed",
+      "translation": "日常探索 `3–4` 条噬菌体基因组时，最推荐使用 **`inner_radius = 0.24`、`curvature = 0`** ——笔直标尺能带来最快、最忠实的读数体验。准备制作包含**外挂定量轨带（`layout_track()`）、双链基因分道与密集 CDS 标签**的正式投稿图时，建议将 `inner_radius` 提高到 `0.27–0.32`，让起点刻度与负侧轨带轴彼此彻底脱开。仅当分组支系（`group_gap`）需要营造轻柔圆弧动感时，再酌情引入小幅度弯曲（`curvature = 0.10–0.15`），具体示例可见 `3.4.9`。\n"
+    },
+    "35": {
+      "source_sha256": "e8ea6fd7910e0ca9dbcf87a55f2ac08f2a9fbf65ba4ff5b7d92098f89e9bb543",
+      "status": "reviewed",
+      "translation": "## 轮毂与曲率常见问题排查 {#troubleshoot}\n"
+    },
+    "36": {
+      "source_sha256": "530f0ebeb7895640115b2f429b715ba0f384e4f6781a419a5b95b11d1abe06a0",
+      "status": "reviewed",
+      "translation": "- **中心附近的 `1` 号刻度或负侧轨带相互叠压：** 先把 `inner_radius` 从 `0.12` 调高到 `0.26–0.32`，再考虑是否微调字号。\n"
+    },
+    "37": {
+      "source_sha256": "4924124af54cca152830d6ec4c96fd859862c84d68ae445df3f21f6c66014cb0",
+      "status": "reviewed",
+      "translation": "- **报错提示 `inner_radius` 必须是 `[0, 1)` 内的单个数值：** 传入单一标量（如 `0.25`），不能传向量，也不能取 `>= 1` 或 `< 0`。\n"
+    },
+    "38": {
+      "source_sha256": "f0b7c6456abbf46f71cf1416f0d816328460c8500edd514ae360e1e1a36389f2",
+      "status": "reviewed",
+      "translation": "- **混淆骨架弯曲与连带弯曲：** 弯曲**辐条本身**应把 `curvature` 写入 `coord_spokes()`；仅弯曲**连接两条辐条的连带**则应写入 `geom_link_ribbon()` 的 `curvature`。\n"
+    },
+    "39": {
+      "source_sha256": "03988037d7f415cab1254251bb7089ee6b1437bd4b4a311366d66187b1c9f079",
+      "status": "reviewed",
+      "translation": "- **调整 `order` 后焦点粗带跑到了参考序列上：** 检查 `thickness` 是否按精确 `seq_id` 命名，避免依赖位置顺序的无名向量。\n"
+    },
+    "40": {
+      "source_sha256": "aeb24a135e0c8460fbc28f533f0b576f24d854d871eef0b1999e36ec7c8d3a0b",
+      "status": "reviewed",
+      "translation": "## 将星图轮毂几何与 `coord_chord()`、`coord_circular()` 区分理解 {#polar-hub-compare}\n"
+    },
+    "41": {
+      "source_sha256": "07ce759d8854c87957b97625fab780966824f67278c92d738fce08dc68de834e",
+      "status": "reviewed",
+      "translation": "不少刚从弦图转过来的读者会疑惑：为何同样的半径感在弦图里显得开阔，套到辐条图上却瞬间局促？根本原因在于几何角色不同：在 `coord_chord()` 与 `coord_circular()` 中，`radius` 决定的是承载所有序列弧线的**外圆周长**，全部连接都舒展在圆盘内部；而在 `coord_spokes()` 中，**`inner_radius` 决定的是所有 `pos = 1` 起点共同环绕的中心空洞**，真正留给碱基标尺、CDS 箭头与定量轨带的径向空间只剩下 `inner_radius` 到 `1.0` 这一段！因此，设定 `inner_radius = 0.27` 尚有 `73%` 的径向长度可用，而若盲目填到 `inner_radius = 0.50`，一半的标尺跨度瞬间就被中心空洞吃掉了。除非你画的是强调极宽留白的 `8+` 辐概览图，否则日常请把 `inner_radius` 稳稳控制在 `0.24–0.32` 之间。\n"
+    },
+    "42": {
+      "source_sha256": "c662e7eb4dda279f4054dfeba823cdb2536ba5955a3616475b10cab45a0f6403",
+      "status": "reviewed",
+      "translation": "## 轻柔曲率如何改变扇区空间与阅读流向 {#curvature-mechanics}\n"
+    },
+    "43": {
+      "source_sha256": "ca303c07571819606ba6d873404253e78d8a89a47e74633007c55440f21889da",
+      "status": "reviewed",
+      "translation": "当所有辐条保持笔直（`curvature = 0`）时，从 `0°` 辐条 `pos = 50` 出发连往 `90°` 相邻辐条 `pos = 50` 的连带会构成对称的四分之一圆弧。一旦引入适度正弯曲（`curvature = 0.12–0.20`），每根辐条外段都会沿圆弧微微前倾，从而在凸面一侧为外挂 GC% 轨带腾出稍宽的扇区余量，同时让凹面扇区的连带轮廓显得更加流畅柔和。在把非零 `curvature` 留进正式投稿图前，建议顺手做**三项肉眼复核**：检查凹面靠近轮毂处的 `pos = 1..L` 刻度是否依然互不粘连；检查弯折后的辐条尖端是否逼近邻居的 `geom_seq_label()` 引起归属误读；如果目标读者默认期待笔直坐标尺，也请在图注中简明交代辐条已做统一圆弧弯曲。\n"
+    }
+  }
+}

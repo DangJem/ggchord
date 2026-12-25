@@ -174,5 +174,7 @@
   "Stack bar, step, path, tile, and interval track geometries on one sequence": "在单条序列上叠加条形、阶梯、路径、色块与区间五种轨带几何",
   "Three concentric circular plasmids tracing bacterial-to-mammalian vector evolution": "三条同心环状质粒呈现从细菌克隆载体到哺乳动物表达载体的演进",
   "Three concentric rings linked only across adjacent corridors with a centred title": "仅沿相邻环廊连接的三同心环图与圆心标题",
-  "Wrap a 4-sequence DNA alignment with consensus and bits logo": "绘制四序列折行 DNA 比对、一致序列与比特标度序列标识"
+  "Wrap a 4-sequence DNA alignment with consensus and bits logo": "绘制四序列折行 DNA 比对、一致序列与比特标度序列标识",
+  "Canonical S3 tables carry structural roles automatically": "规范 S3 表自动携带结构角色",
+  "Plain data frames use arbitrary column names mapped explicitly in aes()": "普通数据框保留任意列名，并在 aes() 中显式映射结构角色"
 }

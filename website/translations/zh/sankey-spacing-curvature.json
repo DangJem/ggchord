@@ -1,0 +1,240 @@
+{
+  "source_sha256": "cce462c3fcb16e076d41732eafbaaaaa020bfaeca519b5bbc45a7ba7c1f983cb",
+  "blocks": {
+    "0": {
+      "source_sha256": "7ed938af1463426bdb082b5ad76f8e0b2e2ab1d1f201aea0b8c1ea711533eb36",
+      "status": "reviewed",
+      "translation": "一张桑基双列图究竟显得拥挤局促还是舒展大气，取决于四个物理间距控制项：**`column_gap`**（`coord_sankey()` 中镜像双列之间的走廊净宽）、**`curvature`**（`coord_sankey()` 中双列骨架的统一轻柔曲率）、**`gap`**（`layout_sequences()` 中列内相邻序列间距），以及 **`group_gap`**（在 `layout_sequences()` 中与 `seq_groups()` 搭配的支系间额外间距）。所有间距均以**物理毫米（`mm`）**度量，因此在 PNG、PDF 与 SVG 三种导出格式下比例保持完全稳定。\n"
+    },
+    "1": {
+      "source_sha256": "78bbd1d1a45d6c31132cd8e55e6f78c18ec9997a55bc794f6c4499b6723f1886",
+      "status": "reviewed",
+      "translation": "## 用 `column_gap` 调节中央流带走廊净宽 {#column-gap}\n"
+    },
+    "2": {
+      "source_sha256": "8d40df4e03e6ef5077f17ae9a9ec696ddaf9ae40c3e1de13d2b956da0b249de5",
+      "status": "reviewed",
+      "translation": "在 `coord_sankey()` 中，**`column_gap`** 接收单个正数标量（单位：**毫米 `mm`**，留空 `NULL` 时自动计算）。下面在同一组两序列比较上并排对照 `column_gap = 14 mm`、`28 mm` 与 `46 mm`：\n"
+    },
+    "4": {
+      "source_sha256": "6dc0a693aeae6dac0c9c867fae32fb390efbd500fa6c6dc1771c661bfcf879fb",
+      "status": "reviewed",
+      "translation": "一眼就能读出三种走廊宽度的视觉权衡：\n"
+    },
+    "5": {
+      "source_sha256": "7e23340b3763bcf4e660bb16bd1a881abbf41243d29f28aa95c9f0fab98f0f47",
+      "status": "reviewed",
+      "translation": "1. **紧凑走廊（`14 mm`，左图）：** 在窄单栏期刊版面或多面板对比网格中非常省宽，但会把斜跨连接（`A → B`）挤压成陡峭的竖向 S 弯，中央段显得紧贴拥挤。\n"
+    },
+    "6": {
+      "source_sha256": "d7a13b700610558b6be9c748cad8d58215de68bee1cc5beb9021a7065407a9a0",
+      "status": "reviewed",
+      "translation": "2. **均衡走廊（`28 mm`，中图）：** 让两条平行同源流带从出发端到抵达端始终舒展分离，平滑的 S 形曲线顺畅引导视线从左侧查询列 **A** 滑向右侧目标列 **B**。\n"
+    },
+    "7": {
+      "source_sha256": "e6695383de4be49f18c68a6dc1242e1500285af633c51bf11323e86fe5173e61",
+      "status": "reviewed",
+      "translation": "3. **开阔走廊（`46 mm`，右图）：** 为交叉命中、自身重复、箭头尖端（`tip = \"to\"`）以及半透明叠层（`alpha = 0.45–0.55`）留出最充裕的呼吸空间。像四基因组旗舰案例 `case-sankey.R`（`12 × 16 in`）就把 `column_gap = 145` 拉宽，让 10 条流带舒展扇开、外侧 CDS 标签安心停靠两翼。\n"
+    },
+    "8": {
+      "source_sha256": "ebc96bb82cadd700da30db384f8395ebc7f3942992a5a68eae509bca3b88a36e",
+      "status": "reviewed",
+      "translation": "务必记住一条画布物理上限：**走廊宽加上左右两翼外延标签总宽必须装得进导出画布！** 在 `10 in` 三栏拼图（每个子面板仅约 `84 mm` 宽）里若强塞 `column_gap = 80 mm`，镜像标签根本没有立足之地，程序会直接报出未放置标注错误——按面板宽度比例选取 `column_gap`（多面板 `14–46 mm`、常规 `8 in` 单图 `45–70 mm`、`12 in` 整页旗舰图 `120–150 mm`；按宽度合理设 `column_gap` ）即可彻底避坑。\n"
+    },
+    "9": {
+      "source_sha256": "a990d5199395878d84da015e46747e0142f1ad3ee04e9133efb9581cb657cf04",
+      "status": "reviewed",
+      "translation": "## 用 `curvature` 让镜像双列骨架轻柔弯曲 {#curvature}\n"
+    },
+    "10": {
+      "source_sha256": "82e04ce9bb01d72acd1e29f48407b74fa63beff0ee5e880326d0e7c1d43ce62b",
+      "status": "reviewed",
+      "translation": "标准桑基图采用笔直竖线（`curvature = 0`）。但若想营造更具雕塑感的流动轮廓，或者为外侧拥挤注释腾出弧线视觉缓冲，**`coord_sankey(curvature = ...)`** 可以把镜像双列同步弯成柔和圆弧，并让自动刻度文字沿可见切线方向同步旋转！并排对比 `curvature = -0.22`、`0` 与 `0.22`：\n"
+    },
+    "12": {
+      "source_sha256": "afbb48d4ab02268dd1c58868e993e66b79e58bdf77a9af806741a48e3c5f2212",
+      "status": "reviewed",
+      "translation": "细看 `ggchord` 在弯曲双列上表现出的细腻几何处理：\n"
+    },
+    "13": {
+      "source_sha256": "483a5a56ce7085f88c5d113f0a52e23c532dcef0dd5cabea5a2c63f27e6fcbcc",
+      "status": "reviewed",
+      "translation": "- **左图（`curvature = -0.22`）：** 双列骨架优雅地向左微弓（查询侧面向走廊呈凹面），为斜向流带提供了更宽裕的曲率半径，同时 `1`、`100`、`90` 等刻度线与文字依然严丝合缝垂直于局部切线。\n"
+    },
+    "14": {
+      "source_sha256": "2c7c5e16a0f49c6d317c3e34a3e613926b9f79a7f42c18f6e2d15bd420db5482",
+      "status": "reviewed",
+      "translation": "- **中图（`curvature = 0`）：** 严格笔直的竖向标尺最便于读者左右水平对照精确碱基位置，适合定量核对坐标。\n"
+    },
+    "15": {
+      "source_sha256": "c927e8c662584b8b6c2251c834683c6a0a3f35cd3ade0fd813189d229fb32a2d",
+      "status": "reviewed",
+      "translation": "- **右图（`curvature = 0.22`）：** 双列对称向右微弓，形成利落一致的动感韵律。注意流带两端会自动严密贴合弯曲骨架边界，毫无悬空缝隙或溢出！\n"
+    },
+    "16": {
+      "source_sha256": "c57306d3f4a5a4b8f5852caba17b562b858909f14c3bc49eab3cdd33e2441cda",
+      "status": "reviewed",
+      "translation": "正式科研发表中建议把 `curvature` 控制在克制的 **`-0.20` 至 `0.20`** 之间：弯曲过猛不仅会在上下两端挤压 `column_gap` 净宽，还会降低快速读数的效率。同时也请区分两处同名参数：`coord_sankey(curvature = ...)` 弯曲的是**镜像序列骨架本身**，而 `geom_link_ribbon(curvature = ...)` 调整的仅仅是**连接流带**在两条直线骨架间的贝塞尔弧度。\n"
+    },
+    "17": {
+      "source_sha256": "850a6c2b8cda2a91b7978efe4fc9bec718616fa165fdbc79d03e6e36a5ae7885",
+      "status": "reviewed",
+      "translation": "## 用 `layout_sequences(gap, group_gap)` 将序列按支系分组 {#groups}\n"
+    },
+    "18": {
+      "source_sha256": "425ded81e0f9d7376881dbdef2118e399b195951d495e258202e8caba2c7d0a2",
+      "status": "reviewed",
+      "translation": "当四条病毒基因组明确分属两个演化支系（**Clade A**：`A1`、`A2`；**Clade B**：`B1`、`B2`）时，等距竖排会错误暗示相邻间隔地位等同。把 **`group_by = seq_groups(by = \"clade\", order = c(\"Clade A\", \"Clade B\"))`** 与紧凑的组内 **`gap = 6`**、宽阔的组间 **`group_gap = 22`** 搭配起来，就能在**双列两侧同步**把空白间距转化为清晰的谱系层次：\n"
+    },
+    "20": {
+      "source_sha256": "764e33eaa478ec52316c9e8ffa643a0281694abe50f7cae1fee4e606a80a7942",
+      "status": "reviewed",
+      "translation": "核验 `seq_groups()` 在 `coord_sankey()` 上的三项优点：\n"
+    },
+    "21": {
+      "source_sha256": "afae7187d305c583bfe82b0ee8e246bf30d9c6d82213c786a44f72bf9bbb82c1",
+      "status": "reviewed",
+      "translation": "1. **双列严格镜像对称留白：** 由于左右两侧均把 `A1`/`A2` 紧贴（`6 mm`）、把 `A2`/`B1` 拉开（`22 mm`），横向水平自身连接依然严丝合缝正对中央走廊。\n"
+    },
+    "22": {
+      "source_sha256": "003cc60bffa6dc9df22d5d8a4751424339c8745492eb590a5381da1cdf572742",
+      "status": "reviewed",
+      "translation": "2. **支系着色强化视觉归类：** 在 `geom_seq_arrow()` 上映射 `aes(colour = clade)`，统一用 `colour` 青绿标示 `A1`/`A2`、用赤陶橙标示 `B1`/`B2`，组内与跨组流向一眼可辨。\n"
+    },
+    "23": {
+      "source_sha256": "2f96aa9e0817cef5adb6afdc73e64cec4fc1a1e73b59d84c1d1972170160c9c0",
+      "status": "reviewed",
+      "translation": "3. **增大 `gap` 同时保护外挂轨带：** 后续往桑基图上挂载 `layout_track()` 定量轨带（见 `3.5.10`）时，把 `layout_sequences(gap = 18–22)` 略微调高，就能防止上方序列的轨带小轴（如 `\"GC%\"` 或 `\"CDS cov\"`）撞上下方序列的起点。\n"
+    },
+    "24": {
+      "source_sha256": "82b7500401cef530a4e01ab0e15cfc7b8d7b08cc6b23ca198523432dbecde596",
+      "status": "reviewed",
+      "translation": "## 桑基图间距参数归属速查表 {#spacing-table}\n"
+    },
+    "25": {
+      "source_sha256": "baa600165699b61254aa78f340e09fd45c1acaceae8ab54b7cf9454553fabf34",
+      "status": "reviewed",
+      "translation": "| 控制参数 | 所属函数 | 单位 | 作用对象 |\n"
+    },
+    "26": {
+      "source_sha256": "00f46f2a487e5971276d46b39719b5a07a019ac996648dfea51e94fa2d3e039d",
+      "status": "reviewed",
+      "translation": "| --- | --- | :---: | --- |\n"
+    },
+    "27": {
+      "source_sha256": "937efc456318e75ab9c8d6f659878dd7313b1d1f87e53ca6b528668091521641",
+      "status": "reviewed",
+      "translation": "| `column_gap` | `coord_sankey()` | 正数标量（`mm`） | 镜像查询列与目标列之间的走廊净宽 |\n"
+    },
+    "28": {
+      "source_sha256": "8cfca214609e5396faab7555c11aba53b528bf6131e4a2e5a5ef00b36cf9e52f",
+      "status": "reviewed",
+      "translation": "| `curvature` | `coord_sankey()` | 有符号数值标量 | 双列骨架的统一圆弧弯曲幅度 |\n"
+    },
+    "29": {
+      "source_sha256": "eef2ed1c82f74bc37911b37e37c052e4aeb6901d1f7c6798fe44d0c700f7c624",
+      "status": "reviewed",
+      "translation": "| `gap` | `layout_sequences()` | `mm`（标量或命名向量） | 列内相邻序列之间的纵向间距 |\n"
+    },
+    "30": {
+      "source_sha256": "d1868e5be63b74266312b5767f37b909d5b997ccf96ce4e16507d2b96b4e3523",
+      "status": "reviewed",
+      "translation": "| `group_by`, `group_gap` | `layout_sequences()` | `seq_groups(...)` / `mm` | 仅在不同支系之间叠加的额外留白 |\n"
+    },
+    "31": {
+      "source_sha256": "63b1fac30e0347c671ba8adf8ee8145898c68a3560a6ae1e8f32f42e77afb285",
+      "status": "reviewed",
+      "translation": "| `segment_gap` | *`coord_sankey()` 不支持* | — | 同行多段碎片布局属于 `coord_collinear()` |\n"
+    },
+    "32": {
+      "source_sha256": "370a24080b326dce18a13314da29ecab8469c581397c9bdbde421005221b9e70",
+      "status": "reviewed",
+      "translation": "## 不同画幅宽度下的走廊经验比例 {#sizing-guide}\n"
+    },
+    "33": {
+      "source_sha256": "730d29370191e000e6d04051f0a87db3c634f18ef3e347da95802173d236c437",
+      "status": "reviewed",
+      "translation": "对于两翼都带标签的竖向 `axis = \"y\"` 桑基图，一个屡试不爽的起步经验是给 `column_gap` 留出**面板总宽的大约三分之一**（`160 mm` 常规图取 `~35–45 mm`，`300 mm` 旗舰图取 `~120–145 mm`）；留足外侧 `column_gap` 余量。如果同时挂载了**外翼基因长描述（如 `case-sankey.R`）**或**外挂定量轨带（`layout_track()`）**，请克制走廊宽度，确保左右两翼各保有 `25–35%` 的安全排版空间！\n"
+    },
+    "34": {
+      "source_sha256": "a4c66b20225883ffc3137c3c17342304f89b298b568e8649734b9c37c0509372",
+      "status": "reviewed",
+      "translation": "## 拥挤走廊与轨带碰撞快速排查 {#spacing-troubleshoot}\n"
+    },
+    "35": {
+      "source_sha256": "07a8bce48129438e1db9c498ca9b2879641931a11ee9bfcf3ac349c83a8b012d",
+      "status": "reviewed",
+      "translation": "- **报错 `annotation request(s) unplaced (canvas_boundary)`：** `column_gap` 相对导出宽度过大，挤占了外翼标签空间。请调小 `column_gap` 或增大 `ggsave(..., width = ...)`。\n"
+    },
+    "36": {
+      "source_sha256": "cae6712c6ab232a96280922b15e0607f16de9ec8689654d0fd5ea1c2071da7de",
+      "status": "reviewed",
+      "translation": "- **报错 `Tracks on different display rows overlap`：** 调高 `layout_sequences(gap = ...)`（如从 `12` 调至 `20 mm`），或适度收窄 `layout_track()` 的 `thickness` 与 `gap`。\n"
+    },
+    "37": {
+      "source_sha256": "853d01fef7d4d89f695b5acfbbb8e973abcec401fc989f65be2c66c65f8ad8fc",
+      "status": "reviewed",
+      "translation": "- **报错 `Unsupported layout parameter for sankey: segment_gap`：** 从 `coord_collinear()` 迁移到 `coord_sankey()` 时须删除 `segment_gap`；每个窗口行在桑基图里独立成为一个镜像槽位。\n"
+    },
+    "38": {
+      "source_sha256": "6e7cdecf864a3111f75d43e252e698b14089b8512806109acd13292c1f1020d6",
+      "status": "reviewed",
+      "translation": "- **走廊过窄导致斜向流带被挤扁：** 略微加大 `column_gap`（`+10` 至 `+20 mm`）；若画幅本身扁平宽阔，也可考虑改用 `axis = \"x\"`。\n"
+    },
+    "39": {
+      "source_sha256": "81861ffad12dadc5eb99327d03284195e46cd56b9446ff3f2ad3e7064409f95a",
+      "status": "reviewed",
+      "translation": "- **强弯曲骨架（`|curvature| > 0.30`）上刻度挤碰：** 将 `|curvature|` 收回到 `0.10–0.20`，并对照 `orientation = \"parallel\"` 与 `\"perpendicular\"`（见 `3.5.4`）。\n"
+    },
+    "40": {
+      "source_sha256": "67e7786046e3203fde18593cb3c64d92e9fbd1a9fd178b9ebc0c57703330313d",
+      "status": "reviewed",
+      "translation": "## 在密集视图中理解 `column_gap`、`curvature` 与 `alpha` 的协同效应 {#dense-corridor}\n"
+    },
+    "41": {
+      "source_sha256": "0a8b81ac4cdf63a212bccb474a445874bd59caa173e6a6bb91a9d843b4985b3d",
+      "status": "reviewed",
+      "translation": "当一张四基因组桑基图需要在中央走廊里同时穿行 `10–25` 条交叉流带时，适度拉宽 `column_gap` 绝不只是让 S 曲线更好看——它能**从几何上拉开交叉夹角，让读者精准追踪每条独立轨迹**。在仅 `18 mm` 宽的窄走廊里，两条交叉同源带会在将近一半的行程上叠在一起，半透明颜色立刻混浊发灰；而在开阔的 `60–145 mm` 走廊里（搭配 `alpha = 0.33–0.50` 与纤细的 `0.25–0.30 mm` 描边），每处交汇都会收束成一个利落小菱形，两条流带从出发到落地全程清晰可辨！\n"
+    },
+    "42": {
+      "source_sha256": "ec9048b6941378cac126b6022b5fb50f16c5243fb931b37ec6bf6000d8d8cac2",
+      "status": "reviewed",
+      "translation": "## 将弯曲骨架（`curvature`）与 `avoid = \"smooth\"` 及轨带安心联用 {#curved-rails-notes}\n"
+    },
+    "43": {
+      "source_sha256": "eaac9d5e7fb0f5092881e208813fe39fa3642ca49285397d0e4a71e003159ab0",
+      "status": "reviewed",
+      "translation": "因为 `ggchord` 通过完全统一的弯轨投影器（`ggchord_sankey_points()`）驱动连带、基因箭头、刻度与定量轨带，即便设置轻柔的 `coord_sankey(curvature = 0.12)`，所有附属图层与弯曲骨架之间也**丝毫不会发生错位**：外挂轨带紧贴弯弧边缘展开，`geom_gene()` 箭头顺着局部切线自然伏贴，`geom_link_ribbon(avoid = \"smooth\")` 则沿弯轨法向精准雕出避让领口。正式定稿前只需在 PDF 100% 缩放下检查一下上下两端（`pos = 1` 与 `pos = L`），确认弯曲端点与标题、轨带 Y 轴及相邻序列名之间仍保留舒适留白即可。\n"
+    },
+    "44": {
+      "source_sha256": "7c8ab700ea72124c7dcf9c5c8134378fede7ee38f7b73453122dcc3eebc7f21b",
+      "status": "reviewed",
+      "translation": "## 何时在单列内部使用逐序列 `gap` 留白 {#per-seq-gap}\n"
+    },
+    "45": {
+      "source_sha256": "62b57f103579e603bdfec3369165bc9e8450dbbab151874e0c9378c10e29720c",
+      "status": "reviewed",
+      "translation": "别忘了 `layout_sequences(gap = ...)` 既接受**单一统一标量（`mm`）**，也接受**按 `seq_id` 命名的向量**——当某一条挂着高挑 GC% 轨带的染色体需要下方多留 `24 mm` 缓冲，而旁边无注释的小重叠群只需 `8 mm` 紧凑间距时，命名向量就能做到精准按需分配。同样牢记按精确 `seq_id` 为多值 `gap` 命名，日后重排 `order` 时宽缓冲绝不会错移到别的接缝上。\n"
+    },
+    "46": {
+      "source_sha256": "1b6f748489c65db00087252ac6b67fb038555fdd26fb60c2370790c49a708fcc",
+      "status": "reviewed",
+      "translation": "## 在横排 `axis = \"x\"` 条带中准确理解各项间距方向 {#horizontal-spacing-note}\n"
+    },
+    "47": {
+      "source_sha256": "2f7d4c6b10d9d7e57366b558d3fff9a707ce588a2473832673554ea1cfa4818b",
+      "status": "reviewed",
+      "translation": "切换到 `axis = \"x\"` 后，全部间距术语会随布局干净旋转 `90°`：`column_gap` 变为上下两排之间的**竖直**走廊高度，而 `layout_sequences(gap = ...)` 与 `group_gap` 则变为各排内部相邻序列之间的**水平**间隔。由于横排标签大多上下停靠而不占左右空间，在宽屏幻灯片或双栏横幅上往往只需更紧凑的 `column_gap`（`24–34 mm`），就能同时保留舒展优雅的 S 形曲线。\n"
+    },
+    "48": {
+      "source_sha256": "dc98fb0be0b3021a4035b96362791864bc4ea143166fa6a0d9598df942bfd323",
+      "status": "reviewed",
+      "translation": "## 叠加 `group_gap` 与 `column_gap` 时快速核对整体画幅高宽比 {#group-ratio}\n"
+    },
+    "49": {
+      "source_sha256": "096817bc31ca7830d65ef772cff8cce482acdc6169ec026c3aa5fc1416dbef62",
+      "status": "reviewed",
+      "translation": "只要在四序列桑基列里加入支系间隔（`group_gap = 22 mm`），**整列的物理总高度都会随之增高**。提前做个简单的心算检查——确保满足 `height >= sum(rail_heights) + sum(gaps) + top/bottom margins`——就能在第一次导出时便获得舒展平衡的杂志级版面。\n"
+    }
+  }
+}

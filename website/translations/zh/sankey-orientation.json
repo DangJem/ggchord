@@ -1,0 +1,250 @@
+{
+  "source_sha256": "00145c9d678f5365e058e8a9a00d4d7185309a2a826193918757a90b6a84bce4",
+  "blocks": {
+    "0": {
+      "source_sha256": "f3b68c853a0a68fbd104e35a349e9db2e5e9f1aa28a59db46f66f82da6c1b711",
+      "status": "reviewed",
+      "translation": "默认状态下，`coord_sankey()` 绘制的是**竖向镜像双列**（`axis = \"y\"`）：查询端自上而下排在左侧，目标端自上而下排在右侧。但在宽幅期刊版面、横版幻灯片或扁平多面板插图里，**横向镜像双排**（`axis = \"x\"`）往往更加舒展顺眼。把 `axis = \"x\"` 与 `layout_sequences(order = ..., orientation = ..., length_mode = ...)` 结合起来，就能全面掌控流动轴向、排列顺序、单条方向翻转与诚实的长度缩放——而丝毫不改动输入表里的任何源坐标。\n"
+    },
+    "1": {
+      "source_sha256": "db04b3bcbbdad9703d601b796dc405e4c07c56dd75804f20feee51b619beb2ac",
+      "status": "reviewed",
+      "translation": "## 在竖向双列（`axis = \"y\"`）与横向双排（`axis = \"x\"`）间自由切换 {#axis}\n"
+    },
+    "2": {
+      "source_sha256": "377850ac91ef1296cdf8360be8c42402c9b63fb7c3b17301f2071fcd4d32b3da",
+      "status": "reviewed",
+      "translation": "并排对照完全同一组三序列比较在竖排（`axis = \"y\"`）与横排（`axis = \"x\"`）两种投影下的表现：\n"
+    },
+    "4": {
+      "source_sha256": "c9ac65da0716f7b57854de6ab8c7cf3e1b4baf31adeba5613a048c909f3e68b2",
+      "status": "reviewed",
+      "translation": "留意两种投影之间严格保持不变的三条几何契约：\n"
+    },
+    "5": {
+      "source_sha256": "5ad1930d9f14e6897690cd694d5696db53cf2a91b97fdd7efb9515afce066c57",
+      "status": "reviewed",
+      "translation": "- **查询与目标角色一一对应：** 在 `axis = \"y\"` 下，查询在**左侧**、目标在**右侧**，流带自左向右流淌；在 `axis = \"x\"` 下，查询在**上方**、目标在**下方**，流带自上而下流淌。\n"
+    },
+    "6": {
+      "source_sha256": "79b9bb4214e587a510fd41be5492fef12ae349f6ece8aa3cec6d43b786e329c9",
+      "status": "reviewed",
+      "translation": "- **规范实例前缀绝不改名：** 哪怕切换成横向 `axis = \"x\"` 模式，查询端副本的前缀依然严格叫 **`\"left:<seq_id>\"`**，目标端副本依然叫 **`\"right:<seq_id>\"`**。这保证了你写的按侧筛选代码在旋转版式后无需改动一字就能直接复用。\n"
+    },
+    "7": {
+      "source_sha256": "b4c6de78782a94e30c40adac4e6f3f630a85a38f455dbbce47a36ae36cb9052d",
+      "status": "reviewed",
+      "translation": "- **`column_gap` 自动随走廊方向旋转：** 在 `axis = \"y\"` 下，`column_gap` 度量左右两列之间的水平毫米净距（本例 `38 mm`）；在 `axis = \"x\"` 下度量上下两排之间的竖直毫米净距（本例 `28 mm`）——扁平横版画布通常搭配稍小一点的 `column_gap`（`24–36 mm`）最为紧凑协调。\n"
+    },
+    "8": {
+      "source_sha256": "8e41a7dc2eaac7f515918b79afedf9e496598bfe49443aa34bc826272aeab5bd",
+      "status": "reviewed",
+      "translation": "当序列附带**较长的水平基因产物描述**或**密集侧翼标签**时，优先选用 `axis = \"y\"`（旗舰案例 `case-sankey.R` 在 `12 × 16 in` 竖版画布上从容放下 16 条完整 CDS 描述）；当需要把图嵌进**双栏期刊横幅**或竖向高度受限的 `16:9` 演示页时，则果断切到 `axis = \"x\"`。\n"
+    },
+    "9": {
+      "source_sha256": "acd3f8236c162ab091375c73dd21783c5188bfdbeadb3c4d811d66e6c73d962f",
+      "status": "reviewed",
+      "translation": "## 重排双列顺序并用命名向量翻转方向 {#order-flip}\n"
+    },
+    "10": {
+      "source_sha256": "e1b4e78000e4cf38bdca18229101b09c64f5a431e33ff69bbd629270526a5849",
+      "status": "reviewed",
+      "translation": "真实比较数据中，交叉流带往往只是因为某条序列在 GenBank 里以反链存盘，迫使 `A 15–40` 斜穿向下接向 `B 55–80`，`B 15–35` 又斜穿向上接向 `C 20–40`。在 **`layout_sequences()`** 中，**`orientation`** 会同时把**两列**上的指定序列上下倒转（`-1`），同时完好保留真实 `1..L` 刻度编号：\n"
+    },
+    "12": {
+      "source_sha256": "fdd01aa3eb53a719aef088ba0152dcfffaa49790c8ca3d5e47430f7647288cd8",
+      "status": "reviewed",
+      "translation": "对照左侧默认图，检查**右侧**面板发生的三个变化：\n"
+    },
+    "13": {
+      "source_sha256": "af620f22147696e5e98af60e4a0b6a831fa0b4d2f3f55a6268a19d4908f149b9",
+      "status": "reviewed",
+      "translation": "1. **两条斜穿流带解开为清爽平行流：** 设置 `orientation = c(A = 1, B = -1, C = 1)` 后，**B** 在查询列和目标列上的骨架箭头同步改为朝上。于是 `B 55–80` 恰好跨走廊正对 `A 15–40`，`B 15–35` 则自然对齐旁边的 `C 20–40`。\n"
+    },
+    "14": {
+      "source_sha256": "927be0781618c0647fdbd6da39e039a0377f61dadda6400f050b43a1bd45a9a0",
+      "status": "reviewed",
+      "translation": "2. **刻度数字忠实保留源坐标：** **B** 的直线标尺依然准确打印 `55..80` 与 `15..35`，绝不改写成 `L - pos + 1`——读者随时能直接核对原始 BLAST 或 GFF3 文件。\n"
+    },
+    "15": {
+      "source_sha256": "7adacd9a107d2bb37033bc3ecccddadfaa5455d7c9dc545a4b82c0061208a7fa",
+      "status": "reviewed",
+      "translation": "3. **始终按 `seq_id` 为 `orientation` 命名：** 如果误写成无名向量 `c(1, -1, 1)`，`-1` 只会绑定到“第 2 号槽位”。一旦后续微调 `order`，翻转就会神不知鬼不觉地套错到另一条基因组上。按精确 `seq_id` 命名能永久杜绝这个静默错误。\n"
+    },
+    "16": {
+      "source_sha256": "0adf14901133cb899e780e9466becae4a9838ad975a3ec11b066d76c6548d4bc",
+      "status": "reviewed",
+      "translation": "## 对比真实比例长度与等长缩放 {#length-mode}\n"
+    },
+    "17": {
+      "source_sha256": "3a1002e817eeea60d6c0aa99c8a6616168ed2425d1a7a6ae2af27e57a7c297dc",
+      "status": "reviewed",
+      "translation": "当一条基因组是伙伴质粒的四倍长（`Long = 200 bp`、`Med = 100 bp`、`Short = 50 bp`）时，真实比例会把 `Short` 压成只有 `Long` 四分之一高的小短条，刻度和基因箭头都挤不开。切换为 **`layout_sequences(length_mode = \"equal\")`** 可让三条分子在双列上均伸展到完全相同的视觉长度，同时保留各自的真实 `1..L` 刻度：\n"
+    },
+    "19": {
+      "source_sha256": "5ff4ff1f7585e5614d2270e091ef09c3de8dff227db2bffad9cb0063b50616b5",
+      "status": "reviewed",
+      "translation": "在正式出版前，务必诚实理解两幅图表达的视觉差异：\n"
+    },
+    "20": {
+      "source_sha256": "69aa2578e13255da06b8fa2771cd9272896b4668dfce14e988ee3d300bda17ff",
+      "status": "reviewed",
+      "translation": "- **左图（`length_mode = \"proportional\"`）：** 同样长 `25 bp` 的两段匹配（`Long 20–44` → `Med 10–34` 与 `Long 110–134` → `Short 10–34`）在双列上占据**完全相等的纵向宽度**，画面诚实反映真实物理长度。\n"
+    },
+    "21": {
+      "source_sha256": "d8d72d75e7f536f78423bf1fc8985c233922616858cf535f782479ca8bd60ee4",
+      "status": "reviewed",
+      "translation": "- **右图（`length_mode = \"equal\"`）：** 因为 `Short` 被拉长了 `4×` 来对齐 `Long`，它的 `25 bp` 匹配几乎占满了整根 `Short` 的一半（`25 / 50`），而在 `Long` 上只占八分之一（`25 / 200`）。凡是选用 `length_mode = \"equal\"`，务必在图注中明确写明已等长缩放，避免读者把相对占比误读成绝对碱基跨度。\n"
+    },
+    "22": {
+      "source_sha256": "d32a731b1c8d91a3f67e2de4b2c1fa0ce019a5b0b301fc2dd624556f5bbe1515",
+      "status": "reviewed",
+      "translation": "## 调整桑基图方位的四步实用流程 {#orientation-workflow}\n"
+    },
+    "23": {
+      "source_sha256": "bd1374a76e9b5e61b8e832158d58227d2c2d1adaf46929a22c9466531fbd5307",
+      "status": "reviewed",
+      "translation": "从零准备一张新的桑基双列图时，按下面顺序逐步敲定，避免参数反复扯皮：\n"
+    },
+    "24": {
+      "source_sha256": "0f628736e56fef089434dbdbe5c7c5361e857cb39ee26aed02096abeeb4afe4c",
+      "status": "reviewed",
+      "translation": "1. **先按目标画幅宽高比选 `axis`：** 竖长画布（`width < height`）与多文字 CDS 标注选 `axis = \"y\"`；扁平横幅（`width > height`）与幻灯片选 `axis = \"x\"`。\n"
+    },
+    "25": {
+      "source_sha256": "e585725241ab7e3181307df93ed7ffcc0448ef0564c033bac9707ff56958cf85",
+      "status": "reviewed",
+      "translation": "2. **再用 `order` 与命名 `orientation` 向量解缠：** 把以反链命中为主的序列翻设为 `-1`，并将强同源邻居排在一起（也可先运行 `3.5.11` 介绍的 `suggest_sequence_layout()`）。\n"
+    },
+    "26": {
+      "source_sha256": "81fd75c81f1ef551adae26f8c91071d38d92c54ecd270bc0f50c307aa0ffb689",
+      "status": "reviewed",
+      "translation": "3. **诚实选定 `length_mode`：** 长度差距在 `5×` 以内或分子大小差异本身有生物学意义时坚持 `\"proportional\"`；只有小质粒确实急需可读注释空间时才换用 `\"equal\"`，并在图注里清楚注明。\n"
+    },
+    "27": {
+      "source_sha256": "9b768c821c94f4411b89062dc9e350cd0f802d9abc55dd2b287f8b3c22d47fa4",
+      "status": "reviewed",
+      "translation": "4. **选定 `axis` 与 `length_mode` 后再微调 `column_gap`：** 毫米走廊宽度在横排模式下的视觉感受比竖排更显宽绰，务必按最终期刊导出尺寸预览后再定稿 `column_gap`。\n"
+    },
+    "28": {
+      "source_sha256": "32722131b52f865d50fcb44711113bb2dd54cb10dddeca0801a86d0086f9190a",
+      "status": "reviewed",
+      "translation": "## 方位与缩放控制参数速查表 {#orientation-table}\n"
+    },
+    "29": {
+      "source_sha256": "63984f4fb103dcc10a872973997e6cc60c06de2d8014016c34de151f567319eb",
+      "status": "reviewed",
+      "translation": "| 控制参数 | 所属函数 | 默认值 / 可选值 | 是否改动源数据 |\n"
+    },
+    "30": {
+      "source_sha256": "f2ef5f4c8a9e5ef6411857948161f588c58a91dbcf8cc5bf5983ec25f43e1cc7",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | :---: |\n"
+    },
+    "31": {
+      "source_sha256": "86eac2e0aa4789f26d45b772339fe9ad93b3ac1e7cb141b42711287805550863",
+      "status": "reviewed",
+      "translation": "| `axis` | `coord_sankey()` | `\"y\"`（左右）/ `\"x\"`（上下） | 否（旋转走廊方向） |\n"
+    },
+    "32": {
+      "source_sha256": "0bc667351fd276a5db515257fd81e6a52e3d147a54edb809fef2d63e5a6256d0",
+      "status": "reviewed",
+      "translation": "| `column_gap` | `coord_sankey()` | 正数 `mm` 标量（默认自动） | 否（调节走廊宽窄） |\n"
+    },
+    "33": {
+      "source_sha256": "cb89eda19db5f6febde2e3622d9df718d5e3e104805edc61d6a9e42c949a5d65",
+      "status": "reviewed",
+      "translation": "| `order` | `layout_sequences()` | 含全部 `seq_id` 的字符向量 | 否（双列同步重排） |\n"
+    },
+    "34": {
+      "source_sha256": "1b7570dce04756fcc7daf36d2d4f913881753063646047eec602e44ec1c9edb3",
+      "status": "reviewed",
+      "translation": "| `orientation` | `layout_sequences()` | `1` / `-1`（按 `seq_id` 命名） | 否（刻度保持 `1..L`） |\n"
+    },
+    "35": {
+      "source_sha256": "c3f36135c457eaa2c8d5ae30bf1da366429f37407832a16c7f72e6992d393751",
+      "status": "reviewed",
+      "translation": "| `length_mode` | `layout_sequences()` | `\"proportional\"` / `\"equal\"` | 否（仅视觉长度缩放） |\n"
+    },
+    "36": {
+      "source_sha256": "29dd3517baa0b7cfec50d00874b149d6caa54c58231fc41200f45ac1bf502e77",
+      "status": "reviewed",
+      "translation": "| `fit`, `clip` | `coord_sankey()` | `\"geometry\"` / `\"labels\"`、`\"on\"` / `\"off\"` | 否（自动扩展外边距） |\n"
+    },
+    "37": {
+      "source_sha256": "c80bbeeff5cba7faeefa8f329ae359aedfa19b2864311d8638c80482e7e3c5ad",
+      "status": "reviewed",
+      "translation": "## 理解 `fit = \"labels\"` 为何能对称保护左右两排外延标签 {#symmetric-fit}\n"
+    },
+    "38": {
+      "source_sha256": "cb12ca95443f55c28f3627491ee39f0b34fbc340eb34e9a0bd7934d08d985202",
+      "status": "reviewed",
+      "translation": "在 `coord_sankey()` 中，外延标签同时悬停在画布的**两个相反外缘**（`axis = \"y\"` 位于左右外侧，`axis = \"x\"` 位于上下外侧）。启用 `fit = \"labels\"` 后，`ggchord` 会显式为镜像双列分配**对称的边距预算**，确保哪怕左侧出现一条特别长的基因描述，也绝不会吞光全部横向画布空间而把右侧标签挤出画面之外。\n"
+    },
+    "39": {
+      "source_sha256": "a5626d7fd7288b79caed2be5feaea1fba8d2fb79eb7e7471f00eec1a47ec4254",
+      "status": "reviewed",
+      "translation": "## 常见方位与旋转陷阱排查 {#orientation-troubleshoot}\n"
+    },
+    "40": {
+      "source_sha256": "e7fa9a0da57c9002029aa17e8cf6a312ec6e8b190ca0bf399c5e79e1f210b832",
+      "status": "reviewed",
+      "translation": "- **切换到 `axis = \"x\"` 后按侧过滤失效：** 必须继续使用 **`\"left:<seq_id>\"`**（上方查询排）与 **`\"right:<seq_id>\"`**（下方目标排），切勿臆造 `\"top:\"` 或 `\"bottom:\"`。\n"
+    },
+    "41": {
+      "source_sha256": "5d3e54db88b17470f4a46a2e44018bcd621db973a05704ed3323e9cd22f340b6",
+      "status": "reviewed",
+      "translation": "- **调整 `order` 后翻转效果跑到了错误序列上：** 检查 `orientation` 是否误用了无名向量 `c(1, -1, 1)`，改为按精确 `seq_id` 命名即可彻底修复。\n"
+    },
+    "42": {
+      "source_sha256": "ba94c2543eac5b329d3962c062de403e0dee48de1a98a2d7ecba40f8ed715349",
+      "status": "reviewed",
+      "translation": "- **宽幅 `axis = \"x\"` 条带最右侧标签被裁切：** 确认已加上 `coord_sankey(axis = \"x\", fit = \"labels\", clip = \"off\")`，并适度收紧 `gap` 让横向排列的三条序列从容落入导出宽度内。\n"
+    },
+    "43": {
+      "source_sha256": "001e7698c863d2003723909d30b310573a93919cf8ccc16cb71d6ef35c9ad3d7",
+      "status": "reviewed",
+      "translation": "- **短质粒上的等长流带看着宽得失真：** 在图注中提醒读者 `length_mode = \"equal\"` 已按分子独立等长缩放，或者改用 `layout_sequences(windows = ...)`（见 `3.5.5`）裁剪大基因组的同源局部区段来公平对照。\n"
+    },
+    "44": {
+      "source_sha256": "6fca54dcd834dbc4333580bb9284e299d185b4c4c18811fb31a76a934d4dcddd",
+      "status": "reviewed",
+      "translation": "## 将横排桑基图 `axis = \"x\"` 与 `coord_collinear()` 区分开 {#sankey-x-vs-collinear}\n"
+    },
+    "45": {
+      "source_sha256": "14a93ed16ad9f3d6361b335c8f8a928a2c2fe8f14c28ad6e08a1f4080e4eb54d",
+      "status": "reviewed",
+      "translation": "不少初学者第一次看到横排桑基图（`coord_sankey(axis = \"x\")`）时，会疑惑它与双行共线性图（`coord_collinear()`）到底有什么区别。两者在数据结构和表达重点上存在本质差异：\n"
+    },
+    "46": {
+      "source_sha256": "3f65ec710961085cab707fa33df71e31825b8f65ac77a28d1e4592ec6098fc29",
+      "status": "reviewed",
+      "translation": "- **`coord_sankey(axis = \"x\")` 在*上下两排*完整镜像每条序列：** 三条基因组（`A`、`B`、`C`）既并排摆在**上方**查询排，也完整重复摆在**下方**目标排。因此它能够轻松同时呈现 `A → A` 自身重复以及双向 `B → A` 匹配，而不必强行堆出六条水平行。\n"
+    },
+    "47": {
+      "source_sha256": "375216e6cd66bf6573b2c844d2110a8a43f66eede585d568cac71ac70ead3d11",
+      "status": "reviewed",
+      "translation": "- **`coord_collinear()` 只将每条序列画*一次*：** 三条基因组上下叠成三行，直接纵向对齐保守操纵子或基因顺序——当论文重点是展示 `4–8` 条基因组的严格共线排列、无需区分查询/目标身份时，共线性图更省空间也更直观。\n"
+    },
+    "48": {
+      "source_sha256": "61d8a077e6467fc9a41c72b47e17ef124b929f3ee9145cbe640c7d9288cce11f",
+      "status": "reviewed",
+      "translation": "## 在多面板比较组图中统一同步排列与方向 {#multi-panel-orient}\n"
+    },
+    "49": {
+      "source_sha256": "3ff079c0fbcc8ded7b2844ff347d70a2a8d41510ac2b0a7fb6a64e885aa925b5",
+      "status": "reviewed",
+      "translation": "如果一篇论文里同时把同一组噬菌体数据画成了**弦图**（`coord_chord()`）、**辐条图**（`coord_spokes()`）和**桑基双列图**（`coord_sankey()`），强烈建议把 `order` 和命名 `orientation` 向量集中保存在一个共享 R 列表 `layout_cfg` 中。三张子图统一调用 `layout_sequences(order = layout_cfg$order, orientation = layout_cfg$orientation)`，只要改动一次 `OQ646790.1` 的翻转方向，A、B、C 三张子图就会严丝合缝同步更新，彻底杜绝子图间箭头朝向自相矛盾而遭审稿人质疑！\n"
+    },
+    "50": {
+      "source_sha256": "456050eac13c7f5cdf245388fca2d65cc4d236751e95fcb054da8556af96b840",
+      "status": "reviewed",
+      "translation": "## 为 `axis = \"y\"` 与 `axis = \"x\"` 挑选匹配的导出画幅比例 {#export-ratios}\n"
+    },
+    "51": {
+      "source_sha256": "7abba64bb19f66acb473c873f425b2b574bed9194553bf0696744482052aeeb4",
+      "status": "reviewed",
+      "translation": "在决定 `ggsave()` 宽高时直接与 `axis` 方向呼应：包含 `3–5` 条序列与外翼长基因描述的竖排 `axis = \"y\"` 图天然契合**竖版画布**（`width:height` 约 `3:4`，如旗舰案例 `case-sankey.R` 采用 `12 × 16 in`）；而承载 `2–4` 条序列的横排 `axis = \"x\"` 横幅图则契合**宽幅横版画布**（宽高比约 `2:1` 至 `12:5`，如 `10 × 4.5 in`）。先选对画幅比例，往往还没动字号就先化解了一半的标签拥挤问题。\n"
+    }
+  }
+}

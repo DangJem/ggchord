@@ -1,0 +1,245 @@
+{
+  "source_sha256": "a1790a804a606d49130f5320493c26e9a6d0831aad66260937855ae38726f581",
+  "blocks": {
+    "0": {
+      "source_sha256": "a6f13ab1fcd7c6fa12cae1b0f5073b6d0aff7bb05c074eae2b8aa93bf23e5814",
+      "status": "reviewed",
+      "translation": "真实的蛋白质与核酸多序列比对通常以对齐后的 FASTA 文件存放在硬盘上，源自 MAFFT、MUSCLE、Clustal Omega 或 BioEdit。本节基于随包真实教学文件 **`inst/extdata/tutorial/protein-aligned.fasta`**，演示一条从读入、裁窗、去冗余命名到导出出版图的简洁可复现工作流。\n"
+    },
+    "1": {
+      "source_sha256": "62cd50b102bc5992918fb08fdf7795048c8a43c104ffc42f1bbe52a2344261f8",
+      "status": "reviewed",
+      "translation": "## 从真实 `protein-aligned.fasta` 构建带保守柱与标识的网格图 {#from-fasta}\n"
+    },
+    "2": {
+      "source_sha256": "dc091e42e0ae34e70a71145053f8ef0bd0296744acf7a4955cabad185abc9ad5",
+      "status": "reviewed",
+      "translation": "用 **`read_aligned_fasta(fa, alphabet = \"AA\")`** 读入比对文件，截取高度保守的催化组氨酸窗口（`cols 316–335`），将冗长 GenBank 标题精简为干净登录号（`AAK54648.1`、`Q9MBB1`、`AAK39113.1`…），计算逐列香农保守度，并依次叠加 `geom_grid()`、`geom_consensus()`、`layout_track(\"cons\", side = \"top\")` 与 `geom_logo(method = \"bits\")`：\n"
+    },
+    "4": {
+      "source_sha256": "09354f29ac51b38107c0e6e04ef1253632bbd4a7cb91cea2d499a3b107d010e5",
+      "status": "reviewed",
+      "translation": "三层纵向呼应一目了然：**`WIAHPG...DQVE`** 核心区稳居 `100%` 保守、上方 `bits` 字母高耸齐整；而第 `16`、`18`、`19` 列（`A/E/D`、`L/M`、`G/K`）柱高立刻下降并在 logo 中清晰叠出替换残基，进化保守与可变位点高下立判。\n"
+    },
+    "5": {
+      "source_sha256": "075e5956f61ff45e61a994ab79b82c3d6b5614321973b9f84a9473f2da26c418",
+      "status": "reviewed",
+      "translation": "## 图层顺序技巧：保守柱贴紧矩阵、`geom_logo()` 居顶 {#track-logo-order}\n"
+    },
+    "6": {
+      "source_sha256": "d6630c20fee0e4a48bffc6e3da1b8141f72456e58dbb87fd35261f670d458f65",
+      "status": "reviewed",
+      "translation": "留意 `grid-from-fasta.R` 里的图层添加顺序：先添加 **`layout_track(\"cons\", side = \"top\")`** 再添加 **`geom_logo()`**，可以让紧凑的保守度柱条稳稳贴紧矩阵上沿，把高低起伏的序列标识留作最顶层皇冠；再加上一行 `theme(plot.title = element_text(margin = margin(b = 12)))`，主标题就不会贴撞最高的 `bits` 波峰。\n"
+    },
+    "7": {
+      "source_sha256": "aad2b3f208780467645cffcb189a735f3e308db8867f843375850c48ef736d14",
+      "status": "reviewed",
+      "translation": "## 投稿前的序列网格图五项核验清单 {#grid-checklist}\n"
+    },
+    "8": {
+      "source_sha256": "3d035239b5aa0fc73d28e502f2569d8698800e8488a48becda9a525292fa34cb",
+      "status": "reviewed",
+      "translation": "1. 保留原始比对 FASTA 只读不动，在 R 脚本内透明完成裁窗（`substr(...)`）与 ID 精简。\n"
+    },
+    "9": {
+      "source_sha256": "1e93dd0067e776cc0d2ea160c842ebe256ac58a09998a01d1573384afda3e3b7",
+      "status": "reviewed",
+      "translation": "2. 只要做过窗口裁剪，就在标题或图注明确写出原始列区间（如 `cols 316–335`）。\n"
+    },
+    "10": {
+      "source_sha256": "ba79760e17ccc83591360862095dc7207b97a1d94929bf7a52acc50c43b2bb6d",
+      "status": "reviewed",
+      "translation": "3. 确认 `alphabet`（`\"DNA\"` / `\"RNA\"` / `\"AA\"`）准确，小样本（`N < 30`）`bits` 标识图建议标注是否开启 `correction = TRUE`。\n"
+    },
+    "11": {
+      "source_sha256": "d21a94aa5fe2b87c3cb3f2b2eb49fa9fb51d6f40bed0b84a23aed529d5c26584",
+      "status": "reviewed",
+      "translation": "4. 确认导出 PDF 中字符字号清晰不低于 `6 pt`，必要时用 `columns_per_line` 折行。\n"
+    },
+    "12": {
+      "source_sha256": "46d8ae925144e84a26c8722b1147c545601ba2d91c4f40346e5cfb46bb74420a",
+      "status": "reviewed",
+      "translation": "5. 终稿首选矢量 PDF/SVG，确保残基文字、空位短线与标识曲线在 `200%` 放大下依然锐利。\n"
+    },
+    "13": {
+      "source_sha256": "c931d8aa8ea76c0987210efccb8fe09f01be605e6697f98fa5785964bac87c89",
+      "status": "reviewed",
+      "translation": "## `read_aligned_fasta()` 在读入阶段自动替你把好哪些关 {#read-aln-valid}\n"
+    },
+    "14": {
+      "source_sha256": "c12dd3c08a6fe43fc5ca1a5aec1e36765b6c886bc59f8ce0e2c0b78e0f08d665",
+      "status": "reviewed",
+      "translation": "调用 **`read_aligned_fasta(fa, alphabet = \"AA\")`** 会在画下第一块残基之前自动执行三项守护校验：确保所有比对序列拥有**完全相同的列数**、按声明字母表（`\"DNA\"`、`\"RNA\"` 或 `\"AA\"`）核查字符合法性，并将原始序列与空位记录完整保留在 `$strings` 与 `$gaps` 中。在入口处就拦截截断行或非法字符，能省下大量下游排错时间。\n"
+    },
+    "15": {
+      "source_sha256": "508ccd6b05457ef53c17a24ddfd95b46f73a57dd2c21db16de7038746bc0a06a",
+      "status": "reviewed",
+      "translation": "## 安全精简冗长 GenBank 标题而不丢失可追溯来源 {#trim-headers}\n"
+    },
+    "16": {
+      "source_sha256": "c1dbb48af12ecd4d9e48f835c20cccaadab72cb788eba5675951c2ab6722634c",
+      "status": "reviewed",
+      "translation": "从公共数据库导出的比对文件常带着诸如 `gi|14150838|gb|AAK54648.1|AF37` 的超长管道符标题，白白吃掉大半个左侧边距！像 `grid-from-fasta.R` 那样用 `sub(\".*\\\\|([^|]+)\\\\|[^|]*$\", \"\\\\1\", names(raw_aln$strings))` 提取精炼登录号（如 `AAK54648.1`、`Q9MBB1`、`AAK39113.1`），既让左侧行名干练清爽，又完全不篡改硬盘上的原始 FASTA，保留了百分之百的溯源依据。\n"
+    },
+    "17": {
+      "source_sha256": "bc819da357790f816899bf8521adcb94979b33a3aabffb33377723e492dfe274",
+      "status": "reviewed",
+      "translation": "## 决定用 `substr()` 裁窗还是用 `coord_grid(xlim = ...)` 放大 {#slice-vs-zoom}\n"
+    },
+    "18": {
+      "source_sha256": "1ff73d6fc24a03b91a9200d06280a87a075aa9e3652904cdf9241176a95156ce",
+      "status": "reviewed",
+      "translation": "制作紧凑独立的基序小图且已在标题注明原区间（如 `grid-from-fasta.R` 中的 `cols 316–335`）时，用 **`substr(raw_aln$strings, 316, 335)`** （局部 `1..20` 刻度）最简洁轻快；而当后续附表、结构映射或图注必须直接对照**原始全长列号（`316..335`）**时，请把全长比对传给 `coord_grid(xlim = c(315.5, 335.5))` 做无损放大！\n"
+    },
+    "19": {
+      "source_sha256": "9f8ff12c5fde78edaa55d8a0496e36afaa17fba2d79e3a34a97682ca5af02f52",
+      "status": "reviewed",
+      "translation": "## 只需四处修改即可把 `grid-from-fasta.R` 迁移到自有比对 {#adapt-msa}\n"
+    },
+    "20": {
+      "source_sha256": "fd0f6890f14a77befb03b0e2daf6f4cc7cfd781f41c89b265964adcb9d842f13",
+      "status": "reviewed",
+      "translation": "想把这套工作流套用到自己的 MAFFT 或 MUSCLE 比对，只需调整四处：① 将 `fa` 指向自有 `.fasta` 路径；② 若为核酸比对，把 `alphabet = \"AA\"` 改为 `\"DNA\"` 或 `\"RNA\"`，并同步将保守度分母从 `log2(20)` 改为 `log2(4)`；③ 把 `scale_fill_residue(\"AA\", palette = \"clustalx_static\")` 改为 `\"nucleotide\"` 或 `\"purine_pyrimidine\"`；④ 按目标列数微调 `columns_per_line` 与 `ggsave(width, height)`。\n"
+    },
+    "21": {
+      "source_sha256": "fc8a5d86ae1d914d1864c9e2e72848651d1b345737fcc40099d0403bc379b87e",
+      "status": "reviewed",
+      "translation": "## 精简登录号后立即确认所有行名依然全局唯一 {#dup-header-check}\n"
+    },
+    "22": {
+      "source_sha256": "9a07b2a1386fd637c27648e37d60e0bd5a95a3b6e3af6ee3731f848799eb7795",
+      "status": "reviewed",
+      "translation": "用正则截短标题时，偶尔会把同一基因的两个剪接异构体（如 `XP_001.1_isoA` 与 `XP_001.1_isoB`）误截成相同的短名！在精简标题后立刻补上一行 `stopifnot(!anyDuplicated(names(sub_seqs)))`，就能确保 `as_ggchord_alignment()` 绝不会因为重名发生意外冲突或报错——在分析高度近缘的旁系同源家族时尤为关键。\n"
+    },
+    "23": {
+      "source_sha256": "5dc31865f3ae954c6dcf4e89623d3a2c78f8665c2c66ca6d2cae76b107eddb89",
+      "status": "reviewed",
+      "translation": "## 从 `20` 列入门窗口平稳进阶到 `60` 列 CHS 旗舰案例 {#scale-to-chs}\n"
+    },
+    "24": {
+      "source_sha256": "e9f0b31feae2bc105b448024725a2a17aa8b23c8063f7dda6f4e250870d114a5",
+      "status": "reviewed",
+      "translation": "`grid-from-fasta.R` 与旗舰案例 `case-grid.R` 之间简直无缝衔接：两者读取**同一份随包 `protein-aligned.fasta`**，都用 **`alignment_statistics()`** 计算香农保守度并叠加 **`geom_consensus()`**、**`layout_track()`** 与 **`geom_logo(method = \"bits\")`**。进阶成旗舰图只需增加三步：把 `60` 列折成两个 `30` 列块（`columns_per_line = 30`）、在 `side = \"bottom\"` 挂上离散催化基序条，并换用柔和自定义生化色板。\n"
+    },
+    "25": {
+      "source_sha256": "da04a6f30270870fabd262dec97a68d233d614a3788e311d9303505058d7f6a2",
+      "status": "reviewed",
+      "translation": "## 在脚本头部记录多序列比对软件版本与关键参数 {#msa-provenance}\n"
+    },
+    "26": {
+      "source_sha256": "f1252b868e64bdce081fc57deb0091166270ac2c7861b2fa1cb3cfb6d63d68a3",
+      "status": "reviewed",
+      "translation": "与点阵图工作流（`3.7.11`）一脉相承，`ggchord` 绘图时绝不暗中运行 MAFFT 或 Clustal。在 `read_aligned_fasta()` 上方简要写明所用比对软件、版本号、空位罚分与裁剪步骤，日后审稿人追问某个关键空位列如何推断时，整条证据链完整无缺。\n"
+    },
+    "27": {
+      "source_sha256": "57107f6eb7d4cb524967113f656bb756a08dafc2ee9179e18fad9f0407b81646",
+      "status": "reviewed",
+      "translation": "## 先跑通随包 `protein-aligned.fasta` 模板再替换自有文件 {#verify-extdata}\n"
+    },
+    "28": {
+      "source_sha256": "52e15b597fb4c68f2e89634ef2b0fbbe87f1b2c69749045ffd7c6a13ccf9bbe1",
+      "status": "reviewed",
+      "translation": "在新项目里首次启用 `ggchord` 绘序列网格图时，先原样复制并跑通随包 `inst/extdata/tutorial/protein-aligned.fasta` 的 `grid-from-fasta.R` 模板！确认 `read_aligned_fasta()`、标题清洗、香农保守度、`geom_consensus()`、`layout_track()` 与 `geom_logo()` 全部在本地顺畅出图后，再替换为自己的 FASTA 文件，能把环境问题与数据格式问题彻底分开排查。\n"
+    },
+    "29": {
+      "source_sha256": "7107a3a08f6a0d2820e6d608bc2a6ca7409b23f48d66d569f3d493c6689577a6",
+      "status": "reviewed",
+      "translation": "## 在导出网格图的同时顺手保存逐列统计附表 {#save-msa-stats}\n"
+    },
+    "30": {
+      "source_sha256": "d44cb21518bbeb87cc098f2e32e2a05b54903c11885af178792b654796c4e0d4",
+      "status": "reviewed",
+      "translation": "`grid-from-fasta.R` 里驱动顶部 `Cons. (%)` 柱轨的 `stats` 对象本身就包含了 `n_total`、`n_nongap`、`occupancy`、`consensus`、`entropy` 与 `information_content`。顺手用 `write.csv(stats, ...)` 导出附表随 PDF 一并存档，审稿人即可核查每一根柱高背后的精确数值，省去二次重算。\n"
+    },
+    "31": {
+      "source_sha256": "281edb9136dc4a2d8b13455183f8bdc7e61f64656152d75816f2a92d398cc58f",
+      "status": "reviewed",
+      "translation": "## 合理抽选代表性序列行确保正式插图清爽可读 {#subset-rows}\n"
+    },
+    "32": {
+      "source_sha256": "3713bcface5cf721aa04c17a2a78f75e81022df840c3b39ac1bf2df70fd3e2e4",
+      "status": "reviewed",
+      "translation": "虽然 `alignment_statistics()` 与 `geom_logo()` 轻松处理 `500` 条序列，但把 `500` 行全画进一张论文 PDF 只会让方砖小到看不见。更严谨优雅的做法是：**用全部 `500` 条序列计算保守柱**，用 `geom_grid()` 展示 `6–12` 条跨越各进化支的代表行，并在图注写明“logo 与保守度基于全量 `N = 500` 比对，矩阵展示 `10` 条代表序列”！\n"
+    },
+    "33": {
+      "source_sha256": "80527e7e3d8639f1c4f86ad5a5f6f4e08a7c5213310b4ae1c98ec1c25d8b4ab0",
+      "status": "reviewed",
+      "translation": "## 诚实处理部分测序片段首尾的延伸空位 {#terminal-gaps}\n"
+    },
+    "34": {
+      "source_sha256": "de746cfc4f1250420e7855b99be513635e8d4f3e640162ac270aab02f0bae60a",
+      "status": "reviewed",
+      "translation": "把较短的 Sanger 扩增子或残缺片段与全长基因对齐时，首尾大片短划线代表的是*尚未测到的末端*，并非真实的进化缺失！解读边缘空位前先核查 `margin = \"row\"` 占用率，如确需裁剪首尾未测区，请在 R 脚本内显式执行并记录窗口范围，绝不手工改动原始 FASTA。\n"
+    },
+    "35": {
+      "source_sha256": "490cea0f078e2ca8b7657967f8fab60ad404c600d2c65262e7febccd1612ad91",
+      "status": "reviewed",
+      "translation": "## 用循环函数批量导出同一比对的多个保守结构域窗口 {#batch-domains}\n"
+    },
+    "36": {
+      "source_sha256": "0bbca88fa1acc79915c4f9bbe8f57390319076af59a7e5ad815994d45fb317e2",
+      "status": "reviewed",
+      "translation": "大型多结构域酶常常在不同位置分布着三四个关键活性基序。把 `grid-from-fasta.R` 封装成一个小巧的 `plot_window(raw_aln, col_start, col_end, title)` 函数，五秒钟即可为每个基序批量生成风格统一的 `20–30` 列高清切片，极大提升整套补充材料的一致性。\n"
+    },
+    "37": {
+      "source_sha256": "8f2e8087dca63e99ae7a3e8758ad66feff628e43e149c54417d8372b441f688b",
+      "status": "reviewed",
+      "translation": "## 对照 CHS 旗舰标准完成投稿前的最终复核 {#final-chs-qa}\n"
+    },
+    "38": {
+      "source_sha256": "912dd9f18f2d05f95f5820f74c30de41c27e11afb45f75401c6737f78c3b02f5",
+      "status": "reviewed",
+      "translation": "在正式锁定任何一张序列网格图投稿前，花半分钟核完五条标准：① 行名精简且全局唯一；② 图注列区间与真实比对坐标分毫不差；③ `scale_fill_residue()` 配色与深色残基反差鲜明（推荐柔和自定色板或 `\"clustalx_static\"`）；④ 全部外挂轨带均有独立 `scale_for()` 作用域与清晰单位；⑤ 矢量 PDF 在期刊目标栏宽下锐利清晰且 `diagnose_ggchord()` 零问题。\n"
+    },
+    "39": {
+      "source_sha256": "a2ba3732a0ae75975c7eba74b457bddbe2e73615a8a4097590ef890fe3514a6f",
+      "status": "reviewed",
+      "translation": "## 将多结构域网格图脚本与只读比对文件规范分目录 {#script-folder}\n"
+    },
+    "40": {
+      "source_sha256": "d2fc7fe467486f905739ea5d462d66c258b92cf1f97f071807d9b1ae9736f4dc",
+      "status": "reviewed",
+      "translation": "把原始 `.fasta` 比对以只读方式存放在 `data/` 或 `examples/`，在 `scripts/` 中为每张正式图表保留一份简短 `.R` 脚本，成品 PDF/PNG 单独输出至结果目录，从源头上杜绝误改原始数据。\n"
+    },
+    "41": {
+      "source_sha256": "d2cb37a8cb41c3f5739fd1f08ba84c9d2c1e24d96e901925d91dc168b25acff4",
+      "status": "reviewed",
+      "translation": "## 更新比对版本后快速重跑脚本排查列号漂移 {#msa-update-qc}\n"
+    },
+    "42": {
+      "source_sha256": "73f6073fe5fdc0ffa00418d43392770a5134d1004b7b85f7a7c441f1b7578410",
+      "status": "reviewed",
+      "translation": "往 MAFFT 比对里哪怕只新加一条同源序列，也可能在上游引入新空位列并推动下游全体列号右移！每次更新比对后立即重跑 `alignment_statistics()` 与 `map_alignment_position()`，即可彻底杜绝注释静默偏移。\n"
+    },
+    "43": {
+      "source_sha256": "d1b6b1c40f7d0c8022db1e1b576df7bef189411624ef579e60deb222c175853e",
+      "status": "reviewed",
+      "translation": "## 在发表档案中记录 `ggchord` 版本号确保多年后可复现 {#pkg-log-grid}\n"
+    },
+    "44": {
+      "source_sha256": "41970f722c152e05e6af20d899f749dc3ce50a40bb884f005057fffc38baeb3a",
+      "status": "reviewed",
+      "translation": "把 `sessionInfo()` 输出与终稿 PDF 一并归档，多年后课题组成员或审稿人回溯时都能确切复现所用 `ggchord` 版本每一处 logo 高度、残基配色与列号刻度。\n"
+    },
+    "45": {
+      "source_sha256": "71e381b1fd1b222732db25c55a60f58078f6df5da1625c9fcbcdfba0d4b03bf9",
+      "status": "reviewed",
+      "translation": "## 随机抽检一列核验统计轨带与原始字符完全一致 {#verify-stats-raw}\n"
+    },
+    "46": {
+      "source_sha256": "09e3e36f5e7b46e040259f45ca2dfec18be8ee9c6737c2ab5556103b3ca3d226",
+      "status": "reviewed",
+      "translation": "读入 `read_aligned_fasta()` 后不妨随手抽查一列并用 `table(column_chars)` 与 `alignment_statistics()`保守列和一列含空位列，打印原始字符频数并与 `geom_logo()` 高度对照，做到心中有数、万无一失。\n"
+    },
+    "47": {
+      "source_sha256": "5a1a95097722b3a5abf12e990536b0b94d905a5d67f3259f0c8eebaba30091ca",
+      "status": "reviewed",
+      "translation": "## 将探索草图与定稿出图脚本分开放置保持清爽 {#sep-scripts}\n"
+    },
+    "48": {
+      "source_sha256": "15953debd867f637bac0d6a2fb46e75bdb22a2e035d5b21b8b8cc7bce82bc070",
+      "status": "reviewed",
+      "translation": "把临时探索代码与随论文归档的 `build-figure.R` 脚本分开维护，确保日后只需一条命令就能干净、确定地重建每一幅终稿图谱。\n"
+    }
+  }
+}

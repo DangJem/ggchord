@@ -1,75 +1,275 @@
 {
-  "source_sha256": "9de575263b05fd65408cee9ca0a35b8f9971ba8c5230dd194e5bb13e166b74ab",
+  "source_sha256": "d0cb712af11f0a2457ca979fdddd1f0f8dc80ca0914d76c63964336f93fd5381",
   "blocks": {
     "0": {
-      "source_sha256": "2fc6a52b18d5edba9397decdc3e73ae8da9e83cf10bca51d4de94d9b0ac7da9a",
+      "source_sha256": "b4991eaa32edb985ef9b2dafd054f051ab9626f03265b02039ef38149d7f260a",
       "status": "reviewed",
-      "translation": "比较同源质粒、细胞器基因组或亚基因组时，把它们排布在**同心圆环**上，可以让保守功能盒沿径向笔直对齐在清爽的环廊之中。`coord_circular(rings = \"groups\")` 搭配 `layout_sequences(group_by = seq_groups(...))` 与 `layout_ring()`，可独立设定每层圆环的半径、环距与起始角度。\n"
+      "translation": "当你需要比较一组亲缘相近的质粒、病毒基因组或细胞器复制子时，把它们叠放在**同心圆环**上，就能让保守功能模块沿着清爽的环间走廊在径向上整齐对齐。在 `ggchord` 中，**`coord_circular(rings = \"groups\")`**（或 `\"sequences\"`）与 **`layout_ring()`** 协同控制每一环的半径、环间距、`start_angle` 与 `angular_gap`——并且严格校验**真实物理毫米净距**，绝不静默把环压成一团！\n"
     },
     "1": {
-      "source_sha256": "34eb7715256fe85b0f4781ea03b9e1042ee74827baf3ffe727d96c786b5a85e8",
+      "source_sha256": "ec03fbfe8f149a8cb8cea525f7c1160c33e1cf31e67f97c61a4813cc8aeb279a",
       "status": "reviewed",
-      "translation": "## 将序列分配到同心圆环 {#allocate}\n"
+      "translation": "## 把序列分组分配到同心多环 {#allocate}\n"
     },
     "2": {
-      "source_sha256": "f58b243db070e35c3f31938805eed09047404ecddc709528ce35a7f590377afa",
+      "source_sha256": "dc9e92f8a475d64d4cb407ec87b0cca50fb8e4d55af84418c1365bbc8b49cf3d",
       "status": "reviewed",
-      "translation": "传入 `rings = \"groups\"` 可把 `seq_groups()` 的每个分组放到一层独立同心环上（传入 `rings = \"sequences\"` 则每条序列独占一环）。每个 `layout_ring()` 定义对应圆环的相对半径（`radius`）与留白，而 `scale_for(..., tracks = \"signal\", by = \"ring\")` 能让外环与内环的定量轨带各自拥有独立的纵轴范围。\n"
+      "translation": "在 `coord_circular()` 中传入 `rings = \"groups\"`，即可让 `seq_groups()` 定义的每个分组各占一环（若想每条序列独享一环则传 `rings = \"sequences\"`）。下例把 **Outer**（`A1`、`A2`）与 **Inner**（`B1`、`B2`）分别安放在 `radius = 1.0` 与 `0.56`，并用 `scale_for(..., tracks = \"signal\", by = \"ring\")` 为每一环独立训练 Y 轴标度：\n"
     },
     "4": {
-      "source_sha256": "fb020d807159314428a57fc552bc5c3e95ea57176bc56a058e1e2af2ef6c55f6",
+      "source_sha256": "b8e8eb62d6de15374e5f9505c24b36489b0d8cf11857b013def4037476abc7c2",
       "status": "reviewed",
-      "translation": "可以看到，由于 `by = \"ring\"` 按环分别训练纵轴，内环幅度较大的信号（`10–28`）完全不会压扁外环幅度较小的信号（`2–7`）。\n"
+      "translation": "感受一下 `by = \"ring\"` 如何保护动态范围：内环较高的数值（`10–28`）绝不会把外环较小的波动（`2–7`）压成一条贴地直线！\n"
     },
     "5": {
-      "source_sha256": "a571a289b7ad20c5ee6b4559812deb7316d833df6fd0d1d6f1fd03de794d1219",
+      "source_sha256": "8d57bad784cfa9a2f91d81b60979dac52024d85bad23a6730c162704d0d96b6e",
       "status": "reviewed",
-      "translation": "## 物理间距核查与跨环路由 {#routing}\n"
+      "translation": "## 三环布局、相邻走廊与跨环路由策略 {#three-rings}\n"
     },
     "6": {
-      "source_sha256": "d56a163a9538d37ffc42baf798defe3f93cb9604af6d6b96f9943d6cf2498ca4",
+      "source_sha256": "4e41b712be04c9ab83f529a53ed841440ff9d13d9caab7b5d1844b58b95bb85f",
       "status": "reviewed",
-      "translation": "多环布局在毫米空间严格检查物理余量：若目标画布尺寸放不下全部圆环、轨带与间隙，`ggchord` 会直接报告缺少的精确毫米数，而不会默默将圆环压叠在一起。\n"
+      "translation": "当连带在 **`route = \"radial\"`** 下横跨三个及以上同心圆环时，`ggchord` 会自动检查是否穿越了中间环：\n"
     },
     "7": {
-      "source_sha256": "d66aa5860ad2fb195b519f9e26479bd38ef9296448784ea40b07c0814c8c8177",
+      "source_sha256": "d663c116f212b05d852780af64758a53cf629164bf4bb4c8ac8dfd5159cdf90e",
       "status": "reviewed",
-      "translation": "当 `route = \"radial\"` 的连带横跨三层及以上圆环时，`ggchord` 会检测连带是否穿越中间圆环：\n"
+      "translation": "- **`crossing = \"auto\"`（默认）：** 照常绘制流带，并打印简洁的跨环汇总警告。\n"
     },
     "8": {
-      "source_sha256": "8f16f25c33ead4f76c5ada1dd0afbca4697c242756233947d428122bff4581ed",
+      "source_sha256": "7108cd290d743b07801383a17ed26a1d56ca1c63aacabedd62afa0eb1a08e59f",
       "status": "reviewed",
-      "translation": "- `crossing = \"auto\"`（默认）：保留关系并输出简洁的跨环汇总警告；\n"
+      "translation": "- **`crossing = \"error\"`：** 只要有*任意*连接穿过中间环就立刻报错拦截——最适合严格保证整洁的相邻环演化比较图！\n"
     },
     "9": {
-      "source_sha256": "bd3d55c655f55a2b3a13261bc4f520b08c30d08b2a9be2bf6be6c0a171f59486",
+      "source_sha256": "05d742b12ea27bbdfa103d117362f5e2aa36cb6d080305d5aa551f4ac203e493",
       "status": "reviewed",
-      "translation": "- `crossing = \"error\"`：一旦检测到穿越中间环立即报错停止；\n"
+      "translation": "- **`crossing = \"allow\"`：** 静默绘制跨环流带不发警告。\n"
     },
     "10": {
-      "source_sha256": "107392a45f6edfbd388ee136781d291b5e7957108dda8937d4cea30037305442",
+      "source_sha256": "1deab15d2e793039df29b6cdaa9c9e68e44dba2f8dc56c528ce263c72ef2d408",
       "status": "reviewed",
-      "translation": "- `crossing = \"allow\"`：直接绘制跨环连带而不发出警告。\n"
-    },
-    "11": {
-      "source_sha256": "95da265ff72ffd9d0d31cf3ec03451a410860d571c8fa69526692f8b0e396e39",
-      "status": "reviewed",
-      "translation": "## 三环序列与圆心标题 {#three-rings}\n"
+      "translation": "把连接严格限定在相邻走廊（`Inner → Middle` 与 `Middle → Outer`）即可干净通过 `crossing = \"error\"`，并为中心的 `geom_seq_label_circle_center()` 留出宁静空间：\n"
     },
     "12": {
-      "source_sha256": "2e1a97b3fbbcc857f16d57ad65f78ad08e75702565f0a361eeb0f70916f2d4f9",
+      "source_sha256": "90cfca1a9eb4eca0147c92c60a78a72e75f5023a745b6986b9b04e6268b03874",
       "status": "reviewed",
-      "translation": "仅在相邻环廊之间建立连接（`Inner → Middle` 与 `Middle → Outer`），可以彻底避免跨环干扰并顺利通过 `crossing = \"error\"` 检查；搭配 `geom_seq_label_circle_center()` 即可在最内环中心稳妥放置居中标题。\n"
+      "translation": "## 用 `angular_gap` 在 12 点钟开出对齐的标题缺口 {#header-gap}\n"
     },
-    "14": {
-      "source_sha256": "630730084e415f9fdb03c25fe38a863649585860c67fb587d17435745a5d329e",
+    "13": {
+      "source_sha256": "61faf8d7d874d3752532ca4d7e5116376b62421efde71a621f435d91727c4142",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[定量轨带](tracks.md)、[标度作用域](scale-scope.md)。\n"
+      "translation": "真实的同心多环质粒演化图（如 `case-circular-rings.R`）需要一块整齐空间堆放三环名称（`pcDNA3.1(+)`、`pBluescript II`、`pUC19`），又不至于压住 DNA 闭环或流带。在 `layout_ring()` 中将 **`angular_gap`**（缺口角度）与 **`start_angle = -angular_gap / 2`** 成对书写，即可在每环 12 点钟位置精确居中开出对齐缺口：\n"
     },
     "15": {
-      "source_sha256": "4a6b7e912f016bd840cc4d0e5861f3aab839f030f15e7fe9b857e73c48d2fade",
+      "source_sha256": "b64c281ffc344ea3b8fccb34794e6e883d36cc150f0af81df541abcc664e07b4",
       "status": "reviewed",
-      "translation": "继续查看完整真实谱系（`pUC19 → pBluescript II SK(+) → pcDNA3.1(+)`）的[三环质粒谱系比较旗舰图](case-circular-rings.md)，或浏览[十三质粒图集目录](plasmid-catalog.md)。\n"
+      "translation": "欣赏这幅双环比较里的几何巧思：**外环**取 `angular_gap = 18, start_angle = -9`，半径更小的**内环**则略加大至 `angular_gap = 26, start_angle = -13`，使两处缺口在 12 点钟呈现出几乎相等的*物理毫米宽度*！同时留意左侧那条**扭转的赤陶橙蝴蝶结连带**，直观标示倒位模块（`strand2 = \"-\"`），与右侧平滑的青绿正向同源带形成鲜明对比！\n"
+    },
+    "16": {
+      "source_sha256": "637ed308a2f7f2913678920a1dec284765667c65f099883978e9fff8d463effa",
+      "status": "reviewed",
+      "translation": "## `layout_ring()` 参数精确速查表 {#ring-table}\n"
+    },
+    "17": {
+      "source_sha256": "55e232a922e690d0d948bbfc3cdf35c658ce7a48a6507e8a40ef9793c8efd896",
+      "status": "reviewed",
+      "translation": "| 参数 | 所属函数 | 单位 / 选项 | 作用 |\n"
+    },
+    "18": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "19": {
+      "source_sha256": "f18446f01a909d43056673beb3aefbba31adf755ccc97af0f82f5686eecc6581",
+      "status": "reviewed",
+      "translation": "| `rings` | `coord_circular()` | `\"single\"`、`\"groups\"`、`\"sequences\"` | 切换单环或多环分配模式 |\n"
+    },
+    "20": {
+      "source_sha256": "22227005798bf5ec05a62cf13203d2760295dffaa2ee7df78ba3103cfcdb0c54",
+      "status": "reviewed",
+      "translation": "| `id` | `layout_ring()` | 精确组名或 `seq_id` | 指定要配置的同心环 |\n"
+    },
+    "21": {
+      "source_sha256": "fbd81a988a5dc583a546cb62e2ca5b929403266594500b48ecbc4b1f563a758c",
+      "status": "reviewed",
+      "translation": "| `radius` | `layout_ring()` | `(0, 1]` 内数值 | 相对半径（由外向内排列） |\n"
+    },
+    "22": {
+      "source_sha256": "e7e1a9ea521c2227cf176e04811dd196bcf986ea36b19f4bcbdb70498b98c96f",
+      "status": "reviewed",
+      "translation": "| `gap` | `layout_ring()` | 物理 `mm` | 该环内侧的最小净距（最内环禁用！） |\n"
+    },
+    "23": {
+      "source_sha256": "240cc0065aaebca3fd15c496c3fc2fdd2dc11b80df7c92e40f1b329e98ef3627",
+      "status": "reviewed",
+      "translation": "| `start_angle` | `layout_ring()` | 自 12 点逆时针度数 | 独立旋转单环起点 |\n"
+    },
+    "24": {
+      "source_sha256": "14caf8cd3e4d47891f502f355eeadae31be2def2b2893ee5911b435400fabbc1",
+      "status": "reviewed",
+      "translation": "| `angular_gap` | `layout_ring()` | 度数 | 在该环上打开对齐标题/接缝缺口 |\n"
+    },
+    "25": {
+      "source_sha256": "0e282de579c28596b65f4e176cad7371fa3ef138de89c5d6f1fe48346dbc178b",
+      "status": "reviewed",
+      "translation": "| `crossing` | `geom_link_ribbon()` | `\"auto\"`、`\"error\"`、`\"allow\"` | 中间环穿越处理策略 |\n"
+    },
+    "26": {
+      "source_sha256": "6839d5abdb73a08f4db870651dba06c45bd0774e8104ff0a4cd71c29e1d87e70",
+      "status": "reviewed",
+      "translation": "## 务必避开的多环排序头号大坑 {#ordering-gotcha}\n"
+    },
+    "27": {
+      "source_sha256": "8e924d33168595012975947f84958253daff5e92d69e8f90325b16630710223c",
+      "status": "reviewed",
+      "translation": "**使用 `rings = \"sequences\"` 或 `\"groups\"` 时，务必显式传入 `layout_sequences(order = c(\"Outer\", \"Middle\", \"Inner\"))`（或 `seq_groups(order = ...)`）！** 如果省略 `order`，`ggchord` 会按**字母序**排列环名——导致 `\"Inner\"` 被排到最外圈（`r = 1.0`）、`\"Outer\"` 反倒落在内圈，瞬间触发令人困惑的净距报错！显式声明由外向内的顺序能永久杜绝此坑。\n"
+    },
+    "28": {
+      "source_sha256": "25769d3fe459bfb7c26c9311ee234240bdc8e98a64fc56a5821e48c84aefb683",
+      "status": "reviewed",
+      "translation": "## 多环净距与跨环报错排查 {#rings-troubleshoot}\n"
+    },
+    "29": {
+      "source_sha256": "410fad74f21e573cd17d1d252edd6fd80823dc75521ec780fface24a9464623e",
+      "status": "reviewed",
+      "translation": "- **报错 `Ring 'Inner' (r=1) and 'Outer' (r=1) cannot fit required radial clearance`：** 立刻补上 **`layout_sequences(order = c(\"Outer\", \"Inner\"))`**，确保 `\"Outer\"` 真正位于外圈！\n"
+    },
+    "30": {
+      "source_sha256": "84f547f7e78125f8c4f705c8b1aaab75984d81b6360e18c200c95833727f5c08",
+      "status": "reviewed",
+      "translation": "- **报错 `Innermost ring has no following gap`：** 删除最内环 `layout_ring()` 中的 `gap = ...`。\n"
+    },
+    "31": {
+      "source_sha256": "3634695404049b8bca22a6c0c023c445fa39ba78e494d77da456bc36dfeaab6a",
+      "status": "reviewed",
+      "translation": "- **报错 `cannot fit required radial clearance of X mm`：** 放宽 `ggsave()` 画布（如 `width = 9, height = 9` 或 `12 × 12 in`）、适当调小内环 `radius`，或收窄外挂轨带的 `thickness`/`gap`。\n"
+    },
+    "32": {
+      "source_sha256": "f01315ce5e125450b6709f8c04cb34874f4393beb8d772d7028d00234932a0b7",
+      "status": "reviewed",
+      "translation": "- **意外收到穿越中间环的警告：** 调整环序使强同源对彼此相邻，或在确需展示远距跳跃时显式设为 `crossing = \"allow\"`。\n"
+    },
+    "33": {
+      "source_sha256": "de1e10228d7550b470f93541b300cffab7a759e34520b97f5cd69c727171e723",
+      "status": "reviewed",
+      "translation": "## 清晰区分 `rings = \"groups\"` 与 `rings = \"sequences\"` {#groups-vs-seqs}\n"
+    },
+    "34": {
+      "source_sha256": "398c7059bb0f696d30eca84b10186b0e37f32f9f8590e266117e2c8041b3c372",
+      "status": "reviewed",
+      "translation": "两种多环分配模式共享完全相同的 `layout_ring()` 机制，但对应两类不同的数据结构：\n"
+    },
+    "35": {
+      "source_sha256": "e87ba406edd197fc0266b928fb1c98db93510a72ccc9dcec3baa6613170a2613",
+      "status": "reviewed",
+      "translation": "- **`rings = \"sequences\"`：** 为**每条完整分子分配唯一一环**（在对比 `2–4` 个单环质粒时最为简短直观，如 `circular-ring-scoped-tracks` 中的 `Outer`、`Middle`、`Inner`）。切记显式传入 `layout_sequences(order = c(\"Outer\", \"Middle\", \"Inner\"))`，以免字母序把 `\"Inner\"` 排到 `\"Outer\"` 外圈！\n"
+    },
+    "36": {
+      "source_sha256": "f16752c46e3207777847fc56ce5b2ae23be8f7fc42cbda3a841fb79876d93406",
+      "status": "reviewed",
+      "translation": "- **`rings = \"groups\"`：** 把 `layout_sequences(group_by = seq_groups(by = ..., order = ...))` 定义的**每个分组映射到同一环上**——当你需要让**多条 scaffold、contig 或染色体片段**共用一环时必不可少（例如 `circular-multi-ring` 中 `A1` + `A2` 共居 `\"Outer\"`，`B1` + `B2` 共居 `\"Inner\"`）！\n"
+    },
+    "37": {
+      "source_sha256": "e40aa7a19c49070908b11dd99d840bc99e36f817863dc6edcc2d045acaf0864d",
+      "status": "reviewed",
+      "translation": "## 用简单弧长公式让各环 `angular_gap` 缺口等宽对齐 {#angular-math}\n"
+    },
+    "38": {
+      "source_sha256": "195c20d3b47f94bf0150fea198fdce812dfe684e5c3053c2652b030c8f257c16",
+      "status": "reviewed",
+      "translation": "在多层同心圆上开对齐标题缺口时，记牢初中几何弧长公式：**`s = r × θ`**（物理缺口宽 = 半径 × 弧度）。外环（`r = 1.0`）上 `14°` 的物理宽足足是内环（`r = 0.5`）上 `14°` 的两倍！按半径反比略微放大内环 `angular_gap`（如 `outer = 18°`、`inner = 26–32°`）并统一搭配 `start_angle = -angular_gap / 2`，即可在 12 点钟切出上下视觉等宽、端庄对称的竖向标题槽——这正是 `circular-ring-gap-header` 与旗舰图 `case-circular-rings.R` 的秘诀！\n"
+    },
+    "39": {
+      "source_sha256": "139ea2f8cb2a522724a7746fb07ebba898d36b04813590cfb6e031e534dfab99",
+      "status": "reviewed",
+      "translation": "## 负责任地使用 `crossing = \"error\"`、`\"auto\"` 与 `\"allow\"` {#crossing-discipline}\n"
+    },
+    "40": {
+      "source_sha256": "e53582551d268ae4ba2c82625027ac1c2168a9edd08e5e09697d1205dc54e298",
+      "status": "reviewed",
+      "translation": "制作三环或四环发表图时，强烈建议默认先写 **`crossing = \"error\"`**！把流带严格约束在相邻走廊（`Inner ↔ Middle`、`Middle ↔ Outer`）内，能彻底避免杂乱弧线横切中间环骨架。只有当你需要诚实记录一次真实的**跨环跳跃同源事件**（例如某个祖先模块在中环质粒里丢失、却同时保留在内环与外环中）时，才切换为 `\"auto\"` 或 `\"allow\"`，并赋予醒目且低 `alpha` 的配色以区别于常规相邻环共线性！\n"
+    },
+    "41": {
+      "source_sha256": "ff0c978166ceb6f2304c82ec4d1a283d22106767bf9a4cca00b06d2fa703ebec",
+      "status": "reviewed",
+      "translation": "## 实践中几层同心环最为舒展可读 {#ring-limit}\n"
+    },
+    "42": {
+      "source_sha256": "f78007d692af660774ae42194f1090296b0f3c6eab45ebf37c1a09d7288adec4",
+      "status": "reviewed",
+      "translation": "在常规 `10–12 in` 方形 PDF 上，**`2` 至 `4` 环**是公认的舒适黄金区——每条环间走廊保有 `18–30 mm` 径向空间，足够容纳蝴蝶结状倒位扭转与双面模块色条。一旦超过 `5` 环，最内圈周长会急剧萎缩难以读数，此时果断切换为 `coord_collinear()`（平行横行）或 `coord_chord()`（共享外圆）更为明智！\n"
+    },
+    "43": {
+      "source_sha256": "a7432aabf0673ece74a2ff7e136a98f436d8549c904597ad37b44e3bad059f54",
+      "status": "reviewed",
+      "translation": "## 独立旋转各环 `start_angle` 让同源模块沿半径直列对齐 {#ring-align-rotation}\n"
+    },
+    "44": {
+      "source_sha256": "7b321f9df993788161e3833f8f0b1623a4ef1a6b675d699e73f4a29bdfc30566",
+      "status": "reviewed",
+      "translation": "在真实质粒演化比较中，两份 GenBank 文件的 `1` 号碱基起点很少恰好重合——导致 `pUC19` 位于 3 点钟的 `AmpR` 模块在 `pcDNA3.1(+)` 上可能跑到 9 点钟去，迫使流带歪七扭八斜穿整个走廊！此时只需在各自的 `layout_ring()` 里独立调整 **`start_angle`**，就能把各环的 `ori`、`AmpR` 与 `lacZα` 精准旋转至**沿同一条半径上下对齐**，瞬间消除无谓扭曲，同时每环的刻度读数仍百分之百忠实于各自的原始 GenBank 记录！\n"
+    },
+    "45": {
+      "source_sha256": "79605f1fbc038c6b07c4b9e0ba478ccf41eeccbe67949a9b240a5ef7b8bd559d",
+      "status": "reviewed",
+      "translation": "## 理解 `layout_ring(gap = ...)` 的自动半径求解机制 {#gap-behaviour}\n"
+    },
+    "46": {
+      "source_sha256": "1d39a1967a8cd6a978298716d18c304b3c423dfd617264a8566aaf308b40d04e",
+      "status": "reviewed",
+      "translation": "如果在内环省略显式 `radius` 而在外环指定 **`gap = 6`**（`mm`），`ggchord` 会根据导出画布尺寸自动求解满足 `inside_extent + gap + outside_extent` 的最大安全内环半径！牢记 `R/layout-ring.R` 的两条铁律：绝不要给最内环设置 `gap`（它下面再没有内环了），而且务必提前声明 `layout_sequences(order = ...)`（或 `seq_groups(order = ...)`），确保净距计算前“外环真居外、内环真居内”！\n"
+    },
+    "47": {
+      "source_sha256": "16efaa79349f27d953a103989863e9f13e13d1ce5cde96fbb9fb9daafa14f14e",
+      "status": "reviewed",
+      "translation": "## 用 `facet_wrap()` 并排比较两条独立质粒谱系 {#ring-facets}\n"
+    },
+    "48": {
+      "source_sha256": "90cd2a764d4f51d35b388cd2ec9cadf717b9e144c573ffa26f042f33487836ee",
+      "status": "reviewed",
+      "translation": "如果课题同时追踪**两条独立的工程载体演化谱系**（比如大肠杆菌克隆谱系对慢病毒表达谱系），只需在 `seqs` 或 `links` 上加 `lineage` 列，并借助 `facet_wrap(~lineage, ncol = 2)` 并排呈现两套同心多环图。保持一致的外环半径并导出充足宽度（如 `12 × 6.5 in`），就能在一张共享图例的大图里清爽对照两条演化路线！\n"
+    },
+    "49": {
+      "source_sha256": "1b882483f556997a60101b5725ca42e5993a7662235f199d97f37deb91832a3e",
+      "status": "reviewed",
+      "translation": "## 理解 `layout_ring()` 中 `length_mode`、`align` 与 `anchor` 的对齐语义 {#ring-length-align}\n"
+    },
+    "50": {
+      "source_sha256": "8fc886955b28d56e9e876e46a38dab843aa181f13dc9bbb52705f12eafb4c20e",
+      "status": "reviewed",
+      "translation": "除了 `radius`、`gap`、`start_angle` 与 `angular_gap` 之外，`layout_ring()` 还提供了 `length_mode`、`align` 与 `anchor` 三个参数，用来控制总长度不同的多条圆环如何分配视觉周长。保持默认的真实长度比例能够让读者一眼看出质粒大小差异；而显式指定对齐锚点——例如将保守的耐药盒或复制起点在每一环上都锁定到 `12` 点钟方向——则能让读者沿着径向直线由内向外直接比对插入与缺失，无需在脑海里来回旋转相邻圆环。\n"
+    },
+    "51": {
+      "source_sha256": "d05692b60ba1394c97ba0c6e2a4344410f05c4dc7d77e9f7573474710115402b",
+      "status": "reviewed",
+      "translation": "## 多环配置时为什么最内环不能设置 `gap` {#innermost-no-gap}\n"
+    },
+    "52": {
+      "source_sha256": "7805c19478f8eb383ac7cfbadf3df62ea79f7d4050b36a0a724d3ca76952f830",
+      "status": "reviewed",
+      "translation": "每条 `layout_ring(gap = ...)` 声明定义的都是当前圆环与*更靠内*相邻圆环之间的物理毫米走廊。由于最内环靠向圆心一侧已经没有邻居圆环，给它设置 `gap` 在几何上没有意义，也会触发明确的校验报错。务必先用 `layout_sequences(order = ...)` 按由外向内的顺序排好序列，在需要精确同心间距时显式指定 `radius`，并严格只给存在内侧邻居的外环与中环设置 `gap`。\n"
+    },
+    "53": {
+      "source_sha256": "01957325c1cc22bf4aa409aba30dbfa986e44a51aef753f68b955eb1a19d68b3",
+      "status": "reviewed",
+      "translation": "## 使用 `rings = \"groups\"` 让多 contig 草案质粒保持同环紧凑 {#groups-multi-contig}\n"
+    },
+    "54": {
+      "source_sha256": "3bcf26ee59bab979ca33a8635fd18e44d25925098f175bd4f83764ea6e79fd87",
+      "status": "reviewed",
+      "translation": "在把一条完整参考质粒与一个包含两条 contig 的组装草案做比较时，如果使用 `rings = \"sequences\"` 将三条序列各放一环，不仅会破坏视觉对称性，还会白白浪费一整圈同心空间。改把两条草案 contig 归入同一分组并使用 `rings = \"groups\"`，就可以让完整参考独占一环，两条草案 contig 则以细微角度断口共处另一环。这样既贴合“同一复制子的两个片段”这一生物学事实，也能让跨环同源连带保持简短清晰。\n"
+    },
+    "55": {
+      "source_sha256": "9988372b19a2fec748e6fb0ab5817fd358e6bd629b6731db85b2184d99d50e20",
+      "status": "reviewed",
+      "translation": "## 用克制的底色与中性骨架维持多环层次对比 {#ring-contrast}\n"
+    },
+    "56": {
+      "source_sha256": "f1f2831c3284013d005f324043734bce326933a478ff0d829ac74a322423bda7",
+      "status": "reviewed",
+      "translation": "同心圆环会成倍放大画面油墨密度：如果三环同时使用鲜艳粗骨架、高饱和基因箭头和不透明跨环连带，视觉上会彼此疯狂抢戏。更专业的设计是让结构骨架保持克制的浅灰蓝或深炭灰，把鲜明色彩严格留给正文正在讨论的关键基因家族或独特功能盒，并将背景同源连带压到低透明度（`0.18–0.32`）。这种视觉克制能让哪怕包含三条完整病毒基因组的多环图，依然保持教科书插图般的冷静与清晰。\n"
     }
   }
 }

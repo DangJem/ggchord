@@ -1,0 +1,285 @@
+{
+  "source_sha256": "e52ac2945e748bed9519280ea064ee455811a7f525fd006cefcd4bea78066b4b",
+  "blocks": {
+    "0": {
+      "source_sha256": "85f7ad09556841ac435ee484ba8666a9f1b572504b3ce56392c1f05b48ff85e9",
+      "status": "reviewed",
+      "translation": "在线性共线性图中，连带同时承担着表达保守性、重排、倒位以及跨越中间行的远距同源匹配的重任。合理选择连接几何与走线策略，才能把层层叠叠的色带整理成逻辑清晰的视觉证据。\n"
+    },
+    "1": {
+      "source_sha256": "e0264b6e4bf348495a289cb28ea57a14abb9b3eda952cc03b6fe50724404f351",
+      "status": "reviewed",
+      "translation": "本节完整拆解 `coord_collinear()` 下的全部连接控制：区分正向平带与反链扭转倒位、切换 **`route`**（`\"curve\"`、`\"straight\"`、`\"shared\"`）、用虚线描边与 `curvature` **路由跨越中间行的远距连接**、绘制双端渐变色带（**`fill_mode = \"endpoint\"`** + `fill_from` / `fill_to` + `tip`），以及用 **`geom_link_line()`** 绘制单点锚点连线。\n"
+    },
+    "2": {
+      "source_sha256": "64438737f6f5fb46487b2d970c6eec17cea8ca25b52beb00a17fefe50da4e777",
+      "status": "reviewed",
+      "translation": "## 区分正向平带与反链倒位扭转 {#inversion}\n"
+    },
+    "3": {
+      "source_sha256": "e51a674ea049e351ad0049c1a7063573ed840498b4f3b25368cbdd1fb31dd554",
+      "status": "reviewed",
+      "translation": "在 `ggchord` 中，区间端点始终按升序保存（`start <= end`、`start2 <= end2`）。两条区间是否反向对齐，由独立的 **`strand`** 与 **`strand2`** 明确声明。\n"
+    },
+    "4": {
+      "source_sha256": "221b74a3d7570b7122a64e91c33ef586fa792c585defc289c6a770ba302064c0",
+      "status": "reviewed",
+      "translation": "对比 **A**（`20–50 bp`）与 **B**（`25–55 bp`）之间仅第二端链向不同的两条记录：\n"
+    },
+    "6": {
+      "source_sha256": "459df081949633640f73d3ede9850fa8b981aa313c8cc660be95d86e7177cde7",
+      "status": "reviewed",
+      "translation": "分别追踪每条多边形的左右边线：\n"
+    },
+    "7": {
+      "source_sha256": "7974e2892425e4a8cc3787e06f4a6ecce22750cbf1025ddd5267795e74f2398b",
+      "status": "reviewed",
+      "translation": "- **左图（`strand2 = \"+\"`）：** 起点连起点（`20 → 25`）、终点连终点（`50 → 55`），形成平滑无扭转的正向平带。\n"
+    },
+    "8": {
+      "source_sha256": "2934c3f03a01c1d2a593a60588658fe6cd50bf03e7212990edfa5cdbc2883c15",
+      "status": "reviewed",
+      "translation": "- **右图（`strand2 = \"-\"`）：** 起点配对终点（`20 → 55`）、终点配对起点（`50 → 25`），中央自然拧出清晰的沙漏状扭转，无需写成 `start2 > end2` 就能一眼认出倒位。\n"
+    },
+    "9": {
+      "source_sha256": "1c78edd07c431849f3a4a97728ecc9c1720802c2a8092e28c75497decfc24c21",
+      "status": "reviewed",
+      "translation": "牢记核心读图口诀：**单条连带自身扭转**代表该比对记录发生反链倒位；**两条平直连带彼此交叉**代表区间沿各行的相对顺序发生了调换。\n"
+    },
+    "10": {
+      "source_sha256": "eab72fde5b189201fa781751777d90884f96aec26549b364c0ea13431cc258f4",
+      "status": "reviewed",
+      "translation": "## 对比 `\"curve\"`、`\"straight\"` 与 `\"shared\"` 三种路径 {#routes}\n"
+    },
+    "11": {
+      "source_sha256": "a3ed9e727634a0e7d26e6c850899bf40abb201ac12e7484021ce540f38a60348",
+      "status": "reviewed",
+      "translation": "`geom_link_ribbon()` 接受 **`route`** 参数（由于该参数位于 `...` 之后以防缩写误匹配 `fill`，请始终写出完整参数名）：\n"
+    },
+    "12": {
+      "source_sha256": "c36013c3d0a0e106d5efeae5060dc5b42b2a29b7adc8f48875629fb3e4e9fc1e",
+      "status": "reviewed",
+      "translation": "- **`route = \"curve\"`**（默认）：垂直切入并离开每条水平标尺的柔和 S 形三次曲线。\n"
+    },
+    "13": {
+      "source_sha256": "f01b259fbdf1324b9788fa3104737a63aa6a4a3f8cd33f8511458d3c0ef5275b",
+      "status": "reviewed",
+      "translation": "- **`route = \"straight\"`**：直接连接精确区间边界的利落梯形多边形，最适合展示紧凑的物理共线性。\n"
+    },
+    "14": {
+      "source_sha256": "df820f4dfcc32e091a37491c110e8d36ce12a1a7ab225834343789c6d83187e0",
+      "status": "reviewed",
+      "translation": "- **`route = \"shared\"`**：让多条连带沿更收拢的共享走廊穿行，使多行面板更加整洁有序。\n"
+    },
+    "16": {
+      "source_sha256": "25e56e2382db393b518613050b73598f7f67f6b3df6d6a388b7db52480812901",
+      "status": "reviewed",
+      "translation": "可以看到，切换任何路径都不会改变 **A**、**B**、**C** 上的锚定坐标——`route` 只决定带体如何在行间穿行。\n"
+    },
+    "17": {
+      "source_sha256": "51ba74d3a3e92644df2ff4d826f1c44a08773ca632342e4d050e2eed417e5202",
+      "status": "reviewed",
+      "translation": "## 将远距匹配路由跨越中间行 {#cross-row}\n"
+    },
+    "18": {
+      "source_sha256": "03de3e3026070c37cb1ac341a178506717f147c9639af77e50505923cf8ca396",
+      "status": "reviewed",
+      "translation": "在三至四基因组比较中，同源区块经常会跳过中间的某一条基因组（如下例 `Row1 60–82` ↔ `Row3 62–84` 跨过 `Row2`）。将相邻行连接与跨行连接分别放进**两个独立的 `geom_link_ribbon()` 图层**，就能用不同配色、`linetype = \"dashed\"` 与 `curvature` 做出醒目区分：\n"
+    },
+    "20": {
+      "source_sha256": "92e1c6b3e0c346d846341d166b9b707149337b4d4ada123f26a40d35b61ecede",
+      "status": "reviewed",
+      "translation": "为非相邻行连带加虚线轮廓，正是[四基因组共线性图旗舰案例](case-collinear.md)采用的视觉语法：读者先扫清相邻行之间的实线主干，再沿着虚线走廊追踪跨行远距同源，绝不会误以为该带体命中了中间的 `Row2`。\n"
+    },
+    "21": {
+      "source_sha256": "2922298a8f210bcc907e0b593bebd3e8b8fcb1c0d38196d5192d9c7140dd0126",
+      "status": "reviewed",
+      "translation": "## 绘制双端渐变色带与方向尖端 {#gradient-tips}\n"
+    },
+    "22": {
+      "source_sha256": "4aa2c83bad5bb157efde2c018948dc412b047e4b9f384422fba820119cb39366",
+      "status": "reviewed",
+      "translation": "常规连带采用 `fill_mode = \"solid\"` 配单个 `fill` 映射。若想突出*起始端 → 目标端*方向流（如水平基因转移或复制方向），请切换为 **`fill_mode = \"endpoint\"`** 并指定 **`fill_from`** 与 **`fill_to`**，再配合 **`tip = \"to\"`**（或 `\"from\"` / `\"both\"`）与 **`tip_length`**（单位 `mm`）添加利落箭头尖端：\n"
+    },
+    "24": {
+      "source_sha256": "b6d78255165d06c40863f62902d99f8077cce8e7b86e4f157f6b407a5a97a648",
+      "status": "reviewed",
+      "translation": "遵守严格的参数契约：启用 `fill_mode = \"endpoint\"` 时**必须**提供 `fill_from` 与 `fill_to`（固定色值或显式标度），严禁在同一图层混入 `fill`。\n"
+    },
+    "25": {
+      "source_sha256": "3487c11ffd35778561ba93999304fc78384a8caf0e93114290ef19c7681cdd7c",
+      "status": "reviewed",
+      "translation": "## 用 `geom_link_line()` 连接单碱基配对锚点 {#point-links}\n"
+    },
+    "26": {
+      "source_sha256": "3b4f98f3cc25af4fd30819221e471497b58d82c0337876d4790871b0d2d42554",
+      "status": "reviewed",
+      "translation": "当观测本身是成对单点坐标——如保守催化残基、直系同源 SNP 或基序位点——请直接使用 **`geom_link_line()`** 配合 **`pos`** 与 **`pos2`**，而不要捏造虚假的 `1 bp` 宽连带：\n"
+    },
+    "28": {
+      "source_sha256": "a0bff0d4939c9f5e1aa7977c599aa34aa1e55ead8d97925891f08fadcebf70d8",
+      "status": "reviewed",
+      "translation": "将 `colour = pair_type` 映射到分类列即可在单个简洁图例中区分多类锚点，再配 `grid::arrow()` 为 `\"curve\"` 路径加上清晰方向箭头。\n"
+    },
+    "29": {
+      "source_sha256": "31034e261d45f82897a6fb2187ca10197a83acc54cb444f2622635f40ee5f976",
+      "status": "reviewed",
+      "translation": "## 区间连带与点连接核心参数速查 {#link-reference}\n"
+    },
+    "30": {
+      "source_sha256": "b8247308169ecd10f8c1915c5da7ecc401b0e5da4140af73625455666f92489c",
+      "status": "reviewed",
+      "translation": "| 参数 | 适用图层 | 取值 / 单位 | 实际用途 |\n"
+    },
+    "31": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "32": {
+      "source_sha256": "f694a36bf73fc62cc42f5d1a762c871ec21622b0c1b977f093b52411e4674a2b",
+      "status": "reviewed",
+      "translation": "| `strand`、`strand2`（`aes()` 内） | 连带 | `\"+\"`、`\"-\"` | 保持端点升序同时自然呈现反链倒位扭转 |\n"
+    },
+    "33": {
+      "source_sha256": "2cf5d82e2c7b9e62d6c47f76604dfa27ca9750fd84d66658ddb15c2d0a7c34b2",
+      "status": "reviewed",
+      "translation": "| `route` | 连带与点线 | `\"curve\"`、`\"straight\"`、`\"shared\"` | 在 S 形曲线、直线多边形与共享走廊间切换 |\n"
+    },
+    "34": {
+      "source_sha256": "2828e9ef54bf1e6f6f43ea9959eceadc70b59209fca056c86326a5ca1c813377",
+      "status": "reviewed",
+      "translation": "| `curvature` | 连带 | 带符号数值（如 `0.25–0.35`） | 让跨行连带优雅弧过中间行 |\n"
+    },
+    "35": {
+      "source_sha256": "3eca7e1b6a3693609298d89a693cf191f5019ade8e0ed80751b3137831d1ab28",
+      "status": "reviewed",
+      "translation": "| `fill_mode` | 连带 | `\"solid\"`、`\"endpoint\"` | 在单色 `fill` 与双端 `fill_from` / `fill_to` 渐变间切换 |\n"
+    },
+    "36": {
+      "source_sha256": "b49ffe8720d7c843737901d49ee314e1cf5102ecadad5303a4c16d04a1fd77c8",
+      "status": "reviewed",
+      "translation": "| `fill_from`、`fill_to` | 连带（`\"endpoint\"`） | 固定色值或显式标度 | 表达从源端向目标端的方向性色彩过渡 |\n"
+    },
+    "37": {
+      "source_sha256": "7fc8a4e63e4aaf9309e9e8b766c1c66e99d3ed4ad3d088a75cd346db036c0300",
+      "status": "reviewed",
+      "translation": "| `tip`、`tip_length` | 连带 | `\"none\"`、`\"to\"`、`\"from\"`、`\"both\"` / `mm` | 在连带末端添加方向箭头尖端 |\n"
+    },
+    "38": {
+      "source_sha256": "566b70b044ce416fb2c3a4c265b49754a1a8ec26a5ac15cf18a9823c3ef228b6",
+      "status": "reviewed",
+      "translation": "| `position_offset_ends()` | 连带（`position`） | 带符号 `offset`、`offset2`（`mm`） | 负值让端点退离刻度；正值向外推出 |\n"
+    },
+    "39": {
+      "source_sha256": "54edcc48ef9320aab60eccb8959c0425734f9bb0a8f0f4db157d1295220c0229",
+      "status": "reviewed",
+      "translation": "| `arrow` | 点线 | `grid::arrow(...)` | 为单点对单点连接添加方向箭头 |\n"
+    },
+    "40": {
+      "source_sha256": "ba26c6ea0910d1d4d914a062dc23af7cb5d29a5a04f2ec506697dac05d077b76",
+      "status": "reviewed",
+      "translation": "## 在真实基因组共线性图中识别四类典型模式 {#reading-patterns}\n"
+    },
+    "41": {
+      "source_sha256": "45e90bdfff4ecd075266f76d0b4259b59dcc0d0e32b8b931773a5ad78809f065",
+      "status": "reviewed",
+      "translation": "当真实的噬菌体或质粒 BLAST 表填满四行共线性图后，以下四种反复出现的视觉形态几乎能道尽全部演化事件：\n"
+    },
+    "42": {
+      "source_sha256": "8b3b58dcaafa35e3ee22a9c58b621db6d6a9697182bdf3f25ddfed4c5560aca6",
+      "status": "reviewed",
+      "translation": "1. **竖直平行贯通的宽色带：** 各菌株间基因次序完全一致的保守核心模块——通常是衣壳、门户蛋白或复制操纵子。\n"
+    },
+    "43": {
+      "source_sha256": "e85eb9b76f5510dc692572dffa4bcd77d25d51823f07cdaa2dfc62c8a7680a0e",
+      "status": "reviewed",
+      "translation": "2. **两行之间的平直 X 形交叉：** 两个位点在同一染色体上调换了相对先后顺序，但单条比对本身并未发生反链倒位。\n"
+    },
+    "44": {
+      "source_sha256": "888d969f2237e411500bed6c97ac923d62dff86bc2541b2c23626f2053d3cffa",
+      "status": "reviewed",
+      "translation": "3. **单条带体自身拧出的沙漏扭转：** 该条比对记录位于反向链（`strand != strand2`）。非常实用的排查技巧是：尝试用 `layout_sequences(orientation = -1)` 翻转整行——如果*所有*扭转带瞬间全部拉平，说明是整条组装方向反向；如果只有一条拉平而其余反而拧转，则说明存在真实的**局部孤立倒位**！\n"
+    },
+    "45": {
+      "source_sha256": "fbeda87db427a87928491586344a40ddebda947eb287fd02b5c6916d7fb8454c",
+      "status": "reviewed",
+      "translation": "4. **连续共线色带中被打断的宽空白缺口：** 往往预示菌株特异插入、前噬菌体元件或功能替换模块（例如噬菌体尾丝基因交换）。叠加 `geom_gene()` 后，就能直接看清是什么基因导致了共线性中断。\n"
+    },
+    "46": {
+      "source_sha256": "44435af42145064cdb7a4c2b7a5ef6cdc26505d0fc050f0d31686274ff5155cd",
+      "status": "reviewed",
+      "translation": "## 防范双向重复记录与同行自连接陷阱 {#duplicates-self}\n"
+    },
+    "47": {
+      "source_sha256": "c52ac983fe0c4518a6f3d7e1a739d0dd19b57622f6ef77ab7fa67060f28099dd",
+      "status": "reviewed",
+      "translation": "绘图前建议先对原始比对表做两项快速体检：\n"
+    },
+    "48": {
+      "source_sha256": "fade629ed5e9c2c1c373cb939b665c739706f8061287ff32f0f2b9f53a9a42a4",
+      "status": "reviewed",
+      "translation": "- **双向重复记录（`A → B` 与 `B → A`）：** 部分比对工具会为同一处命中对称输出两行。全部绘出会在原地静默叠加两次透明度，让某段保守性显得比邻近区段翻倍。提前用 `deduplicate_ggchord_links()` 去重（或保留 `seq_id < seq_id2`）。\n"
+    },
+    "49": {
+      "source_sha256": "a605520c65298db0f6ce7c29d61d9e9a972f07a82bd4093b3abe9f1c601b5908",
+      "status": "reviewed",
+      "translation": "- **同行自连接（`seq_id == seq_id2`）：** `ggchord` 会把同一条序列上的末端冗余或串联重复画成拱出该行的弧形连带。建议采用 `alpha = 0.40–0.50` 并配区分度清晰的边框色，使其与跨行共线连带一目了然。\n"
+    },
+    "50": {
+      "source_sha256": "ab91356a0b1038719538b9525dd4ca386f4c7fe08d5890f2275f58f466f5ac39",
+      "status": "reviewed",
+      "translation": "## 多行连带保持清爽的四条经验 {#ribbon-polish}\n"
+    },
+    "51": {
+      "source_sha256": "26dfefe802ff022ad69e7357c00c7c37153f20cb23511ca855b98589ac84471b",
+      "status": "reviewed",
+      "translation": "1. **先画宽带与低一致性连带：** 绘图前按跨度或一致性排序，能保证窄而锐利的 `98%` 核心匹配稳稳盖在浅色 `75%` 背景带之上。\n"
+    },
+    "52": {
+      "source_sha256": "1fa2fa46dd6719160828809334a0d290202ad1ba63885cf5120a5dc1f05e8f69",
+      "status": "reviewed",
+      "translation": "2. **注意 `position_offset_ends()` 的法向正负号：** 记住带符号法向约定——当刻度位于行间空隙时，适当负值 `offset` 能让连带端点干净退离骨架与数字，避免色块糊住刻度。\n"
+    },
+    "53": {
+      "source_sha256": "203a97c424d99c67bfae8166d2eff57cc590f8afa4675f4d04ac7850739b90ac",
+      "status": "reviewed",
+      "translation": "3. **不要用 `geom_link_line()` 替代真实区间：** 只要原始比对具备 `start..end` 边界，就应坚持使用 `geom_link_ribbon()` 忠实展示宽窄差异。\n"
+    },
+    "54": {
+      "source_sha256": "e8748c72da5dcbdfdfe26acf13a7ab63f491a69d67b475257991b5550af9354c",
+      "status": "reviewed",
+      "translation": "4. **让跨行弯曲 `curvature` 保持克制（`0.25–0.35`）：** 过度拱起会把虚线连带甩出面板很远、无谓撑大留白；适中曲率既能干脆避开中间行，又能保持整幅版面紧凑均衡。\n"
+    },
+    "55": {
+      "source_sha256": "05d2c08cdab0b71d467477409f256155670c91a8c2a7e2a6181ba44f939905b1",
+      "status": "reviewed",
+      "translation": "## 实线、双端渐变与虚线轮廓的视觉分工准则 {#outline-guide}\n"
+    },
+    "56": {
+      "source_sha256": "200339ba3b4a38dd8d2191683067a8d298bc5fde77484e70251e33128a545f43",
+      "status": "reviewed",
+      "translation": "当同一幅共线性图需要同时展示多类连接关系时，务必坚持克制而统一的视觉层级：将最主要的相邻行同源连带交给 `identity_pct` 填色配纤细实线描边（`0.18 mm`）；把虚线描边专门留给跨行远距匹配，让读者绝不会误以为它命中了中间行；把 `fill_mode = \"endpoint\"` 双端渐变专门留给具有明确来源与去向的方向性流转（例如供体到受体的水平基因转移）。让每种视觉编码只承担唯一清晰的语义任务，即使面对密集的四基因组图谱，审稿人也无需反复对照图例就能一眼读懂主次结构。\n"
+    },
+    "57": {
+      "source_sha256": "d81d9e9ede45efa8092fd062e7265c2a9ec7692c5a5f7695a970f579b7b71bed",
+      "status": "reviewed",
+      "translation": "## 常见连带异常排查 {#ribbon-troubleshoot}\n"
+    },
+    "58": {
+      "source_sha256": "76425b91cdde770ee741f91b51311f3966163bdf0ec92af4d9d0eccd9d532054",
+      "status": "reviewed",
+      "translation": "- **明明是反链倒位却画成了平带：** 检查是否忘了在 `aes()` 内显式映射 `strand` 与 `strand2`（而不是调换 `start2` 与 `end2`）；`ggchord` 强制双端坐标升序排列，带体是否扭转完全由链向列决定。\n"
+    },
+    "59": {
+      "source_sha256": "2807f24ebf3c29dc858fa5888b9a11434f27234a4e202de54ec3a2151d7b5278",
+      "status": "reviewed",
+      "translation": "- **`route` 或 `fill_mode` 报未识别参数：** 两者位于 `geom_link_ribbon()` 的 `...` 之后，调用时务必写出完整参数名（例如 `route = \"straight\"`、`fill_mode = \"endpoint\"`）。\n"
+    },
+    "60": {
+      "source_sha256": "cf723c81d5c2d33ca6cb0f5afab1d21cefe15f95effe8406bb5956e5c8bafeaa",
+      "status": "reviewed",
+      "translation": "- **跨行连带挡住了中间行的基因箭头：** 确保先画低透明度（`alpha = 0.35–0.45`）的虚线跨行连带，再画 `geom_seq_arrow()` 与 `geom_gene()`，让中间行上的每一支编码箭头始终锐利完整、清晰可辨。\n"
+    }
+  }
+}

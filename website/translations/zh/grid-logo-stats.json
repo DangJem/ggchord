@@ -1,0 +1,260 @@
+{
+  "source_sha256": "5dc981149a63bb3e651b927c3d49dfc90a7fa8542f75640bc9a9bc767a0fee71",
+  "blocks": {
+    "0": {
+      "source_sha256": "7215a2b257b5b59fe009a976d1d98c9a8889710df35c912a29da1fa9c00eecb2",
+      "status": "reviewed",
+      "translation": "序列标识（logo）与保守性柱状轨带的可信度，完全取决于背后信息论统计是否透明严谨。本节深入拆解 **`geom_logo()`** 的小样本校正（`correction = TRUE`）、**`alignment_frequencies()`** 以及支持行列双维度的 **`alignment_statistics()`**，让你画出的每一根比特柱与`%` 保守度条都有据可查。\n"
+    },
+    "1": {
+      "source_sha256": "993c4d8d38fd0a7a5eb529a3039b7f3366caf5dfb0793defc60479e2c79bd04e",
+      "status": "reviewed",
+      "translation": "## 直观对比 `geom_logo(method = \"bits\")` 的小样本校正开关 {#logo-correction}\n"
+    },
+    "2": {
+      "source_sha256": "796f705f2fea7f456f7e81f9c5b331d4165144cee3a75373816e1aed78dbf444",
+      "status": "reviewed",
+      "translation": "当比对中仅仅只有 `N = 4` 条蛋白序列时，未经校正的香农熵会系统性*低估*真实群体多样性——让本来颇有变异的位点在比特图上显得虚高！开启 **`correction = TRUE`** 会引入经典的 Schneider–Stephens 小样本校正项 `e_n`，在样本量较少时诚实地压低比特高度。下面在同一段 `4` 序列蛋白上并排对比 `correction = FALSE`（上）与 `correction = TRUE`（下）：\n"
+    },
+    "4": {
+      "source_sha256": "52e7ec9d3756cb2985d99b0e9caf3f5b0d8a4e5639ecf59ba37891ae59978f15",
+      "status": "reviewed",
+      "translation": "清晰可见：开启 `correction = TRUE` 后，哪怕完全一致的列也从接近 `4.3` 比特诚实回落到 `~2.0` 比特！当序列数量足够大（`N >= 50`）时，校正项会自动趋近于零——因此展示 `N = 4–15` 小样本家族时，开启 `correction = TRUE`更能防止夸大保守程度。\n"
+    },
+    "5": {
+      "source_sha256": "de2d984bec1be49bea2be8b17c9b8bf3cdb6aeca40246900c298aefd111dd9ae",
+      "status": "reviewed",
+      "translation": "## 将香农熵转化为直观的 `0–100%` 保守度柱状轨带 {#stats-bars}\n"
+    },
+    "6": {
+      "source_sha256": "4ca3ecc63741537e126e4f8e0e5e0ebe4fde0074ee008902cbe4a9513b1af9a5",
+      "status": "reviewed",
+      "translation": "调用 **`alignment_statistics(aln, margin = \"column\")`** 即可一次性拿到整洁的逐列统计表，内含 `n_total`、`n_gap`、`n_nongap`、`occupancy`、`gap_fraction`、`consensus`、`majority_count`、`majority_fraction`、`entropy` 与 `information_content`！只需将 `entropy` 按 `log2(20)` 归一化（`100 * (1 - entropy / log2(20))`，DNA 则除以 `log2(4)`）转化为百分比，即可直接接入 **`geom_track_col()`** 与 `scale_fill_signal()`：\n"
+    },
+    "8": {
+      "source_sha256": "8c231a2a1a19ad344385a7adeb8ee0ac44c8bfe0808e1964db14f72f855dbb56",
+      "status": "reviewed",
+      "translation": "画面层次极为明朗：第 `4`、`5`、`7` 这三处略带替换的列瞬间下凹并转为青绿与深蓝，其余十三列完全保守的位置齐刷刷亮起 `100%` 暖黄！同时借助 `scale_for(..., tracks = \"cons\")`，顶部的 `fill` 色标与 `y` 轴被严密隔离在轨带内部，绝不干扰下方的 `clustalx_static` 矩阵配色。\n"
+    },
+    "9": {
+      "source_sha256": "8581559e195bc07248b9905974251c1c367aeb8d4b20986cd4415addc7a8e920",
+      "status": "reviewed",
+      "translation": "## 牢记 DNA 与蛋白质香农信息量理论上限 {#bit-ceilings}\n"
+    },
+    "10": {
+      "source_sha256": "c61cf9411aeb34370a8244ca96338a8f0e9097c7ad18a9abade85c875bb85f5e",
+      "status": "reviewed",
+      "translation": "| 字母表 | 符号数（`s`） | 最大熵 / 比特上限 | 归一化 `%` 保守度公式 |\n"
+    },
+    "11": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "12": {
+      "source_sha256": "a6208ef31d72b81688c056104ed4e21849a198e21ba422fb0a0bd52744bbb44a",
+      "status": "reviewed",
+      "translation": "| `\"DNA\"` / `\"RNA\"` | `4`（`A,C,G,T/U`） | `log2(4) = 2.00` 比特 | `100 * (1 - entropy / log2(4))` |\n"
+    },
+    "13": {
+      "source_sha256": "74400224bccef32250f92761862ac06451578dbed7c00214cc9376e4c46acba0",
+      "status": "reviewed",
+      "translation": "| `\"AA\"`（蛋白） | `20` 种标准氨基酸 | `log2(20) ≈ 4.32` 比特 | `100 * (1 - entropy / log2(20))` |\n"
+    },
+    "14": {
+      "source_sha256": "7c276537b1e4e456b65d37b8c68dc8964fb62191f1e6aff5f74eaf1e9497160f",
+      "status": "reviewed",
+      "translation": "## 妥善处理全空位列产生的 `entropy = NA` {#all-gap-na}\n"
+    },
+    "15": {
+      "source_sha256": "c94874acadb619ca0ebaeb94eb169c39e237909c67368fbd65063d8719d46463",
+      "status": "reviewed",
+      "translation": "当某一列全是空位、不含任何真实残基时，`alignment_statistics()` 会诚实返回 **`entropy = NA`** 与 **`information_content = NA`**，绝不会假装它 `100%` 保守！在制作保守度轨带时，请优先检查 `NA` 是否应保持为 `NA`（留空不画柱条最诚实），或改为 `0` 占用率（`geom_track_col(aes(y = 100 * occupancy))`）。\n"
+    },
+    "16": {
+      "source_sha256": "ae2225e3abbcec159ca2e6bc959ca88e65245a0b189a35cccd2ad31b2f3e536c",
+      "status": "reviewed",
+      "translation": "## 用 `alignment_frequencies()` 提取逐列字符频数明细表 {#freq-api}\n"
+    },
+    "17": {
+      "source_sha256": "cbd383d60b54589c017d8633fc9071e1df3bd96ea064b8f9e9022ad74058d7bc",
+      "status": "reviewed",
+      "translation": "如果 `geom_logo()` 里某一列的堆叠比例让你感到意外，直接调用 **`alignment_frequencies(aln)`** 即可查出该列每个字母的原始频数与频率。默认 `require_alignment_id = TRUE` 还能防止你误把两份毫不相干的比对混在一起统计！\n"
+    },
+    "18": {
+      "source_sha256": "39d3709b32cb4e7b491b18528383523f9ff1ee35588268da0b5a91ded6f4d8b6",
+      "status": "reviewed",
+      "translation": "## 切换 `margin = \"row\"` 计算单序列质量控制指标 {#row-margin}\n"
+    },
+    "19": {
+      "source_sha256": "353898bd1c9e2c8c64cbeaa7f3bbba90eee90779c19686ff8771ca937439230e",
+      "status": "reviewed",
+      "translation": "把 `alignment_statistics()` 里的 `margin = \"row\"` 打开，即可瞬间从纵向列保守度切换到横向**单序列质控指标**：精确的 `n_nongap` 非空位长度、`gap_fraction` 空位比例以及单序列组成熵！这些结果可直接喂给 `side = \"left\"` 与 `side = \"right\"` 行轨带（见 `3.8.8`），一眼揪出过短或低质量片段。\n"
+    },
+    "20": {
+      "source_sha256": "1c052b65dde783cbc07672d9dc0a6dbb19f83cbbebe54a4c69deabee8172be0f",
+      "status": "reviewed",
+      "translation": "## 在 `\"probability\"`、`\"bits\"` 与 `\"count\"` 标识高度间选型 {#three-logo-modes}\n"
+    },
+    "21": {
+      "source_sha256": "51104269d9c0df607944dffeb98df42215b6d0a0aa04e55ab8df3c0c0b1d01d8",
+      "status": "reviewed",
+      "translation": "开展基序发现与催化活性位点论证时首选 **`\"bits\"`**（样本数 `N < 30` 时强烈建议开启 `correction = TRUE`）；在高度可变区域（如抗体 CDR 环）横向对比各氨基酸占比时选 **`\"probability\"`**；而在原始数据质控、希望高度直指精确序列计数时，则选用 **`\"count\"`**。\n"
+    },
+    "22": {
+      "source_sha256": "b844ba3da35b5fd4f072672b8f68069a0562c6a8eb577419ea2ba3fc4f2a47eb",
+      "status": "reviewed",
+      "translation": "## 构建 `geom_logo()` 前警惕重复冗余序列拉偏频率 {#dedup-logo}\n"
+    },
+    "23": {
+      "source_sha256": "96ca4caa2d6b38884112b273d65e84f3f5dbdd5208275cf27987ed2f25d6e463",
+      "status": "reviewed",
+      "translation": "如果直接从公共数据库下载的比对里混入了 `18` 份几乎相同的过采样克隆、却只有 `2` 条远缘同源蛋白，那么 `geom_logo()` 与 `alignment_statistics()` 必然会严重偏向占多数的那一支！在把高比特柱解读为普适进化约束之前，务必先按 `90%`/`95%` 去冗余并在图注里诚实说明采样组成。\n"
+    },
+    "24": {
+      "source_sha256": "d1c915eafde54d686852fb9b65326dfe0fa98e500333b3861794c17607e1191e",
+      "status": "reviewed",
+      "translation": "## 在边缘空位列中结合 `entropy` 与 `occupancy` 解读保守度 {#entropy-plus-occ}\n"
+    },
+    "25": {
+      "source_sha256": "68683b3357e3b4e61c4f7678f911b520a702f972bca6f2be685ad663eaa7afef",
+      "status": "reviewed",
+      "translation": "试想一列里有 `19` 条序列都是 `-` 空位、只有唯一 `1` 条序列填着 `A`：尽管 `95%` 的格子都是空的，它的非空位熵仍等于 `0`，直接算 `1 - entropy / log2(20)` 会得出令人误解的 **`100%` 保守**！遇到边缘稀疏空位列时，务必把 `occupancy` 与 `entropy` 结合起来（例如保守度乘以 `occupancy`）。\n"
+    },
+    "26": {
+      "source_sha256": "5490472256a892f9568de45164c06022d8e97032339c0531f1c73ee3acea38dc",
+      "status": "reviewed",
+      "translation": "## 标识缩放与比对统计的常见报错排查 {#stats-troubleshoot}\n"
+    },
+    "27": {
+      "source_sha256": "3ca45219f3cef84fb7a072b1fe5526eaafc6980e4153efa509dd6cb46546fb61",
+      "status": "reviewed",
+      "translation": "- **保守度柱子异常超出 `100%` 或跌破 `0%`：** 确认 DNA 比对将 `entropy` 除以 `log2(4)` 而非 `log2(20)`，蛋白质再除以 `log2(20)`。\n"
+    },
+    "28": {
+      "source_sha256": "3bc4d5ee943f894b3d400e298b7ed6746d4f7af788daeb98eceaf951ec41e0e9",
+      "status": "reviewed",
+      "translation": "- **开启 `correction = TRUE` 后小样本 logo 明显变矮：** 这是完全正确且诚实的数学校正——`4` 条序列不足以证明 `4.32` 比特的绝对保守！\n"
+    },
+    "29": {
+      "source_sha256": "6eed5d203f3eb79482613ed85025b0590760ce1904ab79570c8bf57d23b450ef",
+      "status": "reviewed",
+      "translation": "- **某一列标识完全空白：** 检查该列是否全由 `gap_chars` 空位符组成。\n"
+    },
+    "30": {
+      "source_sha256": "741597ce881cab719310ac539d9b8a99b1c906f2eeed8ce189827daaf730135c",
+      "status": "reviewed",
+      "translation": "- **保守度轨带配色冲掉了比对矩阵颜色：** 把轨带 `fill` 与 Y 轴标度显式包在 `scale_for(..., tracks = \"cons\")` 里。\n"
+    },
+    "31": {
+      "source_sha256": "c912ff978e05471a594940e924161506efecdbff1765b6580b9890112ec9b6fc",
+      "status": "reviewed",
+      "translation": "## 分清 `majority_fraction` 与 `majority_frequency` 的细微差异 {#maj-cols}\n"
+    },
+    "32": {
+      "source_sha256": "2b42a1fdf534ac9670b4023b65e4f98aa8d883a7782b1bdc1672d0f67268733e",
+      "status": "reviewed",
+      "translation": "在 `alignment_statistics()` 输出中，**`majority_fraction`** 的分母是 **`n_total`**（含空位，适合衡量全列主导性），而 **`majority_frequency`** 的分母是 **`n_nongap`**（剔除空位，严格对应 `geom_logo(method = \"probability\")`！）。写论文正文时先看清列名定义，就能杜绝文字占比与 logo 高度对不上的小尴尬。\n"
+    },
+    "33": {
+      "source_sha256": "722f80490752f39a246b26225f6b44cd56921c2bcfe0e47fcd665fe7aa6f421f",
+      "status": "reviewed",
+      "translation": "## 理解 `correction = TRUE` 小样本校正项 `e_n` 的直觉 {#schneider-stephens}\n"
+    },
+    "34": {
+      "source_sha256": "b88a3973d6b7c9e47a2d9d3b38a028658324838791a4f02e2c7c47e4d08751a2",
+      "status": "reviewed",
+      "translation": "对于样本量为 `N`、字母表大小为 `s`（DNA 为 `4`，蛋白为 `20`）的比对，有限抽样误差会给香农熵引入约 `e_n`（`e_n = (s - 1) / (2 * ln(2) * N)`）的偏低估计。在 `4` 条 DNA 序列里，`e_n` 约扣减 `0.54` 比特；在 `4` 条蛋白序列里，它甚至要扣减近 **`3.4` 比特**！这个悬殊差异清楚说明：展示小样本蛋白家族时开启 `correction = TRUE`，能诚实地避免把样本不足伪装成铁板钉钉的保守结论。\n"
+    },
+    "35": {
+      "source_sha256": "4d7d4df651c5f0f279768004544fe5fbfc0cbf4ebcdd80b415d064ebb0df9102",
+      "status": "reviewed",
+      "translation": "## 读懂 `geom_logo()` 单列内部的字母堆叠顺序 {#stack-order}\n"
+    },
+    "36": {
+      "source_sha256": "74b208614cd07cb4d9d361cee791c7a6a00a29e3099bad072f971cc1f4a206ee",
+      "status": "reviewed",
+      "translation": "在 `geom_logo()` 的每一列中，出现频次最高的残基总是字形最大并稳居最顶端（与下方 `consensus` 行精准呼应），次高频替代残基按真实比例依次向下叠放。如果两个字母恰好平票（如活性口袋边缘的 `D` 与 `E`），两者就会以完全等高的字形并立——比单看 `geom_consensus()` 信息量大得多。\n"
+    },
+    "37": {
+      "source_sha256": "3f761009c74fd22272c5b6e3390e24fc7faf5fb81fa5b12a045352dc07ba67f3",
+      "status": "reviewed",
+      "translation": "## 将 `alignment_statistics()` 结果整理为可核查附表 {#stats-tables}\n"
+    },
+    "38": {
+      "source_sha256": "b203754420b7288f8de52bb750259821bd9dca62052ef3996a4e40a28cd2b1e9",
+      "status": "reviewed",
+      "translation": "`alignment_statistics(aln, margin = \"column\")` 算出的 `col_stats` 不仅能驱动矩阵上方的 `geom_track_col()` 柱条，本身就是一份极好的定量附表。审稿人无需拿尺子在 PDF 上目测柱高，就能直接查阅正文中每个催化位点的精确 `n_nongap`、`gap_fraction`、`consensus`、`entropy` 与 `information_content`。\n"
+    },
+    "39": {
+      "source_sha256": "0ac6a94915a9ecca39e281f8ac22e211d71448c0c12344c589ef51eeb78cfcae",
+      "status": "reviewed",
+      "translation": "## 并用保守柱与 `geom_logo()` 时保持主次清晰 {#cons-vs-logo}\n"
+    },
+    "40": {
+      "source_sha256": "353ad2555d3bbaa74dd5e84fd94cf515915f6a4da37f0894c273804528bb6183",
+      "status": "reviewed",
+      "translation": "别忘了 `geom_logo(method = \"bits\")` 与香农熵保守度柱条其实刻画着高度相关的信息！如果希望在有限版面里提供最大正交信息量，把 **`geom_logo(method = \"probability\")`**（展示精确残基占比）与 **`conservation %` 柱轨** 组合起来，既不会重复表达同一组起伏，又能同时读出“有多保守”和“具体有哪些替换”。\n"
+    },
+    "41": {
+      "source_sha256": "532a990d473e377ccc798ecb2ccb953d7f0a633e4a76b0094c2753597a6de4f1",
+      "status": "reviewed",
+      "translation": "## 出版前检查 `n_ambiguous` 与 `n_stop` 提前排查异常残基 {#ambig-stop}\n"
+    },
+    "42": {
+      "source_sha256": "0b2096b1a2bbd507217f96079a454d37444a54bfe64afe5287d13a40d7bae6db",
+      "status": "reviewed",
+      "translation": "`alignment_statistics()` 返回表里还藏着两列极实用的质检哨兵：**`n_ambiguous`** 专门揪出意料之外的 `N`/`X` 模糊占位符，**`n_stop`** 则能第一时间暴露可能源自假基因或移码翻译错误的内部终止密码子 `*`！绘图前顺手跑一次 `sum(stats$n_ambiguous) + sum(stats$n_stop)`，就能把隐藏脏数据提前拦在发表图之外。\n"
+    },
+    "43": {
+      "source_sha256": "6c5dfabc359e2dda54e56d3f91212f0de24052cfb0981063745d87a5f23ed8a8",
+      "status": "reviewed",
+      "translation": "## 保持 `geom_logo()` 与 `alignment_statistics()` 的 `gap_chars` 一致 {#gap-chars-sync}\n"
+    },
+    "44": {
+      "source_sha256": "c5bb7fd87032e1ffc02e4ccedf0b4c2edae5929872e9f5a0ffee198ec7907c49",
+      "status": "reviewed",
+      "translation": "现代比对软件普遍用短横（`\"-\"`）表示空位，而部分老式 Pfam 文件会用点号（`\".\"`）。`geom_logo()` 与 `alignment_frequencies()` 默认均使用 `gap_chars = c(\"-\", \".\")`；如果你的数据里出现其他空位占位符（如 `\"~\"`），务必向所有图层与统计函数传入完全相同的 `gap_chars`，确保各处空位口径严格统一。\n"
+    },
+    "45": {
+      "source_sha256": "b77a146079e7b9389989897976b771fed98ab2e3f54a5df4d45126e3fe9db05f",
+      "status": "reviewed",
+      "translation": "## 利用 `information_content` 横向对比同一蛋白的不同结构域 {#ic-regions}\n"
+    },
+    "46": {
+      "source_sha256": "14435e2a2df665a352f4c11f2b277bddc4e0df52e402300b1dad260623f41e9b",
+      "status": "reviewed",
+      "translation": "既然 `alignment_statistics()` 直接给出逐列的 `information_content`（比特），顺手比较催化口袋与无序尾区的平均信息量，就能把肉眼所见的“这里更保守”直接升级成可写入正文的扎实定量结论。\n"
+    },
+    "47": {
+      "source_sha256": "73cd65fe1016e0e0a020ce550469d21bee803aa0a56176e47212845677144f6b",
+      "status": "reviewed",
+      "translation": "## 结合 logo 高度解读平票 `consensus`（`+`）列 {#tie-plus-logo}\n"
+    },
+    "48": {
+      "source_sha256": "7fbb85543bdce1a2bc4445f3a2b5f22356784cfbafd7cc73af964c1fe02808b6",
+      "status": "reviewed",
+      "translation": "每当 `geom_consensus()` 显示灰格 `+` 时，抬头扫一眼上方的 `geom_logo()` 就能立刻解惑：`E` 与 `D` 的对半分（同为酸性 `50/50` 对半分，很可能维持盐桥功能）与 `A` 对 `W` 的对半分（`50/50` 对比）在生化意义上天差地别！千万别不看具体配对字母就把 `+` 简单归为“无保守噪声”。\n"
+    },
+    "49": {
+      "source_sha256": "2b4a3316369deeef9499c9e256e057a33ab63259cf0ab5829b1d3528f3c9c735",
+      "status": "reviewed",
+      "translation": "## 在副标题里顺手标明 logo 统计的序列数 `N` {#logo-n-subtitle}\n"
+    },
+    "50": {
+      "source_sha256": "b16b2436db3bf4f294f20268e0b11a5084ccf2e818cb869392d2d97311c1bc4d",
+      "status": "reviewed",
+      "translation": "在任何包含 `geom_logo()` 的成图副标题里顺手标注序列数 `N`（例如 `N = 8 paralogs, correction = TRUE`），能让读者第一时间客观掂量比特高度的统计稳健性。\n"
+    },
+    "51": {
+      "source_sha256": "76d46112c26d0790ea87211f247a08bb62b9cf39a538501a34dbb6d0885092a2",
+      "status": "reviewed",
+      "translation": "## 在方法学段落完整交代熵与校正设置 {#report-entropy-methods}\n"
+    },
+    "52": {
+      "source_sha256": "b3e64fb942dcf45382f341de044401ccc79959218bffb4f3d148b07b481b92cd",
+      "status": "reviewed",
+      "translation": "每当论文发表保守度柱轨或序列标识时，请在方法学中简要写清三项设置：比对序列总数、是否开启 `correction = TRUE` 小样本校正，以及归一化究竟除以 `log2(4)`（核酸）还是 `log2(20)`（蛋白质）。这两句清晰说明即可确保同行评审完全可复现。\n"
+    }
+  }
+}
