@@ -774,8 +774,6 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
 }
 .site-nav-item.is-open .site-nav-menu {display:grid}
 #site-menu-plots{grid-template-columns:repeat(4,minmax(clamp(13.5rem,19vw,19.5rem),1fr))}
-#site-menu-plots > li.menu-landing + li.menu-group{grid-column:1/-1;width:100%;min-width:0}
-#site-menu-plots > li.menu-landing + li.menu-group > ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 16px;margin-bottom:0}
 #site-menu-data{grid-template-columns:repeat(4,minmax(clamp(13.5rem,19vw,19.5rem),1fr))}
 .menu-outline {max-width:26rem}
 #site-menu-reference .menu-outline {max-width:none}
@@ -874,14 +872,12 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
   .site-nav-toggle {min-width:44px}
   .site-nav-menu {position:static;flex-basis:100%;width:100%;max-width:100%;max-height:none;box-shadow:none}
   #site-menu-plots,#site-menu-data {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #site-menu-plots > li.menu-landing + li.menu-group > ul {grid-template-columns:repeat(2,minmax(0,1fr))}
   #site-menu-reference .menu-outline-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
   #site-menu-reference .menu-ref-card {width:100%}
   .site-nav-menu .menu-group {width:100%}
 }
 @media(max-width:650px) {
   #site-menu-plots,#site-menu-data{grid-template-columns:minmax(0,1fr)}
-  #site-menu-plots > li.menu-landing + li.menu-group > ul{grid-template-columns:minmax(0,1fr)}
   #site-menu-reference .menu-outline-cards {grid-template-columns:minmax(0,1fr)}
   .navbar .navbar-toggler {margin-inline-start:auto}
   .navbar .site-nav-tools {flex-basis:100%;gap:4px}
