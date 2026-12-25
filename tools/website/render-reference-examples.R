@@ -5,7 +5,13 @@ output_dir <- args[[2]]
 plot_width <- 1000L
 plot_height <- 625L
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-pkgload::load_all(".", export_all = FALSE, attach_testthat = FALSE, quiet = TRUE)
+build_lib <- Sys.getenv("GGCHORD_BUILD_LIB", "")
+if (nzchar(build_lib) && dir.exists(build_lib)) {
+  .libPaths(c(build_lib, .libPaths()))
+  suppressPackageStartupMessages(library(ggchord))
+} else {
+  pkgload::load_all(".", export_all = FALSE, attach_testthat = FALSE, quiet = TRUE)
+}
 initial_search <- search()
 
 highlight <- function(source) {

@@ -121,7 +121,7 @@ jobs:
           key: site-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}-${{ github.run_id }}
           restore-keys: |
             site-v1-${{ runner.os }}-${{ runner.arch }}-
-      - run: python3 tools/build-website.py --render-jobs 2 --render-batch-size 12 ${{ inputs.deploy && '--publication' || '' }}
+      - run: python3 tools/build-website.py --render-jobs 2 --render-batch-size 32 ${{ inputs.deploy && '--publication' || '' }}
       - run: python3 tools/site_cache.py --verify-and-publish
       - name: Verify incremental behavior and restore deployment sources
         if: inputs.verify_incremental

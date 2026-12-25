@@ -13,9 +13,15 @@ option <- function(key, default) {
 part <- match.arg(option('part', 'articles'), c('init', 'articles'))
 site <- option('site', '.site')
 if (part == 'articles') {
-  # Downlit resolves library() calls in the examples. Use this checkout's
-  # metadata so highlighting works offline even before ggchord is installed.
-  pkgload::load_all(".", export_all = FALSE, quiet = TRUE)
+  # Prefer the single pre-installed build library so downlit reads help/aliases.rds
+  # once instead of re-parsing every Rd file in man/ on every code token.
+  build_lib <- Sys.getenv('GGCHORD_BUILD_LIB', '')
+  if (nzchar(build_lib) && dir.exists(build_lib)) {
+    .libPaths(c(build_lib, .libPaths()))
+    suppressPackageStartupMessages(library(ggchord))
+  } else {
+    pkgload::load_all(".", export_all = FALSE, quiet = TRUE)
+  }
 }
 payload <- if (part == 'articles')
   jsonlite::fromJSON(option('payload', file.path(site, 'page-content.json')), simplifyVector = FALSE)
@@ -60,7 +66,6 @@ for (lang in languages) {
       sidebar=page$sidebar),path=path,quiet=TRUE),
       error=function(e) {cat('FAILED:',lang,page$slug,conditionMessage(e),'\n');stop(e)})
     cat('Completed article:',lang,page$slug,'\n')
-    invisible(gc())
   }
 }
 cat('Rendered documentation with the shared pkgdown templates.\n')

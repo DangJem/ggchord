@@ -56,11 +56,16 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 specs <- jsonlite::fromJSON(file.path(root, "website/handbook-examples.json"), simplifyVector = FALSE)
 if (length(args) < 3L || args[[3L]] != "--example") {
   ids <- if (length(args) > 2L) args[-c(1L, 2L)] else names(specs)
-  lib <- tempfile("handbook-library-")
-  dir.create(lib)
-  install <- system2(file.path(R.home("bin"), "R"),
-                     c("CMD", "INSTALL", "--no-docs", "--no-html", "-l", shQuote(lib), shQuote(root)))
-  if (install != 0L) stop("Could not install the current package for the website examples")
+  build_lib <- Sys.getenv("GGCHORD_BUILD_LIB", "")
+  if (nzchar(build_lib) && dir.exists(build_lib)) {
+    lib <- build_lib
+  } else {
+    lib <- tempfile("handbook-library-")
+    dir.create(lib)
+    install <- system2(file.path(R.home("bin"), "R"),
+                       c("CMD", "INSTALL", "--no-docs", "--no-html", "-l", shQuote(lib), shQuote(root)))
+    if (install != 0L) stop("Could not install the current package for the website examples")
+  }
   script <- file.path(root, "tools/website/draw-handbook.R")
   run <- function(id) {
     status <- system2(file.path(R.home("bin"), "Rscript"),

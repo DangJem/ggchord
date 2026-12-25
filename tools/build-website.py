@@ -195,7 +195,7 @@ def main():
     parser.add_argument('--publication',action='store_true')
     parser.add_argument('--render-jobs',type=int,choices=range(1,11),default=6,
                         help='Maximum concurrent native R workers (default: 6)')
-    parser.add_argument('--render-batch-size',type=int,choices=range(1,13),default=4,
+    parser.add_argument('--render-batch-size',type=int,choices=range(1,65),default=4,
                         help='Topics/articles per independent R worker (default: 4)')
     parser.add_argument('--no-cache',action='store_true',help='Force fresh native rendering; do not read or stage cached results')
     args=parser.parse_args()
@@ -291,6 +291,13 @@ def build_site(out, args):
     shutil.copy2(WEB/'ASSET-SOURCES.md', assets/'ASSET-SOURCES.md')
     subprocess.run(['Rscript', '--vanilla', 'tools/website/parameter-directory.R',
                     str(ROOT), str(out/'parameter-directory.json')], cwd=ROOT, check=True)
+    build_lib = out.parent / 'r-lib'
+    build_lib.mkdir(parents=True, exist_ok=True)
+    r_bin = Path(subprocess.check_output(['Rscript', '--vanilla', '-e', 'cat(R.home("bin"))'], cwd=ROOT, text=True).strip())
+    subprocess.run([str(r_bin / 'R'), 'CMD', 'INSTALL', '--no-html', '--no-multiarch',
+                    '-l', str(build_lib), str(ROOT)], cwd=ROOT, check=True)
+    os.environ['GGCHORD_BUILD_LIB'] = str(build_lib)
+    os.environ.setdefault('GGCHORD_REFERENCE_JOBS', str(args.render_jobs))
     render_handbook_examples(assets, cache, environment)
     input_hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                     for path in sorted((WEB/'examples').glob('*.R'))}

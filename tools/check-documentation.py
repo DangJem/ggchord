@@ -8,13 +8,40 @@ import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from website.reference_manual import load as load_api_reference
+from website.example_text import R_TOKEN, localize_r
+from website.handbook import R_FENCE, displayed_source, recipe_steps, step_source
+from website.reference_manual import load as load_api_reference, prepare_examples
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'website'
 EXAMPLE = re.compile(r'\{\{example:([a-z0-9-]+)\}\}')
 ANCHOR = re.compile(r'\{#([^}]+)\}|\bid="([^"]+)"')
 LINK = re.compile(r'\]\(([^)\s]+)\)|\b(?:href|src)="([^"]+)"')
+DOUBLE_NUMBERED_H2 = re.compile(r'^##\s+(?:\d+\.|[一二三四五六七八九十]+、)\s*', re.M)
+GGPLOT2_ONLY_HELPERS = (
+    'scale_fill_manual', 'scale_color_manual', 'scale_colour_manual',
+    'scale_fill_gradient', 'scale_fill_gradient2', 'scale_fill_gradientn',
+    'scale_fill_viridis_c', 'scale_fill_viridis_d',
+    'scale_x_continuous', 'scale_y_continuous', 'scale_x_discrete', 'scale_y_discrete',
+    'scale_linetype_manual', 'scale_shape_manual',
+    'scale_alpha_continuous', 'scale_size_continuous',
+    'facet_wrap', 'facet_grid', 'labs', 'ggtitle', 'xlab', 'ylab',
+    'guides', 'guide_legend', 'guide_colorbar', 'guide_colourbar',
+    'theme', 'theme_void', 'theme_minimal', 'theme_classic', 'theme_bw',
+    'element_text', 'element_line', 'element_rect', 'element_blank',
+    'after_stat',
+)
+GGPLOT2_HELPER_RE = re.compile(r'(?<![A-Za-z0-9_.:])(' + '|'.join(GGPLOT2_ONLY_HELPERS) + r')\s*\(')
+EXTERNAL_READERS = (
+    ('read_genbank', 'GGCHORD_PYTHON'),
+    ('read_chain', 'GGCHORD_PYTHON'),
+    ('read_maf', 'GGCHORD_PYTHON'),
+    ('read_delta', 'GGCHORD_SHOW_COORDS'),
+)
+
+
+def strip_r_comments_and_strings(source):
+    return R_TOKEN.sub(lambda m: ' ' if m['comment'] is not None else ('""' if m[0][:1] in ('"', "'") or m[0][:2] in ('r"', "r'", 'R"', "R'") else m[0]), source)
 
 
 def read(path):
@@ -122,6 +149,70 @@ def source_check():
     migrations = read(WEB/'page-migrations.json')
     require(not any('reference/'+name+'.html' in migrations for name in structure['topics']),
             'A current API topic has a retired-page redirect')
+    # Validate migration fragments against canonical handbook anchors.
+    canonical_by_path = {p['canonical_path']: p['slug'] for p in canonical}
+    page_anchors = {
+        slug: (
+            {a or b for a, b in ANCHOR.findall(text)}
+            | {'example-' + ex for ex in EXAMPLE.findall(text)}
+        )
+        for slug in active
+        for text in ((WEB/'en'/(slug+'.md')).read_text(),)
+    }
+    for src, mapping in migrations.items():
+        if not isinstance(mapping, dict):
+            continue
+        for old_anchor, dest in mapping.items():
+            if not isinstance(dest, str) or '#' not in dest:
+                continue
+            path_part, frag = dest.split('#', 1)
+            if path_part.startswith('reference/') or path_part not in canonical_by_path:
+                continue
+            slug = canonical_by_path[path_part]
+            require(frag in page_anchors[slug],
+                    f'page-migrations.json: {src}#{old_anchor} -> missing fragment {path_part}#{frag}')
+    # Reject double-numbered ## headings and missing Han R comment translations.
+    for slug in active:
+        for lang in ('en', 'zh'):
+            text = (WEB/lang/(slug+'.md')).read_text()
+            prose = re.sub(r'^ *```[^\n]*\n.*?^ *``` *$', '', text, flags=re.M|re.S)
+            for m in DOUBLE_NUMBERED_H2.finditer(prose):
+                line = prose.splitlines()[prose[:m.start()].count('\n')]
+                require(False, f'{lang}/{slug}.md: double-numbered heading ({line.strip()})')
+            for fence in R_FENCE.finditer(text):
+                try:
+                    localize_r(fence[2], 'zh')
+                except ValueError as exc:
+                    require(False, f'{lang}/{slug}.md fenced R: {exc}')
+    # Validate standalone handbook example scripts: Han R comments, ggplot2 imports,
+    # and external-parser environment variable lookups.
+    for name in examples:
+        script_src = displayed_source(name, 'en')
+        try:
+            localize_r(script_src, 'zh')
+        except ValueError as exc:
+            require(False, f'example:{name}: {exc}')
+        for step_key in recipe_steps(name):
+            try:
+                localize_r(step_source(name, step_key, 'en'), 'zh')
+            except ValueError as exc:
+                require(False, f'example:{name}:{step_key}: {exc}')
+        code_only = strip_r_comments_and_strings(script_src)
+        loads_gg = bool(re.search(r'\blibrary\(\s*["\']?(?:ggplot2|tidyverse)["\']?\s*\)|\brequire\(\s*["\']?ggplot2["\']?\s*\)', code_only))
+        if not loads_gg:
+            missing_gg = sorted({m.group(1) for m in GGPLOT2_HELPER_RE.finditer(code_only) if m.group(1) not in exports})
+            if missing_gg:
+                require(False, f'example:{name}: calls bare ggplot2 helper(s) without library(ggplot2): {", ".join(missing_gg)}')
+        for fn_name, env_var in EXTERNAL_READERS:
+            for call in re.finditer(rf'\b{fn_name}\s*\(([^)]*)\)', code_only):
+                if env_var not in script_src:
+                    require(False, f'example:{name}: {fn_name}() must honor {env_var} via Sys.getenv()')
+                    break
+    for topic_name, topic_code in prepare_examples(structure).items():
+        try:
+            localize_r(topic_code, 'zh')
+        except ValueError as exc:
+            require(False, f'reference:{topic_name}: {exc}')
     if errors:
         raise SystemExit('\n'.join(dict.fromkeys(errors)))
     print(f'PASS: {len(canonical)} bilingual entries, {len(examples)} example sources, {len(exports)} exports, '

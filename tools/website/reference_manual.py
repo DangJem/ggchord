@@ -382,7 +382,7 @@ def render_examples(assets, structure, cache=None, environment=None):
         topics = {
             name: dict(signature=invocation(topic), sources={lang: localize_r(scripts[name], lang) for lang in LOCALES})
             for name, topic in structure['topics'].items()}
-        jobs = int(os.environ.get('GGCHORD_REFERENCE_JOBS', '1'))
+        jobs = int(os.environ.get('GGCHORD_REFERENCE_JOBS') or os.environ.get('GGCHORD_RENDER_JOBS') or '1')
         if jobs < 1:
             raise ValueError('GGCHORD_REFERENCE_JOBS must be a positive integer')
         partitions = [list(topics)[index::jobs] for index in range(min(jobs, len(topics)))]
