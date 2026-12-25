@@ -14,7 +14,7 @@ links <- data.frame(
 breaks <- data.frame(seq_id = "A1", pos = 65)
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  layout_sequences(group_by = seq_groups(by = "clade", order = c("Clade A", "Clade B"))) +
+  layout_sequences(group_by = seq_groups(by = "clade", order = c("Clade A", "Clade B")), gap = 10, group_gap = 28) +
   geom_link_ribbon(
     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = links, position = position_offset_ends(offset = 1.5, offset2 = 1.5), alpha = 0.5
@@ -24,4 +24,4 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_label(aes(label = seq_id), label_layout = label_fixed(side = "positive", offset = 3.5)) +
   geom_seq_group_label(bracket = TRUE, side = "outside", label_layout = label_fixed(offset = 9.5)) +
   scale_seq_continuous(guide = "none") +
-  coord_chord(angular_gap = 10, group_gap = 28, fit = "labels", clip = "off")
+  coord_chord(fit = "labels", clip = "off")

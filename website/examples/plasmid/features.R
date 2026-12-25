@@ -6,9 +6,9 @@ map <- ggchord(
   geom_seq(shape = "double", thickness = 1.4, linewidth = 0.52, colour = "#292826") +
   geom_feature(
     aes(seq_id = seq_id, start = start, end = end, strand = strand,
-        fill = feature_color, shape = feature_shape, position_priority = span),
+        fill = feature_color, shape = feature_shape),
     data = features, id = "annotations", thickness = 5.3, linewidth = 0.32,
-    position = position_lanes(side = "inside", clearance = 0.6, order = "priority"),
+    position = position_lanes(side = "inside", clearance = 0.6, order = "priority", priority = span),
     colour = "#393635", segment_boundaries = TRUE
   ) +
   scale_fill_identity() +

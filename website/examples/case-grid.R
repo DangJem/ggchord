@@ -78,19 +78,16 @@ motif_palette <- c(
 # @section grid-core
 grid_overview <- ggchord(
   cells,
-  aes(
-    seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-    letter = letter, alphabet = alphabet, alignment_id = alignment_id
-  )
+  aes(seq_id = seq_id, pos = column, letter = letter, source_pos = pos)
 ) +
-  geom_grid(alpha = 0.88, size = 3.05) +
+  geom_grid(alphabet = "AA", alpha = 0.88, size = 3.05) +
   scale_fill_residue("AA", values = soft_aa, guide = "none") +
   geom_consensus(size = 3.05) +
   geom_logo(method = "bits") +
 # @section tracks-layout
   layout_track("conservation", side = "top", thickness = 11.5, gap = 2.0) +
   geom_track_col(
-    aes(x = column, y = conservation_pct, fill = conservation_pct),
+    aes(pos = column, y = conservation_pct, fill = conservation_pct),
     data = col_stats, track = "conservation",
     colour = NA, width = 0.78, inherit.aes = FALSE
   ) +
@@ -109,7 +106,7 @@ grid_overview <- ggchord(
   ) +
   layout_track("motif", side = "bottom", thickness = 4.2, gap = 1.6) +
   geom_track_tile(
-    aes(x = column, y = 0.5, fill = region),
+    aes(pos = column, y = 0.5, fill = region),
     data = motif_track, track = "motif",
     height = 0.86, width = 0.94, colour = "#FFFCF5", linewidth = 0.25,
     inherit.aes = FALSE

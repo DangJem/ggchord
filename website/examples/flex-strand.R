@@ -7,8 +7,8 @@ genes <- data.frame(seq_id = "R", start = c(15, 55), end = c(30, 75),
 ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_gene(
-    aes(seq_id = seq_id, start = start, end = end, strand = strand, position_offset = offset_mm),
+    aes(seq_id = seq_id, start = start, end = end, strand = strand),
     data = genes,
-    position = position_offset(), thickness = c("+" = 2, "-" = 5)
+    position = position_offset(offset_mm), thickness = c("+" = 2, "-" = 5)
   ) +
   coord_circular()

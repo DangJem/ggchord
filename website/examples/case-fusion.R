@@ -40,10 +40,12 @@ relationship_view <- function(sequences, links, genes) {
       arrow = arrow(length = unit(1.6, "mm"), type = "closed")) +
     geom_gene(
       aes(seq_id = seq_id, start = start, end = end, strand = strand,
-          feature_id = feature_id, fill = strand, position_offset = case_when(
+          feature_id = feature_id, fill = strand),
+      data = genes, id = "genes",
+      position = position_offset(~ case_when(
         strand == "+" ~ 1.3, strand == "-" ~ -1.3, TRUE ~ 0
       )),
-      data = genes, id = "genes", position = position_offset(), thickness = 1.55, linewidth = 0.17,
+      thickness = 1.55, linewidth = 0.17,
       show.legend = c(fill = TRUE, colour = FALSE)) +
     scale_colour_manual(name = "Sequence", values = sequence_colours,
       limits = names(sequence_colours), drop = FALSE, guide = guide_legend(nrow = 2, order = 2)) +
@@ -64,8 +66,8 @@ chord <- overview +
   geom_seq_label(aes(label = seq_id), size = 3.3,
     label_layout = label_fixed(orientation = "tangent", offset = 10)) +
   scale_seq_continuous(guide = "none") +
-  layout_sequences(orientation = study$orientation) +
-  coord_chord(start_angle = 27, angular_gap = 7, fit = "labels") +
+  layout_sequences(orientation = study$orientation, gap = 7) +
+  coord_chord(start_angle = -63, fit = "labels") +
   labs(title = "A  |  Chord", subtitle = "6 HSPs; CDS on four genomes")
 include_endpoints <- function(breaks) {
   function(limits) {
@@ -86,7 +88,7 @@ radial <- overview +
   spoke_names(3, 11) +
   scale_seq_continuous(guide = "none") +
   layout_sequences(orientation = study$orientation) +
-  coord_spokes(start_angle = 45, inner_radius = 0.16, fit = "labels") +
+  coord_spokes(start_angle = -45, inner_radius = 0.16, fit = "labels") +
   theme(plot.title = element_text(hjust = 1), plot.subtitle = element_text(hjust = 1)) +
   labs(title = "C  |  Radial", subtitle = "Shared intervals; A / D")
 
@@ -145,14 +147,14 @@ sankey <- overview +
         side = if (column == "left") "positive" else "negative", offset = 6))
   }) +
   scale_seq_continuous(guide = "none") +
-  layout_sequences(orientation = study$orientation) +
-  coord_sankey(axis = "x", column_gap = 44, row_gap = 5, fit = "labels", clip = "off") +
+  layout_sequences(orientation = study$orientation, gap = 5) +
+  coord_sankey(axis = "x", column_gap = 44, fit = "labels", clip = "off") +
   labs(title = "B  |  Horizontal Sankey", subtitle = "Query and subject copies of the four genomes")
 
 # @section drawing
 linear <- overview + seq_names() + overview_axis +
-  layout_sequences(orientation = study$orientation) +
-  coord_collinear(row_gap = 18, align = "center", fit = "labels", clip = "off") +
+  layout_sequences(orientation = study$orientation, gap = 18) +
+  coord_collinear(align = "center", fit = "labels", clip = "off") +
   labs(title = "D  |  Collinear", subtitle = "Four full-length rows; two source windows enlarged in E")
 
 # @section assembly
@@ -163,8 +165,8 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
   zoom <- relationship_view(study$context_sequences, study$selected, detail_genes) +
     seq_names(offset = 0) +
     detail_labels +
-    layout_sequences(windows = windows) +
-    coord_collinear(row_gap = zoom_gap, align = "center", ylim = c(-0.92, zoom_top), fit = "labels", clip = "off") +
+    layout_sequences(windows = windows, gap = zoom_gap) +
+    coord_collinear(align = "center", ylim = c(-0.92, zoom_top), fit = "labels", clip = "off") +
     scale_seq_continuous(name = NULL, coordinates = "source",
       breaks = include_endpoints(breaks_width(4000, offset = 2000)), labels = label_comma(),
       minor_breaks = NULL, guide = guide_seq_axis(side = "negative")) +
@@ -176,10 +178,10 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
   # Fixed aspect keeps the bordered cells square. The source ruler shares their frame.
   bases <- ggchord(
     cells,
-    aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-        letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+    aes(seq_id = seq_id, pos = column, letter = letter,
+        instance_id = row_id, source_pos = pos)
   ) +
-    geom_grid(aes(fill = letter), size = residue_size, fontface = "bold",
+    geom_grid(aes(fill = letter), alphabet = "DNA", size = residue_size, fontface = "bold",
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +
     scale_fill_residue("DNA", guide = "none") +

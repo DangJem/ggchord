@@ -5,8 +5,8 @@ When analysis reaches individual nucleotides or amino acids, switch to `coord_gr
 `ggchord` keeps unaligned sequences and multiple sequence alignments conceptually distinct, while keeping the plotting call concise:
 
 1. **Ordinary unaligned grids (`as_ggchord_grid()`)**: sequences start at local position 1 without inventing gaps or implying column homology. Pass the resulting typed table straight to `ggchord(cells)`.
-2. **Multiple sequence alignments (`as_ggchord_alignment()` or `read_aligned_fasta()`)**: every cell records `alignment_id`, alignment `column`, and either a true 1-based source residue index `pos` or `NA` on gap cells (`-`). Pass the alignment object directly to **`ggchord(aln)`** — no manual 7-column `aes()` mapping is needed.
-3. **Plain untyped data frames**: if you start from a custom `data.frame`, use the 3-slot positional shorthand `ggchord(df, aes(col, row, letter))` (or named roles) so column assignments remain explicit.
+2. **Multiple sequence alignments (`as_ggchord_alignment()` or `read_aligned_fasta()`)**: every cell records alignment `column` and either a true 1-based source residue index `pos` or `NA` on gap cells (`-`). Pass the alignment object directly to **`ggchord(aln)`** with zero `aes()`.
+3. **Plain untyped data frames**: if you start from a custom `data.frame`, map `aes(seq_id = ..., pos = ..., letter = ...)` (or the 3-slot positional shorthand `ggchord(df, aes(seq_id, pos, letter))`) and pass `alphabet` as a layer parameter on `geom_grid()` when needed — gaps and arbitrary single characters are supported directly.
 
 First inspect an unaligned promoter motif grid using `as_ggchord_grid()` — notice the three unequal rows end cleanly at lengths 12, 10, and 14 with no fabricated dashes:
 

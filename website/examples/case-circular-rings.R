@@ -222,7 +222,7 @@ ring_overview <- ggchord(ring_seqs, aes(seq_id = seq_id, length = length)) +
 # @section tracks-labels
   layout_track("gc", side = "outside", order = 2, thickness = 6.0, gap = 4.8, rings = "Outer") +
   geom_track_area(
-    aes(seq_id = seq_id, x = pos, y = gc_pct),
+    aes(seq_id = seq_id, pos = pos, y = gc_pct),
     data = gc_outer, track = "gc", position = "identity", baseline = 50,
     fill = "#2B7A78", colour = "#1F585B", alpha = 0.28, linewidth = 0.45,
     inherit.aes = FALSE

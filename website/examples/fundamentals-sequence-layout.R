@@ -22,7 +22,9 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   layout_sequences(
     order = c("Phage_A_left", "Phage_A_right", "Phage_B", "Phage_C"),
     orientation = c(Phage_B = -1),
-    windows = windows
+    windows = windows,
+    gap = 14,
+    segment_gap = 4
   ) +
   geom_link_ribbon(
     aes(seq_id = seq_id, start = start, end = end,
@@ -42,4 +44,4 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     label_layout = label_fixed(side = "positive", offset = 8.5)
   ) +
   scale_colour_sequence(guide = "none") +
-  coord_collinear(segment_gap = 4, row_gap = 14, fit = "labels", clip = "off")
+  coord_collinear(fit = "labels", clip = "off")

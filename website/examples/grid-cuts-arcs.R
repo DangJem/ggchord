@@ -17,7 +17,7 @@ ggchord(aln) +
   scale_fill_residue("DNA", palette = "nucleotide", guide = "none") +
   geom_consensus() +
   layout_track("occ", side = "top", thickness = 10, gap = 2) +
-  geom_track_col(aes(x = column, y = nongap_pct), data = stats, track = "occ", inherit.aes = FALSE) +
+  geom_track_col(aes(pos = column, y = nongap_pct), data = stats, track = "occ", inherit.aes = FALSE) +
   scale_y_continuous("Obs (%)", limits = c(0, 100)) +
   geom_feature(aes(seq_id = seq_id, row_id = row_id, start = start, end = end),
                data = motif_src, coord_space = "source",

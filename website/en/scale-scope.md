@@ -19,7 +19,7 @@ base <- ggchord(ref) +
   coord_collinear()
 one <- base + add_track(
   geom_track_line(
-    aes(seq_id = seq_id, x = pos, y = value),
+    aes(seq_id = seq_id, pos = pos, y = value),
     data = signal, measure = "depth", id = "line"
   ),
   id = "sample", thickness = 12
@@ -66,12 +66,12 @@ second <- signal
 second$value <- 2 * signal$value
 pair <- base +
   add_track(
-    geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal, measure = "depth", id = "trace"),
-    geom_track_point(aes(seq_id = seq_id, x = pos, y = value), data = signal, measure = "depth", id = "dots"),
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal, measure = "depth", id = "trace"),
+    geom_track_point(aes(seq_id = seq_id, pos = pos, y = value), data = signal, measure = "depth", id = "dots"),
     id = "first", thickness = 12
   ) +
   add_track(
-    geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = second, measure = "depth", id = "other"),
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = second, measure = "depth", id = "other"),
     id = "second", thickness = 12
   )
 axis16 <- scale_y_continuous(name = "Depth (reads)", limits = c(0, 16))

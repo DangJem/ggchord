@@ -1,5 +1,5 @@
 {
-  "source_sha256": "196913c7572da285c044fcf1d205632bf052b5533d8bccb42ca91dc8ef5a1a92",
+  "source_sha256": "960f965f7e3ef49fd34bf608e9c605efd1cccc8d5030c5c5207bde1e19d48399",
   "blocks": {
     "0": {
       "source_sha256": "2ccbfc2222a2d82ea5f31be9cd68a76ca81b7aecf32a16204dd16637b56e1f03",
@@ -52,9 +52,10 @@
       "translation": "- `axis = \"y\"`：将水平行旋转为竖直列，适合期刊窄栏纵向排版。\n"
     },
     "12": {
-      "source_sha256": "06e397639affb2603ff3018baf80f3364629df8907c467766fb53962ef9071b8",
+      "source_sha256": "0a2e7124273403f4b2a42ed72767f95cd2094a42bfcb836eb7625035dc452757",
       "status": "reviewed",
-      "translation": "- `row_gap`（mm）控制行间距；`segment_gap` 控制同行多段显示窗口之间的断口间距。\n"
+      "source_for_review": "- `layout_sequences(gap = ..., segment_gap = ...)` controls physical spacing (mm) between sequences and between display windows sharing a row.\n",
+      "translation": "- `layout_sequences(gap = ..., segment_gap = ...)` 控制序列间及同行多段显示窗口之间的物理间距（mm）。\n"
     },
     "13": {
       "source_sha256": "96e31b51ea0eb5e5e956c04f3ebd6f09908a3043d93edb198ada340123224bd1",

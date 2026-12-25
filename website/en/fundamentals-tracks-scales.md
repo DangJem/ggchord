@@ -23,7 +23,7 @@ Notice all three scoped scales working in harmony in the figure above: `scale_fi
 
 ## Preview, diagnose and save at exact physical dimensions {#export}
 
-Because lane widths (`thickness`), gaps (`row_gap`, `offset`), and label collision boxes (`label_repel()`) are computed in **real millimetres**, resizing an interactive RStudio plot pane does *not* re-run label packing cleanly for final publication dimensions. Always adopt this three-step finish for real figures:
+Because lane widths (`thickness`), gaps (`gap`, `offset`), and label collision boxes (`label_repel()`) are computed in **real millimetres**, resizing an interactive RStudio plot pane does *not* re-run label packing cleanly for final publication dimensions. Always adopt this three-step finish for real figures:
 
 1. **Preview at target print size:** `preview <- view_ggchord(p, width = 180, height = 110, units = "mm")` renders the exact target canvas and returns measured overflow metrics in `preview$measurement`.
 2. **Audit placement issues:** `diagnose_ggchord(p, width = 180, height = 110, units = "mm")` reports any dropped, overlapping, or clipped labels before you export.

@@ -18,7 +18,7 @@ Circular plasmid maps distinguish feature types using shape as well as colour:
 
 - **Directional intervals** (CDS, promoters, origins) use `shape = "arrow_block"` or `shape = shape_spec("arrow_flush", head_length = 1.6)` so arrowheads follow circular curvature smoothly.
 - **Short regulatory marks** (RBS, operators, start codons) stay legible with `shape = "block"` or midpoint glyphs (`shape = "diamond"`, `"circle"`).
-- **Priority lane packing**: pass `position = position_lanes(side = "inside", order = "priority")` and map `aes(position_priority = end - start + 1)` so long genes occupy the outer-most inner lane while shorter overlapping elements pack neatly inward — the exact technique used in the [pUC19 plasmid map](case-circular.md).
+- **Priority lane packing**: pass `position = position_lanes(side = "inside", order = "priority", priority = ~ end - start + 1)` so long genes occupy the outer-most inner lane while shorter overlapping elements pack neatly inward — the exact technique used in the [pUC19 plasmid map](case-circular.md).
 
 > **Further reading in Data and operations:** See [Feature shapes with `shape_spec()`](feature-shapes.md) and [Positions and labels](annotations.md).
 

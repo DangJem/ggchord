@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d7c9eb5cda7ac8d893a4f74904e1ce23658e7de01a00fa25685ea3ea03495058",
+  "source_sha256": "aaf47801c6ca68cdb6a6bdfe561bded30ca4cce08f55ce80dbeec25be12d41b9",
   "blocks": {
     "0": {
       "source_sha256": "3401658e41521f628c0df40e8cd73c1c473e2ec5fa61d8ad0162041200033346",
@@ -62,9 +62,10 @@
       "translation": "## `coord_chord()` 常用控制参数 {#adapt}\n"
     },
     "15": {
-      "source_sha256": "413644f323411ad43478a7f710153951547fc69dc02669ab82a01caf2eeda53b",
+      "source_sha256": "98a948452092196feda08648840ed5837c5a0d1482d0c9c63098b511e5ec99b9",
       "status": "reviewed",
-      "translation": "传入任意含唯一 `seq_id`（保留 `.1` 等版本号后缀）与同单位完整 `length` 的参考表后，可直接通过 `coord_chord()` 精调圆环几何：\n"
+      "source_for_review": "Pass any table with unique `seq_id` identifiers (preserving version suffixes such as `.1`) and complete `length` values in matching units, then tune spacing in `layout_sequences()` and arc geometry on `coord_chord()`:\n",
+      "translation": "传入任意含唯一 `seq_id`（保留 `.1` 等版本号后缀）与同单位完整 `length` 的参考表后，即可通过 `layout_sequences()` 调整间距，并在 `coord_chord()` 中精调弧段几何：\n"
     },
     "16": {
       "source_sha256": "8fb2ef3a3d13145f0256b6ce129e4ecd33bc0cdfd77fd27bc3e4a7ba6a7ea30f",
@@ -77,19 +78,22 @@
       "translation": "| --- | --- | --- |\n"
     },
     "18": {
-      "source_sha256": "29d780b073ba1657f9a30de6a76a83aaf936f485f1af06b5fcd3a40c4812be61",
+      "source_sha256": "6fda4856e4f9623842f09ef4bd467652fa6ead818ecac4c07f1747648da548f8",
       "status": "reviewed",
-      "translation": "| `start_angle` | 第一条序列的起始方位角（度） | 将焦点基因组旋转至 12 点钟方向（`90`） |\n"
+      "source_for_review": "| `start_angle` | Angle in degrees counterclockwise from 12 o'clock (`0`) where the first sequence begins | Keep `0` for 12 o'clock, or rotate to highlight a focal genome |\n",
+      "translation": "| `start_angle` | 第一条序列自 12 点钟方向（`0`）起逆时针计算的起始角度（度） | 保持 `0` 指向 12 点钟方向，或旋转以突出焦点基因组 |\n"
     },
     "19": {
-      "source_sha256": "947f557fd11cb14bd3c4ee74fefe8f81e68e228e25888eae60020ca4b93c2b3c",
+      "source_sha256": "66c8ce44edf0e6e9e9f10be6ae8b4ff055b23786c4dcb0dfdfc7cb15af4c34a9",
       "status": "reviewed",
-      "translation": "| `angular_gap` | 相邻圆弧之间的角度间隙（标量或按 `seq_id` 命名） | 在基因组之间留出呼吸空间（`4`–`12`） |\n"
+      "source_for_review": "| `layout_sequences(gap = ...)` | Gap in degrees between neighbouring arcs (scalar or named by `seq_id`) | Open breathing room between genomes (`4`–`12`) |\n",
+      "translation": "| `layout_sequences(gap = ...)` | 相邻圆弧之间的角度间隙（标量或按 `seq_id` 命名） | 在基因组之间留出呼吸空间（`4`–`12`） |\n"
     },
     "20": {
-      "source_sha256": "7c7e1b4c1581677376d38ebe636dba63b48c85b9157f3ec0102f9ea2709e5159",
+      "source_sha256": "2d1e793be5fa03e88f30a7def34bef8786164dc17253a97fb40c1a3ac6c7ea21",
       "status": "reviewed",
-      "translation": "| `group_gap` | 经 `seq_groups()` 分组后的组间加宽间隙 | 沿圆周区分不同支系或物种 |\n"
+      "source_for_review": "| `layout_sequences(group_gap = ...)` | Wider gap between sequence clades declared via `seq_groups()` | Separate lineages or species around the ring |\n",
+      "translation": "| `layout_sequences(group_gap = ...)` | 经 `seq_groups()` 分组后的组间加宽间隙 | 沿圆周区分不同支系或物种 |\n"
     },
     "21": {
       "source_sha256": "78e7f7f04d654c6113d3c580fdfecbb4cba8310a8547b7e1e21e21e2cc8f6aba",

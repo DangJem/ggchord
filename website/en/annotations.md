@@ -17,10 +17,10 @@ Where two genes overlap (bases 32–40 below), a `position_*()` helper separates
 
 Four parallel 1,200 bp backbones illustrate six specialized position helpers side by side:
 
-- **`position_lanes_frame()`** maps six reading frames (`+1..+3`, `-1..-3`) onto fixed lanes.
-- **`position_lanes_transcript()`** keeps exons sharing `position_unit` (`transcript_id`) on one isoform lane.
-- **`position_lanes_group()`** partitions features into ordered lane blocks (`Core` vs. `Accessory`).
-- **`position_lanes_manual()`** honours an explicit `position_lane`, **`position_follow()`** locks domain highlights onto the resolved position of a named feature layer, and **`position_spread()`** separates tight point sites without mutating `pos`.
+- **`position_lanes_frame()`** maps six reading frames (`+1..+3`, `-1..-3`) supplied via `frame` onto fixed lanes.
+- **`position_lanes_transcript()`** keeps exons sharing a `unit` column (`transcript_id`) on one isoform lane.
+- **`position_lanes_group()`** partitions features by `by` into ordered lane blocks (`Core` vs. `Accessory`).
+- **`position_lanes_manual()`** honours an explicit `lane` column, **`position_follow()`** locks domain highlights onto the resolved position of a named feature layer, and **`position_spread()`** separates tight point sites without mutating `pos`.
 
 {{example:positions-lanes-gallery}}
 

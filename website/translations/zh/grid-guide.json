@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cac53e044e57f26c6ec66eb81dc091003a4bf9f6f3209140764db92ec6245d38",
+  "source_sha256": "bc8ae4acaa863a9130144916ce7f18e56c9c066525fd03fec9edb191bde817d8",
   "blocks": {
     "0": {
       "source_sha256": "937bf1fe800b7826415014d7a4a952a4958b9d38b4ab55bcfd6980007e09dc32",
@@ -22,14 +22,16 @@
       "translation": "1. **普通未比对序列网格（`as_ggchord_grid()`）**：各序列均从局部第 1 位起步，不虚构缺口也不暗示列同源。将返回的规范表直接传给 `ggchord(cells)` 即可。\n"
     },
     "4": {
-      "source_sha256": "d6f41ff9e65f76f6fd4f37e7c29a127a76b76c2aeaf6f55cfd70c11fec9f05f8",
+      "source_sha256": "21d42a73553a08467e9e45d33685f6efb00110625f59f2fd9dfe3e26ed5c51e8",
       "status": "reviewed",
-      "translation": "2. **多序列比对（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）**：每个单元格记录 `alignment_id`、比对列号 `column`，以及真实的 1 基源残基位置 `pos`（缺口 `-` 记为 `NA`）。把比对对象直接传入 **`ggchord(aln)`** 即可——无需手写冗长的七列 `aes()` 映射。\n"
+      "source_for_review": "2. **Multiple sequence alignments (`as_ggchord_alignment()` or `read_aligned_fasta()`)**: every cell records alignment `column` and either a true 1-based source residue index `pos` or `NA` on gap cells (`-`). Pass the alignment object directly to **`ggchord(aln)`** with zero `aes()`.\n",
+      "translation": "2. **多序列比对（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）**：每个单元格记录比对列号 `column`，以及真实的 1 基源残基位置 `pos`（缺口 `-` 记为 `NA`）。把比对对象直接传入 **`ggchord(aln)`** 即可，无需编写 `aes()`。\n"
     },
     "5": {
-      "source_sha256": "48daf4c6c5d2dc2d9bf3f6d825fd41d3b26c85ae447121473c770011c9c999d0",
+      "source_sha256": "f6530c52f4f4fa5b0a60474c5f19f08f725ac5343b4ba765c23b4c4cb67c1b64",
       "status": "reviewed",
-      "translation": "3. **普通无类型数据框**：若从自定义 `data.frame` 起步，可使用三参数位置简写 `ggchord(df, aes(col, row, letter))`（或具名角色映射），确保列角色始终明确。\n"
+      "source_for_review": "3. **Plain untyped data frames**: if you start from a custom `data.frame`, map `aes(seq_id = ..., pos = ..., letter = ...)` (or the 3-slot positional shorthand `ggchord(df, aes(seq_id, pos, letter))`) and pass `alphabet` as a layer parameter on `geom_grid()` when needed — gaps and arbitrary single characters are supported directly.\n",
+      "translation": "3. **普通无类型数据框**：若从自定义 `data.frame` 起步，映射 `aes(seq_id = ..., pos = ..., letter = ...)`（或使用三参数位置简写 `ggchord(df, aes(seq_id, pos, letter))`），按需在 `geom_grid()` 中传入 `alphabet` 普通参数——缺口与任意单字符均可直接绘制。\n"
     },
     "6": {
       "source_sha256": "380a162c2e366bcebde582eb517096c5256ea8ef42c2e0c3f9b0f96b46c1852b",

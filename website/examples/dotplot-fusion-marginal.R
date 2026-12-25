@@ -13,7 +13,7 @@ p_gc <- ggchord(seq_df) +
   geom_seq() +
   layout_track("gc", side = "positive", thickness = 14) +
   geom_track_area(
-    aes(seq_id = seq_id, x = pos, y = value), data = gc_df,
+    aes(seq_id = seq_id, pos = pos, y = value), data = gc_df,
     track = "gc", fill = "#2B5C7A", alpha = 0.45
   ) +
   scale_for(scale_y_continuous("GC"), tracks = "gc") +

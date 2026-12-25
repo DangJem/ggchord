@@ -5,20 +5,20 @@ library(dplyr)
 
 reference <- genome_comparison_example$sequences |>
   filter(seq_id == "OQ646790.1") |>
-  select(seq_id, length, seq_unit, sequence) |>
-  mutate(alphabet = "DNA")
-# @step source data select(reference, seq_id, length, seq_unit, alphabet)
+  select(seq_id, length, seq_unit, sequence)
+# @step source data select(reference, seq_id, length, seq_unit)
 
 # @section overview
 observations <- as_ggchord_residues(reference, "DNA") |>
   filter(pos >= 11014, pos <= 11021)
 overview <- ggchord(
   reference,
-  aes(seq_id = seq_id, length = length, sequence = sequence, alphabet = alphabet)
+  aes(seq_id = seq_id, length = length, sequence = sequence)
 ) +
   geom_residue_tile(
-    aes(seq_id = seq_id, pos = pos, letter = letter, alphabet = alphabet),
-    data = observations
+    aes(seq_id = seq_id, pos = pos, letter = letter),
+    data = observations,
+    alphabet = "DNA"
   ) +
   geom_seq() +
   coord_collinear() +

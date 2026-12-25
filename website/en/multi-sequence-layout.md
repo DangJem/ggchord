@@ -8,7 +8,7 @@ Move B to the top and reverse A by name. The arrow on A now points left. The rib
 
 {{example:order-orientation}}
 
-Across coordinate systems, `layout_sequences()` also carries shared grouping via `seq_groups()` (which turns into `group_gap` on Chord, Collinear, Spokes, and Sankey, or concentric rings when paired with `coord_circular(rings = "groups")` and `layout_ring()`). In a Chord or Spokes view, set `radius`, `curvature`, and `angular_gap` by sequence name; compare a single change at a time with [the named radius example](parameters.md#scalar).
+Across coordinate systems, `layout_sequences()` also controls inter-sequence spacing (`gap`), discontinuous window spacing (`segment_gap`), and shared grouping via `seq_groups()` (which turns into `group_gap` on Chord, Collinear, Spokes, and Sankey, or concentric rings when paired with `coord_circular(rings = "groups")` and `layout_ring()`). In a Chord or Spokes view, set `radius` and `curvature` on the coordinate (and `gap` in `layout_sequences()`) by sequence name; compare a single change at a time with [the named radius example](parameters.md#scalar).
 
 ## Compare proportions on equal-length rows {#length}
 

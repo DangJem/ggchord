@@ -4,13 +4,13 @@ Real genomes pack overlapping open reading frames, antisense transcripts, and cl
 
 Every feature layer (`geom_gene()`, `geom_feature()`, `geom_primer()`, `geom_site()`) accepts a `position` policy that offsets glyphs cleanly in millimetres while keeping `start..end` exact:
 
-| Position helper | When to use it | Required aesthetic (if any) |
+| Position helper | When to use it | Key control argument / aesthetic |
 | --- | --- | --- |
-| `position_lanes()` | Automatically pack overlapping intervals into non-colliding lanes on one side | Optional `position_lane` to pin specific rows |
-| `position_lanes_strand()` | Place `+` strand features on the positive side and `-` strand features on the negative side | `strand` |
-| `position_lanes_group(levels = ...)` | Stack features in distinct category bands (e.g. CDS vs. tRNA) | `position_group` |
-| `position_lanes_manual()` | Assign explicit 1-based lane numbers (leaving empty lanes if desired) | `position_lane` |
-| `position_offset(offset = ...)` | Shift an entire layer (or named sequences / strands) by a fixed mm offset | Optional `position_offset` |
+| `position_lanes()` | Automatically pack overlapping intervals into non-colliding lanes on one side | Optional `lane` or `priority` argument |
+| `position_lanes_strand()` | Place `+` strand features on the positive side and `-` strand features on the negative side | `strand` aesthetic |
+| `position_lanes_group(by = ..., levels = ...)` | Stack features in distinct category bands (e.g. CDS vs. tRNA) | `by` column or formula |
+| `position_lanes_manual(lane = ...)` | Assign explicit 1-based lane numbers (leaving empty lanes if desired) | `lane` column or formula |
+| `position_offset(offset = ...)` | Shift an entire layer, named sequences, or per-unit rows by a signed mm offset | Scalar, named vector, or `offset` column/formula |
 | `position_follow(layer = "...")` | Follow the resolved lane of an already-placed named layer | Matching `feature_id` |
 
 ## Bind labels cleanly with `id`, `layer`, and `feature_id` {#label-binding}
@@ -34,7 +34,7 @@ Across all coordinate systems, `side` uses one consistent canonical axis (`"posi
 | `"positive"` | `"above"` / `"top"` | `"outside"` | `"right"` |
 | `"negative"` | `"below"` / `"bottom"` | `"inside"` | `"left"` |
 
-Many physical arguments (`offset`, `thickness`, `width`, `radius`, `angular_gap`) are **flexible parameters**: you may supply a single scalar (`offset = 4`), a vector named by `seq_id` (`offset = c(A = 4, B = -2)`), or for strand-aware feature layers a vector named by biological strand (`offset = c("+" = 3, "-" = -3)`).
+Many physical arguments (`offset`, `thickness`, `width`, `radius`, `gap`) are **flexible parameters**: you may supply a single scalar (`offset = 4`), a vector named by `seq_id` (`offset = c(A = 4, B = -2)`), or for strand-aware feature layers a vector named by biological strand (`offset = c("+" = 3, "-" = -3)`).
 
 > **Further reading in Data and operations:** See [Positions and labels](annotations.md), [Feature shapes with `shape_spec()`](feature-shapes.md), and [Flexible parameters](parameters.md).
 

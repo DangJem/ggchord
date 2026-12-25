@@ -9,7 +9,7 @@ links <- data.frame(
 )
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  layout_sequences(orientation = c(B = -1)) +
+  layout_sequences(orientation = c(B = -1), gap = 20) +
   geom_link_ribbon(
     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = links, curvature = 0.25, alpha = 0.5
@@ -19,4 +19,4 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   annotation_seq_end_label(ends = "both", labels = c(start = "5'", end = "3'")) +
   geom_seq_label(aes(label = seq_id), anchor = "start") +
   scale_seq_continuous(guide = "none") +
-  coord_collinear(axis = "y", align = "center", row_gap = 20, fit = "labels")
+  coord_collinear(axis = "y", align = "center", fit = "labels")

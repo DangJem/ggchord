@@ -24,7 +24,8 @@ make_card <- function(th, label) {
     scale_colour_ggchord(guide = "none") +
     geom_seq_label(aes(label = seq_id), size = 2.6, label_layout = label_fixed(offset = 3.5)) +
     scale_seq_continuous(guide = "none") +
-    coord_chord(angular_gap = 18, fit = "labels", clip = "off") +
+    layout_sequences(gap = 18) +
+    coord_chord(fit = "labels", clip = "off") +
     labs(title = label) +
     th +
     theme(plot.title = element_text(size = 9.5, face = "bold", hjust = 0.5))

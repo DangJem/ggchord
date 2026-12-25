@@ -13,7 +13,7 @@ To summarize dense pairwise matches, stack two statistical link layers directly 
 
 ## Separate clades with group gaps, brackets and break marks {#groups-and-breaks}
 
-When references fall into clades, species, or plasmid families, pass `group_by = seq_groups(by = ..., order = ...)` to `layout_sequences()` and widen the inter-clade spacing with `coord_chord(group_gap = ...)`.
+When references fall into clades, species, or plasmid families, pass `group_by = seq_groups(by = ..., order = ...)` and `group_gap = ...` to `layout_sequences()` to widen inter-clade spacing.
 
 Three lightweight helpers complete grouped chord layouts:
 

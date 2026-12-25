@@ -28,7 +28,7 @@ ggchord(refs, aes(seq_id = seq_id, length = length)) +
   ) +
   geom_seq(linewidth = 1.4) +
   layout_track("signal", side = "outside", thickness = 6, gap = 2.5) +
-  geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal, track = "signal", inherit.aes = FALSE) +
+  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal, track = "signal", inherit.aes = FALSE) +
   scale_for(scale_y_continuous("Signal"), tracks = "signal", by = "ring") +
   geom_seq_label(aes(label = seq_id)) +
   scale_seq_continuous(guide = "none") +

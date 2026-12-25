@@ -25,4 +25,5 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   scale_shape_identity() +
   geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = two_tone_df, shape = two_tone, thickness = 4.5) +
   geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1) +
-  coord_collinear(row_gap = 18, fit = "labels")
+  layout_sequences(gap = 18) +
+  coord_collinear(fit = "labels")

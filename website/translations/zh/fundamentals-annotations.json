@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c6201ee55de1f2531cf823730b1257cb0f889f781919d500c80c935e9faa8a5d",
+  "source_sha256": "9ddcbb12beed8da1756b280c414884c666b78f8d8bfb5fc854d97c176a29c290",
   "blocks": {
     "0": {
       "source_sha256": "8cc0097def7b8063918e1b91b6a1cb4a74357704a547bdb1370d90eb324b2e2d",
@@ -17,9 +17,10 @@
       "translation": "所有特征图层（`geom_gene()`、`geom_feature()`、`geom_primer()`、`geom_site()`）均支持 `position` 策略，在保持 `start..end` 坐标丝毫不差的前提下以毫米为单位排布图形：\n"
     },
     "3": {
-      "source_sha256": "597370707060c164e3b43876adc38d1718a6a3ceb8c5939b260b0d95ab309659",
+      "source_sha256": "40266bcce573edb52e77f4994034de889fec967d4ce7adeab6a126b4d47abc60",
       "status": "reviewed",
-      "translation": "| 位置策略函数 | 适用场景 | 所需映射（如有） |\n"
+      "source_for_review": "| Position helper | When to use it | Key control argument / aesthetic |\n",
+      "translation": "| 位置策略函数 | 适用场景 | 关键控制参数 / 美学 |\n"
     },
     "4": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
@@ -27,29 +28,34 @@
       "translation": "| --- | --- | --- |\n"
     },
     "5": {
-      "source_sha256": "77c19c1d070d5ba40c8e60799b309fc1301127e7935621485659cdb02a8496bc",
+      "source_sha256": "bbd06ced5f901b4deb4100a7766cc4a98d4089b0ef9969d1bea234a286919c4f",
       "status": "reviewed",
-      "translation": "| `position_lanes()` | 在骨架一侧自动将重叠区间排入互不碰撞的轨道 | 可选 `position_lane` 固定特定行 |\n"
+      "source_for_review": "| `position_lanes()` | Automatically pack overlapping intervals into non-colliding lanes on one side | Optional `lane` or `priority` argument |\n",
+      "translation": "| `position_lanes()` | 在骨架一侧自动将重叠区间排入互不碰撞的轨道 | 可选 `lane` 或 `priority` 参数 |\n"
     },
     "6": {
-      "source_sha256": "ad2720314ad46a7db07f4cb77e65ffbd53e31cb6b6caa55b8df994cff93d3881",
+      "source_sha256": "9e317cd92b7ca69c38b2fd880a118128896fba2e9359ef35612dbab1b2c4421b",
       "status": "reviewed",
-      "translation": "| `position_lanes_strand()` | 将 `+` 链特征置于正侧、`-` 链特征置于负侧 | `strand` |\n"
+      "source_for_review": "| `position_lanes_strand()` | Place `+` strand features on the positive side and `-` strand features on the negative side | `strand` aesthetic |\n",
+      "translation": "| `position_lanes_strand()` | 将 `+` 链特征置于正侧、`-` 链特征置于负侧 | `strand` 美学 |\n"
     },
     "7": {
-      "source_sha256": "1067decd000234148bdbd0d74604c0c1eb5f6a4de8367e84a81e432779c9d118",
+      "source_sha256": "c1d20ba42a25ce6087001d4f8d7ce47e4520db5e99126196c2f11e028ce76350",
       "status": "reviewed",
-      "translation": "| `position_lanes_group(levels = ...)` | 按类别分层堆叠（如 CDS 与 tRNA 分开） | `position_group` |\n"
+      "source_for_review": "| `position_lanes_group(by = ..., levels = ...)` | Stack features in distinct category bands (e.g. CDS vs. tRNA) | `by` column or formula |\n",
+      "translation": "| `position_lanes_group(by = ..., levels = ...)` | 按类别分层堆叠（如 CDS 与 tRNA 分开） | `by` 列或公式 |\n"
     },
     "8": {
-      "source_sha256": "6b4b18c25aadc7c4a593e1714184d95abfd8d0e900e6ec025aa3810db77839a0",
+      "source_sha256": "4fb408dd2b653faf1c864c81eaf3b5f9a5ba28ad274d8ab3467183a137f3f82b",
       "status": "reviewed",
-      "translation": "| `position_lanes_manual()` | 按一基道号手动指定轨道（允许保留空道） | `position_lane` |\n"
+      "source_for_review": "| `position_lanes_manual(lane = ...)` | Assign explicit 1-based lane numbers (leaving empty lanes if desired) | `lane` column or formula |\n",
+      "translation": "| `position_lanes_manual(lane = ...)` | 按一基道号手动指定轨道（允许保留空道） | `lane` 列或公式 |\n"
     },
     "9": {
-      "source_sha256": "82526900242b08381dabf4c00efba2d7a5cb23a3f4e77a6b5148cc975a76e1f2",
+      "source_sha256": "3e984ffc183d3ded9c0e129813c6ea2b47eadbc19aa67ccdaf16d2dee16f6dde",
       "status": "reviewed",
-      "translation": "| `position_offset(offset = ...)` | 将整个图层（或指定序列/链）固定偏移若干毫米 | 可选 `position_offset` |\n"
+      "source_for_review": "| `position_offset(offset = ...)` | Shift an entire layer, named sequences, or per-unit rows by a signed mm offset | Scalar, named vector, or `offset` column/formula |\n",
+      "translation": "| `position_offset(offset = ...)` | 将整个图层、指定序列或逐单元行按带符号毫米值偏移 | 标量、命名向量或 `offset` 列/公式 |\n"
     },
     "10": {
       "source_sha256": "2bd9802731e8dd28c5da130c4e8418b2dad26406f868fa37be632023f8109b2a",
@@ -117,9 +123,10 @@
       "translation": "| `\"negative\"` | `\"below\"` / `\"bottom\"` | `\"inside\"` | `\"left\"` |\n"
     },
     "24": {
-      "source_sha256": "8c92fd58177a79e46467930133830b5b565e8b247e9030273898277be09655f6",
+      "source_sha256": "40a3533c31c85f9517ebe62b54f9b50cda59e34aa4052c2f2bd1a8c774a071c1",
       "status": "reviewed",
-      "translation": "许多物理尺寸参数（如 `offset`、`thickness`、`width`、`radius`、`angular_gap`）都属于**灵活参数**：你可以传入单个标量（`offset = 4`）、按 `seq_id` 命名的向量（`offset = c(A = 4, B = -2)`），或在分链特征层中按生物链命名（`offset = c(\"+\" = 3, \"-\" = -3)`）。\n"
+      "source_for_review": "Many physical arguments (`offset`, `thickness`, `width`, `radius`, `gap`) are **flexible parameters**: you may supply a single scalar (`offset = 4`), a vector named by `seq_id` (`offset = c(A = 4, B = -2)`), or for strand-aware feature layers a vector named by biological strand (`offset = c(\"+\" = 3, \"-\" = -3)`).\n",
+      "translation": "许多物理尺寸参数（如 `offset`、`thickness`、`width`、`radius`、`gap`）都属于**灵活参数**：你可以传入单个标量（`offset = 4`）、按 `seq_id` 命名的向量（`offset = c(A = 4, B = -2)`），或在分链特征层中按生物链命名（`offset = c(\"+\" = 3, \"-\" = -3)`）。\n"
     },
     "25": {
       "source_sha256": "01a28093429382793bf53e12eae06143cc72a2d0ffaf8cae98acda8c3fe011c5",

@@ -19,7 +19,7 @@ gradient <- base +
 # @step gradient plot gradient
 
 binned <- base +
-  geom_track_point(aes(seq_id = seq_id, x = pos, y = value, size = value), data = signal, id = "signal") +
+  geom_track_point(aes(seq_id = seq_id, pos = pos, y = value, size = value), data = signal, id = "signal") +
   scale_size_binned(name = "Signal", limits = c(0, 10), breaks = c(3, 7),
                     guide = guide_bins(show.limits = TRUE))
 # @step binned plot binned

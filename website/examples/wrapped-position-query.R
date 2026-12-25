@@ -4,11 +4,7 @@ library(dplyr)
 fragment <- c(CDS = "ATGAGCGAATCCAAGGCCGTCTCC")
 source <- data.frame(row_id = "CDS", seq_id = "OQ646790.1", start = 11006, strand = "+")
 alignment <- as_ggchord_alignment(fragment, alphabet = "DNA", source_data = source)
-letters <- ggchord(
-  alignment_cells(alignment),
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-) +
+letters <- ggchord(alignment_cells(alignment)) +
   geom_grid(representation = "text") +
   layout_grid(columns_per_line = 12) +
   coord_grid()

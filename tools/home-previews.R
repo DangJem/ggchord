@@ -11,21 +11,22 @@ home_relationship <- function(view, names_layer) {
 home_chord <- home_relationship("chord",
   flagship_cases$chord$sequence_labels(size = 3.75, offset = 12)) +
   coord_chord(
-    start_angle = 50, fit = "manual", xlim = c(-1.43, 1.20), ylim = c(-1.46, 1.14),
-    angular_gap = 21.6,
+    start_angle = -40, fit = "manual", xlim = c(-1.43, 1.20), ylim = c(-1.46, 1.14),
     curvature = setNames(c(0, 1, -0.65, 0.75), names(flagship_cases$chord$sequence_colours)),
     radius = setNames(c(1.08, 0.82, 1.18, 1.02), names(flagship_cases$chord$sequence_colours))
   )
 home_collinear <- home_relationship("collinear",
   geom_seq_label(aes(label = seq_id), anchor = "start", size = 3.45, hjust = 1,
     label_layout = label_fixed(orientation = "horizontal", offset_along = -1.2, offset = 0))) +
-  coord_collinear(align = "center", row_gap = 16, xlim = c(-2.18, 1.50), fit = "labels", clip = "off")
+  layout_sequences(gap = 16) +
+  coord_collinear(align = "center", xlim = c(-2.18, 1.50), fit = "labels", clip = "off")
 home_radial <- home_relationship("radial", flagship_cases$radial$spoke_labels(size = 3.55)) +
-  coord_spokes(start_angle = 45, inner_radius = 0.27, fit = "manual",
+  coord_spokes(start_angle = -45, inner_radius = 0.27, fit = "manual",
     xlim = c(-3.10, 2.85), ylim = c(-2.85, 2.75), clip = "off")
 home_sankey <- home_relationship("sankey",
   flagship_cases$sankey$sequence_labels(size = 3.35)) +
-  coord_sankey(column_gap = 58, row_gap = 5, fit = "labels", clip = "off") +
+  layout_sequences(gap = 5) +
+  coord_sankey(column_gap = 58, fit = "labels", clip = "off") +
   theme(plot.margin = margin(13, 10, 12, 10))
 home_circular <- flagship_cases$circular$map
 home_circular_rings <- flagship_cases[["circular-rings"]]$ring_overview +
@@ -63,12 +64,12 @@ home_fusion <- with(flagship_cases$fusion, {
   compact_areas$ymin[compact_areas$panel == "zoom"] <- 0.16
   compact_areas$ymax[compact_areas$panel == "bases"] <- 0.145
   compact_linear <- linear +
-    layout_sequences(orientation = study$orientation) +
-    coord_collinear(row_gap = 12, align = "center", fit = "manual", clip = "off",
+    layout_sequences(orientation = study$orientation, gap = 12) +
+    coord_collinear(align = "center", fit = "manual", clip = "off",
       xlim = c(-1.73, 1.31), ylim = c(-0.85, 0.10))
   compact_sankey <- sankey +
-    layout_sequences(orientation = study$orientation) +
-    coord_sankey(axis = "x", column_gap = 18, row_gap = 8, fit = "labels", clip = "off")
+    layout_sequences(orientation = study$orientation, gap = 8) +
+    coord_sankey(axis = "x", column_gap = 18, fit = "labels", clip = "off")
   draw_fusion(panel_layout = compact_areas, linear_view = compact_linear, sankey_view = compact_sankey,
     zoom_gap = 18, zoom_top = 0.48, zoom_axis_offset = 0.8, residue_size = 4.15,
     legend_title = "Links")

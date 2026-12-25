@@ -1,5 +1,5 @@
 {
-  "source_sha256": "63bb8b97d20058b3387c482d757a3c4fd8c1ddcf48530c5861115f6584964ff2",
+  "source_sha256": "bbe9acfad9f7968dc9156cc56960d67854d112b519e50d7849c5ed5ad6e4d777",
   "blocks": {
     "0": {
       "source_sha256": "608419fcde726b114bb5cbe6f2dc39afabcd987056ae898bb9ee6bb55aa34380",
@@ -82,19 +82,22 @@
       "translation": "| `interval_signal` | `seq_id start end` | `value value_unit` | 窗口观测，不等同于窗口内残基数。 |\n"
     },
     "17": {
-      "source_sha256": "af7bc3caa9d15124cf27f61bde68412d62e8f5107f9e405a41e9d45ca79c58bc",
+      "source_sha256": "87ea592cfb5a40f84cea6c9c67174174b387cc1ceefa2c3a9bd886b7c494966a",
       "status": "reviewed",
-      "translation": "| `residue` | `seq_id pos letter alphabet` | `instance_id` | 每个来源位置一个非空位字符。 |\n"
+      "source_for_review": "| `residue` | `seq_id pos letter` | `instance_id` | One nongap symbol per source position; pass `alphabet` as a layer parameter when needed. |\n",
+      "translation": "| `residue` | `seq_id pos letter` | `instance_id` | 每个来源位置一个非空位字符；按需将 `alphabet` 作为图层参数传入。 |\n"
     },
     "18": {
-      "source_sha256": "67481a36b51855a656a69d6106856caef1e5c100ee30906f6845c30e6625e63d",
+      "source_sha256": "fae8a785675e6aca2d7db17aa3bf1f16b3703f7d1d0024b1a905e5a079d5a4ef",
       "status": "reviewed",
-      "translation": "| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit strand source_scope` | 局部列不表示同源关系。 |\n"
+      "source_for_review": "| `grid` | `seq_id pos letter` | `instance_id source_pos strand` | Local grid positions; pass `alphabet` / `gap_chars` / `aligned` as layer parameters when needed. |\n",
+      "translation": "| `grid` | `seq_id pos letter` | `instance_id source_pos strand` | 局部网格位置；按需将 `alphabet` / `gap_chars` / `aligned` 作为图层参数传入。 |\n"
     },
     "19": {
-      "source_sha256": "9784e2d5fce3b1dcd3bcb970b2f59d438cee7cf3bcd306d72998ecc8c29c7de0",
+      "source_sha256": "1387e755ed60356dccbff974842cc0cf7e3878c9d88135e3e153cb6790b6124a",
       "status": "reviewed",
-      "translation": "| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | 行列交点各一个单元，空位无来源位置。 |\n"
+      "source_for_review": "| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | Prepared by `as_ggchord_alignment()`; one cell per row and column, with `pos = NA` on gaps. |\n",
+      "translation": "| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | 由 `as_ggchord_alignment()` 生成；行列交点各一个单元，空位处 `pos = NA`。 |\n"
     },
     "20": {
       "source_sha256": "e4f9001f551742fc6009b9d62e1c013d262666625bdfbc1f024ebb75e0b34c9f",
@@ -117,9 +120,10 @@
       "translation": "点连接和区间连接均可用 `row_id` 和 `row_id2` 选择 Grid 行，用 `instance_id` 和 `instance_id2` 区分重复展示，或用 `panel_path` 和 `panel_path2` 指定 Fusion 面板。同一 Fusion 面板内，`facet` 和 `facet2` 接收由分面值组成的命名列表。这些选择字段定位显示目标，不会新增来源。\n"
     },
     "24": {
-      "source_sha256": "2768a4e55dab37ca84a1d013a417ef80c76ceebe665e39c0c2679a237589ab79",
+      "source_sha256": "afe19549d7fdf7bce659bcdc8d56016d73375c0b7ac944407862948a92fef4c8",
       "status": "reviewed",
-      "translation": "信号表的 `value_unit` 为非空的观测单位字符串或 `NA`，与轨道高度无关。Grid 中的 `display_col` 和 `display_row` 是几何保留字段。只有比对允许出现空位：每个 `-` 或 `.` 都保留所在列，且 `pos = NA`。\n"
+      "source_for_review": "On a signal table, `value_unit` is a nonempty measurement unit or `NA`, not a track height. On a Grid, `display_col` and `display_row` are reserved for geometry. Gap characters (default `\"-\"` and `\".\"`) keep their grid column and receive `pos = NA` when ungapped source coordinates are derived.\n",
+      "translation": "信号表的 `value_unit` 为非空的观测单位字符串或 `NA`，与轨道高度无关。Grid 中的 `display_col` 和 `display_row` 是几何保留字段。缺口字符（默认 `\"-\"` 与 `\".\"`）保留所在网格列，并在推导去缺口来源坐标时记为 `pos = NA`。\n"
     },
     "25": {
       "source_sha256": "d71f043b8335bf1513f544b83b2c87a55bd2548937543eafebb394debd78c922",

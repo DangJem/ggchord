@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c3687ce4f3402b14dd32fd76c8bb69dbb76aada17cbf1cea18b38188d8462db5",
+  "source_sha256": "aaaf691a8b6cb90d24b83e231a2479767e4288b08a54bb81b71822171b6a43fb",
   "blocks": {
     "0": {
       "source_sha256": "d4139b8fbb1aeb42af9a227122badfc246353324c8c0dd139b719fb1cefc43ec",
@@ -47,9 +47,10 @@
       "translation": "- **短调控标记**（RBS、操纵基因、起始密码子）可用 `shape = \"block\"` 或中点符号（`shape = \"diamond\"`、`\"circle\"`）保持辨识度。\n"
     },
     "11": {
-      "source_sha256": "8ff5c0d2ac7789b9f93adebe192a7ec5ec1323f0482dd00684670e18a9bf9104",
+      "source_sha256": "e902a2f87e93cc2ec378dcbb4ea00ff7d24bc408d972a57d2b363f0b9792bd2d",
       "status": "reviewed",
-      "translation": "- **优先级分道**：使用 `position = position_lanes(side = \"inside\", order = \"priority\")` 并映射 `aes(position_priority = end - start + 1)`，即可让长基因稳居贴近骨架的外侧轨道、短重叠元件整齐向内排布——这正是[pUC19 质粒图谱](case-circular.md)采用的做法。\n"
+      "source_for_review": "- **Priority lane packing**: pass `position = position_lanes(side = \"inside\", order = \"priority\", priority = ~ end - start + 1)` so long genes occupy the outer-most inner lane while shorter overlapping elements pack neatly inward — the exact technique used in the [pUC19 plasmid map](case-circular.md).\n",
+      "translation": "- **优先级分道**：使用 `position = position_lanes(side = \"inside\", order = \"priority\", priority = ~ end - start + 1)`，即可让长基因稳居贴近骨架的外侧轨道、短重叠元件整齐向内排布——这正是[pUC19 质粒图谱](case-circular.md)采用的做法。\n"
     },
     "12": {
       "source_sha256": "a51dce2e6e594218724a9d98f5d113cb1214543d8882425d2d6a8bbe1f56e1f8",

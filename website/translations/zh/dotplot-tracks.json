@@ -1,5 +1,5 @@
 {
-  "source_sha256": "81ba4bbd981c69670b2623f4af31d69827d1ce07727591a236602b1d066a25ca",
+  "source_sha256": "b43f24edfd2a319d19d9569e7896bb1ce1a906c42a4499c1aa1dc0084d561d51",
   "blocks": {
     "0": {
       "source_sha256": "2cb2e1c7280dadf8675f01da5b0413e464ba9aba49f4bc51ad738ac62bb595f5",
@@ -22,9 +22,10 @@
       "translation": "## 用 `ggchord_fusion()` 为点阵图挂载边际定量轨带 {#marginal-tracks}\n"
     },
     "5": {
-      "source_sha256": "842705d00511bd8843b182e851455c870638724955ce821f7e51cf25ca6c4b94",
+      "source_sha256": "652a1a214505a8932769a2396eba11074df110d3df80d9f6c95e55bc1b7cd40d",
       "status": "reviewed",
-      "translation": "在架构设计上，`coord_dotplot()` 是纯粹的双轴比较画布，直接接受 `geom_dotplot_point()` 与 `geom_dotplot_segment()` 图层。当需要在点阵图上方或侧边挂载边际定量轨带（如 GC%、基因密度或覆盖度）时，使用 **`ggchord_fusion()`** 与 **`layout_fusion_grid()`** 将一条精简的 `coord_collinear()` 轨带面板与 `coord_dotplot()` 面板组合在一起即可：\n"
+      "source_for_review": "By design, `coord_dotplot()` is a two-axis comparison canvas that accepts `geom_dotplot_point()` and `geom_dotplot_segment()` (as well as `geom_link_line()` and `geom_link_ribbon()`) directly. Whenever you want a marginal quantitative track (GC%, gene density, or coverage) stacked cleanly above or beside a dot plot, compose a slim `coord_collinear()` track panel together with your `coord_dotplot()` panel using **`ggchord_fusion()`** and **`layout_fusion_grid()`**:\n",
+      "translation": "在架构设计上，`coord_dotplot()` 是双轴比较画布，直接接受 `geom_dotplot_point()` 与 `geom_dotplot_segment()`（以及 `geom_link_line()` 与 `geom_link_ribbon()`）图层。当需要在点阵图上方或侧边挂载边际定量轨带（如 GC%、基因密度或覆盖度）时，使用 **`ggchord_fusion()`** 与 **`layout_fusion_grid()`** 将一条精简的 `coord_collinear()` 轨带面板与 `coord_dotplot()` 面板组合在一起即可：\n"
     },
     "7": {
       "source_sha256": "966756031de5f3be4d979759fbbe6dba2c71b87d19cf2e9e65893e90ae90eb61",

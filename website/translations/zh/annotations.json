@@ -1,5 +1,5 @@
 {
-  "source_sha256": "23b5468c7030635ad8356701d301491a6768eaa79e71849beca325ca5ba5cdf7",
+  "source_sha256": "5e37c13a2f797061d9ea0e4b145dd05835b89410207ce8612f46471632c9097b",
   "blocks": {
     "0": {
       "source_sha256": "82d1a3ef1fb9cb7f6efc0da834b63c08f458f9012655fd2ea78ff49987425b1a",
@@ -57,24 +57,28 @@
       "translation": "四条 1,200 bp 平行骨架并列展示了六种专用位置助手：\n"
     },
     "12": {
-      "source_sha256": "aaffd1d58283b510fadf6bb357ab0cf43872440f1a578baae26d6639244a894f",
+      "source_sha256": "ae2c846e4937db70533be1e461c5d9d6a1989d91e5b57bb57c1e26f3486c46f9",
       "status": "reviewed",
-      "translation": "- **`position_lanes_frame()`** 将六个阅读框（`+1..+3`、`-1..-3`）固定映射到独立轨道；\n"
+      "source_for_review": "- **`position_lanes_frame()`** maps six reading frames (`+1..+3`, `-1..-3`) supplied via `frame` onto fixed lanes.\n",
+      "translation": "- **`position_lanes_frame()`** 将通过 `frame` 传入的六个阅读框（`+1..+3`、`-1..-3`）固定映射到独立轨道；\n"
     },
     "13": {
-      "source_sha256": "5be247b4a9bb47d5c22c96c30458601a3ece0e09c32796f5e8d934d287aa8bb3",
+      "source_sha256": "641ae8109af3b861b542d9829961540a4e537ff8a480db6405e56f16799a3c06",
       "status": "reviewed",
-      "translation": "- **`position_lanes_transcript()`** 让共享 `position_unit`（`transcript_id`）的外显子齐平排在同一转录本行；\n"
+      "source_for_review": "- **`position_lanes_transcript()`** keeps exons sharing a `unit` column (`transcript_id`) on one isoform lane.\n",
+      "translation": "- **`position_lanes_transcript()`** 让共享 `unit` 列（`transcript_id`）的外显子齐平排在同一转录本行；\n"
     },
     "14": {
-      "source_sha256": "603d6f47661f4db3a2b20a6bac17d30f107979ad97614bcd2a6b491e14989c54",
+      "source_sha256": "b29b0268ae4707c29cba0532fee92dd6d3e3454503445d0cd5796c5b7315fc74",
       "status": "reviewed",
-      "translation": "- **`position_lanes_group()`** 按有序分组（`Core` 与 `Accessory`）划分车道区块；\n"
+      "source_for_review": "- **`position_lanes_group()`** partitions features by `by` into ordered lane blocks (`Core` vs. `Accessory`).\n",
+      "translation": "- **`position_lanes_group()`** 通过 `by` 按有序分组（`Core` 与 `Accessory`）划分车道区块；\n"
     },
     "15": {
-      "source_sha256": "52d2c853e2c1107e4a9922eb9c76e91800ff5f97b92655c8ee5a0f6fb3cdd28b",
+      "source_sha256": "b20d075e3a23529b6235780a0767f27260f5247d97ef1672b40b2a806d71d520",
       "status": "reviewed",
-      "translation": "- **`position_lanes_manual()`** 遵守显式 `position_lane`，**`position_follow()`** 让结构域高亮自动贴附到指定特征层，**`position_spread()`** 则在不改 `pos` 的前提下散开密集位点。\n"
+      "source_for_review": "- **`position_lanes_manual()`** honours an explicit `lane` column, **`position_follow()`** locks domain highlights onto the resolved position of a named feature layer, and **`position_spread()`** separates tight point sites without mutating `pos`.\n",
+      "translation": "- **`position_lanes_manual()`** 遵守显式 `lane` 列，**`position_follow()`** 让结构域高亮自动贴附到指定特征层，**`position_spread()`** 则在不改 `pos` 的前提下散开密集位点。\n"
     },
     "17": {
       "source_sha256": "6a66a8a2b2ff355147758490493095fda164e41c4aeaf5974a0d4eb51c70ceb2",

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "bed063b24436d2d35debf1860c6b97b44075ba760af75031e9271f6b92d64a35",
+  "source_sha256": "e4cd154b6c75b3fb27e181df711a1704a6300013a1525a288c10be0175fc1669",
   "blocks": {
     "0": {
       "source_sha256": "1e675d9db2dc6c4b426bbc86efe5a6fde354c526f00815bea1934fa86dd260f1",
@@ -67,9 +67,10 @@
       "translation": "## 按真实物理尺寸预览、诊断与保存 {#export}\n"
     },
     "14": {
-      "source_sha256": "5cc1840b5d7090957f330c8107703891db5db1110dcfbc01ac24e20dacc1dcba",
+      "source_sha256": "3bc02b4c57d7df81d3eb27909bab78bd1e700d78e1bc2637da97a8c740b75c72",
       "status": "reviewed",
-      "translation": "由于分道厚度（`thickness`）、间距（`row_gap`、`offset`）和标签避让框（`label_repel()`）均按**真实毫米尺寸**计算，随意拖拽 RStudio 绘图窗格并不能代表最终出版尺寸下的排布效果。正式出图建议遵循三步闭环：\n"
+      "source_for_review": "Because lane widths (`thickness`), gaps (`gap`, `offset`), and label collision boxes (`label_repel()`) are computed in **real millimetres**, resizing an interactive RStudio plot pane does *not* re-run label packing cleanly for final publication dimensions. Always adopt this three-step finish for real figures:\n",
+      "translation": "由于分道厚度（`thickness`）、间距（`gap`、`offset`）和标签避让框（`label_repel()`）均按**真实毫米尺寸**计算，随意拖拽 RStudio 绘图窗格并不能代表最终出版尺寸下的排布效果。正式出图建议遵循三步闭环：\n"
     },
     "15": {
       "source_sha256": "b7fce2dd5772ac4cbf364812fa4f35b38164e5415e7ce7c1d231b2bc9d0acdb3",

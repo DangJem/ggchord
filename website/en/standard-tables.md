@@ -35,13 +35,7 @@ p + coord_chord()
 p + coord_spokes()
 p + coord_sankey()
 cells <- as_ggchord_grid(raw, alphabet = "DNA")
-ggchord(
-  data = cells,
-  mapping = aes(
-    seq_id = seq_id, row_id = row_id, column = column,
-    pos = pos, letter = letter, alphabet = alphabet
-  )
-) +
+ggchord(cells) +
   geom_seq(aes(seq_id = seq_id, length = length), data = ref, shape = "none", inherit.aes = FALSE) +
   geom_grid() +
   geom_feature(
@@ -77,9 +71,9 @@ Scientific IDs are strings. Reference ID and length are never missing. Coordinat
 | `interval_link` | `seq_id start end seq_id2 start2 end2` | `strand strand2 direction identity_pct alignment_length` | Order each end independently. Identity is a percentage, not a fraction. |
 | `point_signal` | `seq_id pos` | `value value_unit` | Map a numerical measurement or choose an explicit statistic. |
 | `interval_signal` | `seq_id start end` | `value value_unit` | A window observation, not the count of its residues. |
-| `residue` | `seq_id pos letter alphabet` | `instance_id` | One nongap symbol per source position. |
-| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit strand source_scope` | Local columns do not assert homology. |
-| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | One cell per row and column. A gap has no source position. |
+| `residue` | `seq_id pos letter` | `instance_id` | One nongap symbol per source position; pass `alphabet` as a layer parameter when needed. |
+| `grid` | `seq_id pos letter` | `instance_id source_pos strand` | Local grid positions; pass `alphabet` / `gap_chars` / `aligned` as layer parameters when needed. |
+| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | Prepared by `as_ggchord_alignment()`; one cell per row and column, with `pos = NA` on gaps. |
 | `window` | `instance_id seq_id start end` | `orientation` | One unique display instance per window. |
 
 ## Keep identities separate {#identity}
@@ -88,7 +82,7 @@ A repeated A–B–A view has two references and three `instance_id` values. A s
 
 For either link shape, use `row_id` and `row_id2` to select Grid rows, `instance_id` and `instance_id2` for repeated displays, or `panel_path` and `panel_path2` for Fusion panels. Within a Fusion panel, `facet` and `facet2` accept named lists of facet values. These selectors address a display, not a new source.
 
-On a signal table, `value_unit` is a nonempty measurement unit or `NA`, not a track height. On a Grid, `display_col` and `display_row` are reserved for geometry. Only an alignment can have gaps: each `-` or `.` keeps its column and has `pos = NA`.
+On a signal table, `value_unit` is a nonempty measurement unit or `NA`, not a track height. On a Grid, `display_col` and `display_row` are reserved for geometry. Gap characters (default `"-"` and `"."`) keep their grid column and receive `pos = NA` when ungapped source coordinates are derived.
 
 Use `data_report()` for input lineage. In a layout export, check `stage_status` before using a layer’s geometry. A position query returns `x` and `y` for the display, not replacements for `seq_id` and `pos`. Inspect `status` and `reason` when a position cannot be resolved.
 

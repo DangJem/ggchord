@@ -15,7 +15,7 @@ base <- ggchord(reference, aes(seq_id = seq_id, length = length)) +
 ggchord_fusion(list(
   chord = base + coord_chord() + labs(title = "Chord"),
   rows = base + coord_collinear() + labs(title = "Collinear"),
-  spokes = base + coord_spokes(start_angle = 90, fit = "labels") + labs(title = "Spokes"),
+  spokes = base + coord_spokes(fit = "labels") + labs(title = "Spokes"),
   columns = base + coord_sankey() + labs(title = "Sankey")
 )) +
   layout_fusion_grid(ncol = 2)

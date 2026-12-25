@@ -35,13 +35,7 @@ p + coord_chord()
 p + coord_spokes()
 p + coord_sankey()
 cells <- as_ggchord_grid(raw, alphabet = "DNA")
-ggchord(
-  data = cells,
-  mapping = aes(
-    seq_id = seq_id, row_id = row_id, column = column,
-    pos = pos, letter = letter, alphabet = alphabet
-  )
-) +
+ggchord(cells) +
   geom_seq(aes(seq_id = seq_id, length = length), data = ref, shape = "none", inherit.aes = FALSE) +
   geom_grid() +
   geom_feature(
@@ -77,9 +71,9 @@ ggchord(
 | `interval_link` | `seq_id start end seq_id2 start2 end2` | `strand strand2 direction identity_pct alignment_length` | 两端各自有序。一致性为百分数，不是比例小数。 |
 | `point_signal` | `seq_id pos` | `value value_unit` | 映射数值观测或显式指定统计。 |
 | `interval_signal` | `seq_id start end` | `value value_unit` | 窗口观测，不等同于窗口内残基数。 |
-| `residue` | `seq_id pos letter alphabet` | `instance_id` | 每个来源位置一个非空位字符。 |
-| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit strand source_scope` | 局部列不表示同源关系。 |
-| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | 行列交点各一个单元，空位无来源位置。 |
+| `residue` | `seq_id pos letter` | `instance_id` | 每个来源位置一个非空位字符；按需将 `alphabet` 作为图层参数传入。 |
+| `grid` | `seq_id pos letter` | `instance_id source_pos strand` | 局部网格位置；按需将 `alphabet` / `gap_chars` / `aligned` 作为图层参数传入。 |
+| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | 由 `as_ggchord_alignment()` 生成；行列交点各一个单元，空位处 `pos = NA`。 |
 | `window` | `instance_id seq_id start end` | `orientation` | 每个窗口须有独立显示实例。 |
 
 ## 区分三类身份 {#identity}
@@ -88,7 +82,7 @@ A–B–A 视图只有两条参考，使用三个 `instance_id`。同一来源�
 
 点连接和区间连接均可用 `row_id` 和 `row_id2` 选择 Grid 行，用 `instance_id` 和 `instance_id2` 区分重复展示，或用 `panel_path` 和 `panel_path2` 指定 Fusion 面板。同一 Fusion 面板内，`facet` 和 `facet2` 接收由分面值组成的命名列表。这些选择字段定位显示目标，不会新增来源。
 
-信号表的 `value_unit` 为非空的观测单位字符串或 `NA`，与轨道高度无关。Grid 中的 `display_col` 和 `display_row` 是几何保留字段。只有比对允许出现空位：每个 `-` 或 `.` 都保留所在列，且 `pos = NA`。
+信号表的 `value_unit` 为非空的观测单位字符串或 `NA`，与轨道高度无关。Grid 中的 `display_col` 和 `display_row` 是几何保留字段。缺口字符（默认 `"-"` 与 `"."`）保留所在网格列，并在推导去缺口来源坐标时记为 `pos = NA`。
 
 用 `data_report()` 追溯输入记录。使用布局导出的图层几何前，先检查 `stage_status`。位置查询返回的 `x` 和 `y` 是显示坐标，不能替代 `seq_id` 和 `pos`。若无法定位，可查阅 `status` 和 `reason`。
 

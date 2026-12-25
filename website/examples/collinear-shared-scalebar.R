@@ -16,4 +16,5 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1) +
   annotation_seq_scalebar(length = 200, label = "200 bp", location = "bottomright") +
   scale_seq_continuous("Position (bp)", guide = guide_seq_axis(placement = "shared")) +
-  coord_collinear(align = "start", row_gap = 16, fit = "labels")
+  layout_sequences(gap = 16) +
+  coord_collinear(align = "start", fit = "labels")

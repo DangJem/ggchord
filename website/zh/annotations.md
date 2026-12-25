@@ -17,10 +17,10 @@
 
 四条 1,200 bp 平行骨架并列展示了六种专用位置助手：
 
-- **`position_lanes_frame()`** 将六个阅读框（`+1..+3`、`-1..-3`）固定映射到独立轨道；
-- **`position_lanes_transcript()`** 让共享 `position_unit`（`transcript_id`）的外显子齐平排在同一转录本行；
-- **`position_lanes_group()`** 按有序分组（`Core` 与 `Accessory`）划分车道区块；
-- **`position_lanes_manual()`** 遵守显式 `position_lane`，**`position_follow()`** 让结构域高亮自动贴附到指定特征层，**`position_spread()`** 则在不改 `pos` 的前提下散开密集位点。
+- **`position_lanes_frame()`** 将通过 `frame` 传入的六个阅读框（`+1..+3`、`-1..-3`）固定映射到独立轨道；
+- **`position_lanes_transcript()`** 让共享 `unit` 列（`transcript_id`）的外显子齐平排在同一转录本行；
+- **`position_lanes_group()`** 通过 `by` 按有序分组（`Core` 与 `Accessory`）划分车道区块；
+- **`position_lanes_manual()`** 遵守显式 `lane` 列，**`position_follow()`** 让结构域高亮自动贴附到指定特征层，**`position_spread()`** 则在不改 `pos` 的前提下散开密集位点。
 
 {{example:positions-lanes-gallery}}
 

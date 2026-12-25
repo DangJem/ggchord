@@ -8,7 +8,7 @@
 
 {{example:order-orientation}}
 
-在不同坐标系中，`layout_sequences()` 都通过 `seq_groups()` 传递共享分组：在弦图、共线性图、辐条图和桑基图中对应 `group_gap`，搭配 `coord_circular(rings = "groups")` 和 `layout_ring()` 时则形成同心多环。在弦图或辐条图中，可按序列名称设置 `radius`、`curvature` 和 `angular_gap`；对照[按名称指定半径的例子](parameters.md#scalar)可逐项观察变化。
+在不同坐标系中，`layout_sequences()` 还统一控制序列间距（`gap`）、不连续窗口间距（`segment_gap`）以及通过 `seq_groups()` 传递的共享分组（在弦图、共线性图、辐条图和桑基图中对应 `group_gap`，搭配 `coord_circular(rings = "groups")` 和 `layout_ring()` 时则形成同心多环）。在弦图或辐条图中，可在坐标系按序列名称设置 `radius` 和 `curvature`（在 `layout_sequences()` 中设置 `gap`）；对照[按名称指定半径的例子](parameters.md#scalar)可逐项观察变化。
 
 ## 用等长的行比较区间占比 {#length}
 

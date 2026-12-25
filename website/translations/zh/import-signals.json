@@ -1,5 +1,5 @@
 {
-  "source_sha256": "92a71b7ea21710e0635ae9e469d50dd965f2c7c476717ed260fe63c398196dca",
+  "source_sha256": "d4ac64c4a34fedca709a28393f43ab15167596a2bd4516f1020acacec353803e",
   "blocks": {
     "0": {
       "source_sha256": "7ef0f248eecaf723037e4dd408595c1b82945763bf4c4f8798327f71c1ed6e88",
@@ -22,9 +22,10 @@
       "translation": "## 绘制实测信号 {#display}\n"
     },
     "6": {
-      "source_sha256": "cb88a6fbd601fba70e177a190e30b735a0e3abc3c665914717e4e9b76d2c7456",
+      "source_sha256": "48dce3f9ae62d699dcaa31cc135f56c86e6fe85d5661ec83e63ee827ec803994",
       "status": "reviewed",
-      "translation": "绘制覆盖整个区间的柱时，中点映射到 `x`，闭区间长度映射到 `width`，实测值映射到 `y`。连续色带则把实测值映射到 `fill`。在数值轴或色键上注明单位。[共享轨带](tracks.md)示范折线与柱如何使用同一数值标度。BigWig 通过[可选的 rtracklayer 读取器](../../man/read_bigwig.Rd)得到相同的核心字段。文件里缺少的区间可能原本就没有测量值。\n"
+      "source_for_review": "For interval bars, map the midpoint to `pos`, the inclusive length to `width`, and the measurement to `y`. For a continuous colour strip map the measurement to `fill`. Label the value axis or colour key with its units. A [shared track](tracks.md) places a line and bars on the same scale. BigWig supplies the same core fields through [the optional rtracklayer reader](../../man/read_bigwig.Rd). A gap in a BigWig can mean a value was never supplied.\n",
+      "translation": "绘制覆盖整个区间的柱时，中点映射到 `pos`，闭区间长度映射到 `width`，实测值映射到 `y`。连续色带则把实测值映射到 `fill`。在数值轴或色键上注明单位。[共享轨带](tracks.md)示范折线与柱如何使用同一数值标度。BigWig 通过[可选的 rtracklayer 读取器](../../man/read_bigwig.Rd)得到相同的核心字段。文件里缺少的区间可能原本就没有测量值。\n"
     },
     "7": {
       "source_sha256": "678a5b994d82f627a9cfe67d646f7c4cb07d304576816b9890ccb6b6a67e004a",

@@ -30,4 +30,5 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   scale_colour_sequence(name = "Genome") +
   scale_for(scale_fill_strand(name = "Strand"), layers = "genes") +
   scale_for(scale_fill_identity_pct(name = "Identity (%)"), layers = "hits") +
-  coord_chord(angular_gap = 8, fit = "labels")
+  layout_sequences(gap = 8) +
+  coord_chord(fit = "labels")

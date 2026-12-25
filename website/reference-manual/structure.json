@@ -590,7 +590,7 @@
       "example_fixtures": []
     },
     "coord_chord": {
-      "usage": "coord_chord(\n  start_angle = 0,\n  direction = \"counterclockwise\",\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  angular_gap = NULL,\n  radius = NULL,\n  curvature = NULL,\n  group_gap = NULL\n)",
+      "usage": "coord_chord(\n  start_angle = 0,\n  direction = \"counterclockwise\",\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  radius = NULL,\n  curvature = NULL\n)",
       "arguments": [
         [
           "start_angle"
@@ -617,16 +617,10 @@
           "..."
         ],
         [
-          "angular_gap"
-        ],
-        [
           "radius"
         ],
         [
           "curvature"
-        ],
-        [
-          "group_gap"
         ]
       ],
       "roles": [],
@@ -649,15 +643,13 @@
         "clip": "\"on\"",
         "fit": "\"geometry\"",
         "...": "",
-        "angular_gap": "NULL",
         "radius": "NULL",
-        "curvature": "NULL",
-        "group_gap": "NULL"
+        "curvature": "NULL"
       },
       "example_fixtures": []
     },
     "coord_circular": {
-      "usage": "coord_circular(\n  start_angle = 0,\n  direction = \"clockwise\",\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  angular_gap = NULL,\n  radius = NULL,\n  rings = \"single\",\n  group_gap = NULL\n)",
+      "usage": "coord_circular(\n  start_angle = 0,\n  direction = \"clockwise\",\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  radius = NULL,\n  rings = \"single\"\n)",
       "arguments": [
         [
           "start_angle"
@@ -684,20 +676,14 @@
           "..."
         ],
         [
-          "angular_gap"
-        ],
-        [
           "radius"
         ],
         [
           "rings"
-        ],
-        [
-          "group_gap"
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id, start, end, strand, fill = type),\n    data = subset(genes, seq_id == \"A\")\n  ) +\n  coord_circular(angular_gap = 12)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id, start, end, strand, fill = type),\n    data = subset(genes, seq_id == \"A\")\n  ) +\n  layout_sequences(gap = 12) +\n  coord_circular()",
       "related": [
         "geom_seq",
         "geom_gene",
@@ -715,15 +701,13 @@
         "clip": "\"on\"",
         "fit": "\"geometry\"",
         "...": "",
-        "angular_gap": "NULL",
         "radius": "NULL",
-        "rings": "\"single\"",
-        "group_gap": "NULL"
+        "rings": "\"single\""
       },
       "example_fixtures": []
     },
     "coord_collinear": {
-      "usage": "coord_collinear(\n  axis = \"x\",\n  ratio = NULL,\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  row_gap = NULL,\n  segment_gap = NULL,\n  align = NULL,\n  anchor = NULL,\n  curvature = NULL\n)",
+      "usage": "coord_collinear(\n  axis = \"x\",\n  ratio = NULL,\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  align = NULL,\n  anchor = NULL,\n  curvature = NULL\n)",
       "arguments": [
         [
           "axis"
@@ -750,12 +734,6 @@
           "..."
         ],
         [
-          "row_gap"
-        ],
-        [
-          "segment_gap"
-        ],
-        [
           "align"
         ],
         [
@@ -766,7 +744,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  layout_sequences(orientation = c(A = 1, B = -1)) +\n  coord_collinear(axis = \"x\", row_gap = 8)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  layout_sequences(orientation = c(A = 1, B = -1)) +\n  layout_sequences(gap = 8) +\n  coord_collinear(axis = \"x\")",
       "related": [
         "layout_sequences",
         "suggest_sequence_layout",
@@ -782,8 +760,6 @@
         "clip": "\"on\"",
         "fit": "\"geometry\"",
         "...": "",
-        "row_gap": "NULL",
-        "segment_gap": "NULL",
         "align": "NULL",
         "anchor": "NULL",
         "curvature": "NULL"
@@ -791,7 +767,7 @@
       "example_fixtures": []
     },
     "coord_spokes": {
-      "usage": "coord_spokes(\n  start_angle = 0,\n  direction = \"clockwise\",\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  inner_radius = NULL,\n  curvature = NULL,\n  group_gap = NULL\n)",
+      "usage": "coord_spokes(\n  start_angle = 0,\n  direction = \"clockwise\",\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  inner_radius = NULL,\n  curvature = NULL\n)",
       "arguments": [
         [
           "start_angle"
@@ -822,9 +798,6 @@
         ],
         [
           "curvature"
-        ],
-        [
-          "group_gap"
         ]
       ],
       "roles": [],
@@ -845,13 +818,12 @@
         "fit": "\"geometry\"",
         "...": "",
         "inner_radius": "NULL",
-        "curvature": "NULL",
-        "group_gap": "NULL"
+        "curvature": "NULL"
       },
       "example_fixtures": []
     },
     "coord_sankey": {
-      "usage": "coord_sankey(\n  axis = \"y\",\n  ratio = NULL,\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  row_gap = NULL,\n  column_gap = NULL,\n  curvature = NULL,\n  group_gap = NULL\n)",
+      "usage": "coord_sankey(\n  axis = \"y\",\n  ratio = NULL,\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\",\n  ...,\n  column_gap = NULL,\n  curvature = NULL\n)",
       "arguments": [
         [
           "axis"
@@ -878,16 +850,10 @@
           "..."
         ],
         [
-          "row_gap"
-        ],
-        [
           "column_gap"
         ],
         [
           "curvature"
-        ],
-        [
-          "group_gap"
         ]
       ],
       "roles": [],
@@ -907,10 +873,8 @@
         "clip": "\"on\"",
         "fit": "\"geometry\"",
         "...": "",
-        "row_gap": "NULL",
         "column_gap": "NULL",
-        "curvature": "NULL",
-        "group_gap": "NULL"
+        "curvature": "NULL"
       },
       "example_fixtures": []
     },
@@ -956,7 +920,7 @@
       "example_fixtures": []
     },
     "coord_grid": {
-      "usage": "coord_grid(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip = \"on\")",
+      "usage": "coord_grid(\n  ratio = 1,\n  xlim = NULL,\n  ylim = NULL,\n  expand = FALSE,\n  clip = \"on\",\n  fit = \"geometry\"\n)",
       "arguments": [
         [
           "ratio"
@@ -972,6 +936,9 @@
         ],
         [
           "clip"
+        ],
+        [
+          "fit"
         ]
       ],
       "roles": [],
@@ -987,8 +954,9 @@
         "ratio": "1",
         "xlim": "NULL",
         "ylim": "NULL",
-        "expand": "TRUE",
-        "clip": "\"on\""
+        "expand": "FALSE",
+        "clip": "\"on\"",
+        "fit": "\"geometry\""
       },
       "example_fixtures": []
     },
@@ -1135,7 +1103,7 @@
         ]
       ],
       "roles": [],
-      "examples": "signal <- data.frame(\n  seq_id = \"A\", pos = rep(c(25, 65), times = 2),\n  sample = rep(c(\"Low signal\", \"High signal\"), each = 2),\n  value = c(2, 4, 30, 60)\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  layout_track(\"signal\", thickness = 14) +\n  geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal, track = \"signal\") +\n  scale_for(scale_y_continuous(), tracks = \"signal\", by = \"panel\") +\n  scale_seq_continuous(guide = guide_seq_axis(side = \"negative\")) +\n  coord_collinear() +\n  facet_grid(cols = vars(sample))",
+      "examples": "signal <- data.frame(\n  seq_id = \"A\", pos = rep(c(25, 65), times = 2),\n  sample = rep(c(\"Low signal\", \"High signal\"), each = 2),\n  value = c(2, 4, 30, 60)\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  layout_track(\"signal\", thickness = 14) +\n  geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal, track = \"signal\") +\n  scale_for(scale_y_continuous(), tracks = \"signal\", by = \"panel\") +\n  scale_seq_continuous(guide = guide_seq_axis(side = \"negative\")) +\n  coord_collinear() +\n  facet_grid(cols = vars(sample))",
       "related": [
         "facet_wrap",
         "ggchord_fusion",
@@ -1165,7 +1133,7 @@
       ]
     },
     "layout_sequences": {
-      "usage": "layout_sequences(\n  order = NULL,\n  orientation = 1,\n  length_mode = \"proportional\",\n  windows = NULL,\n  group_by = NULL\n)",
+      "usage": "layout_sequences(\n  order = NULL,\n  orientation = 1,\n  length_mode = \"proportional\",\n  windows = NULL,\n  group_by = NULL,\n  gap = NULL,\n  group_gap = NULL,\n  segment_gap = NULL\n)",
       "arguments": [
         [
           "order"
@@ -1181,10 +1149,19 @@
         ],
         [
           "group_by"
+        ],
+        [
+          "gap"
+        ],
+        [
+          "group_gap"
+        ],
+        [
+          "segment_gap"
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nwindows <- data.frame(seq_id = \"A\", start = 1, end = 500, window_id = \"w1\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  layout_sequences(\n    order = c(\"B\", \"A\"), orientation = c(A = 1, B = -1)\n  ) +\n  coord_collinear(row_gap = 8, align = \"center\")\n\nw <- data.frame(instance_id = c(\"A_left\", \"A_right\"),\n                seq_id = \"A\", start = c(1, 501), end = c(500, 1000),\n                row_id = \"A_split\")\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  layout_sequences(windows = w) +\n  coord_collinear(segment_gap = 3)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear(curvature = c(A = 0.6, B = -0.4))",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nwindows <- data.frame(seq_id = \"A\", start = 1, end = 500, window_id = \"w1\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  layout_sequences(\n    order = c(\"B\", \"A\"), orientation = c(A = 1, B = -1), gap = 8\n  ) +\n  coord_collinear(align = \"center\")\n\nw <- data.frame(instance_id = c(\"A_left\", \"A_right\"),\n                seq_id = \"A\", start = c(1, 501), end = c(500, 1000),\n                row_id = \"A_split\")\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  layout_sequences(windows = w, segment_gap = 3) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear(curvature = c(A = 0.6, B = -0.4))",
       "related": [
         "layout_dotplot",
         "suggest_sequence_layout",
@@ -1200,7 +1177,10 @@
         "orientation": "1",
         "length_mode": "\"proportional\"",
         "windows": "NULL",
-        "group_by": "NULL"
+        "group_by": "NULL",
+        "gap": "NULL",
+        "group_gap": "NULL",
+        "segment_gap": "NULL"
       },
       "example_fixtures": []
     },
@@ -1331,7 +1311,7 @@
       "example_fixtures": []
     },
     "geom_seq": {
-      "usage": "geom_seq(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  shape = \"auto\",\n  thickness = 1,\n  arrow = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_seq(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  shape = \"auto\",\n  thickness = 1,\n  arrow = NULL,\n  topology = NULL,\n  seq_unit = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1359,6 +1339,12 @@
         ],
         [
           "arrow"
+        ],
+        [
+          "topology"
+        ],
+        [
+          "seq_unit"
         ],
         [
           "na.rm"
@@ -1396,6 +1382,8 @@
         "shape": "\"auto\"",
         "thickness": "1",
         "arrow": "NULL",
+        "topology": "NULL",
+        "seq_unit": "NULL",
         "na.rm": "FALSE",
         "show.legend": "NA",
         "inherit.aes": "TRUE",
@@ -1404,7 +1392,7 @@
       "example_fixtures": []
     },
     "geom_seq_arrow": {
-      "usage": "geom_seq_arrow(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  arrow = grid::arrow(length = grid::unit(2, \"mm\"), type = \"closed\"),\n  marker_at = NULL,\n  marker_count = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_seq_arrow(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  arrow = grid::arrow(length = grid::unit(2, \"mm\"), type = \"closed\"),\n  marker_at = NULL,\n  marker_count = NULL,\n  topology = NULL,\n  seq_unit = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1432,6 +1420,12 @@
         ],
         [
           "marker_count"
+        ],
+        [
+          "topology"
+        ],
+        [
+          "seq_unit"
         ],
         [
           "na.rm"
@@ -1466,6 +1460,8 @@
         "arrow": "grid::arrow(length = grid::unit(2, \"mm\"), type = \"closed\")",
         "marker_at": "NULL",
         "marker_count": "NULL",
+        "topology": "NULL",
+        "seq_unit": "NULL",
         "na.rm": "FALSE",
         "show.legend": "NA",
         "inherit.aes": "TRUE",
@@ -1720,7 +1716,7 @@
       "roles": [
         "`colour, linewidth, linetype, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ndisplay_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), seq_id = \"A\",\n  start = c(1, 600), end = c(300, 1000), row_id = \"A\"\n)\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  layout_sequences(windows = display_windows) +\n  geom_seq() +\n  geom_seq_break(shape = \"double_slash\", size = c(A = 2, A_right = 4)) +\n  coord_collinear(segment_gap = 3)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ndisplay_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), seq_id = \"A\",\n  start = c(1, 600), end = c(300, 1000), row_id = \"A\"\n)\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  layout_sequences(windows = display_windows, segment_gap = 3) +\n  geom_seq() +\n  geom_seq_break(shape = \"double_slash\", size = c(A = 2, A_right = 4)) +\n  coord_collinear()",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -3060,7 +3056,7 @@
         "`colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "seqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(100, 80))\n\npoints <- data.frame(seq_id = \"A\", pos = 30, seq_id2 = \"B\", pos2 = 45)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_line(aes(seq_id, pos, seq_id2, pos2), data = points) +\n  coord_chord()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = points, route = \"straight\",\n    position = position_offset_ends(offset = 2, offset2 = -2)\n  ) +\n  coord_collinear()\n\nbranches <- data.frame(\n  seq_id = \"A\", pos = 30, seq_id2 = \"B\", pos2 = c(15, 45, 65)\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = branches, route = \"shared\", corridor_width = 2\n  ) +\n  coord_chord()\n\naligned <- as_ggchord_alignment(c(A = \"A-CGU\", B = \"AGCUU\"), alphabet = \"RNA\")\nsource_pair <- data.frame(seq_id = \"A\", pos = 1, seq_id2 = \"A\", pos2 = 3)\ncolumn_pair <- data.frame(seq_id = \"B\", pos = 2, seq_id2 = \"B\", pos2 = 5)\n\nggchord(aligned) +\n  geom_grid() +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = source_pair, route = \"arc\", coord_space = \"source\",\n    colour = \"#187B77\"\n  ) +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = column_pair, route = \"arc\", coord_space = \"column\",\n    colour = \"#A2583B\"\n  ) +\n  coord_grid()\n\nwrapped <- as_ggchord_alignment(\n  c(A = \"A-CGUACGUU\", B = \"AGCUUAG-CU\"), alphabet = \"RNA\"\n)\nsource_link <- data.frame(seq_id = \"A\", pos = 3, seq_id2 = \"B\", pos2 = 2)\ncolumn_link <- data.frame(seq_id = \"A\", pos = 7, seq_id2 = \"B\", pos2 = 10)\n\nggchord(wrapped) +\n  geom_grid() +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = source_link, route = \"straight\", coord_space = \"source\",\n    colour = \"#135754\", linewidth = .9\n  ) +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = column_link, route = \"curve\", coord_space = \"column\",\n    colour = \"#884726\", linewidth = .9\n  ) +\n  layout_grid(columns_per_line = 5, row_gap = 9) +\n  scale_fill_residue(\"RNA\") +\n  coord_grid()\n\noverview <- ggchord(\n  seqs[seqs$seq_id == \"A\", ],\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_seq() +\n  coord_collinear()\nmapped <- as_ggchord_alignment(\n  c(C = \"AC-GT\"), alphabet = \"DNA\",\n  source_data = data.frame(row_id = \"C\", start = 8, strand = \"+\", source_length = 20)\n)\ndetail <- ggchord(mapped) +\n  geom_grid() +\n  scale_fill_residue(\"DNA\") +\n  coord_grid()\nmatch <- data.frame(\n  seq_id = \"A\", pos = 30, panel_path = \"overview\",\n  seq_id2 = \"C\", pos2 = 10, panel_path2 = \"detail\"\n)\n\nareas <- data.frame(\n  panel = c(\"overview\", \"detail\"),\n  xmin = c(.09, .20), xmax = c(.91, .52),\n  ymin = c(.62, .20), ymax = c(.85, .45)\n)\n\nggchord_fusion(list(overview = overview, detail = detail)) +\n  layout_fusion(areas) +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2,\n        panel_path = panel_path, panel_path2 = panel_path2),\n    data = match, route = \"curve\", colour = \"#187B77\", linewidth = .9\n  )",
+      "examples": "seqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(100, 80))\n\npoints <- data.frame(seq_id = \"A\", pos = 30, seq_id2 = \"B\", pos2 = 45)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_line(aes(seq_id, pos, seq_id2, pos2), data = points) +\n  coord_chord()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = points, route = \"straight\",\n    position = position_offset_ends(offset = 2, offset2 = -2)\n  ) +\n  coord_collinear()\n\nbranches <- data.frame(\n  seq_id = \"A\", pos = 30, seq_id2 = \"B\", pos2 = c(15, 45, 65)\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = branches, route = \"shared\", corridor_width = 2\n  ) +\n  coord_chord()\n\naligned <- as_ggchord_alignment(c(A = \"A-CGU\", B = \"AGCUU\"), alphabet = \"RNA\")\nsource_pair <- data.frame(seq_id = \"A\", pos = 1, seq_id2 = \"A\", pos2 = 3)\ncolumn_pair <- data.frame(seq_id = \"B\", pos = 2, seq_id2 = \"B\", pos2 = 5)\n\nggchord(aligned) +\n  geom_grid() +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = source_pair, route = \"arc\", coord_space = \"source\",\n    colour = \"#187B77\"\n  ) +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = column_pair, route = \"arc\", coord_space = \"column\",\n    colour = \"#A2583B\"\n  ) +\n  coord_grid()\n\nwrapped <- as_ggchord_alignment(\n  c(A = \"A-CGUACGUU\", B = \"AGCUUAG-CU\"), alphabet = \"RNA\"\n)\nsource_link <- data.frame(seq_id = \"A\", pos = 3, seq_id2 = \"B\", pos2 = 2)\ncolumn_link <- data.frame(seq_id = \"A\", pos = 7, seq_id2 = \"B\", pos2 = 10)\n\nggchord(wrapped) +\n  geom_grid() +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = source_link, route = \"straight\", coord_space = \"source\",\n    colour = \"#135754\", linewidth = .9\n  ) +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2),\n    data = column_link, route = \"curve\", coord_space = \"column\",\n    colour = \"#884726\", linewidth = .9\n  ) +\n  layout_grid(columns_per_line = 5, gap = 9) +\n  scale_fill_residue(\"RNA\") +\n  coord_grid()\n\noverview <- ggchord(\n  seqs[seqs$seq_id == \"A\", ],\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_seq() +\n  coord_collinear()\nmapped <- as_ggchord_alignment(\n  c(C = \"AC-GT\"), alphabet = \"DNA\",\n  source_data = data.frame(row_id = \"C\", start = 8, strand = \"+\", source_length = 20)\n)\ndetail <- ggchord(mapped) +\n  geom_grid() +\n  scale_fill_residue(\"DNA\") +\n  coord_grid()\nmatch <- data.frame(\n  seq_id = \"A\", pos = 30, panel_path = \"overview\",\n  seq_id2 = \"C\", pos2 = 10, panel_path2 = \"detail\"\n)\n\nareas <- data.frame(\n  panel = c(\"overview\", \"detail\"),\n  xmin = c(.09, .20), xmax = c(.91, .52),\n  ymin = c(.62, .20), ymax = c(.85, .45)\n)\n\nggchord_fusion(list(overview = overview, detail = detail)) +\n  layout_fusion(areas) +\n  geom_link_line(\n    aes(seq_id, pos, seq_id2, pos2,\n        panel_path = panel_path, panel_path2 = panel_path2),\n    data = match, route = \"curve\", colour = \"#187B77\", linewidth = .9\n  )",
       "related": [
         "geom_link_ribbon",
         "coord_chord",
@@ -3166,7 +3162,7 @@
         "`fill_from, fill_to`",
         "`group`"
       ],
-      "examples": "seqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(100, 80))\n\nlink <- data.frame(\n  seq_id = \"A\", start = 20, end = 45, seq_id2 = \"B\", start2 = 10, end2 = 35\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = link\n  ) +\n  coord_chord()\n\noriented <- transform(link, strand = \"+\", strand2 = \"-\",\n  from = \"Query\", to = \"Subject\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2,\n        strand = strand, strand2 = strand2,\n        fill_from = from, fill_to = to),\n    data = oriented, route = \"straight\", fill_mode = \"endpoint\", tip = \"to\"\n  ) +\n  ggplot2::scale_fill_manual(\n    name = \"Ribbon end\", aesthetics = c(\"fill_from\", \"fill_to\"),\n    values = c(Query = \"#187B77\", Subject = \"#A2583B\")\n  ) +\n  coord_collinear()\n\nlocal_match <- data.frame(\n  seq_id = \"A\", start = 20, end = 30,\n  seq_id2 = \"A\", start2 = 60, end2 = 75\n)\n\nggchord(\n  seqs[seqs$seq_id == \"A\", ],\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_seq_arrow() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = local_match, route = \"curve\"\n  ) +\n  coord_collinear()\n\nbranches <- data.frame(\n  seq_id = \"A\", start = 20, end = 35,\n  seq_id2 = \"B\", start2 = c(8, 42), end2 = c(21, 55)\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = branches, route = \"shared\", corridor_width = 2\n  ) +\n  coord_chord()\n\naligned <- as_ggchord_alignment(c(A = \"AC-GTAACGT\", B = \"AGCTA-GC-T\"), \"DNA\")\nsource_match <- data.frame(\n  seq_id = \"A\", start = 2, end = 3, seq_id2 = \"B\", start2 = 2, end2 = 4\n)\ncolumn_match <- data.frame(\n  seq_id = \"A\", start = 6, end = 8, seq_id2 = \"B\", start2 = 7, end2 = 10\n)\n\nggchord(aligned) +\n  geom_grid() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = source_match, coord_space = \"source\", fill = \"#187B77\"\n  ) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = column_match, coord_space = \"column\", route = \"straight\",\n    fill = \"#A2583B\"\n  ) +\n  layout_grid(columns_per_line = 5, row_gap = 10) +\n  scale_fill_residue(\"DNA\") +\n  coord_grid()\n\noverview <- ggchord(\n  seqs[seqs$seq_id == \"A\", ],\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_seq() +\n  coord_collinear()\nmapped <- as_ggchord_alignment(\n  c(C = \"AC-GT\"), alphabet = \"DNA\",\n  source_data = data.frame(row_id = \"C\", start = 8, strand = \"+\", source_length = 20)\n)\ndetail <- ggchord(mapped) +\n  geom_grid() +\n  scale_fill_residue(\"DNA\") +\n  coord_grid()\nmatch <- data.frame(\n  seq_id = \"A\", start = 20, end = 45, panel_path = \"overview\",\n  seq_id2 = \"C\", start2 = 8, end2 = 10, panel_path2 = \"detail\"\n)\n\nareas <- data.frame(\n  panel = c(\"overview\", \"detail\"),\n  xmin = c(.09, .20), xmax = c(.91, .52),\n  ymin = c(.62, .20), ymax = c(.85, .45)\n)\n\nggchord_fusion(list(overview = overview, detail = detail)) +\n  layout_fusion(areas) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2,\n        panel_path = panel_path, panel_path2 = panel_path2),\n    data = match, route = \"curve\", fill = \"#187B77\", alpha = .45\n  )",
+      "examples": "seqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(100, 80))\n\nlink <- data.frame(\n  seq_id = \"A\", start = 20, end = 45, seq_id2 = \"B\", start2 = 10, end2 = 35\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = link\n  ) +\n  coord_chord()\n\noriented <- transform(link, strand = \"+\", strand2 = \"-\",\n  from = \"Query\", to = \"Subject\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2,\n        strand = strand, strand2 = strand2,\n        fill_from = from, fill_to = to),\n    data = oriented, route = \"straight\", fill_mode = \"endpoint\", tip = \"to\"\n  ) +\n  ggplot2::scale_fill_manual(\n    name = \"Ribbon end\", aesthetics = c(\"fill_from\", \"fill_to\"),\n    values = c(Query = \"#187B77\", Subject = \"#A2583B\")\n  ) +\n  coord_collinear()\n\nlocal_match <- data.frame(\n  seq_id = \"A\", start = 20, end = 30,\n  seq_id2 = \"A\", start2 = 60, end2 = 75\n)\n\nggchord(\n  seqs[seqs$seq_id == \"A\", ],\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_seq_arrow() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = local_match, route = \"curve\"\n  ) +\n  coord_collinear()\n\nbranches <- data.frame(\n  seq_id = \"A\", start = 20, end = 35,\n  seq_id2 = \"B\", start2 = c(8, 42), end2 = c(21, 55)\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = branches, route = \"shared\", corridor_width = 2\n  ) +\n  coord_chord()\n\naligned <- as_ggchord_alignment(c(A = \"AC-GTAACGT\", B = \"AGCTA-GC-T\"), \"DNA\")\nsource_match <- data.frame(\n  seq_id = \"A\", start = 2, end = 3, seq_id2 = \"B\", start2 = 2, end2 = 4\n)\ncolumn_match <- data.frame(\n  seq_id = \"A\", start = 6, end = 8, seq_id2 = \"B\", start2 = 7, end2 = 10\n)\n\nggchord(aligned) +\n  geom_grid() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = source_match, coord_space = \"source\", fill = \"#187B77\"\n  ) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = column_match, coord_space = \"column\", route = \"straight\",\n    fill = \"#A2583B\"\n  ) +\n  layout_grid(columns_per_line = 5, gap = 10) +\n  scale_fill_residue(\"DNA\") +\n  coord_grid()\n\noverview <- ggchord(\n  seqs[seqs$seq_id == \"A\", ],\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_seq() +\n  coord_collinear()\nmapped <- as_ggchord_alignment(\n  c(C = \"AC-GT\"), alphabet = \"DNA\",\n  source_data = data.frame(row_id = \"C\", start = 8, strand = \"+\", source_length = 20)\n)\ndetail <- ggchord(mapped) +\n  geom_grid() +\n  scale_fill_residue(\"DNA\") +\n  coord_grid()\nmatch <- data.frame(\n  seq_id = \"A\", start = 20, end = 45, panel_path = \"overview\",\n  seq_id2 = \"C\", start2 = 8, end2 = 10, panel_path2 = \"detail\"\n)\n\nareas <- data.frame(\n  panel = c(\"overview\", \"detail\"),\n  xmin = c(.09, .20), xmax = c(.91, .52),\n  ymin = c(.62, .20), ymax = c(.85, .45)\n)\n\nggchord_fusion(list(overview = overview, detail = detail)) +\n  layout_fusion(areas) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2,\n        panel_path = panel_path, panel_path2 = panel_path2),\n    data = match, route = \"curve\", fill = \"#187B77\", alpha = .45\n  )",
       "related": [
         "geom_link_line",
         "stat_link_bundle",
@@ -3467,7 +3463,7 @@
       "example_fixtures": []
     },
     "geom_residue": {
-      "usage": "geom_residue(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  representation = \"tile_text\",\n  overflow = NULL,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_residue(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  alphabet = NULL,\n  representation = \"tile_text\",\n  overflow = NULL,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3486,6 +3482,9 @@
         ],
         [
           "pair_member"
+        ],
+        [
+          "alphabet"
         ],
         [
           "representation"
@@ -3507,14 +3506,14 @@
         ]
       ],
       "roles": [
-        "`x, y`",
-        "`label`",
+        "`seq_id, pos`",
+        "`letter`",
         "`fill`",
         "`cell_colour, cell_linewidth`",
         "`alpha`",
         "`colour, size, family, fontface, lineheight`"
       ],
-      "examples": "ring <- c(R = \"ACGTACTGATCGTACGGTACAACGATGACTGA\")\nggchord(\n  data.frame(seq_id = \"R\", length = nchar(ring)),\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_seq() +\n  geom_residue(data = as_ggchord_residues(ring, \"DNA\")) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()\n\nreads <- c(A = \"ACGTACTGATCG\", B = \"GTACAACGATGA\", C = \"GCTATTCGACTG\")\nrefs <- data.frame(seq_id = names(reads), length = nchar(reads))\nbases <- as_ggchord_residues(reads, alphabet = \"DNA\")\npaths <- ggchord(refs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_residue(data = bases) +\n  scale_seq_continuous(guide = \"none\")\npaths + coord_chord(angular_gap = 12)\n\npaths + coord_collinear()\n\npaths + coord_spokes()\n\npair <- c(\"A\", \"B\")\nshared <- data.frame(\n  seq_id = \"A\", start = 3, end = 6,\n  seq_id2 = \"B\", start2 = 1, end2 = 4\n)\nggchord(\n  refs[refs$seq_id %in% pair, ],\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = shared, fill = \"#709AA6\", alpha = .55\n  ) +\n  geom_seq() +\n  geom_residue(data = bases[bases$seq_id %in% pair, ]) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_sankey(axis = \"x\")",
+      "examples": "ring <- c(R = \"ACGTACTGATCGTACGGTACAACGATGACTGA\")\nggchord(\n  data.frame(seq_id = \"R\", length = nchar(ring)),\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_seq() +\n  geom_residue(data = as_ggchord_residues(ring, \"DNA\")) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()\n\nreads <- c(A = \"ACGTACTGATCG\", B = \"GTACAACGATGA\", C = \"GCTATTCGACTG\")\nrefs <- data.frame(seq_id = names(reads), length = nchar(reads))\nbases <- as_ggchord_residues(reads, alphabet = \"DNA\")\npaths <- ggchord(refs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_residue(data = bases) +\n  scale_seq_continuous(guide = \"none\")\npaths + layout_sequences(gap = 12) + coord_chord()\n\npaths + coord_collinear()\n\npaths + coord_spokes()\n\npair <- c(\"A\", \"B\")\nshared <- data.frame(\n  seq_id = \"A\", start = 3, end = 6,\n  seq_id2 = \"B\", start2 = 1, end2 = 4\n)\nggchord(\n  refs[refs$seq_id %in% pair, ],\n  aes(seq_id = seq_id, length = length)\n) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = shared, fill = \"#709AA6\", alpha = .55\n  ) +\n  geom_seq() +\n  geom_residue(data = bases[bases$seq_id %in% pair, ]) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_sankey(axis = \"x\")",
       "related": [
         "as_ggchord_residues",
         "geom_seq",
@@ -3530,6 +3529,7 @@
         "position": "\"identity\"",
         "...": "",
         "pair_member": "NULL",
+        "alphabet": "NULL",
         "representation": "\"tile_text\"",
         "overflow": "NULL",
         "na.rm": "FALSE",
@@ -3540,7 +3540,7 @@
       "example_fixtures": []
     },
     "geom_residue_text": {
-      "usage": "geom_residue_text(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  overflow = \"hide\",\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_residue_text(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  alphabet = NULL,\n  overflow = \"hide\",\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3561,6 +3561,9 @@
           "pair_member"
         ],
         [
+          "alphabet"
+        ],
+        [
           "overflow"
         ],
         [
@@ -3577,8 +3580,8 @@
         ]
       ],
       "roles": [
-        "`x, y`",
-        "`label`",
+        "`seq_id, pos`",
+        "`letter`",
         "`fill`",
         "`cell_colour, cell_linewidth`",
         "`alpha`",
@@ -3599,6 +3602,7 @@
         "position": "\"identity\"",
         "...": "",
         "pair_member": "NULL",
+        "alphabet": "NULL",
         "overflow": "\"hide\"",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
@@ -3608,7 +3612,7 @@
       "example_fixtures": []
     },
     "geom_residue_tile": {
-      "usage": "geom_residue_tile(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_residue_tile(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  alphabet = NULL,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3629,6 +3633,9 @@
           "pair_member"
         ],
         [
+          "alphabet"
+        ],
+        [
           "na.rm"
         ],
         [
@@ -3642,8 +3649,8 @@
         ]
       ],
       "roles": [
-        "`x, y`",
-        "`label`",
+        "`seq_id, pos`",
+        "`letter`",
         "`fill`",
         "`cell_colour, cell_linewidth`",
         "`alpha`"
@@ -3663,6 +3670,7 @@
         "position": "\"identity\"",
         "...": "",
         "pair_member": "NULL",
+        "alphabet": "NULL",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
@@ -3671,7 +3679,7 @@
       "example_fixtures": []
     },
     "geom_grid": {
-      "usage": "geom_grid(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  representation = \"tile_text\",\n  overflow = \"tile\",\n  reference = NULL,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_grid(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  alphabet = NULL,\n  gap_chars = c(\"-\", \".\"),\n  aligned = NULL,\n  representation = \"tile_text\",\n  overflow = \"tile\",\n  reference = NULL,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3687,6 +3695,15 @@
         ],
         [
           "..."
+        ],
+        [
+          "alphabet"
+        ],
+        [
+          "gap_chars"
+        ],
+        [
+          "aligned"
         ],
         [
           "representation"
@@ -3711,8 +3728,8 @@
         ]
       ],
       "roles": [
-        "`x, y`",
-        "`label`",
+        "`seq_id, pos`",
+        "`letter`",
         "`fill`",
         "`cell_colour, cell_linewidth`",
         "`alpha`",
@@ -3736,6 +3753,9 @@
         "stat": "\"identity\"",
         "position": "\"identity\"",
         "...": "",
+        "alphabet": "NULL",
+        "gap_chars": "c(\"-\", \".\")",
+        "aligned": "NULL",
         "representation": "\"tile_text\"",
         "overflow": "\"tile\"",
         "reference": "NULL",
@@ -3809,13 +3829,13 @@
       ],
       "roles": [
         "`seq_id`",
-        "`x`",
+        "`pos`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`",
         "`start, end`"
       ],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\ngc_bins <- data.frame(seq_id = \"A\", pos = c(20, 50, 80), gc = c(.4, .5, .6))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track(aes(seq_id = seq_id, x = pos, y = gc), data = gc_bins, geom = \"line\") +\n  scale_y_continuous(name = \"GC\", limits = c(0, 1)) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\ngc_bins <- data.frame(seq_id = \"A\", pos = c(20, 50, 80), gc = c(.4, .5, .6))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track(aes(seq_id = seq_id, pos = pos, y = gc), data = gc_bins, geom = \"line\") +\n  scale_y_continuous(name = \"GC\", limits = c(0, 1)) +\n  coord_collinear()",
       "related": [
         "geom_track_line",
         "geom_track_col",
@@ -3895,12 +3915,12 @@
       ],
       "roles": [
         "`seq_id`",
-        "`x`",
+        "`pos`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_point(aes(seq_id = seq_id, x = pos, y = value), data = signal, size = 2) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_point(aes(seq_id = seq_id, pos = pos, y = value), data = signal, size = 2) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -3976,12 +3996,12 @@
       ],
       "roles": [
         "`seq_id`",
-        "`x`",
+        "`pos`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4058,12 +4078,12 @@
       ],
       "roles": [
         "`seq_id`",
-        "`x`",
+        "`pos`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_path(aes(seq_id = seq_id, x = pos, y = value), data = signal) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_path(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4140,12 +4160,12 @@
       ],
       "roles": [
         "`seq_id`",
-        "`x`",
+        "`pos`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_step(aes(seq_id = seq_id, x = pos, y = value), data = signal, direction = \"hv\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_step(aes(seq_id = seq_id, pos = pos, y = value), data = signal, direction = \"hv\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4222,12 +4242,12 @@
       ],
       "roles": [
         "`seq_id`",
-        "`x`",
+        "`pos`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal, width = 40) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal, width = 40) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4303,13 +4323,13 @@
         ]
       ],
       "roles": [
-        "`seq_id, x`",
+        "`seq_id, pos`",
         "`weight`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_bar(aes(seq_id = seq_id, x = pos), data = signal, width = 40) +\n  scale_y_continuous(name = \"Count\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_bar(aes(seq_id = seq_id, pos = pos), data = signal, width = 40) +\n  scale_y_continuous(name = \"Count\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4389,12 +4409,12 @@
       ],
       "roles": [
         "`seq_id`",
-        "`x`",
+        "`pos`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_area(aes(seq_id = seq_id, x = pos, y = value), data = signal, position = \"identity\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_area(aes(seq_id = seq_id, pos = pos, y = value), data = signal, position = \"identity\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4469,12 +4489,12 @@
       ],
       "roles": [
         "`seq_id`",
-        "`x`",
+        "`pos`",
         "`y`",
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_tile(aes(seq_id = seq_id, x = pos, y = value, fill = value), data = signal, width = 40, height = 0.5) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_tile(aes(seq_id = seq_id, pos = pos, y = value, fill = value), data = signal, width = 40, height = 0.5) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4738,13 +4758,19 @@
       "example_fixtures": []
     },
     "position_offset": {
-      "usage": "position_offset(offset = 0, side = \"auto\")",
+      "usage": "position_offset(\n  offset = 0,\n  side = \"auto\",\n  unit = NULL,\n  priority = NULL\n)",
       "arguments": [
         [
           "offset"
         ],
         [
           "side"
+        ],
+        [
+          "unit"
+        ],
+        [
+          "priority"
         ]
       ],
       "roles": [],
@@ -4757,12 +4783,14 @@
       "native": false,
       "defaults": {
         "offset": "0",
-        "side": "\"auto\""
+        "side": "\"auto\"",
+        "unit": "NULL",
+        "priority": "NULL"
       },
       "example_fixtures": []
     },
     "position_lanes": {
-      "usage": "position_lanes(\n  side = \"positive\",\n  clearance = 1,\n  lane_gap = NULL,\n  padding = 0,\n  collision = \"shape\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "usage": "position_lanes(\n  side = \"positive\",\n  clearance = 1,\n  lane_gap = NULL,\n  padding = 0,\n  collision = \"shape\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL,\n  unit = NULL,\n  lane = NULL,\n  priority = NULL,\n  offset = NULL\n)",
       "arguments": [
         [
           "side"
@@ -4787,6 +4815,18 @@
         ],
         [
           "collision_scope"
+        ],
+        [
+          "unit"
+        ],
+        [
+          "lane"
+        ],
+        [
+          "priority"
+        ],
+        [
+          "offset"
         ]
       ],
       "roles": [],
@@ -4805,13 +4845,20 @@
         "collision": "\"shape\"",
         "order": "\"source\"",
         "max_lanes": "Inf",
-        "collision_scope": "NULL"
+        "collision_scope": "NULL",
+        "unit": "NULL",
+        "lane": "NULL",
+        "priority": "NULL",
+        "offset": "NULL"
       },
       "example_fixtures": []
     },
     "position_lanes_group": {
-      "usage": "position_lanes_group(\n  levels = NULL,\n  side = \"positive\",\n  clearance = 1,\n  group_gap = 1,\n  lane_gap = NULL,\n  padding = 0,\n  overlap = \"separate\",\n  collision = \"shape\",\n  order = \"source\",\n  domain = \"plot\",\n  drop = FALSE,\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "usage": "position_lanes_group(\n  by = NULL,\n  levels = NULL,\n  side = \"positive\",\n  clearance = 1,\n  group_gap = 1,\n  lane_gap = NULL,\n  padding = 0,\n  overlap = \"separate\",\n  collision = \"shape\",\n  order = \"source\",\n  domain = \"plot\",\n  drop = FALSE,\n  max_lanes = Inf,\n  collision_scope = NULL,\n  unit = NULL,\n  lane = NULL,\n  priority = NULL,\n  offset = NULL\n)",
       "arguments": [
+        [
+          "by"
+        ],
         [
           "levels"
         ],
@@ -4850,10 +4897,22 @@
         ],
         [
           "collision_scope"
+        ],
+        [
+          "unit"
+        ],
+        [
+          "lane"
+        ],
+        [
+          "priority"
+        ],
+        [
+          "offset"
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nfeats <- data.frame(\n  seq_id = \"A\", start = c(15, 25, 60), end = c(45, 55, 85),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_feature(\n    aes(seq_id, start, end, fill = type, position_group = type),\n    data = feats,\n    position = position_lanes_group(levels = c(\"CDS\", \"tRNA\"))\n  ) +\n  scale_fill_feature_type() +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nfeats <- data.frame(\n  seq_id = \"A\", start = c(15, 25, 60), end = c(45, 55, 85),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_feature(\n    aes(seq_id, start, end, fill = type),\n    data = feats,\n    position = position_lanes_group(by = type, levels = c(\"CDS\", \"tRNA\"))\n  ) +\n  scale_fill_feature_type() +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -4861,6 +4920,7 @@
       ],
       "native": false,
       "defaults": {
+        "by": "NULL",
         "levels": "NULL",
         "side": "\"positive\"",
         "clearance": "1",
@@ -4873,13 +4933,20 @@
         "domain": "\"plot\"",
         "drop": "FALSE",
         "max_lanes": "Inf",
-        "collision_scope": "NULL"
+        "collision_scope": "NULL",
+        "unit": "NULL",
+        "lane": "NULL",
+        "priority": "NULL",
+        "offset": "NULL"
       },
       "example_fixtures": []
     },
     "position_lanes_manual": {
-      "usage": "position_lanes_manual(\n  side = \"positive\",\n  lane_pitch = NULL,\n  clearance = 1,\n  lane_gap = NULL\n)",
+      "usage": "position_lanes_manual(\n  lane = NULL,\n  side = \"positive\",\n  lane_pitch = NULL,\n  clearance = 1,\n  lane_gap = NULL,\n  unit = NULL,\n  priority = NULL\n)",
       "arguments": [
+        [
+          "lane"
+        ],
         [
           "side"
         ],
@@ -4891,10 +4958,16 @@
         ],
         [
           "lane_gap"
+        ],
+        [
+          "unit"
+        ],
+        [
+          "priority"
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nfeats <- data.frame(\n  seq_id = \"A\", start = c(20, 35), end = c(50, 65), lane = c(1, 3)\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_feature(\n    aes(seq_id, start, end, position_lane = lane),\n    data = feats,\n    position = position_lanes_manual()\n  ) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nfeats <- data.frame(\n  seq_id = \"A\", start = c(20, 35), end = c(50, 65), lane = c(1, 3)\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_feature(\n    aes(seq_id, start, end),\n    data = feats,\n    position = position_lanes_manual(lane = lane)\n  ) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -4902,15 +4975,18 @@
       ],
       "native": false,
       "defaults": {
+        "lane": "NULL",
         "side": "\"positive\"",
         "lane_pitch": "NULL",
         "clearance": "1",
-        "lane_gap": "NULL"
+        "lane_gap": "NULL",
+        "unit": "NULL",
+        "priority": "NULL"
       },
       "example_fixtures": []
     },
     "position_follow": {
-      "usage": "position_follow(layer, by = NULL, offset = 0)",
+      "usage": "position_follow(\n  layer,\n  by = NULL,\n  offset = 0,\n  unit = NULL,\n  priority = NULL\n)",
       "arguments": [
         [
           "layer"
@@ -4920,6 +4996,12 @@
         ],
         [
           "offset"
+        ],
+        [
+          "unit"
+        ],
+        [
+          "priority"
         ]
       ],
       "roles": [],
@@ -4933,12 +5015,14 @@
       "defaults": {
         "layer": "",
         "by": "NULL",
-        "offset": "0"
+        "offset": "0",
+        "unit": "NULL",
+        "priority": "NULL"
       },
       "example_fixtures": []
     },
     "position_lanes_strand": {
-      "usage": "position_lanes_strand(\n  clearance = 1,\n  lane_gap = 1,\n  padding = 0,\n  overlap = \"separate\",\n  neutral = \"center\",\n  bidirectional = \"center\",\n  collision = \"shape\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "usage": "position_lanes_strand(\n  clearance = 1,\n  lane_gap = 1,\n  padding = 0,\n  overlap = \"separate\",\n  neutral = \"center\",\n  bidirectional = \"center\",\n  collision = \"shape\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL,\n  unit = NULL,\n  lane = NULL,\n  priority = NULL,\n  offset = NULL\n)",
       "arguments": [
         [
           "clearance"
@@ -4969,6 +5053,18 @@
         ],
         [
           "collision_scope"
+        ],
+        [
+          "unit"
+        ],
+        [
+          "lane"
+        ],
+        [
+          "priority"
+        ],
+        [
+          "offset"
         ]
       ],
       "roles": [],
@@ -4989,13 +5085,20 @@
         "collision": "\"shape\"",
         "order": "\"source\"",
         "max_lanes": "Inf",
-        "collision_scope": "NULL"
+        "collision_scope": "NULL",
+        "unit": "NULL",
+        "lane": "NULL",
+        "priority": "NULL",
+        "offset": "NULL"
       },
       "example_fixtures": []
     },
     "position_lanes_transcript": {
-      "usage": "position_lanes_transcript(\n  side = \"positive\",\n  compact = FALSE,\n  clearance = 1,\n  lane_gap = NULL,\n  padding = 0,\n  collision = \"span\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "usage": "position_lanes_transcript(\n  unit = NULL,\n  side = \"positive\",\n  compact = FALSE,\n  clearance = 1,\n  lane_gap = NULL,\n  padding = 0,\n  collision = \"span\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL,\n  lane = NULL,\n  priority = NULL,\n  offset = NULL\n)",
       "arguments": [
+        [
+          "unit"
+        ],
         [
           "side"
         ],
@@ -5022,10 +5125,19 @@
         ],
         [
           "collision_scope"
+        ],
+        [
+          "lane"
+        ],
+        [
+          "priority"
+        ],
+        [
+          "offset"
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nexons <- data.frame(\n  seq_id = \"A\",\n  start = c(10, 45, 20, 60), end = c(30, 75, 40, 85),\n  tx = c(\"tx1\", \"tx1\", \"tx2\", \"tx2\")\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_feature(\n    aes(seq_id, start, end, fill = tx, position_unit = tx),\n    data = exons,\n    position = position_lanes_transcript()\n  ) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nexons <- data.frame(\n  seq_id = \"A\",\n  start = c(10, 45, 20, 60), end = c(30, 75, 40, 85),\n  tx = c(\"tx1\", \"tx1\", \"tx2\", \"tx2\")\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_feature(\n    aes(seq_id, start, end, fill = tx),\n    data = exons,\n    position = position_lanes_transcript(unit = tx)\n  ) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -5033,6 +5145,7 @@
       ],
       "native": false,
       "defaults": {
+        "unit": "NULL",
         "side": "\"positive\"",
         "compact": "FALSE",
         "clearance": "1",
@@ -5041,13 +5154,19 @@
         "collision": "\"span\"",
         "order": "\"source\"",
         "max_lanes": "Inf",
-        "collision_scope": "NULL"
+        "collision_scope": "NULL",
+        "lane": "NULL",
+        "priority": "NULL",
+        "offset": "NULL"
       },
       "example_fixtures": []
     },
     "position_lanes_frame": {
-      "usage": "position_lanes_frame(clearance = 1, lane_pitch = NULL, lane_gap = 1)",
+      "usage": "position_lanes_frame(\n  frame = NULL,\n  clearance = 1,\n  lane_pitch = NULL,\n  lane_gap = 1,\n  unit = NULL,\n  priority = NULL\n)",
       "arguments": [
+        [
+          "frame"
+        ],
         [
           "clearance"
         ],
@@ -5056,10 +5175,16 @@
         ],
         [
           "lane_gap"
+        ],
+        [
+          "unit"
+        ],
+        [
+          "priority"
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\norfs <- data.frame(\n  seq_id = \"A\", start = c(10, 25, 50), end = c(40, 65, 85),\n  strand = c(\"+\", \"-\", \"+\"), frame = c(1, -3, 2)\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand, position_frame = frame),\n    data = orfs,\n    position = position_lanes_frame()\n  ) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\norfs <- data.frame(\n  seq_id = \"A\", start = c(10, 25, 50), end = c(40, 65, 85),\n  strand = c(\"+\", \"-\", \"+\"), frame = c(1, -3, 2)\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = orfs,\n    position = position_lanes_frame(frame = frame)\n  ) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -5067,14 +5192,17 @@
       ],
       "native": false,
       "defaults": {
+        "frame": "NULL",
         "clearance": "1",
         "lane_pitch": "NULL",
-        "lane_gap": "1"
+        "lane_gap": "1",
+        "unit": "NULL",
+        "priority": "NULL"
       },
       "example_fixtures": []
     },
     "position_spread": {
-      "usage": "position_spread(\n  orientation = \"across\",\n  side = \"positive\",\n  max_displacement = 5,\n  padding = 0,\n  order = \"source\",\n  collision_scope = NULL\n)",
+      "usage": "position_spread(\n  orientation = \"across\",\n  side = \"positive\",\n  max_displacement = 5,\n  padding = 0,\n  order = \"source\",\n  collision_scope = NULL,\n  priority = NULL\n)",
       "arguments": [
         [
           "orientation"
@@ -5093,6 +5221,9 @@
         ],
         [
           "collision_scope"
+        ],
+        [
+          "priority"
         ]
       ],
       "roles": [],
@@ -5109,7 +5240,8 @@
         "max_displacement": "5",
         "padding": "0",
         "order": "\"source\"",
-        "collision_scope": "NULL"
+        "collision_scope": "NULL",
+        "priority": "NULL"
       },
       "example_fixtures": []
     },
@@ -7708,7 +7840,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nsignal <- data.frame(seq_id = \"A\", pos = c(20, 50), value = c(.2, .7))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal) +\n  layout_track(\n    thickness = 10, gap = 2, axis_position = \"both\",\n    axis_sequences = \"A\"\n  ) +\n  scale_y_continuous(limits = c(0, 1), guide = guide_axis(angle = 0)) +\n  coord_collinear()\n\ncells <- as_ggchord_grid(c(A = \"ACT\", B = \"ATC\"))\nscores <- data.frame(column = 1:3, value = c(1, 3, 2))\nggchord(cells) +\n  geom_grid() +\n  geom_track(aes(x = column, y = value), data = scores, geom = \"col\", inherit.aes = FALSE) +\n  layout_track(rows = \"A\", side = \"top\", thickness = 8) +\n  coord_grid()",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nsignal <- data.frame(seq_id = \"A\", pos = c(20, 50), value = c(.2, .7))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  layout_track(\n    thickness = 10, gap = 2, axis_position = \"both\",\n    axis_sequences = \"A\"\n  ) +\n  scale_y_continuous(limits = c(0, 1), guide = guide_axis(angle = 0)) +\n  coord_collinear()\n\ncells <- as_ggchord_grid(c(A = \"ACT\", B = \"ATC\"))\nscores <- data.frame(column = 1:3, value = c(1, 3, 2))\nggchord(cells) +\n  geom_grid() +\n  geom_track(aes(pos = column, y = value), data = scores, geom = \"col\", inherit.aes = FALSE) +\n  layout_track(rows = \"A\", side = \"top\", thickness = 8) +\n  coord_grid()",
       "related": [
         "add_track",
         "geom_track",
@@ -7767,7 +7899,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nsignal <- data.frame(seq_id = \"A\", pos = c(20, 50), value = c(.2, .7))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  add_track(\n    geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal),\n    geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal),\n    axis_position = \"end\", axis_sequences = \"A\", thickness = 8\n  ) +\n  scale_y_continuous(limits = c(0, 1)) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nsignal <- data.frame(seq_id = \"A\", pos = c(20, 50), value = c(.2, .7))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  add_track(\n    geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal),\n    geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal),\n    axis_position = \"end\", axis_sequences = \"A\", thickness = 8\n  ) +\n  scale_y_continuous(limits = c(0, 1)) +\n  coord_collinear()",
       "related": [
         "layout_track",
         "geom_track",
@@ -7844,7 +7976,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\np1 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal) +\n  coord_collinear()\nsignal2 <- transform(signal, value = value * 2)\np2 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal2) +\n  coord_collinear()\nrng <- track_limits(list(first = p1, second = p2))\np1 + scale_y_continuous(limits = rng$limits[[1]])\np2 + scale_y_continuous(limits = rng$limits[[1]])",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\np1 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  coord_collinear()\nsignal2 <- transform(signal, value = value * 2)\np2 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal2) +\n  coord_collinear()\nrng <- track_limits(list(first = p1, second = p2))\np1 + scale_y_continuous(limits = rng$limits[[1]])\np2 + scale_y_continuous(limits = rng$limits[[1]])",
       "related": [
         "ggchord_fusion",
         "export_ggchord_layout"
@@ -8114,7 +8246,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_track_point(aes(seq_id = seq_id, x = pos, y = value, fill = value), data = signal, shape = 21) +\n  scale_fill_signal() +\n  layout_track(thickness = 16) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_track_point(aes(seq_id = seq_id, pos = pos, y = value, fill = value), data = signal, shape = 21) +\n  scale_fill_signal() +\n  layout_track(thickness = 16) +\n  coord_collinear()",
       "related": [],
       "native": false,
       "defaults": {
@@ -8133,7 +8265,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_track_point(aes(seq_id = seq_id, x = pos, y = value, colour = value), data = signal) +\n  scale_colour_signal() +\n  layout_track(thickness = 16) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_track_point(aes(seq_id = seq_id, pos = pos, y = value, colour = value), data = signal) +\n  scale_colour_signal() +\n  layout_track(thickness = 16) +\n  coord_collinear()",
       "related": [],
       "native": false,
       "defaults": {
@@ -8295,7 +8427,7 @@
       "example_fixtures": []
     },
     "geom_consensus": {
-      "usage": "geom_consensus(\n  mapping = NULL,\n  data = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = FALSE,\n  id = auto_id()\n)",
+      "usage": "geom_consensus(\n  mapping = NULL,\n  data = NULL,\n  ...,\n  gap_chars = c(\"-\", \".\"),\n  aligned = TRUE,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = FALSE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -8305,6 +8437,12 @@
         ],
         [
           "..."
+        ],
+        [
+          "gap_chars"
+        ],
+        [
+          "aligned"
         ],
         [
           "na.rm"
@@ -8333,6 +8471,8 @@
         "mapping": "NULL",
         "data": "NULL",
         "...": "",
+        "gap_chars": "c(\"-\", \".\")",
+        "aligned": "TRUE",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
         "inherit.aes": "FALSE",
@@ -8364,11 +8504,11 @@
       "roles": [],
       "related": [],
       "native": false,
-      "usage": "layout_grid(\n  order = NULL,\n  columns_per_line = NULL,\n  row_gap = NULL,\n  block_gap = NULL,\n  repeat_labels = TRUE,\n  group_by = NULL,\n  group_gap = NULL\n)",
+      "usage": "layout_grid(\n  order = NULL,\n  columns_per_line = NULL,\n  gap = NULL,\n  block_gap = NULL,\n  repeat_labels = TRUE,\n  group_by = NULL,\n  group_gap = NULL\n)",
       "defaults": {
         "order": "NULL",
         "columns_per_line": "NULL",
-        "row_gap": "NULL",
+        "gap": "NULL",
         "block_gap": "NULL",
         "repeat_labels": "TRUE",
         "group_by": "NULL",
@@ -8382,7 +8522,7 @@
           "columns_per_line"
         ],
         [
-          "row_gap"
+          "gap"
         ],
         [
           "block_gap"
@@ -8397,7 +8537,7 @@
           "group_gap"
         ]
       ],
-      "examples": "aln <- as_ggchord_alignment(c(A = \"AC-GTT\", B = \"ACTGTA\"), \"DNA\")\nggchord(aln) +\n  geom_grid() +\n  layout_grid(\n    order = c(\"B\", \"A\"), columns_per_line = 3, row_gap = 1,\n    block_gap = 4, repeat_labels = FALSE\n  ) +\n  coord_grid()",
+      "examples": "aln <- as_ggchord_alignment(c(A = \"AC-GTT\", B = \"ACTGTA\"), \"DNA\")\nggchord(aln) +\n  geom_grid() +\n  layout_grid(\n    order = c(\"B\", \"A\"), columns_per_line = 3, gap = 1,\n    block_gap = 4, repeat_labels = FALSE\n  ) +\n  coord_grid()",
       "example_fixtures": []
     },
     "geom_logo": {
@@ -8408,13 +8548,15 @@
         "geom_consensus"
       ],
       "native": false,
-      "usage": "geom_logo(\n  mapping = NULL,\n  data = NULL,\n  ...,\n  method = \"probability\",\n  correction = FALSE,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = FALSE,\n  id = auto_id()\n)",
+      "usage": "geom_logo(\n  mapping = NULL,\n  data = NULL,\n  ...,\n  method = \"probability\",\n  correction = FALSE,\n  alphabet = NULL,\n  gap_chars = c(\"-\", \".\"),\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = FALSE,\n  id = auto_id()\n)",
       "defaults": {
         "mapping": "NULL",
         "data": "NULL",
         "...": "",
         "method": "\"probability\"",
         "correction": "FALSE",
+        "alphabet": "NULL",
+        "gap_chars": "c(\"-\", \".\")",
         "na.rm": "FALSE",
         "show.legend": "NA",
         "inherit.aes": "FALSE",
@@ -8435,6 +8577,12 @@
         ],
         [
           "correction"
+        ],
+        [
+          "alphabet"
+        ],
+        [
+          "gap_chars"
         ],
         [
           "na.rm"
@@ -8476,13 +8624,21 @@
       "roles": [],
       "related": [],
       "native": false,
-      "usage": "alignment_frequencies(alignment)",
+      "usage": "alignment_frequencies(alignment, gap_chars = c(\"-\", \".\"), require_alignment_id = TRUE)",
       "defaults": {
-        "alignment": ""
+        "alignment": "",
+        "gap_chars": "c(\"-\", \".\")",
+        "require_alignment_id": "TRUE"
       },
       "arguments": [
         [
           "alignment"
+        ],
+        [
+          "gap_chars"
+        ],
+        [
+          "require_alignment_id"
         ]
       ],
       "examples": "aln <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ATNG\"), \"DNA\")\nalignment_frequencies(aln[, 2:3])",

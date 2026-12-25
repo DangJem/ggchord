@@ -21,7 +21,7 @@
 以下五个常用排布选项即可覆盖绝大多数线性共线性布局：
 
 - `axis = "y"`：将水平行旋转为竖直列，适合期刊窄栏纵向排版。
-- `row_gap`（mm）控制行间距；`segment_gap` 控制同行多段显示窗口之间的断口间距。
+- `layout_sequences(gap = ..., segment_gap = ...)` 控制序列间及同行多段显示窗口之间的物理间距（mm）。
 - `align`（`"start"`、`"center"` 或 `"end"`）按端点或中点对齐不等长序列；传入 `anchor = data.frame(seq_id = ..., pos = ...)` 则将所有行按指定同源地标坐标纵向对齐。
 - `curvature` 可为骨架施加柔和弧度。
 - `layout_sequences(group_by = seq_groups(...))` 配合 `geom_seq_group_label()` 绘制支系分组括线。

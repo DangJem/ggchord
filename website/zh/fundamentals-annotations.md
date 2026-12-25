@@ -4,13 +4,13 @@
 
 所有特征图层（`geom_gene()`、`geom_feature()`、`geom_primer()`、`geom_site()`）均支持 `position` 策略，在保持 `start..end` 坐标丝毫不差的前提下以毫米为单位排布图形：
 
-| 位置策略函数 | 适用场景 | 所需映射（如有） |
+| 位置策略函数 | 适用场景 | 关键控制参数 / 美学 |
 | --- | --- | --- |
-| `position_lanes()` | 在骨架一侧自动将重叠区间排入互不碰撞的轨道 | 可选 `position_lane` 固定特定行 |
-| `position_lanes_strand()` | 将 `+` 链特征置于正侧、`-` 链特征置于负侧 | `strand` |
-| `position_lanes_group(levels = ...)` | 按类别分层堆叠（如 CDS 与 tRNA 分开） | `position_group` |
-| `position_lanes_manual()` | 按一基道号手动指定轨道（允许保留空道） | `position_lane` |
-| `position_offset(offset = ...)` | 将整个图层（或指定序列/链）固定偏移若干毫米 | 可选 `position_offset` |
+| `position_lanes()` | 在骨架一侧自动将重叠区间排入互不碰撞的轨道 | 可选 `lane` 或 `priority` 参数 |
+| `position_lanes_strand()` | 将 `+` 链特征置于正侧、`-` 链特征置于负侧 | `strand` 美学 |
+| `position_lanes_group(by = ..., levels = ...)` | 按类别分层堆叠（如 CDS 与 tRNA 分开） | `by` 列或公式 |
+| `position_lanes_manual(lane = ...)` | 按一基道号手动指定轨道（允许保留空道） | `lane` 列或公式 |
+| `position_offset(offset = ...)` | 将整个图层、指定序列或逐单元行按带符号毫米值偏移 | 标量、命名向量或 `offset` 列/公式 |
 | `position_follow(layer = "...")` | 跟随某个已排布具名图层的最终道位 | 匹配的 `feature_id` |
 
 ## 用 `id`、`layer` 与 `feature_id` 精确绑定标签 {#label-binding}
@@ -34,7 +34,7 @@
 | `"positive"` | `"above"` / `"top"` | `"outside"` | `"right"` |
 | `"negative"` | `"below"` / `"bottom"` | `"inside"` | `"left"` |
 
-许多物理尺寸参数（如 `offset`、`thickness`、`width`、`radius`、`angular_gap`）都属于**灵活参数**：你可以传入单个标量（`offset = 4`）、按 `seq_id` 命名的向量（`offset = c(A = 4, B = -2)`），或在分链特征层中按生物链命名（`offset = c("+" = 3, "-" = -3)`）。
+许多物理尺寸参数（如 `offset`、`thickness`、`width`、`radius`、`gap`）都属于**灵活参数**：你可以传入单个标量（`offset = 4`）、按 `seq_id` 命名的向量（`offset = c(A = 4, B = -2)`），或在分链特征层中按生物链命名（`offset = c("+" = 3, "-" = -3)`）。
 
 > **数据与操作延伸阅读：** 参见[特征排布与标签绑定](annotations.md)、[用 `shape_spec()` 定制特征形状](feature-shapes.md)以及[灵活参数规则](parameters.md)。
 

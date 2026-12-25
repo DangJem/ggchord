@@ -11,7 +11,7 @@ Both A (100 bp) and B (80 bp) appear on each side. Below, two records flow from 
 Key controls in `coord_sankey()` operate directly in millimetres:
 
 - `column_gap` widens or tightens the ribbon corridor between query and subject banks.
-- `row_gap` and `group_gap` control spacing within and between sequence groups (`seq_groups()`).
+- `layout_sequences(gap = ..., group_gap = ...)` controls spacing within and between sequence groups (`seq_groups()`).
 - `axis = "x"` flips the layout into top (query) and bottom (subject) horizontal banks.
 - `geom_link_ribbon(tip = "to")` (or `"from"` / `"both"`) adds directional arrowheads to ribbons.
 

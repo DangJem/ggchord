@@ -13,4 +13,4 @@ ggchord(reference, aes(seq_id = seq_id, length = length)) +
         seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = hits
   ) +
-  coord_spokes(start_angle = 90, fit = "labels")
+  coord_spokes(fit = "labels")

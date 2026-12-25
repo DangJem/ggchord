@@ -11,7 +11,7 @@
 `coord_sankey()` 的主要间距参数直接以毫米控制：
 
 - `column_gap` 拓宽或收紧查询列与目标列之间的连带走廊。
-- `row_gap` 与 `group_gap` 控制组内序列间距和 `seq_groups()` 分组间距。
+- `layout_sequences(gap = ..., group_gap = ...)` 控制组内序列间距和 `seq_groups()` 分组间距。
 - `axis = "x"` 将双列切换为上方（查询）与下方（目标）两条水平行。
 - `geom_link_ribbon(tip = "to")`（或 `"from"` / `"both"`）为连带末端添加方向箭头。
 

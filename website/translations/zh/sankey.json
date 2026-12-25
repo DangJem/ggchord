@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5d567dbb2b3da740a3a9c3c3512bfd1419250edc08b9dadfa8f2c9583f77629d",
+  "source_sha256": "5b1ad52043f8d591dd324b3fc0b44136e36dc8084e4aa2f994cd11f82e6aac0e",
   "blocks": {
     "0": {
       "source_sha256": "8d7f8e1efd13ae3a81bf3ea63f229051b0037ad16b62ddbb29b034af90f29bf4",
@@ -32,9 +32,10 @@
       "translation": "- `column_gap` 拓宽或收紧查询列与目标列之间的连带走廊。\n"
     },
     "7": {
-      "source_sha256": "eec3162a121d05ddc3f38743309290badb0a570ee581b884710f3d42c1a59728",
+      "source_sha256": "d7398fe04a4acf2d893c1fa9a7c160a54448fef57af53c038e1f454bf55764cb",
       "status": "reviewed",
-      "translation": "- `row_gap` 与 `group_gap` 控制组内序列间距和 `seq_groups()` 分组间距。\n"
+      "source_for_review": "- `layout_sequences(gap = ..., group_gap = ...)` controls spacing within and between sequence groups (`seq_groups()`).\n",
+      "translation": "- `layout_sequences(gap = ..., group_gap = ...)` 控制组内序列间距和 `seq_groups()` 分组间距。\n"
     },
     "8": {
       "source_sha256": "4cb8c1cc5ca7dfbe98d48d20be18577d61797decdb98ff8a8fad009ad8f51629",

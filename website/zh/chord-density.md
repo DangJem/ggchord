@@ -13,7 +13,7 @@
 
 ## 用分组间隙、括号与断口区分分支 {#groups-and-breaks}
 
-若序列分属不同分支、物种或质粒家族，向 `layout_sequences()` 传入 `group_by = seq_groups(by = ..., order = ...)`，并用 `coord_chord(group_gap = ...)` 拉开组间角度。
+若序列分属不同分支、物种或质粒家族，向 `layout_sequences()` 传入 `group_by = seq_groups(by = ..., order = ...)` 与 `group_gap = ...` 即可拉开组间间距。
 
 三个轻量图层能进一步打磨分组弦图：
 

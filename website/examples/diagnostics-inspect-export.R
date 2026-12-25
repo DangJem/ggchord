@@ -8,7 +8,7 @@ sig_df <- data.frame(seq_id = c("A", "A", "B", "B"), pos = c(20, 80, 15, 65), y 
 p <- ggchord(seq_df, aes(seq_id = seq_id, length = length)) +
   geom_seq(id = auto_id()) +
   layout_track("signal", side = "positive", thickness = 8, gap = 2) +
-  geom_track_line(aes(seq_id = seq_id, x = pos, y = y), data = sig_df, track = "signal", inherit.aes = FALSE) +
+  geom_track_line(aes(seq_id = seq_id, pos = pos, y = y), data = sig_df, track = "signal", inherit.aes = FALSE) +
   coord_collinear()
 
 diag_report <- diagnose_ggchord(p, width = 6, height = 4, units = "in", action = "report")

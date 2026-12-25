@@ -18,7 +18,7 @@
 
 - **有向区间**（CDS、启动子、复制起点）常用 `shape = "arrow_block"` 或 `shape = shape_spec("arrow_flush", head_length = 1.6)`，箭头会沿圆弧自然贴合弯曲。
 - **短调控标记**（RBS、操纵基因、起始密码子）可用 `shape = "block"` 或中点符号（`shape = "diamond"`、`"circle"`）保持辨识度。
-- **优先级分道**：使用 `position = position_lanes(side = "inside", order = "priority")` 并映射 `aes(position_priority = end - start + 1)`，即可让长基因稳居贴近骨架的外侧轨道、短重叠元件整齐向内排布——这正是[pUC19 质粒图谱](case-circular.md)采用的做法。
+- **优先级分道**：使用 `position = position_lanes(side = "inside", order = "priority", priority = ~ end - start + 1)`，即可让长基因稳居贴近骨架的外侧轨道、短重叠元件整齐向内排布——这正是[pUC19 质粒图谱](case-circular.md)采用的做法。
 
 > **数据与操作延伸阅读：** 参见[用 `shape_spec()` 定制特征形状](feature-shapes.md)与[特征排布与标签绑定](annotations.md)。
 

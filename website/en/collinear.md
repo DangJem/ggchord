@@ -21,7 +21,7 @@ Look at the bottom backbone (`OQ646790.1`): its terminal arrow points left and i
 Five common layout options handle almost every linear synteny figure:
 
 - `axis = "y"` rotates rows into vertical columns for tall journal panels.
-- `row_gap` (mm) controls spacing between sequences; `segment_gap` controls spacing between display windows sharing a row.
+- `layout_sequences(gap = ..., segment_gap = ...)` controls physical spacing (mm) between sequences and between display windows sharing a row.
 - `align` (`"start"`, `"center"`, or `"end"`) lines up uneven sequences by edge or midpoint; passing `anchor = data.frame(seq_id = ..., pos = ...)` aligns all rows on a homologous landmark coordinate instead.
 - `curvature` introduces gentle arching along backbones when needed.
 - `layout_sequences(group_by = seq_groups(...))` pairs with `geom_seq_group_label()` to bracket clades.

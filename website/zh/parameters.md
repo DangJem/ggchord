@@ -49,7 +49,7 @@
 <span id="lists"></span>
 <span id="width"></span>
 
-在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；负链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。一个基因图层就能完成这两件事。把记录的偏移量映射给 `position_offset`，再使用 `position_offset()` 放置基因。在同一层上设置 `thickness = c("+" = 2, "-" = 5)`，便可按两种链向分别给定物理厚度。若要按链方向自动选边，可用 `position_lanes_strand()`。
+在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；负链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。一个基因图层就能完成这两件事。把记录的偏移列直接传给 `position_offset(offset_mm)` 即可。在同一层上设置 `thickness = c("+" = 2, "-" = 5)`，便可按两种链向分别给定物理厚度。若要按链方向自动选边，可用 `position_lanes_strand()`。
 
 {{example:flex-strand}}
 

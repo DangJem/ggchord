@@ -16,4 +16,5 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq(aes(colour = seq_id), linewidth = 1.5) +
   geom_seq_label(aes(label = seq_id)) +
   scale_seq_continuous(guide = "none") +
-  coord_sankey(axis = "x", column_gap = 32, row_gap = 6, fit = "labels")
+  layout_sequences(gap = 6) +
+  coord_sankey(axis = "x", column_gap = 32, fit = "labels")

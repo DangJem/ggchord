@@ -8,7 +8,7 @@ Pass `x_group_by = seq_groups(...)` and `y_group_by = seq_groups(...)` into `lay
 
 ## Attach marginal tracks beside a dot plot with `ggchord_fusion()` {#marginal-tracks}
 
-By design, `coord_dotplot()` is a pure two-axis comparison canvas that accepts `geom_dotplot_point()` and `geom_dotplot_segment()` directly. Whenever you want a marginal quantitative track (GC%, gene density, or coverage) stacked cleanly above or beside a dot plot, compose a slim `coord_collinear()` track panel together with your `coord_dotplot()` panel using **`ggchord_fusion()`** and **`layout_fusion_grid()`**:
+By design, `coord_dotplot()` is a two-axis comparison canvas that accepts `geom_dotplot_point()` and `geom_dotplot_segment()` (as well as `geom_link_line()` and `geom_link_ribbon()`) directly. Whenever you want a marginal quantitative track (GC%, gene density, or coverage) stacked cleanly above or beside a dot plot, compose a slim `coord_collinear()` track panel together with your `coord_dotplot()` panel using **`ggchord_fusion()`** and **`layout_fusion_grid()`**:
 
 {{example:dotplot-fusion-marginal}}
 

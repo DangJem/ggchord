@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b4b2b2bf5207c0b4b200326f0269139578ff79319d11fb977da28068e420a1fa",
+  "source_sha256": "58414a9a0dca22aceab69578d4fd9119a2d53425118d466a2ceb07ea939814d9",
   "blocks": {
     "0": {
       "source_sha256": "977bac0a877409e921ea340d40a78f22e9b033874f7e4fe92558e37bbc85607a",
@@ -22,9 +22,10 @@
       "translation": "将 B 移到最上方，并按名称反转 A。A 上的箭头现在朝左，连带仍连接 A 的 20–40 bp 和 B 的 30–50 bp。\n"
     },
     "5": {
-      "source_sha256": "f17789aa59bc6dd7851cf8cb982eb971851d1afe1449d656bba95770e37860f0",
+      "source_sha256": "91148f862ad123581611ce15a82ef4901deb9a5d9b048ff1190340422711eeb9",
       "status": "reviewed",
-      "translation": "在不同坐标系中，`layout_sequences()` 都通过 `seq_groups()` 传递共享分组：在弦图、共线性图、辐条图和桑基图中对应 `group_gap`，搭配 `coord_circular(rings = \"groups\")` 和 `layout_ring()` 时则形成同心多环。在弦图或辐条图中，可按序列名称设置 `radius`、`curvature` 和 `angular_gap`；对照[按名称指定半径的例子](parameters.md#scalar)可逐项观察变化。\n"
+      "source_for_review": "Across coordinate systems, `layout_sequences()` also controls inter-sequence spacing (`gap`), discontinuous window spacing (`segment_gap`), and shared grouping via `seq_groups()` (which turns into `group_gap` on Chord, Collinear, Spokes, and Sankey, or concentric rings when paired with `coord_circular(rings = \"groups\")` and `layout_ring()`). In a Chord or Spokes view, set `radius` and `curvature` on the coordinate (and `gap` in `layout_sequences()`) by sequence name; compare a single change at a time with [the named radius example](parameters.md#scalar).\n",
+      "translation": "在不同坐标系中，`layout_sequences()` 还统一控制序列间距（`gap`）、不连续窗口间距（`segment_gap`）以及通过 `seq_groups()` 传递的共享分组（在弦图、共线性图、辐条图和桑基图中对应 `group_gap`，搭配 `coord_circular(rings = \"groups\")` 和 `layout_ring()` 时则形成同心多环）。在弦图或辐条图中，可在坐标系按序列名称设置 `radius` 和 `curvature`（在 `layout_sequences()` 中设置 `gap`）；对照[按名称指定半径的例子](parameters.md#scalar)可逐项观察变化。\n"
     },
     "6": {
       "source_sha256": "c087505685039dea7701387a8d7ad7360897875eaba601da2abb00f7ca0574b6",

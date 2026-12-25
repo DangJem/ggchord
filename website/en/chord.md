@@ -28,13 +28,13 @@ Now overlay two genes from a separate feature table: a plus-strand coding interv
 
 ## Key `coord_chord()` controls {#adapt}
 
-Pass any table with unique `seq_id` identifiers (preserving version suffixes such as `.1`) and complete `length` values in matching units, then tune the circular frame directly on `coord_chord()`:
+Pass any table with unique `seq_id` identifiers (preserving version suffixes such as `.1`) and complete `length` values in matching units, then tune spacing in `layout_sequences()` and arc geometry on `coord_chord()`:
 
 | Parameter | What it controls | Typical use |
 | --- | --- | --- |
-| `start_angle` | Compass angle (degrees) where the first sequence begins | Rotate the focal genome to 12 o'clock (`90`) |
-| `angular_gap` | Gap in degrees between neighbouring arcs (scalar or named by `seq_id`) | Open breathing room between genomes (`4`–`12`) |
-| `group_gap` | Wider gap between sequence clades declared via `seq_groups()` | Separate lineages or species around the ring |
+| `start_angle` | Angle in degrees counterclockwise from 12 o'clock (`0`) where the first sequence begins | Keep `0` for 12 o'clock, or rotate to highlight a focal genome |
+| `layout_sequences(gap = ...)` | Gap in degrees between neighbouring arcs (scalar or named by `seq_id`) | Open breathing room between genomes (`4`–`12`) |
+| `layout_sequences(group_gap = ...)` | Wider gap between sequence clades declared via `seq_groups()` | Separate lineages or species around the ring |
 | `curvature` | Bending of sequence arcs (default `1` = circular; `0` = straight chord) | Keep `1` for classic chord circles |
 | `radius` | Relative arc radius (scalar or named by `seq_id`, e.g. `c(B = 0.8)`) | Offset one reference radially inward or outward |
 

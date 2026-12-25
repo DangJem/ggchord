@@ -8,7 +8,7 @@
 
 ## 用 `ggchord_fusion()` 为点阵图挂载边际定量轨带 {#marginal-tracks}
 
-在架构设计上，`coord_dotplot()` 是纯粹的双轴比较画布，直接接受 `geom_dotplot_point()` 与 `geom_dotplot_segment()` 图层。当需要在点阵图上方或侧边挂载边际定量轨带（如 GC%、基因密度或覆盖度）时，使用 **`ggchord_fusion()`** 与 **`layout_fusion_grid()`** 将一条精简的 `coord_collinear()` 轨带面板与 `coord_dotplot()` 面板组合在一起即可：
+在架构设计上，`coord_dotplot()` 是双轴比较画布，直接接受 `geom_dotplot_point()` 与 `geom_dotplot_segment()`（以及 `geom_link_line()` 与 `geom_link_ribbon()`）图层。当需要在点阵图上方或侧边挂载边际定量轨带（如 GC%、基因密度或覆盖度）时，使用 **`ggchord_fusion()`** 与 **`layout_fusion_grid()`** 将一条精简的 `coord_collinear()` 轨带面板与 `coord_dotplot()` 面板组合在一起即可：
 
 {{example:dotplot-fusion-marginal}}
 

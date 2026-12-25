@@ -18,7 +18,7 @@ gc <- data.frame(
 )
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  layout_sequences(group_by = seq_groups(by = "clade", order = c("Group 1", "Group 2"))) +
+  layout_sequences(group_by = seq_groups(by = "clade", order = c("Group 1", "Group 2")), group_gap = 28) +
   geom_link_ribbon(
     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = links, avoid = "smooth", alpha = 0.45
@@ -26,11 +26,11 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow(aes(colour = clade), linewidth = 1.2) +
   layout_track("gc", side = "positive", thickness = 5.5, gap = 2.5) +
   geom_track_area(
-    aes(seq_id = seq_id, x = pos, y = gc_pct),
+    aes(seq_id = seq_id, pos = pos, y = gc_pct),
     data = gc, track = "gc", position = "identity", baseline = 50,
     fill = "#2B7A78", alpha = 0.35, inherit.aes = FALSE
   ) +
   scale_for(scale_y_continuous("GC%", limits = c(35, 70), breaks = c(40, 60)), tracks = "gc") +
   geom_seq_label(aes(label = seq_id), anchor = "end") +
   scale_seq_continuous(guide = "none") +
-  coord_spokes(inner_radius = 0.25, curvature = 0.12, group_gap = 28, fit = "labels")
+  coord_spokes(inner_radius = 0.25, curvature = 0.12, fit = "labels")

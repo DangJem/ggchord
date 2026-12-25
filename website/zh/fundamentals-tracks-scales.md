@@ -23,7 +23,7 @@
 
 ## 按真实物理尺寸预览、诊断与保存 {#export}
 
-由于分道厚度（`thickness`）、间距（`row_gap`、`offset`）和标签避让框（`label_repel()`）均按**真实毫米尺寸**计算，随意拖拽 RStudio 绘图窗格并不能代表最终出版尺寸下的排布效果。正式出图建议遵循三步闭环：
+由于分道厚度（`thickness`）、间距（`gap`、`offset`）和标签避让框（`label_repel()`）均按**真实毫米尺寸**计算，随意拖拽 RStudio 绘图窗格并不能代表最终出版尺寸下的排布效果。正式出图建议遵循三步闭环：
 
 1. **按目标印刷尺寸预览：** `preview <- view_ggchord(p, width = 180, height = 110, units = "mm")` 按精确画布渲染，并在 `preview$measurement` 中返回实测边界余量。
 2. **导出前检查排布问题：** `diagnose_ggchord(p, width = 180, height = 110, units = "mm")` 在导出前主动报告被丢弃、重叠或裁切的标签。

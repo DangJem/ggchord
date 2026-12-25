@@ -5,8 +5,8 @@
 `ggchord` 在概念上严格区分未比对序列与多序列比对，同时让绘图调用极其简洁：
 
 1. **普通未比对序列网格（`as_ggchord_grid()`）**：各序列均从局部第 1 位起步，不虚构缺口也不暗示列同源。将返回的规范表直接传给 `ggchord(cells)` 即可。
-2. **多序列比对（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）**：每个单元格记录 `alignment_id`、比对列号 `column`，以及真实的 1 基源残基位置 `pos`（缺口 `-` 记为 `NA`）。把比对对象直接传入 **`ggchord(aln)`** 即可——无需手写冗长的七列 `aes()` 映射。
-3. **普通无类型数据框**：若从自定义 `data.frame` 起步，可使用三参数位置简写 `ggchord(df, aes(col, row, letter))`（或具名角色映射），确保列角色始终明确。
+2. **多序列比对（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）**：每个单元格记录比对列号 `column`，以及真实的 1 基源残基位置 `pos`（缺口 `-` 记为 `NA`）。把比对对象直接传入 **`ggchord(aln)`** 即可，无需编写 `aes()`。
+3. **普通无类型数据框**：若从自定义 `data.frame` 起步，映射 `aes(seq_id = ..., pos = ..., letter = ...)`（或使用三参数位置简写 `ggchord(df, aes(seq_id, pos, letter))`），按需在 `geom_grid()` 中传入 `alphabet` 普通参数——缺口与任意单字符均可直接绘制。
 
 先看一个用 `as_ggchord_grid()` 绘制的未比对启动子基序网格——三条不等长序列分别止于 12、10 和 14 位，绝不凭空补齐短横线：
 

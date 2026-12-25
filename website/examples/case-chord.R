@@ -36,10 +36,12 @@ overview <- ggchord(comparison$seq_data, aes(seq_id = seq_id, length = length)) 
 # @section detail
   geom_gene(
     aes(seq_id = seq_id, start = start, end = end, strand = strand,
-        feature_id = feature_id, fill = strand, position_offset = case_when(
+        feature_id = feature_id, fill = strand),
+    data = genes, id = "genes",
+    position = position_offset(~ case_when(
       strand == "+" ~ -1.65, strand == "-" ~ 1.65, TRUE ~ 0
     )),
-    data = genes, id = "genes", position = position_offset(), thickness = 2.05, colour = "#454842",
+    thickness = 2.05, colour = "#454842",
     linewidth = 0.15) +
   scale_colour_manual(name = "Sequence", values = sequence_colours,
     guide = guide_legend(nrow = 1, order = 2)) +
@@ -47,10 +49,9 @@ overview <- ggchord(comparison$seq_data, aes(seq_id = seq_id, length = length)) 
   scale_for(scale_fill_manual(name = "Strand", values = strand_colours,
     breaks = c("+", "-"),
     guide = guide_legend(nrow = 1, order = 1)), layers = "genes") +
-  layout_sequences(orientation = comparison$orientation) +
+  layout_sequences(orientation = comparison$orientation, gap = 21.6) +
   coord_chord(
-    start_angle = 50, fit = "labels", clip = "off",
-    angular_gap = 21.6,
+    start_angle = -40, fit = "labels", clip = "off",
     curvature = setNames(c(0, 1, -0.65, 0.75), names(sequence_colours)),
     radius = setNames(c(1.08, 0.82, 1.18, 1.02), names(sequence_colours))
   ) +

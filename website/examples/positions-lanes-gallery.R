@@ -12,16 +12,17 @@ sites_df <- data.frame(seq_id = "Manual", pos = c(240, 260, 280))
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq(shape = "band", thickness = 1.4) +
-  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, position_frame = frame),
-            data = frame_df, position = position_lanes_frame(clearance = 0.6)) +
-  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, position_unit = transcript_id),
-            data = tx_df, position = position_lanes_transcript(side = "positive", clearance = 0.8)) +
-  geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand, position_group = cls, fill = cls),
-               data = grp_df, position = position_lanes_group(levels = c("Core", "Accessory"), side = "positive"), id = "grp") +
-  geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand, position_lane = lane, feature_id = feature_id),
-               data = man_df, position = position_lanes_manual(side = "positive"), id = "manual") +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand),
+            data = frame_df, position = position_lanes_frame(frame = frame, clearance = 0.6)) +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand),
+            data = tx_df, position = position_lanes_transcript(unit = transcript_id, side = "positive", clearance = 0.8)) +
+  geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = cls),
+               data = grp_df, position = position_lanes_group(by = cls, levels = c("Core", "Accessory"), side = "positive"), id = "grp") +
+  geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand, feature_id = feature_id),
+               data = man_df, position = position_lanes_manual(lane = lane, side = "positive"), id = "manual") +
   geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand, feature_id = feature_id),
                data = follow_df, fill = "#C84B3B", position = position_follow(layer = "manual", by = "feature_id", offset = 1.6)) +
   geom_site(aes(seq_id = seq_id, pos = pos), data = sites_df, position = position_spread(side = "negative", max_displacement = 14)) +
   geom_labels(aes(seq_id = seq_id, label = seq_id), geom = "seq", anchor = "start", hjust = 1) +
-  coord_collinear(row_gap = 18, fit = "labels")
+  layout_sequences(gap = 18) +
+  coord_collinear(fit = "labels")

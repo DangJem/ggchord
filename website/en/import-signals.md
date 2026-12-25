@@ -13,7 +13,7 @@ pUC19	0	100	60
 
 ## Draw a measured signal {#display}
 
-For interval bars, map the midpoint to `x`, the inclusive length to `width`, and the measurement to `y`. For a continuous colour strip map the measurement to `fill`. Label the value axis or colour key with its units. A [shared track](tracks.md) places a line and bars on the same scale. BigWig supplies the same core fields through [the optional rtracklayer reader](../../man/read_bigwig.Rd). A gap in a BigWig can mean a value was never supplied.
+For interval bars, map the midpoint to `pos`, the inclusive length to `width`, and the measurement to `y`. For a continuous colour strip map the measurement to `fill`. Label the value axis or colour key with its units. A [shared track](tracks.md) places a line and bars on the same scale. BigWig supplies the same core fields through [the optional rtracklayer reader](../../man/read_bigwig.Rd). A gap in a BigWig can mean a value was never supplied.
 
 ## Calculate coverage from the observed spans {#coverage}
 

@@ -31,11 +31,12 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   ) +
   layout_track("gc", side = "positive", thickness = 10, gap = 2) +
   geom_track_area(
-    aes(seq_id = seq_id, x = pos, y = gc),
+    aes(seq_id = seq_id, pos = pos, y = gc),
     data = gc_sig, track = "gc", fill = "#2B5C7A", alpha = 0.35
   ) +
   scale_for(scale_fill_strand(name = "Strand"), layers = "genes") +
   scale_for(scale_fill_identity_pct(name = "Identity (%)"), layers = "hits") +
   scale_for(scale_y_continuous("GC (%)", limits = c(0, 75)), tracks = "gc") +
-  coord_collinear(row_gap = 20, fit = "labels", clip = "off") +
+  layout_sequences(gap = 20) +
+  coord_collinear(fit = "labels", clip = "off") +
   theme(plot.margin = margin(8, 12, 8, 22))

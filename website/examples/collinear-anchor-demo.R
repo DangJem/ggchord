@@ -26,4 +26,5 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1.08,
                  label_layout = label_fixed(offset = 0, offset_along = -3)) +
   scale_fill_manual(name = NULL, values = c("Anchor (recA)" = "#B54F39", "Flank" = "#709AA6")) +
-  coord_collinear(anchor = anchors, row_gap = 14, fit = "labels", clip = "off")
+  layout_sequences(gap = 14) +
+  coord_collinear(anchor = anchors, fit = "labels", clip = "off")

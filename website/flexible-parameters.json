@@ -1,22 +1,19 @@
 {
   "layout_sequences": {
-    "orientation": "sequence"
+    "orientation": "sequence",
+    "gap": "sequence"
   },
   "coord_chord": {
-    "angular_gap": "sequence",
     "radius": "sequence",
     "curvature": "sequence"
   },
   "coord_circular": {
-    "angular_gap": "sequence",
     "radius": "sequence"
   },
   "coord_collinear": {
-    "row_gap": "sequence",
     "curvature": "sequence"
   },
   "coord_sankey": {
-    "row_gap": "sequence",
     "curvature": "sequence"
   },
   "coord_spokes": {

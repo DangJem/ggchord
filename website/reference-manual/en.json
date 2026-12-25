@@ -190,7 +190,7 @@
       "arguments": [
         {
           "format": "numeric(1)",
-          "description": "Initial angle in degrees counterclockwise from the right."
+          "description": "Initial angle in degrees counterclockwise from the top (12 o'clock)."
         },
         {
           "format": "character",
@@ -223,22 +223,12 @@
         },
         {
           "format": "numeric / named vector / NULL",
-          "description": "Angular gap in degrees between adjacent circular or chord references.",
-          "in_prose": []
-        },
-        {
-          "format": "numeric / named vector / NULL",
           "description": "Radial distance or per-ring radius override in circular/chord coordinates.",
           "in_prose": []
         },
         {
           "format": "numeric / named vector / NULL",
           "description": "Per-sequence backbone curvature in continuous coordinate projections.",
-          "in_prose": []
-        },
-        {
-          "format": "numeric / NULL",
-          "description": "Extra physical or angular gap inserted between distinct sequence groups.",
           "in_prose": []
         }
       ],
@@ -287,22 +277,12 @@
         },
         {
           "format": "numeric / named vector / NULL",
-          "description": "Angular gap in degrees between adjacent circular or chord references.",
-          "in_prose": []
-        },
-        {
-          "format": "numeric / named vector / NULL",
           "description": "Radial distance or per-ring radius override in circular/chord coordinates.",
           "in_prose": []
         },
         {
           "format": "character / NULL",
           "description": "Circular multi-ring allocation mode (`\"single\"`, `\"groups\"`, `\"sequences\"`) or ring selector for tracks.",
-          "in_prose": []
-        },
-        {
-          "format": "numeric / NULL",
-          "description": "Extra physical or angular gap inserted between distinct sequence groups.",
           "in_prose": []
         }
       ],
@@ -350,16 +330,6 @@
           "in_prose": []
         },
         {
-          "format": "numeric / NULL",
-          "description": "Physical spacing between parallel rows in `coord_collinear()` or `coord_sankey()`.",
-          "in_prose": []
-        },
-        {
-          "format": "numeric / NULL",
-          "description": "Physical gap inserted between split display windows on the same collinear row.",
-          "in_prose": []
-        },
-        {
           "format": "character / NULL",
           "description": "Alignment mode across rows, rings, or paired members (e.g. `\"start\"`, `\"center\"`, `\"anchor\"`).",
           "in_prose": []
@@ -379,7 +349,7 @@
       "details": "Draw parallel reference paths. `axis = \"x\"` (default) draws horizontal paths and `\"y\"` draws vertical ones. Positive offsets are above horizontal paths or to the right of vertical paths. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set order, orientation, alignment, and physical row spacing. [`curvature`](#parameter-curvature) bends the paths and the features, axes and link endpoints follow them. Automatic spacing accounts for visible features, labels and leaders. Use fixed facet scales.",
       "errors": "Use fixed facets. Use a track value domain for panel-specific quantitative heights.",
       "roles": [],
-      "example_setup": "Place A and reverse-oriented B on parallel horizontal rows (`row_gap = 8`) with genes and two ribbons between them."
+      "example_setup": "Place A and reverse-oriented B on parallel horizontal rows (`layout_sequences(gap = 8)`) with genes and two ribbons between them."
     },
     "coord_spokes": {
       "title": "Draw synteny along radial sequence paths",
@@ -387,7 +357,7 @@
       "arguments": [
         {
           "format": "numeric(1)",
-          "description": "Initial angle in degrees counterclockwise from the right."
+          "description": "Initial angle in degrees counterclockwise from the top (12 o'clock)."
         },
         {
           "format": "character",
@@ -426,11 +396,6 @@
         {
           "format": "numeric / named vector / NULL",
           "description": "Per-sequence backbone curvature in continuous coordinate projections.",
-          "in_prose": []
-        },
-        {
-          "format": "numeric / NULL",
-          "description": "Extra physical or angular gap inserted between distinct sequence groups.",
           "in_prose": []
         }
       ],
@@ -479,11 +444,6 @@
         },
         {
           "format": "numeric / NULL",
-          "description": "Physical spacing between parallel rows in `coord_collinear()` or `coord_sankey()`.",
-          "in_prose": []
-        },
-        {
-          "format": "numeric / NULL",
           "description": "Physical spacing between mirrored query and subject columns in `coord_sankey()`.",
           "in_prose": []
         },
@@ -491,15 +451,10 @@
           "format": "numeric / named vector / NULL",
           "description": "Per-sequence backbone curvature in continuous coordinate projections.",
           "in_prose": []
-        },
-        {
-          "format": "numeric / NULL",
-          "description": "Extra physical or angular gap inserted between distinct sequence groups.",
-          "in_prose": []
         }
       ],
       "value": "A coordinate system for a ggchord plot.",
-      "details": "Draw two facing sets of reference paths. `axis = \"y\"` (default) draws vertical paths in left and right columns. Set `axis = \"x\"` for horizontal paths. A reference may appear in both sets while each display instance retains its source identity. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set within-set `row_gap`, between-set [`column_gap`](#parameter-column_gap) in millimetres, and [`curvature`](#parameter-curvature). Features, axes and connection endpoints follow the bent reference paths. Automatic gaps allow room for visible annotations and leaders. Use fixed facet scales.",
+      "details": "Draw two facing sets of reference paths. `axis = \"y\"` (default) draws vertical paths in left and right columns. Set `axis = \"x\"` for horizontal paths. A reference may appear in both sets while each display instance retains its source identity. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set within-set `gap`, between-set [`column_gap`](#parameter-column_gap) in millimetres, and [`curvature`](#parameter-curvature). Features, axes and connection endpoints follow the bent reference paths. Automatic gaps allow room for visible annotations and leaders. Use fixed facet scales.",
       "errors": "Use explicit endpoint information when a connection is ambiguous. Fixed facet scales are required.",
       "roles": [],
       "example_setup": "Read across the gap from the query interval on the left to its subject interval on the right. Width at each edge comes from that reference’s two endpoints."
@@ -534,7 +489,7 @@
         }
       ],
       "value": "A coordinate system for a ggchord plot.",
-      "details": "Use [`geom_dotplot_point()`](geom_dotplot_point.html#api-geom_dotplot_point) for observed position pairs and [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) for reported HSPs. Both layers can share the same axes. [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) sets the reference order, display direction and spacing independently on the horizontal query axis and vertical subject axis. Registered reference lengths set the axis extents. The default `ratio = 1` gives both axes the same physical distance per unit. Set `ratio = NULL` for native facets with free axes. Sequence-path layers use their own coordinate system.",
+      "details": "Use [`geom_dotplot_point()`](geom_dotplot_point.html#api-geom_dotplot_point) for observed position pairs and [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) for reported HSPs; [`geom_link_ribbon()`](geom_link_ribbon.html#api-geom_link_ribbon) and [`geom_link_line()`](geom_link_line.html#api-geom_link_line) also render directly in `coord_dotplot()`. These layers can share the same axes. [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) sets the reference order, display direction and spacing independently on the horizontal query axis and vertical subject axis. Registered reference lengths set the axis extents. The default `ratio = 1` gives both axes the same physical distance per unit. Set `ratio = NULL` for native facets with free axes. Sequence-path layers use their own coordinate system.",
       "errors": "Each HSP needs two valid intervals and strand or relative-direction evidence. Native facets with free axes require `ratio = NULL`. For a display-position query, specify `axis = \"x\"` or `axis = \"y\"`.",
       "roles": [],
       "example_setup": "The two rows in `links` map query intervals on A against subject intervals on B. Because the second subject strand is negative, its diagonal segment slopes downward."
@@ -562,6 +517,10 @@
         {
           "format": "character(1)",
           "description": "Use \"on\" to clip marks at the panel boundary or \"off\" to allow drawing outside it."
+        },
+        {
+          "format": "character",
+          "description": "Use the default `\"geometry\"` to fit drawn grid geometry, `\"labels\"` to include labels, or `\"manual\"` with explicit `xlim` and `ylim`."
         }
       ],
       "value": "A ggchord coordinate system for an alignment grid.",
@@ -731,6 +690,18 @@
           "format": "character / seq_groups / NULL",
           "description": "Sequence or row grouping specification created by `seq_groups()` or a column name.",
           "in_prose": []
+        },
+        {
+          "format": "numeric / named vector / NULL",
+          "description": "Gap between adjacent sequences: degrees in circular and chord views, millimetres in collinear and Sankey views. Accepts a single value or a per-sequence named vector."
+        },
+        {
+          "format": "numeric / NULL",
+          "description": "Extra gap inserted between sequence groups (degrees in polar views, millimetres in linear views)."
+        },
+        {
+          "format": "numeric / NULL",
+          "description": "Physical gap in millimetres between discontinuous display segments of the same sequence."
         }
       ],
       "value": "A layout declaration to add to a ggchord plot.",
@@ -902,6 +873,14 @@
           "in_prose": []
         },
         {
+          "format": "character / NULL",
+          "description": "Optional default sequence topology (`\"linear\"` or `\"circular\"`) when not provided by a column in the sequence table."
+        },
+        {
+          "format": "character / NULL",
+          "description": "Optional default sequence unit (`\"bp\"` or `\"aa\"`) when not provided by a column in the sequence table."
+        },
+        {
           "format": "logical",
           "description": "Suppress warnings for missing observations that the layer can omit."
         },
@@ -973,6 +952,14 @@
           "format": "integer / NULL",
           "description": "Number of evenly spaced directional markers placed along each sequence path.",
           "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Optional default sequence topology (`\"linear\"` or `\"circular\"`) when not provided by a column in the sequence table."
+        },
+        {
+          "format": "character / NULL",
+          "description": "Optional default sequence unit (`\"bp\"` or `\"aa\"`) when not provided by a column in the sequence table."
         },
         {
           "format": "logical",
@@ -2792,7 +2779,7 @@
       "errors": "Unknown references and invalid interval endpoints are rejected. Route controls and direction evidence must be compatible with the selected geometry.\n\nGrid reports an error when a row, an interval cell or its outer edge is hidden, or when an interval or a connection crosses a wrapped block. Grid routes accept no shared corridor, explicit bulge, obstacle avoidance or decorative tips.",
       "roles": [
         "Reference identities that locate source observations.",
-        "Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` or `relative_strand` column of the input table. Do not redefine the evidence in `aes()`.",
+        "Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` column of the input table. Do not redefine the evidence in `aes()`.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Fill at the two endpoint fronts.",
         "Observation grouping within the reference and panel."
@@ -2982,11 +2969,11 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use one observed HSP per row, with ascending, one-based integer endpoints within each reference. The segment slopes upward on two forward axes when the query and subject strands agree, and downward when they differ. Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` or `relative_strand` column of the input table. Do not redefine the evidence in `aes()`. Reversing one display axis flips the slope.\n\nThe layer accepts the identity Stat and identity Position. Missing or conflicting directions, invalid endpoints and aggregate envelopes raise an error. For a merged or bundled envelope, use `geom_link_ribbon()` on a sequence-path coordinate system.",
+      "details": "Use one observed HSP per row, with ascending, one-based integer endpoints within each reference. The segment slopes upward on two forward axes when the query and subject strands agree, and downward when they differ. Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` column of the input table. Do not redefine the evidence in `aes()`. Reversing one display axis flips the slope.\n\nThe layer accepts the identity Stat and identity Position. Missing or conflicting directions, invalid endpoints and aggregate envelopes raise an error. For a merged or bundled envelope, use `geom_link_ribbon()` on a sequence-path coordinate system.",
       "errors": "Use a Dotplot with valid references on each axis. Source bounds and units must be compatible.",
       "roles": [
         "Reference identities that locate source observations.",
-        "Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` or `relative_strand` column of the input table. Do not redefine the evidence in `aes()`.",
+        "Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` column of the input table. Do not redefine the evidence in `aes()`.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
       "example_setup": "Each row draws one local alignment. Both query strands are positive; the subject strand changes, so the two segments slope in different directions."
@@ -3105,6 +3092,10 @@
           "in_prose": []
         },
         {
+          "format": "character / NULL",
+          "description": "Optional symbol alphabet (`\"DNA\"`, `\"RNA\"`, or `\"AA\"`). Omit for arbitrary single-character symbols when not needed by a preset palette or summary layer."
+        },
+        {
           "format": "character(1)",
           "description": "Choose one string. The default `\"tile_text\"` puts a letter on a tile. Use `\"text\"` for letters alone or `\"tile\"` for tiles alone.",
           "in_prose": [
@@ -3156,7 +3147,7 @@
       "details": "Each letter occupies its source position on every visible instance of its reference. Limit the residue table to the positions you want to show. An optional `instance_id` selects a particular displayed copy.",
       "errors": "Supply one observed letter per position and copy. The five backbone coordinate systems locate these positions. A dot plot requires a position on each of its two axes.",
       "roles": [
-        "The chosen coordinate system projects `seq_id` and `pos` onto the backbone.",
+        "The chosen coordinate system projects `seq_id` and `pos` onto the backbone (or onto a cell inside `coord_grid()`).",
         "The observed character from `letter`.",
         "Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
@@ -3214,6 +3205,10 @@
           "in_prose": []
         },
         {
+          "format": "character / NULL",
+          "description": "Optional symbol alphabet (`\"DNA\"`, `\"RNA\"`, or `\"AA\"`). Omit for arbitrary single-character symbols when not needed by a preset palette or summary layer."
+        },
+        {
           "format": "character(1)",
           "description": "Choose one string for letters that cannot fit on the current drawing device. With `\"tile\"`, a tile remains or is drawn in place of the letter. With `\"hide\"`, the letter is omitted and existing tiles remain. With `\"error\"`, drawing stops so you can enlarge the panel or reduce the text size. This setting applies only when the layer draws letters.",
           "in_prose": [
@@ -3257,7 +3252,7 @@
       "details": "Each letter occupies its source position on every visible instance of its reference. Limit the residue table to the positions you want to show. An optional `instance_id` selects a particular displayed copy.",
       "errors": "Supply one observed letter per position and copy. The five backbone coordinate systems locate these positions. A dot plot requires a position on each of its two axes.",
       "roles": [
-        "The chosen coordinate system projects `seq_id` and `pos` onto the backbone.",
+        "The chosen coordinate system projects `seq_id` and `pos` onto the backbone (or onto a cell inside `coord_grid()`).",
         "The observed character from `letter`.",
         "Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
@@ -3315,6 +3310,10 @@
           "in_prose": []
         },
         {
+          "format": "character / NULL",
+          "description": "Optional symbol alphabet (`\"DNA\"`, `\"RNA\"`, or `\"AA\"`). Omit for arbitrary single-character symbols when not needed by a preset palette or summary layer."
+        },
+        {
           "format": "logical",
           "description": "The default `FALSE` warns when ggplot2 removes a missing observation. Use `TRUE` to omit such observations quietly. Data-contract errors still stop the layer.",
           "in_prose": [
@@ -3351,7 +3350,7 @@
       "details": "This is shorthand for `geom_residue(representation = \"tile\")`. Tiles follow the backbone, forming bands on curved paths. Fill maps to the observed letter by default. Supply only the positions to show, or use `instance_id` to select a displayed copy.",
       "errors": "Supply one observed letter per position and copy. The five backbone coordinate systems locate these positions. A dot plot requires a position on each of its two axes.",
       "roles": [
-        "The chosen coordinate system projects `seq_id` and `pos` onto the backbone.",
+        "The chosen coordinate system projects `seq_id` and `pos` onto the backbone (or onto a cell inside `coord_grid()`).",
         "The observed character from `letter`.",
         "Tiles use ggplot2’s discrete letter colours. Supply a fill value or a fill scale to change them.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
@@ -3397,6 +3396,18 @@
           "in_prose": [
             "format"
           ]
+        },
+        {
+          "format": "character / NULL",
+          "description": "Optional symbol alphabet (`\"DNA\"`, `\"RNA\"`, or `\"AA\"`). Pass here rather than inside `aes()`; omit for arbitrary single-character symbols."
+        },
+        {
+          "format": "character",
+          "description": "Single-character symbols treated as alignment gaps when deriving ungapped source positions and computing summary statistics (default `c(\"-\", \".\")`)."
+        },
+        {
+          "format": "logical / NULL",
+          "description": "Optional logical flag marking an ordinary cell table as an aligned matrix for summary layers (`geom_consensus()`, `geom_logo()`)."
         },
         {
           "format": "character(1)",
@@ -3454,8 +3465,8 @@
       "details": "Use layout_grid() to wrap rows and scale_seq_discrete() for column labels.\n\nAdd [geom_consensus()](geom_consensus.html) for a consensus row or [geom_logo()](geom_logo.html) for the distribution of standard letters in each column.",
       "errors": "Use an already aligned table. With a single reference position and an observed letter, choose the backbone residue layer instead. Set wrapping on `coord_grid()`.",
       "roles": [
-        "Alignment column and row, taken from `column` and `seq_id`.",
-        "The observed character from `letter`.",
+        "Row sequence identifier (`seq_id`) and grid column position (`pos`), with optional `instance_id` for repeated rows and `source_pos` for separate ungapped source coordinates.",
+        "The observed single character from `letter`.",
         "Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque).",
@@ -4432,16 +4443,24 @@
       "arguments": [
         {
           "format": "signed physical length",
-          "description": "Normal distance in mm or an absolute grid unit."
+          "description": "Signed physical offset in millimetres, a keyed vector by `seq_id`, or a per-unit column/formula (`col`, `\"col\"`, or `~ expr`) evaluated in the layer data."
         },
         {
           "format": "character",
           "description": "Normal side relative to the backbone (`\"positive\"`, `\"negative\"`, `\"both\"`, `\"inside\"`, `\"outside\"`).",
           "in_prose": []
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional placement-unit column (bare name, string, or `~ expr`) grouping multi-part features (such as exons of one transcript) so they move together."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Supply a signed length or map a per-unit `position_offset` in millimetres. This leaves the source interval, site or independent label anchor in its coordinate system. Use an automatic lane policy when you need body separation.",
+      "details": "Supply a signed length in millimetres, a keyed vector, or a per-unit `offset` column or formula (`offset = col` or `offset = ~ expr`). This leaves the source interval, site or independent label anchor in its coordinate system. Use an automatic lane policy when you need body separation.",
       "errors": "",
       "roles": [],
       "example_setup": "Draw the same interval on A and B, then move its body by +2 mm on A and −1 mm on B."
@@ -4472,7 +4491,7 @@
         },
         {
           "format": "character",
-          "description": "Allocate in source order or favour larger position_priority values."
+          "description": "Allocate in source order or favour larger `priority` values."
         },
         {
           "format": "positive integer or Inf",
@@ -4481,10 +4500,26 @@
         {
           "format": "character or NULL",
           "description": "An optional pool name for compatible lane allocations."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional placement-unit column (bare name, string, or `~ expr`) grouping multi-part features (such as exons of one transcript) so they move together."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional one-based lane index column (bare name, string, or `~ expr`) reserving explicit lane numbers."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
+        },
+        {
+          "format": "numeric / column / formula / NULL",
+          "description": "Optional per-unit physical offset in millimetres (bare column name, string, or `~ expr`) evaluated in the layer data."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Place complete units on the chosen side. Map `position_lane` to reserve one-based lanes before placing automatic units. Infeasible pins and lane limits are errors.",
+      "details": "Place complete units on the chosen side. Supply `lane` (a column name or formula) to reserve one-based lanes before placing automatic units, and `priority` with `order = \"priority\"` to control allocation order. Infeasible pins and lane limits are errors.",
       "errors": "",
       "roles": [],
       "example_setup": "The two rows overlap on A between bases 35 and 50. Separate lanes reveal both outlines while the ends still line up with the original positions."
@@ -4493,6 +4528,10 @@
       "title": "Allocate annotation bands by category",
       "intro": "Allocate annotation bands by category.",
       "arguments": [
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Grouping column (bare name, character column name, or one-sided formula `~ expr`) used to partition features into category bands."
+        },
         {
           "format": "character vector or NULL",
           "description": "Explicit category order."
@@ -4527,7 +4566,7 @@
         },
         {
           "format": "character",
-          "description": "Allocate in source order or favour larger position_priority values."
+          "description": "Allocate in source order or favour larger `priority` values."
         },
         {
           "format": "character",
@@ -4544,10 +4583,26 @@
         {
           "format": "character or NULL",
           "description": "An optional pool name for compatible lane allocations."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional placement-unit column (bare name, string, or `~ expr`) grouping multi-part features (such as exons of one transcript) so they move together."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional one-based lane index column (bare name, string, or `~ expr`) reserving explicit lane numbers."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
+        },
+        {
+          "format": "numeric / column / formula / NULL",
+          "description": "Optional per-unit physical offset in millimetres (bare column name, string, or `~ expr`) evaluated in the layer data."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Map `position_group` independently of colour and fill. Set an explicit order with `levels`, or use factor levels or sorted character values. By default, compatible panels share the category domain and retain empty bands.",
+      "details": "Pass the grouping column via `by` independently of colour and fill. Set an explicit order with `levels`, or use factor levels or sorted character values. By default, compatible panels share the category domain and retain empty bands.",
       "errors": "",
       "roles": [],
       "example_setup": "Put CDS and tRNA features in separate bands and supply the order explicitly."
@@ -4556,6 +4611,10 @@
       "title": "Place annotations in numbered lanes",
       "intro": "Place annotations in numbered lanes.",
       "arguments": [
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional one-based lane index column (bare name, string, or `~ expr`) reserving explicit lane numbers."
+        },
         {
           "format": "character",
           "description": "Local side, positive or negative. Site spread also supports both."
@@ -4571,10 +4630,18 @@
         {
           "format": "nonnegative physical length",
           "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional placement-unit column (bare name, string, or `~ expr`) grouping multi-part features (such as exons of one transcript) so they move together."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Map `position_lane` to one-based lane numbers. Numbers 1, 3 and 6 leave room for the unused lanes. Use `lane_pitch` to set an exact physical distance between consecutive lane centres.",
+      "details": "Pass one-based lane numbers via `lane` (a bare column name, string, or formula). Numbers 1, 3 and 6 leave room for the unused lanes. Use `lane_pitch` to set an exact physical distance between consecutive lane centres.",
       "errors": "",
       "roles": [],
       "example_setup": "Assign the overlapping intervals to lanes 1 and 3. The empty middle lane is intentional."
@@ -4594,6 +4661,14 @@
         {
           "format": "signed physical length",
           "description": "Normal distance in mm or an absolute grid unit."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional placement-unit column (bare name, string, or `~ expr`) grouping multi-part features (such as exons of one transcript) so they move together."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
@@ -4636,7 +4711,7 @@
         },
         {
           "format": "character",
-          "description": "Allocate in source order or favour larger position_priority values."
+          "description": "Allocate in source order or favour larger `priority` values."
         },
         {
           "format": "positive integer or Inf",
@@ -4645,6 +4720,22 @@
         {
           "format": "character or NULL",
           "description": "An optional pool name for compatible lane allocations."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional placement-unit column (bare name, string, or `~ expr`) grouping multi-part features (such as exons of one transcript) so they move together."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional one-based lane index column (bare name, string, or `~ expr`) reserving explicit lane numbers."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
+        },
+        {
+          "format": "numeric / column / formula / NULL",
+          "description": "Optional per-unit physical offset in millimetres (bare column name, string, or `~ expr`) evaluated in the layer data."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
@@ -4657,6 +4748,10 @@
       "title": "Keep transcript components together",
       "intro": "Keep transcript components together.",
       "arguments": [
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional placement-unit column (bare name, string, or `~ expr`) grouping multi-part features (such as exons of one transcript) so they move together."
+        },
         {
           "format": "character",
           "description": "Local side, positive or negative. Site spread also supports both."
@@ -4683,7 +4778,7 @@
         },
         {
           "format": "character",
-          "description": "Allocate in source order or favour larger position_priority values."
+          "description": "Allocate in source order or favour larger `priority` values."
         },
         {
           "format": "positive integer or Inf",
@@ -4692,10 +4787,22 @@
         {
           "format": "character or NULL",
           "description": "An optional pool name for compatible lane allocations."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional one-based lane index column (bare name, string, or `~ expr`) reserving explicit lane numbers."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
+        },
+        {
+          "format": "numeric / column / formula / NULL",
+          "description": "Optional per-unit physical offset in millimetres (bare column name, string, or `~ expr`) evaluated in the layer data."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Map a transcript identifier to `position_unit`. Exons and other parts of that transcript retain their relative positions. Each transcript receives its own lane unless compaction is explicitly enabled.",
+      "details": "Pass a transcript identifier column via `unit`. Exons and other parts of that transcript retain their relative positions. Each transcript receives its own lane unless compaction is explicitly enabled.",
       "errors": "",
       "roles": [],
       "example_setup": "The four intervals belong to two transcripts. Both parts of each transcript share a lane."
@@ -4704,6 +4811,10 @@
       "title": "Place annotations in six biological frame slots",
       "intro": "Place annotations in six biological frame slots.",
       "arguments": [
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Signed reading-frame column (`-3..-1`, `1..3`; bare name, string, or `~ expr`) assigning features to frame lanes."
+        },
         {
           "format": "nonnegative physical length",
           "description": "Minimum gap from the visible reference backbone."
@@ -4715,10 +4826,18 @@
         {
           "format": "nonnegative physical length",
           "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional placement-unit column (bare name, string, or `~ expr`) grouping multi-part features (such as exons of one transcript) so they move together."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Map a signed frame from −3 to +3, excluding zero. The magnitude identifies the lane on the matching side. The frame stays fixed through subset selection and display reversal.",
+      "details": "Pass a signed reading-frame column (`-3..-1`, `1..3`) via `frame`. The magnitude identifies the lane on the matching side. The frame stays fixed through subset selection and display reversal.",
       "errors": "",
       "roles": [],
       "example_setup": "Place three intervals on the lanes for frames +1, −3 and +2."
@@ -4745,11 +4864,15 @@
         },
         {
           "format": "character",
-          "description": "Allocate in source order or favour larger position_priority values."
+          "description": "Allocate in source order or favour larger `priority` values."
         },
         {
           "format": "character or NULL",
           "description": "An optional pool name for compatible lane allocations."
+        },
+        {
+          "format": "column / string / formula / NULL",
+          "description": "Optional numeric priority column (bare name, string, or `~ expr`) used when `order = \"priority\"` to place higher-priority units closer to the backbone."
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
@@ -5444,7 +5567,7 @@
         }
       ],
       "value": "A validation result with source and row information for each issue.",
-      "details": "Check selected contracts such as schema, coordinates, units and reference IDs. Specify data roles and a complete dictionary where needed. Choose report, warning or error handling.\n\nA Grid can contain ordinary unaligned cells without an `alignment_id`. An alignment requires that ID. Cells with gaps need an alignment ID and an absent source position. Cut boundaries can start at zero, while their residue anchor and other source positions are one-based.",
+      "details": "Check selected contracts such as schema, coordinates, units and reference IDs. Specify data roles and a complete dictionary where needed. Choose report, warning or error handling.\n\nA Grid can contain ordinary cells (including gap characters) without an `alignment_id`. Prepared alignment tables from `as_ggchord_alignment()` carry `alignment_id` and record gap cells with an absent source position. Cut boundaries can start at zero, while their residue anchor and other source positions are one-based.",
       "errors": "",
       "roles": [],
       "example_setup": "First report an out-of-range end coordinate (`1100 > 1000`) on a bundled copy, then run strict `action = \"error\"` validation on valid genes and inspect a grid table."
@@ -7522,6 +7645,14 @@
           "description": "Fixed styles for the summary characters and tiles, such as colour, fill or family."
         },
         {
+          "format": "character",
+          "description": "Single-character gap symbols excluded from nongap consensus votes (default `c(\"-\", \".\")`)."
+        },
+        {
+          "format": "logical",
+          "description": "Whether to treat an ordinary cell table without an `alignment_id` column as an aligned matrix (default `TRUE`)."
+        },
+        {
           "format": "logical",
           "description": "Omit missing mapped aesthetics quietly when TRUE."
         },
@@ -7575,8 +7706,8 @@
           "description": "Maximum number of displayed columns per block. By default all columns share one block."
         },
         {
-          "format": "R argument",
-          "description": "Extra space between rows or blocks, in millimetres or absolute grid units. The default is zero between rows and 2 mm between blocks."
+          "format": "numeric / NULL",
+          "description": "Additional physical gap in millimetres between adjacent rows inside each wrapped grid block."
         },
         {
           "format": "R argument",
@@ -7628,6 +7759,14 @@
           "description": "For bits, subtract the small-sample term (K - 1) / (2 * log(2) * n_canonical) before flooring at zero."
         },
         {
+          "format": "character / NULL",
+          "description": "Optional symbol alphabet (`\"DNA\"`, `\"RNA\"`, or `\"AA\"`) used to select canonical residue symbols and information-content background."
+        },
+        {
+          "format": "character",
+          "description": "Single-character gap symbols excluded from residue counts and frequencies (default `c(\"-\", \".\")`)."
+        },
+        {
           "format": "R argument",
           "description": "Whether to omit missing observations quietly."
         },
@@ -7676,6 +7815,14 @@
         {
           "format": "R argument",
           "description": "An existing as_ggchord_alignment() object or a rectangular alignment_cells() table with one observation per row and column. Select rows and columns before computing the summary. Missing cells are rejected."
+        },
+        {
+          "format": "character",
+          "description": "Single-character gap symbols excluded from residue counts and frequencies (default `c(\"-\", \".\")`)."
+        },
+        {
+          "format": "logical",
+          "description": "If `TRUE` (default), require an `alignment_id` column on plain cell tables; set `FALSE` to summarise an aligned table directly."
         }
       ],
       "example_setup": ""
