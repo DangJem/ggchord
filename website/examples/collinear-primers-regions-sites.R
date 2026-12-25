@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 ref <- data.frame(seq_id = "Amplicon", length = 120)
 regions <- data.frame(seq_id = "Amplicon", start = 28, end = 88, label = "Target locus")

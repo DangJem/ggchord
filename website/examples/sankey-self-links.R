@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 links <- data.frame(

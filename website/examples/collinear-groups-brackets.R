@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 seqs <- data.frame(
   seq_id = c("A1", "A2", "B1", "B2"),

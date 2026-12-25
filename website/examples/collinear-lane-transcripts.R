@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 ref <- data.frame(seq_id = "GeneX", length = 120)
 exons <- data.frame(

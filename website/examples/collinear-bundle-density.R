@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 library(dplyr)
 
 seqs <- genome_comparison_example$sequences |> select(seq_id, length)

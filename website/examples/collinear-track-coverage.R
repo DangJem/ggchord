@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 ref <- data.frame(seq_id = c("A", "B"), length = c(100, 100))
 reads <- data.frame(

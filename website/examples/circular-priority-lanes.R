@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 seq_df <- data.frame(seq_id = "pPri", length = 1000) |> as_ggchord_seq(topology = "circular")
 feats <- data.frame(

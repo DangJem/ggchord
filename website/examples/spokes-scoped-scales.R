@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 ref <- data.frame(seq_id = c("A", "B", "C"), length = c(100, 85, 80))
 hits <- data.frame(

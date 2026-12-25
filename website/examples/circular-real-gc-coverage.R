@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 fna <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
 seq_df <- read_fasta_lengths(fna, seq_unit = "bp", keep_sequence = TRUE) |>

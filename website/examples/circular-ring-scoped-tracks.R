@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 refs <- data.frame(seq_id = c("Outer", "Inner"), length = c(1000, 900))
 gc_out <- data.frame(seq_id = "Outer", pos = seq(100, 900, by = 160), val = c(44, 58, 63, 47, 52, 41))

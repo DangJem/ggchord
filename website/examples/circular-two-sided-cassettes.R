@@ -1,4 +1,5 @@
 library(ggchord)
+library(ggplot2)
 
 refs <- data.frame(seq_id = c("Outer", "Middle", "Inner"), length = c(1000, 900, 800))
 links <- data.frame(
