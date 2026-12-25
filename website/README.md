@@ -88,9 +88,17 @@ Use a full build when changes to shared tooling, the package runtime or dependen
 The core build requires Python 3.9 or newer, R, Pandoc, the package dependencies and the dependencies of the examples. The site uses `pkgdown`, Bootstrap 5, `pkgload`, `rmarkdown` and `jsonlite`.
 
 ```sh
-python3 tools/build-website.py --render-jobs 2
+python3 tools/build-website.py --render-jobs 2 --render-batch-size 12
+python3 tools/site_cache.py --verify-and-publish
 python3 tools/check-documentation.py
 ```
+
+Follow four rules to avoid redundant full rebuilds:
+
+- **Single build when deploying:** During development and before merging, run only source checks (`check-documentation.py --source-only`, `sync-tutorials.py --check`) and targeted example verification. Commit, merge, and `git push origin main` first, then run `python3 tools/build-website.py --publication --render-jobs 2 --render-batch-size 12` once instead of building twice (before and after pushing).
+- **Promote the cache immediately after a passing build:** `build-website.py` stages rendered intermediates under `pending-website/` inside the local cache, and the next build clears `pending-website/` at startup. Always run `python3 tools/site_cache.py --verify-and-publish` right after a passing build so subsequent incremental or `--publication` builds reuse verified entries.
+- **Set optional decoders before starting:** Export `GGCHORD_PYTHON` (with Biopython) and `GGCHORD_SHOW_COORDS` (`show-coords`), or put `~/Library/Caches/ggchord/decoders/venv/bin` and `~/Library/Caches/ggchord/decoders/mummer-env/bin` on `PATH`, before launching a full build so reader examples do not fail late in the run.
+- **Do not edit tracked files during a build:** `build-website.py` verifies `assert_render_source_snapshot()` across `R/`, `website/`, and root `*.md` files; modifying any tracked file mid-build aborts finalization.
 
 To serve `.site/` for local reading, run `python3 -m http.server 8765 --directory .site --bind 127.0.0.1` and visit `http://127.0.0.1:8765/`. Maintainers verify the generated files and links statically.
 
