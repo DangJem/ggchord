@@ -176,5 +176,14 @@
   "Three concentric rings linked only across adjacent corridors with a centred title": "仅沿相邻环廊连接的三同心环图与圆心标题",
   "Wrap a 4-sequence DNA alignment with consensus and bits logo": "绘制四序列折行 DNA 比对、一致序列与比特标度序列标识",
   "Canonical S3 tables carry structural roles automatically": "规范 S3 表自动携带结构角色",
-  "Plain data frames use arbitrary column names mapped explicitly in aes()": "普通数据框保留任意列名，并在 aes() 中显式映射结构角色"
+  "Plain data frames use arbitrary column names mapped explicitly in aes()": "普通数据框保留任意列名，并在 aes() 中显式映射结构角色",
+  "Same legend title (\"Kind\") with incompatible scales stays local to each panel": "图例标题（\"Kind\"）相同但标度不兼容时，各自保留在所属面板内",
+  "B appears in both Sankey banks; instance_id2 disambiguates the subject copy": "B 同时出现在桑基图两列中；用 instance_id2 区分目标副本",
+  "Local guide boundary inside the nested upper composition": "嵌套上部组合内部的局部图例边界",
+  "List-column panel_path addresses a child inside the nested composition": "列表列 panel_path 用于定位嵌套组合内部的子面板",
+  "Declare source coordinates so Fusion treats RefA-RefC as source-backed rows": "声明来源坐标，使 Fusion 将 RefA–RefC 视为有来源支撑的序列行",
+  "Select source bases 4-11 on RefA; Fusion retains the internal gap columns": "在 RefA 上选取来源碱基 4–11；Fusion 保留其中的内部缺口列",
+  "Exact 180 × 110 mm double-column figure with a 10 mm horizontal gutter": "精确 180 × 110 mm 双栏图，横向间距为 10 mm",
+  "Preview at final two-column journal dimensions (180 × 120 mm)": "按期刊最终双栏尺寸（180 × 120 mm）预览",
+  "Export vector PDF and high-resolution raster PNG from the same object": "从同一对象导出矢量 PDF 与高分辨率栅格 PNG"
 }
