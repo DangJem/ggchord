@@ -212,7 +212,8 @@ ggchord_axis_geometry <- function(layout, clear = TRUE) {
     heading$x <- heading$label_x
     heading$y <- heading$label_y
     heading$angle <- heading$label_angle
-    heading$hjust <- heading$vjust <- .5
+    heading$hjust <- heading$label_hjust %||% .5
+    heading$vjust <- heading$label_vjust %||% .5
   }
   values <- Filter(function(x) NROW(x) > 0, list(line, tick, label, heading))
   if (!length(values)) {

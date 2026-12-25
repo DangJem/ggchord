@@ -236,7 +236,13 @@ ggchord_axis_heading <- function(plot, layout) {
   scale <- plot$scales$get_scales("seq_position")
   if (is.null(scale)) return(NULL)
   title <- scale$name
-  if (is_waiver(title)) title <- paste0("Position (", layout$seq_unit, ")")
+  if (is_waiver(title)) {
+    if (!is.null(layout$shared_axis)) {
+      title <- paste0("Position (", layout$seq_unit, ")")
+    } else {
+      return(NULL)
+    }
+  }
   if (is.null(title)) return(NULL)
   view <- ggchord_seq_axis_plot(plot, scale$ggchord_axis_guide)
   element <- ggchord_theme_element(view, "ggchord.axis.title")
@@ -246,7 +252,8 @@ ggchord_axis_heading <- function(plot, layout) {
   ids <- if (is.null(selection)) layout$seqs else selection$seq_id[selection$selected]
   if (!length(ids)) return(NULL)
   selected <- ticks[ticks$seq_id == ids[1L], , drop = FALSE]
-  if (!is.null(layout$shared_axis) && nrow(layout$axis_lines)) {
+  from_shared <- !is.null(layout$shared_axis) && nrow(layout$axis_lines) > 0L
+  if (from_shared) {
     horizontal <- !isTRUE(layout$vertical_projected)
     xy <- vapply(layout$axis_lines[c("x", "y")], function(x) mean(range(x)), numeric(1L))
     normal <- layout$shared_axis$outward * if (horizontal) c(0, 1) else c(1, 0)
@@ -269,10 +276,13 @@ ggchord_axis_heading <- function(plot, layout) {
   if (!is.finite(magnitude) || magnitude == 0) return(NULL)
   normal <- normal / magnitude
   mm <- ggchord_track_units(matrix(normal, nrow = 1L), layout)
-  xy <- xy + normal * mm * 5
+  hjust <- if (abs(normal[1L]) > 0.35) if (normal[1L] < 0) 1 else 0 else 0.5
+  vjust <- if (abs(normal[2L]) > 0.35) if (normal[2L] < 0) 1 else 0 else 0.5
+  gap_mm <- if (from_shared) 3.5 else if (abs(normal[1L]) > 0.35) 5.5 else 4.5
+  xy <- xy + normal * mm * gap_mm
   heading <- data.frame(label = ggchord_axis_label_text(title), .axis_plotmath = is.expression(title),
     label_x = xy[1L], label_y = xy[2L],
-    label_angle = 0, label_hjust = .5, label_vjust = .5, seq_id = ids[1L],
+    label_angle = 0, label_hjust = hjust, label_vjust = vjust, seq_id = ids[1L],
     family = if (inherits(element, "element_text")) element$family %||% "" else "",
     fontface = if (inherits(element, "element_text")) element$face %||% "plain" else "plain",
     lineheight = if (inherits(element, "element_text")) element$lineheight %||% 1.2 else 1.2,
