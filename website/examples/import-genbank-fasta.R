@@ -6,7 +6,7 @@ gb_file <- system.file("extdata", "tutorial", "pUC19c-L09137.2.gb", package = "g
 sig_file <- system.file("extdata", "P00517-signatures.tsv", package = "ggchord")
 
 fasta_lengths <- read_fasta_lengths(fasta_file, seq_unit = "bp")
-gb_import <- read_genbank(gb_file)
+gb_import <- read_genbank(gb_file, python = Sys.getenv("GGCHORD_PYTHON", "python3"))
 sig_import <- read_signature_matches(sig_file)
 
 gb_feats <- gb_import$features[[1]]

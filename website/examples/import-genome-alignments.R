@@ -5,9 +5,9 @@ chain_file <- system.file("extdata", "tutorial", "dna_rna.chain", package = "ggc
 maf_file <- system.file("extdata", "tutorial", "ucsc_mm9_chr10.maf", package = "ggchord")
 delta_file <- system.file("extdata", "tutorial", "promer.delta", package = "ggchord")
 
-chain_import <- read_chain(chain_file)
-maf_import <- read_maf(maf_file)
-delta_import <- read_delta(delta_file)
+chain_import <- read_chain(chain_file, python = Sys.getenv("GGCHORD_PYTHON", "python3"))
+maf_import <- read_maf(maf_file, python = Sys.getenv("GGCHORD_PYTHON", "python3"))
+delta_import <- read_delta(delta_file, executable = Sys.getenv("GGCHORD_SHOW_COORDS", "show-coords"))
 
 chain_df <- chain_import$links[[1]]
 delta_df <- delta_import$links[[1]]
