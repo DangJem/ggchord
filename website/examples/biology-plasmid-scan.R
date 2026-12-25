@@ -23,8 +23,8 @@ ggchord(seq_df, aes(seq_id = seq_id, length = length)) +
     data = primers, id = "primers", position = position_offset(-8.5)
   ) +
   geom_primer_label(
-    aes(feature_id = primer_id, label = name), data = primers, layer = "primers", size = 2.6,
-    label_layout = label_repel(side = "negative", offset = 12, orientation = "horizontal")
+    aes(feature_id = primer_id, label = name), data = primers, layer = "primers", size = 2.5,
+    label_layout = label_repel(region = "inside", fallback = "outside", side = "both", offset = 12, padding = 0.8, orientation = "horizontal")
   ) +
   geom_site(aes(seq_id = seq_id, pos = pos, feature_id = site_id), data = sites, id = "sites") +
   geom_site_label(
