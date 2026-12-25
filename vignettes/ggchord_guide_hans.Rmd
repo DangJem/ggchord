@@ -58,14 +58,14 @@ comparison + coord_chord(start_angle = 90, fit = "labels")
 
 ## 调整显示布局并保留观察数据 {#multi-sequence-start-collinear}
 
-参考布局决定显示顺序与方向，坐标系负责投影并控制物理间距。显式设置 orientation 可以反向显示指定参考，同时保留原始生物学链向。
+参考布局决定显示顺序、方向与序列间距，坐标系负责将布局投影到画布。显式设置 orientation 可以反向显示指定参考，同时保留原始生物学链向。
 
 ```{r workflow-3}
 order <- refs$seq_id
 direction <- setNames(c(-1, rep(1, length(order) - 1)), order)
 comparison +
-  layout_sequences(order = order, orientation = direction) +
-  coord_collinear(row_gap = 8)
+  layout_sequences(order = order, orientation = direction, gap = 8) +
+  coord_collinear()
 ```
 
 ## 标注单序列圆图 {#circular-start}
@@ -143,7 +143,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   layout_track("signal", thickness = 6) +
   geom_track_line(
-    aes(seq_id = seq_id, x = pos, y = value),
+    aes(seq_id = seq_id, pos = pos, y = value),
     data = signal, track = "signal", colour = "#277A73"
   ) +
   scale_y_continuous(name = "Signal") +

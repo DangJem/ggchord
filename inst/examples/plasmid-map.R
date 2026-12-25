@@ -57,15 +57,17 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
       span = features$placement_span)
     features$placement_priority <- dense_rank(rank_keys)
   }
-  lanes <- position_lanes(side = "inside", clearance = 0.6, order = "priority")
+  lanes <- position_lanes(
+    side = "inside", clearance = 0.6, order = "priority",
+    priority = placement_priority
+  )
   p <- ggchord(sequence, aes(seq_id = seq_id, length = length, topology = topology)) +
     geom_seq(shape = "double", thickness = 1.4, linewidth = 0.52, colour = "#292826") +
 # @section feature-layer
     geom_feature(
       aes(
         seq_id = seq_id, start = start, end = end, strand = strand,
-        fill = feature_color, shape = feature_shape,
-        position_priority = placement_priority
+        fill = feature_color, shape = feature_shape
       ),
       data = features, id = "annotations", thickness = 5.3, position = lanes,
       colour = "#393635", linewidth = feature_linewidth, segment_boundaries = TRUE

@@ -58,14 +58,14 @@ comparison + coord_chord(start_angle = 90, fit = "labels")
 
 ## Change the display and keep the observations {#multi-sequence-start-collinear}
 
-The reference layout owns display order and orientation. The coordinate system projects that arrangement and controls physical spacing. Use an explicit orientation to reverse a displayed reference while retaining the original biological strands.
+The reference layout owns display order, orientation, and inter-sequence spacing. The coordinate system projects that arrangement onto the canvas. Use an explicit orientation to reverse a displayed reference while retaining the original biological strands.
 
 ```{r workflow-3}
 order <- refs$seq_id
 direction <- setNames(c(-1, rep(1, length(order) - 1)), order)
 comparison +
-  layout_sequences(order = order, orientation = direction) +
-  coord_collinear(row_gap = 8)
+  layout_sequences(order = order, orientation = direction, gap = 8) +
+  coord_collinear()
 ```
 
 ## Annotate one circular map {#circular-start}
@@ -143,7 +143,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   layout_track("signal", thickness = 6) +
   geom_track_line(
-    aes(seq_id = seq_id, x = pos, y = value),
+    aes(seq_id = seq_id, pos = pos, y = value),
     data = signal, track = "signal", colour = "#277A73"
   ) +
   scale_y_continuous(name = "Signal") +
