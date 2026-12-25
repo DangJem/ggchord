@@ -5,7 +5,12 @@ ggchord_magnify_residue_reference <- function(plot, seqs, windows) {
     is.data.frame(x$data), plot$layers)
   if (length(candidates) != 1L) return(list(reason = "need_one_prepared_residue_layer"))
   data <- candidates[[1L]]$data
-  ggchord_require_columns(data, c("seq_id", "pos", "letter", "alphabet"), "Auto Magnify")
+  ggchord_require_columns(data, c("seq_id", "pos", "letter"), "Auto Magnify")
+  if (!"alphabet" %in% names(data)) {
+    layer_alpha <- candidates[[1L]]$ggchord_alphabet
+    if (is.null(layer_alpha)) ggchord_require_columns(data, "alphabet", "Auto Magnify")
+    data$alphabet <- rep(layer_alpha, nrow(data))
+  }
   match_rows <- lapply(seq_len(nrow(windows)), function(i) {
     w <- windows[i, , drop = FALSE]
     low <- w$source_origin + w$start - 1
@@ -87,13 +92,13 @@ ggchord_magnify_residue_plot <- function(recipe) {
     scale_seq_discrete(breaks = ggchord_alignment_breaks(occupied),
       labels = function(column) positions[match(column, columns)])
   }
-  grid_map <- ggplot2::aes(seq_id = seq_id, row_id = row_id, column = column,
-    pos = pos, letter = letter, alphabet = alphabet)
-  if ("alignment_id" %in% names(cells))
-    grid_map$alignment_id <- new_quosure(sym("alignment_id"), emptyenv())
+  grid_map <- ggplot2::aes(seq_id = seq_id, pos = column, letter = letter,
+    instance_id = row_id, source_pos = pos)
   plot <- ggchord(data = cells, mapping = grid_map) + layout_grid(order = recipe$windows$instance_id) + x_scale +
     ggplot2::scale_y_discrete(labels = labels) +
-    geom_grid(id = "residues") +
+    geom_grid(alphabet = recipe$alphabet,
+      aligned = if ("alignment_id" %in% names(cells)) TRUE else NULL,
+      id = "residues") +
     coord_grid() +
     ggplot2::labs(x = if (!is.null(positions))
       paste0("Source position (", cells$seq_unit[1L], ")"))

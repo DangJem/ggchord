@@ -217,7 +217,7 @@ ggchord_grid_logo_grob <- function(letter, xmin, xmax, ymin, ymax, fill, alpha =
 geom_logo <- function(mapping = NULL, data = NULL, ..., method = "probability",
     correction = FALSE, alphabet = NULL, gap_chars = c("-", "."), na.rm = FALSE,
     show.legend = NA, inherit.aes = FALSE, id = auto_id()) {
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(), dots = "alpha")
   method <- ggchord_match_choice(method, c("probability", "count", "bits"), "method")
   ggchord_check_correction(correction)
   if (!is.null(alphabet))

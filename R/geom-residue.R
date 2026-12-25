@@ -83,7 +83,7 @@
 geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity",
     ..., pair_member = NULL, alphabet = NULL, representation = "tile_text", overflow = NULL,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(), dots = "alpha")
   if (identical(representation, "tile") && !is.null(overflow))
     ggchord_stop("geom_residue(): overflow applies only when text is drawn")
   if (!is.null(alphabet))
@@ -133,7 +133,7 @@ geom_grid <- function(mapping = NULL, data = NULL, stat = "identity", position =
     alphabet = NULL, gap_chars = c("-", "."), aligned = NULL,
     representation = "tile_text", overflow = "tile", reference = NULL, na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(), dots = "alpha")
   if (identical(representation, "tile") && !missing(overflow))
     ggchord_stop("geom_grid(): overflow applies only when text is drawn")
   if (!is.null(alphabet))
@@ -300,7 +300,7 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow, ca
 geom_residue_text <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., pair_member = NULL, alphabet = NULL, overflow = "hide",
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(), dots = "alpha")
   geom_residue(mapping, data, pair_member = pair_member, alphabet = alphabet,
     representation = "text", overflow = overflow,
     stat = stat, position = position, ..., na.rm = na.rm, show.legend = show.legend,
@@ -330,7 +330,7 @@ geom_residue_text <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_residue_tile <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., pair_member = NULL, alphabet = NULL, na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(), dots = "alpha")
   if ("overflow" %in% names(list(...))) ggchord_stop("geom_residue_tile(): overflow applies to text")
   geom_residue(mapping, data, pair_member = pair_member, alphabet = alphabet,
     representation = "tile", stat = stat, position = position,
