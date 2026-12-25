@@ -13,10 +13,8 @@ coord_circular(
   clip = "on",
   fit = "geometry",
   ...,
-  angular_gap = NULL,
   radius = NULL,
-  rings = "single",
-  group_gap = NULL
+  rings = "single"
 )
 }
 \arguments{
@@ -36,13 +34,9 @@ whether increasing sequence positions move clockwise or counterclockwise.}
 
 \item{...}{Reserved, must be empty.}
 
-\item{angular_gap}{Angular clearance in degrees between adjacent reference arcs.}
-
 \item{radius}{Reference radius or named per-sequence radii.}
 
 \item{rings}{Multi-ring allocation mode: \code{"single"}, \code{"groups"}, or \code{"sequences"}.}
-
-\item{group_gap}{Extra angular clearance in degrees between sequence groups.}
 }
 \value{
 A coordinate system for a ggchord plot.
@@ -71,5 +65,6 @@ ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
     aes(seq_id, start, end, strand, fill = type),
     data = subset(genes, seq_id == "A")
   ) +
-  coord_circular(angular_gap = 12)
+  layout_sequences(gap = 12) +
+  coord_circular()
 }

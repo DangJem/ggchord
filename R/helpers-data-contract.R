@@ -14,13 +14,13 @@ ggchord_require_columns <- function(data, columns, caller) {
 }
 # Structural roles are evaluated against the original observation table.
 ggchord_structural_fields <- unique(c("length", "row_id", "row_id2", "column", "column2",
-  "cut_top", "cut_bottom", "seq_unit", "seq_unit2", "topology",
-  "direction", "relative_strand",
+  "source_pos", "cut_top", "cut_bottom", "seq_unit", "seq_unit2", "topology",
+  "direction",
   unlist(lapply(c("q", "s"), ggchord_endpoint_field,
     field = c("seq_id", "start", "end", "pos", "strand")), use.names = FALSE)))
 
 ggchord_source_roles <- union(ggchord_structural_fields,
-  c("letter", "alphabet", "sequence", "alignment_id", "seq_ring", "instance_id", "instance_id2", "ring_id", "ring_id2",
+  c("letter", "alphabet", "sequence", "alignment_id", "instance_id", "instance_id2", "ring_id", "ring_id2",
     "boundary", "boundary2", "feature_id", "site_id", "entity_id", "pair_member", "label"))
 
 # Combine tables with different columns, supplying typed missing values.

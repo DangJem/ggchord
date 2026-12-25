@@ -288,10 +288,9 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   position <- p$feature_position
   controls <- input
   if (isTRUE(p$anchor_default_data)) {
-    declared <- names(layer$ggchord_input_mapping)
-    if (isTRUE(layer$inherit.aes)) declared <- union(declared, names(plot$mapping))
+    declared <- if (ggchord_local_position(position)) names(position$controls) else character()
     # Owner controls describe the body, not this label request. A label may
-    # explicitly map its own priority while following the same source table.
+    # supply its own position_offset(priority = ...) while following the same source table.
     controls[setdiff(intersect(names(controls), ggchord_position_controls), declared)] <- NULL
   }
   independent_offset <- is.null(target) && ggchord_local_position(position) &&

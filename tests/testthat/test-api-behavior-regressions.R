@@ -20,7 +20,7 @@ test_that("declared Stat n is forwarded without accepting misspelled na.rm", {
     })
   p <- ggchord(data.frame(seq_id = "A", length = 25), aes(seq_id = seq_id, length = length)) +
     geom_seq() + coord_collinear() +
-    geom_track_line(aes(pos, value, seq_id = seq_id), data = track, stat = stat, n = 9L)
+    geom_track_line(aes(seq_id, pos, value), data = track, stat = stat, n = 9L)
   statistic <- export_ggchord_layout(p, stages = "statistic")$statistic[[2]]$data
 
   expect_equal(nrow(statistic), 9L)
@@ -32,8 +32,7 @@ test_that("declared Stat n is forwarded without accepting misspelled na.rm", {
 test_that("cropping a Grid changes visibility without renumbering source cells", {
   cells <- as_ggchord_grid(c(A = "ACGT", B = "TGCA"))
   p <- ggchord(data = cells) +
-    geom_grid(aes(column, row_id, letter, seq_id = seq_id, pos = pos,
-      alphabet = alphabet), id = "cells") +
+    geom_grid(id = "cells") +
     coord_grid(xlim = c(.5, 3.5), expand = FALSE)
   measured <- measure_ggchord_layout(p, 6, 4, device = "pdf")
   visible <- map_ggchord_position(measured,
@@ -107,8 +106,8 @@ test_that("overlapping source and instance IDs are restored once in geometry", {
       data = features, id = "features", shape = "block") +
     geom_link_ribbon(aes(seq_id, start, end, seq_id2, start2, end2,
       instance_id = instance_id, instance_id2 = instance_id2), data = links, id = "links") +
-    layout_sequences(windows = windows, order = ids) +
-    coord_collinear(row_gap = 18)
+    layout_sequences(windows = windows, order = ids, gap = 18) +
+    coord_collinear()
   result <- export_ggchord_layout(p, stages = c("source", "position", "geometry"),
     width = 8, height = 5, device = "pdf")
   layer_geometry <- function(id)
@@ -139,8 +138,8 @@ test_that("non-first facets retain the parent display instance address", {
     geom_feature(aes(seq_id, start, end, strand, feature_id = feature_id),
       data = features, id = "features", shape = "block",
       thickness = 2, position = position_offset(4)) +
-    layout_sequences(windows = windows, order = ids, length_mode = "equal") +
-    coord_collinear(align = "start", row_gap = 18, xlim = c(-.25, 2.25), ylim = c(-1.875, .525),
+    layout_sequences(windows = windows, order = ids, length_mode = "equal", gap = 18) +
+    coord_collinear(align = "start", xlim = c(-.25, 2.25), ylim = c(-1.875, .525),
       fit = "manual", expand = FALSE) + scale_seq_continuous(guide = "none") +
     ggplot2::facet_wrap(ggplot2::vars(seq_id), nrow = 1)
   measured <- measure_ggchord_layout(p, 10, 5, device = "pdf")

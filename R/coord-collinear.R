@@ -8,8 +8,6 @@ CoordCollinear <- ggproto("CoordCollinear", CoordGgchord)
 #' @inheritParams coord_dotplot
 #' @param axis Direction of the reference paths, either `"x"` or `"y"`.
 #' @return A coordinate system for a ggchord plot.
-#' @param row_gap Row clearance in mm.
-#' @param segment_gap Clearance between members sharing a row in mm.
 #' @param align Alignment of reference paths.
 #' @param anchor Source anchor coordinates.
 #' @param curvature Signed reference bend.
@@ -42,17 +40,16 @@ CoordCollinear <- ggproto("CoordCollinear", CoordGgchord)
 #'     aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
 #'     data = links
 #'   ) +
-#'   layout_sequences(orientation = c(A = 1, B = -1)) +
-#'   coord_collinear(axis = "x", row_gap = 8)
+#'   layout_sequences(orientation = c(A = 1, B = -1), gap = 8) +
+#'   coord_collinear(axis = "x")
 coord_collinear <- function(axis = "x", ratio = NULL, xlim = NULL, ylim = NULL, expand = FALSE,
-    clip = "on", fit = "geometry", ..., row_gap = NULL, segment_gap = NULL, align = NULL,
-    anchor = NULL, curvature = NULL) {
+    clip = "on", fit = "geometry", ..., align = NULL, anchor = NULL, curvature = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (length(list(...))) ggchord_stop("Unexpected coordinate argument")
   axis <- ggchord_match_choice(axis, c("x", "y"), "axis")
   settings <- ggchord_coord_settings(ratio, xlim, ylim, expand, clip, fit)
-  geometry_options <- list(row_gap = row_gap, segment_gap = segment_gap, align = align, anchor = anchor, curvature = curvature)
+  geometry_options <- list(align = align, anchor = anchor, curvature = curvature)
   ggproto(NULL, CoordCollinear, !!!settings,
     ggchord_collinear = TRUE, rotation = 0,
     collinear_align = "left",

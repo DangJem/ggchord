@@ -105,10 +105,9 @@ fusion_magnify_manual(overview, detail, region, connector = "border")
 cells <- flagship_fusion_example$base_cells
 characters <- ggchord(
   cells,
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+  aes(seq_id = seq_id, pos = column, letter = letter, source_pos = pos)
 ) +
-  geom_grid() +
+  geom_grid(alphabet = "DNA") +
   coord_grid()
 first <- min(cells$pos, na.rm = TRUE)
 bases <- data.frame(seq_id = cells$seq_id[1], start = first, end = first + 9)

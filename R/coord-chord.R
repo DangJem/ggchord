@@ -36,13 +36,11 @@ new_coord_chord <- function(rotation, ratio, xlim, ylim, expand, clip, fit,
 #' Project reference sequences onto arcs
 #'
 #' @inheritParams coord_dotplot
-#' @param start_angle Initial angle in degrees counterclockwise from the right.
+#' @param start_angle Initial angle in degrees counterclockwise from the top (12 o'clock).
 #' @param direction Direction of the positive reference frame.
 #' @param ... Reserved, must be empty.
-#' @param angular_gap Angular clearance in degrees between adjacent reference arcs.
 #' @param radius Reference radius or named per-sequence radii.
 #' @param curvature Signed reference bend.
-#' @param group_gap Extra angular clearance in degrees between sequence groups.
 #' @return A coordinate system for a ggchord plot.
 #' @export
 #' @examples
@@ -73,15 +71,15 @@ new_coord_chord <- function(rotation, ratio, xlim, ylim, expand, clip, fit,
 #'     data = links
 #'   ) +
 #'   coord_chord(start_angle = 90)
-coord_chord <- function(start_angle = 0, direction = "counterclockwise", xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., angular_gap = NULL, radius = NULL, curvature = NULL, group_gap = NULL) {
+coord_chord <- function(start_angle = 0, direction = "counterclockwise", xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., radius = NULL, curvature = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (length(list(...))) ggchord_stop("Unexpected coordinate argument")
   direction <- ggchord_coord_direction(start_angle, direction)
   settings <- ggchord_coord_settings(1, xlim, ylim, expand, clip, fit)
-  geometry_options <- list(angular_gap = angular_gap, radius = radius, curvature = curvature, group_gap = group_gap)
+  geometry_options <- list(radius = radius, curvature = curvature)
   ggproto(NULL, CoordChord, !!!settings,
-    rotation = start_angle %% 360, reference_direction = direction, geometry_options = geometry_options)
+    rotation = (start_angle %% 360 + 90) %% 360, reference_direction = direction, geometry_options = geometry_options)
 }
 
 ggchord_coord_direction <- function(start_angle, direction) {

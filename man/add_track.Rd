@@ -62,8 +62,8 @@ signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   add_track(
-    geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal),
-    geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal),
+    geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal),
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal),
     axis_position = "end", axis_sequences = "A", thickness = 8
   ) +
   scale_y_continuous(limits = c(0, 1)) +

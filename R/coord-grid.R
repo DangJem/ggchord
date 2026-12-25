@@ -13,6 +13,7 @@
 #' @param xlim,ylim Optional visible ranges in projected cell units.
 #' @param expand Whether to include a margin around the outer cells.
 #' @param clip Clip drawing to the panel (`"on"` or `"off"`).
+#' @param fit Fit geometry, include labels, or require manual limits.
 #' @return A Cartesian coordinate system for [geom_grid()].
 #' @export
 #' @examples
@@ -21,14 +22,14 @@
 #'   geom_seq() +
 #'   geom_grid() +
 #'   coord_grid(ratio = 1)
-coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip = "on") {
+coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = FALSE, clip = "on",
+    fit = "geometry") {
   ggchord_check_argument_names(sys.call(), sys.function())
-  if (!is.null(ratio) && (!is.numeric(ratio) || length(ratio) != 1L ||
-      !is.finite(ratio) || ratio <= 0))
-    ggchord_stop("coord_grid(): ratio must be positive or NULL")
-  base <- ggplot2::coord_cartesian(xlim = xlim, ylim = ylim, expand = expand, clip = clip,
-    ratio = ratio)
-  ggproto("CoordGrid", base, ggchord_grid = TRUE)
+  settings <- ggchord_coord_settings(ratio, xlim, ylim, expand, clip, fit)
+  base <- ggplot2::coord_cartesian(xlim = settings$limits$x, ylim = settings$limits$y,
+    expand = settings$expand, clip = settings$clip, ratio = settings$ratio)
+  ggproto("CoordGrid", base, ggchord_grid = TRUE, fit = settings$fit,
+    user_xlim = settings$user_xlim, user_ylim = settings$user_ylim)
 }
 
 #' Order and wrap sequence rows
@@ -39,7 +40,7 @@ coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip 
 #'   default all columns share one block.
 #' @param group_by Grouping column or [seq_groups()] declaration.
 #' @param group_gap Gap in mm at group boundaries.
-#' @param row_gap,block_gap Extra space between rows or blocks, in millimetres
+#' @param gap,block_gap Extra space between rows or blocks, in millimetres
 #'   or absolute grid units. The default is zero between rows and 2 mm between blocks.
 #' @param repeat_labels Repeat row names in every block.
 #' @details Wrapped grids draw a column ruler for each block when the sequence
@@ -50,24 +51,24 @@ coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip 
 #' aln <- as_ggchord_alignment(c(A = "AC-GTT", B = "ACTGTA"), "DNA")
 #' ggchord(aln) +
 #'   geom_grid() +
-#'   layout_grid(order = c("B", "A"), columns_per_line = 3, row_gap = 1,
+#'   layout_grid(order = c("B", "A"), columns_per_line = 3, gap = 1,
 #'               block_gap = 4, repeat_labels = FALSE) +
 #'   coord_grid()
-layout_grid <- function(order = NULL, columns_per_line = NULL, row_gap = NULL,
+layout_grid <- function(order = NULL, columns_per_line = NULL, gap = NULL,
     block_gap = NULL, repeat_labels = TRUE, group_by = NULL, group_gap = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(order)) ggchord_id_vector(order, "layout_grid() order")
   if (!is.null(columns_per_line)) ggchord_label_integer(columns_per_line, "columns_per_line")
   if (!is.logical(repeat_labels) || length(repeat_labels) != 1L || is.na(repeat_labels))
     ggchord_stop("layout_grid(): repeat_labels must be TRUE or FALSE")
-  gap <- function(x, field) {
+  parse_gap <- function(x, field) {
     value <- ggchord_physical_mm(x, field, nonnegative = TRUE)
     if (length(value) != 1L || !is.numeric(value)) ggchord_stop(field, " must be a single distance")
     value
   }
   structure(list(order = order, columns_per_line = columns_per_line, group_by = group_by,
     group_gap = ggchord_layout_mm(group_gap, "group_gap"),
-    row_gap = gap(row_gap %||% 0, "row_gap"), block_gap = gap(block_gap %||% 2, "block_gap"),
+    row_gap = parse_gap(gap %||% 0, "gap"), block_gap = parse_gap(block_gap %||% 2, "block_gap"),
     repeat_labels = repeat_labels), class = "ggchord_grid_layout")
 }
 

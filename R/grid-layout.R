@@ -41,7 +41,7 @@ ggchord_grid_inputs <- function(plot) {
     lens <- vapply(ids, function(id) {
       sub <- cells[cells$seq_id == id, , drop = FALSE]
       sl <- sub$source_length[!is.na(sub$source_length)]
-      if (length(sl)) max(sl) else max(c(0, sub$pos[!is.na(sub$pos)]))
+      if (length(sl)) max(sl) else max(c(1, sub$pos[!is.na(sub$pos)]))
     }, numeric(1))
     units <- vapply(ids, function(id) {
       u <- unique(as.character(cells$seq_unit[cells$seq_id == id]))
@@ -56,25 +56,34 @@ ggchord_grid_inputs <- function(plot) {
   plot <- ggchord_grid_bind_annotations(plot)
   # Freeze character callbacks once per build and validate even when no
   # connections are drawn. Selection may remove cells, never redefine them.
+  plot_gaps <- attr(cells, "ggchord_gap_chars", exact = TRUE) %||% c("-", ".")
+  plot_alpha <- unique(as.character(cells$alphabet))
+  plot_alpha <- plot_alpha[!is.na(plot_alpha) & nzchar(plot_alpha)]
+  plot_alpha <- if (length(plot_alpha) == 1L) plot_alpha else NULL
   keys <- ggchord_grid_cell_key(cells)
-  check_cells <- function(data, caller) {
-    data <- ggchord_alignment_cells(data, caller)
+  check_cells <- function(data, caller, gap_chars = plot_gaps) {
+    data <- ggchord_alignment_cells(data, caller, gap_chars = gap_chars)
     at <- match(ggchord_grid_cell_key(data), keys)
-    fields <- c("seq_id", "pos", "letter", "alphabet", "strand", "alignment_id",
-      "seq_unit", "source_scope", "source_length", "source_circular")
+    fields <- c("seq_id", "pos", "letter", "strand", "seq_unit",
+      "source_scope", "source_length", "source_circular")
     matches <- function(field) isTRUE(all.equal(data[[field]], cells[[field]][at],
       tolerance = 0, check.attributes = FALSE))
-    if (anyNA(at) || !all(vapply(fields, matches, logical(1))))
+    alpha_ok <- all(is.na(data$alphabet) | is.na(cells$alphabet[at]) |
+      as.character(data$alphabet) == as.character(cells$alphabet[at]))
+    if (anyNA(at) || !alpha_ok || !all(vapply(fields, matches, logical(1))))
       ggchord_stop(caller, ": cells conflict with the declared grid domain")
     data
   }
   plot$layers <- lapply(plot$layers, function(layer) {
-    if (!identical(layer$ggchord_character_space, "alignment") || isTRUE(layer$grid_consensus))
+    if (!ggchord_is_grid_char_layer(layer))
       return(layer)
     if (is_waiver(layer$data)) return(layer)
+    lgaps <- layer$ggchord_gap_chars %||% plot_gaps
+    lalpha <- layer$ggchord_alphabet %||% plot_alpha
     mapped <- ggchord_character_table(layer$layer_data(cells),
-      ggchord_character_mapping(layer, plot), "geom_grid()")
-    d <- check_cells(mapped, "geom_grid()")
+      ggchord_character_mapping(layer, plot), "geom_grid()",
+      alphabet = lalpha, gap_chars = lgaps, aligned = layer$ggchord_aligned)
+    d <- check_cells(mapped, "geom_grid()", gap_chars = lgaps)
     ggchord_grid_materialized_layer(layer, d)
   })
   plot <- ggchord_register_layers(plot)
@@ -87,29 +96,44 @@ ggchord_grid_inputs <- function(plot) {
   plot$layers <- lapply(plot$layers, function(layer) {
     consensus <- isTRUE(layer$grid_consensus)
     if (!consensus && is.null(layer$grid_logo)) return(layer)
+    lgaps <- if (consensus) layer$ggchord_gap_chars %||% plot_gaps else
+      layer$grid_logo$gap_chars %||% plot_gaps
+    lalpha <- if (consensus) plot_alpha else layer$grid_logo$alphabet %||% plot_alpha
     data <- if (inherits(layer$data, "ggchord_alignment")) alignment_cells(layer$data) else layer$layer_data(cells)
     if (!is.data.frame(data)) ggchord_stop("Grid summaries require a prepared table")
-    mapping <- ggchord_apply_canonical_mapping(ggchord_character_mapping(layer, plot), data, "grid")
-    frequency <- !consensus && "frequency" %in% names(mapping)
+    mapping <- ggchord_character_mapping(layer, plot)
+    frequency <- !consensus && ("frequency" %in% names(mapping) ||
+      (is_waiver(layer$data) == FALSE && "frequency" %in% names(data) &&
+        !all(c("seq_id", "row_id", "column") %in% names(data))))
     if (!frequency && is_waiver(layer$data) && !length(layer$ggchord_address)) {
       data <- cells
-    } else {
-      required <- if (frequency) c("column", "alphabet", "letter", "frequency") else ggchord_alignment_columns
-      if (!frequency && "row_id" %in% names(mapping) && !"seq_id" %in% names(mapping))
-        mapping$seq_id <- mapping$row_id
-      ggchord_required_mapping(mapping, required, "Grid summary")
-      data <- ggchord_map_roles(data, mapping, c(required, "alignment_id", "strand", "count", "n_canonical"),
-        "Grid summary")
-      if (frequency) {
-        if (any(!data$column %in% cells$column) || any(!data$alphabet %in% cells$alphabet) ||
-            any(!data[["alignment_id"]] %in% cells[["alignment_id"]]))
-          ggchord_stop("geom_logo(): frequency table conflicts with the declared grid domain")
-      } else if (!is_waiver(layer$data)) {
-        data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()")
-      }
+    } else if (frequency) {
+      if (!"pos" %in% names(mapping) && "column" %in% names(data))
+        mapping$pos <- rlang::new_quosure(rlang::sym("column"), emptyenv())
+      if (!"letter" %in% names(mapping) && "letter" %in% names(data))
+        mapping$letter <- rlang::new_quosure(rlang::sym("letter"), emptyenv())
+      if (!"frequency" %in% names(mapping) && "frequency" %in% names(data))
+        mapping$frequency <- rlang::new_quosure(rlang::sym("frequency"), emptyenv())
+      if (!"count" %in% names(mapping) && "count" %in% names(data))
+        mapping$count <- rlang::new_quosure(rlang::sym("count"), emptyenv())
+      if (!"n_canonical" %in% names(mapping) && "n_canonical" %in% names(data))
+        mapping$n_canonical <- rlang::new_quosure(rlang::sym("n_canonical"), emptyenv())
+      ggchord_required_mapping(mapping, c("pos", "letter", "frequency"), "geom_logo()")
+      data <- ggchord_map_roles(data, mapping, c("pos", "letter", "frequency", "count", "n_canonical"),
+        "geom_logo()")
+      data$column <- data$pos
+      if (!is.null(lalpha) && !"alphabet" %in% names(data)) data$alphabet <- rep(lalpha, nrow(data))
+      if (any(!data$column %in% cells$column))
+        ggchord_stop("geom_logo(): frequency table conflicts with the declared grid domain")
+    } else if (!is_waiver(layer$data)) {
+      data <- ggchord_character_table(data, mapping,
+        if (consensus) "geom_consensus()" else "geom_logo()",
+        alphabet = lalpha, gap_chars = lgaps, aligned = TRUE)
+      data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()", gap_chars = lgaps)
     }
-    data <- if (consensus) ggchord_grid_consensus_data(data) else
-      ggchord_grid_logo_data(data, layer$grid_logo$method, layer$grid_logo$correction)
+    data <- if (consensus) ggchord_grid_consensus_data(data, gap_chars = lgaps) else
+      ggchord_grid_logo_data(data, layer$grid_logo$method, layer$grid_logo$correction,
+        alphabet = lalpha, gap_chars = lgaps)
     out <- ggchord_grid_materialized_layer(layer, data)
     out$inherit.aes <- FALSE
     out
@@ -755,7 +779,8 @@ ggchord_grid_project <- function(plot, space, metric) {
       return(list(ggchord_grid_link_arcs(layer, plot, frame, metric)))
     if (type == "link") return(list(ggchord_project_grid_link(layer, plot, frame)))
     if (type == "ribbon") return(list(ggchord_project_grid_ribbon(layer, plot, frame, metric)))
-    if (nzchar(type) || identical(layer$ggchord_character_space, "backbone"))
+    if (nzchar(type) || (identical(layer$ggchord_character_space, "backbone") &&
+        !is.null(layer$ggchord_pair_member)))
       ggchord_stop("This layer cannot be drawn in coord_grid()")
     data <- layer$layer_data(plot$data)
     if (!is.null(layer$grid_logo)) {

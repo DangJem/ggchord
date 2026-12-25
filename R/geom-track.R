@@ -72,7 +72,7 @@ ggchord_measure_name <- function(measure) {
 #' signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
+#'   geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +
 #'   layout_track(thickness = 10, gap = 2, axis_position = "both",
 #'                axis_sequences = "A") +
 #'   scale_y_continuous(limits = c(0, 1), guide = guide_axis(angle = 0)) +
@@ -80,13 +80,9 @@ ggchord_measure_name <- function(measure) {
 #'
 #' cells <- as_ggchord_grid(c(A = "ACT", B = "ATC"))
 #' scores <- data.frame(column = 1:3, value = c(1, 3, 2))
-#' ggchord(
-#'   cells,
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet)
-#' ) +
+#' ggchord(cells) +
 #'   geom_grid() +
-#'   geom_track(aes(x = column, y = value), data = scores, geom = "col", inherit.aes = FALSE) +
+#'   geom_track(aes(pos = column, y = value), data = scores, geom = "col", inherit.aes = FALSE) +
 #'   layout_track(rows = "A", side = "top", thickness = 8) +
 #'   coord_grid()
 layout_track <- function(id = NULL, side = NULL, order = NULL, thickness = NULL, gap = NULL,
@@ -134,8 +130,8 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap,
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   add_track(
-#'     geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal),
-#'     geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal),
+#'     geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal),
+#'     geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal),
 #'     axis_position = "end", axis_sequences = "A", thickness = 8
 #'   ) +
 #'   scale_y_continuous(limits = c(0, 1)) +
@@ -210,7 +206,7 @@ ggchord_uses_inherited_line_xy <- function(layer, mapping) {
   if (!isTRUE(layer$inherit.aes) || !identical(p$track_kind, "line") ||
       !is.null(p$native_geom) || isTRUE(p$closed)) return(FALSE)
   local <- layer$ggchord_input_mapping
-  any(!intersect(c("x", "y"), names(mapping)) %in% names(local))
+  any(!intersect(c("pos", "y"), names(mapping)) %in% names(local))
 }
 
 ggchord_track_layer <- function(kind, mapping, data, track, fill, colour,

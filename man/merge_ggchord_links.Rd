@@ -24,7 +24,7 @@ merge_ggchord_links(
 
 \item{extra_columns}{Keep consistent values or a list of source values.
 Direction columns are structural, not extra columns. If present,
-\code{direction} and \code{relative_strand} keep their input form from the first
+\code{direction} keeps its input form from the first
 row of each group, even when equivalent codes differ.
 In either mode, standard numeric \code{identity_pct}, \code{alignment_length}
 and \code{.source_row} columns keep their type. A group of one input row

@@ -15,10 +15,15 @@
 #'   geom_consensus() +
 #'   coord_grid()
 geom_consensus <- function(mapping = NULL, data = NULL, ...,
+    gap_chars = c("-", "."), aligned = TRUE,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = FALSE, id = auto_id()) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  gap_chars <- ggchord_validate_gap_chars(gap_chars, "geom_consensus()")
+  if (!is.logical(aligned) || length(aligned) != 1L || is.na(aligned))
+    ggchord_stop("geom_consensus(): aligned must be TRUE or FALSE")
   mapping <- ggchord_local_mapping(mapping, character(), "geom_consensus()")
-  layer <- geom_grid(mapping, data, ..., na.rm = na.rm, show.legend = show.legend,
-    inherit.aes = inherit.aes, id = id)
+  layer <- geom_grid(mapping, data, ..., gap_chars = gap_chars, aligned = aligned,
+    na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
   layer$grid_consensus <- TRUE
   layer$geom <- ggproto(NULL, GeomGridConsensus, draw_key = layer$geom$draw_key)
   layer

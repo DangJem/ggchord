@@ -9,8 +9,7 @@ ggchord_prepare_grid_connections <- function(plot, domain) {
 
   # A character layer may draw only some of the registered cells. Resolve
   # it once so both the visibility check and the drawing use the same data.
-  characters <- which(vapply(plot$layers, function(layer)
-    identical(layer$ggchord_character_space, "alignment") && !isTRUE(layer$grid_consensus), logical(1)))
+  characters <- which(vapply(plot$layers, ggchord_is_grid_char_layer, logical(1)))
   shown <- lapply(characters, function(i) {
     layer <- plot$layers[[i]]
     data <- layer$layer_data(plot$data)

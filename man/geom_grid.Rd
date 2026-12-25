@@ -10,6 +10,9 @@ geom_grid(
   stat = "identity",
   position = "identity",
   ...,
+  alphabet = NULL,
+  gap_chars = c("-", "."),
+  aligned = NULL,
   representation = "tile_text",
   overflow = "tile",
   reference = NULL,
@@ -30,6 +33,16 @@ letters with their original columns and source positions.}
 \item{stat, position}{Use the identity statistic and position.}
 
 \item{...}{Additional named visual styles.}
+
+\item{alphabet}{Optional symbol alphabet (\code{"DNA"}, \code{"RNA"}, or \code{"AA"}) for
+validation and unit checking; \code{NULL} allows arbitrary single non-whitespace
+characters unless inherited from a prepared table.}
+
+\item{gap_chars}{Single-character symbols treated as alignment gaps when
+deriving ungapped source positions and computing consensus or logo statistics.}
+
+\item{aligned}{Optional logical flag marking an ordinary cell table as an
+aligned matrix for summary layers.}
 
 \item{representation}{Draw letters and tiles (\code{"tile_text"}), only letters
 (\code{"text"}) or only tiles (\code{"tile"}).}

@@ -203,6 +203,8 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional reference table or function selecting from the registered reference.
 #' @param arrow Optional grid arrow on a line or simple arrow backbone.
+#' @param topology Optional sequence topology (`"linear"` or `"circular"`), scalar or named by `seq_id`.
+#' @param seq_unit Optional sequence coordinate unit (`"bp"` or `"aa"`), scalar or named by `seq_id`.
 #' @param pair_member Select first, second or both members of a paired reference.
 #' @param shape Backbone style. Use `"none"` to register a reference without drawing it.
 #'   On a grid, `"auto"` selects `"none"`. `"auto"` draws a double path with
@@ -243,10 +245,27 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #'   geom_seq(linewidth = 0.5, colour = "black") +
 #'   coord_collinear()
 geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity",
-    ..., pair_member = NULL, shape = "auto", thickness = 1, arrow = NULL, na.rm = FALSE,
+    ..., pair_member = NULL, shape = "auto", thickness = 1, arrow = NULL,
+    topology = NULL, seq_unit = NULL, na.rm = FALSE,
     show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
+  if (!is.null(topology)) {
+    if (!is.character(topology) || !length(topology) || anyNA(topology) ||
+        any(!topology %in% c("linear", "circular")))
+      ggchord_stop("geom_seq(): topology must be 'linear' or 'circular'")
+    if (length(topology) > 1L && (is.null(names(topology)) || anyNA(names(topology)) ||
+        any(!nzchar(names(topology))) || anyDuplicated(names(topology))))
+      ggchord_stop("geom_seq(): per-sequence topology must be named by seq_id")
+  }
+  if (!is.null(seq_unit)) {
+    if (!is.character(seq_unit) || !length(seq_unit) || anyNA(seq_unit) ||
+        any(!seq_unit %in% c("bp", "aa")))
+      ggchord_stop("geom_seq(): seq_unit must be 'bp' or 'aa'")
+    if (length(seq_unit) > 1L && (is.null(names(seq_unit)) || anyNA(names(seq_unit)) ||
+        any(!nzchar(names(seq_unit))) || anyDuplicated(names(seq_unit))))
+      ggchord_stop("geom_seq(): per-sequence seq_unit must be named by seq_id")
+  }
   profile <- ggchord_parse_feature_shape(shape)
   name <- ggchord_match_choice(profile$name, c("auto", "line", "double", "band", "none",
     "block", "arrow_block", "arrow_flush", "triangle", "arrow", "chevron", "capped_line"), "shape")
@@ -292,6 +311,7 @@ geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = 
     seq_profile = profile, seq_arrow = arrow, pair_member = pair_member,
     seq_thickness_supplied = thickness_supplied,
     seq_backbone_gap = 0, seq_backbone_width = 0,
+    seq_topology = topology, seq_unit = seq_unit,
     feature_position = position, seq_thickness_mm = thickness)
   ggchord_capture_layer_input(layer, data, mapping, ggchord_reference_roles)
 }
@@ -318,7 +338,8 @@ geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = 
 #'   coord_collinear()
 geom_seq_arrow <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., pair_member = NULL, arrow = grid::arrow(length = grid::unit(2,
-    "mm"), type = "closed"), marker_at = NULL, marker_count = NULL, na.rm = FALSE,
+    "mm"), type = "closed"), marker_at = NULL, marker_count = NULL,
+    topology = NULL, seq_unit = NULL, na.rm = FALSE,
     show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -326,7 +347,8 @@ geom_seq_arrow <- function(mapping = NULL, data = NULL, stat = "identity",
     ggchord_stop("Explicit markers require an arrow")
   geom_seq(mapping, data, stat, position, ..., pair_member = pair_member,
     shape = shape_spec("arrow", marker_at = marker_at, marker_count = marker_count),
-    arrow = arrow, na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
+    arrow = arrow, topology = topology, seq_unit = seq_unit,
+    na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
 }
 
 # Select positions on the complete source before clipping a display window.

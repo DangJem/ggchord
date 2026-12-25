@@ -62,7 +62,7 @@ seqs <- data.frame(seq_id = "A", length = 100)
 signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
+  geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +
   layout_track(thickness = 10, gap = 2, axis_position = "both",
                axis_sequences = "A") +
   scale_y_continuous(limits = c(0, 1), guide = guide_axis(angle = 0)) +
@@ -70,13 +70,9 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 
 cells <- as_ggchord_grid(c(A = "ACT", B = "ATC"))
 scores <- data.frame(column = 1:3, value = c(1, 3, 2))
-ggchord(
-  cells,
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet)
-) +
+ggchord(cells) +
   geom_grid() +
-  geom_track(aes(x = column, y = value), data = scores, geom = "col", inherit.aes = FALSE) +
+  geom_track(aes(pos = column, y = value), data = scores, geom = "col", inherit.aes = FALSE) +
   layout_track(rows = "A", side = "top", thickness = 8) +
   coord_grid()
 }

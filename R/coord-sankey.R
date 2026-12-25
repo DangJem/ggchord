@@ -5,7 +5,6 @@
 #'
 #' @inheritParams coord_collinear
 #' @param column_gap Clearance between the mirrored query and subject columns in mm.
-#' @param group_gap Extra clearance in mm between sequence groups.
 #' @return A coordinate system for a ggchord plot.
 #' @export
 #' @examples
@@ -36,13 +35,13 @@
 #'     data = links
 #'   ) +
 #'   coord_sankey(column_gap = 25)
-coord_sankey <- function(axis = "y", ratio = NULL, xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., row_gap = NULL, column_gap = NULL, curvature = NULL, group_gap = NULL) {
+coord_sankey <- function(axis = "y", ratio = NULL, xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., column_gap = NULL, curvature = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (length(list(...))) ggchord_stop("Unexpected coordinate argument")
   base <- coord_collinear(axis = axis, ratio = ratio, xlim = xlim, ylim = ylim,
     expand = expand, clip = clip, fit = fit)
-  geometry_options <- list(row_gap = row_gap, column_gap = column_gap, curvature = curvature, group_gap = group_gap)
+  geometry_options <- list(column_gap = column_gap, curvature = curvature)
   ggproto("CoordSankey", base, ggchord_sankey = TRUE,
     sankey_self_links = TRUE, sankey_axis = axis, collinear_seq_axis = "sankey", geometry_options = geometry_options)
 }

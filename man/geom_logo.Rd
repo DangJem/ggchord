@@ -10,6 +10,8 @@ geom_logo(
   ...,
   method = "probability",
   correction = FALSE,
+  alphabet = NULL,
+  gap_chars = c("-", "."),
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = FALSE,
@@ -30,6 +32,11 @@ in \code{"bits"}, using a uniform background over the standard alphabet.}
 \item{correction}{For bits, subtract the small-sample term
 \code{(K - 1) / (2 * log(2) * n_canonical)} before flooring at zero.}
 
+\item{alphabet}{Optional symbol alphabet (\code{"DNA"}, \code{"RNA"}, or \code{"AA"}).
+Required when not already carried by the alignment or cell table.}
+
+\item{gap_chars}{Single-character gap symbols excluded from residue counts.}
+
 \item{na.rm}{Whether to omit missing observations quietly.}
 
 \item{show.legend}{Whether to include this layer in the legend.}
@@ -49,11 +56,7 @@ observations sum to one. Counts and correction require \code{count} or
 }
 \examples{
 alignment <- as_ggchord_alignment(c(A = "ACG", B = "ATG"), "DNA")
-ggchord(
-  alignment_cells(alignment),
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-) +
+ggchord(alignment) +
   geom_grid() +
   geom_logo(method = "bits") +
   coord_grid()

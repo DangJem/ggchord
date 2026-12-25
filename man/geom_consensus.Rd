@@ -8,6 +8,8 @@ geom_consensus(
   mapping = NULL,
   data = NULL,
   ...,
+  gap_chars = c("-", "."),
+  aligned = TRUE,
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = FALSE,
@@ -21,6 +23,12 @@ geom_consensus(
 The default uses the entire registered alignment, unaffected by displayed rows or wrapping.}
 
 \item{...}{Additional named visual styles.}
+
+\item{gap_chars}{Single-character symbols treated as alignment gaps when
+deriving ungapped source positions and computing consensus or logo statistics.}
+
+\item{aligned}{Optional logical flag marking an ordinary cell table as an
+aligned matrix for summary layers.}
 
 \item{na.rm}{Whether to omit missing observations quietly.}
 

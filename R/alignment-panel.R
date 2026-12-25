@@ -49,7 +49,13 @@ register_ggchord_alignment <- function(plot, data) {
   plot
 }
 
-ggchord_alignment_columns <- ggchord_schema$grid$required
+ggchord_alignment_columns <- c("seq_id", "row_id", "column", "pos", "letter")
+
+ggchord_is_grid_char_layer <- function(layer) {
+  (identical(layer$ggchord_character_space, "alignment") ||
+    (identical(layer$ggchord_character_space, "backbone") && is.null(layer$ggchord_pair_member))) &&
+    !isTRUE(layer$grid_consensus)
+}
 
 ggchord_sequence_plot <- function(plot) {
   inherits(plot, "ggchord") && !inherits(plot$coordinates, "CoordGrid")
@@ -61,18 +67,47 @@ ggchord_character_plot <- function(plot) {
 
 ggchord_character_data <- function(plot) {
   if (!inherits(plot, "ggchord_grid_plot")) return(plot$ggchord_alignment)
-  if (is.null(plot$data) || is_waiver(plot$data) || !nrow(plot$data))
-    ggchord_stop("coord_grid(): supply a nonempty cell table in ggchord(data = ...)")
   if (!is.null(plot$ggchord_alignment)) return(plot$ggchord_alignment)
-  mapping <- ggchord_apply_canonical_mapping(plot$mapping, plot$data, "grid")
-  if (!all(ggchord_alignment_columns %in% names(mapping))) {
-    for (layer in plot$layers) {
-      if (!identical(layer$ggchord_character_space, "alignment")) next
-      mapping <- ggchord_apply_canonical_mapping(ggchord_character_mapping(layer, plot), plot$data, "grid")
-      if (all(ggchord_alignment_columns %in% names(mapping))) break
+  char_layers <- Filter(ggchord_is_grid_char_layer, plot$layers)
+  alphabet <- NULL
+  gap_chars <- c("-", ".")
+  aligned <- NULL
+  for (layer in char_layers) {
+    if (is.null(alphabet) && !is.null(layer$ggchord_alphabet)) alphabet <- layer$ggchord_alphabet
+    if (!is.null(layer$ggchord_gap_chars)) {
+      gap_chars <- layer$ggchord_gap_chars
+      break
     }
   }
-  ggchord_character_table(plot$data, mapping, "coord_grid() plot data")
+  for (layer in char_layers) {
+    if (is.null(alphabet) && !is.null(layer$ggchord_alphabet)) alphabet <- layer$ggchord_alphabet
+    if (is.null(aligned) && !is.null(layer$ggchord_aligned)) aligned <- layer$ggchord_aligned
+  }
+  source_data <- if (!is.null(plot$data) && !is_waiver(plot$data) && nrow(plot$data)) plot$data else NULL
+  mapping <- plot$mapping %||% aes()
+  if (is.null(source_data)) {
+    for (layer in char_layers) {
+      if (!is.null(layer$data) && !is_waiver(layer$data) && is.data.frame(layer$data) && nrow(layer$data)) {
+        source_data <- layer$data
+        mapping <- ggchord_character_mapping(layer, plot)
+        break
+      }
+    }
+  }
+  if (is.null(source_data) || !nrow(source_data))
+    ggchord_stop("coord_grid(): supply a nonempty cell table in ggchord(data = ...) or geom_grid(data = ...)")
+  if (!inherits(source_data, "ggchord_grid_df") &&
+      !all(c("seq_id", "pos", "letter") %in% names(mapping))) {
+    for (layer in char_layers) {
+      cand <- ggchord_character_mapping(layer, plot)
+      if (all(c("seq_id", "pos", "letter") %in% names(cand))) {
+        mapping <- cand
+        break
+      }
+    }
+  }
+  ggchord_character_table(source_data, mapping, "coord_grid() plot data",
+    alphabet = alphabet, gap_chars = gap_chars, aligned = aligned)
 }
 
 ggchord_character_mapping <- function(layer, plot) {
@@ -82,36 +117,127 @@ ggchord_character_mapping <- function(layer, plot) {
   mapping
 }
 
-ggchord_character_table <- function(data, mapping, caller) {
-  mapping <- ggchord_apply_canonical_mapping(mapping, data, "grid")
-  if ("row_id" %in% names(mapping) && !"seq_id" %in% names(mapping))
-    mapping$seq_id <- mapping$row_id
-  ggchord_required_mapping(mapping, ggchord_alignment_columns, caller)
-  data <- ggchord_map_roles(data, mapping, c(ggchord_alignment_columns, "alignment_id", "strand"), caller)
-  ggchord_alignment_cells(data, caller)
+ggchord_check_grid_role_names <- function(mapping, caller) {
+  if ("alphabet" %in% names(mapping))
+    ggchord_stop(caller, ": pass alphabet as a layer parameter (alphabet = ...), not inside aes()")
+  if ("alignment_id" %in% names(mapping))
+    ggchord_stop(caller, ": alignment_id is not an aesthetic; use as_ggchord_alignment() or aligned = TRUE")
+  if ("row_id" %in% names(mapping))
+    ggchord_stop(caller, ": derive rows from seq_id (use instance_id when one seq_id appears on multiple rows)")
+  if ("column" %in% names(mapping))
+    ggchord_stop(caller, ": use pos for grid positions (use source_pos for separate ungapped source coordinates)")
+  invisible(NULL)
 }
 
-ggchord_alignment_cells <- function(data, caller) {
+ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
+    gap_chars = c("-", "."), aligned = NULL) {
+  mapping <- mapping %||% aes()
+  ggchord_check_grid_role_names(mapping, caller)
+  prepared <- inherits(data, "ggchord_grid_df")
+  role_keys <- c("seq_id", "pos", "letter", "instance_id", "source_pos")
+  if (prepared && !any(role_keys %in% names(mapping))) {
+    out <- as.data.frame(data)
+    if ("strand" %in% names(mapping))
+      out <- ggchord_map_roles(out, mapping, "strand", caller)
+    if (!is.null(alphabet)) {
+      existing <- unique(as.character(out$alphabet))
+      existing <- existing[!is.na(existing) & nzchar(existing)]
+      if (length(existing) && any(existing != alphabet))
+        ggchord_stop(caller, ": alphabet parameter conflicts with prepared cell table")
+      out$alphabet <- rep(alphabet, nrow(out))
+    }
+    if (isTRUE(aligned) && is.null(out[["alignment_id"]]))
+      out$alignment_id <- rep("grid", nrow(out))
+    return(ggchord_alignment_cells(out, caller, gap_chars = gap_chars))
+  }
+  if (prepared) {
+    if (!"seq_id" %in% names(mapping) && "seq_id" %in% names(data))
+      mapping$seq_id <- rlang::new_quosure(rlang::sym("seq_id"), emptyenv())
+    if (!"letter" %in% names(mapping) && "letter" %in% names(data))
+      mapping$letter <- rlang::new_quosure(rlang::sym("letter"), emptyenv())
+    if (!"pos" %in% names(mapping) && "column" %in% names(data))
+      mapping$pos <- rlang::new_quosure(rlang::sym("column"), emptyenv())
+    if (!"strand" %in% names(mapping) && "strand" %in% names(data))
+      mapping$strand <- rlang::new_quosure(rlang::sym("strand"), emptyenv())
+  }
+  ggchord_required_mapping(mapping, c("seq_id", "pos", "letter"), caller)
+  mapped <- ggchord_map_roles(data, mapping,
+    c("seq_id", "pos", "letter", "instance_id", "source_pos", "strand"), caller)
+  mapped <- as.data.frame(mapped)
+  grid_col <- mapped$pos
+  ggchord_project_integer(grid_col, "pos", caller)
+  letter_chr <- as.character(mapped$letter)
+  is_gap <- letter_chr %in% gap_chars
+  row_id <- if ("instance_id" %in% names(mapping)) as.character(mapped$instance_id) else
+    if (prepared && "row_id" %in% names(data)) as.character(data$row_id) else as.character(mapped$seq_id)
+  if ("source_pos" %in% names(mapping)) {
+    bio_pos <- mapped$source_pos
+  } else {
+    bio_pos <- rep(NA_real_, nrow(mapped))
+    for (rid in unique(row_id)) {
+      idx <- which(row_id == rid)
+      ord <- idx[order(grid_col[idx], method = "radix")]
+      present <- !is_gap[ord]
+      if (!any(present)) next
+      if (any(is_gap[ord])) {
+        bio_pos[ord[present]] <- seq_len(sum(present))
+      } else {
+        bio_pos[ord] <- grid_col[ord]
+      }
+    }
+  }
+  mapped$row_id <- row_id
+  mapped$column <- grid_col
+  mapped$pos <- bio_pos
+  mapped$is_gap <- is_gap
+  if (!is.null(alphabet)) {
+    if (prepared && "alphabet" %in% names(data)) {
+      existing <- unique(as.character(data$alphabet))
+      existing <- existing[!is.na(existing) & nzchar(existing)]
+      if (length(existing) && any(existing != alphabet))
+        ggchord_stop(caller, ": alphabet parameter conflicts with prepared cell table")
+    }
+    mapped$alphabet <- rep(alphabet, nrow(mapped))
+  } else if (prepared && "alphabet" %in% names(data)) {
+    mapped$alphabet <- as.character(data$alphabet)
+  } else {
+    mapped$alphabet <- rep(NA_character_, nrow(mapped))
+  }
+  mapped$seq_unit <- as.character(ifelse(!is.na(mapped$alphabet) & mapped$alphabet == "AA", "aa", "bp"))
+  if (isTRUE(aligned) && is.null(mapped[["alignment_id"]]))
+    mapped$alignment_id <- rep("grid", nrow(mapped))
+  ggchord_alignment_cells(mapped, caller, gap_chars = gap_chars)
+}
+
+ggchord_alignment_cells <- function(data, caller, gap_chars = c("-", ".")) {
   ggchord_require_columns(data, ggchord_alignment_columns, caller)
   if (anyDuplicated(names(data))) ggchord_stop(caller, ": duplicate column names")
   if (any(c("display_col", "display_row") %in% names(data)))
     ggchord_stop(caller, ": display_col and display_row are reserved geometry fields")
   data <- as.data.frame(data)
-  for (field in intersect(c("seq_id", "row_id", "letter", "alphabet", "alignment_id"), names(data))) {
+  for (field in intersect(c("seq_id", "row_id", "letter", "alignment_id"), names(data))) {
     v <- data[[field]]
     if (!(is.character(v) || is.factor(v)) || !is.null(dim(v)) ||
         anyNA(v) || any(!nzchar(trimws(v))))
       ggchord_stop(caller, ": ", field, " must contain nonempty strings")
     data[[field]] <- as.character(v)
   }
+  if (!"alphabet" %in% names(data)) {
+    data$alphabet <- rep(NA_character_, nrow(data))
+  } else {
+    v <- data[["alphabet"]]
+    if (is.logical(v) && all(is.na(v))) v <- rep(NA_character_, length(v))
+    if (!(is.character(v) || is.factor(v)) || !is.null(dim(v)) ||
+        any(!is.na(v) & !nzchar(trimws(as.character(v)))))
+      ggchord_stop(caller, ": alphabet must contain nonempty strings or NA")
+    data$alphabet <- as.character(v)
+  }
   if ("alignment_id" %in% names(data) && length(unique(data$alignment_id)) > 1L)
     ggchord_stop(caller, ": select one alignment_id")
   if (is.logical(data$pos) && all(is.na(data$pos))) data$pos <- as.numeric(data$pos)
   if (!is.numeric(data$pos) || !is.null(dim(data$pos)) || any(is.nan(data$pos)))
     ggchord_stop(caller, ": pos must be a numeric vector; use NA for gaps")
-  if (!"alignment_id" %in% names(data) && any(data$letter %in% c("-", ".")))
-    ggchord_stop(caller, ": gaps require a declared alignment_id")
-  if (is.null(data[["is_gap"]])) data$is_gap <- data$letter %in% c("-", ".")
+  if (is.null(data[["is_gap"]])) data$is_gap <- data$letter %in% gap_chars
   if (is.null(data[["source_scope"]]))
     data$source_scope <- rep("source", nrow(data))
   scope <- data[["source_scope"]]
@@ -120,15 +246,17 @@ ggchord_alignment_cells <- function(data, caller) {
     ggchord_stop(caller, ": source_scope must be 'source' or 'fragment'")
   data$source_scope <- as.character(scope)
   if (is.null(data[["strand"]])) data$strand <- rep("+", nrow(data))
-  if (is.null(data[["seq_unit"]])) data$seq_unit <- as.character(ifelse(data$alphabet == "AA", "aa", "bp"))
-  for (name in c("row_id", "seq_id", "letter", "strand", "seq_unit", "alphabet"))
+  if (is.null(data[["seq_unit"]]))
+    data$seq_unit <- as.character(ifelse(!is.na(data$alphabet) & data$alphabet == "AA", "aa", "bp"))
+  for (name in c("row_id", "seq_id", "letter", "strand", "seq_unit"))
     if (anyNA(data[[name]]) || any(!nzchar(as.character(data[[name]]))))
       ggchord_stop(caller, ": missing cell metadata: ", name)
   ggchord_project_integer(data$column, "column", caller)
   if (!is.logical(data$is_gap) || anyNA(data$is_gap) ||
       any(data$is_gap != is.na(data$pos)) || any(!data$strand %in% c("+", "-")) ||
-      any(!data$seq_unit %in% c("bp", "aa")) || any(nchar(as.character(data$letter)) != 1L) ||
-      any(data$is_gap != (data$letter %in% c("-", "."))))
+      any(!data$seq_unit %in% c("bp", "aa")) ||
+      any(nchar(as.character(data$letter)) != 1L | grepl("[[:space:]]", as.character(data$letter))) ||
+      any(data$is_gap != (data$letter %in% gap_chars)))
     ggchord_stop(caller, ": inconsistent gap, strand, unit or character metadata")
   ggchord_project_integer(data$pos[!data$is_gap], "pos", caller)
   if (any(c(data$column, data$pos[!data$is_gap]) > 2^53 - 1))
@@ -152,16 +280,23 @@ ggchord_alignment_cells <- function(data, caller) {
     if (length(unique(d$source_scope)) != 1L)
       ggchord_stop(caller, ": conflicting source_scope declarations for row '", id, "'")
     alphabet <- unique(as.character(d$alphabet))
-    allowed <- if (length(alphabet) == 1L) ggchord_alphabet_letters(alphabet)
-    if (is.null(allowed) || any(!toupper(d$letter) %in% c(allowed, "-", ".")) ||
-        any(d$seq_unit != if (alphabet == "AA") "aa" else "bp"))
+    alphabet <- alphabet[!is.na(alphabet) & nzchar(alphabet)]
+    if (length(alphabet) > 1L)
       ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
+    if (length(alphabet) == 1L) {
+      allowed <- ggchord_alphabet_letters(alphabet)
+      if (is.null(allowed) || any(!toupper(d$letter) %in% c(allowed, gap_chars)) ||
+          any(d$seq_unit != if (alphabet == "AA") "aa" else "bp"))
+        ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
+    }
     if (anyDuplicated(d$column) || anyDuplicated(d$pos[!d$is_gap]) ||
         length(unique(d$seq_id)) != 1L || length(unique(d$strand)) != 1L ||
         length(unique(d$seq_unit)) != 1L)
       ggchord_stop(caller, ": ambiguous source/column registration for '", id, "'")
   }
-  as.data.frame(data)
+  out <- ggchord_mark_table(as.data.frame(data), "grid")
+  attr(out, "ggchord_gap_chars") <- gap_chars
+  out
 }
 
 # Focus keeps source IDs and positions on cells, not the local ruler's ID

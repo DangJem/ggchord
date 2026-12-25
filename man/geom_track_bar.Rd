@@ -74,7 +74,7 @@ signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_track_bar(aes(seq_id = seq_id, x = pos), data = signal, width = 40) +
+  geom_track_bar(aes(seq_id = seq_id, pos = pos), data = signal, width = 40) +
   scale_y_continuous(name = "Count") +
   coord_collinear()
 }

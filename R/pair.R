@@ -12,7 +12,7 @@
 #' ggchord(refs, aes(seq_id = chr, length = n)) +
 #'   layout_pair(order = c("second", "first")) +
 #'   geom_seq(shape = "none") +
-#'   geom_residue_text(aes(seq_id, pos, letter, alphabet = alphabet,
+#'   geom_residue_text(aes(seq_id, pos, letter,
 #'     pair_member = pair_member), data = bases, inherit.aes = FALSE) +
 #'   coord_collinear()
 #' @export

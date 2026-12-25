@@ -4,7 +4,14 @@
 \alias{coord_grid}
 \title{Project sequence rows and discrete residue columns}
 \usage{
-coord_grid(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip = "on")
+coord_grid(
+  ratio = 1,
+  xlim = NULL,
+  ylim = NULL,
+  expand = FALSE,
+  clip = "on",
+  fit = "geometry"
+)
 }
 \arguments{
 \item{ratio}{Physical row height divided by column width. Set to NULL
@@ -15,6 +22,8 @@ to fill the panel without imposing an aspect ratio.}
 \item{expand}{Whether to include a margin around the outer cells.}
 
 \item{clip}{Clip drawing to the panel (\code{"on"} or \code{"off"}).}
+
+\item{fit}{Fit geometry, include labels, or require manual limits.}
 }
 \value{
 A Cartesian coordinate system for \code{\link[=geom_grid]{geom_grid()}}.

@@ -387,8 +387,8 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' @param anchor Position on the entity or reference path that anchors the text.
 #' @param position For a bound label, leave unset to inherit the feature's
 #'   position. An independent label can use identity or `position_offset()`
-#'   to place its anchor. With the offset Position, map `position_offset`
-#'   to supply the signed normal distance in millimetres for each row.
+#'   to place its anchor (passing a fixed mm distance or a column name/expression
+#'   to `position_offset(offset = ...)`).
 #'   Use `label_layout` to move text relative to the anchor.
 #' @param label_layout A fixed or repelled label layout declaration.
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,

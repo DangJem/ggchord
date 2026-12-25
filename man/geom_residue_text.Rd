@@ -11,6 +11,7 @@ geom_residue_text(
   position = "identity",
   ...,
   pair_member = NULL,
+  alphabet = NULL,
   overflow = "hide",
   na.rm = FALSE,
   show.legend = FALSE,
@@ -22,7 +23,8 @@ geom_residue_text(
 \item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
 \item{data}{A layer table with one observed residue per source \code{seq_id} and
-one-based \code{pos}. Supply the \code{letter} and its \code{alphabet} (DNA, RNA or AA).
+one-based \code{pos}. Supply the \code{letter} column; pass \code{alphabet} as a layer
+parameter (or supply a prepared table from \code{\link[=as_ggchord_residues]{as_ggchord_residues()}}).
 Provide all positions or just the part to show. Optional \code{instance_id}
 selects a particular displayed copy. A data function receives the references.}
 
@@ -31,6 +33,10 @@ selects a particular displayed copy. A data function receives the references.}
 \item{...}{Additional named visual styles.}
 
 \item{pair_member}{Select first, second or both observed members.}
+
+\item{alphabet}{Optional symbol alphabet (\code{"DNA"}, \code{"RNA"}, or \code{"AA"}) for
+validation and unit checking; \code{NULL} allows arbitrary single non-whitespace
+characters unless inherited from a prepared table.}
 
 \item{overflow}{When text is too small, draw its tile, hide the letter or
 report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
@@ -56,7 +62,7 @@ bases <- as_ggchord_residues(reads, alphabet = "DNA")
 ggchord(refs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_residue_text(
-    aes(seq_id, pos, letter, alphabet = alphabet, colour = letter),
+    aes(seq_id, pos, letter, colour = letter),
     data = bases
   ) +
   scale_seq_continuous(guide = "none") +

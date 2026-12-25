@@ -54,14 +54,33 @@ ggchord_logo_frequency_table <- function(data) {
     !all(ggchord_alignment_columns %in% names(data))
 }
 
-ggchord_grid_logo_data <- function(alignment, method = "probability", correction = FALSE) {
+ggchord_grid_logo_data <- function(alignment, method = "probability", correction = FALSE,
+    alphabet = NULL, gap_chars = c("-", ".")) {
   method <- ggchord_match_choice(method, c("count", "probability", "bits"), "method")
   ggchord_check_correction(correction)
   if (correction && method != "bits")
     ggchord_stop("geom_logo(): correction applies to method = 'bits'")
   x <- if (ggchord_logo_frequency_table(alignment)) {
-    ggchord_logo_frequencies(as.data.frame(alignment), method == "count" || correction)
-  } else alignment_frequencies(alignment)
+    freq <- as.data.frame(alignment)
+    if (!is.null(alphabet)) {
+      if ("alphabet" %in% names(freq) && any(!is.na(freq$alphabet) & freq$alphabet != alphabet))
+        ggchord_stop("geom_logo(): alphabet parameter conflicts with frequency table")
+      freq$alphabet <- rep(alphabet, nrow(freq))
+    }
+    if (!"alphabet" %in% names(freq) || all(is.na(freq$alphabet)))
+      ggchord_stop("geom_logo(): specify alphabet = 'DNA', 'RNA', or 'AA'")
+    ggchord_logo_frequencies(freq, method == "count" || correction)
+  } else {
+    cells <- if (inherits(alignment, "ggchord_alignment")) alignment_cells(alignment) else as.data.frame(alignment)
+    if (!is.null(alphabet)) {
+      if ("alphabet" %in% names(cells) && any(!is.na(cells$alphabet) & cells$alphabet != alphabet))
+        ggchord_stop("geom_logo(): alphabet parameter conflicts with cell table")
+      cells$alphabet <- rep(alphabet, nrow(cells))
+    }
+    if (!"alphabet" %in% names(cells) || all(is.na(cells$alphabet)))
+      ggchord_stop("geom_logo(): specify alphabet = 'DNA', 'RNA', or 'AA'")
+    alignment_frequencies(cells, gap_chars = gap_chars, require_alignment_id = FALSE)
+  }
   if (!nrow(x)) {
     x$height <- x$ymin <- x$ymax <- numeric()
     attr(x, "max_height") <- 1
@@ -182,29 +201,38 @@ ggchord_grid_logo_grob <- function(letter, xmin, xmax, ymin, ymax, fill, alpha =
 #'   in `"bits"`, using a uniform background over the standard alphabet.
 #' @param correction For bits, subtract the small-sample term
 #'   `(K - 1) / (2 * log(2) * n_canonical)` before flooring at zero.
+#' @param alphabet Optional symbol alphabet (`"DNA"`, `"RNA"`, or `"AA"`).
+#'   Required when not already carried by the alignment or cell table.
+#' @param gap_chars Single-character gap symbols excluded from residue counts.
 #' @param ... Fixed visual parameters such as fill and alpha.
 #' @inheritParams geom_grid
 #' @return A glyph layer for [coord_grid()].
 #' @export
 #' @examples
 #' alignment <- as_ggchord_alignment(c(A = "ACG", B = "ATG"), "DNA")
-#' ggchord(
-#'   alignment_cells(alignment),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' ggchord(alignment) +
 #'   geom_grid() +
 #'   geom_logo(method = "bits") +
 #'   coord_grid()
-geom_logo <- function(mapping = NULL, data = NULL, ..., method = "probability", correction = FALSE, na.rm = FALSE, show.legend = NA, inherit.aes = FALSE, id = auto_id()) {
+geom_logo <- function(mapping = NULL, data = NULL, ..., method = "probability",
+    correction = FALSE, alphabet = NULL, gap_chars = c("-", "."), na.rm = FALSE,
+    show.legend = NA, inherit.aes = FALSE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   method <- ggchord_match_choice(method, c("probability", "count", "bits"), "method")
   ggchord_check_correction(correction)
+  if (!is.null(alphabet))
+    alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
+  gap_chars <- ggchord_validate_gap_chars(gap_chars, "geom_logo()")
+  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
   if (!is.null(data) && !is.data.frame(data) && !is.function(data) && !rlang::is_formula(data))
-    ggchord_stop("Supply a prepared cell table or a data function; expand compact alignments with alignment_cells()")
+    ggchord_stop("Supply a prepared cell table, ggchord_alignment, or a data function")
   mapping <- ggchord_local_mapping(mapping, character(), "geom_logo()") %||% aes()
-  roles <- intersect(names(mapping), c(ggchord_alignment_columns, "alignment_id", "strand",
-    "frequency", "count", "n_canonical"))
+  if ("alphabet" %in% names(mapping))
+    ggchord_stop("geom_logo(): pass alphabet as a layer parameter (alphabet = ...), not inside aes()")
+  if ("alignment_id" %in% names(mapping))
+    ggchord_stop("geom_logo(): alignment_id is not an aesthetic")
+  roles <- intersect(names(mapping), c("seq_id", "pos", "letter", "instance_id", "source_pos",
+    "strand", "frequency", "count", "n_canonical"))
   address <- mapping[roles]
   mapping[roles] <- NULL
   ggchord_fixed_conflict(mapping, names(list(...)), "geom_logo()")
@@ -221,7 +249,8 @@ geom_logo <- function(mapping = NULL, data = NULL, ..., method = "probability", 
     stat = "identity", position = "identity", show.legend = show.legend,
     inherit.aes = inherit.aes, params = c(list(na.rm = na.rm), dots))
   layer$ggchord_address <- address
-  layer$grid_logo <- list(method = method, correction = correction)
+  layer$grid_logo <- list(method = method, correction = correction,
+    alphabet = alphabet, gap_chars = gap_chars)
   layer$ggchord_layer_id <- ggchord_declared_id(id)
   layer
 }

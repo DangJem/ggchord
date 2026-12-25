@@ -13,8 +13,8 @@
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Each row represents one observed HSP on `seq_id` and `seq_id2`.
 #' Supply ordered, one-based integer endpoints within each reference and
-#' supply `strand` and `strand2` or relative evidence in the `direction` or
-#' `relative_strand` data column. Prepare this evidence before plotting;
+#' supply `strand` and `strand2` or relative evidence in the `direction`
+#' data column. Prepare this evidence before plotting;
 #' aesthetic mappings must not rewrite it.
 #' [layout_dotplot()] controls the display direction of each axis.
 #' Use [geom_dotplot_point()] for an observed pair of positions.
@@ -101,7 +101,7 @@ ggchord_dotplot_layer <- function(mark, mapping, data, stat, position, dots,
   geom <- if (mark == "point") ggplot2::GeomPoint else GeomAlignmentSegment
   axes <- if (mark == "point") aes(x = x, y = y) else aes(x = x, y = y, xend = xend, yend = yend)
   roles <- if (mark == "point") c("seq_id", "pos", "seq_id2", "pos2") else
-    c("seq_id", "start", "end", "seq_id2", "start2", "end2", "strand", "strand2", "direction", "relative_strand")
+    c("seq_id", "start", "end", "seq_id2", "start2", "end2", "strand", "strand2", "direction")
   dots <- ggchord_colour_dots(dots, caller)
   ggchord_check_geom_params(dots, geom, caller)
   layer <- ggplot2::layer(
@@ -115,4 +115,11 @@ ggchord_dotplot_layer <- function(mark, mapping, data, stat, position, dots,
 }
 
 GeomAlignmentSegment <- ggproto("GeomAlignmentSegment", ggplot2::GeomSegment,
-  default_aes = ggplot2::aes(colour = "#59636D", alpha = .6, linewidth = .4, linetype = 1))
+  default_aes = ggplot2::aes(colour = "#59636D", fill = NA, alpha = .6, linewidth = .4, linetype = 1),
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    if ("fill" %in% names(data)) {
+      use_fill <- is.na(data$colour) & !is.na(data$fill)
+      if (any(use_fill)) data$colour[use_fill] <- data$fill[use_fill]
+    }
+    ggproto_parent(ggplot2::GeomSegment, self)$draw_panel(data, panel_params, coord, ...)
+  })

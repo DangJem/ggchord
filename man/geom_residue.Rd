@@ -11,6 +11,7 @@ geom_residue(
   position = "identity",
   ...,
   pair_member = NULL,
+  alphabet = NULL,
   representation = "tile_text",
   overflow = NULL,
   na.rm = FALSE,
@@ -23,7 +24,8 @@ geom_residue(
 \item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
 \item{data}{A layer table with one observed residue per source \code{seq_id} and
-one-based \code{pos}. Supply the \code{letter} and its \code{alphabet} (DNA, RNA or AA).
+one-based \code{pos}. Supply the \code{letter} column; pass \code{alphabet} as a layer
+parameter (or supply a prepared table from \code{\link[=as_ggchord_residues]{as_ggchord_residues()}}).
 Provide all positions or just the part to show. Optional \code{instance_id}
 selects a particular displayed copy. A data function receives the references.}
 
@@ -32,6 +34,10 @@ selects a particular displayed copy. A data function receives the references.}
 \item{...}{Additional named visual styles.}
 
 \item{pair_member}{Select first, second or both observed members.}
+
+\item{alphabet}{Optional symbol alphabet (\code{"DNA"}, \code{"RNA"}, or \code{"AA"}) for
+validation and unit checking; \code{NULL} allows arbitrary single non-whitespace
+characters unless inherited from a prepared table.}
 
 \item{representation}{Draw letters and tiles (\code{"tile_text"}), only letters
 (\code{"text"}) or only tiles (\code{"tile"}).}
@@ -73,7 +79,7 @@ ggchord(
 ) +
   geom_seq() +
   geom_residue(
-    aes(seq_id, pos, letter, alphabet = alphabet),
+    aes(seq_id, pos, letter),
     data = as_ggchord_residues(ring, "DNA")
   ) +
   scale_seq_continuous(guide = "none") +
@@ -85,11 +91,11 @@ bases <- as_ggchord_residues(reads, alphabet = "DNA")
 paths <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_residue(
-    aes(seq_id, pos, letter, alphabet = alphabet),
+    aes(seq_id, pos, letter),
     data = bases
   ) +
   scale_seq_continuous(guide = "none")
-paths + coord_chord(angular_gap = 12)
+paths + layout_sequences(gap = 12) + coord_chord()
 
 paths + coord_collinear()
 
@@ -108,7 +114,7 @@ ggchord(
   ) +
   geom_seq() +
   geom_residue(
-    aes(seq_id, pos, letter, alphabet = alphabet),
+    aes(seq_id, pos, letter),
     data = bases[bases$seq_id \%in\% pair, ]
   ) +
   scale_seq_continuous(guide = "none") +

@@ -6,7 +6,7 @@ ggchord_link_orientation <- function(data, caller = "link") {
   orientation <- if (!n) character() else ifelse(known, ifelse(q == s, "same", "opposite"), "unknown")
   # Unknown codes supply no evidence. Check all declarations before the
   # existing orientation_known mask, not just the first available column.
-  for (field in intersect(c("direction", "relative_strand"), names(data))) {
+  for (field in intersect("direction", names(data))) {
     value <- data[[field]]
     if (!is.atomic(value) || !is.null(dim(value)) || length(value) != n)
       ggchord_stop(caller, ": ", field, " must be a vector with one value per row")
@@ -18,8 +18,6 @@ ggchord_link_orientation <- function(data, caller = "link") {
     conflict <- !is.na(declared) & orientation != "unknown" & orientation != declared
     if (any(known & conflict))
       ggchord_stop(caller, ": relative direction conflicts with strand/strand2")
-    if (any(conflict))
-      ggchord_stop(caller, ": direction conflicts with relative_strand", ggchord_input_rows(conflict))
     orientation[!is.na(declared)] <- declared[!is.na(declared)]
   }
   known_orientation <- data[["orientation_known"]]
@@ -586,7 +584,7 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' @param group_by Additional grouping columns.
 #' @param extra_columns Keep consistent values or a list of source values.
 #'   Direction columns are structural, not extra columns. If present,
-#'   `direction` and `relative_strand` keep their input form from the first
+#'   `direction` keeps its input form from the first
 #'   row of each group, even when equivalent codes differ.
 #'   In either mode, standard numeric `identity_pct`, `alignment_length`
 #'   and `.source_row` columns keep their type. A group of one input row

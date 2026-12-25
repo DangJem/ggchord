@@ -354,14 +354,48 @@ ggchord_check_reference_claim <- function(reference, claim, facet_fields, subset
   invisible(at)
 }
 
-ggchord_reference_roles <- c("seq_id", "length", "seq_unit", "topology", "seq_ring")
+ggchord_reference_roles <- c("seq_id", "length", "seq_unit", "topology", "ring_id")
 
-ggchord_reference_claim <- function(data, mapping, caller) {
+ggchord_apply_seq_metadata <- function(ref, param, field, caller) {
+  if (is.null(param)) return(ref)
+  ids <- ref$seq_id
+  if (is.null(names(param))) {
+    values <- rep(param, length(ids))
+  } else {
+    unknown <- setdiff(names(param), ids)
+    if (length(unknown))
+      ggchord_stop(caller, ": unknown seq_id in ", field, ": ", paste(unknown, collapse = ", "))
+    values <- unname(param[match(ids, names(param))])
+  }
+  existing <- ref[[field]]
+  if (field == "topology") {
+    conflict <- !is.na(values) & !is.na(existing) & existing != values
+    if (any(conflict))
+      ggchord_stop(caller, ": ", field, " parameter conflicts with declared reference ", field)
+    ref$topology[!is.na(values)] <- values[!is.na(values)]
+  } else {
+    ref[[field]][!is.na(values)] <- values[!is.na(values)]
+  }
+  ref
+}
+
+ggchord_reference_claim <- function(data, mapping, caller, topology = NULL, seq_unit = NULL) {
+  if ("seq_ring" %in% names(mapping))
+    ggchord_stop(caller, ": use ring_id instead of seq_ring")
   mapping <- ggchord_apply_canonical_mapping(mapping, data, "reference")
   ggchord_required_mapping(mapping, c("seq_id", "length"), caller)
   claim <- ggchord_map_roles(data, mapping, ggchord_reference_roles, caller)
   claim[setdiff(ggchord_reference_roles, names(mapping))] <- NULL
-  ggchord_reference_table(claim, caller)
+  explicit_unit <- "seq_unit" %in% names(mapping)
+  out <- ggchord_reference_table(claim, caller)
+  if (!is.null(seq_unit) && explicit_unit) {
+    vals <- if (is.null(names(seq_unit))) rep(seq_unit, nrow(out)) else unname(seq_unit[match(out$seq_id, names(seq_unit))])
+    if (any(!is.na(vals) & out$seq_unit != vals))
+      ggchord_stop(caller, ": seq_unit parameter conflicts with declared reference seq_unit")
+  }
+  out <- ggchord_apply_seq_metadata(out, topology, "topology", caller)
+  out <- ggchord_apply_seq_metadata(out, seq_unit, "seq_unit", caller)
+  out
 }
 
 ggchord_resolve_reference <- function(plot) {
@@ -377,8 +411,16 @@ ggchord_resolve_reference <- function(plot) {
     if (!identical(layer$ggchord_params$type, "seq")) next
     input <- layer$ggchord_input_data
     mapping <- layer$ggchord_input_mapping %||% aes()
+    l_topo <- layer$ggchord_params$seq_topology
+    l_unit <- layer$ggchord_params$seq_unit
     if (is.null(input) && !any(c("seq_id", "length") %in% names(mapping)) &&
-        !inherits(data, "ggchord_seq_df")) next
+        !inherits(data, "ggchord_seq_df")) {
+      if (!is.null(reference)) {
+        reference <- ggchord_apply_seq_metadata(reference, l_topo, "topology", "geom_seq()")
+        reference <- ggchord_apply_seq_metadata(reference, l_unit, "seq_unit", "geom_seq()")
+      }
+      next
+    }
     if (isTRUE(layer$inherit.aes)) {
       for (key in setdiff(names(plot$mapping), names(mapping))) mapping[[key]] <- plot$mapping[[key]]
     }
@@ -388,9 +430,15 @@ ggchord_resolve_reference <- function(plot) {
       layer$ggchord_input_data <- input
       plot$layers[[i]] <- layer
     }
-    claim <- ggchord_reference_claim(input %||% data, mapping, "geom_seq()")
-    if (is.null(reference)) reference <- claim else
+    claim <- ggchord_reference_claim(input %||% data, mapping, "geom_seq()",
+      topology = l_topo, seq_unit = l_unit)
+    if (is.null(reference)) {
+      reference <- claim
+    } else {
+      if (!is.null(l_topo)) reference <- ggchord_apply_seq_metadata(reference, l_topo, "topology", "geom_seq()")
+      if (!is.null(l_unit)) reference <- ggchord_apply_seq_metadata(reference, l_unit, "seq_unit", "geom_seq()")
       ggchord_check_reference_claim(reference, claim, fields, global, "geom_seq()")
+    }
   }
   if (is.null(reference)) ggchord_stop(
     "ggchord(): supply a complete reference in ggchord(data = ...) or geom_seq(data = ...)")

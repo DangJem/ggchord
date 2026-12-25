@@ -1,11 +1,15 @@
 #' Draw observed residues along sequence backbones
 #'
 #' @param data A layer table with one observed residue per source `seq_id` and
-#'   one-based `pos`. Supply the `letter` and its `alphabet` (DNA, RNA or AA).
+#'   one-based `pos`. Supply the `letter` column; pass `alphabet` as a layer
+#'   parameter (or supply a prepared table from [as_ggchord_residues()]).
 #'   Provide all positions or just the part to show. Optional `instance_id`
 #'   selects a particular displayed copy. A data function receives the references.
 #' @param mapping Aesthetic mapping created with [ggplot2::aes()].
 #' @param pair_member Select first, second or both observed members.
+#' @param alphabet Optional symbol alphabet (`"DNA"`, `"RNA"`, or `"AA"`) for
+#'   validation and unit checking; `NULL` allows arbitrary single non-whitespace
+#'   characters unless inherited from a prepared table.
 #' @param representation Draw letters and tiles (`"tile_text"`), only letters
 #'   (`"text"`) or only tiles (`"tile"`).
 #' @param overflow When text is too small, draw its tile, hide the letter or
@@ -36,7 +40,7 @@
 #' ) +
 #'   geom_seq() +
 #'   geom_residue(
-#'     aes(seq_id, pos, letter, alphabet = alphabet),
+#'     aes(seq_id, pos, letter),
 #'     data = as_ggchord_residues(ring, "DNA")
 #'   ) +
 #'   scale_seq_continuous(guide = "none") +
@@ -48,11 +52,11 @@
 #' paths <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_residue(
-#'     aes(seq_id, pos, letter, alphabet = alphabet),
+#'     aes(seq_id, pos, letter),
 #'     data = bases
 #'   ) +
 #'   scale_seq_continuous(guide = "none")
-#' paths + coord_chord(angular_gap = 12)
+#' paths + layout_sequences(gap = 12) + coord_chord()
 #'
 #' paths + coord_collinear()
 #'
@@ -71,20 +75,23 @@
 #'   ) +
 #'   geom_seq() +
 #'   geom_residue(
-#'     aes(seq_id, pos, letter, alphabet = alphabet),
+#'     aes(seq_id, pos, letter),
 #'     data = bases[bases$seq_id %in% pair, ]
 #'   ) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_sankey(axis = "x")
 geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity",
-    ..., pair_member = NULL, representation = "tile_text", overflow = NULL, na.rm = FALSE,
-    show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+    ..., pair_member = NULL, alphabet = NULL, representation = "tile_text", overflow = NULL,
+    na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (identical(representation, "tile") && !is.null(overflow))
     ggchord_stop("geom_residue(): overflow applies only when text is drawn")
+  if (!is.null(alphabet))
+    alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
   overflow <- overflow %||% if (identical(representation, "text")) "hide" else "tile"
+  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
   layer <- ggchord_letter_layer("backbone", mapping, data, representation, overflow, stat,
-    position, list(...), na.rm, show.legend, inherit.aes, id)
+    position, list(...), na.rm, show.legend, inherit.aes, id, alphabet = alphabet)
   if (!is.null(pair_member)) layer$ggchord_pair_member <- ggchord_match_choice(
     pair_member, c("first", "second", "both"), "pair_member")
   layer
@@ -98,6 +105,10 @@ geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", positio
 #' [layout_grid()] wraps rows and [coord_grid()] sets cell proportions.
 #'   Use [as_ggchord_grid()] to show unequal sequences without padding.
 #' @inheritParams geom_residue
+#' @param gap_chars Single-character symbols treated as alignment gaps when
+#'   deriving ungapped source positions and computing consensus or logo statistics.
+#' @param aligned Optional logical flag marking an ordinary cell table as an
+#'   aligned matrix for summary layers.
 #' @param reference Optional alignment row name. Matching nongap letters in other
 #'   rows display as a middle dot. Colours, queries and connections still use
 #'   each observed letter. Leave NULL to display every character.
@@ -118,25 +129,51 @@ geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", positio
 #'   geom_consensus() +
 #'   layout_grid(columns_per_line = 2) +
 #'   coord_grid()
-geom_grid <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity", ..., representation = "tile_text", overflow = "tile", reference = NULL, na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+geom_grid <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity", ...,
+    alphabet = NULL, gap_chars = c("-", "."), aligned = NULL,
+    representation = "tile_text", overflow = "tile", reference = NULL, na.rm = FALSE,
+    show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (identical(representation, "tile") && !missing(overflow))
     ggchord_stop("geom_grid(): overflow applies only when text is drawn")
+  if (!is.null(alphabet))
+    alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
+  gap_chars <- ggchord_validate_gap_chars(gap_chars, "geom_grid()")
+  if (!is.null(aligned) && (!is.logical(aligned) || length(aligned) != 1L || is.na(aligned)))
+    ggchord_stop("geom_grid(): aligned must be TRUE, FALSE, or NULL")
   if (!is.null(reference) && (!is.character(reference) || length(reference) != 1L || is.na(reference) || !nzchar(reference)))
     ggchord_stop("geom_grid(): reference must name one aligned sequence")
   if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
   if (!is.null(data) && !is.data.frame(data) && !is.function(data) && !rlang::is_formula(data))
     ggchord_stop("Supply a prepared cell table, ggchord_alignment, or a data function")
   ggchord_letter_layer("alignment", mapping, data, representation, overflow, stat,
-    position, list(...), na.rm, show.legend, inherit.aes, id, reference)
+    position, list(...), na.rm, show.legend, inherit.aes, id, reference,
+    alphabet = alphabet, gap_chars = gap_chars, aligned = aligned)
+}
+
+ggchord_validate_gap_chars <- function(gap_chars, caller) {
+  if (is.null(gap_chars)) return(character())
+  if (!is.character(gap_chars) || !is.null(dim(gap_chars)) || anyNA(gap_chars) ||
+      any(nchar(gap_chars) != 1L | grepl("[[:space:]]", gap_chars)))
+    ggchord_stop(caller, ": gap_chars must be single non-whitespace characters")
+  unique(gap_chars)
 }
 
 ggchord_letter_layer <- function(space, mapping, data, representation, overflow, stat,
-    position, dots, na.rm, show.legend, inherit.aes, id, reference = NULL) {
+    position, dots, na.rm, show.legend, inherit.aes, id, reference = NULL,
+    alphabet = NULL, gap_chars = c("-", "."), aligned = NULL) {
   caller <- if (space == "alignment") "geom_grid()" else "geom_residue()"
   slots <- if (space == "alignment") ggchord_slots$geom_grid else ggchord_slots$geom_residue
   mapping <- ggchord_local_mapping(mapping, slots, caller, axes = space == "alignment")
-  roles <- intersect(names(mapping), c(ggchord_alignment_columns, "alignment_id", "strand", "instance_id", "pair_member"))
+  if ("alphabet" %in% names(mapping))
+    ggchord_stop(caller, ": pass alphabet as a layer parameter (alphabet = ...), not inside aes()")
+  if ("alignment_id" %in% names(mapping))
+    ggchord_stop(caller, ": alignment_id is not an aesthetic; use as_ggchord_alignment() or aligned = TRUE")
+  if ("row_id" %in% names(mapping))
+    ggchord_stop(caller, ": derive rows from seq_id (use instance_id when one seq_id appears on multiple rows)")
+  if ("column" %in% names(mapping))
+    ggchord_stop(caller, ": use pos for sequence/grid positions (use source_pos for separate ungapped source coordinates)")
+  roles <- intersect(names(mapping), c("seq_id", "pos", "letter", "instance_id", "source_pos", "strand", "pair_member"))
   address <- mapping[roles]
   if (length(roles)) mapping[roles] <- NULL
   representation <- ggchord_match_arg(representation, c("text", "tile", "tile_text"))
@@ -159,11 +196,15 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
   name <- ggchord_declared_id(id)
   if (!is.null(name)) layer <- layer_id(layer, name)
   ggproto("LayerResidue", layer, ggchord_character_space = space, ggchord_address = address,
+    ggchord_alphabet = alphabet, ggchord_gap_chars = gap_chars, ggchord_aligned = aligned,
     compute_aesthetics = function(self, data, plot) {
       coord <- plot$coordinates
       backbone <- isTRUE(self$ggchord_backbone_residue)
-      if (space == "backbone" && !backbone)
+      in_grid <- inherits(coord, "CoordGrid")
+      if (space == "backbone" && !backbone && !in_grid)
         ggchord_stop("geom_residue(): add this layer to a ggchord sequence backbone")
+      if (space == "backbone" && in_grid && !is.null(self$ggchord_pair_member))
+        ggchord_stop("geom_residue(): pair_member applies to sequence backbones, not coord_grid()")
       if (space == "alignment" && (!inherits(coord, "CoordCartesian") ||
           isTRUE(coord$ggchord_coord) || isTRUE(coord$ggchord_dotplot)))
         ggchord_stop("geom_grid(): use a character panel with coord_grid()")
@@ -176,7 +217,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       mapping <- self$computed_mapping
       inherited_roles <- intersect(names(mapping), setdiff(c(ggchord_source_roles, ggchord_alignment_columns), "label"))
       if (length(inherited_roles)) mapping[inherited_roles] <- NULL
-      wrapped <- inherits(coord, "CoordGrid") && all(c("display_col", "display_row") %in% names(data))
+      wrapped <- in_grid && all(c("display_col", "display_row") %in% names(data))
       fallback <- if (wrapped) c(x = "display_col", y = "display_row", label = "letter") else
         c(x = "column", y = "row_id", label = "letter")
       if (wrapped) mapping <- ggchord_alignment_mappings(mapping)
@@ -199,6 +240,8 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
         representation, overflow, caller)
       self$computed_mapping <- mapping
       value <- ggproto_parent(layer, self)$compute_aesthetics(data, plot)
+      gaps <- attr(plot$ggchord_alignment, "ggchord_gap_chars", exact = TRUE) %||%
+        self$ggchord_gap_chars %||% c("-", ".")
       if (nrow(value)) {
         if (wrapped && !isTRUE(self$grid_consensus))
           value <- ggchord_grid_observation_aes(value, data, caller)
@@ -211,7 +254,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
           index <- match(data$column, ref$column)
           if (anyNA(index)) ggchord_stop(caller, ": reference is missing displayed columns")
           value$.alignment_match <- as.character(data$row_id) != reference &
-            !data$letter %in% c("-", ".") & toupper(data$letter) == toupper(ref$letter[index])
+            !data$letter %in% gaps & toupper(data$letter) == toupper(ref$letter[index])
         }
         if (!backbone && anyDuplicated(data.frame(PANEL = value$PANEL, x = value$x, y = value$y)))
           ggchord_stop(caller, ": one character is required per alignment cell")
@@ -219,7 +262,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
         bad <- !is.na(label) & (nchar(label) != 1L | grepl("[[:space:]]", label))
         if (any(bad))
           ggchord_stop(caller, ": each label must contain one residue or gap character")
-        if (!is.null(data$is_gap) && !identical(as.logical(data$is_gap), label %in% c("-", ".")))
+        if (!is.null(data$is_gap) && !identical(as.logical(data$is_gap), label %in% gaps))
           ggchord_stop(caller, ": symbols conflict with gap metadata")
         if (!is.null(data$is_gap) && !is.null(data$pos) &&
             any(data$is_gap & !is.na(data$pos)))
@@ -249,16 +292,17 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow, ca
 #' ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_residue_text(
-#'     aes(seq_id, pos, letter, alphabet = alphabet, colour = letter),
+#'     aes(seq_id, pos, letter, colour = letter),
 #'     data = bases
 #'   ) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
 geom_residue_text <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", ..., pair_member = NULL, overflow = "hide", na.rm = FALSE,
-    show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., pair_member = NULL, alphabet = NULL, overflow = "hide",
+    na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
-  geom_residue(mapping, data, pair_member = pair_member, representation = "text", overflow = overflow,
+  geom_residue(mapping, data, pair_member = pair_member, alphabet = alphabet,
+    representation = "text", overflow = overflow,
     stat = stat, position = position, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
@@ -278,17 +322,18 @@ geom_residue_text <- function(mapping = NULL, data = NULL, stat = "identity",
 #' ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_residue_tile(
-#'     aes(seq_id, pos, letter, alphabet = alphabet),
+#'     aes(seq_id, pos, letter),
 #'     data = bases
 #'   ) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
 geom_residue_tile <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", ..., pair_member = NULL, na.rm = FALSE, show.legend = FALSE,
-    inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., pair_member = NULL, alphabet = NULL, na.rm = FALSE,
+    show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if ("overflow" %in% names(list(...))) ggchord_stop("geom_residue_tile(): overflow applies to text")
-  geom_residue(mapping, data, pair_member = pair_member, representation = "tile", stat = stat, position = position,
+  geom_residue(mapping, data, pair_member = pair_member, alphabet = alphabet,
+    representation = "tile", stat = stat, position = position,
     ..., na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
 }
 

@@ -107,7 +107,7 @@ native visual scales. Endpoints are projected on the actual backbone
 without an additional gap or obstacle routing.
 
 Source references are \code{seq_id} and \code{seq_id2}. Point links consume \code{pos} and \code{pos2}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{strand} and \code{strand2} or explicit relative evidence in the \code{direction}
-or \code{relative_strand} data column when the geometry requires it. Prepare this evidence
+data column when the geometry requires it. Prepare this evidence
 before plotting; aesthetic mappings must not rewrite it.
 Ribbons retain same-reference and non-neighbouring relationships. A
 same-row linear ribbon needs a curved route. A shared route retains
@@ -202,11 +202,7 @@ column_match <- data.frame(
   seq_id = "A", start = 6, end = 8, seq_id2 = "B", start2 = 7, end2 = 10
 )
 
-ggchord(
-  alignment_cells(aligned),
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-) +
+ggchord(aligned) +
   geom_grid() +
   geom_link_ribbon(
     aes(seq_id, start, end, seq_id2, start2, end2),
@@ -217,7 +213,7 @@ ggchord(
     data = column_match, coord_space = "column", route = "straight",
     fill = "#A2583B"
   ) +
-  layout_grid(columns_per_line = 5, row_gap = 10) +
+  layout_grid(columns_per_line = 5, gap = 10) +
   scale_fill_residue("DNA") +
   coord_grid()
 
@@ -231,11 +227,7 @@ mapped <- as_ggchord_alignment(
   c(C = "AC-GT"), alphabet = "DNA",
   source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 )
-detail <- ggchord(
-  alignment_cells(mapped),
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-) +
+detail <- ggchord(mapped) +
   geom_grid() +
   scale_fill_residue("DNA") +
   coord_grid()

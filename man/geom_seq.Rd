@@ -14,6 +14,8 @@ geom_seq(
   shape = "auto",
   thickness = 1,
   arrow = NULL,
+  topology = NULL,
+  seq_unit = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -43,6 +45,10 @@ or \code{"band"} to choose the geometry explicitly.}
 \item{thickness}{Physical thickness in mm or absolute grid units. Named values select references.}
 
 \item{arrow}{Optional grid arrow on a line or simple arrow backbone.}
+
+\item{topology}{Optional sequence topology (\code{"linear"} or \code{"circular"}), scalar or named by \code{seq_id}.}
+
+\item{seq_unit}{Optional sequence coordinate unit (\code{"bp"} or \code{"aa"}), scalar or named by \code{seq_id}.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 

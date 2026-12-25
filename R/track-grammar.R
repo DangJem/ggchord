@@ -139,7 +139,7 @@ ggchord_track_stat_n_argument <- function(stat) {
 #' seqs <- data.frame(seq_id = "A", length = 100)
 #' gc_bins <- data.frame(seq_id = "A", pos = c(20, 50, 80), gc = c(.4, .5, .6))
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
-#'   geom_track_col(aes(seq_id = seq_id, x = pos, y = gc), data = gc_bins) +
+#'   geom_track_col(aes(seq_id = seq_id, pos = pos, y = gc), data = gc_bins) +
 #'   scale_y_continuous(limits = c(0, 1)) +
 #'   coord_collinear()
 geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL, ...,
@@ -175,7 +175,7 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
     mapping <- ggchord_local_mapping(mapping, ggchord_slots$geom_track_interval, "geom_track_interval()")
   if (geom == "interval" && ggchord_identity_stat(stat %||% "identity")) {
     if (!ggchord_is_data_identity(position %||% "identity") ||
-        any(c("x", "y", "ymin", "ymax", "height", "width") %in% c(names(mapping), names(dots))))
+        any(c("x", "pos", "y", "ymin", "ymax", "height", "width") %in% c(names(mapping), names(dots))))
       ggchord_stop("geom_track_interval(): use interval endpoints and an identity position")
     l <- ggchord_track_layer("tile", mapping, data, track,
       "grey60", NA, 1, 0.2, 1, bounds, 0, FALSE, show.legend, inherit.aes,
@@ -247,7 +247,7 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
   if (!is.null(dots[["outline.type"]]) && !identical(dots[["outline.type"]],"full"))
     ggchord_stop("geom_track(): only full polygon outlines are supported")
   slots <- if (interval || identical(stat, "coverage")) ggchord_slots$geom_track_interval else
-    if (geom == "bar") "x" else c("x", "y")
+    if (geom == "bar") c("seq_id", "pos") else c("seq_id", "pos", "y")
   mapping <- ggchord_local_mapping(mapping, slots, "geom_track()", axes = TRUE) %||% aes()
   ggchord_fixed_conflict(mapping, fixed, "geom_track()")
   ggchord_validate_track_mapping(mapping)
@@ -287,9 +287,10 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
 
 #' Draw a track point layer
 #' @export
-#' @param mapping On a grid, map `x = column` to attach measurements to columns or
-#'   `x = row_id` to attach them to rows. Map the numerical value to `y` on
-#'   either side. Use [layout_track()] to choose placement.
+#' @param mapping On a sequence backbone, map `aes(seq_id, pos, y)` (`aes(seq_id, pos)`
+#'   for `geom_track_bar()`). On a grid, map `aes(pos = ..., y = ...)` for column
+#'   tracks, `aes(seq_id = ..., y = ...)` for row tracks, or `aes(seq_id, pos, y)`
+#'   for cell tracks. Use [layout_track()] to choose placement.
 #'   Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Track observation table, or a function returning it. Numerical measurements use source positions and values.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
@@ -318,7 +319,7 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_point(aes(seq_id = seq_id, x = pos, y = value), data = signal, size = 2) +
+#'   geom_track_point(aes(seq_id = seq_id, pos = pos, y = value), data = signal, size = 2) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -365,7 +366,7 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
+#'   geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -413,7 +414,7 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_path(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
+#'   geom_track_path(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -461,7 +462,7 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_step(aes(seq_id = seq_id, x = pos, y = value), data = signal, direction = "hv") +
+#'   geom_track_step(aes(seq_id = seq_id, pos = pos, y = value), data = signal, direction = "hv") +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -510,7 +511,7 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal, width = 40) +
+#'   geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal, width = 40) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
@@ -559,7 +560,7 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity", posit
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_bar(aes(seq_id = seq_id, x = pos), data = signal, width = 40) +
+#'   geom_track_bar(aes(seq_id = seq_id, pos = pos), data = signal, width = 40) +
 #'   scale_y_continuous(name = "Count") +
 #'   coord_collinear()
 geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count", position = NULL, ...,
@@ -608,7 +609,7 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count", position
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_area(aes(seq_id = seq_id, x = pos, y = value), data = signal, position = "identity") +
+#'   geom_track_area(aes(seq_id = seq_id, pos = pos, y = value), data = signal, position = "identity") +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
@@ -655,7 +656,7 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity", posi
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_track_tile(
-#'     aes(seq_id = seq_id, x = pos, y = value, fill = value),
+#'     aes(seq_id = seq_id, pos = pos, y = value, fill = value),
 #'     data = signal, width = 40, height = 0.5
 #'   ) +
 #'   scale_y_continuous(name = "Signal") +
@@ -728,8 +729,8 @@ geom_track_interval <- function(mapping = NULL, data = NULL, stat = "identity",
 }
 
 ggchord_validate_track_mapping <- function(mapping) {
-  aliases <- intersect(names(mapping), c("pos", "track_value", "track_fill", "track_colour"))
+  aliases <- intersect(names(mapping), c("x", "track_value", "track_fill", "track_colour"))
   if (length(aliases))
-    ggchord_stop("Track mappings use x, y, fill and colour; unsupported role ", aliases[1L])
+    ggchord_stop("Track mappings use seq_id, pos, y, fill and colour; unsupported role ", aliases[1L])
   invisible(NULL)
 }

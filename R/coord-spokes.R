@@ -34,16 +34,17 @@
 #'     data = links
 #'   ) +
 #'   coord_spokes(start_angle = 90, inner_radius = 0.3)
-coord_spokes <- function(start_angle = 0, direction = "clockwise", xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., inner_radius = NULL, curvature = NULL, group_gap = NULL) {
+coord_spokes <- function(start_angle = 0, direction = "clockwise", xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., inner_radius = NULL, curvature = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (length(list(...))) ggchord_stop("Unexpected coordinate argument")
   direction <- ggchord_coord_direction(start_angle, direction)
   base <- coord_collinear(ratio = 1, xlim = xlim, ylim = ylim,
     expand = expand, clip = clip, fit = fit)
-  geometry_options <- list(inner_radius = inner_radius, curvature = curvature, group_gap = group_gap)
+  geometry_options <- list(inner_radius = inner_radius, curvature = curvature)
   ggproto("CoordSpokes", base, ggchord_radial = TRUE,
-    radial_start_angle = start_angle %% 360, radial_clockwise = direction == "clockwise", geometry_options = geometry_options)
+    radial_start_angle = (start_angle %% 360 + 90) %% 360,
+    radial_clockwise = direction == "clockwise", geometry_options = geometry_options)
 }
 
 # An isometry per source frame: along-axis distances and physical band widths

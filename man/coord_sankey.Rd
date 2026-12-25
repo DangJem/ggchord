@@ -13,10 +13,8 @@ coord_sankey(
   clip = "on",
   fit = "geometry",
   ...,
-  row_gap = NULL,
   column_gap = NULL,
-  curvature = NULL,
-  group_gap = NULL
+  curvature = NULL
 )
 }
 \arguments{
@@ -34,13 +32,9 @@ coord_sankey(
 
 \item{...}{Reserved, must be empty.}
 
-\item{row_gap}{Row clearance in mm.}
-
 \item{column_gap}{Clearance between the mirrored query and subject columns in mm.}
 
 \item{curvature}{Signed reference bend.}
-
-\item{group_gap}{Extra clearance in mm between sequence groups.}
 }
 \value{
 A coordinate system for a ggchord plot.

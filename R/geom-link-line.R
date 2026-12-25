@@ -110,11 +110,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #' source_pair <- data.frame(seq_id = "A", pos = 1, seq_id2 = "A", pos2 = 3)
 #' column_pair <- data.frame(seq_id = "B", pos = 2, seq_id2 = "B", pos2 = 5)
 #'
-#' ggchord(
-#'   alignment_cells(aligned),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' ggchord(aligned) +
 #'   geom_grid() +
 #'   geom_link_line(
 #'     aes(seq_id, pos, seq_id2, pos2),
@@ -134,11 +130,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #' source_link <- data.frame(seq_id = "A", pos = 3, seq_id2 = "B", pos2 = 2)
 #' column_link <- data.frame(seq_id = "A", pos = 7, seq_id2 = "B", pos2 = 10)
 #'
-#' ggchord(
-#'   alignment_cells(wrapped),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' ggchord(wrapped) +
 #'   geom_grid() +
 #'   geom_link_line(
 #'     aes(seq_id, pos, seq_id2, pos2),
@@ -150,7 +142,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #'     data = column_link, route = "curve", coord_space = "column",
 #'     colour = "#884726", linewidth = .9
 #'   ) +
-#'   layout_grid(columns_per_line = 5, row_gap = 9) +
+#'   layout_grid(columns_per_line = 5, gap = 9) +
 #'   scale_fill_residue("RNA") +
 #'   coord_grid()
 #'
@@ -164,11 +156,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   c(C = "AC-GT"), alphabet = "DNA",
 #'   source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 #' )
-#' detail <- ggchord(
-#'   alignment_cells(mapped),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' detail <- ggchord(mapped) +
 #'   geom_grid() +
 #'   scale_fill_residue("DNA") +
 #'   coord_grid()

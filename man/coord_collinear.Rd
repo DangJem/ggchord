@@ -13,8 +13,6 @@ coord_collinear(
   clip = "on",
   fit = "geometry",
   ...,
-  row_gap = NULL,
-  segment_gap = NULL,
   align = NULL,
   anchor = NULL,
   curvature = NULL
@@ -34,10 +32,6 @@ coord_collinear(
 \item{fit}{Fit geometry, include labels, or require manual limits.}
 
 \item{...}{Reserved, must be empty.}
-
-\item{row_gap}{Row clearance in mm.}
-
-\item{segment_gap}{Clearance between members sharing a row in mm.}
 
 \item{align}{Alignment of reference paths.}
 
@@ -78,6 +72,6 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
     data = links
   ) +
-  layout_sequences(orientation = c(A = 1, B = -1)) +
-  coord_collinear(axis = "x", row_gap = 8)
+  layout_sequences(orientation = c(A = 1, B = -1), gap = 8) +
+  coord_collinear(axis = "x")
 }

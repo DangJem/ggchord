@@ -76,7 +76,7 @@ signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_track_area(aes(seq_id = seq_id, x = pos, y = value), data = signal, position = "identity") +
+  geom_track_area(aes(seq_id = seq_id, pos = pos, y = value), data = signal, position = "identity") +
   scale_y_continuous(name = "Signal") +
   coord_collinear()
 }

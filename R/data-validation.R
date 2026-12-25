@@ -265,9 +265,6 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
           which(is.na(ids) | !nzchar(trimws(as.character(ids)))), "alignment_id")
       }
     }
-    if (cells && !"alignment_id" %in% names(data)) {
-      add("undeclared_gap", "Gap cells require a declared alignment_id", which(gaps), "letter")
-    }
     is_gap <- data[["is_gap"]]
     if (cells && !is.null(is_gap)) {
       if (!is.logical(is_gap) || !is.null(dim(is_gap))) {
@@ -279,13 +276,15 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     }
     alphabet <- data[["alphabet"]]
     letter <- data[["letter"]]
-    add("invalid_alphabet", "Alphabet must be DNA, RNA, or AA",
-      which(!alphabet %in% c("DNA", "RNA", "AA")), "alphabet")
-    for (type in intersect(c("DNA", "RNA", "AA"), alphabet)) {
-      at <- which(alphabet == type)
-      allowed <- c(ggchord_alphabet_letters(type), if (cells) c(".", "-"))
-      add("invalid_symbol", "Character is outside the declared alphabet",
-        at[!toupper(letter[at]) %in% allowed], "letter")
+    if (!is.null(alphabet)) {
+      add("invalid_alphabet", "Alphabet must be DNA, RNA, or AA",
+        which(!is.na(alphabet) & !alphabet %in% c("DNA", "RNA", "AA")), "alphabet")
+      for (type in intersect(c("DNA", "RNA", "AA"), alphabet)) {
+        at <- which(alphabet == type)
+        allowed <- c(ggchord_alphabet_letters(type), if (cells) c(".", "-"))
+        add("invalid_symbol", "Character is outside the declared alphabet",
+          at[!toupper(letter[at]) %in% allowed], "letter")
+      }
     }
     scope <- data[["source_scope"]]
     if (cells && !is.null(scope)) add("invalid_source_scope", "source_scope must be source or fragment",

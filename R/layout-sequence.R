@@ -5,6 +5,13 @@
 #' @param length_mode Proportional or equal display lengths.
 #' @param group_by A reference grouping column or [seq_groups()] declaration.
 #' @param windows An optional table with instance_id, seq_id, start and end.
+#' @param gap Inter-sequence clearance (degrees for [coord_chord()] and
+#'   [coord_circular()]; mm or absolute grid units for [coord_collinear()] and
+#'   [coord_sankey()]).
+#' @param group_gap Extra clearance between sequence groups (degrees for
+#'   [coord_chord()] and [coord_spokes()]; mm for [coord_circular()] rings and
+#'   [coord_sankey()]).
+#' @param segment_gap Clearance in mm between windows sharing one Collinear row.
 #' @return A layout declaration to add to a ggchord plot.
 #' @export
 #' @examples
@@ -28,23 +35,24 @@
 #'   geom_seq() +
 #'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
 #'   layout_sequences(
-#'     order = c("B", "A"), orientation = c(A = 1, B = -1)
+#'     order = c("B", "A"), orientation = c(A = 1, B = -1), gap = 8
 #'   ) +
-#'   coord_collinear(row_gap = 8, align = "center")
+#'   coord_collinear(align = "center")
 #'
 #' w <- data.frame(instance_id = c("A_left", "A_right"),
 #'                 seq_id = "A", start = c(1, 501), end = c(500, 1000),
 #'                 row_id = "A_split")
 #' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   layout_sequences(windows = w) +
-#'   coord_collinear(segment_gap = 3)
+#'   layout_sequences(windows = w, segment_gap = 3) +
+#'   coord_collinear()
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
 #'   coord_collinear(curvature = c(A = 0.6, B = -0.4))
-layout_sequences <- function(order = NULL, orientation = 1, length_mode = "proportional", windows = NULL, group_by = NULL) {
+layout_sequences <- function(order = NULL, orientation = 1, length_mode = "proportional",
+    windows = NULL, group_by = NULL, gap = NULL, group_gap = NULL, segment_gap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(order)) ggchord_id_vector(order, "order")
@@ -66,7 +74,8 @@ layout_sequences <- function(order = NULL, orientation = 1, length_mode = "propo
       ggchord_stop("windows ring_id must contain nonempty ring identifiers")
   }
   structure(list(order = order, orientation = orientation, length_mode = length_mode,
-    windows = windows, group_by = group_by),
+    windows = windows, group_by = group_by, gap = gap, group_gap = group_gap,
+    segment_gap = segment_gap),
     class = "ggchord_sequence_layout")
 }
 
@@ -195,11 +204,11 @@ ggchord_configure_layout <- function(plot) {
     if (isTRUE(coord$ggchord_sankey)) "sankey" else
     if (isTRUE(coord$ggchord_collinear)) "linear" else
     if (isTRUE(coord$ggchord_circular)) "circular" else "chord"
-  supported <- switch(mode, radial = c("inner_radius", "curvature"),
-    sankey = c("row_gap", "column_gap", "curvature"),
-    linear = c("row_gap", "segment_gap", "align", "anchor", "curvature"),
-    circular = c("angular_gap", "radius"), chord = c("angular_gap", "radius", "curvature"))
-  optional <- c("angular_gap", "row_gap", "segment_gap", "column_gap", "radius",
+  supported <- switch(mode, radial = c("inner_radius", "curvature", "group_gap"),
+    sankey = c("gap", "group_gap", "column_gap", "curvature"),
+    linear = c("gap", "group_gap", "segment_gap", "align", "anchor", "curvature"),
+    circular = c("gap", "group_gap", "radius"), chord = c("gap", "group_gap", "radius", "curvature"))
+  optional <- c("gap", "group_gap", "segment_gap", "column_gap", "radius",
     "inner_radius", "curvature", "align", "anchor")
   bad <- setdiff(optional[!vapply(layout[optional], is.null, logical(1))], supported)
   if (length(bad)) ggchord_stop("Unsupported layout parameter for ", mode, ": ", bad[1L])
@@ -253,7 +262,7 @@ ggchord_configure_layout <- function(plot) {
     }
   }
   if (mode %in% c("chord", "circular")) {
-    layout$gap <- values("angular_gap", if (mode == "chord") 2 else 0) / 360
+    layout$gap <- values("gap", if (mode == "chord") 2 else 0) / 360
     layout$radius <- values("radius", 1)
     if (mode == "chord") {
       group_gap <- ggchord_layout_mm(layout$group_gap, "angular group_gap")
@@ -261,13 +270,16 @@ ggchord_configure_layout <- function(plot) {
         if (is.null(group_gap)) NULL else group_gap / 360, TRUE)
     }
   }
-  if (mode == "circular") layout <- ggchord_ring_settings(plot, layout, ids, order, windows)
-  else if (length(plot$ggchord$ring_layouts)) ggchord_stop("layout_ring() requires coord_circular()")
+  if (mode == "circular") {
+    if (!is.null(layout$group_gap)) layout$group_gap <- ggchord_layout_mm(layout$group_gap, "group_gap")
+    layout <- ggchord_ring_settings(plot, layout, ids, order, windows)
+  } else if (length(plot$ggchord$ring_layouts)) ggchord_stop("layout_ring() requires coord_circular()")
   layout$curvature <- values("curvature", if (mode %in% c("chord", "circular")) 1 else 0)
   if (mode %in% c("linear", "sankey")) {
-    layout$auto_row_gap <- is.null(layout$row_gap)
-    layout$row_gap <- ggchord_layout_mm(layout$row_gap, "row_gap")
+    layout$auto_row_gap <- is.null(layout$gap)
+    layout$row_gap <- ggchord_layout_mm(layout$gap, "gap")
     layout$row_gap <- values("row_gap", 6)
+    layout$gap <- NULL
   }
   updates <- list()
   if (mode == "radial") {

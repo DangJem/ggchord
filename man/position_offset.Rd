@@ -13,7 +13,7 @@
 \alias{position_offset_ends}
 \title{Place sequence annotations in physical positions}
 \usage{
-position_offset(offset = 0, side = "auto")
+position_offset(offset = 0, side = "auto", unit = NULL, priority = NULL)
 
 position_lanes(
   side = "positive",
@@ -23,10 +23,15 @@ position_lanes(
   collision = "shape",
   order = "source",
   max_lanes = Inf,
-  collision_scope = NULL
+  collision_scope = NULL,
+  unit = NULL,
+  lane = NULL,
+  priority = NULL,
+  offset = NULL
 )
 
 position_lanes_group(
+  by = NULL,
   levels = NULL,
   side = "positive",
   clearance = 1,
@@ -39,17 +44,24 @@ position_lanes_group(
   domain = "plot",
   drop = FALSE,
   max_lanes = Inf,
-  collision_scope = NULL
+  collision_scope = NULL,
+  unit = NULL,
+  lane = NULL,
+  priority = NULL,
+  offset = NULL
 )
 
 position_lanes_manual(
+  lane = NULL,
   side = "positive",
   lane_pitch = NULL,
   clearance = 1,
-  lane_gap = NULL
+  lane_gap = NULL,
+  unit = NULL,
+  priority = NULL
 )
 
-position_follow(layer, by = NULL, offset = 0)
+position_follow(layer, by = NULL, offset = 0, unit = NULL, priority = NULL)
 
 position_lanes_strand(
   clearance = 1,
@@ -61,10 +73,15 @@ position_lanes_strand(
   collision = "shape",
   order = "source",
   max_lanes = Inf,
-  collision_scope = NULL
+  collision_scope = NULL,
+  unit = NULL,
+  lane = NULL,
+  priority = NULL,
+  offset = NULL
 )
 
 position_lanes_transcript(
+  unit = NULL,
   side = "positive",
   compact = FALSE,
   clearance = 1,
@@ -73,10 +90,20 @@ position_lanes_transcript(
   collision = "span",
   order = "source",
   max_lanes = Inf,
-  collision_scope = NULL
+  collision_scope = NULL,
+  lane = NULL,
+  priority = NULL,
+  offset = NULL
 )
 
-position_lanes_frame(clearance = 1, lane_pitch = NULL, lane_gap = 1)
+position_lanes_frame(
+  frame = NULL,
+  clearance = 1,
+  lane_pitch = NULL,
+  lane_gap = 1,
+  unit = NULL,
+  priority = NULL
+)
 
 position_spread(
   orientation = "across",
@@ -84,17 +111,25 @@ position_spread(
   max_displacement = 5,
   padding = 0,
   order = "source",
-  collision_scope = NULL
+  collision_scope = NULL,
+  priority = NULL
 )
 
 position_offset_ends(offset = 0, offset2 = 0)
 }
 \arguments{
-\item{offset}{Signed normal distance in mm. For follow, this is added to
+\item{offset}{Signed normal distance in mm, or a column name / expression
+supplying per-observation distances. For follow, this is added to
 the matched target's placement.}
 
 \item{side}{Local positive or negative side. Site spread also accepts
 \code{"both"}.}
+
+\item{unit}{Optional column name or expression identifying co-placed parts
+or transcript units.}
+
+\item{priority}{Optional column name or expression giving numeric placement
+priority (higher values placed first when \code{order = "priority"}).}
 
 \item{clearance}{Minimum clearance from the visible reference backbone.}
 
@@ -112,6 +147,13 @@ reading frames it determines pitch only when \code{lane_pitch = NULL}.}
 
 \item{collision_scope}{Optional name for a shared compatible allocation pool.}
 
+\item{lane}{Optional column name or expression giving one-based fixed lane
+numbers (\code{NA} for automatic).}
+
+\item{by}{For \code{position_lanes_group()}, the grouping column name or expression.
+For \code{position_follow()}, matching column names, or named current-to-target
+column names (\code{NULL} uses the canonical entity identity).}
+
 \item{levels}{Explicit category order, otherwise use factor levels or sorted labels.}
 
 \item{group_gap}{Minimum physical gap between category bands.}
@@ -127,13 +169,13 @@ from maximum body thickness and \code{lane_gap}.}
 
 \item{layer}{ID of the target layer.}
 
-\item{by}{Matching column names, or named current-to-target column names.
-With \code{NULL} use the canonical entity identity.}
-
 \item{neutral, bidirectional}{Placement of neutral and bidirectional features,
 one of \code{"center"}, \code{"positive"}, \code{"negative"}, or \code{"error"}.}
 
 \item{compact}{Reuse transcript lanes when their occupancy does not conflict.}
+
+\item{frame}{Column name or expression giving signed biological reading
+frames (\code{-3} to \code{3}, excluding \code{0}).}
 
 \item{orientation}{Spread symbols \code{"across"} or \code{"along"} the path.}
 
@@ -154,11 +196,10 @@ according to the meaning of the annotations.
 Physical lengths accept mm or absolute grid units and can be
 supplied by named reference or by a list with \code{default}, \code{sequence}
 and \code{instance} entries. Instance settings take precedence over sequence
-settings. Use \code{aes(position_unit = ...)} for co-placed parts,
-\code{position_group} for category bands, \code{position_lane} for one-based
-fixed lanes (NA for automatic), \code{position_offset} for a signed unit
-adjustment, \code{position_priority} for priority order, and \code{position_frame}
-for a signed biological frame from -3 to 3 excluding 0.
+settings. Supply per-observation placement controls directly to the
+\verb{position_*()} constructors (\code{by}, \code{unit}, \code{lane}, \code{frame}, \code{priority},
+\code{offset}) as bare column names, strings, or one-sided formulas rather
+than inside \code{aes()}.
 
 The plasmid positions constrain the body to the specified side of a
 circular reference. Inside lanes reserve a 7 mm gap by default, even

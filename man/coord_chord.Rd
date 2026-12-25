@@ -13,14 +13,12 @@ coord_chord(
   clip = "on",
   fit = "geometry",
   ...,
-  angular_gap = NULL,
   radius = NULL,
-  curvature = NULL,
-  group_gap = NULL
+  curvature = NULL
 )
 }
 \arguments{
-\item{start_angle}{Initial angle in degrees counterclockwise from the right.}
+\item{start_angle}{Initial angle in degrees counterclockwise from the top (12 o'clock).}
 
 \item{direction}{Direction of the positive reference frame.}
 
@@ -34,13 +32,9 @@ coord_chord(
 
 \item{...}{Reserved, must be empty.}
 
-\item{angular_gap}{Angular clearance in degrees between adjacent reference arcs.}
-
 \item{radius}{Reference radius or named per-sequence radii.}
 
 \item{curvature}{Signed reference bend.}
-
-\item{group_gap}{Extra angular clearance in degrees between sequence groups.}
 }
 \value{
 A coordinate system for a ggchord plot.

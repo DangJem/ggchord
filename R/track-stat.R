@@ -126,7 +126,9 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   fixed <- fixed %||% character()
   if (isTRUE(p$native_inherit)) {
     inherited <- plot$mapping
-    ignored <- setdiff(ggchord_source_roles, c("seq_id", if (coverage) c("start", "end") else character()))
+    keep_roles <- if (inherits(plot$coordinates, "CoordGrid")) character() else
+      c("seq_id", if (coverage) c("start", "end") else "pos")
+    ignored <- setdiff(ggchord_source_roles, keep_roles)
     inherited[intersect(names(inherited), ignored)] <- NULL
     if (isTRUE(p$interval) && any(c("y", "ymin", "ymax") %in% names(inherited))) {
       warning("geom_track_interval(): ignored inherited y aesthetics", call. = FALSE)
@@ -141,8 +143,13 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       ggchord_stop("geom_track(): ", key, " must be available before the source statistic")
   }
   if (!inherits(plot$coordinates, "CoordGrid")) {
-    ggchord_required_mapping(mapping, if (coverage) ggchord_slots$stat_coverage else "seq_id", caller)
+    ggchord_required_mapping(mapping, if (coverage) ggchord_slots$stat_coverage else c("seq_id", "pos"), caller)
     if (coverage) raw <- ggchord_map_roles(raw, mapping, c("start", "end"), caller)
+  }
+  if (!coverage && "pos" %in% names(mapping)) {
+    if ("x" %in% names(mapping)) ggchord_stop("geom_track(): map pos rather than x")
+    mapping$x <- mapping$pos
+    mapping$pos <- NULL
   }
   native_roles <- setdiff(names(mapping), c("seq_id", "group", if (coverage) c("start", "end")))
   reference_data <- raw
@@ -164,7 +171,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     if (!is.null(known) && !is.null(p$measure) && !identical(known, p$measure))
       ggchord_stop("The mapped height represents ", known, "; the declared measure is ", p$measure)
     layer$ggchord_params$measure <- p$measure %||% known
-    forbidden <- intersect(names(mapping), c("x", "xmin", "xmax", "ymin", "ymax", "width", "weight"))
+    forbidden <- intersect(names(mapping), c("pos", "x", "xmin", "xmax", "ymin", "ymax", "width", "weight"))
     if (length(forbidden) || ("y" %in% names(mapping) &&
         (!is.null(ggchord_start_mapping(mapping$y)) || ggchord_has_stage(mapping$y, "after_scale"))))
       ggchord_stop("Coverage maps start and end; map y with after_stat() and set window size with binwidth")
@@ -260,7 +267,10 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     mapped$seq_id <- reference_data$seq_id
     for (key in native_roles) {
       value <- start_aes$data[[paste0(".ggchord_start_", key)]]
-      if (!is.null(value)) mapped[[key]] <- value
+      if (!is.null(value)) {
+        mapped[[key]] <- value
+        if (!coverage && identical(key, "x")) mapped[["pos"]] <- value
+      }
     }
     if (coverage) {
       mapped$start <- raw$.coverage_start

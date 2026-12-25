@@ -288,7 +288,7 @@ ggchord_fusion_link_spec <- function(layer) {
   styles <- c(if (kind == "ribbon") "fill", "colour", "alpha", "linewidth", "linetype")
   required <- if (kind == "ribbon") ggchord_schema$interval_link$required else
     ggchord_schema$point_link$required
-  roles <- union(c(required, "strand", "strand2", "direction", "relative_strand"),
+  roles <- union(c(required, "strand", "strand2", "direction"),
     ggchord_fusion_link_roles)
   fixed <- layer$aes_params
   for (name in names(fixed)) mapping[[name]] <- NULL
@@ -311,7 +311,7 @@ ggchord_fusion_link_spec <- function(layer) {
 
 ggchord_fusion_input <- function(layer) {
   data <- as.data.frame(layer$data)
-  unmapped <- setdiff(c(ggchord_fusion_link_roles, "strand", "strand2", "direction", "relative_strand"), names(layer$mapping))
+  unmapped <- setdiff(c(ggchord_fusion_link_roles, "strand", "strand2", "direction"), names(layer$mapping))
   data[intersect(names(data), unmapped)] <- NULL
   for (role in intersect(names(layer$mapping), layer$roles)) {
     value <- eval_tidy(layer$mapping[[role]], data = layer$data)

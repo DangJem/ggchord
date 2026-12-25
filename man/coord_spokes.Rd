@@ -14,12 +14,11 @@ coord_spokes(
   fit = "geometry",
   ...,
   inner_radius = NULL,
-  curvature = NULL,
-  group_gap = NULL
+  curvature = NULL
 )
 }
 \arguments{
-\item{start_angle}{Initial angle in degrees counterclockwise from the right.}
+\item{start_angle}{Initial angle in degrees counterclockwise from the top (12 o'clock).}
 
 \item{direction}{Direction of the positive reference frame.}
 
@@ -36,8 +35,6 @@ coord_spokes(
 \item{inner_radius}{Inner radial clearance around the centre.}
 
 \item{curvature}{Signed reference bend.}
-
-\item{group_gap}{Extra angular clearance in degrees between sequence groups.}
 }
 \value{
 A coordinate system for a ggchord plot.

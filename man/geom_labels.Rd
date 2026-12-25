@@ -38,8 +38,8 @@ geom_labels(
 
 \item{position}{For a bound label, leave unset to inherit the feature's
 position. An independent label can use identity or \code{position_offset()}
-to place its anchor. With the offset Position, map \code{position_offset}
-to supply the signed normal distance in millimetres for each row.
+to place its anchor (passing a fixed mm distance or a column name/expression
+to \code{position_offset(offset = ...)}).
 Use \code{label_layout} to move text relative to the anchor.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}

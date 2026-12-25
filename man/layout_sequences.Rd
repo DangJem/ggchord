@@ -9,7 +9,10 @@ layout_sequences(
   orientation = 1,
   length_mode = "proportional",
   windows = NULL,
-  group_by = NULL
+  group_by = NULL,
+  gap = NULL,
+  group_gap = NULL,
+  segment_gap = NULL
 )
 }
 \arguments{
@@ -22,6 +25,16 @@ layout_sequences(
 \item{windows}{An optional table with instance_id, seq_id, start and end.}
 
 \item{group_by}{A reference grouping column or \code{\link[=seq_groups]{seq_groups()}} declaration.}
+
+\item{gap}{Inter-sequence clearance (degrees for \code{\link[=coord_chord]{coord_chord()}} and
+\code{\link[=coord_circular]{coord_circular()}}; mm or absolute grid units for \code{\link[=coord_collinear]{coord_collinear()}} and
+\code{\link[=coord_sankey]{coord_sankey()}}).}
+
+\item{group_gap}{Extra clearance between sequence groups (degrees for
+\code{\link[=coord_chord]{coord_chord()}} and \code{\link[=coord_spokes]{coord_spokes()}}; mm for \code{\link[=coord_circular]{coord_circular()}} rings and
+\code{\link[=coord_sankey]{coord_sankey()}}).}
+
+\item{segment_gap}{Clearance in mm between windows sharing one Collinear row.}
 }
 \value{
 A layout declaration to add to a ggchord plot.
@@ -50,17 +63,17 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_gene(aes(seq_id, start, end, strand), data = genes) +
   layout_sequences(
-    order = c("B", "A"), orientation = c(A = 1, B = -1)
+    order = c("B", "A"), orientation = c(A = 1, B = -1), gap = 8
   ) +
-  coord_collinear(row_gap = 8, align = "center")
+  coord_collinear(align = "center")
 
 w <- data.frame(instance_id = c("A_left", "A_right"),
                 seq_id = "A", start = c(1, 501), end = c(500, 1000),
                 row_id = "A_split")
 ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  layout_sequences(windows = w) +
-  coord_collinear(segment_gap = 3)
+  layout_sequences(windows = w, segment_gap = 3) +
+  coord_collinear()
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +

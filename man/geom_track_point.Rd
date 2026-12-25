@@ -21,9 +21,10 @@ geom_track_point(
 )
 }
 \arguments{
-\item{mapping}{On a grid, map \code{x = column} to attach measurements to columns or
-\code{x = row_id} to attach them to rows. Map the numerical value to \code{y} on
-either side. Use \code{\link[=layout_track]{layout_track()}} to choose placement.
+\item{mapping}{On a sequence backbone, map \code{aes(seq_id, pos, y)} (\code{aes(seq_id, pos)}
+for \code{geom_track_bar()}). On a grid, map \code{aes(pos = ..., y = ...)} for column
+tracks, \code{aes(seq_id = ..., y = ...)} for row tracks, or \code{aes(seq_id, pos, y)}
+for cell tracks. Use \code{\link[=layout_track]{layout_track()}} to choose placement.
 Aesthetic mapping from \code{aes()}. A local mapping overrides the matching inherited channel.}
 
 \item{data}{Track observation table, or a function returning it. Numerical measurements use source positions and values.}
@@ -72,7 +73,7 @@ signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_track_point(aes(seq_id = seq_id, x = pos, y = value), data = signal, size = 2) +
+  geom_track_point(aes(seq_id = seq_id, pos = pos, y = value), data = signal, size = 2) +
   scale_y_continuous(name = "Signal") +
   coord_collinear()
 }

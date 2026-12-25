@@ -77,6 +77,17 @@ ggchord_dotplot_project <- function(frame, seq_id, position, inverse = FALSE, ed
   unname(result)
 }
 
+ggchord_is_dotplot_layer <- function(layer) {
+  identical(layer$ggchord_type, "alignment") ||
+    identical(layer$ggchord_type, "ribbon") ||
+    identical(layer$ggchord_type, "link")
+}
+
+ggchord_dotplot_is_point <- function(layer) {
+  identical(layer$ggchord_type, "link") ||
+    identical(layer$ggchord_params$dotplot_mark, "point")
+}
+
 ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   ggchord_validate_coord_contract(plot)
   keys <- ggchord_facet_vars(plot)
@@ -92,12 +103,12 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
       seq_shape <- layer$ggchord_params$seq_profile$name %||% "auto"
       if (seq_shape %in% c("auto", "none")) next
     }
-    if (!identical(layer$ggchord_type, "alignment"))
-      ggchord_stop("coord_dotplot(): use geom_dotplot_point() or geom_dotplot_segment(); unsupported layer: ", layer$ggchord_type)
+    if (!ggchord_is_dotplot_layer(layer))
+      ggchord_stop("coord_dotplot(): use geom_dotplot_point(), geom_dotplot_segment(), geom_link_line(), or geom_link_ribbon(); unsupported layer: ", layer$ggchord_type)
     fallback <- ggchord_layer_fallback(layer, plot$ggchord$data)
     source <- ggchord_layer_source(layer, fallback)
     input <- ggchord_resolve_layer_input(layer, fallback, data = source)
-    point <- identical(layer$ggchord_params$dotplot_mark, "point")
+    point <- ggchord_dotplot_is_point(layer)
     role <- if (point) "point_link" else "interval_link"
     fields <- ggchord_schema[[role]]$required
     if (is.null(input)) {
@@ -161,13 +172,12 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   }
   x <- build_axis("x")
   y <- build_axis("y")
-  alignment_layers <- setNames(Filter(function(x) identical(x$ggchord_type, "alignment"),
-    plot$layers), names(inputs))
+  alignment_layers <- setNames(Filter(ggchord_is_dotplot_layer, plot$layers), names(inputs))
   geometries <- list(); reports <- list()
   for (id in names(inputs)) {
     input <- inputs[[id]]$alignment
     caller <- ggchord_layer_input_context(alignment_layers[[id]])
-    point <- identical(alignment_layers[[id]]$ggchord_params$dotplot_mark, "point")
+    point <- ggchord_dotplot_is_point(alignment_layers[[id]])
     if (!point) {
       aggregated <- ggchord_link_is_summary(input)
       if (any(aggregated)) ggchord_stop(caller, ": aggregated intervals are not HSPs",
@@ -194,14 +204,16 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
         reason = ifelse(keep, "retained", "outside_axis_selection"))
       d <- d[keep, , drop = FALSE]
       p <- alignment_layers[[id]]$ggchord_params
+      loc1 <- p$location_type %||% p$route$location_type
+      loc2 <- p$location_type2 %||% p$route$location_type2
       project <- function(axis, ids, cell, type) ggchord_dotplot_project(axis, ids,
         ggchord_cell_edge(cell, type) + .5, edge = TRUE)
       if (point) {
-        d$x <- project(x[[i]], d$seq_id, d$pos, p$location_type)
-        d$y <- project(y[[i]], d$seq_id2, d$pos2, p$location_type2)
+        d$x <- project(x[[i]], d$seq_id, d$pos, loc1)
+        d$y <- project(y[[i]], d$seq_id2, d$pos2, loc2)
       } else {
         slope <- direction[rows[keep]]
-        q <- p$location_type; s <- p$location_type2
+        q <- loc1; s <- loc2
         d$x <- project(x[[i]], d$seq_id, d$start, q[1L])
         d$xend <- project(x[[i]], d$seq_id, d$end, q[2L])
         d$y <- project(y[[i]], d$seq_id2, ifelse(slope > 0, d$start2, d$end2),
@@ -265,10 +277,28 @@ ggchord_prepare_dotplot <- function(plot) {
     restore <- names(inputs$source)
     drawing[restore] <- inputs$source[geometry$source_row, restore, drop = FALSE]
     mapping <- ggchord_effective_mapping(layer)
+    is_point <- ggchord_dotplot_is_point(layer)
+    if (identical(layer$ggchord_type, "ribbon")) {
+      layer$geom <- GeomAlignmentSegment
+      layer$geom_params <- layer$geom_params[intersect(names(layer$geom_params),
+        c(layer$geom$parameters(TRUE), "na.rm"))]
+      has_colour <- "colour" %in% c(names(mapping), names(layer$aes_params)) &&
+        !identical(layer$aes_params$colour, NA)
+      has_fill <- "fill" %in% c(names(mapping), names(layer$aes_params)) &&
+        !identical(layer$aes_params$fill, NA)
+      if (!has_colour && has_fill) layer$aes_params$colour <- NA
+      mapping$group <- NULL
+    } else if (identical(layer$ggchord_type, "link")) {
+      layer$geom <- ggplot2::GeomPoint
+      layer$geom_params <- layer$geom_params[intersect(names(layer$geom_params),
+        c(layer$geom$parameters(TRUE), "na.rm"))]
+      layer$aes_params <- layer$aes_params[intersect(names(layer$aes_params),
+        layer$geom$aesthetics())]
+      mapping$group <- NULL
+    }
     # Keep user columns (including x, y or source_row) visible to visual
     # mappings. Only the geom's position aesthetics use projected data.
-    axes <- if (identical(layer$ggchord_params$dotplot_mark, "point")) c("x", "y") else
-      c("x", "y", "xend", "yend")
+    axes <- if (is_point) c("x", "y") else c("x", "y", "xend", "yend")
     for (axis in axes) {
       field <- tail(make.unique(c(names(drawing), paste0(".ggchord_", axis))), 1L)
       drawing[[field]] <- geometry[[axis]]

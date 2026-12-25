@@ -51,7 +51,7 @@
 #' @param tip_length Length of ribbon endpoint arrowheads in mm.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Source references are `seq_id` and `seq_id2`. Point links consume `pos` and `pos2`. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable `strand` and `strand2` or explicit relative evidence in the `direction`
-#' or `relative_strand` data column when the geometry requires it. Prepare this evidence
+#' data column when the geometry requires it. Prepare this evidence
 #' before plotting; aesthetic mappings must not rewrite it.
 #' Ribbons retain same-reference and non-neighbouring relationships. A
 #' same-row linear ribbon needs a curved route. A shared route retains
@@ -144,11 +144,7 @@
 #'   seq_id = "A", start = 6, end = 8, seq_id2 = "B", start2 = 7, end2 = 10
 #' )
 #'
-#' ggchord(
-#'   alignment_cells(aligned),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' ggchord(aligned) +
 #'   geom_grid() +
 #'   geom_link_ribbon(
 #'     aes(seq_id, start, end, seq_id2, start2, end2),
@@ -159,7 +155,7 @@
 #'     data = column_match, coord_space = "column", route = "straight",
 #'     fill = "#A2583B"
 #'   ) +
-#'   layout_grid(columns_per_line = 5, row_gap = 10) +
+#'   layout_grid(columns_per_line = 5, gap = 10) +
 #'   scale_fill_residue("DNA") +
 #'   coord_grid()
 #'
@@ -173,11 +169,7 @@
 #'   c(C = "AC-GT"), alphabet = "DNA",
 #'   source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 #' )
-#' detail <- ggchord(
-#'   alignment_cells(mapped),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' detail <- ggchord(mapped) +
 #'   geom_grid() +
 #'   scale_fill_residue("DNA") +
 #'   coord_grid()
@@ -270,7 +262,7 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
     link_branch_fraction = .15, source_stat = parameters$stat, grid_ribbon_space = space)
   layer <- ggchord_capture_layer_input(layer, data, mapping,
     c("seq_id", "start", "end", "seq_id2", "start2", "end2",
-      "strand", "strand2", "direction", "relative_strand", "ring_id", "ring_id2", "instance_id", "instance_id2"))
+      "strand", "strand2", "direction", "ring_id", "ring_id2", "instance_id", "instance_id2"))
   layer$ggchord_params$fusion_controls <- union(fusion_controls,
     c(if (tip != "none") "tip", if (tip_length_supplied) "tip_length"))
   if (!is.null(special$stat)) layer <- ggchord_apply_ribbon_stat(layer, special)

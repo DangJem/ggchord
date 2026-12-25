@@ -107,10 +107,9 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #' cells <- flagship_fusion_example$base_cells
 #' characters <- ggchord(
 #'   cells,
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#'   aes(seq_id = seq_id, pos = column, letter = letter, source_pos = pos)
 #' ) +
-#'   geom_grid() +
+#'   geom_grid(alphabet = "DNA") +
 #'   coord_grid()
 #' first <- min(cells$pos, na.rm = TRUE)
 #' bases <- data.frame(seq_id = cells$seq_id[1], start = first, end = first + 9)
@@ -311,18 +310,18 @@ ggchord_magnify_derive <- function(source, spec, caller) {
   match_parent <- match(sub("^(left|right):", "", windows$pred), parent_layout$order)
   same_coord <- identical(class(source$coordinates)[1L], class(coord)[1L])
   compatible <- if (!same_coord) character() else if (isTRUE(coord$ggchord_circular)) {
-    c("angular_gap", "radius")
+    c("gap", "radius")
   } else if (isTRUE(coord$ggchord_radial)) {
     c("inner_radius", "curvature")
   } else if (isTRUE(coord$ggchord_collinear)) {
-    c("row_gap", "align", "curvature")
-  } else c("angular_gap", "radius", "curvature")
+    c("gap", "align", "curvature")
+  } else c("gap", "radius", "curvature")
   for (field in intersect(compatible, names(Filter(Negate(is.null), original)))) {
-    values <- switch(field, angular_gap = parent_layout$gap * 360,
-      row_gap = original$row_gap, parent_layout[[field]])
-    arrangement[[field]] <- if (field %in% c("angular_gap", "curvature", "radius"))
-      unname(values[match_parent]) else if (field == "row_gap")
-        unname(parent_layout$row_gap[match_parent]) else values
+    values <- switch(field,
+      gap = if (isTRUE(coord$ggchord_collinear)) parent_layout$row_gap else parent_layout$gap * 360,
+      parent_layout[[field]])
+    arrangement[[field]] <- if (field %in% c("gap", "curvature", "radius"))
+      unname(values[match_parent]) else values
   }
   spec$omitted_layout <- setdiff(names(Filter(Negate(is.null), original)),
     c("order", "orientation", "windows", "length_mode", compatible))

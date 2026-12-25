@@ -103,7 +103,10 @@ ggchord_backbone_residues <- function(layer, plot) {
   seqs <- plot$ggchord$data$seq_data
   roots <- ggchord_focus_source(seqs)
   raw <- layer$layer_data(plot$data)
-  mapping <- ggchord_apply_canonical_mapping(ggchord_character_mapping(layer, plot), raw, "residue")
+  mapping <- ggchord_character_mapping(layer, plot)
+  if ("alphabet" %in% names(mapping))
+    ggchord_stop(caller, ": pass alphabet as a layer parameter (alphabet = ...), not inside aes()")
+  mapping <- ggchord_apply_canonical_mapping(mapping, raw, "residue")
   ggchord_required_mapping(mapping, ggchord_schema$residue$required, caller)
   bases <- ggchord_map_roles(raw, mapping,
     c(ggchord_schema$residue$required, "instance_id", "strand", "pair_member"), caller)
@@ -116,6 +119,17 @@ ggchord_backbone_residues <- function(layer, plot) {
   if (!is.null(bases$pair_member) && any(!bases$pair_member %in% c("first", "second")))
     ggchord_stop("Unknown residue pair_member")
   ggchord_require_columns(bases, ggchord_schema$residue$required, caller)
+  declared_alphabet <- layer$ggchord_alphabet
+  prepared_alphabet <- if (inherits(raw, "ggchord_residue_df") && "alphabet" %in% names(bases))
+    as.character(bases$alphabet) else NULL
+  if (!is.null(declared_alphabet) && !is.null(prepared_alphabet) &&
+      any(!is.na(prepared_alphabet) & prepared_alphabet != declared_alphabet))
+    ggchord_stop(caller, ": alphabet parameter conflicts with prepared residue table")
+  if (!is.null(declared_alphabet)) {
+    bases$alphabet <- rep(declared_alphabet, nrow(bases))
+  } else if (is.null(prepared_alphabet)) {
+    bases$alphabet <- rep(NA_character_, nrow(bases))
+  }
   if (anyNA(bases$seq_id) || any(!bases$seq_id %in% roots$seq_id))
     ggchord_stop(caller, ": a residue names an unknown source reference")
   ggchord_project_integer(bases$pos, "pos", caller)
@@ -132,13 +146,21 @@ ggchord_backbone_residues <- function(layer, plot) {
     ref <- seqs[i, , drop = FALSE]
     d <- bases[bases$seq_id == roots$seq_id[i], , drop = FALSE]
     if (nrow(d)) {
+      letters_chr <- as.character(d$letter)
+      if (anyNA(letters_chr) || any(nchar(letters_chr) != 1L | grepl("[[:space:]]", letters_chr)))
+        ggchord_stop(caller, ": supply one non-whitespace letter per position for ", ref$seq_id)
+      d$letter <- letters_chr
       alphabet <- unique(as.character(d$alphabet))
-      allowed <- if (length(alphabet) == 1L && !is.na(alphabet))
-        ggchord_alphabet_letters(alphabet)
-      if (is.null(allowed) || any(!toupper(d$letter) %in% allowed))
-        ggchord_stop(caller, ": supply one observed letter per position in the declared alphabet for ", ref$seq_id)
-      if (ref$seq_unit != if (alphabet == "AA") "aa" else "bp")
-        ggchord_stop(caller, ": residue alphabet and reference units differ for ", ref$seq_id)
+      alphabet <- alphabet[!is.na(alphabet) & nzchar(alphabet)]
+      if (length(alphabet) > 1L)
+        ggchord_stop(caller, ": conflicting alphabets for ", ref$seq_id)
+      if (length(alphabet) == 1L) {
+        allowed <- ggchord_alphabet_letters(alphabet)
+        if (is.null(allowed) || any(!toupper(d$letter) %in% allowed))
+          ggchord_stop(caller, ": supply one observed letter per position in the declared alphabet for ", ref$seq_id)
+        if (ref$seq_unit != if (alphabet == "AA") "aa" else "bp")
+          ggchord_stop(caller, ": residue alphabet and reference units differ for ", ref$seq_id)
+      }
       if (is.finite(roots$length[i]) && any(d$pos > roots$length[i]))
         ggchord_stop(caller, ": residue outside the source reference ", roots$seq_id[i])
     }

@@ -12,7 +12,7 @@ ggchord_reference_direction <- function(input, caller) {
     merge_evidence(unname(signs[as.character(input$strand)] * signs[as.character(input$strand2)]))
   }
   codes <- c(same = 1, forward = 1, reverse = -1, opposite = -1, "+" = 1, "-" = -1, "1" = 1, "-1" = -1)
-  for (key in intersect(c("direction", "relative_strand"), names(input))) {
+  for (key in intersect("direction", names(input))) {
     raw <- tolower(as.character(input[[key]]))
     unknown <- is.na(raw) | raw %in% c("unknown", ".", "?", "*", "0", "")
     if (any(!unknown & !raw %in% names(codes))) ggchord_stop(caller, ": invalid ", key)

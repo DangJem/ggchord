@@ -16,35 +16,60 @@ ggchord_prepare_grid_tracks <- function(plot, columns, rows) {
       return(list(layer = copy, by_row = FALSE, interval = TRUE))
     }
     if (is.null(params$native_geom)) ggchord_stop("Grid tracks require a native geom")
-    mapping <- params$native_mapping
-    axes <- intersect(names(mapping), c("column", "row_id", "x"))
-    if (length(axes) > 1L) ggchord_stop("Grid track: choose one address axis")
-    address <- if (length(axes)) mapping[[axes]] else if (isTRUE(params$native_inherit)) plot$mapping$x
-    layer$ggchord_params$native_mapping[intersect(axes, c("column", "row_id"))] <- NULL
+    mapping <- params$native_mapping %||% aes()
+    bad_axes <- intersect(names(mapping), c("x", "column", "row_id"))
+    if (length(bad_axes))
+      ggchord_stop("Grid track: use pos for column tracks, seq_id for row tracks, or seq_id and pos for cell tracks; unsupported role ", bad_axes[1L])
     ggchord_require_columns(source, character(), "Grid track")
-    if (is.null(address)) {
-      ggchord_required_mapping(mapping, c("seq_id", "pos"), "Grid point track")
-      source <- ggchord_map_roles(source, mapping, c("seq_id", "pos"), "Grid point track")
+    if (inherits(source, "ggchord_signal_df"))
+      mapping <- ggchord_apply_canonical_mapping(mapping, source, "track_numeric", params)
+    has_pos <- "pos" %in% names(mapping)
+    has_seq <- "seq_id" %in% names(mapping)
+    has_source_pos <- "source_pos" %in% names(mapping)
+    if (!has_pos && !has_seq && isTRUE(params$native_inherit)) {
+      if ("pos" %in% names(plot$mapping)) {
+        mapping$pos <- plot$mapping$pos
+        has_pos <- TRUE
+      }
+      if ("seq_id" %in% names(plot$mapping)) {
+        mapping$seq_id <- plot$mapping$seq_id
+        has_seq <- TRUE
+      }
+    }
+    if (!has_pos && !has_seq)
+      ggchord_stop("Grid track: map pos (column track), seq_id (row track), or seq_id and pos (cell track)")
+    cells <- plot$ggchord_alignment
+    if (has_seq && has_pos) {
+      mapped <- ggchord_map_roles(source, mapping,
+        intersect(c("seq_id", "pos", "instance_id", "source_pos"), names(mapping)), "Grid cell track")
       if (!identical(params$native_geom, "point") || !identical(params$native_stat, "identity"))
-        ggchord_stop("Grid tracks without an explicit x mapping require point Geom and identity Stat")
-      ggchord_project_integer(source$pos, "pos", "Grid point track")
-      cells <- plot$ggchord_alignment
-      target <- ggchord_grid_target_rows(cells, source$seq_id, source[["row_id"]], "Grid point track")
-      observed <- !cells$is_gap
-      # Match by registered row and source position, not by apparent grid column.
+        ggchord_stop("Grid cell tracks mapping both seq_id and pos require point Geom and identity Stat")
+      coord_val <- if (has_source_pos) mapped$source_pos else mapped$pos
+      ggchord_project_integer(coord_val, if (has_source_pos) "source_pos" else "pos", "Grid cell track")
+      target <- ggchord_grid_target_rows(cells, mapped$seq_id, mapped[["instance_id"]], "Grid cell track")
+      use_source <- has_source_pos || inherits(source, "ggchord_signal_df")
+      observed <- if (use_source) !cells$is_gap else rep(TRUE, nrow(cells))
+      cell_pos <- if (use_source) cells$pos[observed] else cells$column[observed]
       key <- function(row, pos) paste(nchar(row, type = "bytes"), row, sprintf("%.0f", pos), sep = ":")
-      at <- match(key(target, source$pos), key(cells$row_id[observed], cells$pos[observed]))
-      if (anyNA(at)) ggchord_stop("Grid point track: an observation is not registered in its source row")
+      at <- match(key(target, coord_val), key(cells$row_id[observed], cell_pos))
+      if (anyNA(at)) ggchord_stop("Grid cell track: an observation is not registered in its grid row")
       x <- cells$column[observed][at]
-    } else x <- ggchord_eval_input_mapping("x", ggchord_start_mapping(address), source, "Grid track")
-    if (!length(x) %in% c(1L, nrow(source))) ggchord_stop("Grid track x must be scalar or per observation")
-    x <- rep_len(x, nrow(source))
-    by_row <- is.character(x) || is.factor(x)
-    if (by_row && any(!x %in% plot$ggchord_alignment$row_id))
-      ggchord_stop("Grid track x contains an unknown row ID")
-    if (!by_row) ggchord_project_integer(x, "x", "Grid track")
+      by_row <- FALSE
+    } else if (has_seq) {
+      mapped <- ggchord_map_roles(source, mapping,
+        intersect(c("seq_id", "instance_id"), names(mapping)), "Grid row track")
+      x <- ggchord_grid_target_rows(cells, mapped$seq_id, mapped[["instance_id"]], "Grid row track")
+      by_row <- TRUE
+    } else {
+      x <- ggchord_eval_input_mapping("pos", ggchord_start_mapping(mapping$pos), source, "Grid column track")
+      if (!length(x) %in% c(1L, nrow(source))) ggchord_stop("Grid track pos must be scalar or per observation")
+      x <- rep_len(x, nrow(source))
+      ggchord_project_integer(x, "pos", "Grid column track")
+      by_row <- FALSE
+    }
     index <- match(x, if (by_row) rows else columns)
-    layer$ggchord_params$native_mapping$seq_id <- NULL
+    layer$ggchord_params$native_mapping[intersect(c("seq_id", "pos", "instance_id", "source_pos"),
+      names(layer$ggchord_params$native_mapping))] <- NULL
     retained <- which(!is.na(index))
     data <- source[retained, , drop = FALSE]
     index_name <- tail(make.unique(c(names(data), ".ggchord_grid_index")), 1L)

@@ -4,12 +4,21 @@
 \alias{alignment_frequencies}
 \title{Count standard residues in each alignment column}
 \usage{
-alignment_frequencies(alignment)
+alignment_frequencies(
+  alignment,
+  gap_chars = c("-", "."),
+  require_alignment_id = TRUE
+)
 }
 \arguments{
 \item{alignment}{An existing \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} object or a rectangular
 \code{\link[=alignment_cells]{alignment_cells()}} table with one observation per row and column. Select
 rows and columns before computing the summary. Missing cells are rejected.}
+
+\item{gap_chars}{Single-character symbols treated as alignment gaps.}
+
+\item{require_alignment_id}{Whether plain cell tables must include an
+\code{alignment_id} column.}
 }
 \value{
 A data frame with a row for each original \code{column} and standard

@@ -1,5 +1,35 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Unify aesthetics, positional shorthands, and layer/coordinate parameters across
+  all seven coordinate systems (J7):
+  - `coord_grid()`, `geom_grid()`, and `geom_residue()` now share
+    `aes(seq_id, pos, letter)` with `seq_id` as the first positional slot
+    (including 3-argument `ggchord(df, aes(seq_id, pos, letter))`), deriving
+    display rows, columns, and ungapped source positions internally (with
+    optional `instance_id` for multi-row copies and `source_pos` for cropped
+    source coordinates); `alphabet`, `gap_chars`, and `aligned` move out of
+    `aes()` into regular layer parameters, `alignment_id` is removed as an
+    aesthetic, arbitrary non-whitespace symbols and gaps work without
+    boilerplate, and `geom_residue()` works directly in `coord_grid()`.
+  - Quantitative tracks `geom_track_*()` now use `aes(seq_id, pos, y)`
+    (`aes(seq_id, pos)` for `geom_track_bar()`) across all coordinate systems;
+    on `coord_grid()`, column tracks map `pos`, row tracks map `seq_id`, and
+    cell point tracks map both `seq_id` and `pos`.
+  - `coord_dotplot()` now renders `geom_link_ribbon()` and `geom_link_line()`
+    directly alongside the retained `geom_dotplot_segment()` and
+    `geom_dotplot_point()` shortcuts; link direction consolidates to
+    `strand`/`strand2` or `direction` (removing `relative_strand`).
+  - Per-observation placement controls (`by`, `unit`, `lane`, `frame`,
+    `priority`, `offset`) move out of `aes()` into the `position_*()`
+    constructors; `geom_seq()` and `geom_seq_arrow()` gain `topology` and
+    `seq_unit` parameters; multi-ring identity unifies on `ring_id`/`ring_id2`
+    (removing `seq_ring`).
+  - All seven `coord_*()` systems align on `xlim`, `ylim`, `expand = FALSE`,
+    `clip`, and `fit = "geometry"`, polar coordinates (`coord_chord()`,
+    `coord_circular()`, `coord_spokes()`) share 12 o'clock as `start_angle = 0`,
+    and inter-sequence/group/segment gaps consolidate onto
+    `layout_sequences(gap, group_gap, segment_gap)` and
+    `layout_grid(gap, block_gap, group_gap)`.
 - Attach lightweight canonical S3 table classes (`ggchord_seq_df`,
   `ggchord_feature_df`, `ggchord_site_df`, `ggchord_cut_df`,
   `ggchord_link_df`, `ggchord_point_link_df`, `ggchord_residue_df`,

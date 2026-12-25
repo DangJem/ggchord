@@ -14,6 +14,8 @@ geom_seq_arrow(
   arrow = grid::arrow(length = grid::unit(2, "mm"), type = "closed"),
   marker_at = NULL,
   marker_count = NULL,
+  topology = NULL,
+  seq_unit = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -42,6 +44,10 @@ omit the arrow.}
 \item{marker_at}{Relative positions on the full reference, between zero and one.}
 
 \item{marker_count}{Number of evenly spaced markers, exclusive with marker_at.}
+
+\item{topology}{Optional sequence topology (\code{"linear"} or \code{"circular"}), scalar or named by \code{seq_id}.}
+
+\item{seq_unit}{Optional sequence coordinate unit (\code{"bp"} or \code{"aa"}), scalar or named by \code{seq_id}.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
