@@ -609,7 +609,10 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count", position
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_area(aes(seq_id = seq_id, pos = pos, y = value), data = signal, position = "identity") +
+#'   geom_track_area(
+#'     aes(seq_id = seq_id, pos = pos, y = value),
+#'     data = signal, position = "identity"
+#'   ) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
