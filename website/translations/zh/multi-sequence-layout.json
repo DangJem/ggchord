@@ -1,5 +1,5 @@
 {
-  "source_sha256": "58414a9a0dca22aceab69578d4fd9119a2d53425118d466a2ceb07ea939814d9",
+  "source_sha256": "9ffc5beaedf4bd136718d3fb014da6478f23aca30679d67fe7b736560d38cbbb",
   "blocks": {
     "0": {
       "source_sha256": "977bac0a877409e921ea340d40a78f22e9b033874f7e4fe92558e37bbc85607a",
@@ -43,26 +43,46 @@
       "translation": "这里要分清占比与实际距离。同为 21 bp，在 A 中约占五分之一，在 B 中约占四分之一。两行画得一样长以后，比较碱基数时要读取各行的坐标刻度。\n"
     },
     "10": {
+      "source_sha256": "b23764178de3245e2a81ce2bceafa877f087a9c1ff9db4379f21e887e2812388",
+      "status": "reviewed",
+      "translation": "## 裁剪显示窗口并标出断口 {#windows}\n"
+    },
+    "11": {
+      "source_sha256": "c7c407b5bf81d31ec57281f726c6bf8d313760c90144db8d32211a7388900721",
+      "status": "reviewed",
+      "translation": "分析长分子时，常常需要省略中间无关区段，同时又不希望把基因重新从 `1` 开始编号。只需向 `layout_sequences()` 传入 `windows` 表（含 `instance_id`、`seq_id`、`start`、`end`，在共线性图中还可用可选的 `row_id` 将多段保留在同一行），再用 **`geom_seq_break()`** 在省略边界处标出断口即可。\n"
+    },
+    "13": {
+      "source_sha256": "81643faef5acac1b0a95e564ab14bd7c61f19d784b7779da3c156964c5edd9ba",
+      "status": "reviewed",
+      "translation": "上图中，`Phage_A` 被拆分为同一行上的两个显示实例（`Phage_A_left` 覆盖 `1..400`，`Phage_A_right` 覆盖 `550..1000`），中间以 `double_slash` 断口隔开，右侧区段从刻度 `550` 延续而非重置回 `1`；同时 `Phage_B` 启用了反向展示（`orientation = c(Phage_B = -1)`），使反链匹配自然展开不再扭转，且所有刻度都保留原始坐标。\n"
+    },
+    "14": {
+      "source_sha256": "8fb7a799110ca98570f8d24debed117184f4bfbd1314335dca023f3e00eaacec",
+      "status": "reviewed",
+      "translation": "在 `coord_collinear()` 中需留意一条结构规则：`windows` 里的 `row_id` 与 `group_by = seq_groups()` 都会分配展示行位置，不能在同一张图中混用。同行分段展示用 `windows` + `row_id`，整条序列按支系聚簇用 `group_by = seq_groups()`。\n"
+    },
+    "15": {
       "source_sha256": "376cc778435ad119389eddda462c534158f09916a58863837ac01f633571f0e1",
       "status": "reviewed",
       "translation": "## 选定接收连接的参考副本 {#instances}\n"
     },
-    "11": {
+    "16": {
       "source_sha256": "b3f7400260b1278817562a7ab7d5c34a1aa811fb305d439d34eaa9d6f1740a38",
       "status": "reviewed",
       "translation": "`top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `instance_id` 与 `instance_id2`，一条带从上方连向中间，另一条从下方连向中间。\n"
     },
-    "12": {
+    "17": {
       "source_sha256": "e43ce29330f4a0dec1d890c8fadca2b0da605ca0d4687767d718cfdbada9d87d",
       "status": "reviewed",
       "translation": "绘图前先读两对实例标识。上方和下方的 A 各与中间的 B 相连一次，由此就能预判两条带分别会落到哪一行。\n"
     },
-    "14": {
+    "19": {
       "source_sha256": "065178b407768e2102aa7ca1d2b575a2d989e96d045c5a44363111f3b8056f4e",
       "status": "reviewed",
       "translation": "现在把这些实例标识分别交给布局和连接层。沿每条带就能找到它指定的副本。\n"
     },
-    "16": {
+    "21": {
       "source_sha256": "78d4c5d976a3750b8ca19250bdd2aa2d8f81e79e6564983af8a485b85ae7198d",
       "status": "reviewed",
       "translation": "回到[弦图](chord.md)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)、[桑基图](sankey.md)或[多环环形图](circular-rings.md)即可在具体坐标系中应用这些规则，或查阅[坐标与身份](coordinates-identity.md)了解窗口与显示实例。\n"

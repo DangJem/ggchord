@@ -39,48 +39,6 @@
       "en": "The layout reports the unknown radius key when a strand symbol is supplied as the reference ID."
     }
   },
-  "views-chord": {
-    "kind": "plot",
-    "width": 7,
-    "height": 5,
-    "dpi": 144,
-    "caption": {
-      "zh": "弧形视图展示 A 的 20–40 bp 与 B 的 30–50 bp 之间的区间连接。",
-      "en": "Arcs show the interval pair from A 20–40 bp to B 30–50 bp."
-    },
-    "preview_page": "multi-sequence-views"
-  },
-  "views-collinear": {
-    "kind": "plot",
-    "width": 7,
-    "height": 5,
-    "dpi": 144,
-    "caption": {
-      "zh": "两行视图连接 A 的 20–40 bp 与 B 的 30–50 bp。",
-      "en": "The interval pair links A 20–40 bp with B 30–50 bp on two parallel rows."
-    },
-    "preview_page": "multi-sequence-views"
-  },
-  "views-radial": {
-    "kind": "plot",
-    "width": 7,
-    "height": 5,
-    "dpi": 144,
-    "caption": {
-      "zh": "同一对 A → B 区间分别落在两条辐条的刻度上。",
-      "en": "The same A → B pair joins intervals measured along two radial spokes."
-    }
-  },
-  "views-sankey": {
-    "kind": "plot",
-    "width": 7,
-    "height": 5,
-    "dpi": 144,
-    "caption": {
-      "zh": "这条 21 bp 宽的带从查询列的 A 出发，到达目标列的 B。",
-      "en": "The 21 bp band starts on A in the query column and ends on B in the subject column."
-    }
-  },
   "order-orientation": {
     "kind": "plot",
     "width": 7,
@@ -915,7 +873,7 @@
       "zh": "弧形、平行行、辐条与双列使用同一对示意区间。",
       "en": "The same illustrative interval pair is drawn on arcs, rows, spokes and two columns."
     },
-    "preview_page": "multi-sequence-views"
+    "preview_page": "installation"
   },
   "gff-to-plot": {
     "kind": "plot",
@@ -1343,46 +1301,6 @@
       "en": "Inspecting physical layout diagnostics, exporting resolved layout stages, computing shared track_limits() and mapping alignment positions."
     }
   },
-  "fundamentals-real-files": {
-    "kind": "plot",
-    "width": 8,
-    "height": 4.4,
-    "dpi": 144,
-    "caption": {
-      "zh": "直接读取随包 GFF3 与 BLAST outfmt6 文件，借助规范类型表绘制双噬菌体基因组比较图。",
-      "en": "Two phage genomes plotted directly from bundled GFF3 and BLAST outfmt6 files using canonical typed tables."
-    }
-  },
-  "fundamentals-sequence-layout": {
-    "kind": "plot",
-    "width": 8,
-    "height": 4.4,
-    "dpi": 144,
-    "caption": {
-      "zh": "Phage_A 被拆分为带断口标记的两段显示窗口，Phage_B 在不改变源坐标的前提下反向展示。",
-      "en": "Phage_A is split into two display windows separated by a break mark, while Phage_B is reversed without altering source coordinates."
-    }
-  },
-  "fundamentals-lanes-labels": {
-    "kind": "plot",
-    "width": 8,
-    "height": 3.8,
-    "dpi": 144,
-    "caption": {
-      "zh": "重叠基因按正负链自动分道，避让标签通过具名图层与特征标识绑定到各自箭头。",
-      "en": "Overlapping genes separate into plus- and minus-strand lanes while repelled labels stay bound to the named gene layer."
-    }
-  },
-  "fundamentals-tracks-scales": {
-    "kind": "plot",
-    "width": 8,
-    "height": 5.0,
-    "dpi": 144,
-    "caption": {
-      "zh": "借助 scale_for() 为基因链方向与连带一致性分配独立填充标度，并在序列上方挂载 GC% 定量轨带。",
-      "en": "Two fill scales coexist via scale_for() while a quantitative GC% track attaches above each sequence."
-    }
-  },
   "chord-intermediate": {
     "kind": "plot",
     "width": 7.5,
@@ -1461,6 +1379,16 @@
     "caption": {
       "zh": "在 ggchord_fusion() 中以图层加法调用 fusion_magnify_manual(from = ..., to = ...) 连接总览与局部窗口。",
       "en": "Using fusion_magnify_manual(from = ..., to = ...) as a layer inside a multi-panel ggchord_fusion() composition."
+    }
+  },
+  "layout-windows-breaks": {
+    "kind": "plot",
+    "width": 8,
+    "height": 3.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "Phage_A 被拆分为带断口标记的两段显示窗口，Phage_B 在不改变源坐标的前提下反向展示。",
+      "en": "Phage_A is split into two display windows separated by a break mark, while Phage_B is reversed without altering source coordinates."
     }
   }
 }

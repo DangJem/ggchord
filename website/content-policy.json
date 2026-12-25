@@ -100,11 +100,6 @@
       "output": "zh/dotplot.md"
     },
     {
-      "source": "en/multi-sequence-views.md",
-      "translations": "translations/zh/multi-sequence-views.json",
-      "output": "zh/multi-sequence-views.md"
-    },
-    {
       "source": "en/sankey.md",
       "translations": "translations/zh/sankey.json",
       "output": "zh/sankey.md"
@@ -443,26 +438,6 @@
       "source": "en/themes-palettes.md",
       "translations": "translations/zh/themes-palettes.json",
       "output": "zh/themes-palettes.md"
-    },
-    {
-      "source": "en/fundamentals-import.md",
-      "translations": "translations/zh/fundamentals-import.json",
-      "output": "zh/fundamentals-import.md"
-    },
-    {
-      "source": "en/fundamentals-layout.md",
-      "translations": "translations/zh/fundamentals-layout.json",
-      "output": "zh/fundamentals-layout.md"
-    },
-    {
-      "source": "en/fundamentals-annotations.md",
-      "translations": "translations/zh/fundamentals-annotations.json",
-      "output": "zh/fundamentals-annotations.md"
-    },
-    {
-      "source": "en/fundamentals-tracks-scales.md",
-      "translations": "translations/zh/fundamentals-tracks-scales.json",
-      "output": "zh/fundamentals-tracks-scales.md"
     }
   ],
   "structured": [

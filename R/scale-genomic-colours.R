@@ -136,13 +136,19 @@ ggchord_identity_scale <- function(aesthetic, name, limits, breaks, guide, binne
   if (!is.logical(binned) || length(binned) != 1L || is.na(binned))
     ggchord_stop("binned must be TRUE or FALSE")
   automatic <- is_waiver(guide)
-  if (automatic) guide <- if (binned) ggchord_identity_guide(aesthetic = aesthetic) else "colourbar"
+  if (automatic) guide <- ggchord_identity_guide(aesthetic = aesthetic, binned = binned,
+    breaks = breaks, limits = limits)
   fn <- if (binned) {
     if (aesthetic == "fill") ggplot2::scale_fill_stepsn else ggplot2::scale_colour_stepsn
   } else if (aesthetic == "fill") ggplot2::scale_fill_gradientn else ggplot2::scale_colour_gradientn
   scale <- fn(name = name, colours = if (binned) pal_identity_pct_binned() else
     pal_identity_pct_continuous(), limits = limits, breaks = breaks, guide = guide, ...)
-  if (automatic && binned) scale$ggchord_palette <- "identity_pct"
+  if (automatic) {
+    scale$ggchord_palette <- "identity_pct"
+    scale$ggchord_identity_binned <- binned
+    scale$ggchord_identity_breaks <- breaks
+    scale$ggchord_identity_limits <- limits
+  }
   scale
 }
 
@@ -183,7 +189,12 @@ ggchord_prepare_domain_scale <- function(scale, plot, guide_overrides = NULL) {
     # Guides$setup uses an explicit plot guide before the scale's guide.
     # Avoid measuring an automatic guide that will never be drawn.
     supplied <- vapply(copy$aesthetics, function(aes) !is.null(guide_overrides[[aes]]), logical(1))
-    if (!all(supplied)) copy$guide <- ggchord_identity_guide(plot, copy$aesthetics[1L])
+    if (!all(supplied)) copy$guide <- ggchord_identity_guide(
+      plot, copy$aesthetics[1L],
+      binned = !identical(copy$ggchord_identity_binned, FALSE),
+      breaks = copy$ggchord_identity_breaks %||% c(0, 50, 80, 90, 95, 100),
+      limits = copy$ggchord_identity_limits %||% c(0, 100)
+    )
   }
   copy
 }

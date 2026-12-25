@@ -20,5 +20,5 @@
 
 1. **表格与文件读取**：先[识别各类输入表](data.md)并查阅[标准表与字段字典](standard-tables.md)，对照原始文件核对已知端点。
 2. **坐标、证据与数据操作**：确认[坐标单位与身份](coordinates-identity.md)，[校验并筛选证据](evidence-operations.md)，按需[聚焦窗口或投影残基](projection.md)，并检查[字符位置](residue-positions.md)。
-3. **跨坐标系绘图机制**：掌握[图层语法](layer-grammar.md)、[序列骨架排布](multi-sequence-layout.md)、[特征排布与标签绑定](annotations.md)、[特征几何](feature-shapes.md)、[定量轨道](tracks.md)、[配色与局部标度](styling.md) / [标度作用域](scale-scope.md)、[图例与图例键](legends.md)以及[灵活参数](parameters.md)。
+3. **跨坐标系绘图机制**：掌握[图层语法](layer-grammar.md)、[序列骨架排布](multi-sequence-layout.md)、[特征排布与标签绑定](annotations.md)、[特征几何](feature-shapes.md)、[连接位置与区间](multi-sequence-links.md)、[定量轨道](tracks.md)、[配色与局部标度](styling.md) / [标度作用域](scale-scope.md)、[图例与图例键](legends.md)以及[灵活参数](parameters.md)。
 4. **输出、查询与诊断**：按目标物理尺寸[测量与保存](output.md)；若要追溯缺失观测或核查统计结果，参阅[溯源、诊断与性能](diagnostics.md)。

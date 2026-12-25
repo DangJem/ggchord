@@ -57,6 +57,20 @@ ggchord(cells) +
 
 两条参考全长均为 8。第 2–4 位占三个单元，边界在 1 和 4。`strand2` 表示第二端的链向，不表示箭头或显示翻转。不同图层可以用 `aes(fill = type)` 或 `aes(y = depth)` 映射元数据。外部表用 `as_ggchord_feature()` 和 `columns` 转换；GRanges 对象交给同一辅助函数，无须列映射。不要用美学映射重命名结构列。
 
+## 规范类型表与普通数据框 {#canonical-tables}
+
+专用文件读取器（`read_*()`）与准备器（`as_ggchord_*()`）会校验坐标合法性，将反向比对区间规范为升序的一基闭区间（`start <= end`、`start2 <= end2`），把真实生物链方向保存在 `strand` / `strand2` 中，并附加规范表类别：
+
+| 生物信息输入 | 读取器 / 准备器 | 规范表类型 | 自动携带的结构列 |
+| --- | --- | --- | --- |
+| 参考序列长度 / FASTA | `read_fasta_lengths()` / `as_ggchord_seq()` | `ggchord_seq_df` | `seq_id`、`length`、`seq_unit`、`topology` |
+| 基因 / 特征注释 | `read_gff3()` / `read_genbank()` / `read_bed()` | `ggchord_feature_df` | `seq_id`、`start`、`end`、`strand`、`feature_id` |
+| 成对比对关系 | `read_blast()` / `read_paf()` / `read_delta()` | `ggchord_link_df` | `seq_id`、`start`、`end`、`seq_id2`、`start2`、`end2`、`strand`、`strand2` |
+| 定量信号 | `read_bedgraph()` / `read_bigwig()` | `ggchord_signal_df` | `seq_id`、`start`、`end`、`value` |
+| 多序列比对 | `read_aligned_fasta()` / `as_ggchord_alignment()` | `ggchord_alignment` | 可直接传入 `ggchord(aln)` |
+
+只要表携带规范类别（`filter_ggchord_links()` 及常规 `dplyr::filter()` / `mutate()` 也会保留该类别），各图层即可自动识别其结构列，只需映射视觉美学（如 `aes(fill = identity_pct)` 或 `aes(label = seq_id)`）。如果用 `bind_rows()` 合并了多个文件，或手头是普通 `data.frame`，既可用 `as_ggchord_*()` 包装一次，也可在 `aes()` 中显式声明结构角色——包括具名映射（`aes(seq_id = chrom, length = bp)`）或 `ggchord::aes()` 位置简写（`ggchord(df, aes(chrom, bp))`）。`ggchord` 绝不在无类型数据框上静默猜测列名。
+
 ## 字段字典 {#fields}
 
 科学标识是字符串，参考标识和全长均不可缺失。坐标为精确整数，切口以外从一开始。参考默认单位为 `bp`，氨基酸须声明 `aa`。已知拓扑可以是 `linear` 或 `circular`，与视图无关。原始序列列对绘图只是元数据。HSP 的比对列数用 `alignment_length`，百分一致性用 0–100 范围的 `identity_pct`。单碱基端点或缺失链向都不能证明正向遍历。

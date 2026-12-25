@@ -131,134 +131,23 @@
       "geom_seq_arrow",
       "geom_link_ribbon",
       "geom_seq_label",
-      "coord_chord"
+      "coord_chord",
+      "coord_collinear",
+      "coord_spokes",
+      "coord_sankey",
+      "ggchord_fusion",
+      "layout_fusion_grid"
     ],
     "recipe_ids": [
-      "start-comparison"
+      "start-comparison",
+      "guide-four-views"
     ],
     "figure_ids": [
-      "start-comparison"
+      "start-comparison",
+      "guide-four-views"
     ],
     "translation_key": "installation",
     "aliases": []
-  },
-  {
-    "slug": "fundamentals-import",
-    "id": "fundamentals-import",
-    "kind": "tutorial",
-    "canonical_path": "fundamentals-import.html",
-    "translation_key": "fundamentals-import",
-    "aliases": [],
-    "group": "plots",
-    "module": "plots",
-    "parent": "installation",
-    "title": {
-      "en": "Start from real bioinformatics files"
-    },
-    "apis": [
-      "read_fasta_lengths",
-      "read_gff3",
-      "read_blast",
-      "read_bedgraph",
-      "as_ggchord_seq",
-      "filter_ggchord_links",
-      "ggchord",
-      "geom_gene",
-      "geom_link_ribbon"
-    ],
-    "recipe_ids": [
-      "fundamentals-real-files"
-    ],
-    "figure_ids": [
-      "fundamentals-real-files"
-    ]
-  },
-  {
-    "slug": "fundamentals-layout",
-    "id": "fundamentals-layout",
-    "kind": "tutorial",
-    "canonical_path": "fundamentals-layout.html",
-    "translation_key": "fundamentals-layout",
-    "aliases": [],
-    "group": "plots",
-    "module": "plots",
-    "parent": "installation",
-    "title": {
-      "en": "Sequence order, orientation, windows and groups"
-    },
-    "apis": [
-      "layout_sequences",
-      "seq_groups",
-      "geom_seq_break",
-      "geom_seq_group_label",
-      "coord_collinear"
-    ],
-    "recipe_ids": [
-      "fundamentals-sequence-layout"
-    ],
-    "figure_ids": [
-      "fundamentals-sequence-layout"
-    ]
-  },
-  {
-    "slug": "fundamentals-annotations",
-    "id": "fundamentals-annotations",
-    "kind": "tutorial",
-    "canonical_path": "fundamentals-annotations.html",
-    "translation_key": "fundamentals-annotations",
-    "aliases": [],
-    "group": "plots",
-    "module": "plots",
-    "parent": "installation",
-    "title": {
-      "en": "Feature lanes, label binding and sides"
-    },
-    "apis": [
-      "position_lanes",
-      "position_lanes_strand",
-      "position_lanes_group",
-      "position_offset",
-      "geom_gene",
-      "geom_gene_label",
-      "label_repel",
-      "label_fixed",
-      "auto_layer"
-    ],
-    "recipe_ids": [
-      "fundamentals-lanes-labels"
-    ],
-    "figure_ids": [
-      "fundamentals-lanes-labels"
-    ]
-  },
-  {
-    "slug": "fundamentals-tracks-scales",
-    "id": "fundamentals-tracks-scales",
-    "kind": "tutorial",
-    "canonical_path": "fundamentals-tracks-scales.html",
-    "translation_key": "fundamentals-tracks-scales",
-    "aliases": [],
-    "group": "plots",
-    "module": "plots",
-    "parent": "installation",
-    "title": {
-      "en": "Quantitative tracks, scoped scales and physical export"
-    },
-    "apis": [
-      "layout_track",
-      "geom_track_area",
-      "scale_for",
-      "scale_fill_strand",
-      "scale_fill_identity_pct",
-      "view_ggchord",
-      "diagnose_ggchord"
-    ],
-    "recipe_ids": [
-      "fundamentals-tracks-scales"
-    ],
-    "figure_ids": [
-      "fundamentals-tracks-scales"
-    ]
   },
   {
     "slug": "chord",
@@ -329,12 +218,12 @@
     "title": {
       "en": "Connect positions and intervals"
     },
-    "group": "plots",
+    "group": "data",
     "id": "multi-sequence-links",
     "kind": "tutorial",
     "canonical_path": "multi-sequence-links.html",
-    "parent": "installation",
-    "module": "plots",
+    "parent": "formats",
+    "module": "data",
     "apis": [
       "coord_collinear",
       "ggchord",
@@ -403,17 +292,20 @@
       "geom_seq_arrow",
       "geom_link_ribbon",
       "geom_seq_label",
-      "coord_collinear"
+      "coord_collinear",
+      "geom_seq_break"
     ],
     "recipe_ids": [
       "order-orientation",
       "layout-equal",
-      "layout-instances"
+      "layout-instances",
+      "layout-windows-breaks"
     ],
     "figure_ids": [
       "order-orientation",
       "layout-equal",
-      "layout-instances"
+      "layout-instances",
+      "layout-windows-breaks"
     ],
     "translation_key": "multi-sequence-layout",
     "aliases": []
@@ -498,46 +390,6 @@
       "first-sankey"
     ],
     "translation_key": "sankey",
-    "aliases": []
-  },
-  {
-    "slug": "multi-sequence-views",
-    "title": {
-      "en": "Compare four coordinate systems"
-    },
-    "group": "plots",
-    "id": "multi-sequence-views",
-    "kind": "tutorial",
-    "canonical_path": "multi-sequence-views.html",
-    "parent": "installation",
-    "module": "plots",
-    "apis": [
-      "ggchord",
-      "geom_seq_arrow",
-      "geom_link_ribbon",
-      "ggchord_fusion",
-      "coord_chord",
-      "coord_collinear",
-      "coord_spokes",
-      "coord_sankey",
-      "layout_fusion_grid",
-      "geom_seq_label"
-    ],
-    "recipe_ids": [
-      "guide-four-views",
-      "views-chord",
-      "views-collinear",
-      "views-radial",
-      "views-sankey"
-    ],
-    "figure_ids": [
-      "guide-four-views",
-      "views-chord",
-      "views-collinear",
-      "views-radial",
-      "views-sankey"
-    ],
-    "translation_key": "multi-sequence-views",
     "aliases": []
   },
   {

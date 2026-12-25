@@ -1,5 +1,5 @@
 {
-  "source_sha256": "08de504841ab2ddc976000a753235e91035e3d300ef4f1a19a30232e265b0f0d",
+  "source_sha256": "4e189e5d06e26353ecdb52d7092bba16c20beff0d75f34d4b897cd346a5251c5",
   "blocks": {
     "0": {
       "source_sha256": "036bdf949d597e448134c556a722709c9dc59e133a17fb005dff6d172547d9cc",
@@ -97,9 +97,9 @@
       "translation": "未指定独立作用域时，普通视觉映射按美学通道共同训练。在 `aes()` 外指定的固定填色不参与训练。离散的特征类型与连续的评分不能共用一套填色标度。即使二者来自同一张表，也应分别设置图例。\n"
     },
     "23": {
-      "source_sha256": "355c434b67afb75b37de7238dfa04caf38e2c30580f6984c9dd751c68071020b",
+      "source_sha256": "0587e59b5268ad06fd8eeddc6451a0800c9a4967faed6fe85e94d091f57e760d",
       "status": "reviewed",
-      "translation": "最后一次调用选中 `confidence`。普通的 `scale_fill_gradient()` 并不表示“仅作用于上一层”，它管理未划入独立作用域的填色映射。局部视觉标度要求每个被选中的图层都有对应映射。用 `layers` 只选轨道中的某一层，用 `tracks` 选择整条轨道的所有图层。\n"
+      "translation": "最后一次调用选中 `confidence`。普通的 `scale_fill_gradient()` 并不表示“仅作用于上一层”，它管理未划入独立作用域的填色映射。局部视觉标度要求每个被选中的图层都有对应映射。用 `layers` 只选轨道中的某一层，用 `tracks` 选择整条轨道的所有图层。在同时包含基因、同源连带和 GC% 轨带的多基因组图中，同样借助 `scale_for(scale_fill_strand(), layers = \"genes\")`、`scale_for(scale_fill_identity_pct(), layers = \"hits\")` 与 `scale_for(scale_y_continuous(\"GC (%)\"), tracks = \"gc\")`，即可让三套标度完全互不干扰。\n"
     },
     "24": {
       "source_sha256": "8df9059090e883b27e451425d5ea958daf0bbc88180566ad86d2f3f5528d8b42",

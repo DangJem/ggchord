@@ -254,6 +254,7 @@ ggchord_prepare_dotplot <- function(plot) {
   plot <- ggchord_prepare_position_scales(ggchord_register_layers(plot))
   plot$scales <- plot$scales$clone()
   layout <- ggchord_dotplot_geometry(plot, for_drawing = TRUE)
+  group_sides <- character()
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
     if (is.null(layer$ggchord_type)) next
@@ -263,6 +264,7 @@ ggchord_prepare_dotplot <- function(plot) {
     }
     if (identical(layer$ggchord_type, "seq_group_label")) {
       geometry <- ggchord_axis_group_labels(layer, layout$axis_layout, layout)
+      group_sides <- unique(c(group_sides, attr(geometry, "ggchord_dotplot_group_sides")))
       plot$layers[[i]] <- reconstruct_layer(layer, geometry, ggchord_effective_mapping(layer))
       layout$layer_geometry[[layer$ggchord_layer_id]] <- list(seq_group_label = geometry)
       next
@@ -331,10 +333,22 @@ ggchord_prepare_dotplot <- function(plot) {
       next
     }
     breaks <- labels <- vector("list", nrow(frame))
+    total_span <- max(frame$max) - min(frame$min)
     for (i in seq_len(nrow(frame))) {
       extent <- c(1, frame$length[i])
-      pos <- pretty(extent, n = if (nrow(frame) > 1L) 2 else 3)
-      pos <- sort(unique(c(extent, pos[pos >= extent[1L] & pos <= extent[2L]])))
+      if (nrow(frame) > 1L) {
+        pos <- pretty(extent, n = 2)
+        min_edge <- max(0.28 * frame$length[i], 0.08 * total_span)
+        interior <- pos[pos >= extent[1L] + min_edge & pos <= extent[2L] - min_edge]
+        if (length(interior) > 1L) {
+          mid <- mean(extent)
+          interior <- interior[which.min(abs(interior - mid))]
+        }
+        pos <- sort(unique(c(extent, interior)))
+      } else {
+        pos <- pretty(extent, n = 3)
+        pos <- sort(unique(c(extent, pos[pos >= extent[1L] & pos <= extent[2L]])))
+      }
       breaks[[i]] <- ggchord_dotplot_project(frame, rep(frame$seq_id[i], length(pos)), pos)
       labels[[i]] <- format(pos, trim = TRUE, scientific = FALSE,
         big.mark = if (nrow(frame) > 1L) "," else "")
@@ -394,12 +408,27 @@ ggchord_prepare_dotplot <- function(plot) {
       colour = "#A9BBB4", linewidth = .35)
     plot$layers <- c(list(layer), plot$layers)
   }
+  if (length(group_sides) && !any(unlist(layout$free_axes))) {
+    # Pin panel limits to the matrix extent so outside group brackets never
+    # expand the panel box and create empty strips along the outer edges.
+    if (is.null(plot$coordinates$limits$x)) plot$coordinates$limits$x <- layout$xlim
+    if (is.null(plot$coordinates$limits$y)) plot$coordinates$limits$y <- layout$ylim
+    plot$coordinates$clip <- "off"
+  }
   base <- ggplot2::theme_gray()
   axes <- base[grepl("^axis\\.", names(base))]
   plot$theme <- plot$theme + do.call(theme, axes) + theme(
     axis.line = ggchord_theme_element(plot, "ggchord.axis.line"),
     axis.text = ggchord_theme_element(plot, "ggchord.axis.text"),
     axis.ticks = ggchord_theme_element(plot, "ggchord.axis.ticks"))
+  if ("top" %in% group_sides)
+    plot$theme <- plot$theme + theme(axis.text.x.top = element_text(margin = margin(t = 9, b = 2, unit = "mm")))
+  if ("right" %in% group_sides)
+    plot$theme <- plot$theme + theme(axis.title.y.right = element_text(margin = margin(l = 2, r = 11, unit = "mm")))
+  if ("bottom" %in% group_sides)
+    plot$theme <- plot$theme + theme(axis.title.x.bottom = element_text(margin = margin(t = 2, b = 9, unit = "mm")))
+  if ("left" %in% group_sides)
+    plot$theme <- plot$theme + theme(axis.title.y.left = element_text(margin = margin(l = 9, r = 2, unit = "mm")))
   if (!is.null(plot$ggchord$native_theme)) plot$theme <- plot$theme + plot$ggchord$native_theme
   ggchord_cache_layout(plot, layout)
   plot

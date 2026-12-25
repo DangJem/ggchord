@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ec9e5fc36f6abb34008731836a3038e9a9c7af4b7abbe921a9a2f2950511d785",
+  "source_sha256": "acfcd8f710093cf22d6beba974b3445de35b14394db970152a6f8d3e6bb41724",
   "blocks": {
     "0": {
       "source_sha256": "c1d02c322d93884b026ebae5b210f1e8d616183667a1e7612c02077950aa0462",
@@ -27,21 +27,41 @@
       "translation": "## 预览标签并测量布局 {#preview}\n"
     },
     "7": {
-      "source_sha256": "ea2f06f432481746387c0b5aa4b47bd00fd03b171a951edd01f3cd9c6ec3139d",
+      "source_sha256": "e2f75420d73a1b4f3f6ae79cdb8a87bf04856bcf7845c528e436bb842d98d505",
       "status": "reviewed",
-      "translation": "用 `view_ggchord()` 按相同宽高和单位静态预览，先检查外围标签、坐标轴端点和图例边距。测量 PDF 布局时，向 `measure_ggchord_layout()` 提供最终页面尺寸和 `device = \"pdf\"`。栅格输出则选 PNG 并记录 DPI。物理尺寸决定文字可用空间，DPI 决定栅格分辨率。\n"
+      "translation": "由于分道厚度、轨带间距与 `label_repel()` 避让留白都按真实毫米尺寸求解，随意拖拽 RStudio 绘图窗格并不能反映期刊印刷排版效果。建议按目标出版尺寸执行一致的三步物理工作流：\n"
     },
     "8": {
+      "source_sha256": "8f307fa210851e652854918dbf704da7925532e1f9b350a5f92086a739651fe6",
+      "status": "reviewed",
+      "translation": "1. **按目标尺寸预览：** 运行 `view_ggchord(p, width = 180, height = 110, units = \"mm\")`，在精确物理比例下核对最外侧标签、坐标轴端点和图例边距（并查看 `preview$measurement`）。\n"
+    },
+    "9": {
+      "source_sha256": "04ae410880759e7566147464fe8719cedd886c9a15fba14dbf0956d1934ad979",
+      "status": "reviewed",
+      "translation": "2. **导出前诊断布局问题：** 运行 `diagnose_ggchord(p, width = 180, height = 110, units = \"mm\")`，在保存前提前发现被隐藏、重叠或裁切的标签。\n"
+    },
+    "10": {
+      "source_sha256": "27533774e3e34ccf069be87f5bda93369a1f640634ece3c86b8d14f6e57fbf42",
+      "status": "reviewed",
+      "translation": "3. **按相同尺寸导出：** 运行 `ggsave(\"figure.pdf\", plot = p, width = 180, height = 110, units = \"mm\")`（导出 PNG 或 SVG 时保持完全相同的 `width`、`height` 与 `units`）。\n"
+    },
+    "11": {
+      "source_sha256": "c31ad514b14296447f2ebd669cc86e6221b45cd8897fbb861d00c309006f9921",
+      "status": "reviewed",
+      "translation": "若只需获取独立测量快照而不打开预览，可向 `measure_ggchord_layout()` 传入 `device = \"pdf\"` 与目标页面尺寸。栅格输出则选 PNG 并记录 DPI。物理尺寸决定文字可用空间，DPI 决定栅格分辨率。\n"
+    },
+    "12": {
       "source_sha256": "b99a8edc919faf6897edb51be12ddb64914628f878bc42c2534f5ed05f81db04",
       "status": "reviewed",
       "translation": "## 重用测量结果进行查询 {#reuse}\n"
     },
-    "9": {
+    "13": {
       "source_sha256": "da838d531782f99ba4a631c5521f94d806e2f8c9029cf98b54ea1b7999a288a8",
       "status": "reviewed",
       "translation": "同一份实测快照可用于位置查询、阶段导出和诊断，以便三者检查同一次排布。[完整示例](diagnostics.md#stages)只测量一次 160 × 110 mm 的 PDF。数据、布局、设备、字体或尺寸改变后，应重新测量修改后的图。最终成图对图对象使用 `ggsave()`。\n"
     },
-    "10": {
+    "14": {
       "source_sha256": "e5bfaeecbed9ce6c69bf7bef1f096e0a02bb8f173e172adb95a7891942ea5374",
       "status": "reviewed",
       "translation": "PDF 保存设备绘制的线条和文字；PNG 按所选物理尺寸固定像素网格。比较两次输出时，应把宽高、设备与脚本、数据筛选规则和图例一并记录。\n"

@@ -35,4 +35,6 @@
 
 ## 将物理厚度与数据数值分开 {#units}
 
-`thickness = 12` 仅在页面上预留 12 mm 的垂直空间，数据大小始终由轨带纵轴标度（`scale_y_continuous()` 或 `scale_for(..., tracks = ...)`，见[标度作用域](scale-scope.md)）决定。外部信号读取见[读取信号与窗口统计](import-signals.md)；多环与网格轨带见[多环环形比较](circular-rings.md)和[网格上的轨带、切点与弧线](grid-annotations.md)。
+`thickness = 12` 仅在页面上预留 12 mm 的垂直空间，数据大小始终由轨带纵轴标度（`scale_y_continuous()` 或 `scale_for(..., tracks = ...)`，见[标度作用域](scale-scope.md)）决定。若要直接从特征区间计算分箱覆盖比例或 `after_stat(mean_depth)`，可将柱形或面积轨带层与 `stat_coverage(binwidth = ...)` 搭配使用。
+
+面积轨带与柱形轨带默认锚定到 `baseline = 0`。如果显式设定的 Y 轴 `limits` 不包含基线（例如 `baseline = 0` 却设置 `limits = c(30, 70)`），`ggchord` 会主动报错，提醒你在 `limits` 中包含 `0` 或显式设定 `baseline = 50`，避免静默截断基线。外部信号读取见[读取信号与窗口统计](import-signals.md)；多环与网格轨带见[多环环形比较](circular-rings.md)和[网格上的轨带、切点与弧线](grid-annotations.md)。

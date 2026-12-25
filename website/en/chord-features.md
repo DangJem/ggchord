@@ -8,7 +8,7 @@ Each feature row supplies `seq_id`, inclusive ascending bounds (`start <= end`),
 
 ## Scale up to three real phage genomes {#compare}
 
-Now combine everything from **Plotting fundamentals** into a realistic multi-genome chord diagram using three complete bacteriophages from `genome_comparison_example` (`MT108731.1`, `MT118296.1`, and `OQ646790.1`):
+Now combine backbone ordering, strand lanes, and independent colour scales into a realistic multi-genome chord diagram using three complete bacteriophages from `genome_comparison_example` (`MT108731.1`, `MT118296.1`, and `OQ646790.1`):
 
 1. Filter to substantial CDS (`>= 1200 bp`) and strong BLAST hits (`identity_pct >= 85`).
 2. Draw ribbons underneath backbones so homology bands never cover sequence arrows or CDS markers.

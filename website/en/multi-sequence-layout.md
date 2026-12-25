@@ -18,6 +18,16 @@ With `length_mode = "equal"`, both rows have the same visual width. Their end ti
 
 Keep a distinction between fraction and distance here. The same 21 bp is about a fifth of A and about a quarter of B. Use the coordinate ticks to compare base-pair distances once the rows have equal visual length.
 
+## Crop display windows and mark breaks {#windows}
+
+When studying long molecules, you often want to omit an uninformative interior span without renumbering genes back to `1`. Pass a `windows` table (`instance_id`, `seq_id`, `start`, `end`, plus optional `row_id` to keep segments on one collinear row) into `layout_sequences()`, then mark the omitted boundary with **`geom_seq_break()`**.
+
+{{example:layout-windows-breaks}}
+
+Here `Phage_A` is split across two display instances (`Phage_A_left` covering `1..400` and `Phage_A_right` covering `550..1000`) separated by a `double_slash` break; the right segment resumes at `550` rather than resetting to `1`. Meanwhile `Phage_B` is reversed (`orientation = c(Phage_B = -1)`) so the minus-strand match untwists naturally while every tick preserves its original coordinate.
+
+Note one structural rule in `coord_collinear()`: `windows` with `row_id` and `group_by = seq_groups()` both allocate display rows and cannot be combined on the same plot. Use `windows` + `row_id` for segmented rows, and `group_by = seq_groups()` for clade-grouped whole references.
+
 ## Choose the receiving copy of a reference {#instances}
 
 Windows `top` and `bottom` both display A. The middle row displays B. The two connection rows name `instance_id` and `instance_id2` directly. One ribbon runs from top to middle and the other from bottom to middle.

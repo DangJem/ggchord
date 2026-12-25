@@ -57,6 +57,20 @@ The coordinate determines how `ggchord(data = ...)` uses the default table at bu
 
 Both references have length 8. Bases 2–4 occupy three cells, with edges at 1 and 4. `strand2` describes the second endpoint, not an arrow or a display reversal. Different layers can map the same metadata with `aes(fill = type)` or `aes(y = depth)`. Use `as_ggchord_feature()` with `columns` for an external table, or for a GRanges object without a column map. Do not use aesthetics to rename structural columns.
 
+## Canonical typed tables vs. plain data frames {#canonical-tables}
+
+Dedicated file readers (`read_*()`) and preparers (`as_ggchord_*()`) validate coordinates, normalize reversed alignment spans into ascending one-based closed intervals (`start <= end`, `start2 <= end2`) with true biological strands in `strand` / `strand2`, and attach a canonical table class:
+
+| Bioinformatics input | Reader / preparer | Canonical class | Automatic structural columns |
+| --- | --- | --- | --- |
+| Reference lengths / FASTA | `read_fasta_lengths()` / `as_ggchord_seq()` | `ggchord_seq_df` | `seq_id`, `length`, `seq_unit`, `topology` |
+| Gene / feature annotations | `read_gff3()` / `read_genbank()` / `read_bed()` | `ggchord_feature_df` | `seq_id`, `start`, `end`, `strand`, `feature_id` |
+| Pairwise alignments | `read_blast()` / `read_paf()` / `read_delta()` | `ggchord_link_df` | `seq_id`, `start`, `end`, `seq_id2`, `start2`, `end2`, `strand`, `strand2` |
+| Quantitative signals | `read_bedgraph()` / `read_bigwig()` | `ggchord_signal_df` | `seq_id`, `start`, `end`, `value` |
+| Multiple sequence alignments | `read_aligned_fasta()` / `as_ggchord_alignment()` | `ggchord_alignment` | Passed directly to `ggchord(aln)` |
+
+When a table carries its canonical class (also preserved by `filter_ggchord_links()` and routine `dplyr::filter()` / `mutate()`), layers recognize its structural columns automatically so you only map visual aesthetics such as `aes(fill = identity_pct)` or `aes(label = seq_id)`. If you combine multiple files with `bind_rows()` or start from a plain `data.frame`, either wrap it once with `as_ggchord_*()` or declare structural roles explicitly in `aes()` — using named mappings (`aes(seq_id = chrom, length = bp)`) or `ggchord::aes()` positional shorthands (`ggchord(df, aes(chrom, bp))`). `ggchord` never silently guesses column names on untyped data frames.
+
 ## Field dictionary {#fields}
 
 Scientific IDs are strings. Reference ID and length are never missing. Coordinates are exact integers, one-based except for cuts. A reference defaults to `bp`; declare `aa` for amino acids. Use `linear` or `circular` for known topology, independently of the view. A sequence column is metadata to the plot. Use `alignment_length` for HSP columns and `identity_pct` on a 0–100 scale. Neither a single-base endpoint nor a missing strand proves forward traversal.

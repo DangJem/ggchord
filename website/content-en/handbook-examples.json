@@ -35,44 +35,6 @@
       "en": "The layout reports the unknown radius key when a strand symbol is supplied as the reference ID."
     }
   },
-  "views-chord": {
-    "kind": "plot",
-    "width": 7,
-    "height": 5,
-    "dpi": 144,
-    "caption": {
-      "en": "Arcs show the interval pair from A 20–40 bp to B 30–50 bp."
-    },
-    "preview_page": "multi-sequence-views"
-  },
-  "views-collinear": {
-    "kind": "plot",
-    "width": 7,
-    "height": 5,
-    "dpi": 144,
-    "caption": {
-      "en": "The interval pair links A 20–40 bp with B 30–50 bp on two parallel rows."
-    },
-    "preview_page": "multi-sequence-views"
-  },
-  "views-radial": {
-    "kind": "plot",
-    "width": 7,
-    "height": 5,
-    "dpi": 144,
-    "caption": {
-      "en": "The same A → B pair joins intervals measured along two radial spokes."
-    }
-  },
-  "views-sankey": {
-    "kind": "plot",
-    "width": 7,
-    "height": 5,
-    "dpi": 144,
-    "caption": {
-      "en": "The 21 bp band starts on A in the query column and ends on B in the subject column."
-    }
-  },
   "order-orientation": {
     "kind": "plot",
     "width": 7,
@@ -823,7 +785,7 @@
     "caption": {
       "en": "The same illustrative interval pair is drawn on arcs, rows, spokes and two columns."
     },
-    "preview_page": "multi-sequence-views"
+    "preview_page": "installation"
   },
   "gff-to-plot": {
     "kind": "plot",
@@ -1208,42 +1170,6 @@
       "en": "Inspecting physical layout diagnostics, exporting resolved layout stages, computing shared track_limits() and mapping alignment positions."
     }
   },
-  "fundamentals-real-files": {
-    "kind": "plot",
-    "width": 8,
-    "height": 4.4,
-    "dpi": 144,
-    "caption": {
-      "en": "Two phage genomes plotted directly from bundled GFF3 and BLAST outfmt6 files using canonical typed tables."
-    }
-  },
-  "fundamentals-sequence-layout": {
-    "kind": "plot",
-    "width": 8,
-    "height": 4.4,
-    "dpi": 144,
-    "caption": {
-      "en": "Phage_A is split into two display windows separated by a break mark, while Phage_B is reversed without altering source coordinates."
-    }
-  },
-  "fundamentals-lanes-labels": {
-    "kind": "plot",
-    "width": 8,
-    "height": 3.8,
-    "dpi": 144,
-    "caption": {
-      "en": "Overlapping genes separate into plus- and minus-strand lanes while repelled labels stay bound to the named gene layer."
-    }
-  },
-  "fundamentals-tracks-scales": {
-    "kind": "plot",
-    "width": 8,
-    "height": 5.0,
-    "dpi": 144,
-    "caption": {
-      "en": "Two fill scales coexist via scale_for() while a quantitative GC% track attaches above each sequence."
-    }
-  },
   "chord-intermediate": {
     "kind": "plot",
     "width": 7.5,
@@ -1314,6 +1240,15 @@
     "dpi": 144,
     "caption": {
       "en": "Using fusion_magnify_manual(from = ..., to = ...) as a layer inside a multi-panel ggchord_fusion() composition."
+    }
+  },
+  "layout-windows-breaks": {
+    "kind": "plot",
+    "width": 8,
+    "height": 3.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Phage_A is split into two display windows separated by a break mark, while Phage_B is reversed without altering source coordinates."
     }
   }
 }

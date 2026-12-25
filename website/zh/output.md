@@ -12,7 +12,13 @@
 
 ## 预览标签并测量布局 {#preview}
 
-用 `view_ggchord()` 按相同宽高和单位静态预览，先检查外围标签、坐标轴端点和图例边距。测量 PDF 布局时，向 `measure_ggchord_layout()` 提供最终页面尺寸和 `device = "pdf"`。栅格输出则选 PNG 并记录 DPI。物理尺寸决定文字可用空间，DPI 决定栅格分辨率。
+由于分道厚度、轨带间距与 `label_repel()` 避让留白都按真实毫米尺寸求解，随意拖拽 RStudio 绘图窗格并不能反映期刊印刷排版效果。建议按目标出版尺寸执行一致的三步物理工作流：
+
+1. **按目标尺寸预览：** 运行 `view_ggchord(p, width = 180, height = 110, units = "mm")`，在精确物理比例下核对最外侧标签、坐标轴端点和图例边距（并查看 `preview$measurement`）。
+2. **导出前诊断布局问题：** 运行 `diagnose_ggchord(p, width = 180, height = 110, units = "mm")`，在保存前提前发现被隐藏、重叠或裁切的标签。
+3. **按相同尺寸导出：** 运行 `ggsave("figure.pdf", plot = p, width = 180, height = 110, units = "mm")`（导出 PNG 或 SVG 时保持完全相同的 `width`、`height` 与 `units`）。
+
+若只需获取独立测量快照而不打开预览，可向 `measure_ggchord_layout()` 传入 `device = "pdf"` 与目标页面尺寸。栅格输出则选 PNG 并记录 DPI。物理尺寸决定文字可用空间，DPI 决定栅格分辨率。
 
 ## 重用测量结果进行查询 {#reuse}
 

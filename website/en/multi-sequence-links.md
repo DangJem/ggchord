@@ -24,6 +24,4 @@ Keep three scientific rules in mind whenever reading or preparing link tables:
 - **Screen and summarize before overplotting:** use `filter_ggchord_links()` to screen by `min_identity_pct` or `min_length`, `deduplicate_ggchord_links()` to drop redundant hits, and `bundle_ggchord_links()` or `stat_link_bundle()` to group dense collinear alignments without losing provenance.
 - **Target specific copies with `instance_id`:** when a sequence appears more than once (such as mirrored banks in `coord_sankey()` or split display windows), specify `instance_id` / `instance_id2` so links attach unambiguously.
 
-> **Further reading in Data and operations:** See [Read alignments and relationships](import-relations.md), [Evidence operations](evidence-operations.md#validate), and [Scale scope](scale-scope.md).
-
-Next: compare how the exact same sequences and match appear across all four multi-sequence projections in [Compare four coordinate systems](multi-sequence-views.md).
+> **Related topics:** See [Read alignments and relationships](import-relations.md), [Validate, filter and aggregate evidence](evidence-operations.md#validate), [Scale scope](scale-scope.md), and apply links in [Chord](chord.md), [Collinear](collinear.md), [Spokes](radial-synteny.md), or [Sankey](sankey.md).

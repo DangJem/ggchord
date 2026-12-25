@@ -11,12 +11,17 @@ kmers <- find_kmer_matches(seq_df, seq_df, k = 11, strand = "both")
 
 p_gc <- ggchord(seq_df) +
   geom_seq() +
-  layout_track("gc", side = "positive", thickness = 14) +
+  layout_track("gc", side = "positive", thickness = 16, gap = 2.5) +
   geom_track_area(
     aes(seq_id = seq_id, pos = pos, y = value), data = gc_df,
     track = "gc", fill = "#2B5C7A", alpha = 0.45
   ) +
-  scale_for(scale_y_continuous("GC"), tracks = "gc") +
+  scale_for(scale_y_continuous("GC (%)"), tracks = "gc") +
+  scale_seq_continuous(
+    name = NULL,
+    breaks = c(1, 1000, 2000, seq_df$length[1]),
+    guide = guide_seq_axis(side = "negative")
+  ) +
   coord_collinear()
 
 p_dot <- ggchord(seq_df) +

@@ -47,6 +47,19 @@ Follow the ribbon from 20–40 bp on A to 30–50 bp on B. Each interval include
 
 Try changing only `end` from 40 to 50 and rerun the block. The band now covers 31 bases on A and still covers 21 on B. This is a teaching record you can edit. Reading a real alignment, you would take both endpoints from its file.
 
+## Switch between four coordinate systems {#compare-views}
+
+The same two sequences and 21 bp match can be projected onto four multi-sequence coordinate systems by changing only the final `coord_*()` line:
+
+| Coordinate system | Geometry | Best suited for |
+| --- | --- | --- |
+| `coord_chord()` | Sequences arranged as arcs around one circle | Compact all-by-all genome overview and length proportions |
+| `coord_collinear()` | Parallel horizontal rows or vertical columns | Gene order, inversions, local synteny and anchor alignment |
+| `coord_spokes()` | Straight rulers radiating from a central hub | One reference hub compared with multiple partner lineages |
+| `coord_sankey()` | Mirrored query and subject banks | Directional query → subject flows and span comparisons |
+
+{{example:guide-four-views}}
+
 <a id="layouts"></a>
 
 ## Save your figure {#layouts}
@@ -60,7 +73,7 @@ ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, uni
 
 ## Choose what to draw next {#choose}
 
-New to `ggchord`? Follow the **Plotting fundamentals** chapter next — starting with [Start from real bioinformatics files](fundamentals-import.md) — to learn file readers, `layout_sequences()`, feature lanes, label binding, quantitative tracks, and `scale_for()` before choosing a coordinate system. Already comfortable with the basics? Jump straight into [Chord](chord.md#backbones), [Collinear](collinear.md), [Spokes](radial-synteny.md), [Sankey](sankey.md), [Circular](circular.md), [Dotplot](dotplot.md), [Grid](grid-guide.md), or [Fusion](fusion.md). For deeper cross-coordinate references, visit [Data and operations](formats.md).
+Pick the plot type that matches your biological question — each chapter walks from a minimal example through real-data recipes to a publication flagship: [Chord](chord.md#backbones), [Collinear](collinear.md), [Spokes](radial-synteny.md), [Sankey](sankey.md), [Circular](circular.md), [Dotplot](dotplot.md), [Grid](grid-guide.md), or [Fusion](fusion.md). If you already have FASTA, GFF3, GenBank, BLAST, PAF, or bedGraph files — or want the cross-coordinate guides to `layout_sequences()`, feature lanes, tracks, `scale_for()`, and physical export — visit [Data and operations](formats.md).
 
 ## Flagship figures {#flagships}
 

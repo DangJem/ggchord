@@ -24,6 +24,4 @@
 - **密集比对先筛选或聚合：** 用 `filter_ggchord_links()` 按 `min_identity_pct` 或 `min_length` 筛选，用 `deduplicate_ggchord_links()` 去除冗余记录，用 `bundle_ggchord_links()` 或 `stat_link_bundle()` 汇总密集共线匹配且保留溯源。
 - **多副本用 `instance_id` 精确定位：** 当同一条序列在图中出现多次（例如 `coord_sankey()` 的左右双列或拆分窗口），通过 `instance_id` / `instance_id2` 明确指定连接挂载到哪一个显示实例。
 
-> **数据与操作延伸阅读：** 参见[读取比对与关系](import-relations.md)、[证据操作与溯源](evidence-operations.md#validate)以及[局部标度作用域](scale-scope.md)。
-
-下一节：在[比较四种坐标](multi-sequence-views.md)中把同一份数据投影到四种多序列坐标系，直观对比各自的阅读优势。
+> **相关主题：** 参见[读取比对与关系](import-relations.md)、[验证、筛选与汇总](evidence-operations.md#validate)、[标度作用域](scale-scope.md)，并在[弦图](chord.md)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)或[桑基双列图](sankey.md)中实战应用。

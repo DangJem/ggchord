@@ -2,19 +2,6 @@
   "plots": [
     {
       "title": {
-        "en": "Plotting fundamentals"
-      },
-      "pages": [
-        "fundamentals-import",
-        "fundamentals-layout",
-        "fundamentals-annotations",
-        "fundamentals-tracks-scales",
-        "multi-sequence-links",
-        "multi-sequence-views"
-      ]
-    },
-    {
-      "title": {
         "en": "Chord diagrams"
       },
       "pages": [
@@ -181,6 +168,7 @@
         "multi-sequence-layout",
         "annotations",
         "feature-shapes",
+        "multi-sequence-links",
         "tracks",
         "styling",
         "themes-palettes",

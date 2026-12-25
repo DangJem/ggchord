@@ -103,7 +103,7 @@ coloured <- annotated +
 coloured
 ```
 
-最后一次调用选中 `confidence`。普通的 `scale_fill_gradient()` 并不表示“仅作用于上一层”，它管理未划入独立作用域的填色映射。局部视觉标度要求每个被选中的图层都有对应映射。用 `layers` 只选轨道中的某一层，用 `tracks` 选择整条轨道的所有图层。
+最后一次调用选中 `confidence`。普通的 `scale_fill_gradient()` 并不表示“仅作用于上一层”，它管理未划入独立作用域的填色映射。局部视觉标度要求每个被选中的图层都有对应映射。用 `layers` 只选轨道中的某一层，用 `tracks` 选择整条轨道的所有图层。在同时包含基因、同源连带和 GC% 轨带的多基因组图中，同样借助 `scale_for(scale_fill_strand(), layers = "genes")`、`scale_for(scale_fill_identity_pct(), layers = "hits")` 与 `scale_for(scale_y_continuous("GC (%)"), tracks = "gc")`，即可让三套标度完全互不干扰。
 
 ## 排查冲突 {#diagnose}
 

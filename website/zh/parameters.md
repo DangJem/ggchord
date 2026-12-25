@@ -59,6 +59,15 @@
 
 {{example:flex-radius-error}}
 
+## 跨坐标系的统一侧向词汇 {#sides}
+
+在所有坐标系中，`side` 均解析为两个规范法向方向（`"positive"` 与 `"negative"`），并提供直观的几何别名：
+
+| 规范侧向 | 水平 `coord_collinear()` | 环形 `coord_chord()` / `coord_circular()` | 竖直 `coord_collinear(axis = "y")` |
+| --- | --- | --- | --- |
+| `"positive"` | `"above"` / `"top"` | `"outside"` | `"right"` |
+| `"negative"` | `"below"` / `"bottom"` | `"inside"` | `"left"` |
+
 ## 按参数作用范围选择写法 {#scope}
 
 例如，要保留序列骨架，同时隐藏它们的坐标轴，可添加 `scale_seq_continuous(guide = "none")`。若只想显示 A 的轴，则用 `scale_seq_continuous(guide = guide_seq_axis(sequences = "A"))`。这里调的是整幅图对序列坐标的标示方式。若想移动某个骨架或某个标签，才使用前面按标识匹配的设置。点图的两根轴则各自由常规 x、y 位置标度控制。

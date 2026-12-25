@@ -12,7 +12,13 @@ Open the saved page at its intended width and look for both sequence names. If t
 
 ## Preview labels and measure the layout {#preview}
 
-Use `view_ggchord()` with the same width, height and units for a static preview. Look first at the outermost labels, axis endpoints and legend margins. For a PDF measurement, specify `device = "pdf"` and the intended page size in `measure_ggchord_layout()`. For raster output choose PNG and record the DPI. The physical size controls the space available for labels; the DPI controls raster resolution.
+Because lane thickness, track gaps, and `label_repel()` clearances are solved in real millimetres, resizing an interactive RStudio pane does not reflect manuscript typography. Follow a consistent three-step physical workflow at the target publication size:
+
+1. **Preview at target dimensions:** call `view_ggchord(p, width = 180, height = 110, units = "mm")` to inspect outermost labels, axis endpoints, and legend margins at exact physical scale (and read `preview$measurement`).
+2. **Diagnose layout issues before exporting:** run `diagnose_ggchord(p, width = 180, height = 110, units = "mm")` to catch dropped, overlapping, or clipped labels before saving.
+3. **Export at matching dimensions:** call `ggsave("figure.pdf", plot = p, width = 180, height = 110, units = "mm")` (keep identical `width`, `height`, and `units` for PNG or SVG).
+
+For a standalone measurement snapshot without opening a preview, pass `device = "pdf"` and the target size to `measure_ggchord_layout()`. For raster output choose PNG and record the DPI. The physical size controls the space available for labels; the DPI controls raster resolution.
 
 ## Reuse a measurement for inspection {#reuse}
 

@@ -59,6 +59,15 @@ The only reference is A. Giving its radius the key `"+"` makes the layout report
 
 {{example:flex-radius-error}}
 
+## Unified side vocabulary across coordinates {#sides}
+
+Across all coordinate systems, `side` resolves to two canonical normal directions (`"positive"` and `"negative"`) with geometry-friendly aliases:
+
+| Canonical side | Horizontal `coord_collinear()` | Circular `coord_chord()` / `coord_circular()` | Vertical `coord_collinear(axis = "y")` |
+| --- | --- | --- | --- |
+| `"positive"` | `"above"` / `"top"` | `"outside"` | `"right"` |
+| `"negative"` | `"below"` / `"bottom"` | `"inside"` | `"left"` |
+
 ## Match the setting to the mechanism {#scope}
 
 For example, to keep your sequence backbones but hide their position guides, add `scale_seq_continuous(guide = "none")`. To show the guide for A alone, use `scale_seq_continuous(guide = guide_seq_axis(sequences = "A"))`. Both examples adjust a guide shared by the plot. To move just one backbone or a particular label, use the keyed settings above. Dot plots use their ordinary x and y position scales for the two axes.

@@ -103,7 +103,7 @@ coloured <- annotated +
 coloured
 ```
 
-The last call targets `confidence`. An ordinary `scale_fill_gradient()` is not shorthand for “the preceding layer only”; it governs unscoped fill mappings. A scoped visual scale needs a matching mapping on each selected layer. Use `layers` to isolate just one member of a track. Use `tracks` for all its members.
+The last call targets `confidence`. An ordinary `scale_fill_gradient()` is not shorthand for “the preceding layer only”; it governs unscoped fill mappings. A scoped visual scale needs a matching mapping on each selected layer. Use `layers` to isolate just one member of a track. Use `tracks` for all its members. In a multi-genome plot combining genes, homology ribbons, and a GC% track, the same pattern keeps `scale_for(scale_fill_strand(), layers = "genes")`, `scale_for(scale_fill_identity_pct(), layers = "hits")`, and `scale_for(scale_y_continuous("GC (%)"), tracks = "gc")` completely independent.
 
 ## Diagnose conflicts {#diagnose}
 

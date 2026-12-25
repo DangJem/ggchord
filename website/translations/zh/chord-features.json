@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d3f5a0f640dcbc99c110075dd1454cacd250b2a16d785df47549f1b75f267f47",
+  "source_sha256": "080f3439ee500d5183ff99e286f0237baf87af433a45e5429fce4e5ea6c5a4fe",
   "blocks": {
     "0": {
       "source_sha256": "b4003e8db04040106ed8386f95255a7b997901a2fad083295db2f13c467b2e48",
@@ -22,9 +22,9 @@
       "translation": "## 进阶实战：三条真实噬菌体基因组弦图 {#compare}\n"
     },
     "5": {
-      "source_sha256": "212f7d105b5ec52529d53decf0d97fd59988212a8d5717c7136902689080bac6",
+      "source_sha256": "3ee4ae6f2ded84f7e2c41119ef76ca21185f42fb41e39d827a74ffac5287da3f",
       "status": "reviewed",
-      "translation": "现在把上一章「构图基本功」所学融会贯通，用 `genome_comparison_example` 中的三条完整噬菌体基因组（`MT108731.1`、`MT118296.1`、`OQ646790.1`）绘制一张贴近科研实战的中等规模弦图：\n"
+      "translation": "现在把骨架排序、正负链分道与独立配色标度整合到一起，用 `genome_comparison_example` 中的三条完整噬菌体基因组（`MT108731.1`、`MT118296.1`、`OQ646790.1`）绘制一张贴近科研实战的中等规模弦图：\n"
     },
     "6": {
       "source_sha256": "d8e82cdd037c1267255f0e642ca5b7d5f6408361e6f72c8492476a4238a49bf6",

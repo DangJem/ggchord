@@ -1,5 +1,5 @@
 {
-  "source_sha256": "858d0a65f64760ce4bab374a3bbae1295cd42a17367a4c16598bfd53e50e57ba",
+  "source_sha256": "f6f3d1d37471ed1af36c467ebf0cf4f3ce77838b6c04f23d091c1dfc122c8c36",
   "blocks": {
     "0": {
       "source_sha256": "ecc7c1c64195b6343ee873d6037784934c8398d88ab2efd029f11a6aeb0b94a4",
@@ -62,9 +62,9 @@
       "translation": "2. **坐标、证据与数据操作**：确认[坐标单位与身份](coordinates-identity.md)，[校验并筛选证据](evidence-operations.md)，按需[聚焦窗口或投影残基](projection.md)，并检查[字符位置](residue-positions.md)。\n"
     },
     "15": {
-      "source_sha256": "a981304dc91677baf81a3dd45e9230b4a9bd3e5e32056531bd903a34eac27610",
+      "source_sha256": "a942e1d7ba588875f78d7e44bb212528e93b81c8ae83cdad1226bb92cd8d7a93",
       "status": "reviewed",
-      "translation": "3. **跨坐标系绘图机制**：掌握[图层语法](layer-grammar.md)、[序列骨架排布](multi-sequence-layout.md)、[特征排布与标签绑定](annotations.md)、[特征几何](feature-shapes.md)、[定量轨道](tracks.md)、[配色与局部标度](styling.md) / [标度作用域](scale-scope.md)、[图例与图例键](legends.md)以及[灵活参数](parameters.md)。\n"
+      "translation": "3. **跨坐标系绘图机制**：掌握[图层语法](layer-grammar.md)、[序列骨架排布](multi-sequence-layout.md)、[特征排布与标签绑定](annotations.md)、[特征几何](feature-shapes.md)、[连接位置与区间](multi-sequence-links.md)、[定量轨道](tracks.md)、[配色与局部标度](styling.md) / [标度作用域](scale-scope.md)、[图例与图例键](legends.md)以及[灵活参数](parameters.md)。\n"
     },
     "16": {
       "source_sha256": "734a55d6014828ea84197fc47896be4d81b46cc8b76105c9167265769352bbc5",

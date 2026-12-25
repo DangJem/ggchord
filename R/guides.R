@@ -259,8 +259,9 @@ ggchord_identity_title_gap <- function(guide) {
   })
 }
 
-# Unequal numeric intervals occupy their actual share of the 0..100 domain.
-ggchord_identity_guide <- function(plot = NULL, aesthetic = "ribbon_fill") {
+# Unequal numeric intervals occupy their actual share of the identity domain.
+ggchord_identity_guide <- function(plot = NULL, aesthetic = "ribbon_fill", binned = TRUE,
+    breaks = c(0, 50, 80, 90, 95, 100), limits = c(0, 100)) {
   spec <- if (!is.null(plot)) ggchord_role_guide_spec(plot,"ribbon",TRUE) else list()
   if (isTRUE(spec$hidden)) return("none")
   if (identical(aesthetic, "fill") && ggchord_sequence_plot(plot) &&
@@ -275,7 +276,8 @@ ggchord_identity_guide <- function(plot = NULL, aesthetic = "ribbon_fill") {
     points <- if(inherits(style,"element_text") && is.numeric(style$size)) style$size else 8
     family <- if(inherits(style,"element_text")) style$family %||% "" else ""
     face <- if(inherits(style,"element_text")) style$face %||% "plain" else "plain"
-    values <- c(0,50,80,90,95,100)
+    values <- if (is.numeric(breaks) && length(breaks) >= 2L) sort(unique(breaks[is.finite(breaks)])) else c(0,50,80,90,95,100)
+    span <- if (is.numeric(limits) && length(limits) == 2L && all(is.finite(limits)) && diff(limits) > 0) diff(limits) else 100
     context <- ggchord_render_context()
     dimensions <- if (inherits(style, "element_blank")) rep(0, length(values)) else
       if (!is.null(context) && dev.cur() != 1L) {
@@ -289,7 +291,7 @@ ggchord_identity_guide <- function(plot = NULL, aesthetic = "ribbon_fill") {
           rep(1, length(values))
       }
     required <- max(((head(dimensions,-1L)+tail(dimensions,-1L))/2 + 1.2) /
-      (diff(values)/100))
+      (diff(values)/span))
     field <- if (horizontal) "key.width" else "key.height"
     thickness_field <- if (horizontal) "key.height" else "key.width"
     explicit_theme <- plot$ggchord$theme_explicit
@@ -311,9 +313,15 @@ ggchord_identity_guide <- function(plot = NULL, aesthetic = "ribbon_fill") {
   }
   if (is.null(plot))
     spec$theme <- theme(legend.key.width = ggchord_identity_bar_width())
-  ggchord_identity_title_gap(guide_coloursteps(available_aes=aesthetic, even.steps=FALSE,
-    show.limits=TRUE, position=spec$position, direction=spec$direction,
-    theme=spec$theme, order=2))
+  inner <- if (isTRUE(binned)) {
+    guide_coloursteps(available_aes=aesthetic, even.steps=FALSE,
+      show.limits=TRUE, position=spec$position, direction=spec$direction,
+      theme=spec$theme, order=2)
+  } else {
+    guide_colourbar(available_aes=aesthetic, position=spec$position,
+      direction=spec$direction, theme=spec$theme, order=2)
+  }
+  ggchord_identity_title_gap(inner)
 }
 
 # Measure actual label envelopes before choosing a categorical guide grid.

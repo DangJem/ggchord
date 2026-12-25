@@ -18,6 +18,16 @@
 
 这里要分清占比与实际距离。同为 21 bp，在 A 中约占五分之一，在 B 中约占四分之一。两行画得一样长以后，比较碱基数时要读取各行的坐标刻度。
 
+## 裁剪显示窗口并标出断口 {#windows}
+
+分析长分子时，常常需要省略中间无关区段，同时又不希望把基因重新从 `1` 开始编号。只需向 `layout_sequences()` 传入 `windows` 表（含 `instance_id`、`seq_id`、`start`、`end`，在共线性图中还可用可选的 `row_id` 将多段保留在同一行），再用 **`geom_seq_break()`** 在省略边界处标出断口即可。
+
+{{example:layout-windows-breaks}}
+
+上图中，`Phage_A` 被拆分为同一行上的两个显示实例（`Phage_A_left` 覆盖 `1..400`，`Phage_A_right` 覆盖 `550..1000`），中间以 `double_slash` 断口隔开，右侧区段从刻度 `550` 延续而非重置回 `1`；同时 `Phage_B` 启用了反向展示（`orientation = c(Phage_B = -1)`），使反链匹配自然展开不再扭转，且所有刻度都保留原始坐标。
+
+在 `coord_collinear()` 中需留意一条结构规则：`windows` 里的 `row_id` 与 `group_by = seq_groups()` 都会分配展示行位置，不能在同一张图中混用。同行分段展示用 `windows` + `row_id`，整条序列按支系聚簇用 `group_by = seq_groups()`。
+
 ## 选定接收连接的参考副本 {#instances}
 
 `top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `instance_id` 与 `instance_id2`，一条带从上方连向中间，另一条从下方连向中间。

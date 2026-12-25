@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0249a9b22d071f5f39e5039267b2c5d15c16e2476acf336779f32a707ea18e0f",
+  "source_sha256": "0fae18b3f8879fa0a87b3e6a9af3dc33ab60ecadd35bb5b45b903591e76a1844",
   "blocks": {
     "0": {
       "source_sha256": "72712ab8f227d533750b6677275b4a0531814de505215ed3e4b9654a7a876148",
@@ -82,9 +82,14 @@
       "translation": "## 将物理厚度与数据数值分开 {#units}\n"
     },
     "20": {
-      "source_sha256": "e86b8cdec8be2fc91d83a7d841a8ebb4c494eb0a1b5603dadd55c50b93681ef8",
+      "source_sha256": "a44d84a702bb63e549fa7ffe26e21fd05167765179973adddff3f111922b78c5",
       "status": "reviewed",
-      "translation": "`thickness = 12` 仅在页面上预留 12 mm 的垂直空间，数据大小始终由轨带纵轴标度（`scale_y_continuous()` 或 `scale_for(..., tracks = ...)`，见[标度作用域](scale-scope.md)）决定。外部信号读取见[读取信号与窗口统计](import-signals.md)；多环与网格轨带见[多环环形比较](circular-rings.md)和[网格上的轨带、切点与弧线](grid-annotations.md)。\n"
+      "translation": "`thickness = 12` 仅在页面上预留 12 mm 的垂直空间，数据大小始终由轨带纵轴标度（`scale_y_continuous()` 或 `scale_for(..., tracks = ...)`，见[标度作用域](scale-scope.md)）决定。若要直接从特征区间计算分箱覆盖比例或 `after_stat(mean_depth)`，可将柱形或面积轨带层与 `stat_coverage(binwidth = ...)` 搭配使用。\n"
+    },
+    "21": {
+      "source_sha256": "4d648397f1dcc1f1b9555a6987eec9fe531eec824b401213d4311c073913d0ed",
+      "status": "reviewed",
+      "translation": "面积轨带与柱形轨带默认锚定到 `baseline = 0`。如果显式设定的 Y 轴 `limits` 不包含基线（例如 `baseline = 0` 却设置 `limits = c(30, 70)`），`ggchord` 会主动报错，提醒你在 `limits` 中包含 `0` 或显式设定 `baseline = 50`，避免静默截断基线。外部信号读取见[读取信号与窗口统计](import-signals.md)；多环与网格轨带见[多环环形比较](circular-rings.md)和[网格上的轨带、切点与弧线](grid-annotations.md)。\n"
     }
   }
 }

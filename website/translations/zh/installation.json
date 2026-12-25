@@ -1,5 +1,5 @@
 {
-  "source_sha256": "64c3f06cb6694c3a16a05fb83464cab726337a31d39e7da494174f8ff6c34331",
+  "source_sha256": "9f63636e487815bca5298958b6c93d3f4f80a6aa50851a36796df78a24ff3fd8",
   "blocks": {
     "0": {
       "source_sha256": "b2b9279fb75402ebb45aca682cb11d4ffd8601f824bec5f23f18502cf5dc9e2a",
@@ -56,32 +56,72 @@
       "status": "reviewed",
       "translation": "可以只把 `end` 从 40 改为 50，再运行整个代码块。连带在 A 上现在覆盖 31 个碱基，在 B 上仍覆盖 21 个。这是可以动手修改的教学记录；阅读真实比对时，两端的坐标都应从文件中取得。\n"
     },
+    "20": {
+      "source_sha256": "320cd54b48265ba18bddbc4021e8d920e3ad68090c39530bb306f02f30e6c470",
+      "status": "reviewed",
+      "translation": "## 切换四种多序列坐标系 {#compare-views}\n"
+    },
     "21": {
+      "source_sha256": "f2873f55573a041b799b7897c1b67c19d665c6af9d2d2a00d947cced39ab5632",
+      "status": "reviewed",
+      "translation": "只需替换最后一行 `coord_*()`，完全相同的两条序列和这条 21 bp 匹配就能投影到四种多序列坐标系中：\n"
+    },
+    "22": {
+      "source_sha256": "83a2a8335eb7ca9491c82fec9ad8d9907a2aaad15ede1a38bdf620d536401f3f",
+      "status": "reviewed",
+      "translation": "| 坐标系 | 几何排布 | 最适合回答的科学问题 |\n"
+    },
+    "23": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "24": {
+      "source_sha256": "c3dc0dbd200444a2b6e5af52d6a9be50b5f7460c69c9610f24739857e733e1d1",
+      "status": "reviewed",
+      "translation": "| `coord_chord()` | 多条序列沿同一圆周排成圆弧 | 全基因组两两共线性总览与全长占比比较 |\n"
+    },
+    "25": {
+      "source_sha256": "7085909783879407bd6bc392913122c8c73b3a2947e44c9152b9a89a1f3cbd61",
+      "status": "reviewed",
+      "translation": "| `coord_collinear()` | 平行的水平行或竖直列 | 基因顺序、倒位、局部共线性与同源锚点对齐 |\n"
+    },
+    "26": {
+      "source_sha256": "cc5d00aaedb12ebd0cbf147f5be2f75a75646727bd12c5753d4beefd74283e1d",
+      "status": "reviewed",
+      "translation": "| `coord_spokes()` | 从中心枢纽向外放射的直线标尺 | 单核心基因组与多个伙伴谱系在宽阔扇区中的对比 |\n"
+    },
+    "27": {
+      "source_sha256": "e3aec1a3a98845084abd5e0cfa8df6452d7711b3b5f99b6e991219e5094fbdd3",
+      "status": "reviewed",
+      "translation": "| `coord_sankey()` | 镜像排布的查询列与目标列 | 有向查询 → 目标流向与清晰的区间宽窄对比 |\n"
+    },
+    "30": {
       "source_sha256": "069489a5d3f979150e1c7faf427f5b30c41c70522fe6e50f32e939991ff6cda8",
       "status": "reviewed",
       "translation": "## 保存这张图 {#layouts}\n"
     },
-    "22": {
+    "31": {
       "source_sha256": "66feb612cac0ebfc7da23d7a3ae9cc2235d16849ceb7e67db914ab22e0b3652b",
       "status": "reviewed",
       "translation": "在同一会话运行下列代码，PDF 将写入当前工作目录，可以运行 `getwd()` 查看目录在哪。可按稿件要求修改路径和尺寸。[输出指南](output.md)说明怎样在实际尺寸下测量标签和边距。\n"
     },
-    "24": {
+    "33": {
       "source_sha256": "3437613ae9db37899353c48ed2ce71d257b69c88d26f73d4d7207b16e405db89",
       "status": "reviewed",
       "translation": "## 选择下一种图形 {#choose}\n"
     },
-    "25": {
-      "source_sha256": "2c0ea4e029926dec5cfd67a349a7d3ca66544b22fedd4deb798f81f1969ff93f",
+    "34": {
+      "source_sha256": "fbbd528642e413763153eae449ce86361a43ded5b6602ac4ac259cadaf841948",
       "status": "reviewed",
-      "translation": "初次使用 `ggchord`？建议接着阅读下一章**构图基本功**——从[从真实生物文件起步](fundamentals-import.md)开始——依次掌握文件读取、`layout_sequences()`、基因分道与标签绑定、定量轨带以及 `scale_for()`，再进入各坐标系章节。如果已经熟悉这些基础，也可以直接跳到[弦图](chord.md#backbones)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)、[桑基双列图](sankey.md)、[环形与多环图](circular.md)、[序列点阵图](dotplot.md)、[序列网格图](grid-guide.md)或[Fusion 多视图组合](fusion.md)。更多跨坐标系专题见[数据与操作](formats.md)。\n"
+      "translation": "按你的生物学问题直接进入对应的图形章节——每章都从最简示例出发，经真实数据进阶案例直至发表级旗舰图：[弦图](chord.md#backbones)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)、[桑基双列图](sankey.md)、[环形与多环图](circular.md)、[序列点阵图](dotplot.md)、[序列网格图](grid-guide.md)或[Fusion 多视图组合](fusion.md)。如果手头已有 FASTA、GFF3、GenBank、BLAST、PAF 或 bedGraph 文件，或者想系统查阅 `layout_sequences()`、特征分道、定量轨带、`scale_for()` 与物理尺寸导出等跨坐标系机制，请前往[数据与操作](formats.md)。\n"
     },
-    "26": {
+    "35": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "27": {
+    "36": {
       "source_sha256": "f14cd452d872c470d302f0b7a00c137d252103150dd2a0f62113808b5317e2a9",
       "status": "reviewed",
       "translation": "先想一想自己要回答什么问题，再选一幅图。每篇案例从一个具体问题出发，拆开讲解各个图层，最后给出完整代码和成图。\n"

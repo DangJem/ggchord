@@ -47,6 +47,19 @@ stopifnot(ggchord::validate_ggchord_data(probe, role = "interval_link")$valid)
 
 可以只把 `end` 从 40 改为 50，再运行整个代码块。连带在 A 上现在覆盖 31 个碱基，在 B 上仍覆盖 21 个。这是可以动手修改的教学记录；阅读真实比对时，两端的坐标都应从文件中取得。
 
+## 切换四种多序列坐标系 {#compare-views}
+
+只需替换最后一行 `coord_*()`，完全相同的两条序列和这条 21 bp 匹配就能投影到四种多序列坐标系中：
+
+| 坐标系 | 几何排布 | 最适合回答的科学问题 |
+| --- | --- | --- |
+| `coord_chord()` | 多条序列沿同一圆周排成圆弧 | 全基因组两两共线性总览与全长占比比较 |
+| `coord_collinear()` | 平行的水平行或竖直列 | 基因顺序、倒位、局部共线性与同源锚点对齐 |
+| `coord_spokes()` | 从中心枢纽向外放射的直线标尺 | 单核心基因组与多个伙伴谱系在宽阔扇区中的对比 |
+| `coord_sankey()` | 镜像排布的查询列与目标列 | 有向查询 → 目标流向与清晰的区间宽窄对比 |
+
+{{example:guide-four-views}}
+
 <a id="layouts"></a>
 
 ## 保存这张图 {#layouts}
@@ -60,7 +73,7 @@ ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, uni
 
 ## 选择下一种图形 {#choose}
 
-初次使用 `ggchord`？建议接着阅读下一章**构图基本功**——从[从真实生物文件起步](fundamentals-import.md)开始——依次掌握文件读取、`layout_sequences()`、基因分道与标签绑定、定量轨带以及 `scale_for()`，再进入各坐标系章节。如果已经熟悉这些基础，也可以直接跳到[弦图](chord.md#backbones)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)、[桑基双列图](sankey.md)、[环形与多环图](circular.md)、[序列点阵图](dotplot.md)、[序列网格图](grid-guide.md)或[Fusion 多视图组合](fusion.md)。更多跨坐标系专题见[数据与操作](formats.md)。
+按你的生物学问题直接进入对应的图形章节——每章都从最简示例出发，经真实数据进阶案例直至发表级旗舰图：[弦图](chord.md#backbones)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)、[桑基双列图](sankey.md)、[环形与多环图](circular.md)、[序列点阵图](dotplot.md)、[序列网格图](grid-guide.md)或[Fusion 多视图组合](fusion.md)。如果手头已有 FASTA、GFF3、GenBank、BLAST、PAF 或 bedGraph 文件，或者想系统查阅 `layout_sequences()`、特征分道、定量轨带、`scale_for()` 与物理尺寸导出等跨坐标系机制，请前往[数据与操作](formats.md)。
 
 ## 旗舰图 {#flagships}
 

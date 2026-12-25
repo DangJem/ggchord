@@ -39,7 +39,7 @@
     "": "collinear.html",
     "bundled": "collinear.html",
     "prepare": "collinear.html",
-    "switch": "multi-sequence-views.html#comparison",
+    "switch": "installation.html#compare-views",
     "backbones": "collinear.html",
     "links": "multi-sequence-links.html#intervals",
     "inspect-genes": "chord-features.html#lanes",
@@ -58,10 +58,10 @@
   },
   "collinear-data.html": {
     "": "data.html",
-    "tables": "multi-sequence-views.html",
-    "example": "multi-sequence-views.html",
-    "import": "multi-sequence-views.html",
-    "contract": "multi-sequence-views.html",
+    "tables": "installation.html#compare-views",
+    "example": "installation.html#compare-views",
+    "import": "installation.html#compare-views",
+    "contract": "installation.html#compare-views",
     "moved": "data.html"
   },
   "chord-tuning.html": {
@@ -188,11 +188,11 @@
   },
   "view-expansion.html": {
     "dotplot": "dotplot.html#draw",
-    "support": "multi-sequence-views.html",
+    "support": "installation.html#compare-views",
     "radial": "radial-synteny.html#draw",
     "export": "output.html#size",
-    "": "multi-sequence-views.html",
-    "moved": "multi-sequence-views.html"
+    "": "installation.html#compare-views",
+    "moved": "installation.html#compare-views"
   },
   "formats.html": {
     "adapters": "import-sequences.html",
@@ -490,13 +490,13 @@
   },
   "multi-sequence.html": {
     "": "chord.html",
-    "path": "multi-sequence-views.html#comparison",
+    "path": "installation.html#compare-views",
     "sankey": "sankey.html#draw",
     "radial": "radial-synteny.html#draw",
     "inputs": "data.html#alignments",
     "chord": "chord.html",
     "collinear": "collinear.html#draw",
-    "task": "multi-sequence-views.html#comparison"
+    "task": "installation.html#compare-views"
   },
   "multi-sequence-start.html": {
     "": "chord.html#backbones",
@@ -639,12 +639,19 @@
     "datasets": "about.html#sources"
   },
   "multi-sequence-views.html": {
+    "": "installation.html#compare-views",
+    "comparison": "installation.html#compare-views",
+    "chord": "chord.html",
+    "collinear": "collinear.html",
+    "radial": "radial-synteny.html",
+    "sankey": "sankey.html",
     "flagship": "case-chord.html",
     "flagship-chord": "case-chord.html",
     "flagship-collinear": "case-collinear.html",
     "flagship-radial": "case-radial.html",
     "flagship-sankey": "case-sankey.html",
-    "example-views-sankey": "sankey.html#example-first-sankey"
+    "example-views-sankey": "sankey.html#example-first-sankey",
+    "moved": "installation.html#compare-views"
   },
   "reference/adapt_ggchord.html": {
     "": "migration.html#api"
@@ -1145,7 +1152,7 @@
   },
   "modes.html": {
     "": "installation.html#choose",
-    "reading-order": "multi-sequence-views.html#comparison",
+    "reading-order": "installation.html#compare-views",
     "modules": "installation.html#choose",
     "adjust": "parameters.html#scope"
   },
@@ -1440,5 +1447,33 @@
     "": "reference/position_lanes.html#api-position_lanes",
     "api-position_plasmid_outside": "reference/position_lanes.html#api-position_lanes",
     "ref-examples": "reference/position_lanes.html#example-position_lanes"
+  },
+  "fundamentals-import.html": {
+    "": "standard-tables.html#canonical-tables",
+    "readers": "standard-tables.html#canonical-tables",
+    "real-example": "import-sequences.html#file-to-plot",
+    "plain-frames": "standard-tables.html#canonical-tables",
+    "moved": "standard-tables.html#canonical-tables"
+  },
+  "fundamentals-layout.html": {
+    "": "multi-sequence-layout.html",
+    "order-orientation": "multi-sequence-layout.html#direction",
+    "windows": "multi-sequence-layout.html#windows",
+    "instances": "multi-sequence-layout.html#instances",
+    "moved": "multi-sequence-layout.html"
+  },
+  "fundamentals-annotations.html": {
+    "": "annotations.html",
+    "lanes": "annotations.html#placement",
+    "label-binding": "annotations.html#anchors",
+    "sides-and-flex": "parameters.html#sides",
+    "moved": "annotations.html"
+  },
+  "fundamentals-tracks-scales.html": {
+    "": "tracks.html",
+    "tracks": "tracks.html#units",
+    "scale-for": "scale-scope.html#visual",
+    "export": "output.html#preview",
+    "moved": "tracks.html"
   }
 }

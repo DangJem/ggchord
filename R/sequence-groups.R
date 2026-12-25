@@ -147,7 +147,7 @@ geom_seq_group_label <- function(mapping = NULL, data = NULL, position = "identi
   layer <- ggplot2::layer(geom = GeomChordAxis, stat = "identity", position = "identity",
     data = ggchord_empty_seq_scale_geometry(), inherit.aes = inherit.aes, show.legend = show.legend,
     mapping = aes(x = x, y = y, xend = xend, yend = yend, label = label,
-      hjust = I(hjust), vjust = I(vjust), group = group, .component = .component),
+      angle = I(angle), hjust = I(hjust), vjust = I(vjust), group = group, .component = .component),
     params = c(list(na.rm = na.rm, line_params = list(linewidth = bracket_width)), dots))
   layer$ggchord_type <- "seq_group_label"
   layer$ggchord_params <- list(id = id, type = "seq_group_label", physical_layout = TRUE,
@@ -181,14 +181,16 @@ ggchord_group_label_data <- function(layer, summary) {
   summary
 }
 
-ggchord_group_label_rows <- function(summary, i, xy, bracket = NULL, text = TRUE) {
+ggchord_group_label_rows <- function(summary, i, xy, bracket = NULL, text = TRUE,
+    angle = 0, hjust = .5, vjust = .5) {
   row <- function(points, component, label) {
     n <- nrow(points)
     out <- summary[rep(i, n), , drop = FALSE]
     out$x <- points[,1L]; out$y <- points[,2L]
     out$xend <- out$x; out$yend <- out$y
     out$.component <- component; out$label <- label
-    out$group <- i; out$source_row <- i; out$hjust <- .5; out$vjust <- .5
+    out$group <- i; out$source_row <- i
+    out$angle <- angle; out$hjust <- hjust; out$vjust <- vjust
     out
   }
   ggchord_rbind_fill(list(if (text) row(matrix(xy, nrow = 1L), "text", summary$label[i]),
@@ -275,6 +277,7 @@ ggchord_axis_group_labels <- function(layer, frame, layout) {
   if (axes == "both") axes <- c("x", "y")
   p <- layer$ggchord_params
   result <- list()
+  sides_used <- character()
   for (axis in axes) {
     data <- frame[frame$axis == axis, , drop = FALSE]
     if (!"seq_group_id" %in% names(data) || all(is.na(data$seq_group_id))) {
@@ -291,24 +294,46 @@ ggchord_axis_group_labels <- function(layer, frame, layout) {
     if (side == "auto") side <- if (axis == "x") "bottom" else "left"
     allowed <- if (axis == "x") c("top", "bottom") else c("left", "right")
     if (!side %in% allowed) ggchord_stop("Group label side is incompatible with Dotplot axis")
+    sides_used <- unique(c(sides_used, side))
+    multi <- nrow(data) > 1L
+    default_offset <- if (!multi) {
+      switch(side, top = 3, right = 3, bottom = 12, left = 14)
+    } else {
+      switch(side, top = 12, right = 21, bottom = 17, left = 25)
+    }
+    offset_mm <- if (is_waiver(p$label_layout)) default_offset else p$label_layout$offset %||% default_offset
+    offset_mm <- if (is.numeric(offset_mm) && length(offset_mm) && is.finite(offset_mm[1L])) offset_mm[1L] else default_offset
     metric <- ggchord_render_context()$units_per_mm
     if (length(metric) != 2L || any(!is.finite(metric))) metric <- c(diff(layout$xlim), diff(layout$ylim)) / 100
     sign <- if (side %in% c("bottom", "left")) -1 else 1
-    edge <- limits[if (sign < 0) 1L else 2L] + sign * 2 * metric[across]
+    edge <- limits[if (sign < 0) 1L else 2L] + sign * offset_mm * metric[across]
+    tick_mm <- 1.6
+    text_gap_mm <- if (isTRUE(p$bracket)) 2.0 else 0
+    angle <- switch(side, right = -90, left = 90, 0)
+    hjust <- 0.5
+    vjust <- switch(side, top = 0, bottom = 1, right = 0, left = 0)
     for (i in seq_len(nrow(summary))) {
       rows <- data$seq_group_id == summary$seq_group_id[i]
       extent <- range(c(data$min[rows], data$max[rows]))
       tip <- numeric(2)
-      tip[along] <- extent[1L] + diff(extent) * switch(p$anchor, start=0, center=.5, end=1)
-      tip[across] <- edge
+      tip[along] <- extent[1L] + diff(extent) * switch(p$anchor, start = 0, center = .5, end = 1)
+      tip[across] <- edge + sign * text_gap_mm * metric[across]
       bracket <- if (p$bracket) {
-        b <- matrix(0,2,2); b[,along] <- extent; b[,across] <- edge; b
+        b <- matrix(0, 4L, 2L)
+        b[, along] <- c(extent[1L], extent[1L], extent[2L], extent[2L])
+        b[, across] <- c(edge - sign * tick_mm * metric[across], edge, edge, edge - sign * tick_mm * metric[across])
+        b
       }
-      result[[length(result)+1L]] <- ggchord_group_label_rows(summary, i, tip, bracket)
+      row_out <- ggchord_group_label_rows(summary, i, tip, bracket,
+        angle = angle, hjust = hjust, vjust = vjust)
+      row_out$group <- paste(axis, i, sep = "/")
+      result[[length(result) + 1L]] <- row_out
     }
   }
   if (!length(result)) ggchord_stop("Group labels require a grouped Dotplot axis")
-  ggchord_rbind_fill(result)
+  out <- ggchord_rbind_fill(result)
+  attr(out, "ggchord_dotplot_group_sides") <- sides_used
+  out
 }
 
 ggchord_grid_group_labels <- function(layer, domain, frame, metric, cells) {

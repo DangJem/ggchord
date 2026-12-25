@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9f593ff7578215556fa1dda1a7ce87e4d06e26f0d8f64205cafb763f1836ca95",
+  "source_sha256": "c650446264e08951553097790f9820ed49f77fde28bae2e09f2d2d21b3cba417",
   "blocks": {
     "0": {
       "source_sha256": "6c7d7c42fb530094c7a4442bdfd07551e6f7551556ed1e7fb10bf745b58cfc1c",
@@ -62,14 +62,9 @@
       "translation": "- **多副本用 `instance_id` 精确定位：** 当同一条序列在图中出现多次（例如 `coord_sankey()` 的左右双列或拆分窗口），通过 `instance_id` / `instance_id2` 明确指定连接挂载到哪一个显示实例。\n"
     },
     "14": {
-      "source_sha256": "b2afe7ae4f44ea19d1be2a7c606d130114e9aba21d8b0692edb19c181ac682ae",
+      "source_sha256": "8748d89f16bc70356d3397a79ab542ba6bfa7964510bfd1e3afcef02f4af1008",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** 参见[读取比对与关系](import-relations.md)、[证据操作与溯源](evidence-operations.md#validate)以及[局部标度作用域](scale-scope.md)。\n"
-    },
-    "15": {
-      "source_sha256": "6c5e0fda8d0acbbb4440edaa1b05d26249e3cdc9b50b7379909874095780b1f9",
-      "status": "reviewed",
-      "translation": "下一节：在[比较四种坐标](multi-sequence-views.md)中把同一份数据投影到四种多序列坐标系，直观对比各自的阅读优势。\n"
+      "translation": "> **相关主题：** 参见[读取比对与关系](import-relations.md)、[验证、筛选与汇总](evidence-operations.md#validate)、[标度作用域](scale-scope.md)，并在[弦图](chord.md)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)或[桑基双列图](sankey.md)中实战应用。\n"
     }
   }
 }
