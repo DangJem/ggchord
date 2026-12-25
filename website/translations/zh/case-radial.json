@@ -1,5 +1,5 @@
 {
-  "source_sha256": "11c1b5d53c9981b9bea74b113c59f568731ef428dd019a0387b1ca5fe2420484",
+  "source_sha256": "2bd70abae6cd62410da813dc4fa5c96b9d4b4c687a483af493f3fb2bd0c2d280",
   "blocks": {
     "0": {
       "source_sha256": "53c9ec328433e3546e56795e83e0379d913449f0bc14221be3217f46ceb5afdc",
@@ -12,9 +12,9 @@
       "translation": "**快速读图路线：** 先扫视四角外端的登录号（`MT108731.1`、`MT118296.1`、`OQ646790.1`、`OR222515.1`）——`start_angle = -45` 把它们稳稳收进了 `45°` 对角角落。顺着彩色骨架箭头辨认展示方向（`orientation = comparison$orientation`）。注意**实线边框**（`neighbour`）连接圆周相邻辐条，而**虚线边框**（`across`）跨越非相邻序列对；连带内部填充色则完全独立地编码核苷酸一致性（`Identity (%)`）。\n"
     },
     "3": {
-      "source_sha256": "5afcb9298622d6d24cba0ba368fc309da94a4af652b3231ba4de00f3ae02231d",
+      "source_sha256": "739087527472b596726a4a06945a2727875f05708214f972a49024802798927b",
       "status": "reviewed",
-      "translation": "## 1. 读取共享数据并构建稳定 CDS 键 {#inputs}\n"
+      "translation": "## 读取共享数据并构建稳定 CDS 键 {#inputs}\n"
     },
     "4": {
       "source_sha256": "45f958470f649143e0120429d3003a7fcea4e543c0cf987b41739ed12791e1bf",
@@ -22,9 +22,9 @@
       "translation": "脚本载入 `flagship_comparison_example$radial`，为每条编码序列生成确定的 `feature_id` 键（`seq_id/start/end/strand`），并将较长的基因功能注释按固定宽度折行（`OQ646790.1` 按 `15` 字符，其余按 `19` 字符），使标签框紧凑地安放在对角扇区留白里。\n"
     },
     "6": {
-      "source_sha256": "207536f9399c8e0a73d24ba6ce08a6aec6fc6d7c0d85e3147fdcf8efcea6fc42",
+      "source_sha256": "4273faf00218d5e0141a3772c07b2e5f74afec5485e70fb5ec5af8b28de9bb2a",
       "status": "reviewed",
-      "translation": "## 2. 独立于一致性对辐条连接路线分类 {#layers}\n"
+      "translation": "## 独立于一致性对辐条连接路线分类 {#layers}\n"
     },
     "7": {
       "source_sha256": "e10a2d62f7284ad5965abd695f1f82054552a44fdd77bcf2a6145e2ec9ca4754",
@@ -37,9 +37,9 @@
       "translation": "查看 12 条 HSP 分别落在两类路线中的数量统计：\n"
     },
     "11": {
-      "source_sha256": "eb6d142465c3e6af104f7c5291c877f52c83361d71b4822bc9ceeea0e79dcde2",
+      "source_sha256": "0c13f811f24a97f9fe8f019005cda17703129462476b43c83afbf2fbf9aa2f3c",
       "status": "reviewed",
-      "translation": "## 3. 解耦连带美学、骨架与独立作用域 CDS 配色 {#drawing}\n"
+      "translation": "## 解耦连带美学、骨架与独立作用域 CDS 配色 {#drawing}\n"
     },
     "12": {
       "source_sha256": "c7e7ce93df904e1c924994f87cbcaf3667b67cbda47bbc0a58d2b3f937cf5787",
@@ -47,9 +47,9 @@
       "translation": "绘图链路中**三条视觉规则彼此完全解耦**：连带填充映射 `identity_pct`（`scale_fill_identity_pct()`），连带边框线型 `linetype` 映射 `route_class`（`solid` 对 `dashed`，隐藏图例以免分散配色注意力），而 `geom_gene(id = \"genes\")` 则借助 `scale_for(..., layers = \"genes\")` 独占离散 `Strand` 填充调色板。开启 `avoid = \"smooth\"` 后，凡是连带逼近辐条处都会自动沿基因箭头雕出平滑避让领口。\n"
     },
     "14": {
-      "source_sha256": "48584305993f89b8fac2e0adb1470dd358fe370174884fd1cefa4e782180b74a",
+      "source_sha256": "33ea1b18086de510c61a8684c9c91997372b5bb696a2c6218403586ff015cdb3",
       "status": "reviewed",
-      "translation": "## 4. 设计取舍与按自身数据改写指南 {#adapt}\n"
+      "translation": "## 设计取舍与按自身数据改写指南 {#adapt}\n"
     },
     "15": {
       "source_sha256": "154b74a7a48d3c428ad8adccd43b95c0a1dfe8bf89dfc318e5704d3570c897f0",

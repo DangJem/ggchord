@@ -1,5 +1,5 @@
 {
-  "source_sha256": "76720a7f4346693d1b6a33da0fd32e5e653d81b9cbb619dbf7edbbb5ecf4bf4f",
+  "source_sha256": "584fc599088859cbe455bec6f67f680d139881a77c60c2d7d054e3c97730d3b3",
   "blocks": {
     "0": {
       "source_sha256": "d5e342d4fbba074c86d03f3ddc2f9a018b512bf2143d4d3762cdee54c776a46b",
@@ -12,9 +12,9 @@
       "translation": "快速读懂整幅成图：沿圆周认出四条不同颜色的参考骨架（**MT108731.1**、**MT118296.1**、**OQ646790.1** 与 **OR222515.1**），任选一条黄色或绿色连带追踪至另一条骨架并核对千分位刻度数字，对照左侧竖直 **Identity (%)** 阶梯色条读取比对一致性，再对照底部 **Strand** 图例读取骨架旁的红蓝 CDS 箭头方向。\n"
     },
     "3": {
-      "source_sha256": "59681ac3f9af45d65054c7cc3085da60b2fc1eb0eba7e022934fea79b78173bb",
+      "source_sha256": "aab93c385a94475c0747531122bd1633aae1fd5f0defdabf05f151a84423afcc",
       "status": "reviewed",
-      "translation": "## 一、准备参考全长、筛选比对与稳定基因键 {#inputs}\n"
+      "translation": "## 准备参考全长、筛选比对与稳定基因键 {#inputs}\n"
     },
     "4": {
       "source_sha256": "729213560b50eba16a27cf91e77a4fa5c5527af44d12ebf65aa6fdfd33116808",
@@ -27,9 +27,9 @@
       "translation": "尤为关键的一步是：代码用 `seq_id`、`start`、`end` 与 `strand` 生成确定性的 **`feature_id`**，并把过长的产物名按每行 19 个字符自动折行。即使两条不同 CDS 的注释文字完全相同，这个复合键也能确保每条引线标签精确锚定到自己的基因箭头上。\n"
     },
     "7": {
-      "source_sha256": "9d355d781de1aa21e69052a0aab7834156db482fb7c18deb1acc96c13df59e39",
+      "source_sha256": "e2bc68c2544509a8f2970fe68cd0020cbfb5b08a90496161e2d7223fc71e93a2",
       "status": "reviewed",
-      "translation": "## 二、绘制连带、混合几何骨架与双套隔离标度 {#layers}\n"
+      "translation": "## 绘制连带、混合几何骨架与双套隔离标度 {#layers}\n"
     },
     "8": {
       "source_sha256": "d8e740943453ee5bde83598b695fb3f469d7822aa26934e3afeb7f8437124d3d",
@@ -47,9 +47,9 @@
       "translation": "在极坐标造型上，`coord_chord()` 为每条基因组赋予了不同的 **`radius`** 与带符号 **`curvature`**——将 `MT108731.1` 拉直并外移（`curvature = 0, radius = 1.08`），让 `MT118296.1` 收拢入内圈（`radius = 0.82, curvature = 1`），让 `OQ646790.1` 柔和内凹（`curvature = -0.65, radius = 1.18`），让 `OR222515.1` 轻度外凸（`curvature = 0.75, radius = 1.02`）——整体旋转至 `start_angle = -40` 并在弧间留出 `gap = 21.6°` 的宽松通道。\n"
     },
     "12": {
-      "source_sha256": "83cf3217bbc5202f437a41057f26755fd0a60031f33443050683dcf406e3afe3",
+      "source_sha256": "d01dd754d80c3568c660b72b8379f4ef7957b5bf4f25e9cd616613e558a15569",
       "status": "reviewed",
-      "translation": "## 三、排布切线序列名与无碰撞肘形 CDS 标签 {#labels}\n"
+      "translation": "## 排布切线序列名与无碰撞肘形 CDS 标签 {#labels}\n"
     },
     "13": {
       "source_sha256": "f20e86b2e468a195a192a0afa0a5407edc6cb5e79573e21f89aa65934f9ed1d8",

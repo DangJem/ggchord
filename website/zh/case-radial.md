@@ -4,13 +4,13 @@
 
 **快速读图路线：** 先扫视四角外端的登录号（`MT108731.1`、`MT118296.1`、`OQ646790.1`、`OR222515.1`）——`start_angle = -45` 把它们稳稳收进了 `45°` 对角角落。顺着彩色骨架箭头辨认展示方向（`orientation = comparison$orientation`）。注意**实线边框**（`neighbour`）连接圆周相邻辐条，而**虚线边框**（`across`）跨越非相邻序列对；连带内部填充色则完全独立地编码核苷酸一致性（`Identity (%)`）。
 
-## 1. 读取共享数据并构建稳定 CDS 键 {#inputs}
+## 读取共享数据并构建稳定 CDS 键 {#inputs}
 
 脚本载入 `flagship_comparison_example$radial`，为每条编码序列生成确定的 `feature_id` 键（`seq_id/start/end/strand`），并将较长的基因功能注释按固定宽度折行（`OQ646790.1` 按 `15` 字符，其余按 `19` 字符），使标签框紧凑地安放在对角扇区留白里。
 
 {{snippet:case-radial:inputs}}
 
-## 2. 独立于一致性对辐条连接路线分类 {#layers}
+## 独立于一致性对辐条连接路线分类 {#layers}
 
 绘图之前，脚本先计算四辐圆周上的索引间距：距离为 `1` **或** `3`（`length(spokes) - 1L`）均属于**相邻辐条**（第 4 条在圆周上紧邻第 1 条）；距离为 `2` 则属于**跨辐条**（`across`）正对连接。
 
@@ -20,13 +20,13 @@
 
 {{step:case-radial:routes-count}}
 
-## 3. 解耦连带美学、骨架与独立作用域 CDS 配色 {#drawing}
+## 解耦连带美学、骨架与独立作用域 CDS 配色 {#drawing}
 
 绘图链路中**三条视觉规则彼此完全解耦**：连带填充映射 `identity_pct`（`scale_fill_identity_pct()`），连带边框线型 `linetype` 映射 `route_class`（`solid` 对 `dashed`，隐藏图例以免分散配色注意力），而 `geom_gene(id = "genes")` 则借助 `scale_for(..., layers = "genes")` 独占离散 `Strand` 填充调色板。开启 `avoid = "smooth"` 后，凡是连带逼近辐条处都会自动沿基因箭头雕出平滑避让领口。
 
 {{snippet:case-radial:drawing}}
 
-## 4. 设计取舍与按自身数据改写指南 {#adapt}
+## 设计取舍与按自身数据改写指南 {#adapt}
 
 | 设计要素 | `case-radial.R` 实现方式 | 为何有效及如何改写 |
 | --- | --- | --- |

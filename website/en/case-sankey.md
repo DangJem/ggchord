@@ -4,7 +4,7 @@ How do four complete bacteriophage genomes read when every genome appears twiceâ
 
 **Quick reading route:** Pick an accession in the left query column (`MT108731.1`, `MT118296.1`, `OQ646790.1`, `OR222515.1`), follow one ribbon smoothly across the `145 mm` central corridor, and read the landing ticks on the matching subject column on the right. Identical backbone colours denote the two mirrored copies of one molecule, ribbon fill encodes nucleotide identity (`Identity (%)`), and outward-facing gene labels stay clear of the corridor on both opposite flanks.
 
-## 1. Load shared records and separate adjacent vs. cross-row links {#inputs}
+## Load shared records and separate adjacent vs. cross-row links {#inputs}
 
 The script reads `flagship_comparison_example$sankey`, creates a stable `feature_id` key (`seq_id/start/end/strand`) for all 16 coding sequences, and retains two explicit link tables (`adjacent_links` and `cross_links`) so both subsets share one identity colour scale while carrying distinct opacity and outline weight.
 
@@ -14,19 +14,19 @@ Inspect the exact row counts entering each ribbon layer:
 
 {{step:case-sankey:routes-count}}
 
-## 2. Draw dual ribbon layers, backbones, and scoped CDS fills {#drawing}
+## Draw dual ribbon layers, backbones, and scoped CDS fills {#drawing}
 
 Both ribbon layers flow strictly from query (left) to subject (right) with `avoid = "smooth"` carving crisp collars around CDS arrows. Keeping `adjacent_links` (`alpha = 0.50`) separate from `cross_links` (`alpha = 0.33`, subtle `#547568` outline) lets overlapping bands stay distinguishable without altering a single source endpoint. `geom_gene(id = "genes")` isolates its discrete `Strand` fill palette via `scale_for(..., layers = "genes")` so it never collides with `scale_fill_identity_pct()`.
 
 {{snippet:case-sankey:drawing}}
 
-## 3. Attach outer-flank labels to each mirrored instance {#layers}
+## Attach outer-flank labels to each mirrored instance {#layers}
 
 Because every CDS appears on both mirrored banks, the label loop builds explicit **`instance_id`** strings (`"left:<seq_id>"` and `"right:<seq_id>"`). Left-bank descriptions point outward left (`side = "negative", hjust = 1`); right-bank descriptions point outward right (`side = "positive", hjust = 0`), wrapping long names neatly (`fit = "wrap", wrap = 22, max_lines = 3`) so the `145 mm` corridor remains completely open for ribbons.
 
 {{snippet:case-sankey:labels}}
 
-## 4. Design choices & how to adapt this figure {#adapt}
+## Design choices & how to adapt this figure {#adapt}
 
 | Design element | Implementation in `case-sankey.R` | Why it works & how to adapt |
 | --- | --- | --- |

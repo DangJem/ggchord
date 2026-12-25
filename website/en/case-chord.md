@@ -4,7 +4,7 @@ How do four complete bacteriophage genomes align across their entire lengths, an
 
 To read the finished figure in seconds: follow the four coloured backbones (**MT108731.1**, **MT118296.1**, **OQ646790.1**, and **OR222515.1**), trace any yellow or green interior ribbon between two backbones and check its endpoints against the comma-formatted tick labels, read ribbon colour against the vertical **Identity (%)** bar on the left, and read flanking red/blue CDS arrows against the **Strand** legend at the bottom.
 
-## 1. Prepare reference lengths, filtered alignments, and stable CDS keys {#inputs}
+## Prepare reference lengths, filtered alignments, and stable CDS keys {#inputs}
 
 The script loads `flagship_comparison_example$chord`, containing four complete reference genomes, `12` observed local alignments (HSPs), and `20` protein-coding intervals (CDS). Each HSP is at least `900 bp` long with at least `75%` sequence identity (up to the three longest hits per sequence pair), and each selected CDS retains its original recorded strand.
 
@@ -12,7 +12,7 @@ Crucially, the script constructs a deterministic **`feature_id`** from `seq_id`,
 
 {{snippet:case-chord:inputs}}
 
-## 2. Draw ribbons, mixed-geometry backbones, and scoped dual fill scales {#layers}
+## Draw ribbons, mixed-geometry backbones, and scoped dual fill scales {#layers}
 
 The plot layers paint strictly from back to front: translucent ribbons first (`avoid = "smooth"`, `alpha = 0.46`), followed by coloured directional sequence arrows (`geom_seq_arrow()`), followed by stranded CDS arrows (`id = "genes"`) offset outward or inward by strand using `position_offset()`.
 
@@ -22,7 +22,7 @@ On the polar frame itself, `coord_chord()` assigns each genome a distinct **`rad
 
 {{snippet:case-chord:drawing}}
 
-## 3. Place tangent sequence names and non-overlapping elbow CDS callouts {#labels}
+## Place tangent sequence names and non-overlapping elbow CDS callouts {#labels}
 
 Two neighbouring CDS near the start of `MT108731.1` and `OQ646790.1` have closely spaced anchor points. The script splits those pairs into `text_side = "left"` (`hjust = 1`) and `text_side = "right"` (`hjust = 0`) so their labels extend cleanly away from one another instead of competing for the same space.
 

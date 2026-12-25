@@ -83,7 +83,7 @@
     "orientation": "multi-sequence-layout.html#direction"
   },
   "collinear-tuning.html": {
-    "gap": "collinear.html#neighbours",
+    "gap": "collinear.html#multi-span",
     "": "multi-sequence-layout.html",
     "baseline": "multi-sequence-layout.html",
     "scale": "multi-sequence-layout.html#length",
@@ -108,14 +108,14 @@
     "moved": "multi-sequence-links.html"
   },
   "collinear-routing.html": {
-    "routes": "collinear.html#neighbours",
+    "routes": "collinear.html#multi-span",
     "width": "multi-sequence-links.html#intervals",
-    "": "collinear.html#neighbours",
-    "prepare": "collinear.html#neighbours",
+    "": "collinear.html#draw",
+    "prepare": "collinear.html#draw",
     "clearance": "multi-sequence-links.html#intervals",
     "ruler": "multi-sequence-layout.html#direction",
-    "next": "collinear.html#neighbours",
-    "moved": "collinear.html#neighbours"
+    "next": "collinear.html#adapt",
+    "moved": "collinear.html#draw"
   },
   "chord-labels.html": {
     "sequence-labels": "styling.html#styles",
@@ -415,7 +415,7 @@
   },
   "collinear-layout.html": {
     "": "multi-sequence-layout.html",
-    "gap": "collinear.html#neighbours",
+    "gap": "collinear.html#multi-span",
     "anchor": "multi-sequence-layout.html#instances",
     "parameters": "parameters.html#scope",
     "adapt": "multi-sequence-layout.html",
@@ -596,26 +596,26 @@
   "fusion-routing.html": {
     "": "fusion-source-links.html",
     "export": "diagnostics.html#stages",
-    "panels": "fusion-panels-guides.html#space",
+    "panels": "fusion-panels-guides.html#policies",
     "routing": "fusion-source-links.html#endpoints",
     "intervals": "fusion-source-links.html#endpoints"
   },
   "fusion-layout.html": {
-    "": "fusion-panels-guides.html#space",
+    "": "fusion-panels-guides.html#policies",
     "flagship": "case-fusion.html#map",
     "outer-guides": "fusion-panels-guides.html#legends",
-    "auto-perimeter": "fusion-panels-guides.html#space",
-    "plot-furniture": "fusion-panels-guides.html#space",
-    "advanced-placement": "fusion-panels-guides.html#space",
+    "auto-perimeter": "fusion-panels-guides.html#policies",
+    "plot-furniture": "fusion-panels-guides.html#legends",
+    "advanced-placement": "fusion-panels-guides.html#policies",
     "styles": "fusion-panels-guides.html#colour"
   },
   "fusion-details.html": {
     "": "fusion-magnification.html",
     "paired-detail": "fusion-magnification.html#manual",
     "multiple-details": "fusion-magnification.html",
-    "character-detail": "fusion-characters.html#zoom",
+    "character-detail": "fusion-characters.html#register",
     "magnify": "fusion-magnification.html#auto",
-    "source-frame": "fusion-source-links.html#selection"
+    "source-frame": "fusion-source-links.html#endpoints"
   },
   "fusion-advanced.html": {
     "": "fusion-magnification.html",

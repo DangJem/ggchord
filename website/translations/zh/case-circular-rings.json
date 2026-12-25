@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0ae149dc1d5c0bd5160bd660bcc4584990d1a7a3f184283ca52b9ec271b6d980",
+  "source_sha256": "f02aa29685035e787829942d69103054ebe9507725ecdfbe6d1da1b872d13ffa",
   "blocks": {
     "0": {
       "source_sha256": "7c76f816cf93246cbc3a3e56b54a42d70f0446335fdbf3a6f38bca56d3419557",
@@ -12,9 +12,9 @@
       "translation": "**快速读图路线：** 先从 12 点钟对齐缺口由外向内读出三环名称与总长，再沿着相邻环间走廊逐条追踪流带：**`lacZα`**、**`ori`** 与 **`AmpR`** 正向串联贯穿 `pUC19` → `pBluescript II SK(+)` → `pcDNA3.1(+)`，而 **`f1 ori`** 在 `pBluescript II SK(+)` 与 `pcDNA3.1(+)` 之间发生了清晰的 `429 bp` 倒位扭转。外环 `pcDNA3.1(+)` 周界环绕 `300 bp` 滑动窗口 GC% 曲线与水平折线标注，两条内走廊始终清爽宁静。\n"
     },
     "3": {
-      "source_sha256": "8c72a4a5cd03210e6e81382aee596191cc089e2210e1355f0a0399d924782231",
+      "source_sha256": "94d98c0813f1f617a3beca7066aa107a675f421482500a78ce2b38531260dad5",
       "status": "reviewed",
-      "translation": "## 1. 直接用 `find_kmer_matches()` 提取保守功能模块 {#inputs}\n"
+      "translation": "## 直接用 `find_kmer_matches()` 提取保守功能模块 {#inputs}\n"
     },
     "4": {
       "source_sha256": "ecfd2023af7fbe65e0a03fba5a6bdcb838ef30588235024c36365f4c2b8b1695",
@@ -22,9 +22,9 @@
       "translation": "脚本无需依赖外部比对文件，直接调用 `find_kmer_matches()`（`strand = \"both\"`）在相邻质粒对之间扫描精确 `19-mer` 匹配，提取每个模块的主对角线簇并自动区分正向共线性与倒位模块（`f1 ori`）。\n"
     },
     "6": {
-      "source_sha256": "626087958670206d67c76e9e2327ed3f4567eac8cd21aee4b9f7e74afb3d5a14",
+      "source_sha256": "7648bb5df75c3ac23da95a73caeb9782092275b37c2d00d28ba7a1a821cfd260",
       "status": "reviewed",
-      "translation": "## 2. 分配同心环、对齐顶部缺口与双面功能模块 {#rings}\n"
+      "translation": "## 分配同心环、对齐顶部缺口与双面功能模块 {#rings}\n"
     },
     "7": {
       "source_sha256": "58627ab4f06b7566ef8973ce13a43d8678a82a8781472e4e719ac0e77060123b",
@@ -32,9 +32,9 @@
       "translation": "`layout_sequences(group_by = seq_groups(...))` 严格按由外向内顺序分配三环，各 `layout_ring()` 以 `start_angle = -angular_gap / 2` 在 12 点钟精准对齐缺口容纳环名。低饱和连带借助 `position_offset_ends()` 略微回缩留白，而 **`pBluescript II SK(+)`** 把 **`lacZα`** 置于*内侧面*（朝向 `pUC19`）、把 **`f1 ori`** 置于*外侧面*（朝向 `pcDNA3.1(+)`），彻底避免两走廊互相挤压！\n"
     },
     "9": {
-      "source_sha256": "e5b9bb9607c805f3e5c7d6cfcdbe83db738f514200f9063efe63202cfd6e2583",
+      "source_sha256": "ea8028e4eed6f2c8166d6f8082f13d947878be0a2da76e7ec6dc8de94c1e00b6",
       "status": "reviewed",
-      "translation": "## 3. 将 GC% 轨带与外圈标注严格限定在外环 {#tracks-labels}\n"
+      "translation": "## 将 GC% 轨带与外圈标注严格限定在外环 {#tracks-labels}\n"
     },
     "10": {
       "source_sha256": "c29f5055e251668420eda1a4efa3dd22057d789af6fc979b647ce2536e88c5d5",
@@ -42,9 +42,9 @@
       "translation": "`layout_track(..., rings = \"Outer\")` 把 `300 bp` 滑动窗口 GC% 轨带严格限定在 `pcDNA3.1(+)` 外周，水平折线标注也只排布在宽阔的外圈周界——两条环间走廊因此保持极致清爽。（说明：本发表图在顶部缺口内用 `geom_text()` 精细叠排环名；日常单环或多环图直接使用 `geom_seq_label()` 与 `geom_seq_label_circle_center()` 即可自动标注。）\n"
     },
     "12": {
-      "source_sha256": "48584305993f89b8fac2e0adb1470dd358fe370174884fd1cefa4e782180b74a",
+      "source_sha256": "33ea1b18086de510c61a8684c9c91997372b5bb696a2c6218403586ff015cdb3",
       "status": "reviewed",
-      "translation": "## 4. 设计取舍与按自身数据改写指南 {#adapt}\n"
+      "translation": "## 设计取舍与按自身数据改写指南 {#adapt}\n"
     },
     "13": {
       "source_sha256": "434b53bf3d0e232d2a22fe4845fe24c9aefa8351b1f120b614749441f52f6093",

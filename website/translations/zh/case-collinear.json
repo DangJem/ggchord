@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a5d3f63e2c4427e4047d206430497d8a2857dec763561d4b36df492cc10be730",
+  "source_sha256": "c620ccb9e41e688b1d31102994831cac3e4e49d24d5f25a70d33dea6085bbc2a",
   "blocks": {
     "0": {
       "source_sha256": "e57f86803790d266926a2a45636696b448779000fa74bb4c1f9c04b1a75536f3",
@@ -12,9 +12,9 @@
       "translation": "快速读懂整幅成图：沿左至右认出四条彩色参考骨架（**MT108731.1**、**MT118296.1**、**OQ646790.1** 与 **OR222515.1**），先扫视连接相邻行的**实线**连带，再追踪带**虚线**轮廓绕过中间行的跨行远距匹配；借助千分位局部刻度与底部 `10,000 bp` 比例尺核对真实跨度，并对照链向图例读取 CDS 箭头方向。\n"
     },
     "3": {
-      "source_sha256": "14704ab127b52e41cb0decca7b5d4eb1585594ebc7a3419727d2d2d507a5bc5a",
+      "source_sha256": "c3e46ee87bb6a9f23ebd9dbf17d0324a0aa1d27e6bafeda2e0cfa5b79108d179",
       "status": "reviewed",
-      "translation": "## 一、确定行序、参考全长与稳定 CDS 键 {#inputs}\n"
+      "translation": "## 确定行序、参考全长与稳定 CDS 键 {#inputs}\n"
     },
     "4": {
       "source_sha256": "f4ed6c9a60ec2837c586589466633c562be04e8af5147f28011e6cf553e1adb9",
@@ -32,9 +32,9 @@
       "translation": "第一层连带绘制相邻行表，随后叠加逐条单独路由的跨行连带，最后将方向骨架箭头画在最顶层，保证端点处的序列方向始终清晰锐利。\n"
     },
     "9": {
-      "source_sha256": "96566781a36b180e325868da4bf464d4d040c92b4e2a5050d12a5bd8f67805be",
+      "source_sha256": "2477b40ea902df920734ef6d5b9b0e511971e21556ff961c074b6506bcb6b6e8",
       "status": "reviewed",
-      "translation": "## 二、将非相邻行连带清晰路由跨越中间行 {#layers}\n"
+      "translation": "## 将非相邻行连带清晰路由跨越中间行 {#layers}\n"
     },
     "10": {
       "source_sha256": "1e56b1aab24bc0bac5f80796dab25656d3873e73b5b11cd723ce9bb6b69fda0a",

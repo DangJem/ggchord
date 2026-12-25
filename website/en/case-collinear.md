@@ -4,7 +4,7 @@ Do two homologous blocks occur in the same order along four complete bacteriopha
 
 To read the finished figure in seconds: trace the four coloured backbones (**MT108731.1**, **MT118296.1**, **OQ646790.1**, and **OR222515.1**), scan **solid** ribbons connecting adjacent rows first, then follow **dashed** ribbons curving cleanly past an intervening row to spot long-range matches. Use the comma-formatted local ticks and bottom `10,000 bp` scalebar to verify exact spans, and read CDS arrows and callouts against the strand legend.
 
-## 1. Choose row order, reference lengths, and CDS keys {#inputs}
+## Choose row order, reference lengths, and CDS keys {#inputs}
 
 The script uses `flagship_comparison_example$collinear`, containing four complete viral genomes, `10` observed local alignments (HSPs: seven adjacent-row hits and three non-adjacent hits), and `16` selected CDS intervals. The four reference lengths and `16` CDS are shared directly with the [two-column case](case-sankey.md); row order alone decides which homology bands span across an intermediate row.
 
@@ -16,7 +16,7 @@ The first ribbon layer renders the adjacent-row table, the next block layers ind
 
 {{snippet:case-collinear:drawing}}
 
-## 2. Route non-adjacent bands cleanly past intervening rows {#layers}
+## Route non-adjacent bands cleanly past intervening rows {#layers}
 
 Rather than letting long-range ribbons slice invisibly straight across an unrelated middle row, the script computes each hit's row-index gap and starting row, assigns a distinct outward bend, and adds a dashed outline. Changing the visual bend never alters any of the four stored endpoint coordinates (`start`, `end`, `start2`, `end2`).
 

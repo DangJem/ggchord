@@ -4,7 +4,7 @@
 
 **快速读图路线：** 先从左侧查询列选中一条登录号（`MT108731.1`、`MT118296.1`、`OQ646790.1`、`OR222515.1`），顺着一条流带平缓穿过 `145 mm` 宽的中央走廊，在右侧目标列读取落地刻度。两侧同色骨架代表同一分子的两份镜像副本；流带填充色独立编码核苷酸一致性（`Identity (%)`）；朝外展开的基因标签让走廊始终干净留白。
 
-## 1. 读取共享数据并区分相邻行与跨行连接 {#inputs}
+## 读取共享数据并区分相邻行与跨行连接 {#inputs}
 
 脚本载入 `flagship_comparison_example$sankey`，为全部 16 条编码序列构建稳定 `feature_id` 键（`seq_id/start/end/strand`），并分别保留 `adjacent_links` 与 `cross_links` 两张子表，使它们共享同一套一致性色标的同时采用不同的透明度与边框权重。
 
@@ -14,19 +14,19 @@
 
 {{step:case-sankey:routes-count}}
 
-## 2. 绘制双层流带、骨架与独立作用域 CDS 配色 {#drawing}
+## 绘制双层流带、骨架与独立作用域 CDS 配色 {#drawing}
 
 两个流带图层均严格自左向右流向目标列，并开启 `avoid = "smooth"` 在基因箭头旁雕出平滑避让领口。把 `adjacent_links`（`alpha = 0.50`）与 `cross_links`（`alpha = 0.33`、柔和 `#547568` 细边框）分层绘制，即可在不改动任何源端点的前提下清晰分辨重叠流带。`geom_gene(id = "genes")` 则借 `scale_for(..., layers = "genes")` 独占离散 `Strand` 调色板，与 `scale_fill_identity_pct()` 毫无冲突。
 
 {{snippet:case-sankey:drawing}}
 
-## 3. 将外翼标签精准绑定至对应镜像副本 {#layers}
+## 将外翼标签精准绑定至对应镜像副本 {#layers}
 
 由于每个 CDS 都会在镜像双列上各出现一次，标签循环会显式拼出 **`instance_id`**（`"left:<seq_id>"` 与 `"right:<seq_id>"`）。左列基因描述向左外展（`side = "negative", hjust = 1`），右列基因描述向右外展（`side = "positive", hjust = 0`），并自动折行（`fit = "wrap", wrap = 22, max_lines = 3`），把 `145 mm` 中央走廊完完整整留给流带。
 
 {{snippet:case-sankey:labels}}
 
-## 4. 设计取舍与按自身数据改写指南 {#adapt}
+## 设计取舍与按自身数据改写指南 {#adapt}
 
 | 设计要素 | `case-sankey.R` 实现方式 | 为何有效及如何改写 |
 | --- | --- | --- |

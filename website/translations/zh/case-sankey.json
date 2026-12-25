@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5475c5b1fd134afdeed0bfaa33f871073b9705fb8c855be430033cf6d7f0dea8",
+  "source_sha256": "663cc2f25421bf174175bab0cd679e157b86e4b03de1e1b5e9324cc9f6820283",
   "blocks": {
     "0": {
       "source_sha256": "dba2e588d3e5aefc311d4e7c3450b2dee462585e2b7945b97726ff7b20f3b2a4",
@@ -12,9 +12,9 @@
       "translation": "**快速读图路线：** 先从左侧查询列选中一条登录号（`MT108731.1`、`MT118296.1`、`OQ646790.1`、`OR222515.1`），顺着一条流带平缓穿过 `145 mm` 宽的中央走廊，在右侧目标列读取落地刻度。两侧同色骨架代表同一分子的两份镜像副本；流带填充色独立编码核苷酸一致性（`Identity (%)`）；朝外展开的基因标签让走廊始终干净留白。\n"
     },
     "3": {
-      "source_sha256": "9f1a766781595060a9652b29ad13707293b3e63a8df0e9096d69d10763e3f0da",
+      "source_sha256": "39ffc2acf83c2910c05b8d9ac252578a4046b9585e5ab3b91b5f858e69b74c14",
       "status": "reviewed",
-      "translation": "## 1. 读取共享数据并区分相邻行与跨行连接 {#inputs}\n"
+      "translation": "## 读取共享数据并区分相邻行与跨行连接 {#inputs}\n"
     },
     "4": {
       "source_sha256": "74eb46dac7869afb7785f492bef52e9252046a6ce859d5f4178adf63a106fb78",
@@ -27,9 +27,9 @@
       "translation": "查看进入两个流带图层的精确记录行数：\n"
     },
     "8": {
-      "source_sha256": "56292d09105e2c8f4ee62210fe93c4e04e2ee42210bf6dbbde0fd63a32fb383a",
+      "source_sha256": "b4d485dc8ed87fa63c4cc135e7a679254b0093c2503684bdd299c0d831f25110",
       "status": "reviewed",
-      "translation": "## 2. 绘制双层流带、骨架与独立作用域 CDS 配色 {#drawing}\n"
+      "translation": "## 绘制双层流带、骨架与独立作用域 CDS 配色 {#drawing}\n"
     },
     "9": {
       "source_sha256": "5c3d3ba61b9ab868ad6bcacae8bd502ad7f87b47652804ce870e10e71cd5d4e3",
@@ -37,9 +37,9 @@
       "translation": "两个流带图层均严格自左向右流向目标列，并开启 `avoid = \"smooth\"` 在基因箭头旁雕出平滑避让领口。把 `adjacent_links`（`alpha = 0.50`）与 `cross_links`（`alpha = 0.33`、柔和 `#547568` 细边框）分层绘制，即可在不改动任何源端点的前提下清晰分辨重叠流带。`geom_gene(id = \"genes\")` 则借 `scale_for(..., layers = \"genes\")` 独占离散 `Strand` 调色板，与 `scale_fill_identity_pct()` 毫无冲突。\n"
     },
     "11": {
-      "source_sha256": "d42dec9bab5250f73ef27051bd87324274d5da16934447e307c7d5ea7c43d5fb",
+      "source_sha256": "d1014bcd04260edbd6450b9079c84955241e1e517e9c6aabf6442367632d2879",
       "status": "reviewed",
-      "translation": "## 3. 将外翼标签精准绑定至对应镜像副本 {#layers}\n"
+      "translation": "## 将外翼标签精准绑定至对应镜像副本 {#layers}\n"
     },
     "12": {
       "source_sha256": "9359bf9031b0d7339852079139142f6eb1fc621d6ef8eabb6b24216148e5b9c8",
@@ -47,9 +47,9 @@
       "translation": "由于每个 CDS 都会在镜像双列上各出现一次，标签循环会显式拼出 **`instance_id`**（`\"left:<seq_id>\"` 与 `\"right:<seq_id>\"`）。左列基因描述向左外展（`side = \"negative\", hjust = 1`），右列基因描述向右外展（`side = \"positive\", hjust = 0`），并自动折行（`fit = \"wrap\", wrap = 22, max_lines = 3`），把 `145 mm` 中央走廊完完整整留给流带。\n"
     },
     "14": {
-      "source_sha256": "48584305993f89b8fac2e0adb1470dd358fe370174884fd1cefa4e782180b74a",
+      "source_sha256": "33ea1b18086de510c61a8684c9c91997372b5bb696a2c6218403586ff015cdb3",
       "status": "reviewed",
-      "translation": "## 4. 设计取舍与按自身数据改写指南 {#adapt}\n"
+      "translation": "## 设计取舍与按自身数据改写指南 {#adapt}\n"
     },
     "15": {
       "source_sha256": "384fa86ca4362c890cdfe1be4f9fa4ba5dab4f90a1a5caabbcdbc9f9d6856720",

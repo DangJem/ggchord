@@ -4,13 +4,13 @@ How does a four-genome comparison look when every reference becomes a straight r
 
 **Quick reading route:** Start at the outer accession labels (`MT108731.1`, `MT118296.1`, `OQ646790.1`, `OR222515.1`), tucked diagonally along `45°` corners via `start_angle = -45`. Follow each coloured spoke arrow to spot display orientation (`orientation = comparison$orientation`). Notice **solid borders** (`neighbour`) connect adjacent spokes around the circle, whereas **dashed borders** (`across`) span non-adjacent pairs—and every ribbon fill encodes nucleotide identity independently (`Identity (%)`).
 
-## 1. Load the shared dataset and stable CDS keys {#inputs}
+## Load the shared dataset and stable CDS keys {#inputs}
 
 The script loads `flagship_comparison_example$radial`, builds a deterministic `feature_id` key (`seq_id/start/end/strand`) for every coding sequence, and wraps long product descriptions cleanly (`15` characters wide on `OQ646790.1`, `19` elsewhere) so callout boxes stay compact inside the diagonal wedges.
 
 {{snippet:case-radial:inputs}}
 
-## 2. Classify spoke routes independently of identity {#layers}
+## Classify spoke routes independently of identity {#layers}
 
 Before drawing ribbons, the script computes index distance around the four-spoke circle. A distance of `1` **or** `3` (`length(spokes) - 1L`) connects **neighbours** (because the fourth spoke meets the first around the hub); distance `2` connects opposite **`across`** pairs.
 
@@ -20,13 +20,13 @@ Inspect how many of the 12 HSPs travel along each route class:
 
 {{step:case-radial:routes-count}}
 
-## 3. Separate ribbon aesthetics, backbones, and scoped CDS fills {#drawing}
+## Separate ribbon aesthetics, backbones, and scoped CDS fills {#drawing}
 
 Inside the drawing chain, **three visual rules stay completely decoupled**: ribbon fill reads `identity_pct` (`scale_fill_identity_pct()`), ribbon border `linetype` reads `route_class` (`solid` vs. `dashed`, legend hidden so colour remains primary), and `geom_gene(id = "genes")` isolates its discrete `Strand` fill palette via `scale_for(..., layers = "genes")`. Setting `avoid = "smooth"` carves clean collars around coding arrows wherever bands approach a spoke.
 
 {{snippet:case-radial:drawing}}
 
-## 4. Design choices & how to adapt this figure {#adapt}
+## Design choices & how to adapt this figure {#adapt}
 
 | Design element | Implementation in `case-radial.R` | Why it works & how to adapt |
 | --- | --- | --- |
