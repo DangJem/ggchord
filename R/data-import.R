@@ -42,23 +42,22 @@ ggchord_resolve_files <- function(file, files, fun) {
 
 ggchord_check_no_nul <- function(file, caller) {
   con <- file(file, open = "rb")
-  on.exit(close(con), add = TRUE)
   first <- readBin(con, what = "raw", n = 65536L)
+  close(con)
   if (!length(first)) return(invisible(NULL))
-  # Skip raw NUL check on gzip/bgzf compressed inputs.
-  if (length(first) >= 2L && first[1L] == as.raw(0x1f) && first[2L] == as.raw(0x8b))
-    return(invisible(NULL))
+  is_gzip <- length(first) >= 2L && first[1L] == as.raw(0x1f) && first[2L] == as.raw(0x8b)
+  stream <- if (is_gzip) gzfile(file, open = "rb") else file(file, open = "rb")
+  on.exit(close(stream), add = TRUE)
   line <- 1L
-  buf <- first
   repeat {
+    buf <- readBin(stream, what = "raw", n = 65536L)
+    if (!length(buf)) break
     pos <- which(buf == as.raw(0x00))
     if (length(pos)) {
       line <- line + sum(buf[seq_len(pos[1L] - 1L)] == as.raw(0x0a))
       ggchord_stop(caller, ": embedded NUL byte in ", file, " at line ", line)
     }
     line <- line + sum(buf == as.raw(0x0a))
-    buf <- readBin(con, what = "raw", n = 65536L)
-    if (!length(buf)) break
   }
   invisible(NULL)
 }
