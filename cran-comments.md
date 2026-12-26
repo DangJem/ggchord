@@ -1,58 +1,54 @@
-## Resubmission: ggchord 0.28.2
+## Release submission: ggchord 0.49.9002
 
-This revision follows the two rejected 0.28.1 submissions. Existing GitHub
+This is a major update from CRAN 0.28.2 (commit `3197a53e`). Existing GitHub
 release tags and assets are unchanged.
 
 ## Version and DESCRIPTION
 
-The jump from CRAN 0.16.6 to 0.28.2 is intentional and reflects cumulative
-project development; intermediate development versions were not all submitted
-to CRAN. NEWS.md records the changes and migration information. DESCRIPTION
-now uses "dot plots" and spells out "high-scoring segment pair" without the
-redundant HSP abbreviation. "Synteny" is an intentional scientific term for
-conserved relationships/order of genomic regions, not a spelling mistake.
+The version jump from CRAN 0.28.2 to 0.49.9002 is intentional and reflects
+cumulative architectural refactoring and documentation overhaul across the
+package. Intermediate development snapshots were not submitted to CRAN. See
+`NEWS.md` for the full list of changes and breaking API updates.
 
-## Optional reader examples
+`DESCRIPTION` notes:
+- "Synteny" is an intentional scientific term for conserved order and
+  relationships of genomic regions, not a spelling mistake.
+- The `0.49.9002` numbering is intentional for this submission; we understand
+  `R CMD check --as-cran` reports:
+  - `Version contains large components (0.49.9002)`
+  - `Version jumps in minor (submitted: 0.49.9002, existing: 0.28.2)`
+  If CRAN prefers a standard three-component release version (e.g. `0.49.0` or
+  `0.50.0`), we are happy to resubmit with an adjusted version number.
 
-The VCF example previously read an entire compressed demonstration file before
-selecting three records. It now stops after the original headers and the first
-three observed records, verified identical to the previous selection. The
-BigWig example retains one regional read of the existing packaged GC signal.
-No API, scientific input values or complete website tutorial was changed.
+## R CMD check results
 
-Both optional Bioconductor decoder examples are in donttest blocks with an
-explanation of their initialization cost. Complete runnable code and dependency/
-platform guards are retained; no dontrun block was added. The blocks include
-the dependency checks so that an ordinary example run does not initialize the
-optional decoders. We understand that --as-cran also executes donttest code:
-both final checks below include successful --run-donttest passes.
+### Local check
 
-Independent fresh-process measurements found Windows VariantAnnotation loading
-at 8.96 s and three-record parsing at 0.44 s; preparation and preview were below
-the timer's resolution. Debian rtracklayer loading took 2.450 s, a regional read
-0.055 s and preview output 0.002 s. The decoder initialization cost is retained,
-not claimed to have been optimized away.
+- macOS 27.2 (aarch64-apple-darwin23), R 4.6.0 (2026-04-24),
+  `R CMD build --no-manual --resave-data=best` followed by
+  `R CMD check --run-donttest --as-cran`:
+  - **0 ERRORs | 0 WARNINGs | 2 NOTEs**
+  - NOTE 1: `Version contains large components (0.49.9002)` /
+    `Version jumps in minor (submitted: 0.49.9002, existing: 0.28.2)`
+  - NOTE 2: `Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.` (local macOS system `tidy` is outdated; HTML validation passed on Ubuntu CI below).
+  - Examples (including `--run-donttest`), `testthat` tests, vignette
+    rebuilding, Rd line widths, and PDF manual checks all passed.
 
-## R-devel validation
+### GitHub Actions (commit `3197a53e`)
 
-- Windows Server 2022 x64, R-devel 2026-11-14 r90890 ucrt:
-  0 ERRORs, 0 WARNINGs, 1 NOTE (the intentional minor-version jump).
-- Debian GNU/Linux forky/sid x86_64, R-devel 2026-11-08 r90859:
-  0 ERRORs, 0 WARNINGs, 1 NOTE (the same version jump).
+Workflow run: https://github.com/DangJem/ggchord/actions/runs/51839091904
 
-Both checks used R CMD build followed by R CMD check --as-cran, without
-turning off examples, donttest examples or the PDF manual. Ordinary examples,
-the --run-donttest pass, 34 testthat assertions, vignette rebuilding and PDF/HTML
-manual checks passed. No examples timing or DESCRIPTION spelling NOTE remained
-in these runs. Whole-topic times in the final recorded --run-donttest pass were
-10.36 s for Windows VCF and 2.977 s for Debian BigWig. These sequential check
-timings are distinct from the independent cold-load measurements above.
+- `ubuntu-latest` (R release): `Status: OK` (0 ERRORs | 0 WARNINGs | 0 NOTEs)
+- `ubuntu-latest` (R devel): `Status: OK` (0 ERRORs | 0 WARNINGs | 0 NOTEs)
+- `macos-15-intel` (R release): `Status: OK` (0 ERRORs | 0 WARNINGs | 0 NOTEs)
+- `windows-latest` (R release): `Status: OK` (0 ERRORs | 0 WARNINGs | 0 NOTEs)
 
-The two checks used identical package source; only CI environment setup changed
-between commits. Initial runner failures (missing LaTeX/fonts on Windows and
-libuv-dependent R packages on Debian) were repaired before the final results.
-These GitHub runner results are not new CRAN incoming results or guarantees for
-identical timings on CRAN hardware. No CRAN submission has been performed.
+## Recent fix included in this revision
 
-Windows run: https://github.com/DangJem/ggchord/actions/runs/43727617245
-Debian run: https://github.com/DangJem/ggchord/actions/runs/43726759756
+- Wrapped one example line exceeding 100 characters in `R/track-grammar.R` and
+  `man/geom_track_area.Rd` to eliminate the `checking Rd line widths ... NOTE`
+  reported across platforms.
+
+## Downstream dependencies
+
+There are no reverse dependencies to check on CRAN.
