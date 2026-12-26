@@ -72,6 +72,8 @@ ggchord_conversion_finish <- function(out, x, map, metadata = NULL) {
     source_projection = attr(x, "ggchord_projection"),
     source_conversion = attr(x, "ggchord_conversion")
   )
+  if (!is.null(ev <- attr(x, "ggchord_evidence", exact = TRUE)))
+    attr(out, "ggchord_evidence") <- ev
   ggchord_record_table(out, "conversion")
 }
 
@@ -122,6 +124,18 @@ ggchord_validate_feature_segments <- function(data, caller) {
     if (!is.data.frame(parts)) ggchord_stop(caller, ": segments must be interval tables, row ", i)
     ggchord_require_columns(parts, c("start", "end"), caller)
     ggchord_conversion_coordinates(parts, c("start", "end"), caller)
+    if ("seq_id" %in% names(parts) && "seq_id" %in% names(data)) {
+      if (anyNA(parts$seq_id) || any(as.character(parts$seq_id) != as.character(data$seq_id[i])))
+        ggchord_stop(caller, ": segment seq_id disagrees with parent feature seq_id, row ", i)
+    }
+    if ("seq_unit" %in% names(parts) && "seq_unit" %in% names(data) && !is.na(data$seq_unit[i])) {
+      if (any(!is.na(parts$seq_unit) & as.character(parts$seq_unit) != as.character(data$seq_unit[i])))
+        ggchord_stop(caller, ": segment seq_unit disagrees with parent feature seq_unit, row ", i)
+    }
+    if ("strand" %in% names(parts) && "strand" %in% names(data) && !is.na(data$strand[i])) {
+      if (any(!is.na(parts$strand) & as.character(parts$strand) != as.character(data$strand[i])))
+        ggchord_stop(caller, ": segment strand disagrees with parent feature strand, row ", i)
+    }
     if (any(parts$start > parts$end | parts$start < data$start[i] | parts$end > data$end[i]))
       ggchord_stop(caller, ": segments must be ordered within their parent interval, row ", i)
   }

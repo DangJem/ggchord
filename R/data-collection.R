@@ -106,12 +106,18 @@ ggchord_compact_report_inputs <- function(inputs) {
       out$lineage <- inputs$lineage
     }
     if (is.list(inputs$metadata)) {
-      meta <- inputs$metadata[setdiff(names(inputs$metadata), c("evidence", "segments"))]
+      meta <- inputs$metadata[setdiff(names(inputs$metadata), c("evidence", "segments", "source_records"))]
+      if (is.list(meta$ggchord_conversion)) {
+        conv <- meta$ggchord_conversion
+        conv$source_conversion <- NULL
+        if (length(conv$source_names) > 64L) conv$source_names <- NULL
+        meta$ggchord_conversion <- conv
+      }
       if (length(meta)) out$metadata <- meta
     }
     return(out)
   }
-  inputs
+  lapply(inputs, ggchord_compact_report_inputs)
 }
 
 ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NULL,
@@ -216,9 +222,17 @@ data_report <- function(x, sections = NULL) {
   if (is.data.frame(x) && !is.null(x[["record_key"]])) {
     if ("metadata" %in% requested) result$metadata$evidence <- ggchord_evidence_rows(x)
     if ("lineage" %in% requested) {
-      if (is.null(result$lineage)) result$lineage <- data.frame(record_key = x$record_key)
-      if (is.data.frame(result$lineage) && nrow(result$lineage) == nrow(x))
+      if (is.null(result$lineage)) {
+        result$lineage <- data.frame(record_key = x$record_key)
+      } else if (is.data.frame(result$lineage) && "record_key" %in% names(result$lineage)) {
+        pos <- match(x$record_key, result$lineage$record_key)
+        if (!anyNA(pos)) {
+          result$lineage <- result$lineage[pos, , drop = FALSE]
+          rownames(result$lineage) <- NULL
+        }
+      } else if (is.data.frame(result$lineage) && nrow(result$lineage) == nrow(x)) {
         result$lineage$record_key <- x$record_key
+      }
     }
   }
   available <- vapply(setNames(requested, requested), function(section) {

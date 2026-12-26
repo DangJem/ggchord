@@ -52,9 +52,14 @@ ggchord_record_table <- function(x, operation) {
   if (!is.null(previous)) {
     original <- setdiff(names(previous), c("record_key", "operation"))
     for (field in original) {
-      if (!field %in% names(evidence)) evidence[[field]] <- previous[[field]]
-      else if (!identical(previous[[field]], evidence[[field]]))
-        evidence[[paste0("original_", field)]] <- previous[[field]]
+      if (!field %in% names(evidence)) {
+        evidence[[field]] <- previous[[field]]
+      } else if (!identical(previous[[field]], evidence[[field]])) {
+        # Preserve the immutable original fact under its canonical field name;
+        # record any post-preparation modification separately as derived.
+        evidence[[paste0("derived_", field)]] <- evidence[[field]]
+        evidence[[field]] <- previous[[field]]
+      }
     }
     evidence$previous_operation <- previous$operation
   }

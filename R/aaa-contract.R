@@ -164,3 +164,31 @@ ggchord_preserve_table_class <- function(out, source) {
   class(out) <- c(keep, base)
   out
 }
+
+#' @export
+`[.ggchord_table` <- function(x, i, j, drop = if (missing(i)) TRUE else length(j) == 1) {
+  out <- NextMethod()
+  if (!is.data.frame(out)) return(out)
+  ev <- attr(x, "ggchord_evidence", exact = TRUE)
+  if (is.data.frame(ev) && "record_key" %in% names(ev) && "record_key" %in% names(out)) {
+    idx <- unique(match(out$record_key, ev$record_key))
+    idx <- idx[!is.na(idx)]
+    trimmed <- ev[idx, , drop = FALSE]
+    rownames(trimmed) <- NULL
+    attr(out, "ggchord_evidence") <- trimmed
+  }
+  rep_attr <- attr(x, "ggchord_data_report", exact = TRUE)
+  if (is.list(rep_attr) && is.data.frame(rep_attr$lineage)) {
+    lin <- rep_attr$lineage
+    if ("record_key" %in% names(lin) && "record_key" %in% names(out)) {
+      pos <- match(out$record_key, lin$record_key)
+      if (!anyNA(pos)) {
+        lin <- lin[pos, , drop = FALSE]
+        rownames(lin) <- NULL
+        rep_attr$lineage <- lin
+      }
+    }
+    attr(out, "ggchord_data_report") <- rep_attr
+  }
+  out
+}

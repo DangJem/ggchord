@@ -127,8 +127,10 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
     out$source_end <- out[[".source_end"]] %||% numeric()
   }
   out <- ggchord_mark_table(out, if (kind == "interval") "interval_signal" else "point_signal")
+  out <- ggchord_record_table(out, "focus_ggchord_track")
   ggchord_attach_data_report(out, "focus_ggchord_track", inputs = data_report(data),
-    lineage = data.frame(output_row = seq_along(lineage), input_row = lineage),
+    lineage = data.frame(output_row = seq_along(lineage), input_row = lineage,
+      record_key = out$record_key, stringsAsFactors = FALSE),
     metadata = attr(out, "ggchord_track_focus"))
 }
 
