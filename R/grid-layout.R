@@ -107,7 +107,7 @@ ggchord_grid_inputs <- function(plot) {
     lgaps <- layer$ggchord_gap_chars %||% plot_gaps
     lalpha <- layer$ggchord_alphabet %||% plot_alpha
     raw_layer_data <- if (is_waiver(layer$data)) {
-      cells
+      if (is.data.frame(raw_plot_data) && !inherits(raw_plot_data, "ggchord_grid_df")) raw_plot_data else cells
     } else if (isTRUE(layer$ggchord_grid_evaluated)) {
       layer$data
     } else {
@@ -116,10 +116,10 @@ ggchord_grid_inputs <- function(plot) {
     mapped <- ggchord_character_table(raw_layer_data,
       lmap, "geom_grid()",
       alphabet = lalpha, gap_chars = lgaps, aligned = layer$ggchord_aligned)
-    # An ordinary (non-prepared) subset table without explicit source_pos
-    # should inherit registered fragment positions rather than renumbering
+    # An ordinary (non-prepared) subset or waiver table without explicit
+    # source_pos inherits registered fragment positions rather than renumbering
     # from the subset alone, while still rejecting any conflicting fields.
-    if (!is_waiver(layer$data) && !inherits(raw_layer_data, "ggchord_grid_df") &&
+    if (!inherits(raw_layer_data, "ggchord_grid_df") &&
         !"source_pos" %in% names(lmap)) {
       at_sub <- match(ggchord_grid_cell_key(mapped), keys)
       if (!anyNA(at_sub) && all(cells$source_scope[at_sub] == "fragment")) {
@@ -153,6 +153,17 @@ ggchord_grid_inputs <- function(plot) {
     frequency <- !consensus && ("frequency" %in% names(mapping) ||
       (is_waiver(layer$data) == FALSE && "frequency" %in% names(data) &&
         !all(c("seq_id", "row_id", "column") %in% names(data))))
+    raw_source <- if (is_waiver(layer$data)) cells else data
+    raw_unaligned <- !frequency &&
+      identical(attr(raw_source, "ggchord_conversion", exact = TRUE)$format, "unaligned characters") &&
+      !"alignment_id" %in% names(raw_source)
+    if (raw_unaligned && (!consensus || !isFALSE(layer$ggchord_aligned))) {
+      if (consensus) {
+        ggchord_stop("geom_consensus(): input is explicitly unaligned (as_ggchord_grid()); use as_ggchord_alignment() or pass aligned = FALSE for exploratory column summaries")
+      } else {
+        ggchord_stop("geom_logo(): input is explicitly unaligned (as_ggchord_grid()); use as_ggchord_alignment() or supply a precomputed frequency table")
+      }
+    }
     if (!frequency && is_waiver(layer$data) && !length(layer$ggchord_address)) {
       data <- cells
     } else if (frequency) {
@@ -173,22 +184,24 @@ ggchord_grid_inputs <- function(plot) {
       if (!is.null(lalpha) && !"alphabet" %in% names(data)) data$alphabet <- rep(lalpha, nrow(data))
       if (any(!data$column %in% cells$column))
         ggchord_stop("geom_logo(): frequency table conflicts with the declared grid domain")
+    } else if (is_waiver(layer$data) && length(layer$ggchord_address)) {
+      raw_waiver <- if (is.data.frame(raw_plot_data) && !inherits(raw_plot_data, "ggchord_grid_df")) raw_plot_data else cells
+      data <- ggchord_character_table(raw_waiver, mapping,
+        if (consensus) "geom_consensus()" else "geom_logo()",
+        alphabet = lalpha, gap_chars = lgaps,
+        aligned = if (consensus) layer$ggchord_aligned else TRUE)
+      if (!inherits(raw_waiver, "ggchord_grid_df") && !"source_pos" %in% names(mapping)) {
+        at_sub <- match(ggchord_grid_cell_key(data), keys)
+        if (!anyNA(at_sub) && all(cells$source_scope[at_sub] == "fragment"))
+          data$pos <- cells$pos[at_sub]
+      }
+      data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()", gap_chars = lgaps)
     } else if (!is_waiver(layer$data)) {
       data <- ggchord_character_table(data, mapping,
         if (consensus) "geom_consensus()" else "geom_logo()",
         alphabet = lalpha, gap_chars = lgaps,
         aligned = if (consensus) layer$ggchord_aligned else TRUE)
       data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()", gap_chars = lgaps)
-    }
-    unaligned_grid <- !frequency &&
-      identical(attr(data, "ggchord_conversion", exact = TRUE)$format, "unaligned characters") &&
-      !"alignment_id" %in% names(data)
-    if (unaligned_grid && (!consensus || !isFALSE(layer$ggchord_aligned))) {
-      if (consensus) {
-        ggchord_stop("geom_consensus(): input is explicitly unaligned (as_ggchord_grid()); use as_ggchord_alignment() or pass aligned = FALSE for exploratory column summaries")
-      } else {
-        ggchord_stop("geom_logo(): input is explicitly unaligned (as_ggchord_grid()); use as_ggchord_alignment() or supply a precomputed frequency table")
-      }
     }
     data <- if (consensus) ggchord_grid_consensus_data(data, gap_chars = lgaps) else
       ggchord_grid_logo_data(data, layer$grid_logo$method, layer$grid_logo$correction,

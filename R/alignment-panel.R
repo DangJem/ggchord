@@ -185,10 +185,10 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
   if (!prepared) {
     # Never let unmapped source-assertion columns in a plain table masquerade
     # as verified provenance or reference metadata.
-    for (col in c("source_verified", "source_length", "source_circular",
-        "source_scope", "alignment_id", "seq_unit")) {
-      mapped[[col]] <- NULL
-    }
+    strip <- c("source_verified", "source_length", "source_circular",
+      "source_scope", "alignment_id", "seq_unit")
+    if (!"strand" %in% names(mapping)) strip <- c(strip, "strand")
+    for (col in strip) mapped[[col]] <- NULL
   }
   grid_col <- mapped$pos
   ggchord_project_integer(grid_col, "pos", caller)
@@ -203,13 +203,18 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
       identical(toupper(letter_chr), toupper(as.character(data$letter)))
     same_strand <- !("strand" %in% names(mapping)) ||
       identical(as.character(mapped$strand), as.character(data$strand))
-    same_col <- identical(grid_col, if ("column" %in% names(data)) data$column else grid_col)
+    same_col <- if ("column" %in% names(data)) {
+      isTRUE(all.equal(as.numeric(grid_col), as.numeric(data$column),
+        tolerance = 0, check.attributes = FALSE))
+    } else TRUE
     same_gap <- identical(is_gap, if ("is_gap" %in% names(data)) data$is_gap else is_gap)
     same_row <- identical(row_id, if ("row_id" %in% names(data)) as.character(data$row_id) else row_id)
     same_source_pos <- !("source_pos" %in% names(mapping)) ||
       (is.numeric(mapped$source_pos) &&
         isTRUE(all.equal(as.numeric(mapped$source_pos), as.numeric(data$pos),
           tolerance = 0, check.attributes = FALSE)))
+    # Display-only changes (numeric storage mode, shifted display column,
+    # renamed instance_id) keep the underlying biological source identity.
     source_intact <- same_seq && same_letter && same_strand && same_gap && same_source_pos
     if (!same_seq) {
       # Replacing seq_id invalidates inherited length/circular assertions.
@@ -226,10 +231,11 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
       mapped$source_scope <- rep("source", nrow(mapped))
       mapped$source_verified <- rep(FALSE, nrow(mapped))
     }
-  } else if (prepared && "pos" %in% names(data) &&
-      same_col && same_gap && same_row && same_seq && same_strand) {
-    # Explicit remappings that preserve the prepared cell coordinates and
-    # biological identity keep trusted source positions intact.
+  } else if (prepared && "pos" %in% names(data) && same_seq && same_gap) {
+    # Prepared cells keep their source coordinates across display-only
+    # transforms (storage mode, display column shift, instance_id rename)
+    # and across non-positional edits (strand/letter), with source_verified
+    # already cleared above whenever biological identity changed.
     bio_pos <- data$pos
   } else {
     bio_pos <- rep(NA_real_, nrow(mapped))
@@ -246,7 +252,7 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
     }
     if (prepared && "source_verified" %in% names(mapped))
       mapped$source_verified <- rep(FALSE, nrow(mapped))
-    if (!prepared)
+    if (!prepared || !same_seq)
       mapped$source_scope <- rep("fragment", nrow(mapped))
   }
   mapped$row_id <- row_id
