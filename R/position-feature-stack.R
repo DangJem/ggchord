@@ -1424,17 +1424,36 @@ ggchord_attach_body_positions <- function(geometry, plan, layer) {
 }
 
 ggchord_body_position_records <- function(plan, layout) {
-  if (!length(plan$units)) return(NULL)
-  rows <- lapply(plan$units, function(unit) {
+  units <- plan$units
+  n <- length(units)
+  if (!n) return(NULL)
+  lens_map <- layout$sequence_reference$lens
+  sids <- vapply(units, `[[`, character(1L), "sid")
+  centers <- vapply(units, `[[`, numeric(1L), "center")
+  anchors <- numeric(n)
+  for (i in seq_len(n)) {
+    unit <- units[[i]]
+    coords <- unit$data
+    anchors[i] <- ggchord_feature_label_position(coords[1L, , drop = FALSE],
+      unname(lens_map[sids[i]]), "middle", coords$strand[1L])$along
+  }
+  # Batch backbone frame queries per display instance/reference within this
+  # layout snapshot rather than querying once per placement unit.
+  points <- matrix(NA_real_, nrow = n, ncol = 2L)
+  groups <- split(seq_len(n), sids)
+  metric <- plan$metric
+  for (sid in names(groups)) {
+    idx <- groups[[sid]]
+    frame <- ggchord_panel_backbone_frame(layout, sid, anchors[idx])
+    scale <- centers[idx] * metric
+    points[idx, 1L] <- frame$xy[, 1L] + frame$normal[, 1L] * scale
+    points[idx, 2L] <- frame$xy[, 2L] + frame$normal[, 2L] * scale
+  }
+  rows <- lapply(seq_len(n), function(i) {
+    unit <- units[[i]]
     spec <- plan$specs[[unit$layer]]
     declaration <- if (spec$origin == "explicit") unit$strategy else NA_character_
-    coords <- unit$data
-    lengths <- unname(layout$sequence_reference$lens[unit$sid])
-    pos <- ggchord_feature_label_position(coords[1L, , drop = FALSE], lengths,
-      "middle", coords$strand[1L])
-    frame <- ggchord_panel_backbone_frame(layout, unit$sid, pos$along)
-    point <- as.numeric(frame$xy + frame$normal * unit$center * plan$metric)
-    if (length(point) != 2L) point <- c(NA_real_, NA_real_)
+    point <- as.numeric(points[i, ])
     list(owner_layer = unit$layer, entity_id = paste(unit$entity, collapse = ", "),
       placement_unit_id = unit$id, reference_id = unit$source,
       display_instance = unit$instance, declared_position = declaration,

@@ -36,20 +36,29 @@ ggchord_emit_components <- function(paths, local) {
 }
 
 ggchord_panel_backbone_frame <- function(layout, id, position) {
-  frame <- ggchord_path_frame(layout, id, position)
+  n <- length(position)
+  if (!n) return(list(xy = matrix(numeric(), 0L, 2L),
+    normal = matrix(numeric(), 0L, 2L), tangent = matrix(numeric(), 0L, 2L)))
   limit <- unname(layout$sequence_reference$lens[id])
   delta <- limit * 1e-6
-  a <- ggchord_path_frame(layout, id, pmax(0, position - delta))$xy
-  b <- ggchord_path_frame(layout, id, pmin(limit, position + delta))$xy
-  direction <- b - a
+  # Query centre, backward and forward offsets in a single vectorized call so
+  # non-collinear track backbones are prepared once instead of three times.
+  combined <- ggchord_path_frame(layout, id,
+    c(position, pmax(0, position - delta), pmin(limit, position + delta)))
+  i1 <- seq_len(n)
+  i2 <- i1 + n
+  i3 <- i2 + n
+  xy <- combined$xy[i1, , drop = FALSE]
+  normal <- combined$normal[i1, , drop = FALSE]
+  direction <- combined$xy[i3, , drop = FALSE] - combined$xy[i2, , drop = FALSE]
   norm <- sqrt(rowSums(direction^2))
   if (any(norm == 0, na.rm = TRUE)) ggchord_stop("Reference path has no local tangent")
-  frame$tangent <- direction / norm
+  tangent <- direction / norm
   if (isTRUE(layout$curved_backbone) || !isTRUE(layout$collinear)) {
-    normal <- cbind(-frame$tangent[, 2L], frame$tangent[, 1L])
-    frame$normal <- normal * sign(rowSums(normal * frame$normal))
+    ortho <- cbind(-tangent[, 2L], tangent[, 1L])
+    normal <- ortho * sign(rowSums(ortho * normal))
   }
-  frame
+  list(xy = xy, normal = normal, tangent = tangent)
 }
 
 # Move child exports from their local composition to the enclosing canvas.
