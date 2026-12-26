@@ -96,8 +96,8 @@ ggchord_capture_layer_input <- function(lyr, data, mapping, roles) {
     ))
     unknown_aes <- setdiff(names(mapping), known_aes)
     if (length(unknown_aes)) {
-      warning(ggchord_layer_input_context(lyr),
-        ": ignoring unknown aesthetic(s): ", paste(unknown_aes, collapse = ", "),
+      warning("ggchord layer (", lyr$ggchord_type,
+        "): ignoring unknown aesthetic(s): ", paste(unknown_aes, collapse = ", "),
         call. = FALSE)
     }
   }
