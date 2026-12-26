@@ -116,17 +116,25 @@ ggchord_event_addresses <- function(data, mapping, reference, params) {
     isTRUE(attr(data, "ggchord_data_report", exact = TRUE)$operation %in%
       c("find_restriction_sites", "as_ggchord_restriction_sites", "filter_restriction_sites"))
   fallback <- rep(NA_real_, nrow(data))
+  # Known cuts clipped outside a focus window must never fall back to the
+  # recognition center as though the cut coordinates were unknown.
+  source_known <- if ("source_cut_status" %in% names(data)) {
+    data$source_cut_status %in% c("complete", "partial")
+  } else {
+    rep(FALSE, nrow(data))
+  }
   if (prepared && "pos" %in% names(data) && is.numeric(data$pos)) {
     limit <- reference$length[match(data$seq_id, reference$seq_id)]
-    valid_recog <- unknown & is.finite(data$pos) & data$pos == trunc(data$pos) &
+    valid_recog <- unknown & !source_known & is.finite(data$pos) & data$pos == trunc(data$pos) &
       data$pos >= 1 & data$pos <= limit
     fallback[valid_recog] <- ggchord_cell_edge(data$pos[valid_recog], "center")
   }
   data$.cut_fallback_pos <- fallback
   if (any(unknown)) {
-    if (identical(params$unknown_cut, "error")) ggchord_stop("geom_cuts(): unknown event address")
+    if (identical(params$unknown_cut, "error") && any(!source_known[unknown]))
+      ggchord_stop("geom_cuts(): unknown event address")
     with_recog <- unknown & !is.na(fallback)
-    without_recog <- unknown & is.na(fallback)
+    without_recog <- unknown & !source_known & is.na(fallback)
     if (any(with_recog))
       warning("geom_cuts(): falling back to prepared recognition site for ",
         sum(with_recog), " unknown cut record(s) (tick only)", call. = FALSE)

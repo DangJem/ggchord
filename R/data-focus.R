@@ -162,15 +162,18 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
     source_offset <- out$.source_origin - lower - 1
     keep <- rep(TRUE, nrow(out))
     out$source_cut_status <- out$source_cut_status %||% out$cut_status
+    clipped_any <- rep(FALSE, nrow(out))
     for (column in ggchord_annotation_cut_columns) {
       original <- paste0("source_", column)
       values <- data[[column]][input_rows]
       out[[original]] <- out[[original]] %||% (values + source_offset)
       outside <- which(!is.na(values) & (values < lower | values > upper))
+      if (length(outside)) clipped_any[outside] <- TRUE
       out[[column]] <- values - lower
       out[[column]][outside] <- NA_real_
       if (boundary == "drop") keep[outside] <- FALSE
     }
+    out$cut_clipped <- clipped_any
     out$cut_status <- ggchord_annotation_cut_status(out)
     out <- out[keep, , drop = FALSE]
   }

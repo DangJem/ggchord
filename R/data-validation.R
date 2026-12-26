@@ -90,6 +90,12 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         add("conflicting_topology", "circular and topology disagree",
           which(topology %in% ggchord_sequence_topologies & !is.na(circular) &
             (topology == "circular") != circular), "topology")
+      if ("sequence" %in% names(data) && "length" %in% names(data) &&
+          is.character(data$sequence) && is.numeric(data$length)) {
+        add("length_mismatch", "Declared length disagrees with sequence character count",
+          which(!is.na(data$sequence) & !is.na(data$length) &
+            nchar(data$sequence, type = "chars") != data$length), "length")
+      }
     }
     if (role == "window") {
       add("duplicate_id", "Display instance IDs must be unique",
@@ -123,6 +129,10 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         status <- ggchord_annotation_cut_status(data)
         add("invalid_cut_status", "cut_status must agree with the known interbase positions",
           which(is.na(data$cut_status) | data$cut_status != status), "cut_status")
+      }
+      if ("phase" %in% names(data) && is.numeric(data$phase)) {
+        add("invalid_phase", "CDS phase must be 0, 1, or 2",
+          which(!is.na(data$phase) & !data$phase %in% c(0, 1, 2)), "phase")
       }
     }
   }
@@ -222,6 +232,16 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     }
   }
   link <- role %in% c("point_link", "interval_link")
+  if (enabled("schema") && link && all(c("strand", "strand2", "direction") %in% names(data))) {
+    s1 <- as.character(data$strand); s2 <- as.character(data$strand2)
+    dir <- as.character(data$direction)
+    known_s <- !is.na(s1) & !is.na(s2) & s1 %in% c("+", "-") & s2 %in% c("+", "-")
+    expected <- ifelse(s1 == s2, "same", "reverse")
+    norm_dir <- ifelse(dir == "opposite", "reverse", dir)
+    bad_dir <- known_s & !is.na(norm_dir) & norm_dir %in% c("same", "reverse") & norm_dir != expected
+    add("conflicting_direction", "direction conflicts with strand and strand2",
+      which(bad_dir), "direction")
+  }
   if (enabled("coordinates") && link && "identity_pct" %in% names(data)) {
     values <- data$identity_pct
     if (!is.numeric(values)) add("invalid_identity_pct", "identity_pct must be numeric", column = "identity_pct")
@@ -310,14 +330,22 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     }
     for (key in intersect(c("seq_id", "seq_id2"), names(endpoints))) {
       field <- if (key == "seq_id2" && "seq_unit2" %in% names(data)) "seq_unit2" else "seq_unit"
-      units <- data[[field]]
-      add("invalid_unit", "Sequence units must be bp or aa", which(!is.na(units) &
-        !units %in% c("bp", "aa")), field)
-      expected <- if (is.data.frame(references)) references[["seq_unit"]]
-      if (!is.null(units) && !is.null(expected) && !is.null(reference_matches[[key]])) {
-        unit <- expected[reference_matches[[key]]]
-        add("unit_mismatch", "Observation and reference sequence units disagree",
-          which(!is.na(units) & !is.na(unit) & units != unit), field)
+      if (field %in% names(data)) {
+        units <- data[[field]]
+        add("invalid_unit", "Sequence units must be bp or aa",
+          which(is.na(units) | !units %in% c("bp", "aa")), field)
+        if ("alphabet" %in% names(data) && key == "seq_id") {
+          alpha <- as.character(data$alphabet)
+          exp_u <- ifelse(alpha == "AA", "aa", ifelse(alpha %in% c("DNA", "RNA"), "bp", NA_character_))
+          add("unit_mismatch", "alphabet and seq_unit disagree",
+            which(!is.na(exp_u) & !is.na(units) & units != exp_u), field)
+        }
+        expected <- if (is.data.frame(references)) references[["seq_unit"]]
+        if (!is.null(units) && !is.null(expected) && !is.null(reference_matches[[key]])) {
+          unit <- expected[reference_matches[[key]]]
+          add("unit_mismatch", "Observation and reference sequence units disagree",
+            which(!is.na(units) & !is.na(unit) & units != unit), field)
+        }
       }
     }
   }
@@ -326,6 +354,13 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     if (!is.numeric(rows)) add("invalid_source_row", "Source rows must be numeric", column = ".source_row")
     else add("invalid_source_row", "Source rows must be positive integers",
       which(!is.na(rows) & (!is.finite(rows) | rows < 1 | rows != floor(rows))), ".source_row")
+  }
+  if (enabled("provenance") && "record_key" %in% names(data)) {
+    ev <- attr(data, "ggchord_evidence", exact = TRUE)
+    if (is.data.frame(ev) && "record_key" %in% names(ev)) {
+      add("missing_evidence", "record_key has no matching source evidence entry",
+        which(!is.na(data$record_key) & !data$record_key %in% ev$record_key), "record_key")
+    }
   }
   if (enabled("duplicates") && nrow(data)) {
     keys <- data[setdiff(names(data), c(".source_row", ".source_line", ".source_file",

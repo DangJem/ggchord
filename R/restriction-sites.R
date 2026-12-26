@@ -224,8 +224,8 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
   for (i in 1:4) {
     nm <- paste0("cut_offset_", i)
     out[[nm]] <- as.numeric(out[[nm]])
-    if (any(!is.finite(out[[nm]]))) {
-      ggchord_stop("Restriction cut offsets must contain finite numbers")
+    if (any(!is.finite(out[[nm]]) | out[[nm]] != floor(out[[nm]]))) {
+      ggchord_stop("Restriction cut offsets must contain finite exact integers")
     }
   }
   invisible(lapply(out$motif,ggchord_iupac_regex));out
@@ -403,6 +403,21 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   out$recognition_end <- out$end
   out$cut_top <- out$cut_1
   out$cut_bottom <- out$cut_2
+  # Emit a separate cut event row per cleavage pair for 4-cut enzymes while
+  # keeping the shared match_id and giving each pair its own site_id/feature_id.
+  four_cut <- which(out$ncuts == 4L & (!is.na(out$cut_3) | !is.na(out$cut_4)))
+  if (length(four_cut)) {
+    out$cut_pair <- rep(1L, nrow(out))
+    out$site_id[four_cut] <- paste0(out$match_id[four_cut], ":pair1")
+    pair2 <- out[four_cut, , drop = FALSE]
+    pair2$cut_top <- pair2$cut_3
+    pair2$cut_bottom <- pair2$cut_4
+    pair2$cut_pair <- 2L
+    pair2$site_id <- paste0(pair2$match_id, ":pair2")
+    out <- ggchord_rbind_fill(list(out, pair2))
+    out <- out[order(out$seq_id, out$start, out$match_id, out$cut_pair), , drop = FALSE]
+    rownames(out) <- NULL
+  }
   out$segments <- I(ggchord_segment_search_matches(out$start, out$end, nchar(seqs[match(out$seq_id, ids)])))
   out <- ggchord_search_annotation_table(out, "cut")
   attr(out, "reference_enzyme_profiles") <- reference_profiles

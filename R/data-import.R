@@ -444,6 +444,17 @@ read_gff3_single <- function(file, feature_types = "CDS",
   )
   out$source_strand <- source_strand
   out$feature_id <- vapply(sub$attributes, extract_gff3_attr, character(1), keys = "ID")
+  transl_table <- vapply(sub$attributes, extract_gff3_attr, character(1), keys = "transl_table")
+  if (any(!is.na(transl_table))) {
+    tc <- suppressWarnings(as.numeric(transl_table))
+    if (any(!is.na(transl_table) & (!is.finite(tc) | tc < 1 | tc != floor(tc))))
+      ggchord_stop("read_gff3(): invalid transl_table value in ", file)
+    out$genetic_code <- tc
+  }
+  transl_except <- vapply(sub$attributes, extract_gff3_attr, character(1), keys = "transl_except")
+  if (any(!is.na(transl_except))) out$transl_except <- transl_except
+  slippage <- vapply(sub$attributes, extract_gff3_attr, character(1), keys = "ribosomal_slippage")
+  if (any(!is.na(slippage))) out$ribosomal_slippage <- slippage
   # Split before decoding: an escaped comma is part of one identifier.
   out$parent_ids <- I(lapply(sub$attributes, function(a) {
     parts <- strsplit(a, ";", fixed = TRUE)[[1]]

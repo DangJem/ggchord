@@ -101,9 +101,12 @@ find_kmer_matches <- function(query, subject = NULL, k, alphabet = "DNA",
   starts <- cumsum(as.double(sizes)) - sizes + 1
   qi <- rep.int(seq_along(counts), counts)
   si <- order(key, method = "radix")[sequence(counts, from = starts[group])]
+  unit <- if (identical(alphabet, "AA")) "aa" else "bp"
   result <- data.frame(seq_id = q$seq_id[qi], pos = q$pos[qi],
     seq_id2 = s$seq_id[si], pos2 = s$pos[si], k = rep.int(k, total),
-    direction = s$direction[si], word = q$word[qi], stringsAsFactors = FALSE)
+    direction = s$direction[si], word = q$word[qi],
+    seq_unit = rep.int(unit, total), seq_unit2 = rep.int(unit, total),
+    stringsAsFactors = FALSE)
   attr(result, "ggchord_conversion") <- list(method = "exact indexed linear windows",
     k = k, alphabet = alphabet, strand = strand, step = 1L,
     coordinates = "one-based forward source window starts",
