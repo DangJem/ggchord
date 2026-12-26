@@ -83,16 +83,30 @@ ggchord_character_data <- function(plot) {
     if (is.null(alphabet) && !is.null(layer$ggchord_alphabet)) alphabet <- layer$ggchord_alphabet
     if (is.null(aligned) && !is.null(layer$ggchord_aligned)) aligned <- layer$ggchord_aligned
   }
-  source_data <- if (!is.null(plot$data) && !is_waiver(plot$data) && nrow(plot$data)) plot$data else NULL
-  mapping <- plot$mapping %||% aes()
+  raw_plot_data <- if (!is.null(plot$data) && !is_waiver(plot$data) && nrow(plot$data)) plot$data else NULL
+  plot_mapping <- plot$mapping %||% aes()
+  plot_is_grid <- !is.null(raw_plot_data) && (
+    inherits(raw_plot_data, "ggchord_grid_df") ||
+      all(c("seq_id", "pos", "letter") %in% names(plot_mapping))
+  )
+  source_data <- if (plot_is_grid) raw_plot_data else NULL
+  mapping <- if (plot_is_grid) plot_mapping else aes()
   if (is.null(source_data)) {
     for (layer in char_layers) {
-      if (!is.null(layer$data) && !is_waiver(layer$data) && is.data.frame(layer$data) && nrow(layer$data)) {
-        source_data <- layer$data
+      ld <- layer$data
+      if (is.function(ld)) {
+        ld <- ld(raw_plot_data %||% data.frame())
+      }
+      if (!is.null(ld) && !is_waiver(ld) && is.data.frame(ld) && nrow(ld)) {
+        source_data <- ld
         mapping <- ggchord_character_mapping(layer, plot)
         break
       }
     }
+  }
+  if (is.null(source_data) && !is.null(raw_plot_data)) {
+    source_data <- raw_plot_data
+    mapping <- plot_mapping
   }
   if (is.null(source_data) || !nrow(source_data))
     ggchord_stop("coord_grid(): supply a nonempty cell table in ggchord(data = ...) or geom_grid(data = ...)")
@@ -172,6 +186,13 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
     if (prepared && "row_id" %in% names(data)) as.character(data$row_id) else as.character(mapped$seq_id)
   if ("source_pos" %in% names(mapping)) {
     bio_pos <- mapped$source_pos
+  } else if (prepared && "pos" %in% names(data) &&
+      identical(grid_col, if ("column" %in% names(data)) data$column else grid_col) &&
+      identical(is_gap, if ("is_gap" %in% names(data)) data$is_gap else is_gap) &&
+      identical(row_id, if ("row_id" %in% names(data)) as.character(data$row_id) else row_id)) {
+    # Explicit remappings that preserve the prepared cell coordinates and gaps
+    # must keep the trusted source positions and provenance metadata intact.
+    bio_pos <- data$pos
   } else {
     bio_pos <- rep(NA_real_, nrow(mapped))
     for (rid in unique(row_id)) {
@@ -185,6 +206,10 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
         bio_pos[ord] <- grid_col[ord]
       }
     }
+    if (prepared && "source_verified" %in% names(mapped))
+      mapped$source_verified <- rep(FALSE, nrow(mapped))
+    if (!prepared)
+      mapped$source_scope <- rep("fragment", nrow(mapped))
   }
   mapped$row_id <- row_id
   mapped$column <- grid_col

@@ -66,13 +66,19 @@ ggchord_stat_counts <- function(cells, margin, gap_chars = c("-", ".")) {
   known_alpha <- !is.na(alphabet) && alphabet %in% c("DNA", "RNA", "AA")
   n <- length(keys)
   if (known_alpha) {
-    symbols <- unique(c(ggchord_alphabet_letters(alphabet), gap_chars))
-    index <- match(address, keys) + n * (match(toupper(cells$letter), symbols) - 1L)
+    symbols <- unique(c(ggchord_alphabet_letters(alphabet), toupper(gap_chars)))
+    matched <- match(toupper(cells$letter), symbols)
+    if (anyNA(matched)) {
+      bad <- unique(as.character(cells$letter[is.na(matched)]))
+      ggchord_stop("alignment statistics: character(s) outside declared alphabet and gap_chars: ",
+        paste(bad, collapse = ", "))
+    }
+    index <- match(address, keys) + n * (matched - 1L)
     counts <- matrix(tabulate(index, nbins = n * length(symbols)), nrow = n,
       ncol = length(symbols), dimnames = list(NULL, symbols))
     canonical <- counts[, ggchord_canonical_letters(alphabet), drop = FALSE]
     total <- rowSums(counts)
-    gap_cols <- intersect(gap_chars, colnames(counts))
+    gap_cols <- intersect(toupper(gap_chars), colnames(counts))
     gaps <- if (length(gap_cols)) rowSums(counts[, gap_cols, drop = FALSE]) else integer(n)
     stops <- if (alphabet == "AA") counts[, "*"] else integer(n)
     valid <- rowSums(canonical)

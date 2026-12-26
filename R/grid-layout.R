@@ -6,7 +6,8 @@ ggchord_grid_materialized_layer <- function(layer, data, mapping = layer$mapping
 }
 
 ggchord_grid_reference_claim <- function(layer, cells) {
-  ggchord_reference_claim(ggchord_layer_input_data(layer, cells), layer$ggchord_input_mapping, "geom_seq()")
+  ggchord_reference_claim(ggchord_layer_input_data(layer, cells), layer$ggchord_input_mapping,
+    "geom_seq()", topology = layer$ggchord_params$seq_topology, seq_unit = layer$ggchord_params$seq_unit)
 }
 
 ggchord_grid_bind_annotations <- function(plot) {
@@ -20,6 +21,17 @@ ggchord_grid_bind_annotations <- function(plot) {
 }
 
 ggchord_grid_inputs <- function(plot) {
+  raw_plot_data <- if (!is.null(plot$data) && !is_waiver(plot$data) && nrow(plot$data)) plot$data else NULL
+  # Evaluate any callback-supplied grid character layer once and reuse it for
+  # both domain registration and layer rendering.
+  plot$layers <- lapply(plot$layers, function(layer) {
+    if (ggchord_is_grid_char_layer(layer) && is.function(layer$data)) {
+      evaluated <- layer$data(raw_plot_data %||% data.frame())
+      layer <- ggchord_grid_materialized_layer(layer, evaluated)
+      layer$ggchord_grid_evaluated <- TRUE
+    }
+    layer
+  })
   cells <- ggchord_character_data(plot)
   plot$data <- cells
   plot <- ggchord_cache_render_inputs(plot)
@@ -33,6 +45,8 @@ ggchord_grid_inputs <- function(plot) {
       claim <- ggchord_grid_reference_claim(layer, cells)
       if (!is.null(reference)) ggchord_check_reference_claim(reference, claim, character(), TRUE, "geom_seq()")
       else reference <- claim
+    } else if (!is.null(layer$ggchord_params$seq_topology) || !is.null(layer$ggchord_params$seq_unit)) {
+      # Handled after default reference derivation below.
     }
   }
   if (!is.null(reference)) ggchord_grid_check_reference(cells, reference)
@@ -48,9 +62,19 @@ ggchord_grid_inputs <- function(plot) {
       u <- u[!is.na(u) & nzchar(u)]
       if (length(u)) u[1L] else "bp"
     }, character(1))
-    circ <- vapply(ids, function(id) any(isTRUE(cells$source_circular[cells$seq_id == id])), logical(1))
+    circ <- vapply(ids, function(id) {
+      vals <- cells$source_circular[cells$seq_id == id]
+      if (is.null(vals) || all(is.na(vals))) NA_character_
+      else if (any(!is.na(vals) & vals)) "circular" else "linear"
+    }, character(1))
     reference <- data.frame(seq_id = ids, length = lens, seq_unit = units,
-      topology = ifelse(circ, "circular", "linear"), stringsAsFactors = FALSE)
+      topology = circ, stringsAsFactors = FALSE)
+    for (layer in plot$layers) {
+      if (!identical(layer$ggchord_type, "seq") || !is.null(layer$ggchord_input_data)) next
+      reference <- ggchord_apply_seq_metadata(reference, layer$ggchord_params$seq_topology, "topology", "geom_seq()")
+      reference <- ggchord_apply_seq_metadata(reference, layer$ggchord_params$seq_unit, "seq_unit", "geom_seq()")
+    }
+    reference$topology[is.na(reference$topology)] <- "linear"
   }
   plot$ggchord$data$seq_data <- reference
   plot <- ggchord_grid_bind_annotations(plot)
@@ -80,11 +104,17 @@ ggchord_grid_inputs <- function(plot) {
     if (is_waiver(layer$data)) return(layer)
     lgaps <- layer$ggchord_gap_chars %||% plot_gaps
     lalpha <- layer$ggchord_alphabet %||% plot_alpha
-    mapped <- ggchord_character_table(layer$layer_data(cells),
+    raw_layer_data <- if (isTRUE(layer$ggchord_grid_evaluated)) layer$data else layer$layer_data(cells)
+    mapped <- ggchord_character_table(raw_layer_data,
       ggchord_character_mapping(layer, plot), "geom_grid()",
       alphabet = lalpha, gap_chars = lgaps, aligned = layer$ggchord_aligned)
     d <- check_cells(mapped, "geom_grid()", gap_chars = lgaps)
-    ggchord_grid_materialized_layer(layer, d)
+    if (isTRUE(layer$ggchord_grid_evaluated)) {
+      layer$data <- d
+      layer
+    } else {
+      ggchord_grid_materialized_layer(layer, d)
+    }
   })
   plot <- ggchord_register_layers(plot)
   plot$scales <- plot$scales$clone()
@@ -128,8 +158,16 @@ ggchord_grid_inputs <- function(plot) {
     } else if (!is_waiver(layer$data)) {
       data <- ggchord_character_table(data, mapping,
         if (consensus) "geom_consensus()" else "geom_logo()",
-        alphabet = lalpha, gap_chars = lgaps, aligned = TRUE)
+        alphabet = lalpha, gap_chars = lgaps,
+        aligned = if (consensus) layer$ggchord_aligned else TRUE)
       data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()", gap_chars = lgaps)
+    }
+    unaligned_grid <- !frequency &&
+      identical(attr(data, "ggchord_conversion", exact = TRUE)$format, "unaligned characters") &&
+      !"alignment_id" %in% names(data)
+    if (unaligned_grid && (!consensus || !isFALSE(layer$ggchord_aligned))) {
+      caller <- if (consensus) "geom_consensus()" else "geom_logo()"
+      ggchord_stop(caller, ": input is explicitly unaligned (as_ggchord_grid()); use as_ggchord_alignment() or pass aligned = FALSE for exploratory column summaries")
     }
     data <- if (consensus) ggchord_grid_consensus_data(data, gap_chars = lgaps) else
       ggchord_grid_logo_data(data, layer$grid_logo$method, layer$grid_logo$correction,

@@ -138,6 +138,12 @@ as_ggchord_alignment <- function(sequences, alphabet = NULL, source_data = NULL,
   }
   if (circular && (anyNA(source_length) || any(source_length < 1 | metadata$start > source_length)))
     ggchord_stop(caller, ": circular source_data requires exact full source_length (or full sequence) and start within it")
+  known_len <- which(!is.na(source_length))
+  if (length(known_len) > 1L) {
+    first_len <- known_len[match(as.character(metadata$seq_id[known_len]), as.character(metadata$seq_id[known_len]))]
+    if (any(source_length[known_len] != source_length[first_len]))
+      ggchord_stop(caller, ": conflicting source_length declarations for one source sequence")
+  }
   if (circular) metadata$source_length <- source_length
   gaps <- lapply(gregexpr("[-.]", strings), function(at)
     if (at[1L] < 0L) integer() else as.integer(at))
