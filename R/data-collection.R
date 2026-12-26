@@ -228,6 +228,8 @@ data_report <- function(x, sections = NULL) {
         pos <- match(x$record_key, result$lineage$record_key)
         if (!anyNA(pos)) {
           result$lineage <- result$lineage[pos, , drop = FALSE]
+          if ("output_row" %in% names(result$lineage))
+            result$lineage$output_row <- seq_len(nrow(result$lineage))
           rownames(result$lineage) <- NULL
         }
       } else if (is.data.frame(result$lineage) && nrow(result$lineage) == nrow(x)) {

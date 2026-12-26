@@ -265,6 +265,9 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
     table$source_start <- table$.source_start
     table$source_end <- table$.source_end
     attr(table, "ggchord_import") <- ggchord_annotation_import(features)
+    if (!is.null(ev <- attr(features, "ggchord_evidence", exact = TRUE)))
+      attr(table, "ggchord_evidence") <- ev
+    table <- ggchord_record_table(table, "focus_ggchord_data")
     out$features[[name]] <- table
     lineage[[path]] <- scoped$report
   }

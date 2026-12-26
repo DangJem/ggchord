@@ -9,6 +9,18 @@
   S7::method(`+`, list(GGChordFusion, S7::class_any)) <- ggchord_fusion_plus
   S7::method(update_ggplot, list(S7::class_data.frame, GGChordPlot)) <- ggchord_replace_data
 
+  # Register optional dplyr reconstruction so filter()/slice()/select() trim
+  # ggchord_evidence and downgrade when record_key is dropped (zero hard dep).
+  register_dplyr <- function(...) {
+    registerS3method("dplyr_reconstruct", "ggchord_table", ggchord_dplyr_reconstruct,
+      envir = asNamespace("dplyr"))
+  }
+  if (isNamespaceLoaded("dplyr")) {
+    register_dplyr()
+  } else {
+    setHook(packageEvent("dplyr", "onLoad"), register_dplyr)
+  }
+
   # Theme elements affect annotations. Data-dependent styles remain scales.
   ggplot2::register_theme_elements(
     ggchord.axis.line = element_line(),

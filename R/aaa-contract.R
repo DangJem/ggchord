@@ -165,11 +165,18 @@ ggchord_preserve_table_class <- function(out, source) {
   out
 }
 
-#' @export
-`[.ggchord_table` <- function(x, i, j, drop = if (missing(i)) TRUE else length(j) == 1) {
-  out <- NextMethod()
+ggchord_trim_table_attributes <- function(out, template) {
   if (!is.data.frame(out)) return(out)
-  ev <- attr(x, "ggchord_evidence", exact = TRUE)
+  ev <- attr(template, "ggchord_evidence", exact = TRUE)
+  rep_attr <- attr(template, "ggchord_data_report", exact = TRUE)
+  if (!"record_key" %in% names(out) && "record_key" %in% names(template)) {
+    # Dropping record_key breaks table-level provenance; downgrade to plain df.
+    drop_cls <- c(unique(unname(ggchord_canonical_classes)), "ggchord_table")
+    class(out) <- setdiff(class(out), drop_cls)
+    attr(out, "ggchord_evidence") <- NULL
+    attr(out, "ggchord_data_report") <- NULL
+    return(out)
+  }
   if (is.data.frame(ev) && "record_key" %in% names(ev) && "record_key" %in% names(out)) {
     idx <- unique(match(out$record_key, ev$record_key))
     idx <- idx[!is.na(idx)]
@@ -177,13 +184,13 @@ ggchord_preserve_table_class <- function(out, source) {
     rownames(trimmed) <- NULL
     attr(out, "ggchord_evidence") <- trimmed
   }
-  rep_attr <- attr(x, "ggchord_data_report", exact = TRUE)
   if (is.list(rep_attr) && is.data.frame(rep_attr$lineage)) {
     lin <- rep_attr$lineage
     if ("record_key" %in% names(lin) && "record_key" %in% names(out)) {
       pos <- match(out$record_key, lin$record_key)
       if (!anyNA(pos)) {
         lin <- lin[pos, , drop = FALSE]
+        if ("output_row" %in% names(lin)) lin$output_row <- seq_len(nrow(lin))
         rownames(lin) <- NULL
         rep_attr$lineage <- lin
       }
@@ -191,4 +198,17 @@ ggchord_preserve_table_class <- function(out, source) {
     attr(out, "ggchord_data_report") <- rep_attr
   }
   out
+}
+
+ggchord_dplyr_reconstruct <- function(data, template) {
+  out <- ggchord_trim_table_attributes(data, template)
+  if (is.data.frame(out) && "record_key" %in% names(out))
+    out <- ggchord_preserve_table_class(out, template)
+  out
+}
+
+#' @export
+`[.ggchord_table` <- function(x, i, j, drop = if (missing(i)) TRUE else length(j) == 1) {
+  out <- NextMethod()
+  ggchord_trim_table_attributes(out, x)
 }

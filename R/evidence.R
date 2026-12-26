@@ -31,9 +31,11 @@ ggchord_record_evidence <- function(x, operation) {
 ggchord_evidence_rows <- function(x, strict = TRUE) {
   evidence <- attr(x, "ggchord_evidence", exact = TRUE)
   if (is.null(evidence) || is.null(x[["record_key"]])) return(NULL)
-  rows <- match(x$record_key, evidence$record_key)
-  if (anyNA(rows) && strict) ggchord_stop("data_report(): unrecognized record_key")
-  if (all(is.na(rows))) return(NULL)
+  keys <- x$record_key
+  rows <- match(keys, evidence$record_key)
+  bad <- is.na(rows) & !is.na(keys)
+  if (any(bad) && strict) ggchord_stop("data_report(): unrecognized record_key")
+  if (all(is.na(rows)) && !anyNA(keys)) return(NULL)
   out <- evidence[rows, , drop = FALSE]
   rownames(out) <- NULL
   out
@@ -50,13 +52,14 @@ ggchord_record_table <- function(x, operation) {
   }
   evidence <- ggchord_record_evidence(x, operation)
   if (!is.null(previous)) {
-    original <- setdiff(names(previous), c("record_key", "operation"))
+    # Only compare against immutable canonical columns; never recurse over
+    # derived_* or operation metadata emitted by prior conversions.
+    meta_cols <- c("record_key", "operation", "previous_operation", "parent_record")
+    original <- setdiff(names(previous)[!startsWith(names(previous), "derived_")], meta_cols)
     for (field in original) {
       if (!field %in% names(evidence)) {
         evidence[[field]] <- previous[[field]]
       } else if (!identical(previous[[field]], evidence[[field]])) {
-        # Preserve the immutable original fact under its canonical field name;
-        # record any post-preparation modification separately as derived.
         evidence[[paste0("derived_", field)]] <- evidence[[field]]
         evidence[[field]] <- previous[[field]]
       }
