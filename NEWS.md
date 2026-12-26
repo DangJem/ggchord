@@ -12,9 +12,17 @@
 - Preserve trusted Grid/Alignment provenance and statistics:
   explicit remappings that keep cell coordinates and gaps retain verified
   source positions (`API-02`/`F01`); plain Grid tables without explicit
-  `source_pos` mark `source_scope = "fragment"` (`F02`); `geom_consensus()`
-  and `geom_logo()` reject explicitly unaligned `as_ggchord_grid()` tables
-  by default unless `aligned = FALSE` is specified for consensus (`F03`);
+  `source_pos` mark `source_scope = "fragment"` (`F02`) and strip injected
+  unmapped provenance columns; remappings on prepared Grid tables invalidate
+  `source_verified` whenever biological identity fields change (and drop stale
+  `source_length`/`source_circular` if `seq_id` changes, `R01`); local waiver
+  Grid layers with explicit positional overrides validate against the declared
+  domain (`R07`); `geom_consensus()` rejects explicitly unaligned
+  `as_ggchord_grid()` tables unless `aligned = FALSE` is specified, while
+  `geom_logo()` (which has no `aligned` argument) directs callers to
+  `as_ggchord_alignment()` or a precomputed frequency table (`F03`);
+  `stat_link_density()` no longer fails on unmapped source columns sharing
+  computed field names such as `density` (`R08`);
   `geom_grid()` supports callback data evaluated once and no longer fails
   when an unrelated non-grid plot table is present (`API-05`); circular
   `source_circular` and `geom_seq(topology = ...)` metadata propagate into
@@ -28,7 +36,8 @@
   `deduplicate_ggchord_links()` while retaining original endpoints (`F16`).
 - Harden file readers and biological validation: literal existing filenames
   containing wildcard characters take precedence over glob expansion (`Q01`);
-  uncompressed text and FASTA readers reject embedded `NUL` bytes (`Q02`);
+  text and FASTA readers (including streamed gzip/BGZF decompression) reject
+  embedded `NUL` bytes (`Q02`/`R03`);
   `read_vcf()` rejects truncated records with fewer than 8 tab-separated
   columns (`Q03`); `read_blast()` checks endpoints against declared `qlen`/
   `slen` (`F15`); `read_gff3()` rejects intervals exceeding `##sequence-region`
@@ -36,30 +45,41 @@
   `transl_table`, `transl_except`, and `ribosomal_slippage` metadata (`F04`);
   `read_fasta_lengths(..., keep_sequence = TRUE)` validates sequence
   characters against `seq_unit` (`F18`).
-- `find_restriction_sites()` rejects fractional cut offsets (`F19`) and emits
-  a separate event row for each cleavage pair of 4-cut enzymes sharing
-  `match_id` with distinct `site_id` (`F05`); known cuts clipped outside a
+- `find_restriction_sites()` rejects fractional cut offsets (`F19`), always
+  emits both `:pair1` and `:pair2` event rows for 4-cut enzymes sharing
+  `match_id` with distinct `site_id`, and marks out-of-bounds second pairs with
+  `cut_out_of_bounds = TRUE` / `cut_status = "unknown"` without falling back to
+  the recognition site center (`F05`/`R06`); known cuts clipped outside a
   focus window carry `cut_clipped = TRUE` and no longer fall back to the
   recognition site center (`F06`); `find_kmer_matches()` propagates
   `seq_unit`/`seq_unit2` (`F08`); composite feature `segments` validate
-  matching `seq_id`, `seq_unit`, and `strand` (`F09`);
+  matching `seq_id`, `seq_unit`, and `strand` in both converters and
+  `stat_coverage()` (`F09`/`R02`);
   `validate_ggchord_data()` detects sequence length mismatches, `NA` units,
   alphabet/unit conflicts, `strand`/`strand2`/`direction` contradictions,
   invalid CDS phases, and missing `record_key` evidence (`F07`).
 - Preserve immutable original evidence fields on re-conversion while recording
-  post-preparation edits as `derived_*` (`F10`); keep `record_key` aligned
-  with `input_row` when reordering `focus_ggchord_track()` results (`F11`);
-  export `[.ggchord_table` to trim `ggchord_evidence` and align keyed
-  lineage on subsetting (`Q04`); recursively compact nested reports inside
-  `ggchord_data()` (`Q05`).
+  post-preparation edits as single-level `derived_*` fields without recursive
+  `derived_derived_*` nesting (`F10`/`R04`); assign distinct derived
+  `record_key`s sharing `parent_record` for overlapping `focus_ggchord_data()`
+  windows (`F12`); keep `record_key` aligned with `input_row` and renumbered
+  `output_row` when reordering `focus_ggchord_track()` results (`F11`);
+  export `[.ggchord_table` to trim `ggchord_evidence`, align keyed lineage,
+  and downgrade tables that drop `record_key` (`Q04`/`R05`), plus conditional
+  `dplyr_reconstruct.ggchord_table` registration when `dplyr` is loaded;
+  recursively compact nested reports inside `ggchord_data()` (`Q05`).
 - Share panel-level label repulsion across independent `coord_grid()` label
-  layers (`AR-04`); fix nested `ggchord_fusion()` + `coord_dotplot()` panel
-  alignment (`AR-02`); evaluate callback data once in direct
-  `map_ggchord_position()` queries (`AR-03`); distinguish `clipped` from
-  `out_of_range` in position queries (`AR-08`) and avoid spurious
-  `geometry_not_converged` warnings when `geometry_metric_status ==
-  "not_required"`; propagate global `guides()` and `labs()` to `scale_for()`
-  scopes when the local scale omits explicit `guide` or `name` (`API-08`).
+  layers using device-measured text bounds when a graphics device is active,
+  recording `hidden_overlap` and `overflow` diagnostics in `diagnose_ggchord()`
+  (`AR-04`/`AR-05`); fix nested `ggchord_fusion()` + `coord_dotplot()` panel
+  alignment (`AR-02`) and report `geometry_metric_status = "not_required"` /
+  `converged = NA` for non-physical panels so `diagnose_ggchord()` does not emit
+  false `geometry_not_converged` warnings (`R09`); evaluate callback data once
+  in direct `map_ggchord_position()` queries (`AR-03`); distinguish `clipped`
+  from `out_of_range` in position queries (`AR-08`); propagate global `guides()`
+  and `labs()` to `scale_for()` scopes when the local scale omits explicit
+  `guide` or `name`, clearing consumed labels/guides when no un-scoped layer
+  shares them (`API-08`).
 
 ## Performance and memory
 
@@ -82,6 +102,15 @@
   `ggchord_attach_input_columns()`, falling back safely to all columns for
   dynamic `.data[[var]]` subscripts (`A3`). For 100 genes with 0/20/100
   unused numeric columns, `layer_geometry` stays flat at `1.743 MiB`.
+- Cache render-local role mappings in `ggchord_cache_render_inputs()` so each
+  layer evaluates `aes()` role expressions once per top-level build/measure/
+  fusion leaf across refinement and `guides = "collect"` passes (`R10`/`AR-07`:
+  `measure_ggchord_layout()` drops from 2 to 1 evaluation; dual-leaf
+  `ggchord_fusion(guides = "collect")` drops from 6 to 2 evaluations).
+- Round 2 final verification (`round2-final`, Apple M5, R 4.6.0, ggplot2 4.0.3,
+  8x6 in PDF) preserved all Round 1 speed and memory gains: `C60` `1.384 s`
+  (`638.99 MB`), `L60` `1.061 s` (`430.44 MB`), `P60` `0.461 s` (`146.40 MB`),
+  and `G100/G300/G600` builds `0.209 / 0.507 / 0.925 s`.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
