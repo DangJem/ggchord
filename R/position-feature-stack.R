@@ -378,6 +378,33 @@ ggchord_body_footprint <- function(parts, units, project = identity) {
   })
 }
 
+ggchord_body_footprint_bbox <- function(fp) {
+  if (!length(fp)) return(c(Inf, -Inf, Inf, -Inf))
+  b <- fp[[1L]]$bounds
+  if (length(fp) > 1L) {
+    for (k in 2L:length(fp)) {
+      bk <- fp[[k]]$bounds
+      if (bk[1L] < b[1L]) b[1L] <- bk[1L]
+      if (bk[2L] > b[2L]) b[2L] <- bk[2L]
+      if (bk[3L] < b[3L]) b[3L] <- bk[3L]
+      if (bk[4L] > b[4L]) b[4L] <- bk[4L]
+    }
+  }
+  b
+}
+
+ggchord_body_local_footprint <- function(unit, center, ref) {
+  units <- ref$units
+  key <- sprintf("fp:%.17g:%.17g:%.17g", center, units[1L], units[2L])
+  if (!is.null(unit$contour_cache) && exists(key, envir = unit$contour_cache, inherits = FALSE)) {
+    return(get(key, envir = unit$contour_cache, inherits = FALSE))
+  }
+  fp <- ggchord_body_footprint(ggchord_body_native_contours(unit, center, ref), units)
+  attr(fp, "bbox") <- ggchord_body_footprint_bbox(fp)
+  if (!is.null(unit$contour_cache)) assign(key, fp, envir = unit$contour_cache)
+  fp
+}
+
 ggchord_body_bbox_overlap <- function(a, b) {
   a[1L] < b[2L] - 1e-8 && a[2L] > b[1L] + 1e-8 &&
     a[3L] < b[4L] - 1e-8 && a[4L] > b[3L] + 1e-8
@@ -435,9 +462,20 @@ ggchord_body_footprints_overlap <- function(a, b, clearance = 0) {
     logical(1), a = x, clearance = clearance)), logical(1)))
 }
 
-ggchord_body_local_overlap <- function(unit, center, other, ref, clearance = 0) {
-  uv <- ggchord_body_footprint(ggchord_body_native_contours(unit, center, ref), ref$units)
-  ov <- ggchord_body_footprint(ggchord_body_native_contours(other, other$center, ref), ref$units)
+ggchord_body_local_overlap <- function(unit, center, other, ref, clearance = 0,
+    uv = NULL, ov = NULL) {
+  if (is.null(uv)) uv <- ggchord_body_local_footprint(unit, center, ref)
+  if (is.null(ov)) ov <- ggchord_body_local_footprint(other, other$center, ref)
+  ub <- attr(uv, "bbox", exact = TRUE)
+  ob <- attr(ov, "bbox", exact = TRUE)
+  if (!is.null(ub) && !is.null(ob)) {
+    if (ub[1L] - clearance >= ob[2L] - 1e-8 ||
+        ub[2L] + clearance <= ob[1L] + 1e-8 ||
+        ub[3L] - clearance >= ob[4L] - 1e-8 ||
+        ub[4L] + clearance <= ob[3L] + 1e-8) {
+      return(FALSE)
+    }
+  }
   ggchord_body_footprints_overlap(uv, ov, clearance)
 }
 
@@ -552,10 +590,28 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
   pitch <- 2 * width + settings$lane_gap
   if (pitch <= 0) pitch <- 1e-6
   region <- settings$body_region %||% "unconstrained"
-  occupied_here <- list()
+  n_units <- length(units)
+  occupied_here <- vector("list", n_units)
+  oh_xmin <- numeric(n_units); oh_xmax <- numeric(n_units)
+  oh_ymin <- numeric(n_units); oh_ymax <- numeric(n_units)
+  oh_lane <- integer(n_units); oh_center <- numeric(n_units); oh_half <- numeric(n_units)
+  oh_fp <- vector("list", n_units)
+  n_oh <- 0L
+  n_occ <- length(occupied)
+  if (n_occ) {
+    occ_fp <- lapply(occupied, function(other)
+      other$footprint %||% ggchord_body_local_footprint(other, other$center, ref))
+    occ_bb <- vapply(occ_fp, function(fp) attr(fp, "bbox", exact = TRUE) %||%
+      ggchord_body_footprint_bbox(fp), numeric(4L))
+    occ_center <- vapply(occupied, `[[`, numeric(1L), "center")
+    occ_half <- vapply(occupied, `[[`, numeric(1L), "half")
+  }
+  use_geometry <- identical(settings$collision, "geometry") && isTRUE(settings$padding == 0)
+  compact_false <- identical(settings$compact, FALSE)
+  lane_gap <- settings$lane_gap
   order <- ggchord_body_order(units, settings$order == "priority")
   order <- c(intersect(order, hard), setdiff(order, hard))
-  limit <- max(floors + length(units), pins[hard] + length(units),
+  limit <- max(floors + n_units, pins[hard] + n_units,
     category_capacity %||% 0)
   # Keep gaps left by pinned lanes without materializing all empty slots.
   budget <- min(settings$max_lanes, limit)
@@ -587,41 +643,102 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
       fixed <- tracks
       legal <- ggchord_body_fit(unit, center, ref, edge, central, fixed, region,
         settings$clearance, side)
-      if (legal && length(occupied)) {
-        legal <- !any(vapply(occupied, function(other) {
-          if (unit$half + other$half <= abs(center - other$center) + 1e-8) return(FALSE)
-          ggchord_body_local_overlap(unit, center, other, ref)
-        }, logical(1)))
+      uv <- NULL
+      uv_bbox <- NULL
+      if (legal && (n_occ || (overlap != "keep" && n_oh && use_geometry))) {
+        uv <- ggchord_body_local_footprint(unit, center, ref)
+        uv_bbox <- attr(uv, "bbox", exact = TRUE)
+      }
+      if (legal && n_occ) {
+        cand <- which(unit$half + occ_half > abs(center - occ_center) + 1e-8 &
+          uv_bbox[1L] < occ_bb[2L, ] - 1e-8 & uv_bbox[2L] > occ_bb[1L, ] + 1e-8 &
+          uv_bbox[3L] < occ_bb[4L, ] - 1e-8 & uv_bbox[4L] > occ_bb[3L, ] + 1e-8)
+        for (j in cand) {
+          if (ggchord_body_footprints_overlap(uv, occ_fp[[j]], 0)) {
+            legal <- FALSE
+            break
+          }
+        }
       }
       parts <- if (legal) ggchord_body_parts(unit, ref, settings$collision,
         center, settings$padding, ref$metric) else NULL
-      collision <- if (!legal || overlap == "keep") FALSE else any(vapply(
-        occupied_here, function(other) {
-          if (identical(settings$compact, FALSE) && lane == other$lane) return(TRUE)
-          gap <- if (lane == other$lane) 0 else settings$lane_gap
-          if (lane != other$lane) {
-            if (abs(center - other$center) >= unit$half + other$half + gap - 1e-8)
-              return(FALSE)
-            if (gap > 0 && ggchord_body_local_overlap(unit, center, other, ref,
-                clearance = gap)) return(TRUE)
+      collision <- FALSE
+      if (legal && overlap != "keep" && n_oh) {
+        idx_oh <- seq_len(n_oh)
+        if (compact_false && any(oh_lane[idx_oh] == lane)) {
+          collision <- TRUE
+        } else if (use_geometry) {
+          same <- oh_lane[idx_oh] == lane
+          same_cand <- which(same &
+            uv_bbox[1L] < oh_xmax[idx_oh] - 1e-8 & uv_bbox[2L] > oh_xmin[idx_oh] + 1e-8 &
+            uv_bbox[3L] < oh_ymax[idx_oh] - 1e-8 & uv_bbox[4L] > oh_ymin[idx_oh] + 1e-8)
+          for (j in same_cand) {
+            if (ggchord_body_footprints_overlap(uv, oh_fp[[j]], 0)) {
+              collision <- TRUE
+              break
+            }
           }
-          if (settings$collision == "geometry" && settings$padding == 0)
-            return(ggchord_body_local_overlap(unit, center, other, ref))
-          ggchord_body_overlap(parts, other$parts)
-        }, logical(1)))
+          if (!collision) {
+            diff_cand <- which(!same &
+              abs(center - oh_center[idx_oh]) < unit$half + oh_half[idx_oh] + lane_gap - 1e-8 &
+              uv_bbox[1L] - lane_gap < oh_xmax[idx_oh] - 1e-8 & uv_bbox[2L] + lane_gap > oh_xmin[idx_oh] + 1e-8 &
+              uv_bbox[3L] - lane_gap < oh_ymax[idx_oh] - 1e-8 & uv_bbox[4L] + lane_gap > oh_ymin[idx_oh] + 1e-8)
+            for (j in diff_cand) {
+              if ((lane_gap > 0 && ggchord_body_footprints_overlap(uv, oh_fp[[j]], lane_gap)) ||
+                  ggchord_body_footprints_overlap(uv, oh_fp[[j]], 0)) {
+                collision <- TRUE
+                break
+              }
+            }
+          }
+        } else {
+          if (is.null(uv)) {
+            uv <- ggchord_body_local_footprint(unit, center, ref)
+            uv_bbox <- attr(uv, "bbox", exact = TRUE)
+          }
+          for (j in idx_oh) {
+            other <- occupied_here[[j]]
+            gap <- if (lane == oh_lane[j]) 0 else lane_gap
+            if (lane != oh_lane[j]) {
+              if (abs(center - oh_center[j]) >= unit$half + oh_half[j] + gap - 1e-8) next
+              if (gap > 0 && ggchord_body_local_overlap(unit, center, other, ref,
+                  clearance = gap, uv = uv, ov = oh_fp[[j]])) {
+                collision <- TRUE
+                break
+              }
+            }
+            if (ggchord_body_overlap(parts, other$parts)) {
+              collision <- TRUE
+              break
+            }
+          }
+        }
+      }
       if (legal && !collision) break
       if (!is.na(preferred)) ggchord_body_error(unit, "pinned lane conflicts with a body or hard boundary")
       if (direction < 0 && ref$circle && center - unit$half + ref$radius <= central$circle_mm)
         ggchord_body_error(unit, "body cannot fit inside the available circular region")
       lane <- lane + 1
     }
+    if (is.null(uv)) {
+      uv <- ggchord_body_local_footprint(unit, center, ref)
+      uv_bbox <- attr(uv, "bbox", exact = TRUE)
+    }
     unit$lane <- as.integer(lane)
     unit$center <- center
     unit$parts <- parts
+    unit$footprint <- uv
     unit$actual_parts <- ggchord_body_parts(unit, ref, "geometry", center, 0, ref$metric)
     unit$region <- region
     units[[i]] <- unit
-    occupied_here[[length(occupied_here) + 1L]] <- unit
+    n_oh <- n_oh + 1L
+    occupied_here[[n_oh]] <- unit
+    oh_xmin[n_oh] <- uv_bbox[1L]; oh_xmax[n_oh] <- uv_bbox[2L]
+    oh_ymin[n_oh] <- uv_bbox[3L]; oh_ymax[n_oh] <- uv_bbox[4L]
+    oh_lane[n_oh] <- as.integer(lane)
+    oh_center[n_oh] <- center
+    oh_half[n_oh] <- unit$half
+    oh_fp[[n_oh]] <- uv
   }
   units
 }
