@@ -153,7 +153,8 @@ ggchord_cache_render_inputs <- function(plot, prepare_residues = FALSE) {
       is.null(layer$ggchord_params$source_stat_cache)
     cache_link <- !is.null(layer$ggchord_params$link_stat) &&
       is.null(layer$ggchord_params$link_stat_cache)
-    if (!cache_reader && !cache_stat && !cache_link) next
+    cache_roles <- is.null(layer$ggchord_params$role_map_cache)
+    if (!cache_reader && !cache_stat && !cache_link && !cache_roles) next
     copy <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)
     if (cache_reader) {
       once <- ggchord_render_data_once(reader)
@@ -162,6 +163,7 @@ ggchord_cache_render_inputs <- function(plot, prepare_residues = FALSE) {
     }
     if (cache_stat) copy$ggchord_params$source_stat_cache <- new.env(parent = emptyenv())
     if (cache_link) copy$ggchord_params$link_stat_cache <- new.env(parent = emptyenv())
+    if (cache_roles) copy$ggchord_params$role_map_cache <- new.env(parent = emptyenv())
     plot$layers[[i]] <- copy
   }
   plot
@@ -552,11 +554,29 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
       (!length(fixed_group) %in% c(1L, nrow(data)) || anyNA(fixed_group)))
     ggchord_stop(ggchord_layer_input_context(lyr),
       ": group must be non-missing and scalar or supply one value per input row")
-  controls <- ggchord_position_input_mappings(lyr, mapping, data)
   roles <- setdiff(intersect(lyr$ggchord_role_aes %||% character(0), names(mapping)),
     ggchord_position_controls)
   input <- data
-  data <- ggchord_map_roles(input, mapping, roles, ggchord_layer_input_context(lyr))
+  pos_obj <- lyr$ggchord_params$feature_position %||% lyr$position
+  role_cache <- lyr$ggchord_params$role_map_cache
+  cached <- if (!is.null(role_cache)) role_cache$entry else NULL
+  if (!is.null(cached) &&
+      identical(cached$input, input) &&
+      identical(cached$mapping, mapping) &&
+      identical(cached$roles, roles) &&
+      identical(cached$pos_obj, pos_obj)) {
+    controls <- cached$controls
+    data <- cached$data
+  } else {
+    controls <- ggchord_position_input_mappings(lyr, mapping, data)
+    data <- ggchord_map_roles(input, mapping, roles, ggchord_layer_input_context(lyr))
+    if (!is.null(role_cache)) {
+      role_cache$entry <- list(
+        input = input, mapping = mapping, roles = roles,
+        pos_obj = pos_obj, controls = controls, data = data
+      )
+    }
+  }
   fields <- intersect(names(controls$data), ggchord_position_controls)
   data[intersect(names(data), ggchord_position_controls)] <- NULL
   data[fields] <- controls$data[fields]
