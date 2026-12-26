@@ -144,7 +144,6 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   }
   if (!inherits(plot$coordinates, "CoordGrid")) {
     ggchord_required_mapping(mapping, if (coverage) ggchord_slots$stat_coverage else c("seq_id", "pos"), caller)
-    if (coverage) raw <- ggchord_map_roles(raw, mapping, c("start", "end"), caller)
   }
   if (!coverage && "pos" %in% names(mapping)) {
     if ("x" %in% names(mapping)) ggchord_stop("geom_track(): map pos rather than x")
@@ -152,9 +151,10 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     mapping$pos <- NULL
   }
   native_roles <- setdiff(names(mapping), c("seq_id", "group", if (coverage) c("start", "end")))
+  raw_orig <- raw
   reference_data <- raw
   if ("seq_id" %in% names(mapping)) {
-    ids <- ggchord_eval_input_mapping("seq_id", mapping$seq_id, raw, caller)
+    ids <- ggchord_eval_input_mapping("seq_id", mapping$seq_id, raw_orig, caller)
     if (!length(ids) %in% c(1L, nrow(raw)))
       ggchord_stop("geom_track(): mapped seq_id must be scalar or supply one accession per input row")
     reference_data$seq_id <- rep_len(ids, nrow(raw))
@@ -281,13 +281,20 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   }
   if (coverage && nrow(raw) && !is.null(raw$segments)) {
     seg_check <- data.frame(
-      seq_id = raw$seq_id,
+      seq_id = as.character(reference_data$seq_id),
       start = raw$.coverage_start,
       end = raw$.coverage_end,
       stringsAsFactors = FALSE
     )
     seg_check$segments <- raw$segments
-    if ("seq_unit" %in% names(raw)) seg_check$seq_unit <- raw$seq_unit
+    ref_unit <- if ("seq_unit" %in% names(sequences)) as.character(sequences$seq_unit[reference_index]) else NULL
+    if ("seq_unit" %in% names(raw)) {
+      seg_check$seq_unit <- if (!is.null(ref_unit)) {
+        ifelse(is.na(raw$seq_unit), ref_unit, as.character(raw$seq_unit))
+      } else as.character(raw$seq_unit)
+    } else if (!is.null(ref_unit)) {
+      seg_check$seq_unit <- ref_unit
+    }
     if ("strand" %in% names(raw)) seg_check$strand <- raw$strand
     ggchord_validate_feature_segments(seg_check, "stat_coverage()")
     expanded <- lapply(seq_len(nrow(raw)), function(i) {
@@ -303,6 +310,10 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       result
     })
     start_aes$data <- ggchord_rbind_fill(expanded)
+    present_domains <- if (is.data.frame(start_aes$data) && nrow(start_aes$data)) {
+      unique(start_aes$data$.track_domain)
+    } else integer()
+    domains <- domains[domains$.track_domain %in% present_domains, , drop = FALSE]
   }
   if (coverage && implicit_group && !identical(params$empty_domain, "drop")) {
     reference_members <- ggchord_facet_stat_input(sequences, plot, layer)

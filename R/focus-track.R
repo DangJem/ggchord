@@ -74,7 +74,8 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
       i <- lineage[j]
       w <- hits$window[j]
       piece <- ggchord_focus_nested_intervals(parts[[i]],
-        windows$.focus_start[w], windows$.focus_end[w], source$origin[at[i]], caller)
+        windows$.focus_start[w], windows$.focus_end[w], source$origin[at[i]], caller,
+        seq_id = windows$.output_accver[w])
       keep[j] <- nrow(piece) > 0L && (is.null(piece[["segment_type"]]) ||
         any(!piece[["segment_type"]] %in% "gap"))
       projected[[j]] <- piece

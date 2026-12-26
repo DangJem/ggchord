@@ -104,7 +104,8 @@ ggchord_focus_points <- function(value, lo, hi) {
 }
 
 ggchord_focus_nested_intervals <- function(data, lo, hi, origin, caller,
-                                           point_column = NULL, index_segments = FALSE) {
+                                           point_column = NULL, index_segments = FALSE,
+                                           seq_id = NULL) {
   if (is.null(data) || (is.data.frame(data) && !nrow(data))) return(data)
   if (!is.data.frame(data) || !all(c("start", "end") %in% names(data)) ||
       !is.numeric(data$start) || !is.numeric(data$end) ||
@@ -115,6 +116,10 @@ ggchord_focus_nested_intervals <- function(data, lo, hi, origin, caller,
   lower <- pmin(a, b); upper <- pmax(a, b)
   keep <- upper >= lo & lower <= hi
   out <- as.data.frame(data[keep, , drop = FALSE], stringsAsFactors = FALSE)
+  if (!is.null(seq_id) && "seq_id" %in% names(out) && nrow(out)) {
+    if (!".source_seq_id" %in% names(out)) out$.source_seq_id <- as.character(out$seq_id)
+    out$seq_id <- rep(as.character(seq_id), nrow(out))
+  }
   a <- a[keep]; b <- b[keep]
   lower <- lower[keep]; upper <- upper[keep]
   clipped_lower <- pmax(lower, lo); clipped_upper <- pmin(upper, hi)
@@ -149,7 +154,7 @@ ggchord_focus_nested_intervals <- function(data, lo, hi, origin, caller,
   out
 }
 
-ggchord_focus_feature_parts <- function(row, lo, hi, origin, caller) {
+ggchord_focus_feature_parts <- function(row, lo, hi, origin, caller, seq_id = NULL) {
   if ("segments" %in% names(row) && !is.null(row$segments[[1L]]) &&
       !is.data.frame(row$segments[[1L]])) {
     ggchord_stop(caller, ": segments must be a list-column of data frames")
@@ -158,7 +163,7 @@ ggchord_focus_feature_parts <- function(row, lo, hi, origin, caller) {
     is.data.frame(row$segments[[1L]]) && nrow(row$segments[[1L]]) > 0L
   if (has_segments) {
     segments <- ggchord_focus_nested_intervals(
-      row$segments[[1L]], lo, hi, origin, caller, index_segments = TRUE)
+      row$segments[[1L]], lo, hi, origin, caller, index_segments = TRUE, seq_id = seq_id)
     if (!nrow(segments)) return(NULL)
     if (!"segment_type" %in% names(segments)) segments$segment_type <- "standard"
     if (!"color" %in% names(segments)) segments$color <- NA_character_
@@ -259,7 +264,8 @@ ggchord_focus_tables <- function(
         row <- as.data.frame(feature_data[i, , drop = FALSE],
                              stringsAsFactors = FALSE)
         input_seq <- seq_index[j]
-        row <- ggchord_focus_feature_parts(row, lo, hi, source$origin[input_seq], caller)
+        row <- ggchord_focus_feature_parts(row, lo, hi, source$origin[input_seq], caller,
+          seq_id = focus$.output_accver[j])
         if (is.null(row)) next
         row$seq_id <- focus$.output_accver[j]
         if (a <= b) {
