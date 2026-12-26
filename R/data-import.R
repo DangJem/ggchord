@@ -49,15 +49,23 @@ ggchord_check_no_nul <- function(file, caller) {
   stream <- if (is_gzip) gzfile(file, open = "rb") else file(file, open = "rb")
   on.exit(close(stream), add = TRUE)
   line <- 1L
+  prev_cr <- FALSE
   repeat {
     buf <- readBin(stream, what = "raw", n = 65536L)
     if (!length(buf)) break
     pos <- which(buf == as.raw(0x00))
+    prefix <- if (length(pos)) buf[seq_len(pos[1L] - 1L)] else buf
+    # Count LF, CRLF (once), and bare CR (once), including CR split across chunks.
+    is_lf <- prefix == as.raw(0x0a)
+    is_cr <- prefix == as.raw(0x0d)
+    if (length(prefix)) {
+      cr_before <- c(prev_cr, if (length(prefix) > 1L) is_cr[-length(prefix)] else logical())
+      line <- line + sum(is_cr) + sum(is_lf & !cr_before)
+      prev_cr <- is_cr[length(prefix)]
+    }
     if (length(pos)) {
-      line <- line + sum(buf[seq_len(pos[1L] - 1L)] == as.raw(0x0a))
       ggchord_stop(caller, ": embedded NUL byte in ", file, " at line ", line)
     }
-    line <- line + sum(buf == as.raw(0x0a))
   }
   invisible(NULL)
 }

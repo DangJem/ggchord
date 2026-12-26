@@ -507,6 +507,14 @@ project_ggchord_links <- function(links, cds, ungapped = FALSE) {
   if (any(width < 1 | link_data$end2 < link_data$start2 | width != link_data$end2 - link_data$start2 + 1) ||
       any(link_data$end > cds$models$codon_count[qi] | link_data$end2 > cds$models$codon_count[si]))
     ggchord_stop(caller, ": ordered equal residue spans within observed CDS codons are required")
+  expected_dir <- ifelse(cds$models$strand[qi] == cds$models$strand[si], "same", "reverse")
+  if ("direction" %in% names(link_data)) {
+    raw_dir <- tolower(as.character(link_data$direction))
+    raw_dir[raw_dir == "opposite"] <- "reverse"
+    bad_dir <- !is.na(raw_dir) & nzchar(raw_dir) & raw_dir %in% c("same", "reverse") & raw_dir != expected_dir
+    if (any(bad_dir))
+      ggchord_stop(caller, ": declared protein link direction conflicts with CDS strand orientation; reverse ungapped residue projection is not supported")
+  }
   for (name in intersect(c("alignment_length", "gapopen"), names(link_data))) {
     values <- link_data[[name]]
     if (!is.numeric(values) || any(!is.finite(values)) ||

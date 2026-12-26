@@ -315,6 +315,10 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
           boundary_offsets<-m-c(boundary_offsets[2L],boundary_offsets[1L],boundary_offsets[4L],boundary_offsets[3L])
           known<-known[c(2L,1L,4L,3L)]
         }
+        if (any(known) && (any(abs(boundary_offsets[known]) > 2^52) ||
+            any(abs(starts) + max(abs(boundary_offsets[known])) >= 2^53))) {
+          ggchord_stop("find_restriction_sites(): cut offsets exceed exact double-precision integer range (2^53 - 1)")
+        }
         unwrapped<-matrix(NA_real_,nrow=count,ncol=4L)
         for(k in which(known))unwrapped[,k]<-starts+boundary_offsets[k]-1
         cuts<-unwrapped
@@ -383,12 +387,20 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
         len <- nchar(target)
         positions <- seq.int(out$start[i] - 6L,
           out$start[i] + out$motif_length[i] + 5L)
-        positions <- if (topology[[as.character(out$seq_id[i])]]) ((positions - 1L) %% len) + 1L else
-          positions[positions >= 1L & positions <= len]
+        is_circ <- isTRUE(topology[[as.character(out$seq_id[i])]])
+        if (!is_circ) positions <- positions[positions >= 1L & positions <= len]
+        else positions <- ((positions - 1L) %% len) + 1L
+        # Recognition site span within the extracted flanking window.
+        recog_offset <- if (!is_circ) min(6L, out$start[i] - 1L) else 6L
+        recog_lo <- recog_offset + 1L
+        recog_hi <- recog_offset + out$motif_length[i]
         window <- paste0(strsplit(target, "", fixed = TRUE)[[1L]][positions],
           collapse = "")
-        grepl(ggchord_iupac_regex(out$methylation_motif[i]), window,
-          perl = TRUE)
+        rx <- ggchord_iupac_regex(out$methylation_motif[i])
+        hits <- gregexpr(rx, window, perl = TRUE)[[1L]]
+        if (length(hits) == 1L && hits[1L] == -1L) return(FALSE)
+        mlen <- attr(hits, "match.length")
+        any((hits + mlen - 1L) >= recog_lo & hits <= recog_hi)
       }, logical(1L))
       known <- !is.na(out$blocked_by)
       out$methylation_status[known & !explicit_status] <- "unblocked"
@@ -403,6 +415,10 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   out$recognition_end <- out$end
   out$cut_top <- out$cut_1
   out$cut_bottom <- out$cut_2
+  out$cut_out_of_bounds <- if (nrow(out)) {
+    (is.na(out$cut_1) & !is.na(out$cut_1_unwrapped)) |
+      (is.na(out$cut_2) & !is.na(out$cut_2_unwrapped))
+  } else logical()
   # Emit a separate cut event row per cleavage pair for every declared 4-cut
   # enzyme so pair identities remain stable even when pair 2 falls out of bounds.
   four_cut <- which(out$ncuts == 4L)
@@ -414,14 +430,23 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     pair2$cut_bottom <- pair2$cut_4
     pair2$cut_pair <- 2L
     pair2$site_id <- paste0(pair2$match_id, ":pair2")
-    out$cut_out_of_bounds <- rep(FALSE, nrow(out))
-    out$cut_out_of_bounds[four_cut] <- (is.na(out$cut_1[four_cut]) & !is.na(out$cut_1_unwrapped[four_cut])) |
-      (is.na(out$cut_2[four_cut]) & !is.na(out$cut_2_unwrapped[four_cut]))
+    pair2_pos <- ifelse(!is.na(pair2$cut_3), pair2$cut_3,
+      ifelse(!is.na(pair2$cut_4), pair2$cut_4, NA_real_))
+    pair2$position <- pair2_pos
+    pair2$display_position <- pair2_pos
     pair2$cut_out_of_bounds <- (is.na(pair2$cut_3) & !is.na(pair2$cut_3_unwrapped)) |
       (is.na(pair2$cut_4) & !is.na(pair2$cut_4_unwrapped))
     out <- ggchord_rbind_fill(list(out, pair2))
     out <- out[order(out$seq_id, out$start, out$match_id, out$cut_pair), , drop = FALSE]
     rownames(out) <- NULL
+    enzyme_key <- paste(out$seq_id, out$enzyme, sep = "\r")
+    count_by_enzyme <- vapply(split(seq_len(nrow(out)), enzyme_key), function(idx) {
+      # Count distinct recognition matches with at least one locatable event
+      # (or recognition anchor when ncuts == 0).
+      locatable <- is.finite(out$position[idx])
+      length(unique(out$match_id[idx[locatable]]))
+    }, integer(1L))
+    out$enzyme_site_count <- unname(count_by_enzyme[enzyme_key])
   }
   out$cut_status <- ggchord_annotation_cut_status(out)
   out$segments <- I(ggchord_segment_search_matches(out$start, out$end, nchar(seqs[match(out$seq_id, ids)])))

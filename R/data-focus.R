@@ -169,7 +169,11 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
     source_offset <- out$.source_origin - lower - 1
     keep <- rep(TRUE, nrow(out))
     out$source_cut_status <- out$source_cut_status %||% out$cut_status
-    clipped_any <- rep(FALSE, nrow(out))
+    clipped_any <- if ("cut_clipped" %in% names(out)) {
+      !is.na(out$cut_clipped) & out$cut_clipped
+    } else {
+      rep(FALSE, nrow(out))
+    }
     for (column in ggchord_annotation_cut_columns) {
       original <- paste0("source_", column)
       values <- data[[column]][input_rows]
