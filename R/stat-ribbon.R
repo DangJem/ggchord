@@ -77,9 +77,8 @@ ggchord_link_stat_snapshot <- function(layer, plot, references, specification) {
       if (has_weight) raw$weight else NULL, group, caller)
     if (!density)
       return(ggchord_bundle_binned_links(data, grid, arguments$min_bundle %||% 2))
-    computed <- c("q_bin", "s_bin", "bin_weight", "bin_area", "density_raw", "density",
-      "normalization", "density_unit")
-    if (any(computed %in% names(data))) ggchord_stop(caller, ": density fields collide with source columns")
+    # Overwrite computed density fields rather than failing on an unrelated
+    # unmapped user column with the same name; raw inputs remain in snapshot$source.
     data$q_bin <- grid$qbin
     data$s_bin <- grid$sbin
     data$bin_weight <- if (nrow(grid)) ave(grid$weight, grid$bin_group, FUN = sum) else numeric()

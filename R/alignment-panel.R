@@ -151,8 +151,12 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
   role_keys <- c("seq_id", "pos", "letter", "instance_id", "source_pos")
   if (prepared && !any(role_keys %in% names(mapping))) {
     out <- as.data.frame(data)
-    if ("strand" %in% names(mapping))
+    if ("strand" %in% names(mapping)) {
+      orig_strand <- as.character(data$strand)
       out <- ggchord_map_roles(out, mapping, "strand", caller)
+      if ("source_verified" %in% names(out) && !identical(as.character(out$strand), orig_strand))
+        out$source_verified <- rep(FALSE, nrow(out))
+    }
     if (!is.null(alphabet)) {
       existing <- unique(as.character(out$alphabet))
       existing <- existing[!is.na(existing) & nzchar(existing)]
@@ -178,20 +182,54 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
   mapped <- ggchord_map_roles(data, mapping,
     c("seq_id", "pos", "letter", "instance_id", "source_pos", "strand"), caller)
   mapped <- as.data.frame(mapped)
+  if (!prepared) {
+    # Never let unmapped source-assertion columns in a plain table masquerade
+    # as verified provenance or reference metadata.
+    for (col in c("source_verified", "source_length", "source_circular",
+        "source_scope", "alignment_id", "seq_unit")) {
+      mapped[[col]] <- NULL
+    }
+  }
   grid_col <- mapped$pos
   ggchord_project_integer(grid_col, "pos", caller)
   letter_chr <- as.character(mapped$letter)
   is_gap <- letter_chr %in% gap_chars
   row_id <- if ("instance_id" %in% names(mapping)) as.character(mapped$instance_id) else
     if (prepared && "row_id" %in% names(data)) as.character(data$row_id) else as.character(mapped$seq_id)
+  if (prepared) {
+    same_seq <- !("seq_id" %in% names(mapping)) ||
+      identical(as.character(mapped$seq_id), as.character(data$seq_id))
+    same_letter <- !("letter" %in% names(mapping)) ||
+      identical(toupper(letter_chr), toupper(as.character(data$letter)))
+    same_strand <- !("strand" %in% names(mapping)) ||
+      identical(as.character(mapped$strand), as.character(data$strand))
+    same_col <- identical(grid_col, if ("column" %in% names(data)) data$column else grid_col)
+    same_gap <- identical(is_gap, if ("is_gap" %in% names(data)) data$is_gap else is_gap)
+    same_row <- identical(row_id, if ("row_id" %in% names(data)) as.character(data$row_id) else row_id)
+    same_source_pos <- !("source_pos" %in% names(mapping)) ||
+      (is.numeric(mapped$source_pos) &&
+        isTRUE(all.equal(as.numeric(mapped$source_pos), as.numeric(data$pos),
+          tolerance = 0, check.attributes = FALSE)))
+    source_intact <- same_seq && same_letter && same_strand && same_gap && same_source_pos
+    if (!same_seq) {
+      # Replacing seq_id invalidates inherited length/circular assertions.
+      mapped$source_length <- NULL
+      mapped$source_circular <- NULL
+    }
+    if (!source_intact && "source_verified" %in% names(mapped)) {
+      mapped$source_verified <- rep(FALSE, nrow(mapped))
+    }
+  }
   if ("source_pos" %in% names(mapping)) {
     bio_pos <- mapped$source_pos
+    if (!prepared) {
+      mapped$source_scope <- rep("source", nrow(mapped))
+      mapped$source_verified <- rep(FALSE, nrow(mapped))
+    }
   } else if (prepared && "pos" %in% names(data) &&
-      identical(grid_col, if ("column" %in% names(data)) data$column else grid_col) &&
-      identical(is_gap, if ("is_gap" %in% names(data)) data$is_gap else is_gap) &&
-      identical(row_id, if ("row_id" %in% names(data)) as.character(data$row_id) else row_id)) {
-    # Explicit remappings that preserve the prepared cell coordinates and gaps
-    # must keep the trusted source positions and provenance metadata intact.
+      same_col && same_gap && same_row && same_seq && same_strand) {
+    # Explicit remappings that preserve the prepared cell coordinates and
+    # biological identity keep trusted source positions intact.
     bio_pos <- data$pos
   } else {
     bio_pos <- rep(NA_real_, nrow(mapped))
@@ -229,7 +267,6 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
     mapped$alphabet <- rep(NA_character_, nrow(mapped))
   }
   mapped$seq_unit <- as.character(ifelse(!is.na(mapped$alphabet) & mapped$alphabet == "AA", "aa", "bp"))
-  if (!prepared) mapped$alignment_id <- NULL
   if (isTRUE(aligned) && is.null(mapped[["alignment_id"]]))
     mapped$alignment_id <- rep("grid", nrow(mapped))
   ggchord_alignment_cells(mapped, caller, gap_chars = gap_chars)
