@@ -227,3 +227,16 @@ ggchord_dplyr_reconstruct <- function(data, template) {
   out <- NextMethod()
   ggchord_trim_table_attributes(out, x)
 }
+
+#' @export
+`names<-.ggchord_table` <- function(x, value) {
+  had_key <- "record_key" %in% names(x)
+  out <- NextMethod()
+  if (had_key && !"record_key" %in% value) {
+    drop_cls <- c(unique(unname(ggchord_canonical_classes)), "ggchord_table")
+    class(out) <- setdiff(class(out), drop_cls)
+    attr(out, "ggchord_evidence") <- NULL
+    attr(out, "ggchord_data_report") <- NULL
+  }
+  out
+}

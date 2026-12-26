@@ -11,22 +11,6 @@ scale_seq_colour_manual <- function(..., values) {
 scale_seq_color_manual <- scale_seq_colour_manual
 
 #' @noRd
-scale_seq_ring_manual <- function(..., values, name = "Ring",
-                                  limits = NULL, guide = "none") {
-  if (!is.numeric(values) || length(values) == 0L || anyNA(values) ||
-      any(!is.finite(values)) || any(values <= 0)) {
-    ggchord_stop(
-      "scale_seq_ring_manual(): values must be finite positive radii"
-    )
-  }
-  if (is.null(limits) && !is.null(names(values))) limits <- names(values)
-  discrete_scale(
-    aesthetics = "seq_ring", palette = scales::manual_pal(values),
-    ..., name = name, limits = limits, na.value = NA_real_, guide = guide
-  )
-}
-
-#' @noRd
 scale_ribbon_fill_stepsn <- function(
     ..., colours, values = NULL, colors,
     guide = ggplot2::guide_coloursteps(available_aes = "ribbon_fill")) {

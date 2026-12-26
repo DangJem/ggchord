@@ -865,13 +865,12 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
     }
   }
   fx <- range(frame$x, na.rm = TRUE); fy <- range(frame$y, na.rm = TRUE)
-  # Check actual frame overflow only for on_feature labels or true x-axis bounds;
-  # adjacent labels placed slightly above/below rows are checked against canvas bounds.
+  # On-feature labels check their feature box; adjacent labels check horizontal
+  # sequence-grid bounds here while canvas_text_bounds handles vertical clipping.
   overflow <- if (is_on_feature) {
     feat_over
   } else {
-    (cx - width / 2 < fx[1L]) | (cx + width / 2 > fx[2L]) |
-      (cy - height / 2 < fy[1L]) | (cy + height / 2 > fy[2L])
+    (cx - width / 2 < fx[1L]) | (cx + width / 2 > fx[2L])
   }
   if (!is.null(label_state)) {
     diag_df <- data.frame(

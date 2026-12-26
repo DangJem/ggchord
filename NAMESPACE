@@ -2,6 +2,7 @@
 
 S3method("[",ggchord_alignment)
 S3method("[",ggchord_table)
+S3method("names<-",ggchord_table)
 S3method(as.character,ggchord_alignment)
 S3method(as.data.frame,ggchord_validation)
 S3method(dim,ggchord_alignment)

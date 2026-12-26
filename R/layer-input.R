@@ -176,7 +176,8 @@ ggchord_cache_render_inputs <- function(plot, prepare_residues = FALSE) {
     cache_link <- !is.null(layer$ggchord_params$link_stat) &&
       is.null(layer$ggchord_params$link_stat_cache)
     cache_roles <- is.null(layer$ggchord_params$role_map_cache)
-    if (!cache_reader && !cache_stat && !cache_link && !cache_roles) next
+    cache_visual <- is.null(layer$ggchord_params$visual_start_cache)
+    if (!cache_reader && !cache_stat && !cache_link && !cache_roles && !cache_visual) next
     copy <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)
     if (cache_reader) {
       once <- ggchord_render_data_once(reader)
@@ -186,6 +187,7 @@ ggchord_cache_render_inputs <- function(plot, prepare_residues = FALSE) {
     if (cache_stat) copy$ggchord_params$source_stat_cache <- new.env(parent = emptyenv())
     if (cache_link) copy$ggchord_params$link_stat_cache <- new.env(parent = emptyenv())
     if (cache_roles) copy$ggchord_params$role_map_cache <- new.env(parent = emptyenv())
+    if (cache_visual) copy$ggchord_params$visual_start_cache <- new.env(parent = emptyenv())
     plot$layers[[i]] <- copy
   }
   plot
@@ -440,11 +442,20 @@ ggchord_visual_value <- function(visual, key, start, geometry, rows, projected =
       (!is.null(drawing_layer) ||
        all(vapply(external, exists, logical(1), envir = get_env(start), inherits = TRUE)))) {
     if (!exists(key, visual$values, inherits = FALSE)) {
-      value <- ggchord_eval_input_mapping(key, start, source, caller)
-      if (!is.null(value) && !length(value) %in% c(1L, nrow(source)))
-        ggchord_stop("Mapped ", key, " must be scalar or supply one value per input row")
-      if (length(value) == 1L) {
-        value <- if (inherits(value, "AsIs")) value[rep.int(1L, nrow(source))] else rep(value, nrow(source))
+      vcache <- if (!is.null(drawing_layer)) drawing_layer$ggchord_params$visual_start_cache else NULL
+      ventry <- if (!is.null(vcache) && exists(key, vcache, inherits = FALSE)) vcache[[key]] else NULL
+      if (!is.null(ventry) && identical(ventry$source, source) && identical(ventry$start, start)) {
+        value <- ventry$value
+      } else {
+        value <- ggchord_eval_input_mapping(key, start, source, caller)
+        if (!is.null(value) && !length(value) %in% c(1L, nrow(source)))
+          ggchord_stop("Mapped ", key, " must be scalar or supply one value per input row")
+        if (length(value) == 1L) {
+          value <- if (inherits(value, "AsIs")) value[rep.int(1L, nrow(source))] else rep(value, nrow(source))
+        }
+        if (!is.null(vcache)) {
+          vcache[[key]] <- list(source = source, start = start, value = value)
+        }
       }
       visual$values[[key]] <- list(value)
     }

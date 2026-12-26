@@ -129,6 +129,17 @@ read_vcf <- function(file, structural = FALSE,
     decoded <- if (binary) file.path(temporary, paste0(i, '.vcf')) else path
     bridge <- if (binary) ggchord_variant_bcf_text(path, decoded, python, caller) else NULL
     text <- ggchord_read_text(decoded, caller)
+    vcf_input <- decoded
+    if (!binary && file.exists(decoded)) {
+      hdr <- readBin(decoded, what = "raw", n = 16L)
+      is_gz <- length(hdr) >= 10L && hdr[1L] == as.raw(0x1f) && hdr[2L] == as.raw(0x8b)
+      has_bgzf <- is_gz && bitwAnd(as.integer(hdr[4L]), 4L) != 0L &&
+        length(hdr) >= 14L && hdr[13L] == as.raw(0x42) && hdr[14L] == as.raw(0x43)
+      if (is_gz && !has_bgzf) {
+        vcf_input <- file.path(temporary, paste0(i, ".decompressed.vcf"))
+        writeLines(text, vcf_input, useBytes = TRUE)
+      }
+    }
     rows <- which(nzchar(text) & !startsWith(text, '#'))
     fields <- lapply(text[rows], strsplit, split = '\t', fixed = TRUE)
     n_cols <- vapply(fields, function(x) length(x[[1L]]), integer(1))
@@ -140,7 +151,7 @@ read_vcf <- function(file, structural = FALSE,
     ids <- vapply(fields, function(x) x[[1L]][3L], character(1))
     ids[ids == '.'] <- NA_character_
     warnings <- character()
-    vcf <- withCallingHandlers(VariantAnnotation::readVcf(decoded), warning = function(w) {
+    vcf <- withCallingHandlers(VariantAnnotation::readVcf(vcf_input), warning = function(w) {
       warnings <<- c(warnings, conditionMessage(w)); invokeRestart('muffleWarning')
     })
     if (nrow(vcf) != length(rows)) ggchord_stop(caller, ': decoder record count differs from source text: ', path)
