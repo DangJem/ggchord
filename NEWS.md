@@ -168,6 +168,15 @@
   `"out_of_range"`; warn on unknown mapped aesthetics for canonical identity
   layers (`API-07`); clarify `geom_logo()` unaligned rejection and
   `export_ggchord_layout()` stable `id`/`layers` recommendation in Rd help.
+- Round 3 final polish (`01594c13`): cache render-local `start`-stage visual
+  evaluations in `visual_start_cache` (`facet and staged visual start`:
+  `1/1/1/2/2`); export `names<-.ggchord_table` so `dplyr::rename()` dropping
+  `record_key` downgrades cleanly to `data.frame` and clears evidence/report;
+  check `adjacent` Grid label `overflow` horizontally against the sequence
+  grid (leaving vertical canvas clipping to `canvas_text_bounds`), removing
+  false warnings on visible labels; decompress non-BGZF gzip `.vcf.gz` inputs
+  transparently in `read_vcf()`; remove unexported dead helper
+  `scale_seq_ring_manual()` (`Q12`).
 - Round 3 final verification (`round3-final`, Apple M5, R 4.6.0, ggplot2 4.0.3,
   8x6 in PDF) preserved all Round 1/2 speed and memory gains: `C60` `1.371 s`
   (`639.01 MB`), `L60` `1.103 s` (`430.46 MB`), `P60` `0.461 s` (`146.40 MB`),
