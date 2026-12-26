@@ -112,6 +112,67 @@
   (`638.99 MB`), `L60` `1.061 s` (`430.44 MB`), `P60` `0.461 s` (`146.40 MB`),
   and `G100/G300/G600` builds `0.209 / 0.507 / 0.925 s`.
 
+## Round 3 scientific correctness, provenance, lifecycle, and Grid geometry
+
+- **Mapping, coverage, and link density (`S7`: `T01`, `T02`, `T10`)**:
+  evaluate `stat_coverage()` `seq_id`, `start`, and `end` expressions once
+  each against the original observation mask (`R/track-stat.R`); validate
+  composite `raw$segments` against the mapped parent `seq_id` and reference
+  `seq_unit`; rewrite inner `seq_id` (preserving `.source_seq_id`) when
+  `focus_ggchord_data()` and `focus_ggchord_track()` crop segmented intervals
+  (`R/focus.R`, `R/focus-track.R`); recompute active domains after filtering
+  all-gap features so `empty_domain = "zero"` retains empty references;
+  isolate colliding source columns under `.ggchord_source_*` in
+  `stat_link_density()` so `fill = density` reads source values while
+  `after_stat(density)` and `facet_wrap(~density)` preserve numeric statistics
+  (`R/stat-ribbon.R`).
+- **Grid provenance and unaligned checks (`S8`: `T03`)**:
+  preserve verified source coordinates across display-only Grid transforms
+  (numeric storage mode, shifted display column, renamed `instance_id`),
+  downgrade `seq_id` changes without explicit `source_pos` to
+  `source_scope = "fragment"`, strip unmapped `strand` on plain Grid tables,
+  and expose `source_scope`/`source_verified` from `map_alignment_position()`;
+  evaluate local waiver Grid/consensus mappings on the raw input table; reject
+  explicitly unaligned `data = as_ggchord_grid(...)` in both `geom_consensus()`
+  and `geom_logo()` before automatic `alignment_id` assignment.
+- **Unified focus provenance and `dplyr` metadata (`S9`: `T04`, `T05`)**:
+  derive order-independent per-row `record_key`s with `parent_record` across
+  all focused tables (sequences, interval/point features, sites/cuts, tracks,
+  interval/point links, and MAF alignments including gaps) using un-trimmed
+  input `source_evidence`, preventing `NA` overwrites across multi-source
+  crops; restore `ggchord_import`, `file_tokens`, `ggchord_conversion`,
+  `ggchord_annotation_location`, and related provenance attributes in
+  `ggchord_trim_table_attributes()` / `dplyr_reconstruct.ggchord_table`; align
+  `NA`-placeholder rows in `data_report()$lineage`.
+- **Cuts, scientific models, and readers (`S10`: `T09`, `T11`)**:
+  compute `cut_out_of_bounds` for all enzymes (including 2-cut) so out-of-bounds
+  boundaries never fall back to recognition centers; update pair 2
+  `position`/`display_position` and recompute `enzyme_site_count` after 4-cut
+  splitting; preserve cumulative `cut_clipped = TRUE` across nested focus;
+  reject cut offsets exceeding exact double-precision integer range (`2^53 - 1`);
+  reject `project_ggchord_links()` declarations whose `direction` conflicts
+  with CDS strand orientation; require actual motif overlap with the
+  recognition site for `dam`/`dcm` methylation blocking; count LF, CRLF, and
+  bare CR newlines accurately in `ggchord_check_no_nul()`.
+- **Lifecycle, Grid label physics, focus queries, and API (`L1`–`L3`: `T06`–`T08`, `T12`)**:
+  materialize resolved `geom_seq()` reference roles once and mark
+  `grid_inputs_prepared` across `ggplot_build()`, `measure_ggchord_layout()`,
+  `export_ggchord_layout()`, and `ggchord_fusion()` (`lifecycle`: `1/1/1/2`
+  for coverage, explicit reference, ordinary Grid, and Grid callbacks);
+  rotate Grid label bounding boxes in physical mm before scaling by axis
+  `units_per_mm`, honor `hjust`/`vjust` and fixed-label occupancy, enforce
+  `on_feature` `overflow = "hide"`/`"report"`, and export Grid label
+  placements in `export_ggchord_layout(..., stages = "position")`; resolve
+  focus `source_length` via `.source_seq_id`/`.source_length` in
+  `map_ggchord_position()` so out-of-bounds source coordinates report
+  `"out_of_range"`; warn on unknown mapped aesthetics for canonical identity
+  layers (`API-07`); clarify `geom_logo()` unaligned rejection and
+  `export_ggchord_layout()` stable `id`/`layers` recommendation in Rd help.
+- Round 3 final verification (`round3-final`, Apple M5, R 4.6.0, ggplot2 4.0.3,
+  8x6 in PDF) preserved all Round 1/2 speed and memory gains: `C60` `1.371 s`
+  (`639.01 MB`), `L60` `1.103 s` (`430.46 MB`), `P60` `0.461 s` (`146.40 MB`),
+  and `G100/G300/G600` builds `0.224 / 0.505 / 0.926 s`.
+
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
 - Unify aesthetics, positional shorthands, and layer/coordinate parameters across
