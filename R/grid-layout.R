@@ -633,7 +633,7 @@ ggchord_grid_axes <- function(plot, frame, metric) {
   plot
 }
 
-ggchord_grid_label <- function(layer, plot, frame, metric) {
+ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   params <- layer$ggchord_params
   cells <- plot$ggchord_alignment
   caller <- "geom_feature_label() in coord_grid()"
@@ -720,25 +720,38 @@ ggchord_grid_label <- function(layer, plot, frame, metric) {
   }
   if (!length(rows)) return(list())
   df <- do.call(rbind, rows)
-  if ((repel || identical(layout$overlap, "hide")) && nrow(df) > 1L) {
+  if ((repel || identical(layout$overlap, "hide")) && nrow(df) > 0L) {
     keep <- rep(TRUE, nrow(df))
     width <- pmax(.6, nchar(df$label, type = "width") * .55 * df$size * metric[1L])
     height <- 1.2 * df$size * metric[2L]
     for (block in unique(df$block)) {
-      placed <- integer()
+      bkey <- as.character(block)
+      prev <- if (!is.null(label_state)) label_state$placed[[bkey]] else NULL
+      px <- if (!is.null(prev)) prev$x else numeric()
+      py <- if (!is.null(prev)) prev$y else numeric()
+      pw <- if (!is.null(prev)) prev$width else numeric()
+      ph <- if (!is.null(prev)) prev$height else numeric()
       for (k in which(df$block == block)) {
-        near <- placed[abs(df$x[placed] - df$x[k]) < (width[placed] + width[k]) / 2]
-        direction <- if (side[df$index[k]] == "negative") -1 else 1
-        for (j in near[order(direction * df$y[near])]) {
-          gap <- (height[k] + height[j]) / 2
-          if (abs(df$y[k] - df$y[j]) >= gap) next
-          if (!repel) {
-            keep[k] <- FALSE
-            break
+        if (length(px)) {
+          near <- which(abs(px - df$x[k]) < (pw + width[k]) / 2)
+          direction <- if (side[df$index[k]] == "negative") -1 else 1
+          for (j in near[order(direction * py[near])]) {
+            gap <- (height[k] + ph[j]) / 2
+            if (abs(df$y[k] - py[j]) >= gap) next
+            if (!repel) {
+              keep[k] <- FALSE
+              break
+            }
+            df$y[k] <- py[j] + direction * (gap + layout$padding * metric[2L])
           }
-          df$y[k] <- df$y[j] + direction * (gap + layout$padding * metric[2L])
         }
-        if (keep[k]) placed <- c(placed, k)
+        if (keep[k]) {
+          px <- c(px, df$x[k]); py <- c(py, df$y[k])
+          pw <- c(pw, width[k]); ph <- c(ph, height[k])
+        }
+      }
+      if (!is.null(label_state)) {
+        label_state$placed[[bkey]] <- list(x = px, y = py, width = pw, height = ph)
       }
     }
     df <- df[keep, , drop = FALSE]
@@ -801,6 +814,8 @@ ggchord_grid_project <- function(plot, space, metric) {
   plot$mapping <- ggchord_alignment_mappings(plot$mapping)
   logo_index <- 0L
   consensus_index <- 0L
+  label_state <- new.env(parent = emptyenv())
+  label_state$placed <- list()
   plot$layers <- unlist(lapply(plot$layers, function(layer) {
     type <- layer$ggchord_type %||% ""
     if (type == "seq") return(list(ggplot2::geom_blank(data = data.frame(), inherit.aes = FALSE)))
@@ -812,7 +827,7 @@ ggchord_grid_project <- function(plot, space, metric) {
     if (type %in% c("gene_poly", "restriction_site"))
       return(list(ggchord_grid_feature(layer, plot, frame, metric)))
     if (identical(layer$ggchord_params$type, "domain_label"))
-      return(ggchord_grid_label(layer, plot, frame, metric))
+      return(ggchord_grid_label(layer, plot, frame, metric, label_state = label_state))
     if (!is.null(layer$ggchord_params$grid_arc_space))
       return(list(ggchord_grid_link_arcs(layer, plot, frame, metric)))
     if (type == "link") return(list(ggchord_project_grid_link(layer, plot, frame)))

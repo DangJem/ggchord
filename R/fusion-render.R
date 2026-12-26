@@ -311,10 +311,10 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
   if (inherits(x$fusion_areas, "ggchord_fusion_grid") && !length(x$ribbons) && !length(x$zooms)) {
     dot_ids <- Filter(function(id) {
       p <- panels[[id]]
-      !is.null(p) && isTRUE(p$layout$dotplot) && is.null(p$layout$facet_layout) &&
-        !any(unlist(p$layout$free_axes))
+      id %in% names(rectangles) && !is.null(p) && isTRUE(p$layout$dotplot) &&
+        is.null(p$layout$facet_layout) && !any(unlist(p$layout$free_axes))
     }, names(panels))
-    for (col_id in names(panels)) {
+    for (col_id in intersect(names(panels), names(rectangles))) {
       col_panel <- panels[[col_id]]
       if (is.null(col_panel) || !isTRUE(col_panel$layout$collinear) ||
           !is.null(col_panel$layout$facet_layout) || isTRUE(col_panel$layout$curved_backbone) ||

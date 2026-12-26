@@ -393,8 +393,11 @@ ggchord_diagnose_built <- function(result, canvas_mm, text_cache = NULL) {
       add("warning", "panel_measurement_unavailable", context$basis %||% "Unable to measure panel", path)
       next
     }
-    if (identical(context$converged, FALSE)) add("warning", "geometry_not_converged",
-      "The physical geometry did not converge", path, suggestion = "Increase available panel size")
+    if (identical(context$converged, FALSE) &&
+        !identical(context$geometry_metric_status, "not_required")) {
+      add("warning", "geometry_not_converged",
+        "The physical geometry did not converge", path, suggestion = "Increase available panel size")
+    }
     built <- leaf$built
     text_role <- vapply(built$plot$layers, function(layer) {
       if (inherits(layer$geom, "GeomDomainLabel")) return("domain")

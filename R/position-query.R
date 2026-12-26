@@ -88,18 +88,10 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     result <- snapshot$result
     recorded_leaf <- if (!length(path)) result$leaf else result$leaves[[ggchord_fusion_path_key(path)]]
   }
-  reference <- if (!is.null(recorded_leaf))
-    ggchord_scene_reference(recorded_leaf, axis) else ggchord_query_reference(leaf, axis)
-  if (!is.null(instance) && !instance %in% reference$instance_id)
-    ggchord_stop(caller, ": unknown instance '", instance, "'")
-  if (needs_display && !is.null(request$size)) {
-    if (!is.null(snapshot)) {
-      context <- recorded_leaf
-      for (issue in snapshot$failures)
-        if (is.null(issue$layer_id) && identical(head(path, length(issue$path)), issue$path))
-          failure <- issue$message
-      if (!is.null(context)) attr(context, "measurement_device") <- snapshot$actual
-    } else context <- tryCatch(ggchord_with_output_device(request, function() {
+  if (is.null(snapshot) && needs_display && !is.null(request$size)) {
+    # Build geometry before deriving the reference table so callback-supplied
+    # layer data is evaluated exactly once per query.
+    context <- tryCatch(ggchord_with_output_device(request, function() {
       on_error <- if (length(path)) function(panel_path, error, layer_id = NULL) {
         if (is.null(layer_id) && identical(head(path, length(panel_path)), panel_path))
           failure <<- conditionMessage(error)
@@ -111,6 +103,23 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
       failure <<- conditionMessage(e)
       NULL
     })
+    if (!is.null(context) && !identical(context$context$status, "measured")) context <- NULL
+  }
+  reference <- if (!is.null(recorded_leaf)) {
+    ggchord_scene_reference(recorded_leaf, axis)
+  } else if (!is.null(context)) {
+    ggchord_scene_reference(context, axis)
+  } else {
+    ggchord_query_reference(leaf, axis)
+  }
+  if (!is.null(instance) && !instance %in% reference$instance_id)
+    ggchord_stop(caller, ": unknown instance '", instance, "'")
+  if (!is.null(snapshot) && needs_display && !is.null(request$size)) {
+    context <- recorded_leaf
+    for (issue in snapshot$failures)
+      if (is.null(issue$layer_id) && identical(head(path, length(issue$path)), issue$path))
+        failure <- issue$message
+    if (!is.null(context)) attr(context, "measurement_device") <- snapshot$actual
     if (!is.null(context) && !identical(context$context$status, "measured")) context <- NULL
   }
   if (is.null(snapshot) && isTRUE(context$layout$character))
@@ -149,14 +158,38 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
       if (!nrow(value)) {
         miss_reason <- if (from %in% c("source", "local")) {
           acc <- if (from == "source") input$source_seq_id else input$seq_id
+          pos_q <- if (from == "source") input$source_position else input$pos
           ids <- if (from == "source") reference$source_seq_id else reference$seq_id
-          if (!is.na(acc) && !acc %in% ids) "unknown_reference" else "not_present"
+          if (!is.na(acc) && !acc %in% ids) {
+            "unknown_reference"
+          } else {
+            seq_tbl <- (recorded_leaf %||% context)$built$plot$ggchord$data$seq_data %||%
+              leaf$ggchord$data$seq_data
+            ref_len <- if (is.data.frame(seq_tbl) && all(c("seq_id", "length") %in% names(seq_tbl))) {
+              m_id <- match(acc, seq_tbl$seq_id)
+              if (!is.na(m_id)) seq_tbl$length[m_id] else NA_real_
+            } else NA_real_
+            if (is.finite(ref_len) && is.finite(pos_q) && (pos_q < 1 || pos_q > ref_len)) {
+              "out_of_range"
+            } else {
+              "clipped"
+            }
+          }
         } else "not_present"
         value <- miss(miss_reason)
       } else {
         gap <- if ("is_gap" %in% names(value)) to == "source" & value$is_gap else rep(FALSE, nrow(value))
-        value$status <- ifelse(gap, "unavailable", "available")
-        value$reason <- ifelse(gap, "gap", NA_character_)
+        clipped <- rep(FALSE, nrow(value))
+        if (from != "display" && any_display && !is.null(context$built) && all(c("x", "y", "PANEL") %in% names(value))) {
+          # value$x and value$y are transformed panel coordinates in [0, 1].
+          coord_obj <- context$built$layout$coord
+          has_ux <- !is.null(coord_obj$user_xlim %||% coord_obj$limits$x)
+          has_uy <- !is.null(coord_obj$user_ylim %||% coord_obj$limits$y)
+          if (has_ux) clipped <- clipped | (is.finite(value$x) & (value$x < -1e-9 | value$x > 1 + 1e-9))
+          if (has_uy) clipped <- clipped | (is.finite(value$y) & (value$y < -1e-9 | value$y > 1 + 1e-9))
+        }
+        value$status <- ifelse(gap | clipped, "unavailable", "available")
+        value$reason <- ifelse(gap, "gap", ifelse(clipped, "clipped", NA_character_))
       }
     }
     value$input_row <- rep(i, nrow(value))

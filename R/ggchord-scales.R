@@ -736,7 +736,17 @@ ggchord_apply_scoped_scales <- function(plot, specs = ggchord_drawing_scopes(plo
   for (spec in specs) {
     if (!isTRUE(spec$automatic)) ggchord_validate_scope_mapping(plot, spec)
     scale <- ggchord_prepare_domain_scale(spec$scale, plot,
-      guide_overrides = if (isTRUE(spec$automatic)) guides)$clone()
+      guide_overrides = guides)$clone()
+    if (!isTRUE(spec$automatic) && length(spec$aesthetics) == 1L) {
+      aes_pub <- spec$aesthetics[[1L]]
+      explicit_guide <- "guide" %in% names(as.list(scale$call))
+      if (!explicit_guide && !is.null(guides[[aes_pub]])) {
+        scale$guide <- guides[[aes_pub]]
+      }
+      if (is_waiver(scale$name) && aes_pub %in% names(plot$labels)) {
+        scale$name <- plot$labels[[aes_pub]]
+      }
+    }
     plot$scales$add(ggchord_scope_scale(scale, spec$aliases, theme))
     # Preserve public guide settings and titles across the internal rename.
     for (aesthetic in spec$aesthetics) {
