@@ -743,8 +743,36 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   df <- do.call(rbind, rows)
   if ((repel || identical(layout$overlap, "hide")) && nrow(df) > 0L) {
     keep <- rep(TRUE, nrow(df))
-    width <- pmax(.6, nchar(df$label, type = "width") * .55 * df$size * metric[1L])
-    height <- 1.2 * df$size * metric[2L]
+    measured <- dev.cur() > 1L
+    ang <- styles$angle[df$index]
+    ang[is.na(ang)] <- if (layout$orientation %in% c("vertical", "normal")) 90 else 0
+    if (measured) {
+      fam <- styles$family[df$index]; fam[is.na(fam)] <- ""
+      face <- styles$fontface[df$index]; face[is.na(face)] <- 1L
+      lh <- styles$lineheight[df$index]; lh[is.na(lh)] <- 1.2
+      inches <- tryCatch(
+        ggchord_text_inches(df$label, df$size, fam, face, lh, "text"),
+        error = function(e) NULL
+      )
+      if (!is.null(inches) && all(is.finite(inches))) {
+        raw_w <- inches[1L, ] * 25.4 * metric[1L]
+        raw_h <- inches[2L, ] * 25.4 * metric[2L]
+      } else {
+        measured <- FALSE
+      }
+    }
+    if (!measured) {
+      raw_w <- nchar(df$label, type = "width") * .55 * df$size * metric[1L]
+      raw_h <- 1.2 * df$size * metric[2L]
+    }
+    rad <- ang * pi / 180
+    width <- abs(raw_w * cos(rad)) + abs(raw_h * sin(rad))
+    height <- abs(raw_w * sin(rad)) + abs(raw_h * cos(rad))
+    if (!measured) {
+      width <- pmax(.6, width)
+      height <- pmax(.2, height)
+    }
+    status <- rep("placed", nrow(df))
     for (block in unique(df$block)) {
       bkey <- as.character(block)
       prev <- if (!is.null(label_state)) label_state$placed[[bkey]] else NULL
@@ -761,9 +789,11 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
             if (abs(df$y[k] - py[j]) >= gap) next
             if (!repel) {
               keep[k] <- FALSE
+              status[k] <- "hidden_overlap"
               break
             }
             df$y[k] <- py[j] + direction * (gap + layout$padding * metric[2L])
+            status[k] <- "repelled"
           }
         }
         if (keep[k]) {
@@ -774,6 +804,25 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
       if (!is.null(label_state)) {
         label_state$placed[[bkey]] <- list(x = px, y = py, width = pw, height = ph)
       }
+    }
+    if (!is.null(label_state)) {
+      fx <- range(frame$x, na.rm = TRUE); fy <- range(frame$y, na.rm = TRUE)
+      overflow <- (df$x - width / 2 < fx[1L]) | (df$x + width / 2 > fx[2L]) |
+        (df$y - height / 2 < fy[1L]) | (df$y + height / 2 > fy[2L])
+      diag_df <- data.frame(
+        layer_id = layer$ggchord_layer_id %||% NA_character_,
+        block = df$block,
+        label = df$label,
+        x = df$x,
+        y = df$y,
+        width = width,
+        height = height,
+        measurement = if (measured) "device" else "estimated",
+        status = status,
+        overflow = overflow,
+        stringsAsFactors = FALSE
+      )
+      label_state$diagnostics[[length(label_state$diagnostics) + 1L]] <- diag_df
     }
     df <- df[keep, , drop = FALSE]
   }
@@ -837,6 +886,7 @@ ggchord_grid_project <- function(plot, space, metric) {
   consensus_index <- 0L
   label_state <- new.env(parent = emptyenv())
   label_state$placed <- list()
+  label_state$diagnostics <- list()
   plot$layers <- unlist(lapply(plot$layers, function(layer) {
     type <- layer$ggchord_type %||% ""
     if (type == "seq") return(list(ggplot2::geom_blank(data = data.frame(), inherit.aes = FALSE)))
@@ -890,6 +940,9 @@ ggchord_grid_project <- function(plot, space, metric) {
   plot$layers <- c(plot$layers, list(ggplot2::geom_blank(
     data = data.frame(x = frame$x, y = frame$y), mapping = aes(x = x, y = y), inherit.aes = FALSE)))
   plot <- ggchord_grid_axes(plot, frame, metric)
+  if (length(label_state$diagnostics)) {
+    plot$ggchord$grid_label_diagnostics <- do.call(rbind, label_state$diagnostics)
+  }
   ggchord_build_native(ggchord_frame_facets(plot))
 }
 

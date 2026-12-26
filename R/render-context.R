@@ -374,6 +374,17 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   if (length(front_layers) && identical(context$status, "measured") && !isTRUE(context$converged))
     ggchord_bent_ribbon_fit(built$plot$ggchord$ref$layout, context, front_layers,
       FALSE, fitted_rows)
+  if (!physical && identical(context$status, "measured") &&
+      is.null(built$plot$ggchord$grid_refinement)) {
+    context$geometry_metric_status <- "not_required"
+    context$converged <- NA
+    if (length(context$facet_contexts)) {
+      for (i in seq_along(context$facet_contexts)) {
+        context$facet_contexts[[i]]$geometry_metric_status <- "not_required"
+        context$facet_contexts[[i]]$converged <- NA
+      }
+    }
+  }
   if (frame_only) table <- ggchord_with_render_context(table_context, ggchord_base_gtable(built))
   context$refinement_passes <- passes
   context$refinement_acceleration <- acceleration

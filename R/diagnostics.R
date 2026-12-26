@@ -399,6 +399,23 @@ ggchord_diagnose_built <- function(result, canvas_mm, text_cache = NULL) {
         "The physical geometry did not converge", path, suggestion = "Increase available panel size")
     }
     built <- leaf$built
+    grid_diag <- built$plot$ggchord$grid_label_diagnostics
+    if (is.data.frame(grid_diag) && nrow(grid_diag)) {
+      hidden <- which(grid_diag$status == "hidden_overlap")
+      for (h in hidden) {
+        add("warning", "grid_label_hidden",
+          paste0("Grid label '", grid_diag$label[h], "' hidden due to overlap"),
+          path, grid_diag$layer_id[h], "text",
+          "Use label_repel() or adjust label offset/canvas size")
+      }
+      over <- which(!is.na(grid_diag$overflow) & grid_diag$overflow & grid_diag$status != "hidden_overlap")
+      for (o in over) {
+        add("warning", "grid_label_overflow",
+          paste0("Grid label '", grid_diag$label[o], "' extends beyond grid frame"),
+          path, grid_diag$layer_id[o], "text",
+          "Adjust label offset/orientation or enlarge canvas")
+      }
+    }
     text_role <- vapply(built$plot$layers, function(layer) {
       if (inherits(layer$geom, "GeomDomainLabel")) return("domain")
       if (class(layer$geom)[1L] %in% c("GeomText", "GeomLabel") &&
