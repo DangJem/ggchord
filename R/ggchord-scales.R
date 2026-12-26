@@ -733,6 +733,8 @@ ggchord_apply_scoped_scales <- function(plot, specs = ggchord_drawing_scopes(plo
   aliases <- vector("list", length(plot$layers))
   theme <- ggplot2::theme_get() + plot$theme
   guides <- plot$guides$guides
+  copied_labels <- character()
+  copied_guides <- character()
   for (spec in specs) {
     if (!isTRUE(spec$automatic)) ggchord_validate_scope_mapping(plot, spec)
     scale <- ggchord_prepare_domain_scale(spec$scale, plot,
@@ -742,9 +744,11 @@ ggchord_apply_scoped_scales <- function(plot, specs = ggchord_drawing_scopes(plo
       explicit_guide <- "guide" %in% names(as.list(scale$call))
       if (!explicit_guide && !is.null(guides[[aes_pub]])) {
         scale$guide <- guides[[aes_pub]]
+        copied_guides <- c(copied_guides, aes_pub)
       }
       if (is_waiver(scale$name) && aes_pub %in% names(plot$labels)) {
         scale$name <- plot$labels[[aes_pub]]
+        copied_labels <- c(copied_labels, aes_pub)
       }
     }
     plot$scales$add(ggchord_scope_scale(scale, spec$aliases, theme))
@@ -775,16 +779,17 @@ ggchord_apply_scoped_scales <- function(plot, specs = ggchord_drawing_scopes(plo
   for (i in which(lengths(aliases) > 0L))
     plot$layers[[i]] <- ggchord_scope_layer(plot$layers[[i]], aliases[[i]], plot$mapping)
   automatic <- Filter(function(spec) isTRUE(spec$automatic), specs)
-  copied <- intersect(unlist(lapply(automatic, `[[`, "aesthetics")),
-    union(names(guides), names(plot$labels)))
-  for (key in copied) {
+  auto_aes <- unlist(lapply(automatic, `[[`, "aesthetics"), use.names = FALSE)
+  clear_labels <- intersect(unique(c(auto_aes, copied_labels)), names(plot$labels))
+  clear_guides <- intersect(unique(c(auto_aes, copied_guides)), names(guides))
+  for (key in union(clear_labels, clear_guides)) {
     shared <- any(vapply(plot$layers, function(layer) {
       !is.null(layer$mapping[[key]]) ||
         (isTRUE(layer$inherit.aes) && !is.null(plot$mapping[[key]]))
     }, logical(1)))
     if (!shared) {
-      plot$labels[key] <- NULL
-      guides[[key]] <- NULL
+      if (key %in% clear_labels) plot$labels[key] <- NULL
+      if (key %in% clear_guides) guides[[key]] <- NULL
     }
   }
   parent_guides <- plot$guides
