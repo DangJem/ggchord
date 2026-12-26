@@ -262,7 +262,8 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
         ggchord_resolve_layer_input(lyr, fallback)
       }
       registry[[id]][[component]] <- ggchord_attach_input_columns(
-        registry[[id]][[component]], inputs[[id]][[component]]
+        registry[[id]][[component]], inputs[[id]][[component]],
+        keep_cols = ggchord_layer_needed_input_cols(lyr, inputs[[id]][[component]])
       )
       anchor <- lyr$ggchord_params$matched_feature$layer_id
       if (!is.null(anchor) && is.data.frame(registry[[id]][[component]]))
@@ -315,9 +316,12 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       if (params$type == "ribbon") {
         updated <- ggchord_ribbon_layer_geometry(layer, plot, primary, primary$obstacles)
         layouts[[id]] <- updated
-        registry[[id]]$ribbon <- ggchord_attach_input_columns(updated$ribbon_polys, inputs[[id]]$ribbon)
+        registry[[id]]$ribbon <- ggchord_attach_input_columns(
+          updated$ribbon_polys, inputs[[id]]$ribbon,
+          keep_cols = ggchord_layer_needed_input_cols(layer, inputs[[id]]$ribbon))
       } else registry[[id]]$link <- ggchord_attach_input_columns(
-        ggchord_link_geometry(inputs[[id]]$link, params, primary), inputs[[id]]$link)
+        ggchord_link_geometry(inputs[[id]]$link, params, primary), inputs[[id]]$link,
+        keep_cols = ggchord_layer_needed_input_cols(layer, inputs[[id]]$link))
     }
   }
   if (isTRUE(plot$coordinates$ggchord_circular) &&

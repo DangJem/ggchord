@@ -760,9 +760,43 @@ ggchord_effective_mapping <- function(lyr) {
   out
 }
 
+ggchord_core_input_columns <- c(
+  "seq_id", "seq_id2", "start", "end", "start2", "end2", "pos", "pos2",
+  "strand", "strand2", "direction", "label", "anno", "feature_id", "site_id",
+  "entity_id", "match_id", "link_id", "record_key", "source_row", ".source_row",
+  "source_start", "source_end", "source_start2", "source_end2",
+  "display_instance_id", "instance_id", "instance_id2", "ring_id", "ring_id2",
+  "pair_member", "cut_top", "cut_bottom", "cut_status",
+  "source_cut_top", "source_cut_bottom", "source_cut_status", "cut_clipped",
+  "identity_pct", "alignment_length", "n_members", "sum_weight", "is_summary",
+  "density", "density_raw", "bin_weight", "bin_area", "q_bin", "s_bin",
+  "normalization", "density_unit", "source_members", "source_member_locations",
+  "seq_unit", "seq_unit2", "topology", "value", "y", "group", "PANEL",
+  "track_id", "type", "location_kind", "row_id", "row_id2", "column",
+  ".pair_source_row", ".ggchord_relative_direction", ".ggchord_source_row",
+  "qspan", "sspan"
+)
+
+ggchord_layer_needed_input_cols <- function(layer, input) {
+  if (is.null(layer) || !is.data.frame(input)) return(NULL)
+  mappings <- list(layer$mapping, layer$ggchord_input_mapping)
+  extra <- character()
+  for (m in mappings) {
+    if (is.null(m)) next
+    for (expr in m) {
+      if (!is_quosure(expr)) next
+      fields <- ggchord_visual_fields(get_expr(expr), get_env(expr))
+      # Dynamic subscript (.data[[var]]) requires all source columns safely.
+      if (anyNA(fields)) return(NULL)
+      extra <- c(extra, fields)
+    }
+  }
+  unique(c(ggchord_core_input_columns, extra))
+}
+
 #' Add original input columns to expanded geometry
 #' @noRd
-ggchord_attach_input_columns <- function(geometry, input) {
+ggchord_attach_input_columns <- function(geometry, input, keep_cols = NULL) {
   if (is.null(input) || !is.data.frame(input) || nrow(geometry) == 0) {
     return(geometry)
   }
@@ -796,7 +830,8 @@ ggchord_attach_input_columns <- function(geometry, input) {
   valid <- !is.na(idx) & idx >= 1 & idx <= nrow(input)
   # Protect computed geometry, not names that the geometry does not contain.
   # A source column such as label may still supply an ordinary visual mapping.
-  cols <- setdiff(names(input), intersect(protected, names(geometry)))
+  candidate <- if (is.null(keep_cols)) names(input) else intersect(names(input), keep_cols)
+  cols <- setdiff(candidate, intersect(protected, names(geometry)))
   for (nm in cols) {
     source <- input[[nm]]
     if (is.list(source) && !is.data.frame(source)) {
