@@ -408,10 +408,19 @@ ggchord_diagnose_built <- function(result, canvas_mm, text_cache = NULL) {
           path, grid_diag$layer_id[h], "text",
           "Use label_repel() or adjust label offset/canvas size")
       }
-      over <- which(!is.na(grid_diag$overflow) & grid_diag$overflow & grid_diag$status != "hidden_overlap")
+      hidden_ov <- which(grid_diag$status == "hidden_overflow")
+      for (h in hidden_ov) {
+        add("warning", "grid_label_hidden",
+          paste0("Grid label '", grid_diag$label[h], "' hidden due to overflow"),
+          path, grid_diag$layer_id[h], "text",
+          "Change overflow policy, adjust offset, or enlarge canvas")
+      }
+      over <- which(!is.na(grid_diag$overflow) & grid_diag$overflow &
+        !grid_diag$status %in% c("hidden_overlap", "hidden_overflow"))
       for (o in over) {
         add("warning", "grid_label_overflow",
-          paste0("Grid label '", grid_diag$label[o], "' extends beyond grid frame"),
+          paste0("Grid label '", grid_diag$label[o], "' extends beyond ",
+            if (identical(grid_diag$region[o], "on_feature")) "feature bounds" else "grid frame"),
           path, grid_diag$layer_id[o], "text",
           "Adjust label offset/orientation or enlarge canvas")
       }

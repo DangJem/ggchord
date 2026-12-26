@@ -849,7 +849,13 @@ ggchord_output_positions <- function(results, measurement, failures = list()) {
   leaves <- results$leaves
   tables <- lapply(seq_along(leaves), function(i) {
     leaf <- leaves[[i]]
-    positions <- ggchord_panel_position_records(leaf$layout, leaf$context,
+    layout <- leaf$layout
+    grid_pos <- leaf$built$plot$ggchord$grid_label_positions
+    if (is.data.frame(grid_pos) && nrow(grid_pos)) {
+      if (is.null(layout)) layout <- list()
+      layout$annotation_positions <- ggchord_rbind_fill(list(layout$annotation_positions, grid_pos))
+    }
+    positions <- ggchord_panel_position_records(layout, leaf$context,
       leaf$built$layout, measurement$device)
     with_path(positions, ggchord_fusion_path_ids(names(leaves)[i]))
   })

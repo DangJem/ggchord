@@ -165,9 +165,17 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
           } else {
             seq_tbl <- (recorded_leaf %||% context)$built$plot$ggchord$data$seq_data %||%
               leaf$ggchord$data$seq_data
-            ref_len <- if (is.data.frame(seq_tbl) && all(c("seq_id", "length") %in% names(seq_tbl))) {
-              m_id <- match(acc, seq_tbl$seq_id)
-              if (!is.na(m_id)) seq_tbl$length[m_id] else NA_real_
+            ref_len <- if (is.data.frame(seq_tbl)) {
+              if (from == "source" && all(c(".source_seq_id", ".source_length") %in% names(seq_tbl))) {
+                m_id <- match(acc, as.character(seq_tbl$.source_seq_id))
+                if (!is.na(m_id)) seq_tbl$.source_length[m_id] else NA_real_
+              } else if (from == "source" && all(c("source_seq_id", "source_length") %in% names(seq_tbl))) {
+                m_id <- match(acc, as.character(seq_tbl$source_seq_id))
+                if (!is.na(m_id)) seq_tbl$source_length[m_id] else NA_real_
+              } else if (all(c("seq_id", "length") %in% names(seq_tbl))) {
+                m_id <- match(acc, as.character(seq_tbl$seq_id))
+                if (!is.na(m_id)) seq_tbl$length[m_id] else NA_real_
+              } else NA_real_
             } else NA_real_
             if (is.finite(ref_len) && is.finite(pos_q) && (pos_q < 1 || pos_q > ref_len)) {
               "out_of_range"

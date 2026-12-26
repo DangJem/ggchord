@@ -750,98 +750,171 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
       if (!is.finite(ax)) next
       ay <- part$y[1L]
       if (automatic || repel) ay <- ay + if (side[i] == "negative") -.5 else .5
+      f_xmin <- if (kind == "feature" && length(visible)) min(part$x[visible]) - .5 else ax - .5
+      f_xmax <- if (kind == "feature" && length(visible)) max(part$x[visible]) + .5 else ax + .5
       rows[[length(rows) + 1L]] <- data.frame(index = i, block = block,
+        seq_id = as.character(source$seq_id[i]),
+        row_id = as.character(observed$row_id[1L] %||% source$seq_id[i]),
         anchor_x = ax, anchor_y = ay, x = ax + along[i] * metric[1L],
-        y = ay + offset[i] * metric[2L], label = labels[i], size = styles$size[i])
+        y = ay + offset[i] * metric[2L], label = labels[i], size = styles$size[i],
+        feat_xmin = f_xmin, feat_xmax = f_xmax,
+        feat_ymin = part$y[1L] - .5, feat_ymax = part$y[1L] + .5,
+        stringsAsFactors = FALSE)
     }
   }
   if (!length(rows)) return(list())
   df <- do.call(rbind, rows)
-  if ((repel || identical(layout$overlap, "hide")) && nrow(df) > 0L) {
-    keep <- rep(TRUE, nrow(df))
-    measured <- dev.cur() > 1L
-    ang <- styles$angle[df$index]
-    ang[is.na(ang)] <- if (layout$orientation %in% c("vertical", "normal")) 90 else 0
-    if (measured) {
-      fam <- styles$family[df$index]; fam[is.na(fam)] <- ""
-      face <- styles$fontface[df$index]; face[is.na(face)] <- 1L
-      lh <- styles$lineheight[df$index]; lh[is.na(lh)] <- 1.2
-      inches <- tryCatch(
-        ggchord_text_inches(df$label, df$size, fam, face, lh, "text"),
-        error = function(e) NULL
-      )
-      if (!is.null(inches) && all(is.finite(inches))) {
-        raw_w <- inches[1L, ] * 25.4 * metric[1L]
-        raw_h <- inches[2L, ] * 25.4 * metric[2L]
-      } else {
-        measured <- FALSE
+  keep <- rep(TRUE, nrow(df))
+  measured <- dev.cur() > 1L
+  ang <- styles$angle[df$index]
+  ang[is.na(ang)] <- if (layout$orientation %in% c("vertical", "normal")) 90 else 0
+  hj <- styles$hjust[df$index]; hj[is.na(hj)] <- .5
+  vj <- styles$vjust[df$index]; vj[is.na(vj)] <- .5
+  if (measured) {
+    fam <- styles$family[df$index]; fam[is.na(fam)] <- ""
+    face <- styles$fontface[df$index]; face[is.na(face)] <- 1L
+    lh <- styles$lineheight[df$index]; lh[is.na(lh)] <- 1.2
+    inches <- tryCatch(
+      ggchord_text_inches(df$label, df$size, fam, face, lh, "text"),
+      error = function(e) NULL
+    )
+    if (!is.null(inches) && all(is.finite(inches))) {
+      w_mm <- inches[1L, ] * 25.4
+      h_mm <- inches[2L, ] * 25.4
+    } else {
+      measured <- FALSE
+    }
+  }
+  if (!measured) {
+    w_mm <- pmax(1.0, nchar(df$label, type = "width") * .55 * df$size)
+    h_mm <- pmax(0.5, 1.2 * df$size)
+  }
+  # Rotate in physical mm FIRST, then project onto separately scaled x/y axes.
+  rad <- ang * pi / 180
+  rot_w_mm <- abs(w_mm * cos(rad)) + abs(h_mm * sin(rad))
+  rot_h_mm <- abs(w_mm * sin(rad)) + abs(h_mm * cos(rad))
+  width <- rot_w_mm * metric[1L]
+  height <- rot_h_mm * metric[2L]
+  # Visual box centre accounts for hjust/vjust and rotation in physical mm.
+  dx_mm <- (0.5 - hj) * w_mm
+  dy_mm <- (0.5 - vj) * h_mm
+  cx <- df$x + (dx_mm * cos(rad) - dy_mm * sin(rad)) * metric[1L]
+  cy <- df$y + (dx_mm * sin(rad) + dy_mm * cos(rad)) * metric[2L]
+  region_name <- layout$region %||% "auto"
+  overflow_mode <- layout$overflow %||% "report"
+  overlap_mode <- layout$overlap %||% if (repel) "repel" else "allow"
+  status <- rep("placed", nrow(df))
+  reason <- rep(NA_character_, nrow(df))
+  is_on_feature <- identical(region_name, "on_feature")
+  feat_over <- is_on_feature & (
+    (cx - width / 2 < df$feat_xmin) | (cx + width / 2 > df$feat_xmax) |
+    (cy - height / 2 < df$feat_ymin) | (cy + height / 2 > df$feat_ymax)
+  )
+  for (block in unique(df$block)) {
+    bkey <- as.character(block)
+    prev <- if (!is.null(label_state)) label_state$placed[[bkey]] else NULL
+    px <- if (!is.null(prev)) prev$x else numeric()
+    py <- if (!is.null(prev)) prev$y else numeric()
+    pw <- if (!is.null(prev)) prev$width else numeric()
+    ph <- if (!is.null(prev)) prev$height else numeric()
+    for (k in which(df$block == block)) {
+      if (is_on_feature && feat_over[k] && identical(overflow_mode, "hide")) {
+        keep[k] <- FALSE
+        status[k] <- "unplaced"
+        reason[k] <- "hidden_overflow"
+        next
       }
-    }
-    if (!measured) {
-      raw_w <- nchar(df$label, type = "width") * .55 * df$size * metric[1L]
-      raw_h <- 1.2 * df$size * metric[2L]
-    }
-    rad <- ang * pi / 180
-    width <- abs(raw_w * cos(rad)) + abs(raw_h * sin(rad))
-    height <- abs(raw_w * sin(rad)) + abs(raw_h * cos(rad))
-    if (!measured) {
-      width <- pmax(.6, width)
-      height <- pmax(.2, height)
-    }
-    status <- rep("placed", nrow(df))
-    for (block in unique(df$block)) {
-      bkey <- as.character(block)
-      prev <- if (!is.null(label_state)) label_state$placed[[bkey]] else NULL
-      px <- if (!is.null(prev)) prev$x else numeric()
-      py <- if (!is.null(prev)) prev$y else numeric()
-      pw <- if (!is.null(prev)) prev$width else numeric()
-      ph <- if (!is.null(prev)) prev$height else numeric()
-      for (k in which(df$block == block)) {
-        if (length(px)) {
-          near <- which(abs(px - df$x[k]) < (pw + width[k]) / 2)
-          direction <- if (side[df$index[k]] == "negative") -1 else 1
+      if (length(px)) {
+        near <- which(abs(px - cx[k]) < (pw + width[k]) / 2 - 1e-9)
+        direction <- if (side[df$index[k]] == "negative") -1 else 1
+        if (repel && !(is_on_feature && identical(overflow_mode, "overlap"))) {
           for (j in near[order(direction * py[near])]) {
             gap <- (height[k] + ph[j]) / 2
-            if (abs(df$y[k] - py[j]) >= gap) next
-            if (!repel) {
-              keep[k] <- FALSE
-              status[k] <- "hidden_overlap"
-              break
-            }
-            df$y[k] <- py[j] + direction * (gap + layout$padding * metric[2L])
+            if (abs(cy[k] - py[j]) >= gap - 1e-9) next
+            shift_y <- (py[j] + direction * (gap + (layout$padding %||% 0) * metric[2L])) - cy[k]
+            df$y[k] <- df$y[k] + shift_y
+            cy[k] <- cy[k] + shift_y
             status[k] <- "repelled"
+            reason[k] <- "repelled"
+          }
+        } else if (identical(overlap_mode, "hide")) {
+          hit <- any(vapply(near, function(j)
+            abs(cy[k] - py[j]) < (height[k] + ph[j]) / 2 - 1e-9, logical(1)))
+          if (hit) {
+            keep[k] <- FALSE
+            status[k] <- "unplaced"
+            reason[k] <- "hidden_overlap"
+            next
+          }
+        } else if (length(near)) {
+          hit <- any(vapply(near, function(j)
+            abs(cy[k] - py[j]) < (height[k] + ph[j]) / 2 - 1e-9, logical(1)))
+          if (hit) {
+            status[k] <- "placed"
+            reason[k] <- "overlap_allowed"
           }
         }
-        if (keep[k]) {
-          px <- c(px, df$x[k]); py <- c(py, df$y[k])
-          pw <- c(pw, width[k]); ph <- c(ph, height[k])
-        }
       }
-      if (!is.null(label_state)) {
-        label_state$placed[[bkey]] <- list(x = px, y = py, width = pw, height = ph)
+      if (keep[k]) {
+        px <- c(px, cx[k]); py <- c(py, cy[k])
+        pw <- c(pw, width[k]); ph <- c(ph, height[k])
       }
     }
     if (!is.null(label_state)) {
-      fx <- range(frame$x, na.rm = TRUE); fy <- range(frame$y, na.rm = TRUE)
-      overflow <- (df$x - width / 2 < fx[1L]) | (df$x + width / 2 > fx[2L]) |
-        (df$y - height / 2 < fy[1L]) | (df$y + height / 2 > fy[2L])
-      diag_df <- data.frame(
-        layer_id = layer$ggchord_layer_id %||% NA_character_,
-        block = df$block,
-        label = df$label,
-        x = df$x,
-        y = df$y,
-        width = width,
-        height = height,
-        measurement = if (measured) "device" else "estimated",
-        status = status,
-        overflow = overflow,
-        stringsAsFactors = FALSE
-      )
-      label_state$diagnostics[[length(label_state$diagnostics) + 1L]] <- diag_df
+      label_state$placed[[bkey]] <- list(x = px, y = py, width = pw, height = ph)
     }
-    df <- df[keep, , drop = FALSE]
   }
+  fx <- range(frame$x, na.rm = TRUE); fy <- range(frame$y, na.rm = TRUE)
+  # Check actual frame overflow only for on_feature labels or true x-axis bounds;
+  # adjacent labels placed slightly above/below rows are checked against canvas bounds.
+  overflow <- if (is_on_feature) {
+    feat_over
+  } else {
+    (cx - width / 2 < fx[1L]) | (cx + width / 2 > fx[2L]) |
+      (cy - height / 2 < fy[1L]) | (cy + height / 2 > fy[2L])
+  }
+  if (!is.null(label_state)) {
+    diag_df <- data.frame(
+      layer_id = layer$ggchord_layer_id %||% NA_character_,
+      block = df$block,
+      label = df$label,
+      x = df$x,
+      y = df$y,
+      cx = cx,
+      cy = cy,
+      width = width,
+      height = height,
+      width_mm = rot_w_mm,
+      height_mm = rot_h_mm,
+      measurement = if (measured) "device" else "estimated",
+      status = ifelse(!keep, reason, status),
+      overflow = overflow,
+      region = region_name,
+      overflow_policy = overflow_mode,
+      stringsAsFactors = FALSE
+    )
+    label_state$diagnostics[[length(label_state$diagnostics) + 1L]] <- diag_df
+    pos_df <- data.frame(
+      owner_layer = rep(layer$ggchord_layer_id %||% NA_character_, nrow(df)),
+      entity_id = as.character(input$feature_id[df$index] %||% df$label),
+      placement_unit_id = paste0(layer$ggchord_layer_id %||% "label", ":", df$block, ":", df$index),
+      request_id = paste0(layer$ggchord_layer_id %||% "label", ":", seq_len(nrow(df))),
+      source_members = I(as.list(df$index)),
+      PANEL = rep(1L, nrow(df)),
+      reference_id = df$seq_id,
+      display_instance = df$row_id,
+      selected_region = rep(region_name, nrow(df)),
+      status = ifelse(keep, "placed", "unplaced"),
+      reason_code = ifelse(!is.na(reason), reason,
+        ifelse(keep & overflow & is_on_feature, "overflow_reported", NA_character_)),
+      display_anchor = I(lapply(seq_len(nrow(df)), function(k) c(x = df$anchor_x[k], y = df$anchor_y[k]))),
+      text_position = I(lapply(seq_len(nrow(df)), function(k) c(x = df$x[k], y = df$y[k], angle = ang[k]))),
+      stringsAsFactors = FALSE
+    )
+    label_state$positions[[length(label_state$positions) + 1L]] <- pos_df
+  }
+  df <- df[keep, , drop = FALSE]
+  if (!nrow(df)) return(list())
   out_layers <- list()
   leader_mode <- params$leader %||% "auto"
   moved <- abs(df$x - df$anchor_x) > 1e-6 | abs(df$y - df$anchor_y) > 1e-6
@@ -903,6 +976,7 @@ ggchord_grid_project <- function(plot, space, metric) {
   label_state <- new.env(parent = emptyenv())
   label_state$placed <- list()
   label_state$diagnostics <- list()
+  label_state$positions <- list()
   plot$layers <- unlist(lapply(plot$layers, function(layer) {
     type <- layer$ggchord_type %||% ""
     if (type == "seq") return(list(ggplot2::geom_blank(data = data.frame(), inherit.aes = FALSE)))
@@ -958,6 +1032,9 @@ ggchord_grid_project <- function(plot, space, metric) {
   plot <- ggchord_grid_axes(plot, frame, metric)
   if (length(label_state$diagnostics)) {
     plot$ggchord$grid_label_diagnostics <- do.call(rbind, label_state$diagnostics)
+  }
+  if (length(label_state$positions)) {
+    plot$ggchord$grid_label_positions <- ggchord_rbind_fill(label_state$positions)
   }
   ggchord_build_native(ggchord_frame_facets(plot))
 }
