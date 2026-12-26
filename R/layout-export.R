@@ -469,14 +469,24 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
     plot <- ggchord_register_layers(ggchord_render_plot_copy(plot))
     reference <- plot$ggchord$data$seq_data
   } else {
-    reference <- tryCatch(ggchord_character_data(plot), error = function(e) {
-      if (!length(path) || is.null(catalogue$on_error)) ggchord_rethrow(e)
-      catalogue$on_error(path, e)
-      NULL
-    })
-    if (inherits(plot, "ggchord_grid_plot")) {
-      if (!is.null(reference)) plot$data <- reference
-      plot <- ggchord_cache_render_inputs(plot)
+    if (inherits(plot, "ggchord_grid_plot") || inherits(plot$coordinates, "CoordGrid")) {
+      prepared_grid <- tryCatch(ggchord_grid_inputs(plot), error = function(e) {
+        if (!length(path) || is.null(catalogue$on_error)) ggchord_rethrow(e)
+        catalogue$on_error(path, e)
+        NULL
+      })
+      if (!is.null(prepared_grid)) {
+        plot <- prepared_grid
+        reference <- plot$ggchord_alignment
+      } else {
+        reference <- NULL
+      }
+    } else {
+      reference <- tryCatch(ggchord_character_data(plot), error = function(e) {
+        if (!length(path) || is.null(catalogue$on_error)) ggchord_rethrow(e)
+        catalogue$on_error(path, e)
+        NULL
+      })
     }
   }
   if (!is.null(reference)) catalogue$reference <- c(catalogue$reference,

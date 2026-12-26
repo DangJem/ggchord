@@ -432,6 +432,16 @@ ggchord_resolve_reference <- function(plot) {
     }
     claim <- ggchord_reference_claim(input %||% data, mapping, "geom_seq()",
       topology = l_topo, seq_unit = l_unit)
+    # Materialize resolved reference roles onto this render-owned layer copy so
+    # downstream geometry/input resolution does not re-evaluate seq_id/length.
+    resolved_layer <- reconstruct_layer(layer, layer$data, layer$mapping)
+    resolved_layer$ggchord_input_data <- claim
+    rmap <- resolved_layer$ggchord_input_mapping %||% aes()
+    for (rk in intersect(ggchord_reference_roles, names(mapping))) {
+      rmap[[rk]] <- rlang::new_quosure(rlang::sym(rk), emptyenv())
+    }
+    resolved_layer$ggchord_input_mapping <- rmap
+    plot$layers[[i]] <- resolved_layer
     if (is.null(reference)) {
       reference <- claim
     } else {

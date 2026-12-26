@@ -21,6 +21,7 @@ ggchord_grid_bind_annotations <- function(plot) {
 }
 
 ggchord_grid_inputs <- function(plot) {
+  if (isTRUE(plot$ggchord$grid_inputs_prepared)) return(plot)
   raw_plot_data <- if (!is.null(plot$data) && !is_waiver(plot$data) && nrow(plot$data)) plot$data else NULL
   # Evaluate any callback-supplied grid character layer once and reuse it for
   # both domain registration and layer rendering.
@@ -219,7 +220,9 @@ ggchord_grid_inputs <- function(plot) {
   plot$ggchord$position_scales <- Filter(function(x) !is.null(x$track), plot$ggchord$position_scales)
   if (length(plot$ggchord$track_entries))
     plot <- ggchord_prepare_grid_tracks(plot, domain$columns, domain$rows)
-  ggchord_prepare_grid_connections(plot, domain)
+  plot <- ggchord_prepare_grid_connections(plot, domain)
+  plot$ggchord$grid_inputs_prepared <- TRUE
+  plot
 }
 
 ggchord_grid_spacing <- function(plot) {

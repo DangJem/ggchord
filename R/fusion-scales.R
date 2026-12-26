@@ -173,8 +173,10 @@ ggchord_fusion_prepare_sources <- function(plot, on_error, path = character()) {
         if (!is.null(source)) view <- ggchord_magnify_reuse_source(view, source)
         view <- ggchord_cache_render_inputs(view)
         ggchord_render_track_source(ggchord_render_inputs(view))
+      } else if (inherits(view$coordinates, "CoordGrid")) {
+        ggchord_grid_inputs(view)
       } else {
-        # Grid and ordinary ggplot leaves also participate in the guide
+        # Ordinary ggplot leaves also participate in the guide
         # collection pass. Read from each leaf's own data once per render.
         ggchord_cache_render_inputs(view)
       }

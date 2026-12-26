@@ -442,7 +442,7 @@ ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
 # enter continuous reference or sequence-track preparation.
 ggchord_build_context <- function(plot) {
   grid <- inherits(plot$coordinates, "CoordGrid")
-  source <- if (grid) plot else ggchord_render_track_source(ggchord_render_inputs(plot))
+  source <- if (grid) ggchord_grid_inputs(plot) else ggchord_render_track_source(ggchord_render_inputs(plot))
   list(source = source, styled = ggchord_apply_adaptive_styles(source))
 }
 
