@@ -131,6 +131,12 @@ read_vcf <- function(file, structural = FALSE,
     text <- ggchord_read_text(decoded, caller)
     rows <- which(nzchar(text) & !startsWith(text, '#'))
     fields <- lapply(text[rows], strsplit, split = '\t', fixed = TRUE)
+    n_cols <- vapply(fields, function(x) length(x[[1L]]), integer(1))
+    if (any(n_cols < 8L)) {
+      bad <- which(n_cols < 8L)[1L]
+      ggchord_stop(caller, ': incomplete VCF record in ', path,
+        ' at line ', rows[bad], ' (expected at least 8 tab-separated columns, found ', n_cols[bad], ')')
+    }
     ids <- vapply(fields, function(x) x[[1L]][3L], character(1))
     ids[ids == '.'] <- NA_character_
     warnings <- character()

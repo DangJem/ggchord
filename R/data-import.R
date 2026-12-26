@@ -17,7 +17,10 @@ ggchord_resolve_files <- function(file, files, fun) {
   if (!length(paths)) ggchord_stop(fun, "(): provide `file` or `files`")
 
   expanded <- unlist(lapply(paths, function(x) {
-    if (grepl("[*?[]", x)) {
+    if (file.exists(x) && !dir.exists(x)) {
+      # A literal existing file takes precedence over wildcard characters.
+      x
+    } else if (grepl("[*?[]", x)) {
       g <- Sys.glob(x)
       if (length(g) == 0) {
         ggchord_stop(sprintf("%s(): no files match pattern: %s", fun, x),
@@ -25,11 +28,8 @@ ggchord_resolve_files <- function(file, files, fun) {
       }
       g
     } else {
-      if (!file.exists(x) || dir.exists(x)) {
-        ggchord_stop(sprintf("%s(): file not found: %s", fun, x),
-             call. = FALSE)
-      }
-      x
+      ggchord_stop(sprintf("%s(): file not found: %s", fun, x),
+           call. = FALSE)
     }
   }), use.names = FALSE)
 
@@ -40,8 +40,32 @@ ggchord_resolve_files <- function(file, files, fun) {
   expanded[!duplicated(normalizePath(expanded, mustWork = TRUE))]
 }
 
+ggchord_check_no_nul <- function(file, caller) {
+  con <- file(file, open = "rb")
+  on.exit(close(con), add = TRUE)
+  first <- readBin(con, what = "raw", n = 65536L)
+  if (!length(first)) return(invisible(NULL))
+  # Skip raw NUL check on gzip/bgzf compressed inputs.
+  if (length(first) >= 2L && first[1L] == as.raw(0x1f) && first[2L] == as.raw(0x8b))
+    return(invisible(NULL))
+  line <- 1L
+  buf <- first
+  repeat {
+    pos <- which(buf == as.raw(0x00))
+    if (length(pos)) {
+      line <- line + sum(buf[seq_len(pos[1L] - 1L)] == as.raw(0x0a))
+      ggchord_stop(caller, ": embedded NUL byte in ", file, " at line ", line)
+    }
+    line <- line + sum(buf == as.raw(0x0a))
+    buf <- readBin(con, what = "raw", n = 65536L)
+    if (!length(buf)) break
+  }
+  invisible(NULL)
+}
+
 # All text readers use UTF-8; reject invalid bytes instead of rewriting IDs.
 ggchord_read_text <- function(file, caller) {
+  ggchord_check_no_nul(file, caller)
   lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
   ggchord_check_text_lines(lines, file, caller, 0)
 }
@@ -250,6 +274,18 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
   ggchord_conversion_ids(raw$seq_id2, "read_blast()")
   ggchord_conversion_coordinates(raw, c("start", "end", "start2", "end2",
     intersect(c("alignment_length", "ref_length", "ref_length2"), names(raw))), "read_blast()")
+  if ("ref_length" %in% names(raw)) {
+    bad_q <- !is.na(raw$ref_length) & (raw$start > raw$ref_length | raw$end > raw$ref_length)
+    if (any(bad_q))
+      ggchord_stop("read_blast(): query coordinates exceed declared qlen/ref_length at row ",
+        which(bad_q)[1L])
+  }
+  if ("ref_length2" %in% names(raw)) {
+    bad_s <- !is.na(raw$ref_length2) & (raw$start2 > raw$ref_length2 | raw$end2 > raw$ref_length2)
+    if (any(bad_s))
+      ggchord_stop("read_blast(): subject coordinates exceed declared slen/ref_length2 at row ",
+        which(bad_s)[1L])
+  }
   identity <- raw[["identity_pct"]]
   if (any(!is.finite(identity) | identity < 0 | identity > 100))
     ggchord_stop("read_blast(): identity_pct must be a finite percentage in [0, 100]")
@@ -417,6 +453,29 @@ read_gff3_single <- function(file, feature_types = "CDS",
       gff3_percent_decode, character(1), USE.NAMES = FALSE)
   }))
   declaration <- grep("^##", lines, value = TRUE)
+  region_lines <- grep("^##sequence-region[[:space:]]+", declaration, value = TRUE)
+  if (length(region_lines)) {
+    reg_parts <- strsplit(trimws(region_lines), "[[:space:]]+")
+    reg_ok <- vapply(reg_parts, length, integer(1)) >= 4L
+    if (any(reg_ok)) {
+      reg_ids <- vapply(reg_parts[reg_ok], `[`, character(1), 2L)
+      reg_ends <- suppressWarnings(as.numeric(vapply(reg_parts[reg_ok], `[`, character(1), 4L)))
+      at <- match(out$seq_id, reg_ids)
+      over <- !is.na(at) & is.finite(reg_ends[at]) & out$end > reg_ends[at]
+      if (any(over)) {
+        first_bad <- which(over)[1L]
+        is_circ <- grepl("(^|;)Is_circular=true(;|$)", sub$attributes[first_bad], ignore.case = TRUE)
+        if (is_circ) {
+          ggchord_stop("read_gff3(): origin-spanning circular interval (",
+            out$start[first_bad], "..", out$end[first_bad], " > ", reg_ends[at[first_bad]],
+            ") in ", file, " at line ", out$.source_line[first_bad],
+            "; split into ordered 1-based segments before import")
+        }
+        ggchord_stop("read_gff3(): interval exceeds ##sequence-region length in ",
+          file, " at line ", out$.source_line[first_bad])
+      }
+    }
+  }
   attr(out, "source_declarations") <- declaration
   attr(out, "source_records") <- setNames(data_lines, source_line)
   out
@@ -497,6 +556,7 @@ read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence =
   if (is.character(file) && length(file) == 1 && !file.exists(file)) {
     ggchord_stop("read_fasta_lengths(): file not found: ", file, call. = FALSE)
   }
+  ggchord_check_no_nul(file, "read_fasta_lengths()")
   connection <- file(file, open = "rt")
   on.exit(close(connection), add = TRUE)
   chunks <- list()
@@ -582,6 +642,19 @@ read_fasta_lengths <- function(file, seq_unit, header_delim = NULL,
   res <- ggchord_rbind_fill(out)
   if (anyDuplicated(res$seq_id)) ggchord_stop("read_fasta_lengths(): duplicate reference IDs")
   if (any(res$length < 1)) ggchord_stop("read_fasta_lengths(): empty records are not complete references")
+  if (keep_sequence) {
+    allowed <- if (seq_unit == "aa") {
+      paste0(ggchord_alphabet_letters("AA"), collapse = "")
+    } else {
+      paste0(unique(c(ggchord_alphabet_letters("DNA"), ggchord_alphabet_letters("RNA"))), collapse = "")
+    }
+    bad <- grepl(paste0("[^", allowed, "]"), toupper(res$sequence))
+    if (any(bad)) {
+      i <- which(bad)[1L]
+      ggchord_stop("read_fasta_lengths(): invalid character(s) for seq_unit = '", seq_unit,
+        "' in sequence '", res$seq_id[i], "'")
+    }
+  }
   out_df <- ggchord_format_import(res, paths, "FASTA", vapply(out, nrow, integer(1)),
     "sequence-lengths")
   ggchord_mark_table(out_df, "reference")
