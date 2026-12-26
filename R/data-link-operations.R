@@ -568,8 +568,8 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
     selected[rows[kept]] <- TRUE
   }
   selected <- which(selected)
-  result <- data[selected, , drop = FALSE]
-  result$source_members <- I(ggchord_link_source_members(data)[selected])
+  result <- links[selected, , drop = FALSE]
+  result$source_members <- I(ggchord_link_source_members(links)[selected])
   result <- ggchord_mark_table(result, "interval_link")
   ggchord_attach_data_report(result, "deduplicate_ggchord_links",
     inputs = data_report(data),

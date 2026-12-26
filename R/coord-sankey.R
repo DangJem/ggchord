@@ -194,6 +194,8 @@ ggchord_sankey_paths <- function(layout, plot, inputs = NULL) {
     }
     input <- inputs[[owner]][[component]]
     if (!nrow(d) || is.null(input)) return(list(data = d))
+    if (component == "ribbon" && NROW(input))
+      input <- ggchord_orient_link_endpoints(input)
     layer <- plot$layers[[which(vapply(plot$layers,function(l) identical(l$ggchord_layer_id,owner),logical(1)))[1]]]
     params <- layer$ggchord_params
     if (!identical(params$link_branch %||% "none", "none"))

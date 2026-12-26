@@ -132,6 +132,8 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
   gaps <- process_sequence_param(configured %||% .035, layout$seqs, "link_gap", .035)
   offsets <- ggchord_connection_offsets(params, layout$seqs, layout$display_instances,
     layout$complete_display_instances, layout$complete_reference_ids)
+  if (component == "ribbon" && NROW(input))
+    input <- ggchord_orient_link_endpoints(input)
   avoid <- if (is.null(configured)) params$link_avoid %||% "none" else "none"
   obstacles <- ggchord_obstacle_index(layout$obstacles, avoid)
   normal_mm <- ggchord_units_per_mm()

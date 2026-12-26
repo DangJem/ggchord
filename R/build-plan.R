@@ -60,6 +60,23 @@ ggchord_panel_plan <- function(plot, cache) {
   invisible(NULL)
 }
 
+ggchord_orient_link_endpoints <- function(data) {
+  if (!NROW(data)) return(data)
+  strand <- ggchord_link_orientation(data)
+  reversed <- strand == "opposite"
+  data$.ggchord_relative_direction <- ifelse(reversed, "reverse", strand)
+  q_minus <- if (!is.null(data$strand) && length(data$strand) > 0L)
+    data$strand %in% "-" else rep(FALSE, nrow(data))
+  s_minus <- xor(q_minus, reversed)
+  data[c("start", "end")] <- list(
+    ifelse(q_minus, pmax(data$start, data$end), pmin(data$start, data$end)),
+    ifelse(q_minus, pmin(data$start, data$end), pmax(data$start, data$end)))
+  data[c("start2", "end2")] <- list(
+    ifelse(s_minus, pmax(data$start2, data$end2), pmin(data$start2, data$end2)),
+    ifelse(s_minus, pmin(data$start2, data$end2), pmax(data$start2, data$end2)))
+  data
+}
+
 ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = primary$obstacles) {
   chord <- plot$ggchord
   params <- layer$ggchord_params
@@ -94,22 +111,7 @@ ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = prim
     source_rows = I(ggchord_link_source_members(ribbon_stat_data)))
   if (NROW(ribbon_data)) {
     ggchord_validate_position_controls(ribbon_data, character(), "geom_link_ribbon()")
-    strand <- ggchord_link_orientation(ribbon_data)
-    reversed <- strand == "opposite"
-    ribbon_data$.ggchord_relative_direction <- ifelse(reversed, "reverse", strand)
-    q_minus <- ribbon_data$strand %in% "-" & length(ribbon_data$strand) > 0L
-    if (!length(q_minus)) q_minus <- rep(FALSE, nrow(ribbon_data))
-    s_minus <- xor(q_minus, reversed)
-    ribbon_data[c("start", "end")] <- list(
-      ifelse(q_minus, pmax(ribbon_data$start, ribbon_data$end),
-        pmin(ribbon_data$start, ribbon_data$end)),
-      ifelse(q_minus, pmin(ribbon_data$start, ribbon_data$end),
-        pmax(ribbon_data$start, ribbon_data$end)))
-    ribbon_data[c("start2", "end2")] <- list(
-      ifelse(s_minus, pmax(ribbon_data$start2, ribbon_data$end2),
-        pmin(ribbon_data$start2, ribbon_data$end2)),
-      ifelse(s_minus, pmin(ribbon_data$start2, ribbon_data$end2),
-        pmax(ribbon_data$start2, ribbon_data$end2)))
+    ribbon_data <- ggchord_orient_link_endpoints(ribbon_data)
   }
   display_rows <- if (collinear && is.data.frame(primary$sequence_layout) &&
       "row_index" %in% names(primary$sequence_layout))
