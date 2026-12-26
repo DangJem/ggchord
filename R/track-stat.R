@@ -280,6 +280,16 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     capture$mapped <- mapped
   }
   if (coverage && nrow(raw) && !is.null(raw$segments)) {
+    seg_check <- data.frame(
+      seq_id = raw$seq_id,
+      start = raw$.coverage_start,
+      end = raw$.coverage_end,
+      stringsAsFactors = FALSE
+    )
+    seg_check$segments <- raw$segments
+    if ("seq_unit" %in% names(raw)) seg_check$seq_unit <- raw$seq_unit
+    if ("strand" %in% names(raw)) seg_check$strand <- raw$strand
+    ggchord_validate_feature_segments(seg_check, "stat_coverage()")
     expanded <- lapply(seq_len(nrow(raw)), function(i) {
       parts <- raw$segments[[i]]
       if (is.null(parts) || !nrow(parts)) return(start_aes$data[i, , drop = FALSE])

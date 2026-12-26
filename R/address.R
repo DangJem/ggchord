@@ -116,12 +116,15 @@ ggchord_event_addresses <- function(data, mapping, reference, params) {
     isTRUE(attr(data, "ggchord_data_report", exact = TRUE)$operation %in%
       c("find_restriction_sites", "as_ggchord_restriction_sites", "filter_restriction_sites"))
   fallback <- rep(NA_real_, nrow(data))
-  # Known cuts clipped outside a focus window must never fall back to the
-  # recognition center as though the cut coordinates were unknown.
+  # Known cuts clipped outside a focus window or out of source bounds must
+  # never fall back to the recognition center as though cuts were unknown.
   source_known <- if ("source_cut_status" %in% names(data)) {
     data$source_cut_status %in% c("complete", "partial")
   } else {
     rep(FALSE, nrow(data))
+  }
+  if ("cut_out_of_bounds" %in% names(data)) {
+    source_known <- source_known | (!is.na(data$cut_out_of_bounds) & data$cut_out_of_bounds)
   }
   if (prepared && "pos" %in% names(data) && is.numeric(data$pos)) {
     limit <- reference$length[match(data$seq_id, reference$seq_id)]
