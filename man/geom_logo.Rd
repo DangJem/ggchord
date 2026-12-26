@@ -53,6 +53,8 @@ Use an existing alignment or supply one row per column and standard
 letter with \code{column}, \code{letter}, \code{alphabet} and \code{frequency}. Columns with
 observations sum to one. Counts and correction require \code{count} or
 \code{n_canonical}. Gaps, ambiguous letters and stops are excluded.
+Explicitly unaligned \code{\link[=as_ggchord_grid]{as_ggchord_grid()}} tables are rejected; convert them
+with \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} or supply a precomputed frequency table.
 }
 \examples{
 alignment <- as_ggchord_alignment(c(A = "ACG", B = "ATG"), "DNA")

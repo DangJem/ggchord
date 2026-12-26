@@ -20,7 +20,9 @@ export_ggchord_layout(
 result of \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.}
 
 \item{layers}{Optional layer IDs in the root, or a table with list-column
-panel_path and character layer_id. An empty path selects the root.}
+panel_path and character layer_id. An empty path selects the root. Prefer
+explicit \code{id} / \code{layers} over positional \code{ggplot2::layer_data(p, i)},
+whose indices can shift when automatic sequence axis decorations are added.}
 
 \item{stages}{One or more of \code{"source"}, \code{"mapped"}, \code{"statistic"},
 \code{"position"} and \code{"geometry"}.}

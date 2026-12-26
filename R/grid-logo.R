@@ -194,6 +194,8 @@ ggchord_grid_logo_grob <- function(letter, xmin, xmax, ymin, ymax, fill, alpha =
 #' letter with `column`, `letter`, `alphabet` and `frequency`. Columns with
 #' observations sum to one. Counts and correction require `count` or
 #' `n_canonical`. Gaps, ambiguous letters and stops are excluded.
+#' Explicitly unaligned [as_ggchord_grid()] tables are rejected; convert them
+#' with [as_ggchord_alignment()] or supply a precomputed frequency table.
 #' @param mapping Visual aesthetics. Fill defaults to the letter.
 #' @param data An alignment cell table, a frequency table, or a data function. The
 #'   default derives frequencies from the full registered alignment, before any display selection.

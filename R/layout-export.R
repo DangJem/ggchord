@@ -2,7 +2,9 @@
 #' @param plot A ggchord plot, Fusion, registered character plot or the
 #'   result of [measure_ggchord_layout()].
 #' @param layers Optional layer IDs in the root, or a table with list-column
-#'   panel_path and character layer_id. An empty path selects the root.
+#'   panel_path and character layer_id. An empty path selects the root. Prefer
+#'   explicit `id` / `layers` over positional `ggplot2::layer_data(p, i)`,
+#'   whose indices can shift when automatic sequence axis decorations are added.
 #' @param stages One or more of `"source"`, `"mapped"`, `"statistic"`,
 #'   `"position"` and `"geometry"`.
 #' @param width,height Optional target device dimensions, specified together.

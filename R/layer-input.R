@@ -79,6 +79,28 @@ ggchord_capture_layer_input <- function(lyr, data, mapping, roles) {
   defaults <- lyr$ggchord_params$style_defaults
   fixed <- setdiff(names(lyr$aes_params), names(defaults)[defaults])
   ggchord_fixed_conflict(mapping, fixed, lyr$ggchord_type)
+  if (!is.null(lyr$ggchord_type) && is.null(lyr$ggchord_params$native_geom) &&
+      is.null(lyr$ggchord_params$custom_stat) &&
+      identical(class(lyr$stat)[1L], "StatIdentity") && length(mapping)) {
+    known_aes <- unique(c(
+      roles, lyr$geom$aesthetics(), lyr$geom$optional_aes, lyr$position$aesthetics(),
+      ggchord_position_controls, "group", "weight", "label", "panel", "key", "order",
+      "colour", "color", "fill", "alpha", "linetype", "linewidth", "size", "shape",
+      "angle", "hjust", "vjust", "family", "fontface", "lineheight", "stroke",
+      "feature_fill", "feature_colour", "feature_color", "feature_linetype",
+      "feature_linewidth", "feature_alpha", "feature_shape",
+      "ribbon_fill", "ribbon_colour", "ribbon_color", "ribbon_linetype",
+      "ribbon_linewidth", "ribbon_alpha",
+      "link_colour", "link_color", "link_linetype", "link_linewidth", "link_alpha",
+      "seq_colour", "seq_color", "seq_fill", "seq_linetype", "seq_linewidth", "seq_alpha"
+    ))
+    unknown_aes <- setdiff(names(mapping), known_aes)
+    if (length(unknown_aes)) {
+      warning(ggchord_layer_input_context(lyr),
+        ": ignoring unknown aesthetic(s): ", paste(unknown_aes, collapse = ", "),
+        call. = FALSE)
+    }
+  }
   if (rlang::is_formula(data)) data <- rlang::as_function(data)
   lyr$ggchord_input_data <- data
   lyr$ggchord_input_mapping <- mapping
