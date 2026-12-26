@@ -13,6 +13,7 @@ ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
   point <- all(c("pos", "pos2") %in% names(data)) &&
     !any(c("start", "end", "start2", "end2") %in% names(data))
   canonical <- as_ggchord_link(data, kind = if (point) "point" else "interval")
+  link_ev <- attr(canonical, "ggchord_evidence", exact = TRUE)
   role <- if (point) "point_link" else "interval_link"
   validate_ggchord_data(canonical, role = role, sequences = sequences, action = "error")
   if (point) {
@@ -39,7 +40,9 @@ ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
         rows[[length(rows) + 1L]] <- row
       }
     }
-    return(ggchord_rbind_fill(rows) %||% canonical[0, , drop = FALSE])
+    out <- ggchord_rbind_fill(rows) %||% canonical[0, , drop = FALSE]
+    return(ggchord_record_table(out, "focus_ggchord_data",
+      source_evidence = link_ev, always_derive = TRUE))
   }
   # The clipping routine traverses intervals in alignment order. Recreate
   # that order transiently from evidence, then restore ordered coordinates.
@@ -83,11 +86,14 @@ ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
     prior <- paste0(".source_", ggchord_endpoint_field(side, field))
     if (!is.null(selected[[prior]])) selected[[paste0("source_", ggchord_endpoint_field(side, field))]] <- selected[[prior]]
   }
-  ggchord_order_link_endpoints(selected, caller)
+  out_link <- ggchord_order_link_endpoints(selected, caller)
+  ggchord_record_table(out_link, "focus_ggchord_data",
+    source_evidence = link_ev, always_derive = TRUE)
 }
 
 ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
   if (!nrow(data)) return(data)
+  aln_ev <- attr(data, "ggchord_evidence", exact = TRUE)
   ggchord_require_columns(data, c("row_id", "column", "seq_id",
     "pos", "is_gap"), caller)
   scope <- data[["source_scope"]]
@@ -149,7 +155,8 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
     out$local_position <- numeric()
   }
   rownames(out) <- NULL
-  out
+  ggchord_record_table(out, "focus_ggchord_data",
+    source_evidence = aln_ev, always_derive = TRUE)
 }
 
 ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, location) {
@@ -237,6 +244,7 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
   normalized$start <- windows$.focus_start
   normalized$end <- windows$.focus_end
   out <- x
+  seq_ev <- attr(sequences, "ggchord_evidence", exact = TRUE)
   base <- ggchord_focus_tables(sequences, loci = normalized)
   out$sequences <- base$seq_data
   out$sequences$source_seq_id <- out$sequences$.source_seq_id
@@ -245,6 +253,8 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
   cropped <- normalized$start > 1 | normalized$end < sequences$length[match(normalized$seq_id, sequences$seq_id)]
   out$sequences$topology[cropped] <- "linear"
   out$sequences$circular[cropped] <- FALSE
+  out$sequences <- ggchord_record_table(out$sequences, "focus_ggchord_data",
+    source_evidence = seq_ev, always_derive = TRUE)
   lineage <- list()
   for (name in names(out$features)) {
     features <- as_ggchord_feature(out$features[[name]])
@@ -265,9 +275,9 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
     table$source_start <- table$.source_start
     table$source_end <- table$.source_end
     attr(table, "ggchord_import") <- ggchord_annotation_import(features)
-    if (!is.null(ev <- attr(features, "ggchord_evidence", exact = TRUE)))
-      attr(table, "ggchord_evidence") <- ev
-    table <- ggchord_record_table(table, "focus_ggchord_data")
+    feat_ev <- attr(features, "ggchord_evidence", exact = TRUE)
+    table <- ggchord_record_table(table, "focus_ggchord_data",
+      source_evidence = feat_ev, always_derive = TRUE)
     out$features[[name]] <- table
     lineage[[path]] <- scoped$report
   }

@@ -41,30 +41,69 @@ ggchord_evidence_rows <- function(x, strict = TRUE) {
   out
 }
 
-ggchord_record_table <- function(x, operation) {
+ggchord_derive_record_keys <- function(x, operation) {
+  n <- nrow(x)
+  if (!n) return(character())
+  sig_fields <- intersect(c("parent_record", "seq_id", "seq_id2", "start", "end",
+    "start2", "end2", "pos", "pos2", "column", "locus_id", "local_position",
+    "alignment_row"), names(x))
+  keys <- vapply(seq_len(n), function(i) {
+    vals <- lapply(sig_fields, function(f) x[[f]][[i]])
+    names(vals) <- sig_fields
+    rlang::hash(list(op = operation, fields = vals))
+  }, character(1))
+  if (anyDuplicated(keys)) {
+    # Disambiguate truly identical rows deterministically within the output.
+    keys <- make.unique(keys, sep = "#")
+  }
+  keys
+}
+
+ggchord_record_table <- function(x, operation, source_evidence = NULL, always_derive = FALSE) {
   if (!is.data.frame(x)) return(x)
   x <- ggchord_index_records(x, operation)
-  previous <- ggchord_evidence_rows(x, strict = FALSE)
-  if (anyDuplicated(x$record_key)) {
+  if (!is.null(source_evidence) && is.data.frame(source_evidence) &&
+      "record_key" %in% names(source_evidence) && !is.null(x[["record_key"]])) {
+    rows <- match(x$record_key, source_evidence$record_key)
+    previous <- source_evidence[rows, , drop = FALSE]
+    rownames(previous) <- NULL
+  } else {
+    previous <- ggchord_evidence_rows(x, strict = FALSE)
+  }
+  if (isTRUE(always_derive) || anyDuplicated(x$record_key)) {
     x$parent_record <- x$record_key
-    x$record_key <- NULL
-    x <- ggchord_index_records(x, operation)
+    x$record_key <- ggchord_derive_record_keys(x, operation)
   }
   evidence <- ggchord_record_evidence(x, operation)
   if (!is.null(previous)) {
     # Only compare against immutable canonical columns; never recurse over
-    # derived_* or operation metadata emitted by prior conversions.
+    # derived_* or operation metadata emitted by prior conversions, and never
+    # let an unmatched NA row overwrite valid source facts.
     meta_cols <- c("record_key", "operation", "previous_operation", "parent_record")
     original <- setdiff(names(previous)[!startsWith(names(previous), "derived_")], meta_cols)
+    matched <- if ("record_key" %in% names(previous)) !is.na(previous$record_key) else rep(TRUE, nrow(previous))
     for (field in original) {
       if (!field %in% names(evidence)) {
         evidence[[field]] <- previous[[field]]
       } else if (!identical(previous[[field]], evidence[[field]])) {
-        evidence[[paste0("derived_", field)]] <- evidence[[field]]
-        evidence[[field]] <- previous[[field]]
+        prev_val <- previous[[field]]
+        cur_val <- evidence[[field]]
+        diff <- matched & vapply(seq_len(length(cur_val)), function(k) {
+          !identical(unname(prev_val[k]), unname(cur_val[k]))
+        }, logical(1))
+        merged <- prev_val
+        if (any(!matched)) merged[!matched] <- cur_val[!matched]
+        if (any(diff)) {
+          dname <- paste0("derived_", field)
+          dcol <- cur_val
+          dcol[!diff] <- dcol[NA_integer_]
+          evidence[[dname]] <- dcol
+        }
+        evidence[[field]] <- merged
       }
     }
-    evidence$previous_operation <- previous$operation
+    prev_op <- previous$operation
+    if (any(matched)) evidence$previous_operation <- prev_op
   }
   if (!is.null(x[["parent_record"]])) evidence$parent_record <- x$parent_record
   attr(x, "ggchord_evidence") <- evidence

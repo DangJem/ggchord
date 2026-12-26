@@ -39,6 +39,7 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
   caller <- "focus_ggchord_track()"
   seq_data <- as_ggchord_seq(seq_data)
   if (!is.data.frame(data)) ggchord_stop(caller, ": data must be a data.frame")
+  source_ev <- attr(data, "ggchord_evidence", exact = TRUE)
   coords <- if (kind == "point") "pos" else c("start", "end")
   ggchord_require_columns(data, c("seq_id", coords), caller)
   ids <- ggchord_conversion_ids(data$seq_id, caller)
@@ -128,7 +129,8 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
     out$source_end <- out[[".source_end"]] %||% numeric()
   }
   out <- ggchord_mark_table(out, if (kind == "interval") "interval_signal" else "point_signal")
-  out <- ggchord_record_table(out, "focus_ggchord_track")
+  out <- ggchord_record_table(out, "focus_ggchord_track",
+    source_evidence = source_ev, always_derive = TRUE)
   ggchord_attach_data_report(out, "focus_ggchord_track", inputs = data_report(data),
     lineage = data.frame(output_row = seq_along(lineage), input_row = lineage,
       record_key = out$record_key, stringsAsFactors = FALSE),

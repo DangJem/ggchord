@@ -177,6 +177,15 @@ ggchord_trim_table_attributes <- function(out, template) {
     attr(out, "ggchord_data_report") <- NULL
     return(out)
   }
+  keep_attrs <- c("ggchord_import", "ggchord_conversion", "ggchord_projection",
+    "ggchord_focus", "ggchord_link_report", "ggchord_translation",
+    "ggchord_track_focus", "ggchord_annotation_location", "ggchord_gap_chars",
+    "ggchord_location_type")
+  for (an in keep_attrs) {
+    if (is.null(attr(out, an, exact = TRUE)) && !is.null(val <- attr(template, an, exact = TRUE))) {
+      attr(out, an) <- val
+    }
+  }
   if (is.data.frame(ev) && "record_key" %in% names(ev) && "record_key" %in% names(out)) {
     idx <- unique(match(out$record_key, ev$record_key))
     idx <- idx[!is.na(idx)]
@@ -188,13 +197,19 @@ ggchord_trim_table_attributes <- function(out, template) {
     lin <- rep_attr$lineage
     if ("record_key" %in% names(lin) && "record_key" %in% names(out)) {
       pos <- match(out$record_key, lin$record_key)
-      if (!anyNA(pos)) {
+      if (any(!is.na(pos)) || (length(pos) && all(is.na(out$record_key)))) {
         lin <- lin[pos, , drop = FALSE]
         if ("output_row" %in% names(lin)) lin$output_row <- seq_len(nrow(lin))
         rownames(lin) <- NULL
         rep_attr$lineage <- lin
+      } else if (!length(pos)) {
+        lin <- lin[0L, , drop = FALSE]
+        rownames(lin) <- NULL
+        rep_attr$lineage <- lin
       }
     }
+    attr(out, "ggchord_data_report") <- rep_attr
+  } else if (is.list(rep_attr)) {
     attr(out, "ggchord_data_report") <- rep_attr
   }
   out

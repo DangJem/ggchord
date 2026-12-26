@@ -226,10 +226,13 @@ data_report <- function(x, sections = NULL) {
         result$lineage <- data.frame(record_key = x$record_key)
       } else if (is.data.frame(result$lineage) && "record_key" %in% names(result$lineage)) {
         pos <- match(x$record_key, result$lineage$record_key)
-        if (!anyNA(pos)) {
+        if (any(!is.na(pos)) || (length(pos) && all(is.na(x$record_key)))) {
           result$lineage <- result$lineage[pos, , drop = FALSE]
           if ("output_row" %in% names(result$lineage))
             result$lineage$output_row <- seq_len(nrow(result$lineage))
+          rownames(result$lineage) <- NULL
+        } else if (!length(pos)) {
+          result$lineage <- result$lineage[0L, , drop = FALSE]
           rownames(result$lineage) <- NULL
         }
       } else if (is.data.frame(result$lineage) && nrow(result$lineage) == nrow(x)) {
