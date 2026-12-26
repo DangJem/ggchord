@@ -565,7 +565,14 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
       type %in% c("gene", "ribbon", "link", "restriction_site", "alignment")) {
     unused <- setdiff(c("strand", "strand2", "direction",
       "cut_top", "cut_bottom", "cut_status", "location_kind", "ring_id", "ring_id2"), names(mapping))
+    if (!inherits(input, "ggchord_table")) {
+      unused <- c(unused, setdiff(c("seq_unit", "seq_unit2", "alignment_id"), names(mapping)))
+    }
     data[intersect(unused, names(data))] <- NULL
+  }
+  if (!inherits(input, "ggchord_table") && type %in% c("gene_label", "gene_label_repel", "domain_label")) {
+    unused_ids <- setdiff(c("feature_id", "site_id", "entity_id"), names(mapping))
+    data[intersect(unused_ids, names(data))] <- NULL
   }
   location <- lyr$ggchord_params$annotation_location
   strict_location <- !is.null(location)

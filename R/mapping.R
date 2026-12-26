@@ -186,7 +186,13 @@ ggchord_apply_canonical_mapping <- function(mapping, data, target, params = NULL
   }
   if (target %in% c("ribbon", "link", "dotplot_segment") &&
       any(c("strand", "strand2", "direction") %in% names(mapping))) {
-    defaults <- defaults[!names(defaults) %in% c("strand", "strand2", "direction")]
+    if ("direction" %in% names(mapping)) {
+      defaults <- defaults[!names(defaults) %in% c("strand", "strand2", "direction")]
+    } else {
+      # Overriding one endpoint strand preserves the canonical opposite strand
+      # and drops the stale relative direction so the new pair defines it.
+      defaults <- defaults[names(defaults) != "direction"]
+    }
   }
   if (target == "track_numeric" && any(c("pos", "start", "end") %in% names(mapping))) {
     defaults <- defaults[!names(defaults) %in% c("pos", "start", "end")]

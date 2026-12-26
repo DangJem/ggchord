@@ -204,6 +204,7 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
     mapped$alphabet <- rep(NA_character_, nrow(mapped))
   }
   mapped$seq_unit <- as.character(ifelse(!is.na(mapped$alphabet) & mapped$alphabet == "AA", "aa", "bp"))
+  if (!prepared) mapped$alignment_id <- NULL
   if (isTRUE(aligned) && is.null(mapped[["alignment_id"]]))
     mapped$alignment_id <- rep("grid", nrow(mapped))
   ggchord_alignment_cells(mapped, caller, gap_chars = gap_chars)

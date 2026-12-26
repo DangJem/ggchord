@@ -39,14 +39,24 @@ ggchord_link_stat_snapshot <- function(layer, plot, references, specification) {
   source <- ggchord_layer_source(layer, fallback)
   input <- ggchord_resolve_layer_input(layer, fallback, data = source)
   if (is.null(input)) ggchord_stop(caller, ": supply interval link data")
+  declared_mapping <- layer$ggchord_input_mapping %||% aes()
+  declared_names <- names(declared_mapping)
+  if (isTRUE(layer$inherit.aes) && !is.null(plot$mapping))
+    declared_names <- union(declared_names, names(plot$mapping))
+  has_weight <- "weight" %in% declared_names
+  has_group <- "group" %in% declared_names || !is.null(layer$aes_params[["group"]])
+  if (!has_weight) input$weight <- NULL
+  if (!has_group) input$group <- NULL
   fields <- c("start", "end", "start2", "end2")
   ggchord_require_columns(input, fields, caller)
-  fields <- c(fields, intersect("weight", names(input)))
+  if (has_weight) {
+    fields <- c(fields, intersect("weight", names(input)))
+  }
   for (field in fields) {
     value <- input[[field]]
     if (is.logical(value) && all(is.na(value))) input[[field]] <- as.numeric(value)
   }
-  if (!is.null(input$weight) && (!is.numeric(input$weight) ||
+  if (has_weight && !is.null(input$weight) && (!is.numeric(input$weight) ||
       any(is.infinite(input$weight) | is.nan(input$weight) | input$weight < 0, na.rm = TRUE)))
     ggchord_stop(caller, ": weight must be numeric, finite and nonnegative")
   missing <- !complete.cases(input[fields])
@@ -62,9 +72,9 @@ ggchord_link_stat_snapshot <- function(layer, plot, references, specification) {
   compute <- function(raw) {
     data <- raw
     ggchord_require_columns(data, ggchord_schema$interval_link$required, caller)
-    group <- raw[intersect("group", names(raw))]
+    group <- if (has_group) raw[intersect("group", names(raw))] else data.frame()
     grid <- ggchord_link_bins(data, references, arguments$bins %||% 80,
-      raw$weight, group, caller)
+      if (has_weight) raw$weight else NULL, group, caller)
     if (!density)
       return(ggchord_bundle_binned_links(data, grid, arguments$min_bundle %||% 2))
     computed <- c("q_bin", "s_bin", "bin_weight", "bin_area", "density_raw", "density",
