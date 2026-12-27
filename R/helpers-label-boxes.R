@@ -608,14 +608,12 @@ ggchord_boxes_overlap_any <- function(candidate, other) {
   tol <- 1e-7
   n <- nrow(candidate)
   possible <- seq_len(nrow(other))
-  if (n > 1L) {
-    bounds <- c(min(candidate$xmin), max(candidate$xmax),
-      min(candidate$ymin), max(candidate$ymax))
-    if (!anyNA(bounds)) {
-      possible <- which(bounds[1L] < other$xmax - tol & bounds[2L] > other$xmin + tol &
-        bounds[3L] < other$ymax - tol & bounds[4L] > other$ymin + tol)
-      if (!length(possible)) return(FALSE)
-    }
+  bounds <- c(min(candidate$xmin), max(candidate$xmax),
+    min(candidate$ymin), max(candidate$ymax))
+  if (!anyNA(bounds)) {
+    possible <- which(bounds[1L] < other$xmax - tol & bounds[2L] > other$xmin + tol &
+      bounds[3L] < other$ymax - tol & bounds[4L] > other$ymin + tol)
+    if (!length(possible)) return(FALSE)
   }
   # Most calls compare two short words. Batch nearby glyph pairs while
   # keeping temporary storage bounded for long labels or whole-panel input.
@@ -656,8 +654,9 @@ ggchord_boxes_hit_features <- function(boxes, polygons, source_row = NA_integer_
           boxes$ymax[i] >= bounds$ymin[j] - tol & boxes$ymin[i] <= bounds$ymax[j] + tol)
         glyph <- i[hit]
         for (k in unique(glyph)) {
-          if (ggchord_label_hits_features(boxes[k, , drop = FALSE], polygons[j[hit[glyph == k]]],
-              source_row, allow_own, tol)) return(TRUE)
+          if (ggchord_label_hits_features(boxes[k, , drop = FALSE], polygons,
+              source_row, allow_own, tol, indices = j[hit[glyph == k]],
+              bounds_checked = TRUE)) return(TRUE)
         }
         return(FALSE)
       }
@@ -666,15 +665,15 @@ ggchord_boxes_hit_features <- function(boxes, polygons, source_row = NA_integer_
     }
   }
   for (i in seq_len(nrow(boxes))) {
-    candidates <- polygons
-    if (!is.null(bounds)) {
-      possible <- boxes$xmax[i] >= bounds$xmin - tol & boxes$xmin[i] <= bounds$xmax + tol &
-        boxes$ymax[i] >= bounds$ymin - tol & boxes$ymin[i] <= bounds$ymax + tol
-      if (!any(possible)) next
-      candidates <- polygons[possible]
-    }
+    possible <- if (!is.null(bounds)) {
+      which(boxes$xmax[i] >= bounds$xmin - tol & boxes$xmin[i] <= bounds$xmax + tol &
+        boxes$ymax[i] >= bounds$ymin - tol & boxes$ymin[i] <= bounds$ymax + tol)
+    } else seq_along(polygons)
+    if (!length(possible)) next
     if (ggchord_label_hits_features(
-      boxes[i, , drop = FALSE], candidates, source_row, allow_own, tol
+      if (nrow(boxes) == 1L) boxes else boxes[i, , drop = FALSE],
+      polygons, source_row, allow_own, tol, indices = possible,
+      bounds_checked = !is.null(bounds)
     )) return(TRUE)
   }
   FALSE
@@ -771,12 +770,21 @@ ggchord_segment_intersects <- function(a, b, c, d, tol = 1e-10) {
   t >= -tol && t <= 1 + tol && u >= -tol && u <= 1 + tol
 }
 
-ggchord_box_overlaps_feature <- function(box, polygon, tol = .004) {
+ggchord_box_overlaps_feature <- function(box, polygon, tol = .004, bounds_checked = FALSE) {
   if (nrow(polygon) < 3L) return(FALSE)
-  if (box$xmax[1] < min(polygon$x) - tol ||
+  if (!bounds_checked && (box$xmax[1] < min(polygon$x) - tol ||
       box$xmin[1] > max(polygon$x) + tol ||
       box$ymax[1] < min(polygon$y) - tol ||
-      box$ymin[1] > max(polygon$y) + tol) return(FALSE)
+      box$ymin[1] > max(polygon$y) + tol)) return(FALSE)
+  # Dense contours frequently have a vertex inside the label. Check that
+  # inexpensive sufficient condition before ray casting or testing edges.
+  dx <- polygon$x - box$cx[1L]
+  dy <- polygon$y - box$cy[1L]
+  ca <- cos(box$angle[1L]); sa <- sin(box$angle[1L])
+  local_x <- dx * ca + dy * sa
+  local_y <- -dx * sa + dy * ca
+  if (any(abs(local_x) <= box$ow[1L] / 2 + tol &
+      abs(local_y) <= box$oh[1L] / 2 + tol)) return(TRUE)
   corners <- ggchord_box_corners(box)
   if (any(vapply(seq_len(nrow(corners)), function(i) {
     ggchord_point_in_polygon(corners[i, 1], corners[i, 2], polygon)
@@ -802,22 +810,18 @@ ggchord_box_overlaps_feature <- function(box, polygon, tol = .004) {
     if (any(along_box >= -tol & along_box <= 1 + tol &
             along_polygon >= -tol & along_polygon <= 1 + tol)) return(TRUE)
   }
-  # Dense feature paths make a vertex-in-box check an inexpensive and robust
-  # boundary-intersection test for the curved polygons produced by ggchord.
-  local_x <- (polygon$x - box$cx[1]) * cos(box$angle[1]) +
-    (polygon$y - box$cy[1]) * sin(box$angle[1])
-  local_y <- -(polygon$x - box$cx[1]) * sin(box$angle[1]) +
-    (polygon$y - box$cy[1]) * cos(box$angle[1])
-  any(abs(local_x) <= box$ow[1] / 2 + tol &
-      abs(local_y) <= box$oh[1] / 2 + tol)
+  FALSE
 }
 
 ggchord_label_hits_features <- function(box, polygons, source_row = NA_integer_,
-                                         allow_own = FALSE, tol = .004) {
-  for (polygon in polygons) {
+                                         allow_own = FALSE, tol = .004,
+                                         indices = seq_along(polygons), bounds_checked = FALSE) {
+  for (i in indices) {
+    polygon <- polygons[[i]]
     if (allow_own && !is.na(source_row) &&
         isTRUE(polygon$source_row[1L] == source_row)) next
-    if (ggchord_box_overlaps_feature(box, polygon, tol = tol)) return(TRUE)
+    if (ggchord_box_overlaps_feature(box, polygon, tol = tol,
+        bounds_checked = bounds_checked)) return(TRUE)
   }
   FALSE
 }

@@ -227,6 +227,7 @@ ggchord_place_bodies <- function(cache, plan) {
     body <- cache$bodies[[id]]
     data <- body$data
     positions <- plan$rows[[id]]
+    if (!is.null(body$geometry) && identical(body$geometry_positions, positions)) next
     if (!is.null(positions)) data[names(positions)] <- positions
     if (isTRUE(frame$collinear)) {
       p <- list(gene_data = data, geneWidth = body$width, seqs = frame$seqs,
@@ -246,6 +247,7 @@ ggchord_place_bodies <- function(cache, plan) {
       if (nrow(geometry)) geometry <- geometry[order(geometry$group, geometry$ord), ]
     }
     cache$bodies[[id]]$geometry <- geometry
+    cache$bodies[[id]]$geometry_positions <- positions
   }
 }
 

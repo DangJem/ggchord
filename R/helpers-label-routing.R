@@ -77,24 +77,24 @@ ggchord_inner_leader_intervals <- function(route, boxes, shrink = 0) {
   list2DF(spans)
 }
 
-# Index the fixed backbone segments in physical coordinates. Each cell stores
-# every segment whose bounding rectangle touches it. Oversized or degenerate
-# grids retain the ordinary scan.
-ggchord_backbone_index <- function(lines) {
-  n <- nrow(lines)
+# Index fixed bounding rectangles in physical coordinates. Each cell stores
+# every rectangle that touches it. Oversized or degenerate grids retain the
+# ordinary scan. Point/line and polygon footprints share the same broad phase.
+ggchord_bounds_index <- function(xmin, xmax, ymin, ymax) {
+  n <- length(xmin)
   if (n < 96L) return(NULL)
-  rx <- range(lines$x0, lines$x1)
-  ry <- range(lines$y0, lines$y1)
+  rx <- range(xmin, xmax)
+  ry <- range(ymin, ymax)
   if (any(!is.finite(c(rx, ry))) || diff(rx) <= 0 || diff(ry) <= 0) return(NULL)
   side <- min(32L, ceiling(sqrt(n / 4)))
   step <- c(diff(rx), diff(ry)) / side
   if (any(!is.finite(step)) || any(step <= 0)) return(NULL)
   cell <- function(x, lower, width) pmax.int(0L,
     pmin.int(side - 1L, floor((x - lower) / width)))
-  x0 <- cell(pmin.int(lines$x0, lines$x1), rx[1L], step[1L])
-  x1 <- cell(pmax.int(lines$x0, lines$x1), rx[1L], step[1L])
-  y0 <- cell(pmin.int(lines$y0, lines$y1), ry[1L], step[2L])
-  y1 <- cell(pmax.int(lines$y0, lines$y1), ry[1L], step[2L])
+  x0 <- cell(xmin, rx[1L], step[1L])
+  x1 <- cell(xmax, rx[1L], step[1L])
+  y0 <- cell(ymin, ry[1L], step[2L])
+  y1 <- cell(ymax, ry[1L], step[2L])
   nx <- x1 - x0 + 1L
   counts <- nx * (y1 - y0 + 1L)
   if (sum(counts) > 12 * n) return(NULL)
@@ -105,11 +105,11 @@ ggchord_backbone_index <- function(lines) {
     rows = unname(split(row, factor(cells, levels = seq_len(side * side)))))
 }
 
-ggchord_backbone_neighbours <- function(index, xr, yr) {
-  # Use the same margin as the segment/glyph broad phase. An additional
+ggchord_bounds_neighbours <- function(index, xr, yr, tolerance = 1e-9) {
+  # Use the same margin as the caller's broad phase. An additional
   # roundoff allowance covers the two equivalent ways of finding rotated
   # box extremes (four corners here, two half-extents in the narrow test).
-  margin <- 1e-9 + 16 * .Machine$double.eps * max(1, abs(xr), abs(yr))
+  margin <- tolerance + 16 * .Machine$double.eps * max(1, abs(xr), abs(yr))
   x <- floor((xr + c(-margin, margin) - index$origin[1L]) / index$step[1L])
   y <- floor((yr + c(-margin, margin) - index$origin[2L]) / index$step[2L])
   side <- index$side

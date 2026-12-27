@@ -265,6 +265,20 @@
   label attachments, including the original exact contour-distance checks.
 - Extract only the required local sequence around methylation-sensitive
   restriction sites and recognize overlapping methylation motifs.
+- Index occupied body and label-obstacle bounds before exact collision
+  tests. Batch edge intersection and distance calculations, reuse linear
+  feature templates across candidate lanes, and repack only affected
+  references when resolving cross-reference body conflicts.
+- Evaluate straight-label candidate rectangles in batches and materialize
+  complete label rows only when needed. Reuse obstacle bounds and avoid
+  redundant polygon tests while retaining the existing placement and
+  overlap policies.
+- Reuse panel-local feature geometry during circular inner-lane gap
+  retries. Preserve independent feature layers when a label-driven retry
+  changes their placement.
+- Avoid unnecessary Fusion guide-probe builds for layers with no guide
+  mappings. Retain the root link mapping and trained styles across automatic
+  residue-detail selection, while measuring the final guide and panel sizes.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 

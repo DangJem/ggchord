@@ -531,6 +531,8 @@ ggchord_label_hard_resources <- function(plot, layout, metrics) {
     backbones = ggchord_rbind_fill(backbones) %||% data.frame(),
     static_boxes = boxes, xlim = x / metrics[1L], ylim = y / metrics[2L],
     canvas = ggchord_render_dimensions() / 25.4, metrics = metrics)
+  b <- resources$polygon_bounds
+  resources$polygon_index <- ggchord_bounds_index(b$xmin, b$xmax, b$ymin, b$ymax)
   limit_source <- function(explicit, geometry) {
     if (!is.null(explicit)) "explicit" else if (!is.null(geometry)) "geometry" else "panel"
   }
@@ -984,8 +986,17 @@ ggchord_label_fit_variants <- function(text, initial_size, strategy, parse) {
   out
 }
 
+ggchord_label_candidate_angle <- function(request, orientation, renderer, x, y) {
+  if (!is.na(request$row$angle)) return(unname(request$row$angle))
+  angle <- switch(orientation, horizontal = 0, vertical = 90,
+    normal = atan2(request$normal[2L], request$normal[1L]) * 180 / pi,
+    atan2(request$tangent[2L], request$tangent[1L]) * 180 / pi)
+  if (renderer == "arc") angle <- atan2(y, x) * 180 / pi + 90
+  unname(ggchord_normalize_text_orientation(angle)$angle)
+}
+
 ggchord_label_candidate <- function(request, slot, orientation, renderer, fontface, metrics,
-    variant, dimensions, padding, arc_cache) {
+    variant, dimensions, padding, arc_cache, rectangle = NULL) {
   x <- slot$x
   y <- slot$y
   # Trial rows retain all user columns, but scalar assignments to an ordinary
@@ -999,13 +1010,7 @@ ggchord_label_candidate <- function(request, slot, orientation, renderer, fontfa
   row$size <- unname(variant$size)
   row$label <- unname(variant$label)
   row$fontface <- unname(fontface)
-  angle <- switch(orientation, horizontal = 0, vertical = 90,
-    normal = atan2(request$normal[2L], request$normal[1L]) * 180 / pi,
-    atan2(request$tangent[2L], request$tangent[1L]) * 180 / pi)
-  if (renderer == "arc")
-    angle <- atan2(y, x) * 180 / pi + 90
-  row$angle <- unname(if (is.na(row$angle))
-    ggchord_normalize_text_orientation(angle, row$hjust)$angle else row$angle)
+  row$angle <- ggchord_label_candidate_angle(request, orientation, renderer, x, y)
   row$.label_renderer <- renderer
   glyphs <- NULL
   if (renderer == "arc") {
@@ -1061,7 +1066,7 @@ ggchord_label_candidate <- function(request, slot, orientation, renderer, fontfa
     glyphs$text_x <- glyphs$text_x * metrics[1L]
     glyphs$text_y <- glyphs$text_y * metrics[2L]
   } else {
-    box <- ggchord_project_text_boxes(x, y, dimensions[1L], dimensions[2L],
+    box <- rectangle %||% ggchord_project_text_boxes(x, y, dimensions[1L], dimensions[2L],
       row$angle * pi / 180, row$hjust, row$vjust, 1, padding)
   }
   row$.label_glyphs <- list(glyphs)
@@ -1129,6 +1134,14 @@ ggchord_label_hard_failure <- function(request, box, region, frame, resources,
   if (ggchord_boxes_overlap_any(box, resources$static_boxes)) return("fixed_resource")
   polygons <- resources$polygons
   bounds <- resources$polygon_bounds
+  if (!is.null(resources$polygon_index)) {
+    near <- ggchord_bounds_neighbours(resources$polygon_index,
+      c(min(box$xmin), max(box$xmax)), c(min(box$ymin), max(box$ymax)), tolerance = 1e-7)
+    near <- setdiff(near, exempt)
+    polygons <- polygons[near]
+    bounds <- bounds[near, , drop = FALSE]
+    exempt <- integer()
+  }
   if (length(exempt)) {
     keep <- setdiff(seq_along(polygons), exempt)
     polygons <- polygons[keep]
@@ -1138,7 +1151,7 @@ ggchord_label_hard_failure <- function(request, box, region, frame, resources,
     return("geometry_obstacle")
   lines <- resources$backbones
   if (!is.null(resources$backbone_index)) {
-    near <- ggchord_backbone_neighbours(resources$backbone_index, xr, yr)
+    near <- ggchord_bounds_neighbours(resources$backbone_index, xr, yr)
     if (!length(near)) return(NULL)
     if (length(near) < nrow(lines) / 2) lines <- lines[near, , drop = FALSE]
   }
@@ -1277,6 +1290,18 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
       route_budget <- if (match(region, request$regions) < length(request$regions)) 8L else 24L
       valid <- !is.na(slots$x) & !is.na(slots$y) & !is.na(slots$just) &
         !is.na(slots$vjust) & !is.na(slots$arrangement)
+      # Straight text has a constant angle within a variant. Prepare its
+      # lightweight rectangles together. Rejected slots never need a copy
+      # of the label's complete source/style row.
+      rectangles <- if (renderer != "arc") {
+        angle <- ggchord_label_candidate_angle(request, orientation, renderer, 0, 0)
+        horizontal <- if (is.na(request$row$hjust)) slots$just else request$row$hjust
+        vertical <- if (is.na(request$row$vjust)) slots$vjust else request$row$vjust
+        boxes <- ggchord_project_text_boxes(slots$x, slots$y, dimensions[1L], dimensions[2L],
+          angle * pi / 180, horizontal, vertical, 1, padding)
+        boxes$.route_padding <- max(0, padding - if (renderer == "box") .47 / 25.4 else 0)
+        boxes
+      }
       blocked <- logical(nrow(slots))
       # The elbow repair accepts only a clear winner in this one region.
       # Preserve original slot indices and the normal inward/outward stopping
@@ -1306,15 +1331,21 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
             abs(displacement) + 1e-8 < strategy$offset / 25.4) next
         if (blocked[j]) next
         tested <- tested + 1L
-        candidate <- ggchord_label_candidate(request, slot, orientation, renderer, fontface,
-          resources$metrics, variant, dimensions, padding, arc_cache)
-        if (identical(candidate$reason, "arc_self_overlap")) {
-          reason <- candidate$reason
-          if (region == "inside" && any(vapply(arc_cache$lines,
-              function(m) m$total >= 2 * pi * frame$inner / min(resources$metrics), logical(1)))) break
-          next
+        if (is.null(rectangles)) {
+          candidate <- ggchord_label_candidate(request, slot, orientation, renderer, fontface,
+            resources$metrics, variant, dimensions, padding, arc_cache)
+          if (identical(candidate$reason, "arc_self_overlap")) {
+            reason <- candidate$reason
+            if (region == "inside" && any(vapply(arc_cache$lines,
+                function(m) m$total >= 2 * pi * frame$inner / min(resources$metrics), logical(1)))) break
+            next
+          }
+          box <- candidate$box
+        } else {
+          box <- rectangles[j, , drop = FALSE]
+          rownames(box) <- NULL
+          candidate <- NULL
         }
-        box <- candidate$box
         footprint <- if (inside_stroke)
           ggchord_label_ink_box(box, overhang, request$owner_stroke) else box
         contained <- region %in% c("fixed", "on_feature") && length(own_polygons) &&
@@ -1361,6 +1392,17 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
             occupied[neighbours[hit], , drop = FALSE]
           }
         }
+        clear <- !NROW(conflicts) && is.null(fixed_resource_conflict)
+        permitted <- is.null(permitted_conflict) && request$allow_overlap &&
+          (!NROW(conflicts) || all(conflicts$allow_overlap %in% TRUE))
+        if (!clear && !permitted) {
+          reason <- fixed_resource_conflict %||% "text_collision"
+          next
+        }
+        if (is.null(candidate))
+          candidate <- ggchord_label_candidate(request, slot, orientation, renderer, fontface,
+            resources$metrics, variant, dimensions, padding, arc_cache, rectangle = box)
+        box <- candidate$box
         candidate$region <- region
         candidate$overhang <- overhang
         candidate$inner_elbow <- inward_elbow && prefer_radial
@@ -1373,7 +1415,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         candidate$rejected <- rejected
         candidate$conflicts <- unique(conflicts$request_id)
         candidate$resource_conflict <- fixed_resource_conflict
-        if (!NROW(conflicts) && is.null(fixed_resource_conflict)) {
+        if (clear) {
           if (candidate$contained || request$center || request$leader == "none" ||
               (region == "fixed" && request$leader == "auto")) {
             if (!is.null(witness)) witness$first <- j == 1L && v == 1L && region == request$regions[1L]
@@ -1423,9 +1465,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           next
         }
         reason <- fixed_resource_conflict %||% "text_collision"
-        if (is.null(permitted_conflict) && request$allow_overlap &&
-            (!NROW(conflicts) || all(conflicts$allow_overlap %in% TRUE)))
-          permitted_conflict <- candidate
+        if (permitted) permitted_conflict <- candidate
       }
       if (!is.null(best)) {
         if (best$route_conflicts == 0L) return(best)
@@ -1712,8 +1752,11 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     requests <- reserved$requests
     resources <- reserved$resources
   }
-  if (length(requests) >= 8L)
-    resources$backbone_index <- ggchord_backbone_index(resources$backbones)
+  if (length(requests) >= 8L) {
+    lines <- resources$backbones
+    resources$backbone_index <- ggchord_bounds_index(pmin.int(lines$x0, lines$x1),
+      pmax.int(lines$x0, lines$x1), pmin.int(lines$y0, lines$y1), pmax.int(lines$y0, lines$y1))
+  }
   if (isTRUE(layout$circular)) {
     for (i in seq_along(requests)) {
       r <- requests[[i]]

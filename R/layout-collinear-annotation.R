@@ -7,7 +7,8 @@ ggchord_collinear_feature_parts <- function(shape, x0, x1, center, width,
                                             short = "shrink", draw_head = TRUE,
                                             draw_start_head = FALSE,
                                             bidirectional = FALSE, profile = NULL,
-                                            nominal_width = width, draw_tail = TRUE) {
+                                            nominal_width = width, draw_tail = TRUE,
+                                            template_cache = NULL, template_key = NULL) {
   along_width <- width
   normal <- p$feature_normal_axis
   along <- if (!is.null(normal)) if (normal == "x") "y" else "x"
@@ -26,17 +27,23 @@ ggchord_collinear_feature_parts <- function(shape, x0, x1, center, width,
   # These shape templates use two local coordinates. A unit reference makes
   # their along-interval dimensions linear; no circular reference, radius or
   # physical track is stored in the resulting layout or exported geometry.
-  parts <- ggchord_feature_geometry(
-    shape, x0, x1, 1, width, 1, NULL,
-    arrow_head_length = head_length,
-    arrow_head_width = if (is.finite(head_width)) head_width / width,
-    short_feature = short,
-    draw_head = draw_head, draw_start_head = draw_start_head,
-    bidirectional = bidirectional, along_width = along_width,
-    profile = profile, nominal_width = nominal_width,
-    along_metric = along_metric, normal_metric = normal_metric,
-    draw_tail = draw_tail
-  )
+  parts <- if (!is.null(template_cache)) template_cache[[template_key]]
+  if (is.null(parts)) {
+    parts <- ggchord_feature_geometry(
+      shape, x0, x1, 1, width, 1, NULL,
+      arrow_head_length = head_length,
+      arrow_head_width = if (is.finite(head_width)) head_width / width,
+      short_feature = short,
+      draw_head = draw_head, draw_start_head = draw_start_head,
+      bidirectional = bidirectional, along_width = along_width,
+      profile = profile, nominal_width = nominal_width,
+      along_metric = along_metric, normal_metric = normal_metric,
+      draw_tail = draw_tail
+    )
+    # Within one panel a different lane translates the same linear shape.
+    # Midpoint/stem symbols above still use their actual backbone distance.
+    if (!is.null(template_cache)) template_cache[[template_key]] <- parts
+  }
   lapply(parts, function(part) {
     xy <- cbind(x = part$angle, y = center + part$radius - 1)
     attr(xy, "part") <- part$part

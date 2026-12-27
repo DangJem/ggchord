@@ -491,6 +491,29 @@ ggchord_fusion_hide_guides <- function(built, sides = built$plot$ggchord_fusion_
   built
 }
 
+# A guide-only pass must not run an expensive layout when no guide can be
+# trained. Restrict inference to the ordinary sequence/interval/label
+# layers with identity statistics and only source-role declarations.
+ggchord_fusion_needs_guide_probe <- function(plot) {
+  if (identical(plot$theme$legend.position, "none")) return(FALSE)
+  if (!ggchord_sequence_plot(plot) || length(plot$scales$scales) ||
+      length(plot$guides$guides) || length(plot$ggchord$scoped_scales) ||
+      length(plot$ggchord_fusion_native_scopes)) return(TRUE)
+  types <- c("seq", "gene_poly", "pending_label", "domain_label")
+  roles <- c(ggchord_source_roles, "group", ggchord_position_controls)
+  any(vapply(plot$layers, function(layer) {
+    if (is.null(layer$ggchord_type) || !layer$ggchord_type %in% types ||
+        !is.null(layer$ggchord_params$source_stat) ||
+        !is.null(layer$ggchord_params$native_geom) || any(layer$show.legend %in% TRUE))
+      return(TRUE)
+    mapping <- names(layer$ggchord_input_mapping)
+    if (isTRUE(layer$inherit.aes)) mapping <- union(mapping, names(plot$mapping))
+    if (length(setdiff(mapping, roles))) return(TRUE)
+    drawing <- layer$mapping[setdiff(names(layer$mapping), c("x", "y", "xend", "yend", "group", "label"))]
+    any(vapply(drawing, ggchord_trains_visual_scale, logical(1)))
+  }, logical(1)))
+}
+
 ggchord_fusion_collect_guides <- function(x, partial = FALSE) {
   boxes <- list()
   retained <- list()
@@ -506,6 +529,13 @@ ggchord_fusion_collect_guides <- function(x, partial = FALSE) {
     class(changed) <- setdiff(class(changed), "ggchord_built")
     child_theme <- changed$plot$theme
     changed$plot$theme <- child_theme + legend_theme
+    # Guides have already trained on the complete build. The intermediate
+    # gtable only supplies guide boxes, so standard domain layers need not
+    # construct their potentially large panel grobs a second time.
+    if (inherits(built, "ggchord_built") && inherits(changed$plot$facet, "FacetNull") &&
+        all(vapply(changed$plot$layers, function(layer)
+          !is.null(layer$ggchord_type) && is.null(layer$ggchord_params$native_geom), logical(1))))
+      changed$data <- rep(list(data.frame()), length(changed$data))
     table <- ggplot_gtable(changed)
     params <- built$plot$guides$params
     positions <- ggchord_fusion_guide_positions(built)
@@ -552,7 +582,8 @@ ggchord_fusion_collect_guides <- function(x, partial = FALSE) {
         walk(plot$panels[[id]]$plot, paste(path, id, sep = "/"))
       return(plot)
     }
-    plot$ggchord_fusion_omit_guides <- attempt(collect(ggchord_fusion_build_leaf(plot), path))
+    plot$ggchord_fusion_omit_guides <- if (ggchord_fusion_needs_guide_probe(plot))
+      attempt(collect(ggchord_fusion_build_leaf(plot), path)) else character()
     plot
   }
   for (id in names(x$panels)) x$panels[[id]]$plot <- walk(x$panels[[id]]$plot, id)

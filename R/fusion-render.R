@@ -31,7 +31,7 @@ ggchord_fusion_native_table <- function(plot, limit = NULL) {
   table
 }
 
-ggchord_build_fusion_core <- function(x, on_error = NULL) {
+ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
   canvas <- c(width=convertWidth(unit(1,"npc"),"mm",TRUE),
     height=convertHeight(unit(1,"npc"),"mm",TRUE))
   origin <- grid::deviceLoc(unit(0,"npc"),unit(0,"npc"),valueOnly=TRUE)
@@ -46,14 +46,19 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     if (any(!scope$layers %in% names(x$ribbons)))
       ggchord_stop("Fusion: scale_for() must select root ribbon layers")
   }
-  ribbon_mapped <- lapply(x$ribbons, function(layer) {
+  ribbon_mapped <- root$mapped %||% lapply(x$ribbons, function(layer) {
     tryCatch(ggchord_fusion_input(layer), error = function(e)
       ggchord_fusion_layer_error(layer, "mapped", e, on_error))
   })
   originals <- x
   x <- ggchord_fusion_subset_ribbons(originals, names(Filter(Negate(is.null), ribbon_mapped)))
-  styles <- if (is.null(on_error)) ggchord_fusion_build_styles(x) else
+  styles <- if (!is.null(root)) {
+    root$styles
+  } else if (is.null(on_error)) {
+    ggchord_fusion_build_styles(x)
+  } else {
     tryCatch(ggchord_fusion_build_styles(x), error = identity)
+  }
   if (inherits(styles, "error")) {
     # Retry only after a joint build fails. Keep the layers that still train
     # together so valid ribbons retain their shared scale and guides.
@@ -72,6 +77,10 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     x <- ggchord_fusion_subset_ribbons(originals, selected)
   }
   ribbon_mapped <- ribbon_mapped[names(x$ribbons)]
+  # A residue-level alternative changes child panels, not the root Link
+  # declarations or their trained styles. Re-measure shared guide allocation,
+  # but retain the mapped endpoints and native style build.
+  root <- list(mapped = ribbon_mapped, styles = styles)
   styles <- ggchord_fusion_measure_styles(x, styles)
   styles <- ggchord_fusion_shared_guides(styles,collected$boxes,x,canvas)
   styles$report$local_guides <- collected$retained
@@ -106,7 +115,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     overflow = FALSE)
   rectangles <- ggchord_fusion_rectangles(x, area)
   chosen <- ggchord_fusion_residue_levels(registered, rectangles, area, shift)
-  if (chosen$changed) return(ggchord_build_fusion_core(chosen$plot, on_error))
+  if (chosen$changed) return(ggchord_build_fusion_core(chosen$plot, on_error, root))
   x$zooms <- chosen$plot$zooms
   # A short overview and detail share a physical scale constraint. Measure
   # automatic character details first when needed, keeping each built table

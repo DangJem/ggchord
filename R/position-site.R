@@ -1,15 +1,22 @@
 # Site symbols may move while their source anchors and cut contacts stay fixed.
 # Projection is applied to the measured marks before any symbol allocation.
 ggchord_project_position_points <- function(xy, reference, layout) {
-  xy <- data.frame(x = xy[, 1L], y = xy[, 2L], seq_id = reference)
-  if (isTRUE(layout$curved_backbone))
-    xy <- ggchord_bend_local_data(xy, layout$sequence_reference, "position")
+  # These are already prepared vertices, not a table of drawing components.
+  # Use the same path transforms without eight pair-column searches and
+  # data-frame construction for every contour in the collision solver.
+  ids <- rep_len(as.character(reference), nrow(xy))
+  if (isTRUE(layout$curved_backbone)) {
+    ref <- layout$sequence_reference
+    at <- which(ids %in% names(ref$curvature) & is.finite(xy[, 1L]))
+    xy[at, 2L] <- xy[at, 2L] + ggchord_backbone_bend(xy[at, 1L], ids[at], ref)
+  }
   if (isTRUE(layout$radial_projected))
-    xy <- ggchord_project_radial_data(xy, layout$radial_frames)
+    xy <- ggchord_radial_points(xy[, 1L], xy[, 2L], ids, layout$radial_frames)
   if (isTRUE(layout$sankey_projected))
-    xy <- ggchord_project_sankey_data(xy, layout$sankey_frames)
-  if (isTRUE(layout$vertical_projected)) xy <- ggchord_project_vertical_data(xy)
-  as.matrix(xy[c("x", "y")])
+    xy <- ggchord_sankey_points(xy[, 1L], xy[, 2L], ids, layout$sankey_frames)
+  if (isTRUE(layout$vertical_projected)) xy <- xy[, c(2L, 1L), drop = FALSE]
+  colnames(xy) <- c("x", "y")
+  xy
 }
 
 ggchord_site_symbol_direction <- function(pos, id, layout, direction, units) {

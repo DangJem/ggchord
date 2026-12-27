@@ -204,7 +204,7 @@ compute_chord_geometry_prepared <- function(plot) {
     new.env(parent = emptyenv())
   layout <- ggchord_geometry_with_body_plan(plot, plan, geometry_cache, gap_cache)
   if (NROW(layout$plasmid_gap_feedback))
-    layout <- ggchord_retry_plasmid_gaps(plot, plan, layout, gap_cache)
+    layout <- ggchord_retry_plasmid_gaps(plot, plan, layout, geometry_cache, gap_cache)
   ggchord_finish_inner_bends(plot, layout)
 }
 
