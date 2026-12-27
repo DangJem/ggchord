@@ -6,22 +6,97 @@
 # in any order, without cross-talk between plots.
 # ====================================================================
 
+ggchord_collect_component <- function(registry, component, columns = NULL) {
+  values <- lapply(registry, `[[`, component)
+  values <- Filter(function(x) is.data.frame(x) && nrow(x) > 0L, values)
+  if (!is.null(columns)) values <- lapply(values, `[`, columns)
+  if (length(values) == 1L) return(values[[1L]])
+  if (length(values)) ggchord_rbind_fill(values) else data.frame()
+}
+
+ggchord_layout_table <- function(layout, legacy, component, columns = NULL) {
+  if (!is.null(layout$layer_geometry)) {
+    return(ggchord_collect_component(layout$layer_geometry, component, columns))
+  }
+  value <- layout[[legacy]]
+  if (!is.data.frame(value) || !nrow(value)) return(data.frame())
+  if (!is.null(columns)) value <- value[columns]
+  value
+}
+
+ggchord_has_component <- function(layout, component, legacy = NULL) {
+  if (!is.null(layout$layer_geometry)) {
+    return(any(vapply(layout$layer_geometry, function(owner) {
+      d <- owner[[component]]
+      is.data.frame(d) && nrow(d) > 0L
+    }, logical(1L))))
+  }
+  !is.null(legacy) && is.data.frame(layout[[legacy]]) && nrow(layout[[legacy]]) > 0L
+}
+
+ggchord_collect_gene_labels <- function(layout) {
+  if (is.null(layout$layer_geometry)) {
+    return(layout$gene_labels %||% data.frame())
+  }
+  fixed_labels <- ggchord_collect_component(layout$layer_geometry, "gene_text")
+  repel_labels <- ggchord_collect_component(layout$layer_geometry, "gene_text_repel")
+  callout_labels <- ggchord_collect_component(layout$layer_geometry, "gene_label_repel")
+  if (nrow(callout_labels) && ".component" %in% names(callout_labels)) {
+    callout_labels <- callout_labels[callout_labels$.component %in% "text", , drop = FALSE]
+  }
+  if (nrow(callout_labels)) {
+    if (!"text" %in% names(callout_labels)) {
+      callout_labels$text <- if ("feature_label" %in% names(callout_labels)) {
+        ifelse(!is.na(callout_labels$feature_label) &
+          nzchar(callout_labels$feature_label), callout_labels$feature_label,
+          callout_labels$label)
+      } else callout_labels$label
+    }
+    if (!"text_angle" %in% names(callout_labels)) {
+      callout_labels$text_angle <- callout_labels$angle %||% 0
+    }
+  }
+  all_gene_labels <- Filter(function(x) is.data.frame(x) && nrow(x) > 0L,
+    list(fixed_labels, repel_labels, callout_labels))
+  if (length(all_gene_labels) == 1L) return(all_gene_labels[[1L]])
+  if (length(all_gene_labels)) ggchord_rbind_fill(all_gene_labels) else data.frame()
+}
+
+ggchord_collect_gene_label_segments <- function(layout) {
+  if (is.null(layout$layer_geometry)) {
+    return(layout$gene_label_segments %||% data.frame())
+  }
+  if (isTRUE(layout$collinear)) {
+    segments <- list(ggchord_collect_component(layout$layer_geometry, "gene_label_segment"))
+    callout_labels <- ggchord_collect_component(layout$layer_geometry, "gene_label_repel")
+    if (nrow(callout_labels) && ".component" %in% names(callout_labels)) {
+      segments[[2L]] <- callout_labels[callout_labels$.component %in% "segment", , drop = FALSE]
+    }
+    segments <- Filter(function(d) is.data.frame(d) && nrow(d) > 0L, segments)
+    if (length(segments) == 1L) return(segments[[1L]])
+    if (length(segments)) return(ggchord_rbind_fill(segments))
+    return(data.frame())
+  }
+  ggchord_collect_component(layout$layer_geometry, "gene_label_segment")
+}
+
 #' Extract one drawable component from a computed layout
 #' @noRd
 ggchord_layout_component <- function(layout, type, fallback = data.frame()) {
+  nonempty <- function(x) if (is.data.frame(x) && nrow(x) > 0L) x else fallback
   switch(type,
     seq = if (length(layout$seq_arcs) > 0) do.call(rbind, layout$seq_arcs) else fallback,
-    ribbon = layout$ribbon_polys %||% fallback,
-    link = layout$link_lines %||% fallback,
-    gene_poly = layout$gene_polys %||% fallback,
-    gene_text = layout$gene_labels %||% fallback,
-    gene_text_repel = layout$gene_labels %||% fallback,
-    gene_label_segment = layout$gene_label_segments %||% fallback,
+    ribbon = nonempty(ggchord_layout_table(layout, "ribbon_polys", "ribbon")),
+    link = nonempty(ggchord_layout_table(layout, "link_lines", "link")),
+    gene_poly = nonempty(ggchord_layout_table(layout, "gene_polys", "gene_poly")),
+    gene_text = nonempty(ggchord_collect_gene_labels(layout)),
+    gene_text_repel = nonempty(ggchord_collect_gene_labels(layout)),
+    gene_label_segment = nonempty(ggchord_collect_gene_label_segments(layout)),
     gene_label_repel = ggchord_repel_geometry(layout),
-    seq_label = layout$seq_labels_df %||% fallback,
-    seq_region = layout$region_polys %||% fallback,
-    seq_break = layout$seq_breaks %||% fallback,
-    restriction_site = layout$restriction_sites %||% fallback,
+    seq_label = nonempty(ggchord_layout_table(layout, "seq_labels_df", "seq_label")),
+    seq_region = nonempty(ggchord_layout_table(layout, "region_polys", "seq_region")),
+    seq_break = nonempty(ggchord_layout_table(layout, "seq_breaks", "seq_break")),
+    restriction_site = nonempty(ggchord_layout_table(layout, "restriction_sites", "restriction_site")),
     axis_line = layout$axis_lines %||% fallback,
     axis_seg = layout$axis_ticks %||% fallback,
     axis_text = {
@@ -394,61 +469,16 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   })
   primary$connection_report <- ggchord_rbind_fill(connection_reports) %||% data.frame()
 
-  # Plot limits must see all independent layers, not only the compatibility
-  # fields in the primary layout.
+  # Plot limits must see all independent layers, keeping layer_geometry as the
+  # single authoritative geometry store instead of duplicating merged tables.
+  legacy_fields <- c("ribbon_polys", "link_lines", "gene_polys", "gene_labels",
+    "gene_label_segments", "seq_labels_df", "region_polys", "seq_breaks",
+    "sequence_scales", "restriction_sites", "seq_center_label")
+  primary[intersect(legacy_fields, names(primary))] <- NULL
   collect <- function(component, columns = NULL) {
-    values <- lapply(registry, `[[`, component)
-    values <- Filter(function(x) is.data.frame(x) && nrow(x) > 0, values)
-    if (!is.null(columns)) values <- lapply(values, `[`, columns)
-    if (length(values)) ggchord_rbind_fill(values) else data.frame()
+    ggchord_collect_component(registry, component, columns)
   }
-  for (pair in list(
-    c("ribbon_polys", "ribbon"), c("link_lines", "link"), c("gene_polys", "gene_poly"),
-    c("gene_labels", "gene_text"), c("gene_label_segments", "gene_label_segment"),
-    c("seq_labels_df", "seq_label"), c("region_polys", "seq_region"),
-    c("seq_breaks", "seq_break"),
-    c("sequence_scales", "seq_scale"),
-    c("axis_lines", "axis_line"), c("axis_ticks", "axis_seg"),
-    c("restriction_sites", "restriction_site"),
-    c("seq_center_label", "seq_center_label")
-  )) {
-    combined <- collect(pair[2])
-    if (nrow(combined) > 0) primary[[pair[1]]] <- combined
-  }
-  repel_labels <- collect("gene_text_repel")
-  fixed_labels <- collect("gene_text")
-  callout_labels <- collect("gene_label_repel")
-  if (isTRUE(primary$collinear)) {
-    primary$gene_labels <- data.frame()
-    segments <- list(collect("gene_label_segment"))
-    if (nrow(callout_labels) && ".component" %in% names(callout_labels)) {
-      segments[[2L]] <- callout_labels[
-        callout_labels$.component %in% "segment", , drop = FALSE
-      ]
-    }
-    segments <- Filter(function(d) nrow(d) > 0L, segments)
-    primary$gene_label_segments <- if (length(segments)) {
-      ggchord_rbind_fill(segments)
-    } else data.frame()
-  }
-  if (nrow(callout_labels) && ".component" %in% names(callout_labels)) {
-    callout_labels <- callout_labels[
-      callout_labels$.component %in% "text", , drop = FALSE
-    ]
-  }
-  if (nrow(callout_labels)) {
-    callout_labels$text <- if ("feature_label" %in% names(callout_labels)) {
-      ifelse(!is.na(callout_labels$feature_label) &
-        nzchar(callout_labels$feature_label), callout_labels$feature_label,
-        callout_labels$label)
-    } else callout_labels$label
-    callout_labels$text_angle <- callout_labels$angle %||% 0
-  }
-  all_gene_labels <- Filter(function(x) nrow(x) > 0,
-                            list(fixed_labels, repel_labels, callout_labels))
-  if (length(all_gene_labels)) {
-    primary$gene_labels <- ggchord_rbind_fill(all_gene_labels)
-  }
+  all_gene_labels <- ggchord_collect_gene_labels(primary)
 
   palettes <- lapply(layouts, function(x) x$gene_pal)
   palettes <- Filter(function(x) !is.null(x) && length(x) > 0, palettes)
@@ -472,24 +502,34 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       layouts, function(x) x$feature_shape_order
     ), use.names = FALSE))
   }
+  for (pair in list(c("axis_lines", "axis_line"), c("axis_ticks", "axis_seg"))) {
+    combined <- collect(pair[2])
+    if (nrow(combined) > 0) primary[[pair[1]]] <- combined
+  }
+  ribbon_all <- collect("ribbon", c("x", "y"))
+  link_all <- collect("link", c("x", "y"))
+  site_all <- collect("restriction_site", c("x", "y"))
+  region_all <- if (isTRUE(primary$collinear)) collect("seq_region", c("x", "y")) else data.frame()
+  gene_all <- collect("gene_poly", c("x", "y"))
+  seq_labels_all <- collect("seq_label")
   primary$extremes <- get_plot_extremes(
-    allRibbon = ggchord_rbind_fill(Filter(Negate(is.null), list(
-      primary$ribbon_polys, primary$link_lines, primary$restriction_sites,
-      if (isTRUE(primary$collinear) && nrow(primary$region_polys)) primary$region_polys,
-      if (isTRUE(primary$collinear) && nrow(collect("seq"))) collect("seq"),
-      if (isTRUE(primary$collinear) && nrow(collect("seq_break"))) collect("seq_break")
-      , collect("seq_ends", c("x", "y"))
-      , collect("seq_group_label", c("x", "y"))
-      , collect("track", c("x", "y"))
-      , collect("domain_label", c("x", "y"))
-      , if (nrow(collect("seq_scale"))) collect("seq_scale")
+    allRibbon = ggchord_rbind_fill(Filter(function(x) is.data.frame(x) && nrow(x) > 0L, list(
+      ribbon_all, link_all, site_all,
+      if (nrow(region_all)) region_all,
+      if (isTRUE(primary$collinear) && nrow(collect("seq"))) collect("seq", c("x", "y")),
+      if (isTRUE(primary$collinear) && nrow(collect("seq_break"))) collect("seq_break", c("x", "y")),
+      collect("seq_ends", c("x", "y")),
+      collect("seq_group_label", c("x", "y")),
+      collect("track", c("x", "y")),
+      collect("domain_label", c("x", "y")),
+      if (nrow(collect("seq_scale"))) collect("seq_scale", c("x", "y"))
     ))),
     seqArcs = primary$seq_arcs,
     axisLines = primary$axis_lines,
     axisTicks = primary$axis_ticks,
-    gene_polys = primary$gene_polys,
-    gene_arrows = primary$gene_labels,
-    seq_labels = primary$seq_labels_df,
+    gene_polys = gene_all,
+    gene_arrows = all_gene_labels,
+    seq_labels = seq_labels_all,
     show_axis = primary$show_axis && is.null(primary$shared_axis)
   )
 
@@ -512,20 +552,6 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     primary$layer_geometry <- ggchord_collinear_share_labels(primary$layer_geometry, primary)
     primary$collinear_label_diagnostics <- attr(primary$layer_geometry, "collinear_label_diagnostics")
     attr(primary$layer_geometry, "collinear_label_diagnostics") <- NULL
-    labels <- lapply(primary$layer_geometry, function(owner) {
-      d <- owner$gene_label_repel
-      if (is.data.frame(d) && nrow(d)) d <- d[d$.component %in% "text", , drop = FALSE]
-      ggchord_rbind_fill(Filter(function(x) is.data.frame(x) && nrow(x),
-        list(owner$gene_text, owner$gene_text_repel, d)))
-    })
-    primary$gene_labels <- ggchord_rbind_fill(labels) %||% data.frame()
-    segments <- lapply(primary$layer_geometry, function(owner) {
-      d <- owner$gene_label_repel
-      if (is.data.frame(d) && nrow(d)) d <- d[d$.component %in% "segment", , drop = FALSE]
-      ggchord_rbind_fill(Filter(function(x) is.data.frame(x) && nrow(x),
-        list(owner$gene_label_segment, d)))
-    })
-    primary$gene_label_segments <- ggchord_rbind_fill(segments) %||% data.frame()
     # Discard pre-placement text extents; they must not enlarge the final panel.
     geometry <- unlist(primary$layer_geometry, recursive = FALSE)
     if (is.null(primary$shared_axis))

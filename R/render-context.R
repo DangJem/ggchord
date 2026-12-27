@@ -223,7 +223,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   front_layers <- if (isTRUE(built$plot$ggchord$sequence_layout$auto_row_gap) &&
       inherits(source$coordinates, "CoordCollinear") &&
       is.null(source$coordinates$user_xlim) && is.null(source$coordinates$user_ylim) &&
-      is.null(source$coordinates$collinear_segments) && NROW(initial$ribbon_polys) &&
+      is.null(source$coordinates$collinear_segments) && ggchord_has_component(initial, "ribbon", "ribbon_polys") &&
       (isTRUE(initial$curved_backbone) || any(vapply(initial$panel_references,
         function(p) isTRUE(p$curved_backbone), logical(1))))) {
     # Only ordinary front pairs. Shared trunks, decorative tips and

@@ -66,7 +66,8 @@ make_ggchord_scales <- function(layout, has_seq = FALSE, has_gene = FALSE,
   }
 
   ribbon_fill_scale <- NULL
-  if (has_ribbon && !is.null(layout$ribbon_polys)) {
+  ribbon_data <- if (has_ribbon) ggchord_layout_table(layout, "ribbon_polys", "ribbon") else data.frame()
+  if (has_ribbon && nrow(ribbon_data) > 0L) {
     if (layout$ribbon_color_scheme %in% c("identity_pct", "value")) {
       value_scheme <- identical(layout$ribbon_color_scheme, "value")
       ribbon_name <- if (value_scheme) {
@@ -75,7 +76,7 @@ make_ggchord_scales <- function(layout, has_seq = FALSE, has_gene = FALSE,
         "Identity (%)"
       }
       ribbon_limits <- if (value_scheme) {
-        lims <- layout$ribbon_color_limits %||% range(layout$ribbon_polys$value, na.rm = TRUE)
+        lims <- layout$ribbon_color_limits %||% range(ribbon_data$value, na.rm = TRUE)
         if (lims[1] == lims[2]) lims <- lims + c(-0.5, 0.5)
         lims
       } else {
@@ -192,7 +193,7 @@ make_ggchord_scales <- function(layout, has_seq = FALSE, has_gene = FALSE,
   }
 
   # Ribbon alpha is a preset value; use an identity scale so it renders as specified
-  if (has_ribbon && !is.null(layout$ribbon_polys)) {
+  if (has_ribbon && nrow(ribbon_data) > 0L) {
     scales[[length(scales) + 1]] <- ggplot2::scale_alpha_identity(
       aesthetics = "ribbon_alpha"
     )
@@ -206,7 +207,7 @@ make_ggchord_scales <- function(layout, has_seq = FALSE, has_gene = FALSE,
     scales[[length(scales) + 1]] <- ggplot2::scale_linetype_identity(aesthetics = "ribbon_linetype")
   }
   # Sequence-region bands use their own internal fill aesthetic.
-  if (!is.null(layout$region_polys) && nrow(layout$region_polys) > 0) {
+  if (ggchord_has_component(layout, "seq_region", "region_polys")) {
     scales[[length(scales) + 1]] <- scale_fill_identity(aesthetics = "region_fill")
   }
   list(scales = scales, ribbon_aes = ribbon_aes)

@@ -128,25 +128,7 @@ extract_ggchord_layer_data <- function(lyr, layout) {
     geometry <- registry[[lyr$ggchord_type]]
     if (!is.null(layout$facet_layout)) return(ggchord_restore_instance_data(geometry, layout$display_instances))
   } else {
-    geometry <- switch(lyr$ggchord_type %||% "",
-    seq       = if (length(layout$seq_arcs) > 0) do.call(rbind, layout$seq_arcs) else fallback,
-    ribbon    = if (!is.null(layout$ribbon_polys)) layout$ribbon_polys else fallback,
-    gene_poly = if (nrow(layout$gene_polys) > 0) layout$gene_polys else fallback,
-    gene_text = if (nrow(layout$gene_labels) > 0) layout$gene_labels else fallback,
-    gene_text_repel = if (nrow(layout$gene_labels) > 0) layout$gene_labels else fallback,
-    gene_label_segment = if (nrow(layout$gene_label_segments) > 0) layout$gene_label_segments else fallback,
-    seq_label = if (nrow(layout$seq_labels_df) > 0) layout$seq_labels_df else fallback,
-    seq_break = layout$seq_breaks %||% fallback,
-    seq_region = if (nrow(layout$region_polys) > 0) layout$region_polys else fallback,
-    axis_line = if (nrow(layout$axis_lines) > 0) layout$axis_lines else fallback,
-    axis_seg  = if (nrow(layout$axis_ticks) > 0) layout$axis_ticks else fallback,
-    axis_text = {
-      d <- layout$axis_ticks
-      if (nrow(d) > 0) d[!is.na(d$label), , drop = FALSE] else fallback
-    },
-    axis = ggchord_axis_geometry(layout),
-    gene_label_repel = ggchord_repel_geometry(layout),
-    fallback)
+    geometry <- ggchord_layout_component(layout, lyr$ggchord_type %||% "", fallback)
   }
   input <- layout$layer_inputs[[lyr$ggchord_layer_id %||% ""]][[
     lyr$ggchord_type %||% ""
@@ -292,8 +274,8 @@ ggchord_feature_arc_text <- function(text, units_per_inch) {
 
 #' @noRd
 ggchord_repel_geometry <- function(layout) {
-  segment <- layout$gene_label_segments %||% data.frame()
-  text <- layout$gene_labels %||% data.frame()
+  segment <- ggchord_collect_gene_label_segments(layout)
+  text <- ggchord_collect_gene_labels(layout)
   arc_text <- data.frame()
   if (nrow(text) && !isTRUE(layout$circular)) text$.feature_internal_exit <- FALSE
   if (nrow(text) && identical(layout$gene_label_layout, "feature") &&

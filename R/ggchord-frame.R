@@ -166,25 +166,27 @@ ggchord_adaptive_limits <- function(layout, axis_labels = NULL) {
     invisible(NULL)
   }
 
-  if (nrow(layout$gene_labels) > 0) {
+  gene_labels <- ggchord_collect_gene_labels(layout)
+  if (nrow(gene_labels) > 0) {
     add_boxes(ggchord_text_boxes(
-      layout$gene_labels,
+      gene_labels,
       x_col = "text_x", y_col = "text_y", text_col = "text",
       angle_col = "text_angle", size_col = "size",
       hjust_col = "hjust", vjust_col = "vjust",
       units_per_inch = units_per_inch, box_padding = 0.03
     ))
   }
-  if (nrow(layout$seq_labels_df) > 0) {
+  seq_labels <- ggchord_layout_table(layout, "seq_labels_df", "seq_label")
+  if (nrow(seq_labels) > 0) {
     add_boxes(ggchord_text_boxes(
-      layout$seq_labels_df,
+      seq_labels,
       x_col = "text_x", y_col = "text_y", text_col = "label",
       angle_col = "text_angle", size_col = "size",
       hjust_col = "hjust", vjust_col = "vjust",
       units_per_inch = units_per_inch, box_padding = 0.03
     ))
   }
-  restriction <- layout$restriction_sites
+  restriction <- ggchord_layout_table(layout, "restriction_sites", "restriction_site")
   if (!is.null(restriction) && nrow(restriction) > 0L &&
       all(c(".component", "label") %in% names(restriction))) {
     restriction <- restriction[
@@ -229,7 +231,7 @@ ggchord_adaptive_limits <- function(layout, axis_labels = NULL) {
 
   resources <- layout$circular_annotation_registry
   for (entry in list(list(data = layout$track_axes, size = 2.2),
-      list(data = layout$sequence_scales, size = 3))) {
+      list(data = ggchord_layout_table(layout, "sequence_scales", "seq_scale"), size = 3))) {
     text <- entry$data
     if (!is.data.frame(text) || !nrow(text) || !"label" %in% names(text)) next
     text <- text[!is.na(text$label) & nzchar(as.character(text$label)), , drop = FALSE]

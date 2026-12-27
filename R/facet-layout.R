@@ -402,11 +402,6 @@ ggchord_facet_layout <- function(plot) {
       result$track_source_data[[id]] <- layer$ggchord_params$track_sources %||% sources[[i]]
     }
   }
-  components <- c(ribbon_polys = "ribbon", link_lines = "link", region_polys = "seq_region")
-  for (field in names(components)) {
-    tables <- lapply(result$layer_geometry, `[[`, components[[field]])
-    result[[field]] <- ggchord_rbind_fill(Filter(function(x) NROW(x) > 0L, tables))
-  }
   fields <- c("seqs", "sequence_layout", "sequence_reference", "seq_unit",
     "collinear", "circular", "curved_backbone", "rotation", "seq_axis", "display_instances",
     "sankey_projected", "sankey_frames", "radial_projected", "radial_frames", "reference_spacing")
@@ -416,7 +411,7 @@ ggchord_facet_layout <- function(plot) {
   })
   for (field in c("axis_geometry", "axis_lines", "axis_ticks", "axis_selection",
       "sequence_display", "sequence_layout", "orientation_diagnostics", "radial_frames",
-      "radial_endpoints", "gene_polys", "gene_labels", "gene_label_segments", "track_registry",
+      "radial_endpoints", "track_registry",
       "connection_report", "track_axes", "track_diagnostics", "circular_annotation_registry",
       "collinear_label_diagnostics", "body_positions", "annotation_positions")) {
     tables <- lapply(seq_along(layouts), function(i) with_panel(layouts[[i]][[field]], i))
