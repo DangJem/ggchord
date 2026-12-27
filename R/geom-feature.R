@@ -385,9 +385,9 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' refs <- data.frame(chr = "A", n = 100)
 #' regions <- data.frame(chr = "A", lo = 8, hi = 45)
 #' ggchord() +
-#'   geom_seq(aes(chr, n), data = refs) +
-#'   geom_feature(aes(chr, lo, hi), data = regions) +
-#'   geom_feature(aes(chr, lo, hi), data = regions, geom = "cuts", gap = 1) +
+#'   geom_seq(ggchord::aes(chr, n), data = refs) +
+#'   geom_feature(ggchord::aes(chr, lo, hi), data = regions) +
+#'   geom_feature(ggchord::aes(chr, lo, hi), data = regions, geom = "cuts", gap = 1) +
 #'   coord_collinear()
 geom_feature <- function(mapping = NULL, data = NULL, stat = "identity",
     position = ggplot2::waiver(), ..., geom = "auto", location_type = NULL,
@@ -447,7 +447,7 @@ ggchord_feature_dispatch <- function(mapping, data, geom, args, space) {
 
 ggchord_annotation_layer <- function(mapping, data, location, shape, fixed_shape,
     thickness, stat, position, dots, na.rm, show.legend, inherit.aes, id,
-    feature_role = "feature", fixed_size = FALSE) {
+    feature_role = "feature", fixed_size = FALSE, extra_roles = character()) {
   ggchord_reject_shape_dots(dots)
   if (location == "interval") {
     layer <- ggchord_feature_layer(mapping, data, shape %||% "block", fixed_shape,
@@ -458,7 +458,8 @@ ggchord_annotation_layer <- function(mapping, data, location, shape, fixed_shape
     if (!is.null(shape) && !ggchord_parse_feature_shape(shape)$name %in% allowed)
       ggchord_stop("geom_feature(): ", location, " shape must be ", paste(allowed, collapse = " or "))
     layer <- ggchord_site_layer(mapping, data, shape %||% "tick", fixed_shape,
-      thickness, fixed_size, stat, position, dots, na.rm, show.legend, inherit.aes, id, location)
+      thickness, fixed_size, stat, position, dots, na.rm, show.legend, inherit.aes, id, location,
+      extra_roles = extra_roles)
     layer$geom_params$site_key_location <- location
   }
   layer$ggchord_params$annotation_location <- location

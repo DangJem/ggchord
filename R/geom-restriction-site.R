@@ -101,7 +101,8 @@ GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
 )
 
 ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_size,
-    stat, position, dots, na.rm, show.legend, inherit.aes, id, location) {
+    stat, position, dots, na.rm, show.legend, inherit.aes, id, location,
+    extra_roles = character()) {
   preset <- ggchord_parse_feature_shape(shape)$name
   size <- ggchord_physical_mm(size, "geom_site(size)", TRUE)
   if (length(size) != 1L || size <= 0) ggchord_stop("geom_site(): size must be positive")
@@ -145,8 +146,8 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
     position_explicit = declared,
     physical_layout = TRUE, source_stat = parameters$stat)
   ggchord_capture_layer_input(layer, data, mapping,
-    c("seq_id", "pos", "boundary", "feature_id", "entity_id", "site_id",
-      "pair_member", "ring_id", "instance_id", "cut_top", "cut_bottom"))
+    union(c("seq_id", "pos", "boundary", "feature_id", "entity_id", "site_id",
+      "pair_member", "ring_id", "instance_id", "cut_top", "cut_bottom"), extra_roles))
 }
 
 #' Draw source point annotations
@@ -261,8 +262,8 @@ geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
   ggchord_check_argument_names(sys.call(), sys.function())
   mapping <- ggchord_local_mapping(mapping, ggchord_slots$geom_cuts, "geom_cuts()")
   layer <- ggchord_annotation_layer(mapping, data, "cut", shape, !missing(shape), size,
-    stat, position, list(...), na.rm, show.legend, inherit.aes, id, fixed_size = !missing(size))
-  layer$ggchord_role_aes <- union(layer$ggchord_role_aes, c("start", "end", "boundary2"))
+    stat, position, list(...), na.rm, show.legend, inherit.aes, id, fixed_size = !missing(size),
+    extra_roles = c("start", "end", "boundary2"))
   layer$ggchord_params$event <- TRUE
   layer$ggchord_params$cut_anchor <- anchor
   layer$ggchord_params$anchor_explicit <- !missing(anchor)
