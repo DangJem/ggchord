@@ -185,6 +185,10 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
 
   ids <- unique(feature_id)
   groups <- split(seq_along(feature_id), factor(feature_id, levels = ids))
+  # Representative geometry needs only coordinates. Selecting these columns
+  # once avoids repeatedly subsetting the full record/evidence table.
+  coordinates <- features[c("seq_id", "start", "end", "strand")]
+  segment_columns <- coordinates[c("start", "end", "strand")]
   representative <- lapply(seq_along(ids), function(i) {
     rows <- groups[[i]]
     nested <- unlist(lapply(rows, function(j) {
@@ -194,7 +198,7 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
       is.data.frame(x) && nrow(x) > 1L, logical(1)))
     if (multisegment && segment_policy == "error") ggchord_stop(caller,
       ": repeated feature_id '", ids[i], "'; use segment_policy = 'span' only for one discontinuous feature")
-    data <- features[rows, , drop = FALSE]
+    data <- coordinates[rows, , drop = FALSE]
     if (length(unique(data$seq_id)) != 1L || length(unique(data$strand)) != 1L) ggchord_stop(caller,
       ": repeated feature_id '", ids[i], "' must have one sequence and strand")
     ordered <- data[order(data$start, data$end), , drop = FALSE]
@@ -204,7 +208,7 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
       start = min(data$start), end = max(data$end), source_rows = rows,
       segments = ggchord_rbind_fill(lapply(seq_along(rows), function(j) {
         if (is.data.frame(nested[[j]]) && nrow(nested[[j]])) nested[[j]]
-        else features[rows[j], c("start", "end", "strand"), drop = FALSE]
+        else segment_columns[rows[j], , drop = FALSE]
       })))
   })
   names(representative) <- ids
@@ -228,14 +232,23 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
     if (!is.na(index)) representative[[index]]$source_rows else integer()
   }))
   clusters <- unique(cluster_id)
+  # Membership is a join on sequence and cluster. Index it once while
+  # preserving original cluster order and the first membership row.
+  cluster_index <- match(cluster_id, clusters)
+  by_sequence <- split(which(resolved & first_membership),
+    members$.resolved_accver[resolved & first_membership])
+  member_indexed <- lapply(by_sequence, function(rows)
+    split(rows, cluster_index[rows]))
   comparisons <- list()
   total <- 0
   for (pair_row in seq_len(nrow(pairs))) {
-    relevant <- clusters[clusters %in% cluster_id[resolved &
-      members$.resolved_accver %in% c(qid[pair_row], sid[pair_row])]]
-    for (cluster in relevant) {
-      query <- which(resolved & first_membership & cluster_id == cluster & members$.resolved_accver == qid[pair_row])
-      subject <- which(resolved & first_membership & cluster_id == cluster & members$.resolved_accver == sid[pair_row])
+    query_clusters <- member_indexed[[qid[pair_row]]]
+    subject_clusters <- member_indexed[[sid[pair_row]]]
+    relevant <- sort(unique(as.integer(c(names(query_clusters), names(subject_clusters)))))
+    for (index in relevant) {
+      cluster <- clusters[index]
+      query <- query_clusters[[as.character(index)]] %||% integer()
+      subject <- subject_clusters[[as.character(index)]] %||% integer()
       potential <- as.double(length(query)) * as.double(length(subject))
       reason <- if (!length(query) || !length(subject)) "missing_member" else
         if (paralogs == "drop" && (length(query) != 1L || length(subject) != 1L)) "multiple_members" else "retained"
@@ -249,43 +262,44 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
         n_possible = potential, n_output = n_output, reason = reason)
     }
   }
-  output <- list()
-  for (comparison in comparisons) {
-    if (!comparison$n_output) next
-    for (qrow in comparison$query) for (srow in comparison$subject) {
-      query <- representative[[member_id[qrow]]]
-      subject <- representative[[member_id[srow]]]
-      known <- query$strand %in% c("+", "-") && subject$strand %in% c("+", "-")
-      row <- data.frame(seq_id = query$seq_id, seq_id2 = subject$seq_id,
-        start = query$start, end = query$end,
-        start2 = subject$start, end2 = subject$end,
-        strand = query$strand, strand2 = subject$strand,
-        orientation_known = known,
-        direction = if (known) if (query$strand == subject$strand) "same" else "reverse" else NA_character_,
-        cluster_id = comparison$cluster_id, feature_id = query$feature_id, feature_id2 = subject$feature_id,
-        .pair_row = comparison$pair_row, .query_membership_row = qrow, .subject_membership_row = srow,
-        stringsAsFactors = FALSE)
-      row$.query_feature_rows <- I(list(query$source_rows))
-      row$.subject_feature_rows <- I(list(subject$source_rows))
-      row$segments <- I(list(query$segments))
-      row$segments2 <- I(list(subject$segments))
-      output[[length(output) + 1L]] <- row
-    }
-  }
-  empty <- data.frame(seq_id = character(), seq_id2 = character(), start = numeric(), end = numeric(),
-    start2 = numeric(), end2 = numeric(), strand = character(), strand2 = character(),
-    orientation_known = logical(), direction = character(), cluster_id = character(),
-    feature_id = character(), feature_id2 = character(), .pair_row = integer(),
-    .query_membership_row = integer(), .subject_membership_row = integer(), stringsAsFactors = FALSE)
-  for (name in c(".query_feature_rows", ".subject_feature_rows", "segments", "segments2")) empty[[name]] <- I(list())
-  data <- if (length(output)) do.call(rbind, output) else empty
-  rownames(data) <- NULL
-  comparison_report <- if (length(comparisons)) do.call(rbind, lapply(comparisons, function(x) {
-    data.frame(pair_row = x$pair_row, seq_id = qid[x$pair_row], seq_id2 = sid[x$pair_row],
-      cluster_id = x$cluster_id, n_query = x$n_query, n_subject = x$n_subject,
-      n_possible = x$n_possible, n_output = x$n_output, reason = x$reason, stringsAsFactors = FALSE)
-  })) else data.frame(pair_row = integer(), seq_id = character(), seq_id2 = character(), cluster_id = character(),
-    n_query = integer(), n_subject = integer(), n_possible = numeric(), n_output = numeric(), reason = character())
+  retained <- Filter(function(x) x$n_output > 0, comparisons)
+  query_rows <- as.integer(unlist(lapply(retained, function(x)
+    rep(x$query, each = length(x$subject))), use.names = FALSE))
+  subject_rows <- as.integer(unlist(lapply(retained, function(x)
+    rep(x$subject, length(x$query))), use.names = FALSE))
+  query <- representative[member_index[query_rows]]
+  subject <- representative[member_index[subject_rows]]
+  field <- function(rows, name) unlist(lapply(rows, `[[`, name), use.names = FALSE)
+  strand <- as.character(field(query, "strand"))
+  strand2 <- as.character(field(subject, "strand"))
+  known <- strand %in% c("+", "-") & strand2 %in% c("+", "-")
+  output_count <- vapply(retained, `[[`, numeric(1), "n_output")
+  data <- data.frame(seq_id = as.character(field(query, "seq_id")),
+    seq_id2 = as.character(field(subject, "seq_id")),
+    start = as.numeric(field(query, "start")), end = as.numeric(field(query, "end")),
+    start2 = as.numeric(field(subject, "start")), end2 = as.numeric(field(subject, "end")),
+    strand = strand, strand2 = strand2, orientation_known = known,
+    direction = as.character(ifelse(known, ifelse(strand == strand2, "same", "reverse"), NA_character_)),
+    cluster_id = rep(vapply(retained, `[[`, character(1), "cluster_id"), output_count),
+    feature_id = as.character(field(query, "feature_id")),
+    feature_id2 = as.character(field(subject, "feature_id")),
+    .pair_row = rep(vapply(retained, `[[`, integer(1), "pair_row"), output_count),
+    .query_membership_row = query_rows, .subject_membership_row = subject_rows,
+    stringsAsFactors = FALSE)
+  data$.query_feature_rows <- I(unname(lapply(query, `[[`, "source_rows")))
+  data$.subject_feature_rows <- I(unname(lapply(subject, `[[`, "source_rows")))
+  data$segments <- I(unname(lapply(query, `[[`, "segments")))
+  data$segments2 <- I(unname(lapply(subject, `[[`, "segments")))
+  pair_rows <- vapply(comparisons, `[[`, integer(1), "pair_row")
+  comparison_report <- data.frame(pair_row = pair_rows, seq_id = qid[pair_rows],
+    seq_id2 = sid[pair_rows],
+    cluster_id = vapply(comparisons, `[[`, character(1), "cluster_id"),
+    n_query = vapply(comparisons, `[[`, integer(1), "n_query"),
+    n_subject = vapply(comparisons, `[[`, integer(1), "n_subject"),
+    n_possible = vapply(comparisons, `[[`, numeric(1), "n_possible"),
+    n_output = vapply(comparisons, `[[`, numeric(1), "n_output"),
+    reason = vapply(comparisons, `[[`, character(1), "reason"), stringsAsFactors = FALSE)
+
   data$source_members <- I(Map(function(query, subject) list(query = query, subject = subject),
     data$.query_feature_rows, data$.subject_feature_rows))
   ggchord_attach_data_report(data, "link_ggchord_clusters",

@@ -315,9 +315,14 @@ ggchord_front_outline_at <- function(outline, positions, along, padding) {
   y <- outline$y
   u <- (positions - outline$stations[1L]) * along
   peak <- rep(-Inf, length(u))
-  for (i in seq_along(outline$slope)) {
-    at <- which(u >= x[i] - padding & u <= x[i + 1L] + padding)
-    if (!length(at)) next
+  # The front may be traversed in either direction. Index the stations once
+  # so each swept outline segment visits only positions in its support.
+  ordered <- order(u)
+  sorted <- u[ordered]
+  first <- findInterval(head(x, -1L) - padding, sorted, left.open = TRUE) + 1L
+  last <- findInterval(tail(x, -1L) + padding, sorted)
+  for (i in which(first <= last)) {
+    at <- ordered[seq.int(first[i], last[i])]
     source <- pmax(x[i], pmin(u[at] + outline$shift[i], x[i + 1L]))
     height <- y[i] + (source - x[i]) * outline$slope[i] +
       sqrt(pmax(0, padding^2 - (source - u[at])^2))

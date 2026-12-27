@@ -22,7 +22,7 @@ ggchord_focus_link_table <- function(data, sequences, loci, windows, boundary, c
     pairs <- ggchord_focus_link_window_pairs(canonical$seq_id, canonical$pos, canonical$pos,
       canonical$seq_id2, canonical$pos2, canonical$pos2,
       loci$seq_id, loci$start, loci$end, boundary)
-    out <- canonical[pairs$input, , drop = FALSE]
+    out <- ggchord_focus_gather(canonical, pairs$input, canonical = TRUE)
     original <- ggchord_focus_source(sequences)
     if (nrow(out)) for (side in c("q", "s")) {
       window <- if (side == "q") pairs$first else pairs$second

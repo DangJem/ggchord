@@ -69,20 +69,31 @@ translate_ggchord_cds <- function(cds, sequences, alphabet = "DNA",
   if (initiation == "start" && any(models$partial5))
     ggchord_stop(caller, ": initiation = 'start' requires a complete 5-prime end; use 'literal' for partial CDS")
   nt <- aa <- vector("list", nrow(models)); coding <- protein <- character(nrow(models))
+  source_rows <- split(seq_len(nrow(cds$expanded_data)), cds$expanded_data$feature_id)
+  source_index <- match(models$feature_id, names(source_rows))
+  segment_index <- match(models$feature_id, names(cds$segments))
+  sequence_index <- match(models$seq_id, ids)
+  sequence_lengths <- nchar(strings)
+  codes <- new.env(parent = emptyenv())
   for (i in seq_len(nrow(models))) {
-    m <- models[i, , drop = FALSE]; s <- cds$segments[[m$feature_id]]
-    at <- match(m$seq_id, ids)
+    m <- models[i, , drop = FALSE]; s <- cds$segments[[segment_index[i]]]
+    at <- sequence_index[i]
     if (is.na(at)) ggchord_stop(caller, ": missing source sequence for '", m$seq_id, "'")
     # Validate even bases excluded by explicit partial trimming.
-    source <- cds$expanded_data[cds$expanded_data$feature_id == m$feature_id, , drop = FALSE]
-    if (max(source$end) > nchar(strings[at])) ggchord_stop(caller, ": CDS exceeds source string for '", m$feature_id, "'")
+    rows <- source_rows[[source_index[i]]]
+    if (max(cds$expanded_data$end[rows]) > sequence_lengths[at]) ggchord_stop(caller, ": CDS exceeds source string for '", m$feature_id, "'")
     positions <- unlist(lapply(seq_len(nrow(s)), function(j)
       if (m$strand == "+") seq.int(s$start[j], s$end[j]) else seq.int(s$end[j], s$start[j])), use.names = FALSE)
     symbols <- substring(strings[at], positions, positions)
     if (m$strand == "-") symbols <- ggchord_alignment_complement(symbols, alphabet)
     coding[i] <- paste0(symbols, collapse = "")
-    code <- tryCatch(Biostrings::getGeneticCode(as.character(m$genetic_code)),
-      error = function(e) ggchord_stop(caller, ": unsupported genetic_code ", m$genetic_code))
+    key <- as.character(m$genetic_code)
+    code <- codes[[key]]
+    if (is.null(code)) {
+      code <- tryCatch(Biostrings::getGeneticCode(key),
+        error = function(e) ggchord_stop(caller, ": unsupported genetic_code ", m$genetic_code))
+      codes[[key]] <- code
+    }
     input <- if (alphabet == "DNA") Biostrings::DNAString(coding[i]) else Biostrings::RNAString(coding[i])
     protein[i] <- tryCatch(as.character(Biostrings::translate(input, genetic.code = code,
       no.init.codon = initiation == "literal", if.fuzzy.codon = ambiguous)),

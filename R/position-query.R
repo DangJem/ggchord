@@ -124,6 +124,35 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   }
   if (is.null(snapshot) && isTRUE(context$layout$character))
     reference <- ggchord_query_character_reference(context$layout$character_data)
+  grid_points <- NULL
+  if (!is.null(context) && isTRUE(context$layout$character)) {
+    cells <- context$layout$character_data
+    # The measured reference normally contains precisely these cells in
+    # this order. Keep the row index, marking ambiguous cell addresses as
+    # unavailable just as the scalar lookup does.
+    if (identical(as.character(reference$instance_id), as.character(cells$display_row)) &&
+        identical(reference$pos, cells$column)) {
+      addresses <- data.frame(row = cells$display_row, column = cells$column)
+      ambiguous <- duplicated(addresses) | duplicated(addresses, fromLast = TRUE) |
+        is.na(cells$display_row) | is.na(cells$column)
+      reference$.query_cell_index <- seq_len(nrow(cells))
+      reference$.query_cell_index[ambiguous] <- NA_integer_
+      built <- context$built
+      scales <- c(built$layout$panel_scales_x, built$layout$panel_scales_y)
+      if (identical(class(built$layout$coord)[1L], "CoordGrid") &&
+          inherits(built$plot$facet, "FacetNull") && nrow(built$layout$layout) == 1L &&
+          all(vapply(scales, function(scale)
+            identical(class(scale)[1L], "ScaleContinuousPosition") &&
+            identical(scale$get_transformation()$transform,
+              scales::transform_identity()$transform), logical(1))) &&
+          (from == "display" || nrow(data) > 1L)) {
+        # The native Cartesian Grid has affine, cell-independent position
+        # transforms. Project its actual cell centres once per query.
+        grid_points <- ggchord_query_transform(context,
+          cbind(cells$display_column, cells$display_y), 1L)
+      }
+    }
+  }
   if (!is.null(instance))
     reference <- reference[reference$instance_id == instance, , drop = FALSE]
   measurement <- ggchord_output_measurement(request, !is.null(context), failure,
@@ -134,6 +163,12 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     seq_unit = character(), status = character(), reason = character(),
     panel_path = I(list()), facet_key = I(list()))
   if (dotplot) empty$axis <- character()
+  # Character references contain a row per displayed cell. Resolve all
+  # source/local queries against their row index once, preserving duplicate
+  # display instances and input order. The regular path retains the full
+  # reference model for interval and inverse-display queries.
+  character_hits <- if (from != "display" && "is_gap" %in% names(reference))
+    ggchord_query_character_hits(reference, data, from)
   result <- lapply(seq_len(nrow(data)), function(i) {
     input <- data[i, , drop = FALSE]
     miss <- function(reason, status = "unavailable") {
@@ -151,9 +186,12 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
         if (is.null(failure)) "unavailable" else "failed")
     } else {
       panel_number <- input[["PANEL"]] %||% facet_number
-      candidates <- ggchord_query_match(reference, from, input)
+      candidates <- if (!is.null(character_hits))
+        reference[character_hits[[i]], , drop = FALSE] else
+        ggchord_query_match(reference, from, input)
       value <- if (any_display) {
-        ggchord_query_project(candidates, context, from, input, axis, panel_number, facet_selector)
+        ggchord_query_project(candidates, context, from, input, axis, panel_number,
+          facet_selector, grid_points)
       } else candidates
       if (!nrow(value)) {
         miss_reason <- if (from %in% c("source", "local")) {
@@ -211,6 +249,32 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   rownames(result) <- NULL
   attr(result, "measurement") <- measurement
   result
+}
+
+ggchord_query_character_hits <- function(reference, data, from) {
+  id <- if (from == "source") "source_seq_id" else "seq_id"
+  position <- if (from == "source") "source_position" else "pos"
+  # Preserve comparison methods for classed numeric inputs on the ordinary
+  # path; match() here implements exact equality for native numeric cells.
+  if (is.object(data[[position]]) || is.object(reference[[position]]) ||
+      !is.null(dim(data[[position]])) || !is.null(dim(reference[[position]])) ||
+      !is.numeric(reference[[position]]) ||
+      is.object(data[[id]]) || is.object(reference[[id]]) ||
+      !is.character(data[[id]]) || !is.character(reference[[id]])) return(NULL)
+  hits <- vector("list", nrow(data))
+  rows <- split(seq_len(nrow(reference)), reference[[id]])
+  queries <- split(seq_len(nrow(data)), data[[id]])
+  for (key in intersect(names(rows), names(queries))) {
+    at <- queries[[key]]
+    at <- at[!is.na(data[[position]][at])]
+    if (!length(at)) next
+    values <- unique(data[[position]][at])
+    cell <- rows[[key]]
+    code <- match(reference[[position]][cell], values)
+    matched <- split(cell, factor(code, levels = seq_along(values)))
+    hits[at] <- matched[match(data[[position]][at], values)]
+  }
+  hits
 }
 
 ggchord_query_clone <- function(plot) {
@@ -306,7 +370,8 @@ ggchord_query_transform <- function(leaf, xy, panel, axis = NULL) {
   value
 }
 
-ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, selector = NULL) {
+ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, selector = NULL,
+    grid_points = NULL) {
   built <- leaf$built
   layout <- leaf$layout
   panel_numbers <- as.integer(built$layout$layout$PANEL)
@@ -327,6 +392,14 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           character(1)), collapse = ", "))
   }
   inverse <- from == "display"
+  if (inverse && !is.null(grid_points)) {
+    xy <- grid_points[candidates$.query_cell_index, , drop = FALSE]
+    # This is only a square bound around the old circular tolerance; the
+    # original exact squared-distance check still decides a match.
+    near <- which(abs(xy[, 1L] - input$x) <= 1e-8 + 1e-15 &
+      abs(xy[, 2L] - input$y) <= 1e-8 + 1e-15)
+    candidates <- candidates[near, , drop = FALSE]
+  }
   parts <- lapply(panel_numbers, function(panel) {
     projected <- layout$panel_references[[panel]] %||% layout
     frame <- if (!is.null(axis)) layout$axis_panels[[panel]] %||% projected$axis_layout %||% layout$axis_layout
@@ -339,12 +412,13 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
       candidate <- candidates[i, , drop = FALSE]
       id <- candidate$instance_id
       if (isTRUE(layout$character)) {
-        at <- which(layout$character_data$display_row == id &
+        at <- candidate$.query_cell_index %||% which(layout$character_data$display_row == id &
           layout$character_data$column == candidate$pos)
-        if (length(at) != 1L) return(NULL)
+        if (length(at) != 1L || is.na(at)) return(NULL)
         cell <- layout$character_data[at, , drop = FALSE]
         row <- if (inherits(built$layout$coord, "CoordGrid")) cell$display_y else cell$display_row
-        xy <- ggchord_query_transform(leaf, cbind(cell$display_column, row), panel)
+        xy <- if (!is.null(grid_points)) grid_points[at, , drop = FALSE] else
+          ggchord_query_transform(leaf, cbind(cell$display_column, row), panel)
         if (inverse && (!all(is.finite(c(input$x, input$y))) ||
             sum((c(input$x, input$y) - xy)^2) > 1e-16)) return(NULL)
       } else {

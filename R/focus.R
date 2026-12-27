@@ -85,6 +85,21 @@ ggchord_focus_row_names <- function(data, input) {
   if (anyDuplicated(rows)) make.unique(as.character(rows), sep = "") else rows
 }
 
+# Base row binding can reconstruct matrix dimnames and POSIXlt columns.
+# Preserve that behaviour for structured metadata while ordinary columns
+# use a single indexed gather.
+ggchord_focus_gather <- function(data, input, canonical = FALSE) {
+  structured <- length(input) > 1L && any(vapply(data, function(x)
+    !is.null(dim(x)) || inherits(x, "POSIXlt"), logical(1)))
+  if (structured) {
+    rows <- lapply(input, function(i) data[i, , drop = FALSE])
+    if (!canonical) rows <- lapply(rows, as.data.frame, stringsAsFactors = FALSE)
+    return(ggchord_rbind_fill(rows))
+  }
+  out <- data[input, , drop = FALSE]
+  if (canonical) out else as.data.frame(out, stringsAsFactors = FALSE)
+}
+
 # The window index already establishes overlap, including for point-sized
 # intervals. Express each endpoint window in alignment traversal fractions.
 ggchord_focus_interval <- function(a, b, lo, hi) {
@@ -292,12 +307,13 @@ ggchord_focus_tables <- function(
       focus$.source_seq_id, focus$.focus_start, focus$.focus_end, boundary)
     feature_kept <- hits$input
     window <- hits$window
-    feature_out <- as.data.frame(feature_data[feature_kept, , drop = FALSE],
-      stringsAsFactors = FALSE)
     # Nested geometry retains its specialized clipping logic. Ordinary
     # intervals never pass through a per-observation data frame.
     nested <- intersect(c("segments", ".feature_runs", ".feature_boundaries",
-      "cleavage_arrows"), names(feature_out))
+      "cleavage_arrows"), names(feature_data))
+    feature_out <- if (length(nested)) {
+      as.data.frame(feature_data[feature_kept, , drop = FALSE], stringsAsFactors = FALSE)
+    } else ggchord_focus_gather(feature_data, feature_kept)
     if (length(nested) && nrow(feature_out)) {
       rows <- lapply(seq_len(nrow(feature_out)), function(i) {
         j <- window[i]
@@ -369,8 +385,7 @@ ggchord_focus_tables <- function(
     enter <- unname(enter[keep])
     exit <- unname(exit[keep])
     if (length(ribbon_kept)) {
-      ribbon_out <- as.data.frame(ribbon_data[ribbon_kept, , drop = FALSE],
-        stringsAsFactors = FALSE)
+      ribbon_out <- ggchord_focus_gather(ribbon_data, ribbon_kept)
       for (side in c("q", "s")) {
         window <- if (side == "q") first else second
         input_seq <- seq_index[window]

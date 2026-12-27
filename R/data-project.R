@@ -235,9 +235,11 @@ build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") 
         anyDuplicated(names(genetic_code)) || any(!ids %in% names(genetic_code)))
       ggchord_stop(caller, ": genetic_code must be scalar or named for every CDS ID")
   }
-  segments <- list(); models <- list()
-  for (id in ids) {
-    rows <- which(data$feature_id == id)
+  segments <- models <- setNames(vector("list", length(ids)), ids)
+  source_rows <- split(seq_len(nrow(data)), factor(data$feature_id, levels = ids))
+  for (i in seq_along(ids)) {
+    id <- ids[i]
+    rows <- source_rows[[i]]
     x <- data[rows, , drop = FALSE]
     if (length(unique(x$seq_id)) != 1L || length(unique(x$strand)) != 1L)
       ggchord_stop(caller, ": CDS '", id, "' must have one sequence and strand")
@@ -286,7 +288,7 @@ build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") 
     local_last <- last[keep] - before[keep] - 1
     gs <- if (x$strand[1L] == "+") x$start[keep] + local_first else x$end[keep] - local_last
     ge <- if (x$strand[1L] == "+") x$start[keep] + local_last else x$end[keep] - local_first
-    segments[[id]] <- data.frame(feature_id = id, seq_id = x$seq_id[1L], strand = x$strand[1L],
+    segments[[i]] <- data.frame(feature_id = id, seq_id = x$seq_id[1L], strand = x$strand[1L],
       segment_index = which(keep), start = gs, end = ge,
       cds_start = first[keep] - initial, cds_end = last[keep] - initial,
       phase = x$phase[keep], source_row = x$.cds_source_row[keep],
@@ -297,7 +299,7 @@ build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") 
       stringsAsFactors = FALSE)
     summary$source_rows <- I(list(unique(x$.cds_source_row)))
     if ("protein_id" %in% names(x)) summary$protein_id <- as.character(value("protein_id", NA_character_))
-    models[[id]] <- summary
+    models[[i]] <- summary
   }
   structure(list(models = do.call(rbind, models), segments = segments, source_data = cds_data, expanded_data = data,
     provenance = list(coordinate_system = "1-based-inclusive", partial = partial,
@@ -373,9 +375,13 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
   if (any(feature_data$start > feature_data$end)) ggchord_stop(caller, ": feature intervals must be ordered")
   index <- match(parents, cds$models$feature_id)
   if (anyNA(index)) ggchord_stop(caller, ": unknown CDS parent: ", paste(unique(parents[is.na(index)]), collapse = ", "))
+  source_rows <- if (from == "genome") split(seq_len(nrow(cds$expanded_data)),
+    cds$expanded_data$feature_id)
+  source_index <- if (from == "genome") match(parents, names(source_rows))
+  segment_index <- match(parents, names(cds$segments))
   result <- list()
   for (i in seq_len(nrow(feature_data))) {
-    model <- cds$models[index[i], , drop = FALSE]; segment <- cds$segments[[parents[i]]]
+    model <- cds$models[index[i], , drop = FALSE]; segment <- cds$segments[[segment_index[i]]]
     original <- feature_data[i, , drop = FALSE]
     excluded <- 0; expanded <- FALSE
     intervals <- ggchord_project_intervals(original, caller)
@@ -387,8 +393,9 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
       seq_id <- model$seq_id; strand <- model$strand
       lower <- min(pieces$start); upper <- max(pieces$end)
     } else {
-      source_model <- cds$expanded_data[cds$expanded_data$feature_id == parents[i], , drop = FALSE]
-      if (original$start < min(source_model$start) || original$end > max(source_model$end))
+      rows <- source_rows[[source_index[i]]]
+      if (original$start < min(cds$expanded_data$start[rows]) ||
+          original$end > max(cds$expanded_data$end[rows]))
         ggchord_stop(caller, ": genomic interval lies outside its CDS parent envelope")
       if ("seq_id" %in% names(original) && (is.na(original$seq_id) || as.character(original$seq_id) != model$seq_id))
         ggchord_stop(caller, ": genomic sequence does not match its CDS parent")

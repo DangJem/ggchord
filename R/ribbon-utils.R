@@ -351,8 +351,12 @@ ggchord_deduplicate_link_rows <- function(
   grp <- split(seq_len(n), pair)
   relative_direction <- ggchord_link_orientation(ribbon_data)
   keep_idx <- logical(n)
-  removed <- data.frame(row = integer(0), duplicate_of = integer(0),
-                        reason = character(0), stringsAsFactors = FALSE)
+  removed_rows <- integer(n)
+  representatives <- integer(n)
+  n_removed <- 0L
+  indexed <- (by != "overlap" || min_reciprocal_overlap > 0) &&
+    all(vapply(ribbon_data[c("start", "end", "start2", "end2")], function(x)
+      !is.object(x) && is.null(dim(x)), logical(1)))
 
   is_dup <- function(a, b) {
     if (relative_direction[a] != relative_direction[b]) return(FALSE)
@@ -389,11 +393,46 @@ ggchord_deduplicate_link_rows <- function(
       score <- if (keep == "longest") ribbon_data$alignment_length else ribbon_data$identity_pct
       g[order(-score[g], ribbon_data$start[g], ribbon_data$start2[g])]
     }
+    # A duplicate must satisfy both endpoint constraints. Precompute a
+    # conservative range of possible starts on each axis, then inspect the
+    # smaller range in representative rank order. A positive reciprocal
+    # overlap r implies the other interval's length is at most length / r.
+    # The exact comparison below still decides all borderline cases.
+    index_axis <- function(start, end) {
+      if (by == "overlap") {
+        lo <- pmin(start, end); hi <- pmax(start, end)
+        lower <- lo - (hi - lo + 1) / min_reciprocal_overlap
+        upper <- hi + 1
+        start <- lo
+      } else {
+        reach <- if (by == "exact") 0 else tolerance
+        lower <- start - reach
+        upper <- start + reach
+      }
+      margin <- 8 * .Machine$double.eps * pmax(1, abs(lower), abs(upper), abs(start))
+      lower <- ifelse(is.finite(lower), lower - margin, -Inf)
+      upper <- ifelse(is.finite(upper), upper + margin, Inf)
+      order <- order(start)
+      first <- findInterval(lower, start[order], left.open = TRUE) + 1L
+      last <- findInterval(upper, start[order])
+      list(order = order, first = first, last = last, count = pmax(0L, last - first + 1L))
+    }
+    if (indexed) {
+      q <- index_axis(as.double(ribbon_data$start[ord_g]), as.double(ribbon_data$end[ord_g]))
+      s <- index_axis(as.double(ribbon_data$start2[ord_g]), as.double(ribbon_data$end2[ord_g]))
+    }
     for (i in seq_along(ord_g)) {
       cur <- ord_g[i]
       if (keep_idx[cur]) next
       dup_of <- NA_integer_
-      for (j in seq_len(i - 1L)) {
+      candidates <- if (indexed) {
+        axis <- if (q$count[i] <= s$count[i]) q else s
+        if (axis$count[i]) {
+          rows <- axis$order[seq.int(axis$first[i], axis$last[i])]
+          sort(rows[rows < i & keep_idx[ord_g[rows]]])
+        } else integer()
+      } else seq_len(i - 1L)
+      for (j in candidates) {
         prev <- ord_g[j]
         if (!keep_idx[prev]) next
         if (is_dup(prev, cur)) {
@@ -404,15 +443,18 @@ ggchord_deduplicate_link_rows <- function(
       if (is.na(dup_of)) {
         keep_idx[cur] <- TRUE
       } else {
-        removed <- rbind(removed, data.frame(
-          row = cur, duplicate_of = dup_of,
-          reason = paste0("duplicate_", by), stringsAsFactors = FALSE))
+        n_removed <- n_removed + 1L
+        removed_rows[n_removed] <- cur
+        representatives[n_removed] <- dup_of
       }
     }
   }
 
   out <- ribbon_data[keep_idx, , drop = FALSE]
   attr(out, "source_rows") <- which(keep_idx)
+  removed <- data.frame(row = removed_rows[seq_len(n_removed)],
+    duplicate_of = representatives[seq_len(n_removed)],
+    reason = rep(paste0("duplicate_", by), n_removed), stringsAsFactors = FALSE)
   list(
     data = out,
     report = list(

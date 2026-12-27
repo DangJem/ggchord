@@ -299,6 +299,18 @@
   improvement threshold and stable ordering.
 - Allow an eligible leading group of independent shared Fusion paint scales
   to train together before a later custom or geometry-affecting scale.
+- Preserve structured metadata, including matrix and date-time columns,
+  through the batched focus operations.
+- Index ranked link-deduplication candidates by their endpoint ranges,
+  retaining the exact duplicate criteria and representative order. Index
+  cluster membership and assemble the retained links and their evidence
+  in batches.
+- Reuse CDS parent and sequence indices during model construction,
+  coordinate projection and translation, including genetic codes within
+  a translation request.
+- Index sampled ribbon obstacle fronts by their physical station and
+  reuse Grid cell addresses and native display projections during position
+  queries. Retain the existing exact inverse-query tolerance.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
