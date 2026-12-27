@@ -51,7 +51,9 @@ links <- data.frame(
 paired <- as_ggchord_link(links, kind = "interval", seq_unit = "bp")
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_link_ribbon(
-    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2, strand = strand, strand2 = strand2),
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2),
     data = paired
   )
 }

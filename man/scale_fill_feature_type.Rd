@@ -32,6 +32,9 @@ colour column to \code{fill} and use \code{\link[ggplot2:scale_fill_identity]{gg
 \examples{
 features <- transform(gene_data_example, type = "CDS")
 ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
-  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type), data = features) +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),
+    data = features
+  ) +
   scale_fill_feature_type()
 }

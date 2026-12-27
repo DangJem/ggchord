@@ -42,7 +42,7 @@ test_that("cropping a Grid changes visibility without renumbering source cells",
   expect_length(measured$failures, 0L)
   expect_identical(visible$status, c(rep("available", 3), "unavailable"))
   expect_equal(visible$x[1:3], c(1, 3, 5) / 6)
-  expect_identical(visible$reason[4], "not_present")
+  expect_identical(visible$reason[4], "clipped")
   expect_equal(source$column, 1:4)
 })
 

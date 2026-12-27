@@ -420,7 +420,10 @@ geom_feature <- function(mapping = NULL, data = NULL, stat = "identity",
     mapping = aes(x = x, y = y, group = group), inherit.aes = inherit.aes)
   layer$ggchord_type <- "annotation"
   layer$ggchord_params <- list(type = "annotation", id = id, annotation_args = args, space = space)
-  ggchord_capture_layer_input(layer, data, mapping, character())
+  ggchord_capture_layer_input(layer, data, mapping,
+    c("seq_id", "start", "end", "pos", "boundary", "boundary2", "strand",
+      "feature_id", "entity_id", "site_id", "pair_member", "ring_id",
+      "instance_id", "cut_top", "cut_bottom"))
 }
 
 ggchord_feature_dispatch <- function(mapping, data, geom, args, space) {

@@ -23,7 +23,10 @@
 #'
 #' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq(aes(colour = seq_id)) +
-#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = seq_id), data = gene_data_example)
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = seq_id),
+#'     data = gene_data_example
+#'   )
 scale_colour_sequence <- function(name = ggplot2::waiver(), ..., aesthetics = "colour") {
 
   scale <- discrete_scale(aesthetics, palette = pal_ggchord, name = name, ...)
@@ -40,7 +43,10 @@ scale_colour_sequence <- function(name = ggplot2::waiver(), ..., aesthetics = "c
 #' @export
 #' @examples
 #' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
-#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = strand), data = gene_data_example) +
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = strand),
+#'     data = gene_data_example
+#'   ) +
 #'   scale_fill_strand(name = "Strand")
 scale_fill_strand <- function(name = ggplot2::waiver(), ..., aesthetics = "fill") {
 
@@ -62,7 +68,10 @@ scale_fill_strand <- function(name = ggplot2::waiver(), ..., aesthetics = "fill"
 #' @examples
 #' features <- transform(gene_data_example, type = "CDS")
 #' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
-#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type), data = features) +
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),
+#'     data = features
+#'   ) +
 #'   scale_fill_feature_type()
 scale_fill_feature_type <- function(name = ggplot2::waiver(), ..., aesthetics = "fill") {
 

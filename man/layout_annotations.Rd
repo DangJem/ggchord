@@ -49,7 +49,10 @@ genes <- data.frame(seq_id = "A", start = c(160, 205), end = c(175, 220),
   strand = "+", label = c("First", "Second"))
 p <- ggchord(seqs, aes(seq_id = seq_id, length = length, topology = topology)) +
   geom_seq() +
-  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes, id = "genes") +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand),
+    data = genes, id = "genes"
+  ) +
   geom_feature_label(aes(label = label), layer = "genes",
     label_layout = label_repel(region = "outside")) +
   coord_circular(fit = "labels")

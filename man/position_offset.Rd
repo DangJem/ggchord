@@ -221,6 +221,9 @@ features <- data.frame(seq_id = "A", start = c(80, 120),
   end = c(230, 300), feature_id = c("one", "two"))
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(aes(seq_id = seq_id, start = start, end = end), data = features, position = position_lanes()) +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end),
+    data = features, position = position_lanes()
+  ) +
   coord_collinear()
 }

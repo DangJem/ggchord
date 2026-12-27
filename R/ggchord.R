@@ -90,7 +90,12 @@ globalVariables(c(
 #' )
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-#'   geom_seq() + geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) + coord_collinear()
+#'   geom_seq() +
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
+#'     data = genes
+#'   ) +
+#'   coord_collinear()
 #'
 #' ggchord() +
 #'   geom_seq(aes(seq_id = seq_id, length = length), data = seqs) +

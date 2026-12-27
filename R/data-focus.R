@@ -237,7 +237,10 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
 #'                    locus_id=c("A_window","B_window"))
 #' local <- focus_ggchord_data(bundle, loci)
 #' ggchord(local$sequences, aes(seq_id = seq_id, length = length)) +
-#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = local$features$genes)
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
+#'     data = local$features$genes
+#'   )
 focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
 
   caller <- "focus_ggchord_data()"
@@ -342,7 +345,10 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
 #'                    locus_id=c("left","right"), row_id="row1")
 #' seg <- segment_ggchord_data(bundle, loci)
 #' ggchord(seg$data$sequences, aes(seq_id = seq_id, length = length)) +
-#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = seg$data$features$genes) +
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
+#'     data = seg$data$features$genes
+#'   ) +
 #'   seg$layout +
 #'   coord_collinear()
 segment_ggchord_data <- function(x, loci, boundary = "trim", orientation = 1) {
