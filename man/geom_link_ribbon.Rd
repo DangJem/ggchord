@@ -143,7 +143,7 @@ link <- data.frame(
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2),
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = link
   ) +
   coord_chord()
@@ -154,7 +154,7 @@ oriented <- transform(link, strand = "+", strand2 = "-",
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2,
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2,
         fill_from = from, fill_to = to),
     data = oriented, route = "straight", fill_mode = "endpoint", tip = "to"
@@ -176,7 +176,7 @@ ggchord(
 ) +
   geom_seq_arrow() +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2),
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = local_match, route = "curve"
   ) +
   coord_collinear()
@@ -189,7 +189,7 @@ branches <- data.frame(
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2),
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = branches, route = "shared", corridor_width = 2
   ) +
   coord_chord()
@@ -205,11 +205,11 @@ column_match <- data.frame(
 ggchord(aligned) +
   geom_grid() +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2),
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = source_match, coord_space = "source", fill = "#187B77"
   ) +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2),
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = column_match, coord_space = "column", route = "straight",
     fill = "#A2583B"
   ) +
@@ -245,7 +245,7 @@ areas <- data.frame(
 ggchord_fusion(list(overview = overview, detail = detail)) +
   layout_fusion(areas) +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2,
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2,
         panel_path = panel_path, panel_path2 = panel_path2),
     data = match, route = "curve", fill = "#187B77", alpha = .45
   )

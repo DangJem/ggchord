@@ -40,5 +40,5 @@ ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
 
 ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
   geom_seq(aes(colour = seq_id)) +
-  geom_gene(aes(seq_id, start, end, strand, fill = seq_id), data = gene_data_example)
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = seq_id), data = gene_data_example)
 }

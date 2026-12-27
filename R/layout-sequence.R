@@ -33,7 +33,7 @@
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
 #'   layout_sequences(
 #'     order = c("B", "A"), orientation = c(A = 1, B = -1), gap = 8
 #'   ) +
@@ -49,7 +49,7 @@
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
 #'   coord_collinear(curvature = c(A = 0.6, B = -0.4))
 layout_sequences <- function(order = NULL, orientation = 1, length_mode = "proportional",
     windows = NULL, group_by = NULL, gap = NULL, group_gap = NULL, segment_gap = NULL) {
@@ -122,7 +122,7 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_dotplot_segment(
-#'     aes(seq_id, start, end, seq_id2, start2, end2,
+#'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2,
 #'         strand = strand, strand2 = strand2),
 #'     data = links
 #'   ) +
@@ -588,7 +588,7 @@ ggchord_layout_sequence_step <- function(
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_link_ribbon(
-#'     aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+#'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2, strand = strand, strand2 = strand2),
 #'     data = links
 #'   ) +
 #'   do.call(layout_sequences, suggestion$layout) +

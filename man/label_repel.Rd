@@ -95,7 +95,7 @@ genes <- data.frame(
 
 ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
   geom_feature(
-    aes(seq_id, start, end, strand = strand),
+    aes(seq_id = seq_id, start = start, end = end, strand = strand),
     data = subset(genes, seq_id == "A"), id = "features"
   ) +
   geom_feature_label(

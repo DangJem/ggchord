@@ -65,7 +65,7 @@ ggchord(
   aes(seq_id = seq_id, length = length)
 ) +
   geom_dotplot_point(
-    aes(seq_id, pos, seq_id2, pos2, colour = direction),
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2, colour = direction),
     data = matches
   ) +
   layout_dotplot(x_order = "A", y_order = "B") +

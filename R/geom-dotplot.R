@@ -76,7 +76,7 @@ geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
 #' seqs <- data.frame(seq_id = c("A", "B"), length = 4)
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_dotplot_point(
-#'     aes(seq_id, pos, seq_id2, pos2, colour = letter),
+#'     aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2, colour = letter),
 #'     data = matches, size = 3
 #'   ) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +

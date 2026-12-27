@@ -61,7 +61,7 @@ windows <- data.frame(seq_id = "A", start = 1, end = 500, window_id = "w1")
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
   layout_sequences(
     order = c("B", "A"), orientation = c(A = 1, B = -1), gap = 8
   ) +
@@ -77,6 +77,6 @@ ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
   coord_collinear(curvature = c(A = 0.6, B = -0.4))
 }

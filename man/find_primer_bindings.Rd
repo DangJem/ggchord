@@ -58,7 +58,7 @@ ref <- as_ggchord_seq(
   seq_unit = "bp", topology = "circular"
 )
 ggchord(ref, aes(seq_id = seq_id, length = length, topology = topology)) +
-  geom_primer(aes(seq_id, start, end, strand), data = bindings) +
+  geom_primer(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = bindings) +
   coord_circular()
 }
 \seealso{

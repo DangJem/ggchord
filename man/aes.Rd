@@ -25,7 +25,7 @@ always denote axes. Fully named \code{\link[ggplot2:aes]{ggplot2::aes()}} mappin
 refs <- data.frame(chr = "A", n = 120)
 genes <- data.frame(chr = "A", lo = 8, hi = 36, dir = "+")
 ggchord() +
-  geom_seq(aes(chr, n), data = refs) +
-  geom_gene(aes(chr, lo, hi, dir), data = genes) +
+  geom_seq(ggchord::aes(chr, n), data = refs) +
+  geom_gene(ggchord::aes(chr, lo, hi, dir), data = genes) +
   coord_collinear()
 }

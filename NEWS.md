@@ -223,6 +223,32 @@
 - Reject incomplete DELTA edit scripts before decoding, including a missing
   terminating zero at end of file or before the next alignment or header.
 
+## Round 5 CRAN-readiness fixes and multi-layer memory optimization
+
+- Register `start`, `end`, and `boundary2` as allowed roles before
+  `ggchord_capture_layer_input()` validates `geom_cuts()` mappings so valid
+  dual-boundary cut layers no longer emit spurious
+  `ignoring unknown aesthetic(s): boundary2` warnings, while genuinely unknown
+  aesthetics continue to warn.
+- Qualify positional shorthand mappings in documentation `@examples` with
+  `ggchord::aes(...)` and rewrite canonical-role examples to fully named
+  `aes(role = role, ...)` across 43 source files and 62 regenerated Rd topics
+  so examples no longer fail when `ggplot2` is attached after `ggchord`.
+- Wrap `jsonlite::read_json()` errors and validate the parsed JSON object
+  shape in `ggchord_parse_external_source()` and `ggchord_alignment_source()`
+  (`Q09`), reporting caller-scoped diagnostics (`read_maf()`) with the parent
+  parse error and selected Python interpreter context.
+- Remove duplicated legacy merged layer-geometry fields (`ribbon_polys`,
+  `link_lines`, `gene_polys`, `gene_labels`, `gene_label_segments`,
+  `seq_labels_df`, `region_polys`, `seq_breaks`, `sequence_scales`,
+  `restriction_sites`, and `seq_center_label`) from assembled single-panel and
+  faceted layouts (`Q06`), keeping `layer_geometry` as the single authoritative
+  geometry store and collecting on demand through internal helpers (zero-copy
+  for single-layer components). On the three-independent-gene-layer benchmark
+  (240 total observations), unique resident layout memory dropped from
+  `10.876 MiB` to `5.393 MiB` (`-50.4%`) and full measured layout unique
+  memory dropped from `35.666 MiB` to `25.637 MiB` (`-28.1%`).
+
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
 - Unify aesthetics, positional shorthands, and layer/coordinate parameters across

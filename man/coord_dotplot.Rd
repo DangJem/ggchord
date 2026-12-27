@@ -46,7 +46,7 @@ links <- data.frame(
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_dotplot_segment(
-    aes(seq_id, start, end, seq_id2, start2, end2,
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2, colour = identity_pct),
     data = links
   ) +

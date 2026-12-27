@@ -238,7 +238,7 @@ ggchord_allocator_position <- function(strategy, clearance, lane_gap, padding,
 #'   end = c(230, 300), feature_id = c("one", "two"))
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_gene(aes(seq_id, start, end), data = features, position = position_lanes()) +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end), data = features, position = position_lanes()) +
 #'   coord_collinear()
 #' @export
 position_offset <- function(offset = 0, side = "auto", unit = NULL, priority = NULL) {

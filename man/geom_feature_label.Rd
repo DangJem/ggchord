@@ -114,7 +114,7 @@ genes <- data.frame(
 )
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes, id = "genes") +
   geom_feature_label(aes(label = label), layer = "genes") +
   coord_collinear(fit = "labels")
 
@@ -125,7 +125,7 @@ ggchord(
   aes(seq_id = seq_id, length = length, topology = topology)
 ) +
   geom_feature(
-    aes(seq_id, start, end, strand = strand),
+    aes(seq_id = seq_id, start = start, end = end, strand = strand),
     data = repeats, id = "features", position = position_lanes(side = "inside")
   ) +
   geom_feature_label(aes(label = label), layer = "features",

@@ -62,7 +62,7 @@ bases <- as_ggchord_residues(reads, alphabet = "DNA")
 ggchord(refs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_residue_text(
-    aes(seq_id, pos, letter, colour = letter),
+    aes(seq_id = seq_id, pos = pos, letter = letter, colour = letter),
     data = bases
   ) +
   scale_seq_continuous(guide = "none") +

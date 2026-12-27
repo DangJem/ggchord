@@ -40,7 +40,7 @@
 #' ) +
 #'   geom_seq() +
 #'   geom_residue(
-#'     aes(seq_id, pos, letter),
+#'     aes(seq_id = seq_id, pos = pos, letter = letter),
 #'     data = as_ggchord_residues(ring, "DNA")
 #'   ) +
 #'   scale_seq_continuous(guide = "none") +
@@ -52,7 +52,7 @@
 #' paths <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_residue(
-#'     aes(seq_id, pos, letter),
+#'     aes(seq_id = seq_id, pos = pos, letter = letter),
 #'     data = bases
 #'   ) +
 #'   scale_seq_continuous(guide = "none")
@@ -70,12 +70,12 @@
 #'   aes(seq_id = seq_id, length = length)
 #' ) +
 #'   geom_link_ribbon(
-#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
 #'     data = shared, fill = "#709AA6", alpha = .55
 #'   ) +
 #'   geom_seq() +
 #'   geom_residue(
-#'     aes(seq_id, pos, letter),
+#'     aes(seq_id = seq_id, pos = pos, letter = letter),
 #'     data = bases[bases$seq_id %in% pair, ]
 #'   ) +
 #'   scale_seq_continuous(guide = "none") +
@@ -322,7 +322,7 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow, ca
 #' ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_residue_text(
-#'     aes(seq_id, pos, letter, colour = letter),
+#'     aes(seq_id = seq_id, pos = pos, letter = letter, colour = letter),
 #'     data = bases
 #'   ) +
 #'   scale_seq_continuous(guide = "none") +
@@ -352,7 +352,7 @@ geom_residue_text <- function(mapping = NULL, data = NULL, stat = "identity",
 #' ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_residue_tile(
-#'     aes(seq_id, pos, letter),
+#'     aes(seq_id = seq_id, pos = pos, letter = letter),
 #'     data = bases
 #'   ) +
 #'   scale_seq_continuous(guide = "none") +

@@ -59,7 +59,7 @@ genes <- data.frame(
 
 p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
   coord_collinear()
 
 p_basic + render_policy(mode = "adaptive", text_scale_range = c(.9, 1.1))

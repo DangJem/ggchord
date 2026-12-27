@@ -50,13 +50,13 @@ links <- data.frame(
 p_over <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2, strand = strand, strand2 = strand2),
     data = links
   ) +
   coord_chord()
 p_detail <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
   coord_collinear()
 ggchord_fusion(list(overview = p_over, detail = p_detail))
 }

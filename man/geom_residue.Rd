@@ -79,7 +79,7 @@ ggchord(
 ) +
   geom_seq() +
   geom_residue(
-    aes(seq_id, pos, letter),
+    aes(seq_id = seq_id, pos = pos, letter = letter),
     data = as_ggchord_residues(ring, "DNA")
   ) +
   scale_seq_continuous(guide = "none") +
@@ -91,7 +91,7 @@ bases <- as_ggchord_residues(reads, alphabet = "DNA")
 paths <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_residue(
-    aes(seq_id, pos, letter),
+    aes(seq_id = seq_id, pos = pos, letter = letter),
     data = bases
   ) +
   scale_seq_continuous(guide = "none")
@@ -109,12 +109,12 @@ ggchord(
   aes(seq_id = seq_id, length = length)
 ) +
   geom_link_ribbon(
-    aes(seq_id, start, end, seq_id2, start2, end2),
+    aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = shared, fill = "#709AA6", alpha = .55
   ) +
   geom_seq() +
   geom_residue(
-    aes(seq_id, pos, letter),
+    aes(seq_id = seq_id, pos = pos, letter = letter),
     data = bases[bases$seq_id \%in\% pair, ]
   ) +
   scale_seq_continuous(guide = "none") +

@@ -30,6 +30,6 @@ f <- tempfile(fileext = ".bed")
 writeLines("A	99	240	region1	0	+", f)
 bed <- read_bed(f)
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_feature(aes(seq_id, start, end, strand = strand), data = bed)
+  geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = bed)
 unlink(f)
 }

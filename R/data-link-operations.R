@@ -416,7 +416,7 @@ ggchord_bundle_binned_links <- function(data, grid, min_bundle, input = data) {
 #' bundled <- bundle_ggchord_links(links, seqs, bins = c(q = 20, s = 20), min_bundle = 2)
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_link_ribbon(
-#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
 #'     data = bundled
 #'   )
 bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
@@ -457,7 +457,7 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
 #' strong <- filter_ggchord_links(links, min_identity_pct = 95, drop_self_links = TRUE)
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_link_ribbon(
-#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
 #'     data = strong
 #'   )
 #' data_report(strong)
@@ -620,7 +620,7 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' summaries <- merge_ggchord_links(links, max_gap = 20, extra_columns = "consistent")
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_link_ribbon(
-#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
 #'     data = summaries
 #'   )
 #' data_report(summaries)$lineage

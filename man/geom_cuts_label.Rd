@@ -70,8 +70,8 @@ Label cleavage events
 refs <- data.frame(chr = "A", n = 100)
 events <- data.frame(chr = "A", a = 25, b = 29, enzyme = "E")
 ggchord() +
-  geom_seq(aes(chr, n), data = refs) +
-  geom_cuts(aes(chr, boundary = a, boundary2 = b), data = events, id = "cuts") +
-  geom_cuts_label(aes(enzyme), layer = "cuts") +
+  geom_seq(ggchord::aes(chr, n), data = refs) +
+  geom_cuts(ggchord::aes(chr, boundary = a, boundary2 = b), data = events, id = "cuts") +
+  geom_cuts_label(ggchord::aes(enzyme), layer = "cuts") +
   coord_collinear()
 }

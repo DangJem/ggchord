@@ -80,6 +80,6 @@ primers <- data.frame(
 )
 ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
   geom_seq(shape = "double", thickness = 3) +
-  geom_primer(aes(seq_id, start, end, strand), data = primers, thickness = 0.6, id = "primers") +
+  geom_primer(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = primers, thickness = 0.6, id = "primers") +
   coord_circular()
 }

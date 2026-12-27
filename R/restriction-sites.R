@@ -275,7 +275,7 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
 #' ref <- as_ggchord_seq(data.frame(seq_id = "A", length = nchar(target)), seq_unit = "bp")
 #' ggchord(ref, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_cuts(aes(seq_id, boundary = cut_top, boundary2 = cut_bottom), data = found) +
+#'   geom_cuts(aes(seq_id = seq_id, boundary = cut_top, boundary2 = cut_bottom), data = found) +
 #'   coord_collinear()
 find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     circular = NULL, database = NULL, methylation = "unknown") {

@@ -26,6 +26,6 @@ purple and undirected features use grey.
 }
 \examples{
 ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
-  geom_gene(aes(seq_id, start, end, strand, fill = strand), data = gene_data_example) +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = strand), data = gene_data_example) +
   scale_fill_strand(name = "Strand")
 }

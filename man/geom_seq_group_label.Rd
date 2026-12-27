@@ -53,6 +53,6 @@ Label reference groups
 \examples{
 refs <- data.frame(seq_id = c("A", "B"), length = c(20, 30), sample = "one")
 ggchord(refs, aes(seq_id = seq_id, length = length)) + geom_seq() +
-  layout_sequences(group_by = "sample") + geom_seq_group_label(aes(seq_group_id)) +
+  layout_sequences(group_by = "sample") + geom_seq_group_label(ggchord::aes(seq_group_id)) +
   coord_collinear(fit = "labels")
 }

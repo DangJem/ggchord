@@ -236,8 +236,8 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' )
 #'
 #' ggchord() +
-#'   geom_seq(aes(seq_id, length), data = seqs, colour = "#187B77") +
-#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   geom_seq(aes(seq_id = seq_id, length = length), data = seqs, colour = "#187B77") +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
 #'   coord_collinear()
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +

@@ -109,7 +109,7 @@ geom_gene <- function(mapping = NULL, data = NULL, stat = "identity", position =
 #' )
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-#'   geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes, id = "genes") +
 #'   geom_gene_label(aes(label = label), layer = "genes") +
 #'   coord_collinear(fit = "labels")
 geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
@@ -163,7 +163,7 @@ geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity", posi
 #'
 #' primers <- transform(genes, label = paste0("primer_", feature_id))
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-#'   geom_primer(aes(seq_id, start, end, strand), data = primers, id = "primers") +
+#'   geom_primer(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = primers, id = "primers") +
 #'   geom_primer_label(aes(label = label), layer = "primers") +
 #'   coord_collinear(fit = "labels")
 geom_primer_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,

@@ -147,7 +147,7 @@ ggchord_validate_hierarchy_keys <- function(seq_data, genomes, strict = FALSE) {
 #' cluster_links <- link_ggchord_clusters(genes, membership, pairs)
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_link_ribbon(
-#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2),
 #'     data = cluster_links
 #'   )
 link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop",

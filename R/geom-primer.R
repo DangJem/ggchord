@@ -37,7 +37,7 @@
 #' )
 #' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq(shape = "double", thickness = 3) +
-#'   geom_primer(aes(seq_id, start, end, strand), data = primers, thickness = 0.6, id = "primers") +
+#'   geom_primer(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = primers, thickness = 0.6, id = "primers") +
 #'   coord_circular()
 geom_primer <- function(mapping = NULL, data = NULL, stat = "identity",
     position = ggplot2::waiver(), ..., pair_member = NULL, location_type = NULL,

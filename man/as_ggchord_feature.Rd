@@ -44,7 +44,7 @@ raw <- data.frame(chrom = "A", begin = 100, finish = 240, direction = "+")
 features <- as_ggchord_feature(raw, columns = c(
   seq_id = "chrom", start = "begin", end = "finish", strand = "direction"))
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_feature(aes(seq_id, start, end), data = features)
+  geom_feature(aes(seq_id = seq_id, start = start, end = end), data = features)
 
 as_ggchord_feature(data.frame(seq_id = "A", pos = 120), location_type = "center")
 }

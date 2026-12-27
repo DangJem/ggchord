@@ -36,7 +36,7 @@ CoordCircular <- ggproto(
 #' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_gene(
-#'     aes(seq_id, start, end, strand, fill = type),
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),
 #'     data = subset(genes, seq_id == "A")
 #'   ) +
 #'   layout_sequences(gap = 12) +

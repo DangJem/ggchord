@@ -30,7 +30,7 @@
 #'
 #' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
 #'   coord_collinear()
 #'
 #' map_ggchord_position(p_basic,

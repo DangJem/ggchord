@@ -40,7 +40,7 @@
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_region(
-#'     aes(seq_id, start, end, strand = strand),
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
 #'     data = genes, fill = "#E5B66A", thickness = 4
 #'   ) +
 #'   geom_seq() +

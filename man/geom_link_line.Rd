@@ -107,13 +107,13 @@ points <- data.frame(seq_id = "A", pos = 30, seq_id2 = "B", pos2 = 45)
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
-  geom_link_line(aes(seq_id, pos, seq_id2, pos2), data = points) +
+  geom_link_line(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = points) +
   coord_chord()
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
   geom_link_line(
-    aes(seq_id, pos, seq_id2, pos2),
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
     data = points, route = "straight",
     position = position_offset_ends(offset = 2, offset2 = -2)
   ) +
@@ -126,7 +126,7 @@ branches <- data.frame(
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
   geom_link_line(
-    aes(seq_id, pos, seq_id2, pos2),
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
     data = branches, route = "shared", corridor_width = 2
   ) +
   coord_chord()
@@ -138,12 +138,12 @@ column_pair <- data.frame(seq_id = "B", pos = 2, seq_id2 = "B", pos2 = 5)
 ggchord(aligned) +
   geom_grid() +
   geom_link_line(
-    aes(seq_id, pos, seq_id2, pos2),
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
     data = source_pair, route = "arc", coord_space = "source",
     colour = "#187B77"
   ) +
   geom_link_line(
-    aes(seq_id, pos, seq_id2, pos2),
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
     data = column_pair, route = "arc", coord_space = "column",
     colour = "#A2583B"
   ) +
@@ -158,12 +158,12 @@ column_link <- data.frame(seq_id = "A", pos = 7, seq_id2 = "B", pos2 = 10)
 ggchord(wrapped) +
   geom_grid() +
   geom_link_line(
-    aes(seq_id, pos, seq_id2, pos2),
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
     data = source_link, route = "straight", coord_space = "source",
     colour = "#135754", linewidth = .9
   ) +
   geom_link_line(
-    aes(seq_id, pos, seq_id2, pos2),
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
     data = column_link, route = "curve", coord_space = "column",
     colour = "#884726", linewidth = .9
   ) +
@@ -199,7 +199,7 @@ areas <- data.frame(
 ggchord_fusion(list(overview = overview, detail = detail)) +
   layout_fusion(areas) +
   geom_link_line(
-    aes(seq_id, pos, seq_id2, pos2,
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2,
         panel_path = panel_path, panel_path2 = panel_path2),
     data = match, route = "curve", colour = "#187B77", linewidth = .9
   )

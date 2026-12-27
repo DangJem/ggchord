@@ -170,7 +170,7 @@ theme_ggchord_publication <- function(base_size = 10, base_family = "") {
 #' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_gene(
-#'     aes(seq_id, start, end, strand),
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
 #'     data = subset(genes, seq_id == "A")
 #'   ) +
 #'   coord_circular() +

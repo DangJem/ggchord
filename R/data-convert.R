@@ -446,7 +446,7 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
 #' features <- as_ggchord_feature(raw, columns = c(
 #'   seq_id = "chrom", start = "begin", end = "finish", strand = "direction"))
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-#'   geom_feature(aes(seq_id, start, end), data = features)
+#'   geom_feature(aes(seq_id = seq_id, start = start, end = end), data = features)
 #'
 #' as_ggchord_feature(data.frame(seq_id = "A", pos = 120), location_type = "center")
 as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type = NULL) {
@@ -567,7 +567,7 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type
 #' paired <- as_ggchord_link(links, kind = "interval", seq_unit = "bp")
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_link_ribbon(
-#'     aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+#'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2, strand = strand, strand2 = strand2),
 #'     data = paired
 #'   )
 as_ggchord_link <- function(x, columns = NULL, kind = "interval", seq_unit = NULL,

@@ -89,7 +89,7 @@ one_seq <- seqs[1, , drop = FALSE]
 sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Variant 300")
 
 ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
-  geom_site(aes(seq_id, pos), data = sites, id = "sites") +
+  geom_site(aes(seq_id = seq_id, pos = pos), data = sites, id = "sites") +
   geom_site_label(aes(label = label), layer = "sites") +
   coord_circular()
 

@@ -25,7 +25,7 @@ seqs <- data.frame(seq_id = "A", length = 1000)
 genes <- data.frame(seq_id = "A", start = 100, end = 240,
   strand = "+", label = "g1")
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
   geom_gene_label(aes(label = label)) +
   coord_collinear(fit = "labels")
 }

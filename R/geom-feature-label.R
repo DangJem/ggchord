@@ -38,7 +38,7 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #' )
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-#'   geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes, id = "genes") +
 #'   geom_feature_label(
 #'     aes(label = label), layer = "genes",
 #'     label_layout = label_fixed(
@@ -138,7 +138,7 @@ ggchord_fixed_label_side <- function(side) {
 #'
 #' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_feature(
-#'     aes(seq_id, start, end, strand = strand),
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
 #'     data = subset(genes, seq_id == "A"), id = "features"
 #'   ) +
 #'   geom_feature_label(
@@ -443,7 +443,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' )
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-#'   geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes, id = "genes") +
 #'   geom_feature_label(aes(label = label), layer = "genes") +
 #'   coord_collinear(fit = "labels")
 #'
@@ -454,7 +454,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #'   aes(seq_id = seq_id, length = length, topology = topology)
 #' ) +
 #'   geom_feature(
-#'     aes(seq_id, start, end, strand = strand),
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
 #'     data = repeats, id = "features", position = position_lanes(side = "inside")
 #'   ) +
 #'   geom_feature_label(aes(label = label), layer = "features",
@@ -497,7 +497,7 @@ geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity", p
 #' genes <- data.frame(seq_id = "A", start = 100, end = 240,
 #'   strand = "+", label = "g1")
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
 #'   geom_gene_label(aes(label = label)) +
 #'   coord_collinear(fit = "labels")
 auto_layer <- function() {
