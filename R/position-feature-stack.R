@@ -462,9 +462,15 @@ ggchord_body_bbox_overlap <- function(a, b) {
 }
 
 ggchord_body_path_edges <- function(xy, closed) {
-  b <- if (closed) c(seq.int(2L, nrow(xy)), 1L) else seq.int(2L, nrow(xy))
-  a <- seq_along(b)
-  list(a = xy[a, , drop = FALSE], b = xy[b, , drop = FALSE])
+  end <- if (closed) c(seq.int(2L, nrow(xy)), 1L) else seq.int(2L, nrow(xy))
+  start <- seq_along(end)
+  x0 <- xy[start, 1L]; y0 <- xy[start, 2L]
+  x1 <- xy[end, 1L]; y1 <- xy[end, 2L]
+  dx <- x1 - x0; dy <- y1 - y0
+  list(x0 = x0, y0 = y0, x1 = x1, y1 = y1, dx = dx, dy = dy,
+    xmin = pmin(x0, x1), xmax = pmax(x0, x1),
+    ymin = pmin(y0, y1), ymax = pmax(y0, y1),
+    length2 = pmax(dx^2 + dy^2, 1e-20))
 }
 
 ggchord_body_contours_overlap <- function(a, b, clearance = 0) {
@@ -477,56 +483,67 @@ ggchord_body_contours_overlap <- function(a, b, clearance = 0) {
   x <- ggchord_body_path_edges(a$xy, a$closed)
   y <- ggchord_body_path_edges(b$xy, b$closed)
   stroke <- max(0, a$stroke + b$stroke + clearance)
-  distance2 <- function(p, from, to) {
-    delta <- to - from
-    v <- sweep(-from, 2L, p, "+")
-    length2 <- rowSums(delta^2)
-    fraction <- pmax(0, pmin(1, rowSums(v * delta) / pmax(length2, 1e-20)))
-    rowSums((v - delta * fraction)^2)
+  distance2 <- function(px, py, dx, dy, length2) {
+    fraction <- pmax(0, pmin(1, (px * dx + py * dy) / length2))
+    (px - dx * fraction)^2 + (py - dy * fraction)^2
   }
-  min_x <- pmin(y$a[, 1L], y$b[, 1L]); max_x <- pmax(y$a[, 1L], y$b[, 1L])
-  min_y <- pmin(y$a[, 2L], y$b[, 2L]); max_y <- pmax(y$a[, 2L], y$b[, 2L])
-  for (i in seq_len(nrow(x$a))) {
-    from <- x$a[i, ]; to <- x$b[i, ]
-    possible <- which(max_x > min(from[1L], to[1L]) - stroke - 1e-8 &
-      min_x < max(from[1L], to[1L]) + stroke + 1e-8 &
-      max_y > min(from[2L], to[2L]) - stroke - 1e-8 &
-      min_y < max(from[2L], to[2L]) + stroke + 1e-8)
+  nx <- length(x$x0); ny <- length(y$x0)
+  # Small blocks retain early exits for intersecting outlines. Bound the
+  # intermediate edge-pair vectors for long, irregular contours.
+  max_block <- max(1L, min(32L, floor(4096 / ny)))
+  block <- min(2L, max_block)
+  peers <- seq_len(ny)
+  indexed <- nx >= 32L && ny >= 96L && all(is.finite(c(y$xmin, y$xmax,
+    x$xmin, x$xmax, stroke)))
+  if (indexed) {
+    order_y <- order(y$xmin)
+    left <- y$xmin[order_y]
+    right <- y$xmax[order_y]
+  }
+  start <- 1L
+  while (start <= nx) {
+    rows <- seq.int(start, min(start + block - 1L, nx))
+    start <- start + block
+    block <- min(max_block, block * 2L)
+    if (indexed) {
+      pairs <- ggchord_interval_overlap_pairs(left, right,
+        x$xmin[rows] - stroke - 1e-8, x$xmax[rows] + stroke + 1e-8)
+      i <- rows[pairs$window]
+      j <- order_y[pairs$input]
+    } else {
+      i <- rep(rows, each = ny)
+      j <- rep(peers, length(rows))
+    }
+    possible <- which(y$xmax[j] > x$xmin[i] - stroke - 1e-8 &
+      y$xmin[j] < x$xmax[i] + stroke + 1e-8 &
+      y$ymax[j] > x$ymin[i] - stroke - 1e-8 &
+      y$ymin[j] < x$ymax[i] + stroke + 1e-8)
     if (!length(possible)) next
-    yy <- y$a[possible, , drop = FALSE]
-    zz <- y$b[possible, , drop = FALSE]
-    if (stroke > 0 && (any(distance2(from, yy, zz) < stroke^2 - 1e-10) ||
-        any(distance2(to, yy, zz) < stroke^2 - 1e-10))) return(TRUE)
-    # Check all surviving edge pairs with the original closed-segment
-    # intersection tolerance. Avoid call/row-slice overhead for every edge.
-    step <- to - from
-    dy <- zz - yy
-    offset <- sweep(yy, 2L, from, "-")
-    denominator <- step[1L] * dy[, 2L] - step[2L] * dy[, 1L]
+    i <- i[possible]; j <- j[possible]
+    dx <- x$dx[i]; dy <- x$dy[i]
+    ex <- y$dx[j]; ey <- y$dy[j]
+    ox <- y$x0[j] - x$x0[i]; oy <- y$y0[j] - x$y0[i]
+    if (stroke > 0 && (any(distance2(-ox, -oy, ex, ey, y$length2[j]) < stroke^2 - 1e-10) ||
+        any(distance2(x$x1[i] - y$x0[j], x$y1[i] - y$y0[j], ex, ey,
+          y$length2[j]) < stroke^2 - 1e-10))) return(TRUE)
+    denominator <- dx * ey - dy * ex
     use <- which(abs(denominator) > 1e-10)
-    along_x <- (offset[use, 1L] * dy[use, 2L] - offset[use, 2L] * dy[use, 1L]) / denominator[use]
-    along_y <- (offset[use, 1L] * step[2L] - offset[use, 2L] * step[1L]) / denominator[use]
+    along_x <- (ox[use] * ey[use] - oy[use] * ex[use]) / denominator[use]
+    along_y <- (ox[use] * dy[use] - oy[use] * dx[use]) / denominator[use]
     if (any(along_x >= -1e-10 & along_x <= 1 + 1e-10 &
         along_y >= -1e-10 & along_y <= 1 + 1e-10)) return(TRUE)
-    if (stroke > 0) {
-      # Reverse endpoint-to-segment distance, batched for the second contour.
-      distance_to_x <- function(relative) {
-        fraction <- pmax(0, pmin(1, (relative[, 1L] * step[1L] +
-          relative[, 2L] * step[2L]) / max(sum(step^2), 1e-20)))
-        (relative[, 1L] - fraction * step[1L])^2 +
-          (relative[, 2L] - fraction * step[2L])^2
-      }
-      if (any(distance_to_x(offset) < stroke^2 - 1e-10) ||
-          any(distance_to_x(sweep(zz, 2L, from, "-")) < stroke^2 - 1e-10))
-        return(TRUE)
-    }
+    if (stroke > 0 && (any(distance2(ox, oy, dx, dy, x$length2[i]) < stroke^2 - 1e-10) ||
+        any(distance2(y$x1[j] - x$x0[i], y$y1[j] - x$y0[i], dx, dy,
+          x$length2[i]) < stroke^2 - 1e-10))) return(TRUE)
   }
   FALSE
 }
 
 ggchord_body_footprints_overlap <- function(a, b, clearance = 0) {
-  any(vapply(a, function(x) any(vapply(b, ggchord_body_contours_overlap,
-    logical(1), a = x, clearance = clearance)), logical(1)))
+  # A single intersecting pair establishes overlap for a compound body.
+  for (x in a) for (y in b)
+    if (ggchord_body_contours_overlap(x, y, clearance)) return(TRUE)
+  FALSE
 }
 
 ggchord_body_local_overlap <- function(unit, center, other, ref, clearance = 0,

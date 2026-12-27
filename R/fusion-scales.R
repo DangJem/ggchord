@@ -234,18 +234,35 @@ ggchord_fusion_train_scales <- function(plot, on_error, path = character()) {
     }
     plot <<- ggchord_fusion_finish_scale(plot, spec, list(record))
   }
+  scopes <- plot$fusion_shared_scales
+  # Independent paint declarations preceding a custom or geometry-affecting
+  # scale can still share a probe. Stop at the first dependency boundary so
+  # the later declaration sees exactly the same frozen preceding domains.
+  seen <- character()
+  prefix <- 0L
+  for (scope in scopes) {
+    aesthetics <- scope$scale$aesthetics
+    if (!length(aesthetics) || anyDuplicated(aesthetics) ||
+        any(!aesthetics %in% c("fill", "colour", "alpha")) ||
+        any(aesthetics %in% seen)) break
+    eligible <- tryCatch(ggchord_fusion_paint_scale(scope$scale),
+      error = function(e) FALSE, warning = function(w) FALSE, message = function(m) FALSE)
+    if (!isTRUE(eligible)) break
+    seen <- c(seen, aesthetics)
+    prefix <- prefix + 1L
+  }
   # A failed or diagnostic-producing joint probe must use the individual
   # declarations, retaining their original reporting and partial recovery.
-  batched <- tryCatch(ggchord_fusion_train_paint_scales(plot, plot$fusion_shared_scales),
+  batched <- tryCatch(ggchord_fusion_train_paint_scales(plot, scopes[seq_len(prefix)]),
     error = function(e) NULL, warning = function(w) NULL, message = function(m) NULL)
   if (!is.null(batched)) {
     plot <- batched
-  } else {
-    for (scope in plot$fusion_shared_scales) tryCatch(declare(scope), error = function(e) {
-      if (is.null(on_error)) ggchord_rethrow(e)
-      on_error(path, e)
-    })
+    scopes <- scopes[-seq_len(prefix)]
   }
+  for (scope in scopes) tryCatch(declare(scope), error = function(e) {
+    if (is.null(on_error)) ggchord_rethrow(e)
+    on_error(path, e)
+  })
   for (key in names(plot$panels)) {
     child <- plot$panels[[key]]$plot
     if (inherits(child, "ggchord_fusion"))

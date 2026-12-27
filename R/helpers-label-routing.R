@@ -512,14 +512,23 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     best <- selected
     best_score <- left[selected[i]] + right[selected[j]] +
       pair_cost(i, j, selected[i], selected[j]) + track_cost(selected)
+    # Only these two assignments can change the set of occupied tracks.
+    # Score a row of alternative pairs together, retaining the original
+    # sequential improvement threshold and stable candidate order.
+    fixed <- selected
+    fixed[c(i, j)] <- 0L
+    occupied_tracks <- used_tracks(fixed)
     for (a in which(is.finite(left) & left + min(right) < best_score)) {
-      for (b in which(is.finite(right) & left[a] + right < best_score)) {
-        trial <- selected
-        trial[c(i, j)] <- c(a, b)
-        score <- left[a] + right[b] + pair_cost(i, j, a, b) + track_cost(trial)
-        if (score + .25 < best_score) {
-          best <- trial
-          best_score <- score
+      bs <- which(is.finite(right) & left[a] + right < best_score)
+      if (!length(bs)) next
+      used <- union(occupied_tracks, tracks[[i]][a])
+      used <- used[used > 0L]
+      scores <- left[a] + right[bs] + pair_values(i, j, a, bs) +
+        with_track(used, tracks[[j]][bs])
+      for (k in which(scores + .25 < best_score)) {
+        if (scores[k] + .25 < best_score) {
+          best[c(i, j)] <- c(a, bs[k])
+          best_score <- scores[k]
         }
       }
     }

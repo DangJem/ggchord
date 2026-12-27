@@ -420,6 +420,16 @@ ggchord_arc_glyph_positions <- function(radius, centre_angle, orientation, along
   list(x = x, y = y, angle = angle)
 }
 
+# A measured line only needs its current anchor and orientation. Both the
+# general arc renderer and repeated solver trials use these same vertices.
+ggchord_arc_line_geometry <- function(metrics, x, y, orientation, along,
+    units_per_inch, padding) {
+  placement <- ggchord_arc_glyph_positions(sqrt(x^2 + y^2), atan2(y, x), orientation, along)
+  list(placement = placement, boxes = ggchord_project_text_boxes(
+    placement$x, placement$y, metrics$width, metrics$height,
+    placement$angle * pi / 180, .5, .5, units_per_inch, padding))
+}
+
 # Reject a whole arc slot as soon as any one of its glyphs is known to
 # leave its annulus or touch occupied text. Unresolved slots proceed in
 # their original order through the complete polygon and route checks.
@@ -564,9 +574,9 @@ ggchord_arc_text_layout <- function(text, units_per_inch = .35,
     chars <- metrics$chars
     along <- metrics$along
     if (respect_justification) along <- along + (.5 - text$hjust[i]) * metrics$total
-    radius <- sqrt(text$text_x[i]^2 + text$text_y[i]^2)
-    centre_angle <- atan2(text$text_y[i], text$text_x[i])
-    placement <- ggchord_arc_glyph_positions(radius, centre_angle, text$text_angle[i], along)
+    geometry <- ggchord_arc_line_geometry(metrics, text$text_x[i], text$text_y[i],
+      text$text_angle[i], along, units_per_inch, box_padding)
+    placement <- geometry$placement
     x <- placement$x
     y <- placement$y
     angle <- placement$angle
@@ -587,8 +597,7 @@ ggchord_arc_text_layout <- function(text, units_per_inch = .35,
       }
       glyphs[[length(glyphs) + 1L]] <- glyph
     }
-    boxes[[length(boxes) + 1L]] <- ggchord_project_text_boxes(
-      x, y, metrics$width, metrics$height, angle * pi / 180, .5, .5, units_per_inch, box_padding)
+    boxes[[length(boxes) + 1L]] <- geometry$boxes
     owners <- c(owners, rep(i, length(chars)))
     visible <- c(visible, metrics$visible)
   }

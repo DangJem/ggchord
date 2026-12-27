@@ -291,6 +291,14 @@
   individual path for custom scales or diagnostic-producing probes. Measure
   intermediate labelled native sequence panels with lightweight tables before
   drawing the final geometry.
+- Batch exact contour edge tests with adaptive block sizes, index long
+  contours by their along-axis bounds, and stop compound-body checks at the
+  first confirmed contour intersection.
+- Reuse measured single-line arc glyph geometry in candidate trials and
+  batch the scores of neighbouring callout exchanges, preserving the existing
+  improvement threshold and stable ordering.
+- Allow an eligible leading group of independent shared Fusion paint scales
+  to train together before a later custom or geometry-affecting scale.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 

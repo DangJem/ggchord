@@ -1016,16 +1016,31 @@ ggchord_label_candidate <- function(request, slot, orientation, renderer, fontfa
   if (renderer == "arc") {
     # The arc evaluator needs text metrics and alignment only. Replicating
     # the feature metadata for every glyph of every trial is costly.
-    sample <- row[intersect(c("size", "family", "fontface", "lineheight", "hjust", "vjust",
-      "group", ".axis_plotmath"), names(row))]
-    sample$text_x <- unname(x)
-    sample$text_y <- unname(y)
-    sample$text_angle <- row$angle
-    sample$text <- row$label
-    if (plain)
-      sample <- structure(sample, row.names = .row_names_info(request$row, 0L), class = "data.frame")
-    arc <- ggchord_arc_text_layout(sample, units_per_inch = 1,
-      box_padding = padding, line_metrics = arc_cache, compact_glyphs = TRUE)
+    measured <- arc_cache$lines[[row$label]]
+    if (plain && !is.null(measured) && !grepl("\n", row$label, fixed = TRUE)) {
+      # The cache already owns this line's measured glyph advances. Avoid
+      # routing a single trial row through the general text-layout loop.
+      geometry <- ggchord_arc_line_geometry(measured, unname(x), unname(y),
+        row$angle, measured$along, 1, padding)
+      placement <- geometry$placement
+      rows <- attr(request$row, "row.names")[1L]
+      if (length(measured$chars) > 1L)
+        rows <- make.unique(rep(as.character(rows), length(measured$chars)))
+      arc <- list(glyphs = structure(list(text_x = placement$x, text_y = placement$y,
+        text_angle = placement$angle, text = measured$chars), row.names = rows, class = "data.frame"),
+        boxes = geometry$boxes, visible = measured$visible)
+    } else {
+      sample <- row[intersect(c("size", "family", "fontface", "lineheight", "hjust", "vjust",
+        "group", ".axis_plotmath"), names(row))]
+      sample$text_x <- unname(x)
+      sample$text_y <- unname(y)
+      sample$text_angle <- row$angle
+      sample$text <- row$label
+      if (plain)
+        sample <- structure(sample, row.names = .row_names_info(request$row, 0L), class = "data.frame")
+      arc <- ggchord_arc_text_layout(sample, units_per_inch = 1,
+        box_padding = padding, line_metrics = arc_cache, compact_glyphs = TRUE)
+    }
     # A footprint covering the same turn twice is not a legal arc label,
     # even when each individual glyph clears every external obstacle.
     lines <- strsplit(variant$label, "\n", fixed = TRUE)[[1L]]
