@@ -32,6 +32,25 @@ ggchord_parse_external_source <- function(script_text, configuration, python, ca
     error$parent$messages <- messages
     ggchord_signal_input_error(error)
   }
-  list(data = jsonlite::read_json(output, simplifyVector = FALSE), messages = messages)
+  data <- tryCatch(
+    jsonlite::read_json(output, simplifyVector = FALSE),
+    error = function(e) {
+      error <- simpleError(paste0(caller, ': optional source parser returned invalid JSON: ',
+        'Check the input file and selected Python environment.'))
+      error$parent <- e
+      error$parent$python <- executable
+      error$parent$messages <- messages
+      ggchord_signal_input_error(error)
+    }
+  )
+  if (!is.list(data)) {
+    error <- simpleError(paste0(caller, ': optional source parser returned unexpected JSON schema: ',
+      'Expected a JSON object.'))
+    error$parent <- simpleError(paste0('Selected Python: ', executable))
+    error$parent$python <- executable
+    error$parent$messages <- messages
+    ggchord_signal_input_error(error)
+  }
+  list(data = data, messages = messages)
 }
 

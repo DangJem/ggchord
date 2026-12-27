@@ -41,6 +41,15 @@ ggchord_alignment_source <- function(file, files, python, format, caller, keep_s
   paths <- ggchord_resolve_files(file, files, sub('()', '', caller, fixed = TRUE))
   parsed <- ggchord_parse_external_source(ggchord_genome_alignment_script(),
     list(files = unname(normalizePath(paths)), format = format), python, caller)
+  if (!is.list(parsed$data$files) ||
+      (!is.null(parsed$data$decoder) && !is.list(parsed$data$decoder))) {
+    error <- simpleError(paste0(caller, ': optional source parser returned unexpected JSON schema: ',
+      'Expected a JSON object with a "files" list.'))
+    error$parent <- simpleError(paste0('Selected Python: ', python))
+    error$parent$python <- python
+    error$parent$messages <- parsed$messages
+    ggchord_signal_input_error(error)
+  }
   list(paths = paths, parsed = parsed$data, messages = parsed$messages,
     raw_files = if (keep_source_file) setNames(lapply(paths, ggchord_read_text, caller = caller), paths))
 }
