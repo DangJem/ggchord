@@ -52,6 +52,7 @@
 - **保守度柱子异常超出 `100%` 或跌破 `0%`：** 确认 DNA 比对将 `entropy` 除以 `log2(4)` 而非 `log2(20)`，蛋白质再除以 `log2(20)`。
 - **开启 `correction = TRUE` 后小样本 logo 明显变矮：** 这是完全正确且诚实的数学校正——`4` 条序列不足以证明 `4.32` 比特的绝对保守！
 - **某一列标识完全空白：** 检查该列是否全由 `gap_chars` 空位符组成。
+- **未比对表被 `geom_logo()` 或 `geom_consensus()` 拒绝：** `geom_logo()` 需要已比对输入（`as_ggchord_alignment()`）或预计算频率表；`geom_consensus()` 拒绝未比对的 `as_ggchord_grid()` 表，除非显式指定 `aligned = FALSE`。
 - **保守度轨带配色冲掉了比对矩阵颜色：** 把轨带 `fill` 与 Y 轴标度显式包在 `scale_for(..., tracks = "cons")` 里。
 
 ## 分清 `majority_fraction` 与 `majority_frequency` 的细微差异 {#maj-cols}

@@ -4211,7 +4211,6 @@
       "scale_feature_shape_plasmid",
       "transmute",
       "scale_gene_fill_manual",
-      "scale_seq_ring_manual",
       "pmin",
       "pmax",
       "geom_seq_region",

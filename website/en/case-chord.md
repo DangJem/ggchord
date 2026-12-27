@@ -58,6 +58,6 @@ To substitute your own four to six viral genomes or plasmids without breaking th
 
 ## Complete runnable code and figure {#map}
 
-Run the complete script below in a fresh R session with `ggchord v0.50.0-beta.2` installed. The published figure is rendered at `12 × 10 in` and `144 dpi`.
+Run the complete script below in a fresh R session with `ggchord v0.50.0-beta.3` installed. The published figure is rendered at `12 × 10 in` and `144 dpi`.
 
 {{example:case-chord}}

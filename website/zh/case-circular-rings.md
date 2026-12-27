@@ -33,6 +33,6 @@
 
 ## 完整可运行脚本 {#complete}
 
-在干净的 R 会话中使用 `ggchord` v0.50.0-beta.2 运行完整脚本，即可复现本页顶部展示的完整同心三环成图。
+在干净的 R 会话中使用 `ggchord` v0.50.0-beta.3 运行完整脚本，即可复现本页顶部展示的完整同心三环成图。
 
 {{example:case-circular-rings}}

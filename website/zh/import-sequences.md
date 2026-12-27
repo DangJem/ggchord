@@ -45,7 +45,7 @@ read_fasta_lengths(file, seq_unit = "bp")
 
 | 来源 | 取出的内容 | 核对事项 |
 | --- | --- | --- |
-| GFF3 | [特征行](../../man/read_gff3.Rd) | 父级标识、链向与阅读框相位。未知链向保留未知。 |
+| GFF3 | [特征行](../../man/read_gff3.Rd) | 父级 ID、链向、相位与 `transl_table`；暂不支持的 `transl_except` 或移码记录会明确报错，不再按标准密码表静默翻译。 |
 | GenBank | [序列字典和注释](../../man/read_genbank.Rd) | 通过可选 Biopython 解码器取得 `sequences` 和 `features$annotation`，留意分段位置。 |
 | BED | [特征区间](../../man/read_bed.Rd) | 文件中的左闭右开区间转为一基闭区间，BED12 的分块信息继续保留。 |
 | VCF | [变异与来源字典](../../man/read_vcf.Rd) | 可选的 VariantAnnotation 读取器保留参考等位跨度和替代等位记录。检查字典中缺失的全长以及未定位记录。 |

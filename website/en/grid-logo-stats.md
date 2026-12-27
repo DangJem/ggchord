@@ -52,6 +52,7 @@ Look closely at a column where `1` sequence carries `A` and `19` sequences carry
 - **Conservation track shows values above `100%` or below `0%`:** Confirm DNA alignments divide `entropy` by `log2(4)`, not `log2(20)` (and proteins divide by `log2(20)`).
 - **`correction = TRUE` shrinks a `4`-sequence logo dramatically:** That behavior is mathematically honest—small samples cannot prove `4.32` bits of constraint!
 - **Logo renders completely blank on a column:** Verify that column contains at least one non-gap character outside `gap_chars`.
+- **Unaligned table rejected by `geom_logo()` or `geom_consensus()`:** `geom_logo()` requires an aligned input (`as_ggchord_alignment()`) or a precomputed frequency table; `geom_consensus()` rejects unaligned `as_ggchord_grid()` tables unless `aligned = FALSE` is set explicitly.
 - **Track `fill` scale collides with alignment cell colours:** Wrap track colour and Y scales explicitly inside `scale_for(..., tracks = "cons")`.
 
 ## Auditing `majority_fraction` vs. `majority_frequency` cleanly {#maj-cols}

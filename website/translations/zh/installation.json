@@ -1,5 +1,5 @@
 {
-  "source_sha256": "57467a022227b7c24960a190cabcdab59792b8afc6456cd59e0fee23c23b6d1d",
+  "source_sha256": "c80951c7e63541fb9e6721cb4324aa601276f37b99631e36a434573a83430790",
   "blocks": {
     "0": {
       "source_sha256": "42586d9c25b25dc8df3425125bd6e34dcfd0f58de998d1c9ca2718bf3eec6072",
@@ -12,9 +12,9 @@
       "translation": "## 安装开发版源码 {#requirements}\n"
     },
     "3": {
-      "source_sha256": "8de29f15cf5ee1fbb1a9840e086940bf20811fc2ecf6221613584b6e97ab20b6",
+      "source_sha256": "0fbd9c821f131f3c2d3b9ec164ed2c37886edabf4ee6ff6d7a002736d422bcdb",
       "status": "reviewed",
-      "translation": "本教材基于 `v0.50.0-beta.2` 开发版源码编写，运行前请确保环境已安装 R 4.1.0 或更高版本以及 `ggplot2` 4.0.0 或更高版本。由于 `v0.50.0` 是一次彻底的 API 架构重构，不保留 `v0.29.0` 及更早版本的兼容入口，因此试用时请务必保证包源码与当前网站文档来自同一份修订。\n"
+      "translation": "本教材基于 `v0.50.0-beta.3` 开发版源码编写，运行前请确保环境已安装 R 4.1.0 或更高版本以及 `ggplot2` 4.0.0 或更高版本。由于 `v0.50.0` 是一次彻底的 API 架构重构，不保留 `v0.29.0` 及更早版本的兼容入口，因此试用时请务必保证包源码与当前网站文档来自同一份修订。\n"
     },
     "4": {
       "source_sha256": "4c78fe4a38995e3bee22b50f29558e7c537a891e1c2a4cda9451d063c2794bcc",
@@ -22,9 +22,9 @@
       "translation": "在在线官网阅读时，下方命令会安装生成本页全部示例图与控制台输出的精确 GitHub 提交；如果正在阅读本地预览，请在包含 `DESCRIPTION` 的仓库根目录启动 R，通过 `remotes::install_local(\".\")` 直接从当前工作树安装。\n"
     },
     "7": {
-      "source_sha256": "0b3270ee84c7970d74ca0bed08747f7906efe86b0ea0e0f778cc491a7b2fe810",
+      "source_sha256": "7efb9da303723222d06157cef3d66a91850f669e78a915952ada4444937d7dd9",
       "status": "reviewed",
-      "translation": "安装完成后请重启 R 会话，避免内存中残留旧版本命名空间，再运行下面的核验代码。`v0.50.0-beta.2` 开发分支上的多个提交会共用 `DESCRIPTION` 中的数字版本号 `0.49.9002`（R 要求包版本号为纯数字且排在 `0.50.0` 之前）。同时检查包版本号与 `validate_ggchord_data()`，可以确认当前会话已正确加载新版构建，并能够识别双端区间连接的标准角色字段（`seq_id` / `seq_id2`、`start` / `start2`、`end` / `end2`）。若任一行报错，请重新执行上方安装命令并再次重启 R。\n"
+      "translation": "安装完成后请重启 R 会话，避免内存中残留旧版本命名空间，再运行下面的核验代码。`v0.50.0-beta.3` 开发分支上的多个提交会共用 `DESCRIPTION` 中的数字版本号 `0.49.9003`（R 要求包版本号为纯数字且排在 `0.50.0` 之前）。同时检查包版本号与 `validate_ggchord_data()`，可以确认当前会话已正确加载新版构建，并能够识别双端区间连接的标准角色字段（`seq_id` / `seq_id2`、`start` / `start2`、`end` / `end2`）。若任一行报错，请重新执行上方安装命令并再次重启 R。\n"
     },
     "10": {
       "source_sha256": "219974891fe5d1a1deec34217590331a7e3a06abdb617c0fae2373878ac514cb",

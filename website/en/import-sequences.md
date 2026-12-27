@@ -45,7 +45,7 @@ Beyond GFF3, three common sequence-and-annotation readers return canonical `ggch
 
 | Source | What to retrieve | Detail to check |
 | --- | --- | --- |
-| GFF3 | [Feature rows](../../man/read_gff3.Rd) | Parent IDs, strand and phase. An unknown strand stays unknown. |
+| GFF3 | [Feature rows](../../man/read_gff3.Rd) | Parent IDs, strand, phase, and `transl_table`. Unsupported `transl_except` or frameshift entries error explicitly instead of translating with the standard code. |
 | GenBank | [Sequence dictionary and annotations](../../man/read_genbank.Rd) | The optional Biopython decoder supplies `sequences` and `features$annotation`. Inspect joined locations. |
 | BED | [Feature intervals](../../man/read_bed.Rd) | A half-open file interval becomes a one-based closed interval. BED12 block membership is retained. |
 | VCF | [Variants and source dictionary](../../man/read_vcf.Rd) | The optional VariantAnnotation reader keeps reference spans and alternative alleles. Inspect missing dictionary lengths and unplaced records. |

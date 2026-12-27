@@ -23,7 +23,11 @@
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
-  geom_link_ribbon(aes(seq_id, start, end, seq_id2, start2, end2), data = links) +
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2),
+    data = links
+  ) +
   coord_chord()
 ```
 

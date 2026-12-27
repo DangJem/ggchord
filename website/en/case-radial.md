@@ -37,6 +37,6 @@ Inside the drawing chain, **three visual rules stay completely decoupled**: ribb
 
 ## Complete runnable code {#map}
 
-Run the full script in a clean R session with `ggchord` v0.50.0-beta.2. The rendered figure at the top of this page uses a `12 × 10.5 in` canvas at `144 dpi`.
+Run the full script in a clean R session with `ggchord` v0.50.0-beta.3. The rendered figure at the top of this page uses a `12 × 10.5 in` canvas at `144 dpi`.
 
 {{example:case-radial}}

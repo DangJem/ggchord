@@ -4,7 +4,7 @@ This chapter installs `ggchord` and builds your first complete sequence comparis
 
 ## Install the development package {#requirements}
 
-This textbook documents the `v0.50.0-beta.2` development codebase. Make sure your environment has R 4.1.0 or newer and `ggplot2` 4.0.0 or newer before installing. Because `v0.50.0` is an intentional full API overhaul that does not keep compatibility shims for `v0.29.0` or earlier, always match the code examples on this site with the same development source revision.
+This textbook documents the `v0.50.0-beta.3` development codebase. Make sure your environment has R 4.1.0 or newer and `ggplot2` 4.0.0 or newer before installing. Because `v0.50.0` is an intentional full API overhaul that does not keep compatibility shims for `v0.29.0` or earlier, always match the code examples on this site with the same development source revision.
 
 When reading the published website, the command below installs the exact GitHub commit that generated every figure and console output. When reading a local preview, start R in the checkout directory containing `DESCRIPTION` so that `remotes::install_local(".")` installs directly from your working tree.
 
@@ -16,12 +16,12 @@ install.packages("remotes")
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-After installation finishes, restart your R session so no older namespace remains loaded in memory, then run the verification block below. Multiple development snapshots on the `v0.50.0-beta.2` branch share the numeric `DESCRIPTION` version `0.49.9002` (R requires numeric version components that sort before `0.50.0`). Checking the package version together with `validate_ggchord_data()` confirms that your session has loaded the current build and recognizes the canonical two-end interval link columns (`seq_id` / `seq_id2`, `start` / `start2`, `end` / `end2`). If any line stops with an error, reinstall with the command above and restart R again.
+After installation finishes, restart your R session so no older namespace remains loaded in memory, then run the verification block below. Multiple development snapshots on the `v0.50.0-beta.3` branch share the numeric `DESCRIPTION` version `0.49.9003` (R requires numeric version components that sort before `0.50.0`). Checking the package version together with `validate_ggchord_data()` confirms that your session has loaded the current build and recognizes the canonical two-end interval link columns (`seq_id` / `seq_id2`, `start` / `start2`, `end` / `end2`). If any line stops with an error, reinstall with the command above and restart R again.
 
 <!-- ggchord:check-install -->
 
 ```{.r}
-stopifnot(packageVersion("ggchord") == "0.49.9002")
+stopifnot(packageVersion("ggchord") == "0.49.9003")
 probe <- data.frame(
   seq_id = "A", start = 20, end = 40,
   seq_id2 = "B", start2 = 30, end2 = 50

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f02aa29685035e787829942d69103054ebe9507725ecdfbe6d1da1b872d13ffa",
+  "source_sha256": "20d4bfc02d61951982a004209a652ab9d98d0945d4c3ba0a517eada9bc93f1cc",
   "blocks": {
     "0": {
       "source_sha256": "7c76f816cf93246cbc3a3e56b54a42d70f0446335fdbf3a6f38bca56d3419557",
@@ -82,9 +82,9 @@
       "translation": "## 完整可运行脚本 {#complete}\n"
     },
     "20": {
-      "source_sha256": "ab237b801981d2e525c836846c7f64559bec0b7a2289fa84f76ad672e79641ca",
+      "source_sha256": "a5b7c241d72ffd391d9c75226f9ec3a62d3f11a5d937e27659f4433a5ba8f5d0",
       "status": "reviewed",
-      "translation": "在干净的 R 会话中使用 `ggchord` v0.50.0-beta.2 运行完整脚本，即可复现本页顶部展示的完整同心三环成图。\n"
+      "translation": "在干净的 R 会话中使用 `ggchord` v0.50.0-beta.3 运行完整脚本，即可复现本页顶部展示的完整同心三环成图。\n"
     }
   }
 }

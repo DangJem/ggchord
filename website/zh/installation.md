@@ -4,7 +4,7 @@
 
 ## 安装开发版源码 {#requirements}
 
-本教材基于 `v0.50.0-beta.2` 开发版源码编写，运行前请确保环境已安装 R 4.1.0 或更高版本以及 `ggplot2` 4.0.0 或更高版本。由于 `v0.50.0` 是一次彻底的 API 架构重构，不保留 `v0.29.0` 及更早版本的兼容入口，因此试用时请务必保证包源码与当前网站文档来自同一份修订。
+本教材基于 `v0.50.0-beta.3` 开发版源码编写，运行前请确保环境已安装 R 4.1.0 或更高版本以及 `ggplot2` 4.0.0 或更高版本。由于 `v0.50.0` 是一次彻底的 API 架构重构，不保留 `v0.29.0` 及更早版本的兼容入口，因此试用时请务必保证包源码与当前网站文档来自同一份修订。
 
 在在线官网阅读时，下方命令会安装生成本页全部示例图与控制台输出的精确 GitHub 提交；如果正在阅读本地预览，请在包含 `DESCRIPTION` 的仓库根目录启动 R，通过 `remotes::install_local(".")` 直接从当前工作树安装。
 
@@ -16,12 +16,12 @@ install.packages("remotes")
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-安装完成后请重启 R 会话，避免内存中残留旧版本命名空间，再运行下面的核验代码。`v0.50.0-beta.2` 开发分支上的多个提交会共用 `DESCRIPTION` 中的数字版本号 `0.49.9002`（R 要求包版本号为纯数字且排在 `0.50.0` 之前）。同时检查包版本号与 `validate_ggchord_data()`，可以确认当前会话已正确加载新版构建，并能够识别双端区间连接的标准角色字段（`seq_id` / `seq_id2`、`start` / `start2`、`end` / `end2`）。若任一行报错，请重新执行上方安装命令并再次重启 R。
+安装完成后请重启 R 会话，避免内存中残留旧版本命名空间，再运行下面的核验代码。`v0.50.0-beta.3` 开发分支上的多个提交会共用 `DESCRIPTION` 中的数字版本号 `0.49.9003`（R 要求包版本号为纯数字且排在 `0.50.0` 之前）。同时检查包版本号与 `validate_ggchord_data()`，可以确认当前会话已正确加载新版构建，并能够识别双端区间连接的标准角色字段（`seq_id` / `seq_id2`、`start` / `start2`、`end` / `end2`）。若任一行报错，请重新执行上方安装命令并再次重启 R。
 
 <!-- ggchord:check-install -->
 
 ```{.r}
-stopifnot(packageVersion("ggchord") == "0.49.9002")
+stopifnot(packageVersion("ggchord") == "0.49.9003")
 probe <- data.frame(
   seq_id = "A", start = 20, end = 40,
   seq_id2 = "B", start2 = 30, end2 = 50

@@ -44,6 +44,6 @@ Verify the two route counts directly from the prepared tables before adding plot
 
 ## Complete runnable code and figure {#map}
 
-Run the complete script in a fresh R session with `ggchord v0.50.0-beta.2` installed. The figure below is rendered at `12 × 8 in` and `144 dpi`.
+Run the complete script in a fresh R session with `ggchord v0.50.0-beta.3` installed. The figure below is rendered at `12 × 8 in` and `144 dpi`.
 
 {{example:case-collinear}}

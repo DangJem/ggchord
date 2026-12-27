@@ -37,6 +37,6 @@ Because every CDS appears on both mirrored banks, the label loop builds explicit
 
 ## Complete runnable code {#map}
 
-Run the full script in a clean R session with `ggchord` v0.50.0-beta.2. The rendered figure at the top of this page uses a `12 × 16 in` canvas at `144 dpi`.
+Run the full script in a clean R session with `ggchord` v0.50.0-beta.3. The rendered figure at the top of this page uses a `12 × 16 in` canvas at `144 dpi`.
 
 {{example:case-sankey}}

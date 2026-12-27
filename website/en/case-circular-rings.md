@@ -33,6 +33,6 @@ Declaring `layout_track(..., rings = "Outer")` keeps the `300 bp` sliding-window
 
 ## Complete runnable code {#complete}
 
-Run the full script in a clean R session with `ggchord` v0.50.0-beta.2 to reproduce the complete figure shown at the top of this page.
+Run the full script in a clean R session with `ggchord` v0.50.0-beta.3 to reproduce the complete figure shown at the top of this page.
 
 {{example:case-circular-rings}}
