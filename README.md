@@ -10,7 +10,7 @@
 ggchord is a ggplot2 extension for genomic and sequence visualization in R. It uses one layered grammar across synteny plots, circular plasmid maps, alignment dot plots, residue grids, and linked multi-panel figures.
 
 > [!IMPORTANT]
-> **Full API overhaul in progress.** This branch (`v0.50.0-beta.2`, `DESCRIPTION` version `0.49.9002`) is a ground-up rewrite toward `v0.50.0`. **No backward compatibility, compatibility shims, deprecation period, or migration support will be provided**—neither with `v0.29.0` and earlier releases nor between pre-`v0.50.0` development snapshots. Public functions, arguments, defaults, and table contracts may change directly without transition. If existing scripts rely on the old API, pin the GitHub release **[v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)**. When testing this branch, keep the installed package, documentation, and examples on the same commit.
+> **Full API overhaul in progress.** This branch (`v0.50.0-beta.3`, `DESCRIPTION` version `0.49.9003`) is a ground-up rewrite toward `v0.50.0`. **No backward compatibility, compatibility shims, deprecation period, or migration support will be provided**—neither with `v0.29.0` and earlier releases nor between pre-`v0.50.0` development snapshots. Public functions, arguments, defaults, and table contracts may change directly without transition. If existing scripts rely on the old API, pin the GitHub release **[v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)**. When testing this branch, keep the installed package, documentation, and examples on the same commit.
 
 [Quick start](#quick-start) · [Offline tutorial](vignettes/ggchord_vignette.Rmd) · [Website](https://dangjem.github.io/ggchord/)
 
