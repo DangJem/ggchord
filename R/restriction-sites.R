@@ -241,7 +241,13 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
 #' @param database Optional parsed pattern database.
 #' @param methylation Methylation context reported with the match. One of
 #'   `"unknown"` (default), `"none"` or `"dam_dcm"`.
-#' @return One row per pattern match. Plotting columns come first. `pos` is
+#'   Under `"dam_dcm"`, inferred status uses a declared Dam/Dcm sensitivity
+#'   motif overlapping the recognition site. This is a context-based prediction,
+#'   not a measurement of methylation at a specific base. Missing or
+#'   unsupported sensitivity rules leave the inferred status unknown.
+#' @return One row per cleavage event, with two rows for a four-cut pattern
+#'   match sharing `match_id` and having distinct `site_id` and `cut_pair`
+#'   values. Plotting columns come first. `pos` is
 #'   the first recognized residue (one-based). `cut_top` and `cut_bottom`
 #'   give the number of bases before each strand's boundary, or `NA` when
 #'   unknown. `recognition_start` and `recognition_end` describe the matched
@@ -249,9 +255,16 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
 #'   draw the complete table directly.
 #'   Methylation-aware columns include `methylation_status`, `blocked_by`,
 #'   `display_warning`, `methylation_motif`, and `sensitivity_source`.
+#'   `position` and `display_position` use the first available cleavage
+#'   boundary of the event (top, then bottom), or `NA` if neither is known.
+#'   Patterns without declared cuts (`ncuts = 0`) use the recognition start.
+#'   `cut_status` and `cut_out_of_bounds` distinguish known and unavailable
+#'   boundaries, including those outside a linear reference.
 #'   `enzyme_site_count` records the number of distinct cleavage/display
-#'   positions for that enzyme on the complete supplied sequence, so it remains
-#'   stable after display filtering. For an exactly recognized bundled
+#'   positions for that enzyme on the complete supplied sequence. Unavailable
+#'   positions are excluded, and coincident positions count once, even across
+#'   different matches or cut pairs. This count is stable after display
+#'   filtering. For an exactly recognized bundled
 #'   reference sequence, the `reference_enzyme_profiles` attribute records its
 #'   saved display set for use by [filter_restriction_sites()].
 #' @seealso \code{\link{ggchord_data_contract}}
@@ -326,9 +339,9 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
         else cuts[cuts < 0 | cuts > len] <- NA_real_
         finish_unwrapped<-starts+m-1L;finish<-if(circular)((finish_unwrapped-1L)%%len)+1L else finish_unwrapped
         end_type<-if(defs$ncuts[d]==0L)"unknown" else if(defs$ncuts[d]==1L)"nick" else if(defs$ncuts[d]==4L)"complex" else if(isTRUE(defs$blunt[d]))"blunt" else if(defs$cut_offset_1[d]<defs$cut_offset_2[d])"5_prime_overhang" else "3_prime_overhang"
-        known_indices<-which(known);has_cut<-length(known_indices)>0L
-        first_known<-if(has_cut)known_indices[1L] else NA_integer_
-        position<-if(has_cut)cuts[,first_known] else starts
+        # Event positions are determined after all cleavage pairs are expanded.
+        has_cut <- defs$ncuts[d] > 0L
+        position <- rep(NA_real_, count)
         row<-data.frame(seq_id=rep(ids[s],count),match_id=sprintf("%s:%s:%s:%d:%06d",ids[s],defs$pattern_id[d],site_strand,starts,numbers),pattern_id=rep(defs$pattern_id[d],count),pattern_source_row=rep(defs$pattern_source_row[d],count),enzyme=rep(defs$enzyme[d],count),preferred_enzyme=rep(defs$preferred_enzyme[d],count),is_preferred_enzyme=rep(defs$is_preferred_enzyme[d],count),motif=rep(motif,count),source_motif=rep(defs$source_motif[d],count),motif_length=rep(m,count),recognition_sequence=substring(search,starts,starts+m-1L),start=starts,end=finish,crosses_origin=finish_unwrapped>len,strand=rep(site_strand,count),ncuts=rep(defs$ncuts[d],count),blunt=rep(defs$blunt[d],count),end_type=rep(end_type,count),position=position,display_position=position,anchor_kind=rep(if(has_cut)"cut" else "recognition",count),organism=rep(defs$organism[d],count),supplier_codes=rep(defs$supplier_codes[d],count),suppliers=rep(defs$suppliers[d],count),commercial=rep(defs$commercial[d],count),database_version=rep(defs$database_version[d],count),source=rep(defs$source[d],count),blocked_by=rep(defs$blocked_by[d],count),methylation_motif=rep(defs$methylation_motif[d],count),sensitivity_source=rep(defs$sensitivity_source[d],count),methylation_status=rep(defs$methylation_status[d],count),display_warning=rep(defs$display_warning[d],count),stringsAsFactors=FALSE)
         for(k in 1:4){row[[paste0("cut_offset_",k)]]<-rep(as.numeric(defs[[paste0("cut_offset_",k)]][d]),count);row[[paste0("cut_",k,"_unwrapped")]]<-unwrapped[,k];row[[paste0("cut_",k)]]<-cuts[,k]}
         rows[[length(rows)+1L]]<-row
@@ -336,12 +349,6 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     }
   }}
   out<-if(length(rows))ggchord_rbind_fill(rows)else empty_template();rownames(out)<-NULL
-  if(nrow(out)){
-    enzyme_key<-paste(out$seq_id,out$enzyme,sep="\r")
-    count_by_enzyme<-vapply(split(out$position,enzyme_key),function(x)
-      length(unique(x[is.finite(x)])),integer(1L))
-    out$enzyme_site_count<-unname(count_by_enzyme[enzyme_key])
-  }
   reference_profiles <- data.frame()
   common_db <- tryCatch(ggchord_builtin_common_features(),
     error = function(e) NULL)
@@ -377,12 +384,10 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
       out$methylation_status[!explicit_status] <- inferred[!explicit_status]
     } else {
       target_by_id <- setNames(seqs, ids)
-      context_matches <- vapply(seq_len(nrow(out)), function(i) {
-        if (is.na(out$blocked_by[i]) || is.na(out$methylation_motif[i])) {
-          return(FALSE)
-        }
-        blocker <- tolower(out$blocked_by[i])
-        if (!blocker %in% c("dam", "dcm")) return(FALSE)
+      known <- tolower(out$blocked_by) %in% c("dam", "dcm") &
+        !is.na(out$methylation_motif) & nzchar(trimws(out$methylation_motif))
+      context_matches <- rep(FALSE, nrow(out))
+      context_matches[known] <- vapply(which(known), function(i) {
         target <- target_by_id[[as.character(out$seq_id[i])]]
         len <- nchar(target)
         positions <- seq.int(out$start[i] - 6L,
@@ -402,7 +407,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
         mlen <- attr(hits, "match.length")
         any((hits + mlen - 1L) >= recog_lo & hits <= recog_hi)
       }, logical(1L))
-      known <- !is.na(out$blocked_by)
+      out$methylation_status[!explicit_status] <- "unknown"
       out$methylation_status[known & !explicit_status] <- "unblocked"
       out$methylation_status[context_matches & !explicit_status] <- "blocked"
       inferred_warning <- context_matches & !explicit_status
@@ -430,21 +435,22 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     pair2$cut_bottom <- pair2$cut_4
     pair2$cut_pair <- 2L
     pair2$site_id <- paste0(pair2$match_id, ":pair2")
-    pair2_pos <- ifelse(!is.na(pair2$cut_3), pair2$cut_3,
-      ifelse(!is.na(pair2$cut_4), pair2$cut_4, NA_real_))
-    pair2$position <- pair2_pos
-    pair2$display_position <- pair2_pos
     pair2$cut_out_of_bounds <- (is.na(pair2$cut_3) & !is.na(pair2$cut_3_unwrapped)) |
       (is.na(pair2$cut_4) & !is.na(pair2$cut_4_unwrapped))
     out <- ggchord_rbind_fill(list(out, pair2))
     out <- out[order(out$seq_id, out$start, out$match_id, out$cut_pair), , drop = FALSE]
     rownames(out) <- NULL
-    enzyme_key <- paste(out$seq_id, out$enzyme, sep = "\r")
-    count_by_enzyme <- vapply(split(seq_len(nrow(out)), enzyme_key), function(idx) {
-      # Count distinct recognition matches with at least one locatable event
-      # (or recognition anchor when ncuts == 0).
-      locatable <- is.finite(out$position[idx])
-      length(unique(out$match_id[idx[locatable]]))
+  }
+  # A pair with one locatable member uses that actual boundary. Count the
+  # distinct representative positions once, after all events are present.
+  out$position <- as.numeric(ifelse(out$ncuts == 0L, out$start,
+    ifelse(!is.na(out$cut_top), out$cut_top, out$cut_bottom)))
+  out$display_position <- out$position
+  if (nrow(out)) {
+    enzyme_key <- paste(match(out$seq_id, unique(out$seq_id)),
+      match(out$enzyme, unique(out$enzyme)), sep = ":")
+    count_by_enzyme <- vapply(split(out$position, enzyme_key), function(x) {
+      length(unique(x[is.finite(x)]))
     }, integer(1L))
     out$enzyme_site_count <- unname(count_by_enzyme[enzyme_key])
   }

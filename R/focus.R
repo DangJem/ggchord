@@ -92,6 +92,31 @@ ggchord_focus_source <- function(seq_data) {
   list(origin = origin, seq_id = source_seq_id, length = source_length)
 }
 
+# Use the effective, expanded window in root coordinates. Its identity is
+# independent of other windows and of the order in which they are requested.
+ggchord_focus_window_records <- function(sequences, windows) {
+  root <- ggchord_focus_source(sequences)
+  at <- match(windows$.source_seq_id, sequences$seq_id)
+  data.frame(window_id = windows$.output_accver,
+    window_seq_id = root$seq_id[at],
+    window_start = root$origin[at] + windows$.focus_start - 1,
+    window_end = root$origin[at] + windows$.focus_end - 1)
+}
+
+ggchord_focus_record_table <- function(x, operation, windows, source_evidence,
+                                      window_id = x$seq_id, window_id2 = NULL) {
+  window <- windows[match(window_id, windows$window_id), , drop = FALSE]
+  if (!is.null(window_id2)) {
+    second <- windows[match(window_id2, windows$window_id), , drop = FALSE]
+    names(second) <- paste0(names(second), "2")
+    rownames(second) <- rownames(window) <- NULL
+    window <- cbind(window, second)
+  }
+  rownames(window) <- NULL
+  ggchord_record_table(x, operation, source_evidence = source_evidence,
+    always_derive = TRUE, window = window)
+}
+
 ggchord_focus_original <- function(row, name, fallback) {
   value <- row[[name]]
   if (is.numeric(value) && length(value) == 1L && is.finite(value)) value else fallback

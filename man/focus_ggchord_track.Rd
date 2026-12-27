@@ -25,7 +25,9 @@ A focused track table with source positions and a data report.
 Local references use the window IDs. Points are retained only when they
 are present in the window. Signals keep their original values and
 measurement units. Earliest source coordinates are available through
-the source columns and \code{\link[=data_report]{data_report()}}.
+the source columns and \code{\link[=data_report]{data_report()}}. Each derived record is identified
+by its parent and effective source window, independently of the order
+or presence of other windows.
 A declared coordinate unit must agree with the observation's reference.
 With segmented interval input, segments are cropped and translated to each
 window along with the parent interval. A parent with supplied segments is

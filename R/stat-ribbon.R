@@ -3,8 +3,8 @@
 StatGgchordLink <- ggproto(
   "StatGgchordLink", ggplot2::Stat, required_aes = c("x", "y"),
   compute_panel = function(data, scales) {
-    keys <- grep("^.ggchord_link_stat_", names(data), value = TRUE)
-    for (key in keys) data[[sub("^.ggchord_link_stat_", "", key)]] <- data[[key]]
+    keys <- grep("^\\.ggchord_link_stat_", names(data), value = TRUE)
+    for (key in keys) data[[sub("^\\.ggchord_link_stat_", "", key)]] <- data[[key]]
     data
   }
 )
@@ -18,11 +18,15 @@ ggchord_ribbon_stat <- function(name, dots) {
     geom_parameters = dots[setdiff(names(dots), names(arguments))])
 }
 
-ggchord_apply_ribbon_stat <- function(layer, specification) {
-  type <- specification$stat
-  fields <- if (type == "link_bundle") c("n_members", "sum_weight", "is_summary") else
+ggchord_link_stat_fields <- function(type) {
+  if (type == "link_bundle") c("n_members", "sum_weight", "is_summary") else
     c("q_bin", "s_bin", "bin_weight", "bin_area", "density_raw", "density",
       "normalization", "density_unit")
+}
+
+ggchord_apply_ribbon_stat <- function(layer, specification) {
+  type <- specification$stat
+  fields <- ggchord_link_stat_fields(type)
   layer$stat <- StatGgchordLink
   layer$ggchord_params$link_stat <- list(type = type, arguments = specification$arguments)
   for (field in fields)
@@ -64,29 +68,30 @@ ggchord_link_stat_snapshot <- function(layer, plot, references, specification) {
   if (any(missing) && !isTRUE(layer$geom_params$na.rm))
     warning(caller, ": omitted ", sum(missing), " incomplete relationship row(s)", call. = FALSE)
   observations <- input[!missing, , drop = FALSE]
-  members <- ggchord_facet_stat_input(observations, plot, layer)
+  source_rows <- which(!missing)
+  members <- ggchord_facet_stat_input(source[source_rows, , drop = FALSE], plot, layer)
   arguments <- specification$arguments
   density <- identical(specification$type, "link_density")
-  stat_fields <- if (!density) c("n_members", "sum_weight", "is_summary") else
-    c("q_bin", "s_bin", "bin_weight", "bin_area", "density_raw", "density",
-      "normalization", "density_unit")
-  colliding <- intersect(stat_fields, names(observations))
+  stat_fields <- ggchord_link_stat_fields(specification$type)
   normalization <- if (density)
     ggchord_match_arg(arguments$normalization %||% "none", c("none", "pair_max"))
-  compute <- function(raw) {
+  compute <- function(rows) {
+    raw <- observations[rows, , drop = FALSE]
     data <- raw
-    for (cf in colliding) {
-      data[[paste0(".ggchord_source_", cf)]] <- raw[[cf]]
+    if (!density && !inherits(source, "ggchord_table")) {
+      data[intersect(c("n_members", "sum_weight", "is_summary", "aggregated"), names(data))] <- NULL
     }
     ggchord_require_columns(data, ggchord_schema$interval_link$required, caller)
     group <- if (has_group) raw[intersect("group", names(raw))] else data.frame()
     grid <- ggchord_link_bins(data, references, arguments$bins %||% 80,
       if (has_weight) raw$weight else NULL, group, caller)
-    if (!density)
-      return(ggchord_bundle_binned_links(data, grid, arguments$min_bundle %||% 2))
-    # Overwrite computed density fields rather than failing on an unrelated
-    # unmapped user column with the same name; raw inputs remain in snapshot$source
-    # and colliding source columns are preserved under .ggchord_source_<field>.
+    if (!density) {
+      out <- ggchord_bundle_binned_links(data, grid, arguments$min_bundle %||% 2)
+      groups <- attr(out, "ggchord_data_report", exact = TRUE)$metadata$grouped_rows
+      return(list(data = out, groups = lapply(groups, function(i) source_rows[rows[i]])))
+    }
+    # Statistical outputs own their canonical names in the statistic table.
+    # The original source mask and its row map are retained separately.
     data$q_bin <- grid$qbin
     data$s_bin <- grid$sbin
     data$bin_weight <- if (nrow(grid)) ave(grid$weight, grid$bin_group, FUN = sum) else numeric()
@@ -100,57 +105,111 @@ ggchord_link_stat_snapshot <- function(layer, plot, references, specification) {
     data$normalization <- rep(normalization, nrow(data))
     data$density_unit <- if (nrow(grid)) paste0("weight/(", grid$q_unit, " \u00d7 ", grid$s_unit, ")") else character()
     data$source_members <- I(ggchord_link_source_members(data))
-    data
+    list(data = data, groups = as.list(source_rows[rows]))
   }
-  if (is.null(members)) result <- compute(observations) else {
+  if (is.null(members)) {
+    computed <- compute(seq_len(nrow(observations)))
+    result <- computed$data
+    groups <- computed$groups
+  } else {
     panels <- plot$ggchord$source_facet_setup$panels
-    keys <- ggchord_facet_vars(plot)
-    result <- ggchord_rbind_fill(lapply(seq_len(nrow(panels)), function(panel) {
+    keys <- setdiff(ggchord_facet_vars(plot),
+      c(stat_fields, layer$ggchord_role_aes, ".ggchord_stat_panel"))
+    parts <- lapply(seq_len(nrow(panels)), function(panel) {
       rows <- members$.ggchord_input_index[as.integer(members$PANEL) == panel]
-      part <- observations[rows, , drop = FALSE]
-      out <- compute(part)
-      out$.ggchord_stat_panel <- rep.int(panel, nrow(out))
-      for (key in setdiff(keys, stat_fields)) out[[key]] <- rep(panels[[key]][panel], nrow(out))
-      out
-    }))
+      part <- compute(rows)
+      part$data$.ggchord_stat_panel <- rep.int(panel, nrow(part$data))
+      for (key in keys) part$data[[key]] <- rep(panels[[key]][panel], nrow(part$data))
+      part
+    })
+    result <- ggchord_rbind_fill(lapply(parts, "[[", "data"))
+    groups <- unlist(lapply(parts, "[[", "groups"), recursive = FALSE)
   }
   if (density) attr(result, "ggchord_density_normalization") <- normalization
-  if (length(colliding)) attr(result, "ggchord_stat_colliding") <- colliding
-  list(source = source, mapped = input, statistic = result)
+  list(source = source, mapped = input, statistic = result, groups = groups)
 }
 
-ggchord_rewrite_source_symbols <- function(expr, rename_map) {
-  if (!length(rename_map)) return(expr)
-  if (is_symbol(expr)) {
-    nm <- as_string(expr)
-    if (nm %in% names(rename_map)) return(sym(rename_map[[nm]]))
-    return(expr)
-  }
-  if (is.call(expr)) {
-    head <- expr[[1L]]
-    if (is_symbol(head) && as_string(head) %in% c("after_stat", "stat", "after_scale")) {
-      return(expr)
-    }
-    if (is_symbol(head) && identical(as_string(head), "stage")) {
-      cl <- match.call(ggplot2::stage, expr)
-      if (!is.null(cl$start)) cl$start <- ggchord_rewrite_source_symbols(cl$start, rename_map)
-      return(cl)
-    }
-    if (is_symbol(head) && as_string(head) %in% c("$", "[[") && length(expr) == 3L &&
-        is_symbol(expr[[2L]]) && identical(as_string(expr[[2L]]), ".data")) {
-      key <- if (is_symbol(expr[[3L]])) as_string(expr[[3L]]) else
-        if (is.character(expr[[3L]]) && length(expr[[3L]]) == 1L) expr[[3L]]
-      if (!is.null(key) && key %in% names(rename_map)) {
-        expr[[3L]] <- if (is_symbol(expr[[3L]])) sym(rename_map[[key]]) else rename_map[[key]]
-      }
-      return(expr)
-    }
-    for (k in seq_along(expr)) {
-      if (k == 1L) next
-      expr[[k]] <- ggchord_rewrite_source_symbols(expr[[k]], rename_map)
+# A bundle has one drawing row per group. Its source-only visual value is
+# retained when all members agree, just as with other consistent metadata.
+ggchord_link_stat_group_values <- function(value, groups) {
+  first <- vapply(groups, "[", integer(1), 1L)
+  result <- if (is.matrix(value)) value[first, , drop = FALSE] else value[first]
+  for (i in which(lengths(groups) > 1L)) {
+    rows <- groups[[i]]
+    if (is.matrix(value)) {
+      if (any(!vapply(rows, function(j)
+        identical(unname(value[j, , drop = FALSE]), unname(value[first[i], , drop = FALSE])),
+        logical(1)))) result[i, ] <- NA
+    } else if (any(!vapply(rows, function(j)
+      identical(unname(value[j]), unname(value[first[i]])), logical(1)))) {
+      result[i] <- ggchord_typed_na(value)
     }
   }
-  expr
+  result
+}
+
+ggchord_link_stat_visual_source <- function(snapshot, layer) {
+  visual <- new.env(parent = emptyenv())
+  visual$data <- snapshot$source
+  visual$values <- new.env(parent = emptyenv())
+  groups <- snapshot$groups
+  visual$rows <- vapply(groups, "[", integer(1), 1L)
+  if (!any(lengths(groups) > 1L)) return(visual)
+
+  # Evaluate source-only expressions before aggregation. Grouping the
+  # evaluated values also preserves expressions that agree even when their
+  # underlying columns differ. Mixed expressions use consistent source fields.
+  source <- visual$data
+  original <- new.env(parent = emptyenv())
+  original$data <- source
+  original$rows <- seq_len(nrow(source))
+  original$values <- new.env(parent = emptyenv())
+  mapping <- layer$ggchord_input_mapping
+  for (key in setdiff(names(mapping), layer$ggchord_role_aes)) {
+    start <- ggchord_start_mapping(mapping[[key]])
+    value <- ggchord_visual_value(original, key, start, data.frame(),
+      original$rows, projected = FALSE)
+    if (!is.null(value)) {
+      visual$values[[key]] <- if (is.null(value[[1L]])) value else
+        list(ggchord_link_stat_group_values(value[[1L]], groups))
+    }
+  }
+  visual$data <- as.data.frame(lapply(source, ggchord_link_stat_group_values,
+    groups = groups), optional = TRUE)
+  visual$rows <- seq_len(nrow(snapshot$statistic))
+  visual
+}
+
+# Source values used by stage(start = ..., after_stat = ...) still enter
+# the drawing Stat, but must not choose the final aesthetic's default scale.
+# Move only that stage to an auxiliary mapping and restore it in the Stat
+# before ggplot2 evaluates the unchanged after-stat expression.
+ggchord_link_stat_staged_mapping <- function(layer, mapping) {
+  starts <- character()
+  for (key in setdiff(names(mapping), layer$ggchord_role_aes)) {
+    q <- mapping[[key]]
+    expr <- get_expr(q)
+    if (!is_call(expr, "stage")) next
+    stages <- match.call(ggplot2::stage, expr)
+    if (is.null(stages$start) || is.null(stages$after_stat)) next
+    channel <- tail(make.unique(c(names(mapping), names(layer$mapping),
+      paste0(".ggchord_link_start_", key))), 1L)
+    mapping[[channel]] <- new_quosure(stages$start, get_env(q))
+    stages$start <- NULL
+    mapping[[key]] <- quo_set_expr(q, stages)
+    starts[key] <- channel
+  }
+  if (length(starts)) {
+    layer$stat <- ggproto(NULL, StatGgchordLink,
+      compute_panel = function(data, scales) {
+        data <- StatGgchordLink$compute_panel(data, scales)
+        available <- starts[starts %in% names(data)]
+        data[names(available)] <- data[unname(available)]
+        data[unname(available)] <- NULL
+        data
+      })
+  }
+  mapping
 }
 
 ggchord_prepare_link_statistics <- function(plot, references) {
@@ -166,8 +225,6 @@ ggchord_prepare_link_statistics <- function(plot, references) {
     }
     input <- snapshot$mapped
     result <- snapshot$statistic
-    colliding <- attr(result, "ggchord_stat_colliding", exact = TRUE)
-    rename_map <- if (length(colliding)) stats::setNames(paste0(".ggchord_source_", colliding), colliding) else character()
     capture <- p$stage_capture
     if (!is.null(capture)) {
       if ("source" %in% capture$requested) capture$source <- snapshot$source
@@ -177,23 +234,14 @@ ggchord_prepare_link_statistics <- function(plot, references) {
     mapping <- layer$ggchord_input_mapping
     for (name in intersect(layer$ggchord_role_aes, names(mapping)))
       mapping[[name]] <- new_quosure(sym(name), emptyenv())
-    if (length(rename_map)) {
-      visual_aes <- setdiff(names(mapping), layer$ggchord_role_aes)
-      for (name in visual_aes) {
-        q <- mapping[[name]]
-        expr <- get_expr(q)
-        new_expr <- ggchord_rewrite_source_symbols(expr, rename_map)
-        if (!identical(new_expr, expr)) mapping[[name]] <- quo_set_expr(q, new_expr)
-      }
-    }
-    layer$ggchord_input_mapping <- mapping
+    layer$ggchord_input_mapping <- ggchord_link_stat_staged_mapping(layer, mapping)
     layer$ggchord_input_data <- result
     layer$ggchord_params$link_stat_source <- input
-    if (!is.null(p$visual_source)) {
-      p$visual_source$data <- result
-      p$visual_source$rows <- seq_len(nrow(result))
-      p$visual_source$values <- new.env(parent = emptyenv())
-    }
+    if (is.null(cache$visual)) {
+      visual <- ggchord_link_stat_visual_source(snapshot, layer)
+      if (!is.null(cache)) cache$visual <- visual
+    } else visual <- cache$visual
+    layer$ggchord_params$visual_source <- visual
   }
   plot
 }

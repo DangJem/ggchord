@@ -65,9 +65,12 @@ ggchord_character_plot <- function(plot) {
   inherits(plot, "ggchord_grid_plot") || !is.null(plot$ggchord_alignment)
 }
 
-ggchord_character_data <- function(plot) {
-  if (!inherits(plot, "ggchord_grid_plot")) return(plot$ggchord_alignment)
-  if (!is.null(plot$ggchord_alignment)) return(plot$ggchord_alignment)
+ggchord_character_data <- function(plot, details = FALSE) {
+  if (!inherits(plot, "ggchord_grid_plot") || !is.null(plot$ggchord_alignment)) {
+    cells <- plot$ggchord_alignment
+    if (details) return(list(cells = cells, source = cells))
+    return(cells)
+  }
   char_layers <- Filter(ggchord_is_grid_char_layer, plot$layers)
   alphabet <- NULL
   gap_chars <- c("-", ".")
@@ -91,6 +94,7 @@ ggchord_character_data <- function(plot) {
   )
   source_data <- if (plot_is_grid) raw_plot_data else NULL
   mapping <- if (plot_is_grid) plot_mapping else aes()
+  claim_layer <- NULL
   if (is.null(source_data)) {
     for (layer in char_layers) {
       ld <- layer$data
@@ -100,6 +104,7 @@ ggchord_character_data <- function(plot) {
       if (!is.null(ld) && !is_waiver(ld) && is.data.frame(ld) && nrow(ld)) {
         source_data <- ld
         mapping <- ggchord_character_mapping(layer, plot)
+        claim_layer <- layer$ggchord_layer_id
         break
       }
     }
@@ -116,12 +121,16 @@ ggchord_character_data <- function(plot) {
       cand <- ggchord_character_mapping(layer, plot)
       if (all(c("seq_id", "pos", "letter") %in% names(cand))) {
         mapping <- cand
+        claim_layer <- layer$ggchord_layer_id
         break
       }
     }
   }
-  ggchord_character_table(source_data, mapping, "coord_grid() plot data",
+  cells <- ggchord_character_table(source_data, mapping, "coord_grid() plot data",
     alphabet = alphabet, gap_chars = gap_chars, aligned = aligned)
+  if (details) return(list(cells = cells, source = source_data, mapping = mapping,
+    layer_id = claim_layer, gap_chars = gap_chars, aligned = aligned))
+  cells
 }
 
 ggchord_character_mapping <- function(layer, plot) {
@@ -186,7 +195,7 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
     # Never let unmapped source-assertion columns in a plain table masquerade
     # as verified provenance or reference metadata.
     strip <- c("source_verified", "source_length", "source_circular",
-      "source_scope", "alignment_id", "seq_unit")
+      "source_scope", "alignment_id", "seq_unit", "locus_id", "local_position")
     if (!"strand" %in% names(mapping)) strip <- c(strip, "strand")
     for (col in strip) mapped[[col]] <- NULL
   }
@@ -196,64 +205,67 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
   is_gap <- letter_chr %in% gap_chars
   row_id <- if ("instance_id" %in% names(mapping)) as.character(mapped$instance_id) else
     if (prepared && "row_id" %in% names(data)) as.character(data$row_id) else as.character(mapped$seq_id)
+  # A source registration belongs to a row, not to the entire grid.
+  # Recalculate only rows whose coordinate correspondence has changed.
+  rederive <- rep(!prepared, nrow(mapped))
   if (prepared) {
-    same_seq <- !("seq_id" %in% names(mapping)) ||
-      identical(as.character(mapped$seq_id), as.character(data$seq_id))
-    same_letter <- !("letter" %in% names(mapping)) ||
-      identical(toupper(letter_chr), toupper(as.character(data$letter)))
-    same_strand <- !("strand" %in% names(mapping)) ||
-      identical(as.character(mapped$strand), as.character(data$strand))
-    same_col <- if ("column" %in% names(data)) {
-      isTRUE(all.equal(as.numeric(grid_col), as.numeric(data$column),
-        tolerance = 0, check.attributes = FALSE))
-    } else TRUE
-    same_gap <- identical(is_gap, if ("is_gap" %in% names(data)) data$is_gap else is_gap)
-    same_row <- identical(row_id, if ("row_id" %in% names(data)) as.character(data$row_id) else row_id)
-    same_source_pos <- !("source_pos" %in% names(mapping)) ||
-      (is.numeric(mapped$source_pos) &&
-        isTRUE(all.equal(as.numeric(mapped$source_pos), as.numeric(data$pos),
-          tolerance = 0, check.attributes = FALSE)))
-    # Display-only changes (numeric storage mode, shifted display column,
-    # renamed instance_id) keep the underlying biological source identity.
-    source_intact <- same_seq && same_letter && same_strand && same_gap && same_source_pos
-    if (!same_seq) {
-      # Replacing seq_id invalidates inherited length/circular assertions.
-      mapped$source_length <- NULL
-      mapped$source_circular <- NULL
+    changed_rows <- function(changed) row_id %in% row_id[is.na(changed) | changed]
+    seq_changed <- changed_rows(as.character(mapped$seq_id) != as.character(data$seq_id))
+    gap_changed <- changed_rows(is_gap != (data$is_gap %||% (as.character(data$letter) %in% gap_chars)))
+    letter_changed <- changed_rows(toupper(letter_chr) != toupper(as.character(data$letter)))
+    strand_changed <- changed_rows(as.character(mapped$strand) != as.character(data$strand))
+    pos_changed <- rep(FALSE, nrow(mapped))
+    if ("source_pos" %in% names(mapping)) {
+      supplied <- mapped$source_pos
+      pos_changed <- changed_rows(is.na(supplied) != is.na(data$pos) |
+        (!is.na(supplied) & !is.na(data$pos) & supplied != data$pos))
     }
-    if (!source_intact && "source_verified" %in% names(mapped)) {
-      mapped$source_verified <- rep(FALSE, nrow(mapped))
+    rederive <- seq_changed | gap_changed
+    if (is.null(data$pos)) rederive[] <- TRUE
+    if (any(seq_changed)) {
+      # A new accession does not inherit the old sequence's length or topology.
+      for (field in intersect(c("source_length", "source_circular"), names(mapped)))
+        mapped[[field]][seq_changed] <- NA
     }
+    invalid <- rederive | letter_changed | strand_changed | pos_changed
+    if (!is.null(mapped$source_verified)) mapped$source_verified[invalid] <- FALSE
+    # A window's old source-to-local transform is no longer meaningful
+    # after changing its reference or the actual source correspondence.
+    transformed <- rederive | pos_changed
+    for (field in intersect(c("locus_id", "local_position"), names(mapped)))
+      mapped[[field]][transformed] <- NA
   }
   if ("source_pos" %in% names(mapping)) {
     bio_pos <- mapped$source_pos
-    if (!prepared) {
-      mapped$source_scope <- rep("source", nrow(mapped))
+    # Providing an explicit source coordinate is an assertion of provenance,
+    # even when the input previously represented a local fragment.
+    mapped$source_scope <- rep("source", nrow(mapped))
+    if (is.null(mapped$source_verified))
       mapped$source_verified <- rep(FALSE, nrow(mapped))
-    }
-  } else if (prepared && "pos" %in% names(data) && same_seq && same_gap) {
-    # Prepared cells keep their source coordinates across display-only
-    # transforms (storage mode, display column shift, instance_id rename)
-    # and across non-positional edits (strand/letter), with source_verified
-    # already cleared above whenever biological identity changed.
-    bio_pos <- data$pos
   } else {
-    bio_pos <- rep(NA_real_, nrow(mapped))
-    for (rid in unique(row_id)) {
-      idx <- which(row_id == rid)
-      ord <- idx[order(grid_col[idx], method = "radix")]
-      present <- !is_gap[ord]
-      if (!any(present)) next
-      if (any(is_gap[ord])) {
-        bio_pos[ord[present]] <- seq_len(sum(present))
-      } else {
-        bio_pos[ord] <- grid_col[ord]
+    bio_pos <- if (prepared) data$pos else rep(NA_real_, nrow(mapped))
+    if (is.null(bio_pos)) bio_pos <- rep(NA_real_, nrow(mapped))
+    if (any(rederive)) {
+      mapped$source_scope <- mapped$source_scope %||% rep("source", nrow(mapped))
+      mapped$source_scope[rederive] <- "fragment"
+      mapped$source_verified <- mapped$source_verified %||% rep(FALSE, nrow(mapped))
+      mapped$source_verified[rederive] <- FALSE
+      # Recomputed local positions cannot assert the extent of the old source.
+      for (field in intersect(c("source_length", "source_circular"), names(mapped)))
+        mapped[[field]][rederive] <- NA
+      bio_pos[rederive] <- NA_real_
+      for (rid in unique(row_id[rederive])) {
+        idx <- which(row_id == rid)
+        ord <- idx[order(grid_col[idx], method = "radix")]
+        present <- !is_gap[ord]
+        if (!any(present)) next
+        if (any(is_gap[ord])) {
+          bio_pos[ord[present]] <- seq_len(sum(present))
+        } else {
+          bio_pos[ord] <- grid_col[ord]
+        }
       }
     }
-    if (prepared && "source_verified" %in% names(mapped))
-      mapped$source_verified <- rep(FALSE, nrow(mapped))
-    if (!prepared || !same_seq)
-      mapped$source_scope <- rep("fragment", nrow(mapped))
   }
   mapped$row_id <- row_id
   mapped$column <- grid_col

@@ -39,8 +39,11 @@ ggchord_label_styles <- function(layer, input, plot) {
   if (!isTRUE(p$label_size_fixed) && !is.null(visual$size)) {
     if (!is.null(p$outside_size)) ggchord_stop("outside_size conflicts with mapped size")
     start <- ggchord_start_mapping(visual$size)
-    cached <- ggchord_visual_value(p$visual_source, "size", start, input, seq_len(n))
-    values <- if (is.null(cached)) evaluate("size", p$label_size) else cached[[1L]]
+    values <- p$size_source_values
+    if (is.null(values)) {
+      cached <- ggchord_visual_value(p$visual_source, "size", start, input, seq_len(n))
+      values <- if (is.null(cached)) evaluate("size", p$label_size) else cached[[1L]]
+    }
     if (inherits(values, "AsIs")) styles$size <- ggchord_identity_sizes(values, n)
     else if (!is.null(p$size_scale))
       styles$size <- rep_len(p$size_scale$map(p$size_scale$transform(values)), n)
@@ -163,7 +166,12 @@ ggchord_event_labels <- function(input, target, params) {
       values <- target[[paste0(".member_", member)]][indices]
       hit <- which(!is.na(values))
       if (!length(hit)) {
-        if (any(target[[paste0(".member_", member, "_status")]][indices] == "clipped") ||
+        # Automatically generated requests follow visible cleavage events.
+        # An event with no known member has no cleavage anchor, even if the
+        # same recognition match has another, visible pair.
+        absent <- isTRUE(params$anchor_default_data) && is.null(params$pair_member) &&
+          all(is.na(target$.member_first[indices]) & is.na(target$.member_second[indices]))
+        if (absent || any(target[[paste0(".member_", member, "_status")]][indices] == "clipped") ||
             (member == "first" && any(target$.preferred_member[indices] == "first"))) {
           rows <- setdiff(rows, i)
           next

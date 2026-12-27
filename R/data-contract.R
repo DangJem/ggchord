@@ -243,8 +243,12 @@ ggchord_annotation_identity <- function(data, location, namespace = NULL,
     key[temporary] <- ggchord_annotation_key(scope[temporary], original_ref[temporary], location,
       NA_character_, row_key)
   }
-  data.frame(key = key, id = id, id_column = id_column, namespace = known_namespace,
+  out <- data.frame(key = key, id = id, id_column = id_column, namespace = known_namespace,
     source_file = file, source_row = source_row, ambiguous = ambiguous, stringsAsFactors = FALSE)
+  # An NA record_key produced by row selection is a placeholder. The fallback
+  # annotation row number and single-file defaults are not source evidence.
+  if (anyNA(data[["record_key"]])) out[is.na(data$record_key), ] <- NA
+  out
 }
 
 ggchord_annotation_lineage <- function(data, identity) {

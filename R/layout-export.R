@@ -43,6 +43,9 @@
 #' Its statistic stage is not applicable. Composition geometry also reports
 #' guide layout and jointly trained visual scale domains. Character views
 #' include observed cells and their view paths in `geometry$residue_cells`.
+#'   For Grid character layers the source stage retains the original input,
+#'   the mapped stage contains normalized cell roles, and statistical
+#'   summaries (consensus/logo) report their computed data separately.
 #' Auto records its requested and measured display levels in `geometry$zoom_regions`.
 #' `measurement$status` describes the device used for measurement. When a
 #' successful measurement is reused for mapped or statistical data, the
@@ -182,6 +185,13 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
       geometry$fronts <- ggchord_output_panel_paths(geometry$fronts)
     } else if (!is.null(results$leaf)) {
       geometry$panels <- ggchord_output_panel_table(results$leaf$context)
+      if (need_geometry && identical(results$leaf$context$status, "measured") &&
+          is.data.frame(results$leaf$layout$character_data)) {
+        cells <- results$leaf$layout$character_data
+        cells$panel_id <- rep("", nrow(cells))
+        cells$panel_path <- rep(list(character()), nrow(cells))
+        geometry$residue_cells <- cells
+      }
     }
   }
   if (length(failures)) {
@@ -456,6 +466,10 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
     return(plot)
   }
   genomic <- ggchord_sequence_plot(plot)
+  grid <- inherits(plot, "ggchord_grid_plot") || inherits(plot$coordinates, "CoordGrid")
+  grid_characters <- function(layer) {
+    ggchord_is_grid_char_layer(layer) || isTRUE(layer$grid_consensus) || !is.null(layer$grid_logo)
+  }
   if (genomic) {
     # An auto-typed feature reads its source to determine its layer type.
     # Capture readers first so even a failed leaf uses the same callback
@@ -471,7 +485,16 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
     plot <- ggchord_register_layers(ggchord_render_plot_copy(plot))
     reference <- plot$ggchord$data$seq_data
   } else {
-    if (inherits(plot, "ggchord_grid_plot") || inherits(plot$coordinates, "CoordGrid")) {
+    if (grid) {
+      # The Grid builder resolves observations and computes its summaries
+      # before ggplot2 sees any projected x/y positions. Install the same
+      # stage capture before that preparation, on render-owned layers.
+      plot$layers <- lapply(plot$layers, function(layer) {
+        if (!grid_characters(layer)) return(layer)
+        copy <- ggproto(NULL, layer)
+        copy$ggchord_params$stage_capture <- fresh_capture()
+        copy
+      })
       prepared_grid <- tryCatch(ggchord_grid_inputs(plot), error = function(e) {
         if (!length(path) || is.null(catalogue$on_error)) ggchord_rethrow(e)
         catalogue$on_error(path, e)
@@ -496,14 +519,19 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
   ids <- ggchord_output_layer_ids(plot)
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
-    capture <- fresh_capture()
+    grid_character <- grid && grid_characters(layer)
+    capture <- if (grid_character) layer$ggchord_params$stage_capture else fresh_capture()
     capture$track <- identical(layer$ggchord_type, "track")
     capture$anchor <- layer$ggchord_params$anchor_layer
     native <- is.null(layer$ggchord_type)
     source <- if (native) {
-      plot_data <- plot$data
       layer <- ggchord_output_copy_native(layer, ids[i])
-      local({ lyr <- layer; global <- plot_data; function() lyr$layer_data(global) })
+      if (grid_character) {
+        local({ value <- capture$source; function() value })
+      } else {
+        plot_data <- plot$data
+        local({ lyr <- layer; global <- plot_data; function() lyr$layer_data(global) })
+      }
     } else {
       layer <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)
       layer$ggchord_params$stage_capture <- capture
@@ -563,7 +591,7 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
         }
       })
     }
-    if (native && any(stages %in% c("mapped", "statistic", "geometry", "position")))
+    if (native && !grid_character && any(stages %in% c("mapped", "statistic", "geometry", "position")))
       layer <- ggchord_output_native_stat(layer, capture)
     plot$layers[[i]] <- layer
     record(ids[i], if (native) "native" else layer$ggchord_type, capture, source)

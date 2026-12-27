@@ -100,7 +100,12 @@ geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", positio
 #' Draw a grid of aligned sequence letters
 #'
 #' Each row represents a sequence and each column one aligned position. A
-#' gap keeps its column. In `AC-G`, G lies in column 4 at source position 3.
+#' gap keeps its column. In `AC-G`, G lies in column 4 at local residue
+#' position 3. For an ordinary table, map `seq_id`, `pos` (display column),
+#' and `letter`; optional `source_pos` declares the original ungapped
+#' position. A position inferred from the displayed fragment has
+#' `source_scope = "fragment"`. Editing a prepared row's gap pattern
+#' without declaring new source positions also yields local fragment positions.
 #' [as_ggchord_alignment()] stores named aligned strings in a compact alignment object.
 #' [layout_grid()] wraps rows and [coord_grid()] sets cell proportions.
 #'   Use [as_ggchord_grid()] to show unequal sequences without padding.
@@ -239,7 +244,32 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       ggchord_residue_validate_styles(c(names(mapping), names(self$aes_params)),
         representation, overflow, caller)
       self$computed_mapping <- mapping
-      value <- ggproto_parent(layer, self)$compute_aesthetics(data, plot)
+      visual <- if (in_grid) self$ggchord_grid_visual_source
+      evaluation <- self
+      evaluation_data <- data
+      if (!is.null(visual) && nrow(data)) {
+        start <- mapping
+        keys <- setdiff(names(mapping), c("x", "y", "xend", "yend", "label"))
+        if (isTRUE(self$ggchord_default_residue_fill) &&
+            (!self$inherit.aes || is.null(plot$mapping$fill)))
+          keys <- setdiff(keys, "fill")
+        for (key in keys) {
+          value <- ggchord_visual_value(visual, key,
+            ggchord_start_mapping(mapping[[key]]), data, seq_len(nrow(data)))
+          if (is.null(value)) next
+          if (is.null(value[[1L]])) {
+            start[[key]] <- new_quosure(NULL, emptyenv())
+            next
+          }
+          column <- tail(make.unique(c(names(evaluation_data),
+            paste0(".ggchord_grid_visual_", key))), 1L)
+          evaluation_data[[column]] <- value[[1L]]
+          start[[key]] <- new_quosure(sym(column), emptyenv())
+        }
+        # Keep the original mapping for guide titles and staged aesthetics.
+        evaluation <- ggproto(NULL, self, computed_mapping = start)
+      }
+      value <- ggproto_parent(layer, evaluation)$compute_aesthetics(evaluation_data, plot)
       gaps <- attr(plot$ggchord_alignment, "ggchord_gap_chars", exact = TRUE) %||%
         self$ggchord_gap_chars %||% c("-", ".")
       if (nrow(value)) {

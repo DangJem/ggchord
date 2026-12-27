@@ -48,9 +48,15 @@ ggchord_facet_stat_input <- function(data, plot, layer) {
 ggchord_source_stat_members <- function(data, setup, layer) {
   if (is.null(setup)) return(NULL)
   rows <- data[intersect(setup$keys, names(data))]
-  rows$.ggchord_input_index <- seq_len(nrow(data))
+  index <- tail(make.unique(c(names(rows), ".ggchord_input_index")), 1L)
+  rows[[index]] <- seq_len(nrow(data))
   attr(rows, "layout") <- layer$layout
-  setup$facet$map_data(rows, setup$panels, setup$params)
+  mapped <- setup$facet$map_data(rows, setup$panels, setup$params)
+  if (index != ".ggchord_input_index") {
+    mapped$.ggchord_input_index <- mapped[[index]]
+    mapped[[index]] <- NULL
+  }
+  mapped
 }
 
 # Draw against the same panel table used to select and project source rows.
@@ -209,10 +215,11 @@ ggchord_facet_layout <- function(plot) {
     for (scale in feature_styles$scales) plot$scales$add(scale)
   }
   plot$ggchord$facet_feature_shape_order <- feature_styles$feature_shape_order
-  with_panel <- function(data, panel) {
+  with_panel <- function(data, panel, preserve = character()) {
     if (is.data.frame(data)) {
-      data <- ggchord_restore_instance_data(data, plot$ggchord$display_instances, fields = keys)
-      for (key in keys) {
+      facet_fields <- setdiff(keys, preserve)
+      data <- ggchord_restore_instance_data(data, plot$ggchord$display_instances, fields = facet_fields)
+      for (key in facet_fields) {
         value <- rep(panels[[key]][panel], nrow(data))
         data[[key]] <- value
       }
@@ -339,7 +346,10 @@ ggchord_facet_layout <- function(plot) {
       geom <- layout$layer_geometry[[id]][[component]]
       if (is.data.frame(geom)) {
         if ("source_row" %in% names(geom)) geom$source_row <- rows[geom$source_row]
-        layout$layer_geometry[[id]][[component]] <- with_panel(geom, panel)
+        link_stat <- layer$ggchord_params$link_stat
+        preserve <- if (!is.null(link_stat)) c(ggchord_link_stat_fields(link_stat$type),
+          layer$ggchord_role_aes, ".ggchord_stat_panel") else character()
+        layout$layer_geometry[[id]][[component]] <- with_panel(geom, panel, preserve)
       }
       for (field in c("connection_report", "track_diagnostics", "collinear_label_diagnostics", "circular_annotation_registry")) {
         table <- layout[[field]]

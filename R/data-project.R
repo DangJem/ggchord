@@ -466,6 +466,12 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
 #' projected by this endpoint-only helper.
 #' Any supplied `seq_unit` or `seq_unit2` must be
 #' `"aa"` for the input protein coordinates.
+#' Relative direction in the input describes the protein coordinates. This
+#' helper supports forward residue correspondence (`same`, `forward`, `+`,
+#' or `1`, or no explicit direction evidence). Reverse correspondence and
+#' invalid direction codes are rejected. The returned genomic `direction`
+#' is determined by the CDS strands, with the original `direction`, when
+#' supplied, retained as `source_direction`.
 #'
 #' @param links Data frame with `feature_id`, `feature_id2` identifying CDS
 #'   models and ordered inclusive protein `start`, `end`, `start2`, `end2`.
@@ -485,7 +491,7 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
 #'   start=c(1,10), end=c(9,18), strand=c("+","-"), phase=0)
 #' cds <- build_ggchord_cds(coding, genetic_code=11)
 #' protein_links <- data.frame(feature_id = "ca", feature_id2 = "cb",
-#'   start=1, end=3, start2=1, end2=3)
+#'   start=1, end=3, start2=1, end2=3, direction="same")
 #' project_ggchord_links(protein_links, cds, ungapped=TRUE)
 project_ggchord_links <- function(links, cds, ungapped = FALSE) {
 
@@ -507,14 +513,12 @@ project_ggchord_links <- function(links, cds, ungapped = FALSE) {
   if (any(width < 1 | link_data$end2 < link_data$start2 | width != link_data$end2 - link_data$start2 + 1) ||
       any(link_data$end > cds$models$codon_count[qi] | link_data$end2 > cds$models$codon_count[si]))
     ggchord_stop(caller, ": ordered equal residue spans within observed CDS codons are required")
-  expected_dir <- ifelse(cds$models$strand[qi] == cds$models$strand[si], "same", "reverse")
-  if ("direction" %in% names(link_data)) {
-    raw_dir <- tolower(as.character(link_data$direction))
-    raw_dir[raw_dir == "opposite"] <- "reverse"
-    bad_dir <- !is.na(raw_dir) & nzchar(raw_dir) & raw_dir %in% c("same", "reverse") & raw_dir != expected_dir
-    if (any(bad_dir))
-      ggchord_stop(caller, ": declared protein link direction conflicts with CDS strand orientation; reverse ungapped residue projection is not supported")
-  }
+  # Validate the source AA correspondence before deriving the target BP
+  # direction. A display uncertainty flag cannot erase a declared reversal.
+  source_direction <- ggchord_link_orientation(
+    link_data[intersect(c("direction", "strand", "strand2"), names(link_data))], caller)
+  if (any(source_direction == "opposite"))
+    ggchord_stop(caller, ": reverse ungapped protein residue correspondence is not supported")
   for (name in intersect(c("alignment_length", "gapopen"), names(link_data))) {
     values <- link_data[[name]]
     if (!is.numeric(values) || any(!is.finite(values)) ||

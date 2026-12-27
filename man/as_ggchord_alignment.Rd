@@ -28,8 +28,9 @@ ambiguity codes and protein ambiguity/rare-residue codes are accepted;
 Optional \code{seq_id} declares a different source ID; optional character
 \code{sequence} supplies the full forward source for verification. Optional
 \code{source_length} gives the full source length as a positive exact integer.
-Linear nongap positions must be within a declared length. If both length
-and full sequence are supplied, they must agree. Input metadata is retained
+Linear nongap positions must be within a declared length. A supplied full
+sequence determines the source length. If both length and full sequence
+are supplied, they must agree. Input metadata is retained
 in the \code{ggchord_conversion} attribute.}
 
 \item{circular}{Explicit logical declaration that every source is circular,

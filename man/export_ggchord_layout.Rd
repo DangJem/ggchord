@@ -73,6 +73,9 @@ source correspondence and effective Auto windows in \code{geometry$zoom_regions}
 Its statistic stage is not applicable. Composition geometry also reports
 guide layout and jointly trained visual scale domains. Character views
 include observed cells and their view paths in \code{geometry$residue_cells}.
+For Grid character layers the source stage retains the original input,
+the mapped stage contains normalized cell roles, and statistical
+summaries (consensus/logo) report their computed data separately.
 Auto records its requested and measured display levels in \code{geometry$zoom_regions}.
 \code{measurement$status} describes the device used for measurement. When a
 successful measurement is reused for mapped or statistical data, the

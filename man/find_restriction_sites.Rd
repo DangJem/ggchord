@@ -26,10 +26,16 @@ find_restriction_sites(
 \item{database}{Optional parsed pattern database.}
 
 \item{methylation}{Methylation context reported with the match. One of
-\code{"unknown"} (default), \code{"none"} or \code{"dam_dcm"}.}
+\code{"unknown"} (default), \code{"none"} or \code{"dam_dcm"}.
+Under \code{"dam_dcm"}, inferred status uses a declared Dam/Dcm sensitivity
+motif overlapping the recognition site. This is a context-based prediction,
+not a measurement of methylation at a specific base. Missing or
+unsupported sensitivity rules leave the inferred status unknown.}
 }
 \value{
-One row per pattern match. Plotting columns come first. \code{pos} is
+One row per cleavage event, with two rows for a four-cut pattern
+match sharing \code{match_id} and having distinct \code{site_id} and \code{cut_pair}
+values. Plotting columns come first. \code{pos} is
 the first recognized residue (one-based). \code{cut_top} and \code{cut_bottom}
 give the number of bases before each strand's boundary, or \code{NA} when
 unknown. \code{recognition_start} and \code{recognition_end} describe the matched
@@ -37,9 +43,16 @@ span. The \code{location_kind} column declares a cut so \code{\link[=geom_featur
 draw the complete table directly.
 Methylation-aware columns include \code{methylation_status}, \code{blocked_by},
 \code{display_warning}, \code{methylation_motif}, and \code{sensitivity_source}.
+\code{position} and \code{display_position} use the first available cleavage
+boundary of the event (top, then bottom), or \code{NA} if neither is known.
+Patterns without declared cuts (\code{ncuts = 0}) use the recognition start.
+\code{cut_status} and \code{cut_out_of_bounds} distinguish known and unavailable
+boundaries, including those outside a linear reference.
 \code{enzyme_site_count} records the number of distinct cleavage/display
-positions for that enzyme on the complete supplied sequence, so it remains
-stable after display filtering. For an exactly recognized bundled
+positions for that enzyme on the complete supplied sequence. Unavailable
+positions are excluded, and coincident positions count once, even across
+different matches or cut pairs. This count is stable after display
+filtering. For an exactly recognized bundled
 reference sequence, the \code{reference_enzyme_profiles} attribute records its
 saved display set for use by \code{\link[=filter_restriction_sites]{filter_restriction_sites()}}.
 }

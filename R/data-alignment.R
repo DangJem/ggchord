@@ -42,8 +42,9 @@ ggchord_alignment_invalid_length <- function(value) {
 #'   Optional `seq_id` declares a different source ID; optional character
 #'   `sequence` supplies the full forward source for verification. Optional
 #'   `source_length` gives the full source length as a positive exact integer.
-#'   Linear nongap positions must be within a declared length. If both length
-#'   and full sequence are supplied, they must agree. Input metadata is retained
+#'   Linear nongap positions must be within a declared length. A supplied full
+#'   sequence determines the source length. If both length and full sequence
+#'   are supplied, they must agree. Input metadata is retained
 #'   in the `ggchord_conversion` attribute.
 #' @param alignment_id Nonempty identifier for this alignment. Use distinct IDs for
 #'   independently prepared alignments that will be stored together.
@@ -131,10 +132,19 @@ as_ggchord_alignment <- function(sequences, alphabet = NULL, source_data = NULL,
   }
   if ("sequence" %in% names(metadata)) {
     actual_length <- nchar(metadata$sequence, type = "chars")
+    if (any(actual_length < 1))
+      ggchord_stop(caller, ": full source strings must be nonempty")
     conflict <- !is.na(source_length) & source_length != actual_length
     if (any(conflict)) ggchord_stop(caller, ": source_length disagrees with the full source string for ",
       paste(ids[conflict], collapse = ", "))
-    if (circular) source_length <- actual_length
+    # A supplied full sequence determines the reference length in either
+    # topology, even when the observed alignment covers only a small window.
+    source_length <- as.numeric(actual_length)
+    first <- match(as.character(metadata$seq_id), as.character(metadata$seq_id))
+    different <- which(metadata$sequence != metadata$sequence[first])
+    if (any(toupper(metadata$sequence[different]) !=
+        toupper(metadata$sequence[first[different]])))
+      ggchord_stop(caller, ": conflicting full source strings for one source sequence")
   }
   if (circular && (anyNA(source_length) || any(source_length < 1 | metadata$start > source_length)))
     ggchord_stop(caller, ": circular source_data requires exact full source_length (or full sequence) and start within it")
@@ -144,7 +154,7 @@ as_ggchord_alignment <- function(sequences, alphabet = NULL, source_data = NULL,
     if (any(source_length[known_len] != source_length[first_len]))
       ggchord_stop(caller, ": conflicting source_length declarations for one source sequence")
   }
-  if (circular) metadata$source_length <- source_length
+  if (any(!is.na(source_length))) metadata$source_length <- source_length
   gaps <- lapply(gregexpr("[-.]", strings), function(at)
     if (at[1L] < 0L) integer() else as.integer(at))
   for (i in seq_along(ids)) {
@@ -231,8 +241,12 @@ read_aligned_fasta <- function(file, alphabet, source_data = NULL, circular = FA
 #' @param from,to The input and output spaces, source or alignment.
 #' @param instance Optional accession of a specific alignment row.
 #' @return A correspondence table retaining all matching rows, query IDs and
-#'   explicit reasons for gaps and missing positions. For focused data it
-#'   includes the original `alignment_row`, `locus_id` and `local_position`.
+#'   explicit reasons for gaps and missing positions. When available,
+#'   `source_scope` distinguishes full-source coordinates from local fragment
+#'   positions, and `source_verified` records character verification. Changing
+#'   the gap pattern without declaring new `source_pos` values invalidates the
+#'   source registration of affected rows. For focused data it includes the
+#'   original `alignment_row`, `locus_id` and `local_position`.
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-G"), alphabet = "DNA")

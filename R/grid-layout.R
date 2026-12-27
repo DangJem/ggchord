@@ -5,6 +5,27 @@ ggchord_grid_materialized_layer <- function(layer, data, mapping = layer$mapping
     layer_data = function(self, plot_data) self$data)
 }
 
+# Native residue layers still evaluate visual aesthetics against their source
+# mask. Keep the row order through the subsequent display projection.
+ggchord_grid_visual_input <- function(layer, source) {
+  visual <- new.env(parent = emptyenv())
+  visual$data <- source
+  visual$values <- new.env(parent = emptyenv())
+  visual$rows <- seq_len(nrow(source))
+  copy <- ggproto(NULL, layer)
+  copy$ggchord_grid_visual_source <- visual
+  copy
+}
+
+ggchord_grid_capture_stages <- function(layer, source, mapped, statistic = mapped) {
+  capture <- layer$ggchord_params$stage_capture
+  if (is.null(capture)) return(invisible(NULL))
+  capture$source <- source
+  if ("mapped" %in% capture$requested) capture$mapped <- mapped
+  if ("statistic" %in% capture$requested) capture$statistic <- statistic
+  invisible(NULL)
+}
+
 ggchord_grid_reference_claim <- function(layer, cells) {
   ggchord_reference_claim(ggchord_layer_input_data(layer, cells), layer$ggchord_input_mapping,
     "geom_seq()", topology = layer$ggchord_params$seq_topology, seq_unit = layer$ggchord_params$seq_unit)
@@ -33,7 +54,8 @@ ggchord_grid_inputs <- function(plot) {
     }
     layer
   })
-  cells <- ggchord_character_data(plot)
+  domain_claim <- ggchord_character_data(plot, details = TRUE)
+  cells <- domain_claim$cells
   plot$data <- cells
   plot <- ggchord_cache_render_inputs(plot)
   plot$ggchord_alignment <- cells
@@ -104,19 +126,33 @@ ggchord_grid_inputs <- function(plot) {
       return(layer)
     lmap <- ggchord_character_mapping(layer, plot)
     has_local_address <- length(layer$ggchord_address) > 0L
-    if (is_waiver(layer$data) && !has_local_address) return(layer)
+    if (is_waiver(layer$data) && !has_local_address) {
+      ggchord_grid_capture_stages(layer, domain_claim$source, cells)
+      return(ggchord_grid_visual_input(layer, domain_claim$source))
+    }
     lgaps <- layer$ggchord_gap_chars %||% plot_gaps
     lalpha <- layer$ggchord_alphabet %||% plot_alpha
     raw_layer_data <- if (is_waiver(layer$data)) {
-      if (is.data.frame(raw_plot_data) && !inherits(raw_plot_data, "ggchord_grid_df")) raw_plot_data else cells
+      domain_claim$source
     } else if (isTRUE(layer$ggchord_grid_evaluated)) {
       layer$data
     } else {
       layer$layer_data(cells)
     }
-    mapped <- ggchord_character_table(raw_layer_data,
-      lmap, "geom_grid()",
-      alphabet = lalpha, gap_chars = lgaps, aligned = layer$ggchord_aligned)
+    roles <- c("seq_id", "pos", "letter", "instance_id", "source_pos", "strand")
+    # The layer that registered the domain has already evaluated these
+    # expressions. Reuse that claim when this layer supplies the same input
+    # and role/character contract (including gap and alphabet semantics).
+    same_claim <- !is.null(domain_claim$layer_id) &&
+      identical(layer$ggchord_layer_id, domain_claim$layer_id) &&
+      identical(lgaps, domain_claim$gap_chars) &&
+      identical(isTRUE(layer$ggchord_aligned), isTRUE(domain_claim$aligned)) &&
+      (is.null(lalpha) || all(!is.na(cells$alphabet) & cells$alphabet == lalpha)) &&
+      identical(raw_layer_data, domain_claim$source) &&
+      identical(as.list(lmap)[intersect(roles, names(lmap))],
+        as.list(domain_claim$mapping)[intersect(roles, names(domain_claim$mapping))])
+    mapped <- if (same_claim) cells else ggchord_character_table(raw_layer_data,
+      lmap, "geom_grid()", alphabet = lalpha, gap_chars = lgaps, aligned = layer$ggchord_aligned)
     # An ordinary (non-prepared) subset or waiver table without explicit
     # source_pos inherits registered fragment positions rather than renumbering
     # from the subset alone, while still rejecting any conflicting fields.
@@ -128,12 +164,9 @@ ggchord_grid_inputs <- function(plot) {
       }
     }
     d <- check_cells(mapped, "geom_grid()", gap_chars = lgaps)
-    if (isTRUE(layer$ggchord_grid_evaluated)) {
-      layer$data <- d
-      layer
-    } else {
-      ggchord_grid_materialized_layer(layer, d)
-    }
+    ggchord_grid_capture_stages(layer, raw_layer_data, d)
+    layer <- ggchord_grid_materialized_layer(layer, d)
+    ggchord_grid_visual_input(layer, raw_layer_data)
   })
   plot <- ggchord_register_layers(plot)
   plot$scales <- plot$scales$clone()
@@ -155,6 +188,7 @@ ggchord_grid_inputs <- function(plot) {
       (is_waiver(layer$data) == FALSE && "frequency" %in% names(data) &&
         !all(c("seq_id", "row_id", "column") %in% names(data))))
     raw_source <- if (is_waiver(layer$data)) cells else data
+    source <- if (is_waiver(layer$data)) domain_claim$source else data
     raw_unaligned <- !frequency &&
       identical(attr(raw_source, "ggchord_conversion", exact = TRUE)$format, "unaligned characters") &&
       !"alignment_id" %in% names(raw_source)
@@ -186,7 +220,7 @@ ggchord_grid_inputs <- function(plot) {
       if (any(!data$column %in% cells$column))
         ggchord_stop("geom_logo(): frequency table conflicts with the declared grid domain")
     } else if (is_waiver(layer$data) && length(layer$ggchord_address)) {
-      raw_waiver <- if (is.data.frame(raw_plot_data) && !inherits(raw_plot_data, "ggchord_grid_df")) raw_plot_data else cells
+      raw_waiver <- domain_claim$source
       data <- ggchord_character_table(raw_waiver, mapping,
         if (consensus) "geom_consensus()" else "geom_logo()",
         alphabet = lalpha, gap_chars = lgaps,
@@ -204,9 +238,11 @@ ggchord_grid_inputs <- function(plot) {
         aligned = if (consensus) layer$ggchord_aligned else TRUE)
       data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()", gap_chars = lgaps)
     }
+    mapped <- data
     data <- if (consensus) ggchord_grid_consensus_data(data, gap_chars = lgaps) else
       ggchord_grid_logo_data(data, layer$grid_logo$method, layer$grid_logo$correction,
         alphabet = lalpha, gap_chars = lgaps)
+    ggchord_grid_capture_stages(layer, source, mapped, data)
     out <- ggchord_grid_materialized_layer(layer, data)
     out$inherit.aes <- FALSE
     out
@@ -223,6 +259,48 @@ ggchord_grid_inputs <- function(plot) {
   plot <- ggchord_prepare_grid_connections(plot, domain)
   plot$ggchord$grid_inputs_prepared <- TRUE
   plot
+}
+
+# Resolve label observations and source-dependent styles once for a Grid build.
+# Physical refinement changes the frame, not these inputs.
+ggchord_grid_label_inputs <- function(layer, plot) {
+  params <- layer$ggchord_params
+  cells <- plot$ggchord_alignment
+  kind <- params$label_kind %||% "feature"
+  if (kind == "sequence" && is.null(layer$ggchord_input_data) && is.null(params$reference)) {
+    refs <- unique(cells[c("seq_id", "row_id")])
+    input <- ggchord_resolve_layer_input(layer, data = refs)
+  } else {
+    input <- ggchord_resolve_layer_input(layer, cells)
+  }
+  if (!NROW(input)) return(NULL)
+  kind <- ggchord_label_kind(params, input)
+  source <- input
+  owner_params <- params
+  matched <- seq_len(nrow(input))
+  if (!is.null(params$anchor_data)) {
+    matched <- ggchord_label_match(input, params$anchor_data, kind,
+      isTRUE(params$anchor_same_source), params$anchor_location)
+    source <- params$anchor_data[matched, , drop = FALSE]
+    owner <- match(params$anchor_layer, vapply(plot$layers, function(x) x$ggchord_layer_id %||% "", ""))
+    owner_params <- plot$layers[[owner]]$ggchord_params
+  }
+  labels <- as.character(input$label %||% source$label %||% source$seq_id)
+  list(input = input, source = source, kind = kind, matched = matched,
+    owner_params = owner_params, labels = labels)
+}
+
+ggchord_grid_label_measure <- function(label, size, family, face, lineheight) {
+  inches <- if (dev.cur() > 1L) tryCatch(
+    ggchord_text_inches(label, size, family, face, lineheight, "text"),
+    error = function(e) NULL) else NULL
+  measured <- !is.null(inches) && all(is.finite(inches))
+  mm <- if (measured) drop(inches) * 25.4 else {
+    lines <- strsplit(label, "\n", fixed = TRUE)[[1L]]
+    c(max(.5, max(nchar(lines, type = "width")) * .55 * size),
+      max(.5, length(lines) * 1.2 * size))
+  }
+  list(mm = mm, measured = measured)
 }
 
 ggchord_grid_spacing <- function(plot) {
@@ -255,9 +333,50 @@ ggchord_grid_spacing <- function(plot) {
     if (!identical(params$type, "domain_label")) next
     policy <- params$label_layout
     sides <- unlist(policy$side %||% "positive")
-    margin <- max(unlist(policy$offset %||% 3)) + max(params$label_size)
+    offset <- max(abs(unlist(policy$offset %||% 3)))
+    margin <- offset + max(params$label_size)
     if (any(sides != "negative")) space$row_top <- pmax(space$row_top, margin)
     if ("negative" %in% sides) space$row_bottom <- pmax(space$row_bottom, margin)
+    prepared <- plot$ggchord$grid_label_inputs[[layer$ggchord_layer_id]]
+    if (!is.null(prepared)) {
+      styles <- prepared$styles
+      angle <- styles$angle
+      angle[is.na(angle)] <- if (identical(policy$orientation, "vertical")) 90 else 0
+      family <- styles$family; family[is.na(family)] <- ""
+      face <- styles$fontface; face[is.na(face)] <- 1L
+      lineheight <- styles$lineheight; lineheight[is.na(lineheight)] <- 1.2
+      active <- which(!is.na(prepared$labels) & nzchar(prepared$labels))
+      if (length(active)) {
+        height <- vapply(active, function(i) {
+          mm <- ggchord_grid_label_measure(prepared$labels[i], styles$size[i],
+            family[i], face[i], lineheight[i])$mm
+          rad <- angle[i] * pi / 180
+          abs(mm[1L] * sin(rad)) + abs(mm[2L] * cos(rad))
+        }, numeric(1))
+        # Reserve additional physical height only on rows receiving these
+        # labels. "both" searches the positive side first; reserving the
+        # complete footprint on every row and on both sides can consume the
+        # entire canvas for ordinary vertical text.
+        adjacent <- inherits(policy, "waiver") || inherits(policy, "LabelLayoutFixed") ||
+          "adjacent" %in% c(policy$region, policy$fallback)
+        if (adjacent) {
+          source <- prepared$source
+          targets <- ggchord_grid_target_rows(plot$ggchord_alignment,
+            source$seq_id, source[["row_id"]] %||% source[["instance_id"]], "Grid label")
+          resolved <- ggchord_label_row_settings(
+            if (inherits(policy, "waiver")) label_fixed(offset = 3) else policy,
+            prepared$kind, source, plot, list(seqs = unique(as.character(plot$ggchord_alignment$seq_id))))
+          actual_side <- rep_len(resolved$side %||% policy$side %||% "positive", nrow(source))
+          actual_offset <- abs(rep_len(resolved$offset %||% policy$offset %||% 3, nrow(source)))
+          for (j in seq_along(active)) {
+            i <- active[j]
+            target <- targets[i]
+            field <- if (actual_side[i] == "negative") "row_bottom" else "row_top"
+            space[[field]][target] <- max(space[[field]][target], actual_offset[i] + height[j])
+          }
+        }
+      }
+    }
   }
   space$logo <- sum(vapply(plot$layers, function(l) !is.null(l$grid_logo), logical(1))) * 12
   guide <- domain$scale$ggchord_axis_guide
@@ -670,6 +789,93 @@ ggchord_grid_axes <- function(plot, frame, metric) {
   plot
 }
 
+# The label anchor is independent of the text location. Only an observed
+# cell (or its unambiguous interbase edge) can establish a source position.
+ggchord_grid_label_source_anchor <- function(part, observed, x, anchor, kind) {
+  cell <- observed[match(part$column, observed$column), , drop = FALSE]
+  at <- which(abs(part$x - x) <= .5 + 1e-9 & !is.na(cell$pos))
+  scope <- unique(observed$source_scope)
+  value <- NA_real_
+  coordinate_type <- NA_character_
+  if (identical(scope, "source") && length(at)) {
+    middle <- at[abs(part$x[at] - x) < 1e-9]
+    if (length(middle) == 1L) {
+      value <- cell$pos[middle]
+      coordinate_type <- "residue"
+    } else {
+      direction <- if (nrow(part) > 1L && part$column[1L] > tail(part$column, 1L)) -1 else 1
+      if (identical(as.character(observed$strand[1L]), "-")) direction <- -direction
+      edge <- cell$pos[at] - .5 + direction * (x - part$x[at])
+      if (length(unique(edge)) == 1L && abs(edge[1L] - round(edge[1L])) < 1e-9) {
+        value <- round(edge[1L])
+        coordinate_type <- "interbase"
+      }
+    }
+  }
+  list(seq_id = as.character(observed$seq_id[1L]), pos = value,
+    anchor = anchor, kind = kind, coordinate_type = coordinate_type,
+    source_scope = scope, column = part$column[at])
+}
+
+# Search the feasible rectangle in centre coordinates. Include each
+# occupied-box edge as a candidate so a moved label is checked again
+# against all existing labels and the final region.
+ggchord_grid_label_candidate <- function(preferred, limits, width, height, occupied,
+    metric, padding, repel, allow_overlap, contains = NULL) {
+  half <- c(width, height) / 2
+  lo <- limits[c(1L, 3L)] + half
+  hi <- limits[c(2L, 4L)] - half
+  if (any(!is.finite(c(preferred, lo, hi))) || any(lo > hi + 1e-9)) return(NULL)
+  centre <- pmin(hi, pmax(lo, preferred))
+  if (!repel && any(abs(centre - preferred) > 1e-9)) return(NULL)
+  gap <- if (repel) padding * metric else c(0, 0)
+  # Only boxes that can collide with a centre inside this region participate.
+  hx <- (occupied$width + width) / 2 + gap[1L]
+  hy <- (occupied$height + height) / 2 + gap[2L]
+  relevant <- occupied$x + hx > lo[1L] & occupied$x - hx < hi[1L] &
+    occupied$y + hy > lo[2L] & occupied$y - hy < hi[2L]
+  occupied <- lapply(occupied, `[`, relevant)
+  hx <- hx[relevant]; hy <- hy[relevant]
+  hit_at <- function(point) abs(occupied$x - point[1L]) < hx - 1e-9 &
+    abs(occupied$y - point[2L]) < hy - 1e-9
+  valid <- function(point) is.null(contains) || contains(point)
+  permitted <- NULL
+  if (valid(centre)) {
+    hit <- hit_at(centre)
+    if (!any(hit)) return(list(centre = centre, overlap = FALSE))
+    if (allow_overlap && all(occupied$allow[hit]))
+      permitted <- list(centre = centre, overlap = TRUE)
+  }
+  if (!repel) return(permitted)
+
+  x <- unique(c(centre[1L], lo[1L], hi[1L], mean(c(lo[1L], hi[1L])),
+    occupied$x - hx, occupied$x + hx))
+  x <- x[x >= lo[1L] - 1e-9 & x <= hi[1L] + 1e-9]
+  x_cost <- ((x - preferred[1L]) / metric[1L])^2
+  best <- Inf
+  winner <- NULL
+  for (i in order(x_cost)) {
+    if (x_cost[i] > best) break
+    active <- abs(occupied$x - x[i]) < hx - 1e-9
+    # Derive candidate y values only from obstacles intersecting this x.
+    # This avoids materializing an x-by-y candidate matrix.
+    y <- unique(c(centre[2L], lo[2L], hi[2L], mean(c(lo[2L], hi[2L])),
+      occupied$y[active] - hy[active], occupied$y[active] + hy[active]))
+    y <- y[y >= lo[2L] - 1e-9 & y <= hi[2L] + 1e-9]
+    cost <- x_cost[i] + ((y - preferred[2L]) / metric[2L])^2
+    for (j in order(cost)) {
+      if (cost[j] >= best) break
+      if (any(abs(occupied$y[active] - y[j]) < hy[active] - 1e-9)) next
+      point <- c(x[i], y[j])
+      if (!valid(point)) next
+      winner <- list(centre = point, overlap = FALSE)
+      best <- cost[j]
+      break
+    }
+  }
+  winner %||% permitted
+}
+
 ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   params <- layer$ggchord_params
   cells <- plot$ggchord_alignment
@@ -680,29 +886,25 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   automatic <- is_waiver(layout)
   if (automatic) layout <- label_fixed(orientation = "horizontal", offset = 3)
   repel <- inherits(layout, "LabelLayoutRepel")
+  regions <- if (repel) c(layout$region, layout$fallback) else "fixed"
+  if (any(!regions %in% c("on_feature", "adjacent", "fixed")))
+    ggchord_stop(caller, ": inside/outside regions require a circular reference; use on_feature or adjacent in Grid")
+  if (!is.null(params$source_stat)) ggchord_stop(caller, ": Grid labels require identity Stat")
+  if (ggchord_local_position(params$feature_position) &&
+      !identical(params$feature_position$strategy, "identity"))
+    ggchord_stop(caller, ": Grid labels use label_layout() offsets; independent Position is unsupported")
   if (identical(params$anchor, "center")) ggchord_stop("A centre label requires coord_circular()")
-  if (kind == "sequence" && is.null(layer$ggchord_input_data) && is.null(params$reference)) {
-    refs <- unique(cells[c("seq_id", "row_id")])
-    input <- ggchord_resolve_layer_input(layer, data = refs)
-  } else {
-    input <- ggchord_resolve_layer_input(layer, cells)
-  }
-  if (!NROW(input)) return(list())
-  kind <- ggchord_label_kind(params, input)
-  source <- input
-  owner_params <- params
-  if (!is.null(params$anchor_data)) {
-    matched <- ggchord_label_match(input, params$anchor_data, kind,
-      isTRUE(params$anchor_same_source), params$anchor_location)
-    source <- params$anchor_data[matched, , drop = FALSE]
-    owner <- match(params$anchor_layer, vapply(plot$layers, function(x) x$ggchord_layer_id %||% "", ""))
-    owner_params <- plot$layers[[owner]]$ggchord_params
-  }
+  prepared <- plot$ggchord$grid_label_inputs[[layer$ggchord_layer_id]]
+  if (is.null(prepared)) return(list())
+  input <- prepared$input
+  kind <- prepared$kind
+  source <- prepared$source
+  matched <- prepared$matched
+  owner_params <- prepared$owner_params
   field <- ggchord_grid_annotation_space(owner_params, source)
-  targets <- ggchord_grid_target_rows(cells, source$seq_id, source[["row_id"]], caller)
-  labels <- as.character(input$label %||% source$label %||% source$seq_id)
-  if (identical(layout$fit, "wrap")) labels <- ggchord_label_wrap_text(labels, layout$wrap)
-  styles <- ggchord_label_styles(layer, input, plot)
+  targets <- ggchord_grid_target_rows(cells, source$seq_id, source[["row_id"]] %||% source[["instance_id"]], caller)
+  labels <- prepared$labels
+  styles <- prepared$styles
   settings <- ggchord_label_row_settings(layout, kind, source, plot,
     list(seqs = unique(as.character(cells$seq_id))))
   side <- rep_len(settings$side %||% layout$side, nrow(source))
@@ -714,12 +916,21 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
     ggchord_annotation_location(source, caller = caller), "cut")
   if (cut) boundary <- ggchord_site_label_boundary(source)
   rows <- list()
+  anchors <- list()
+  footprints <- list()
+  owner_geometry <- if (!is.null(params$anchor_layer) && !is.null(label_state))
+    label_state$features[[params$anchor_layer]]$data else NULL
+  priority <- input$position_priority %||% rep(0, nrow(input))
+  if (anyNA(priority) || any(!is.finite(priority)))
+    ggchord_stop(caller, ": position_priority must contain finite numbers")
   for (i in seq_len(nrow(input))) {
     if (is.na(labels[i]) || !nzchar(labels[i])) next
+    before <- length(rows)
     available <- slots[slots$row_id == targets[i], , drop = FALSE]
     observed <- cells[cells$row_id == targets[i], , drop = FALSE]
     for (block in unique(available$block)) {
       part <- available[available$block == block, , drop = FALSE]
+      visible <- integer()
       if (cut) {
         edges <- ggchord_grid_cut_edges(boundary[i], part, observed, available, field)
         if (!length(edges)) next
@@ -749,165 +960,226 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
       }
       if (!is.finite(ax)) next
       ay <- part$y[1L]
-      if (automatic || repel) ay <- ay + if (side[i] == "negative") -.5 else .5
-      f_xmin <- if (kind == "feature" && length(visible)) min(part$x[visible]) - .5 else ax - .5
-      f_xmax <- if (kind == "feature" && length(visible)) max(part$x[visible]) + .5 else ax + .5
+      f_xmin <- if (length(visible)) min(part$x[visible]) - .5 else ax - .5
+      f_xmax <- if (length(visible)) max(part$x[visible]) + .5 else ax + .5
+      f_ymin <- ay - .5
+      f_ymax <- ay + .5
+      polygons <- list()
+      if (is.data.frame(owner_geometry) && nrow(owner_geometry)) {
+        own <- owner_geometry[owner_geometry$source_row == matched[i] &
+          owner_geometry$row_id == targets[i] & owner_geometry$.component == "polygon", , drop = FALSE]
+        if (nrow(own)) {
+          groups <- split(own, own$group)
+          centres <- unique(available$y)
+          polygons <- Filter(function(d) {
+            centre <- mean(range(d$y))
+            identical(which.min(abs(centres - centre)), which.min(abs(centres - ay)))
+          }, groups)
+          if (length(polygons)) {
+            f_xmin <- min(vapply(polygons, function(d) min(d$x), numeric(1)))
+            f_xmax <- max(vapply(polygons, function(d) max(d$x), numeric(1)))
+            f_ymin <- min(vapply(polygons, function(d) min(d$y), numeric(1)))
+            f_ymax <- max(vapply(polygons, function(d) max(d$y), numeric(1)))
+          }
+        }
+      }
       rows[[length(rows) + 1L]] <- data.frame(index = i, block = block,
-        seq_id = as.character(source$seq_id[i]),
-        row_id = as.character(observed$row_id[1L] %||% source$seq_id[i]),
-        anchor_x = ax, anchor_y = ay, x = ax + along[i] * metric[1L],
-        y = ay + offset[i] * metric[2L], label = labels[i], size = styles$size[i],
+        seq_id = as.character(source$seq_id[i]), row_id = targets[i],
+        instance = as.character(part$instance[1L]), anchor_x = ax, anchor_y = ay,
+        x = ax + along[i] * metric[1L], y = ay + offset[i] * metric[2L],
+        label = labels[i], size = styles$size[i],
         feat_xmin = f_xmin, feat_xmax = f_xmax,
-        feat_ymin = part$y[1L] - .5, feat_ymax = part$y[1L] + .5,
-        stringsAsFactors = FALSE)
+        feat_ymin = f_ymin, feat_ymax = f_ymax, stringsAsFactors = FALSE)
+      anchors[[length(rows)]] <- ggchord_grid_label_source_anchor(part, observed, ax, anchor, kind)
+      footprints[[length(rows)]] <- polygons
+    }
+    if (length(rows) == before) {
+      rows[[length(rows) + 1L]] <- data.frame(index = i, block = NA_integer_,
+        seq_id = as.character(source$seq_id[i]), row_id = targets[i],
+        instance = NA_character_, anchor_x = NA_real_, anchor_y = NA_real_,
+        x = NA_real_, y = NA_real_, label = labels[i], size = styles$size[i],
+        feat_xmin = NA_real_, feat_xmax = NA_real_, feat_ymin = NA_real_, feat_ymax = NA_real_)
+      anchors[[length(rows)]] <- list(seq_id = as.character(source$seq_id[i]),
+        pos = NA_real_, anchor = anchor, kind = kind, coordinate_type = NA_character_)
+      footprints[[length(rows)]] <- list()
     }
   }
   if (!length(rows)) return(list())
   df <- do.call(rbind, rows)
-  keep <- rep(TRUE, nrow(df))
-  measured <- dev.cur() > 1L
+  keep <- rep(FALSE, nrow(df))
   ang <- styles$angle[df$index]
   ang[is.na(ang)] <- if (layout$orientation %in% c("vertical", "normal")) 90 else 0
   hj <- styles$hjust[df$index]; hj[is.na(hj)] <- .5
   vj <- styles$vjust[df$index]; vj[is.na(vj)] <- .5
-  if (measured) {
-    fam <- styles$family[df$index]; fam[is.na(fam)] <- ""
-    face <- styles$fontface[df$index]; face[is.na(face)] <- 1L
-    lh <- styles$lineheight[df$index]; lh[is.na(lh)] <- 1.2
-    inches <- tryCatch(
-      ggchord_text_inches(df$label, df$size, fam, face, lh, "text"),
-      error = function(e) NULL
-    )
-    if (!is.null(inches) && all(is.finite(inches))) {
-      w_mm <- inches[1L, ] * 25.4
-      h_mm <- inches[2L, ] * 25.4
-    } else {
-      measured <- FALSE
-    }
-  }
-  if (!measured) {
-    w_mm <- pmax(1.0, nchar(df$label, type = "width") * .55 * df$size)
-    h_mm <- pmax(0.5, 1.2 * df$size)
-  }
-  # Rotate in physical mm FIRST, then project onto separately scaled x/y axes.
-  rad <- ang * pi / 180
-  rot_w_mm <- abs(w_mm * cos(rad)) + abs(h_mm * sin(rad))
-  rot_h_mm <- abs(w_mm * sin(rad)) + abs(h_mm * cos(rad))
-  width <- rot_w_mm * metric[1L]
-  height <- rot_h_mm * metric[2L]
-  # Visual box centre accounts for hjust/vjust and rotation in physical mm.
-  dx_mm <- (0.5 - hj) * w_mm
-  dy_mm <- (0.5 - vj) * h_mm
-  cx <- df$x + (dx_mm * cos(rad) - dy_mm * sin(rad)) * metric[1L]
-  cy <- df$y + (dx_mm * sin(rad) + dy_mm * cos(rad)) * metric[2L]
-  region_name <- layout$region %||% "auto"
+  fam <- styles$family[df$index]; fam[is.na(fam)] <- ""
+  face <- styles$fontface[df$index]; face[is.na(face)] <- 1L
+  lh <- styles$lineheight[df$index]; lh[is.na(lh)] <- 1.2
+  cx <- cy <- width <- height <- rot_w_mm <- rot_h_mm <- rep(NA_real_, nrow(df))
+  measured <- rep(FALSE, nrow(df))
+  selected <- fit_applied <- fallback_reason <- rep(NA_character_, nrow(df))
+  status <- rep("unplaced", nrow(df))
+  reason <- rep("source_not_visible", nrow(df))
+  overflow <- rep(FALSE, nrow(df))
   overflow_mode <- layout$overflow %||% "report"
-  overlap_mode <- layout$overlap %||% if (repel) "repel" else "allow"
-  status <- rep("placed", nrow(df))
-  reason <- rep(NA_character_, nrow(df))
-  is_on_feature <- identical(region_name, "on_feature")
-  feat_over <- is_on_feature & (
-    (cx - width / 2 < df$feat_xmin) | (cx + width / 2 > df$feat_xmax) |
-    (cy - height / 2 < df$feat_ymin) | (cy + height / 2 > df$feat_ymax)
-  )
-  for (block in unique(df$block)) {
-    bkey <- as.character(block)
-    prev <- if (!is.null(label_state)) label_state$placed[[bkey]] else NULL
-    px <- if (!is.null(prev)) prev$x else numeric()
-    py <- if (!is.null(prev)) prev$y else numeric()
-    pw <- if (!is.null(prev)) prev$width else numeric()
-    ph <- if (!is.null(prev)) prev$height else numeric()
-    for (k in which(df$block == block)) {
-      if (is_on_feature && feat_over[k] && identical(overflow_mode, "hide")) {
-        keep[k] <- FALSE
-        status[k] <- "unplaced"
-        reason[k] <- "hidden_overflow"
-        next
-      }
-      if (length(px)) {
-        near <- which(abs(px - cx[k]) < (pw + width[k]) / 2 - 1e-9)
-        direction <- if (side[df$index[k]] == "negative") -1 else 1
-        if (repel && !(is_on_feature && identical(overflow_mode, "overlap"))) {
-          for (j in near[order(direction * py[near])]) {
-            gap <- (height[k] + ph[j]) / 2
-            if (abs(cy[k] - py[j]) >= gap - 1e-9) next
-            shift_y <- (py[j] + direction * (gap + (layout$padding %||% 0) * metric[2L])) - cy[k]
-            df$y[k] <- df$y[k] + shift_y
-            cy[k] <- cy[k] + shift_y
-            status[k] <- "repelled"
-            reason[k] <- "repelled"
+  overlap_mode <- layout$overlap %||% "repel"
+  padding <- layout$padding %||% 0
+  panel <- c(range(frame$x), range(frame$y))
+  if (!is.null(plot$coordinates$user_xlim))
+    panel[1:2] <- c(max(panel[1], min(plot$coordinates$user_xlim)), min(panel[2], max(plot$coordinates$user_xlim)))
+  if (!is.null(plot$coordinates$user_ylim))
+    panel[3:4] <- c(max(panel[3], min(plot$coordinates$user_ylim)), min(panel[4], max(plot$coordinates$user_ylim)))
+  for (k in order(-priority[df$index], seq_len(nrow(df)))) {
+    if (is.na(df$block[k])) next
+    bkey <- as.character(df$block[k])
+    occupied <- if (!is.null(label_state)) label_state$placed[[bkey]] else NULL
+    occupied <- occupied %||% list(x = numeric(), y = numeric(),
+      width = numeric(), height = numeric(), allow = logical())
+    row <- df[k, ]
+    sign <- if (side[row$index] == "negative") -1 else 1
+    sides <- if (side[row$index] == "both") c(1, -1) else sign
+    candidates <- ggchord_label_fit_variants(row$label, row$size, layout, FALSE)
+    rad <- ang[k] * pi / 180
+    # Maintain both the physical footprint and its axis-aligned bounds.
+    # The same measured size and justification are passed to geom_text.
+    found <- permitted <- NULL
+    first_failure <- NULL
+    for (region in regions) {
+      for (j in seq_len(nrow(candidates))) {
+        variant <- candidates[j, ]
+        measurement <- ggchord_grid_label_measure(variant$label, variant$size,
+          fam[k], face[k], lh[k])
+        mm <- measurement$mm
+        device_measured <- measurement$measured
+        dims <- c(abs(mm[1L] * cos(rad)) + abs(mm[2L] * sin(rad)),
+          abs(mm[1L] * sin(rad)) + abs(mm[2L] * cos(rad)))
+        wh <- dims * metric
+        shift <- c((.5 - hj[k]) * mm[1L], (.5 - vj[k]) * mm[2L])
+        delta <- c(shift[1L] * cos(rad) - shift[2L] * sin(rad),
+          shift[1L] * sin(rad) + shift[2L] * cos(rad)) * metric
+        for (direction in if (region == "adjacent") sides else sign) {
+          limits <- panel
+          desired <- c(row$x, row$y)
+          if (region == "on_feature") {
+            limits <- c(max(panel[1], row$feat_xmin), min(panel[2], row$feat_xmax),
+              max(panel[3], row$feat_ymin), min(panel[4], row$feat_ymax))
+          } else if (region == "adjacent") {
+            # Stay on the requested side, between the owner and the next
+            # visible row (or the boundary of this wrapped block).
+            ys <- frame$labels$y[frame$labels$block == row$block]
+            block_top <- frame$content_top[row$block]
+            block_bottom <- frame$content_bottom[row$block]
+            if (direction > 0) {
+              next_row <- ys[ys > row$anchor_y]
+              limits[3:4] <- c(max(limits[3], row$feat_ymax), min(limits[4], block_top, next_row - .5))
+              desired[2L] <- row$feat_ymax + abs(offset[row$index]) * metric[2L]
+            } else {
+              next_row <- ys[ys < row$anchor_y]
+              limits[3:4] <- c(max(limits[3], block_bottom, next_row + .5), min(limits[4], row$feat_ymin))
+              desired[2L] <- row$feat_ymin - abs(offset[row$index]) * metric[2L]
+            }
+          } else if (automatic) {
+            desired[2L] <- desired[2L] + direction * .5
           }
-        } else if (identical(overlap_mode, "hide")) {
-          hit <- any(vapply(near, function(j)
-            abs(cy[k] - py[j]) < (height[k] + ph[j]) / 2 - 1e-9, logical(1)))
-          if (hit) {
-            keep[k] <- FALSE
-            status[k] <- "unplaced"
-            reason[k] <- "hidden_overlap"
-            next
+          polygons <- footprints[[k]]
+          contains <- if (region == "on_feature" && length(polygons)) function(point) {
+            box <- data.frame(cx = point[1L] / metric[1L], cy = point[2L] / metric[2L],
+              ow = mm[1L], oh = mm[2L], angle = rad)
+            pp <- lapply(polygons, function(d) {
+              d$x <- d$x / metric[1L]; d$y <- d$y / metric[2L]; d$source_row <- 1L
+              d
+            })
+            ggchord_feature_contains_label(box, pp, 1L)
+          } else NULL
+          allow <- if (repel) identical(overflow_mode, "overlap") else identical(overlap_mode, "allow")
+          trial <- ggchord_grid_label_candidate(desired + delta, limits, wh[1L], wh[2L],
+            occupied, metric, padding, repel, allow, contains)
+          if (!is.null(trial)) {
+            option <- list(trial = trial, delta = delta, region = region, variant = variant,
+              dims = dims, wh = wh, measured = device_measured)
+            if (trial$overlap && repel) permitted <- permitted %||% option else {
+              found <- option
+              break
+            }
           }
-        } else if (length(near)) {
-          hit <- any(vapply(near, function(j)
-            abs(cy[k] - py[j]) < (height[k] + ph[j]) / 2 - 1e-9, logical(1)))
-          if (hit) {
-            status[k] <- "placed"
-            reason[k] <- "overlap_allowed"
-          }
+          first_failure <- first_failure %||% region
         }
+        if (!is.null(found)) break
       }
-      if (keep[k]) {
-        px <- c(px, cx[k]); py <- c(py, cy[k])
-        pw <- c(pw, width[k]); ph <- c(ph, height[k])
-      }
+      if (!is.null(found)) break
     }
-    if (!is.null(label_state)) {
-      label_state$placed[[bkey]] <- list(x = px, y = py, width = pw, height = ph)
+    found <- found %||% permitted
+    if (is.null(found)) {
+      reason[k] <- if (!repel && overlap_mode == "hide") "hidden_overlap" else
+        if (overflow_mode == "hide") "hidden_overflow" else "unplaced_report"
+      overflow[k] <- reason[k] != "hidden_overlap"
+      next
     }
-  }
-  fx <- range(frame$x, na.rm = TRUE); fy <- range(frame$y, na.rm = TRUE)
-  # On-feature labels check their feature box; adjacent labels check horizontal
-  # sequence-grid bounds here while canvas_text_bounds handles vertical clipping.
-  overflow <- if (is_on_feature) {
-    feat_over
-  } else {
-    (cx - width / 2 < fx[1L]) | (cx + width / 2 > fx[2L])
+    keep[k] <- TRUE
+    status[k] <- "placed"
+    reason[k] <- if (found$trial$overlap) "overlap_allowed" else NA_character_
+    selected[k] <- found$region
+    if (found$region != regions[1L]) fallback_reason[k] <- paste0(first_failure, "_unavailable")
+    fit_applied[k] <- found$variant$fit
+    df$label[k] <- found$variant$label
+    df$size[k] <- found$variant$size
+    df$x[k] <- found$trial$centre[1L] - found$delta[1L]
+    df$y[k] <- found$trial$centre[2L] - found$delta[2L]
+    cx[k] <- found$trial$centre[1L]; cy[k] <- found$trial$centre[2L]
+    width[k] <- found$wh[1L]; height[k] <- found$wh[2L]
+    rot_w_mm[k] <- found$dims[1L]; rot_h_mm[k] <- found$dims[2L]
+    measured[k] <- found$measured
+    if (!is.null(label_state)) label_state$placed[[bkey]] <- list(
+      x = c(occupied$x, cx[k]), y = c(occupied$y, cy[k]),
+      width = c(occupied$width, width[k]), height = c(occupied$height, height[k]),
+      allow = c(occupied$allow, if (repel) overflow_mode == "overlap" else overlap_mode == "allow"))
   }
   if (!is.null(label_state)) {
     diag_df <- data.frame(
       layer_id = layer$ggchord_layer_id %||% NA_character_,
       block = df$block,
       label = df$label,
-      x = df$x,
-      y = df$y,
+      x = ifelse(keep, df$x, NA_real_),
+      y = ifelse(keep, df$y, NA_real_),
       cx = cx,
       cy = cy,
       width = width,
       height = height,
       width_mm = rot_w_mm,
       height_mm = rot_h_mm,
-      measurement = if (measured) "device" else "estimated",
+      measurement = ifelse(measured, "device", "estimated"),
       status = ifelse(!keep, reason, status),
       overflow = overflow,
-      region = region_name,
+      region = ifelse(is.na(selected), regions[1L], selected),
       overflow_policy = overflow_mode,
       stringsAsFactors = FALSE
     )
     label_state$diagnostics[[length(label_state$diagnostics) + 1L]] <- diag_df
     pos_df <- data.frame(
       owner_layer = rep(layer$ggchord_layer_id %||% NA_character_, nrow(df)),
-      entity_id = as.character(input$feature_id[df$index] %||% df$label),
+      entity_id = as.character((source$feature_id %||% source$site_id %||% source$entity_id %||% input$feature_id %||% labels)[df$index]),
       placement_unit_id = paste0(layer$ggchord_layer_id %||% "label", ":", df$block, ":", df$index),
       request_id = paste0(layer$ggchord_layer_id %||% "label", ":", seq_len(nrow(df))),
-      source_members = I(as.list(df$index)),
+      source_members = I(lapply(df$index, function(i) {
+        members <- source$source_members[[i]] %||% source$record_key[i] %||%
+          source$.source_row[i] %||% matched[i]
+        unique(unlist(members, use.names = FALSE))
+      })),
+      source_anchor = I(anchors),
+      anchor_owner = rep(params$anchor_layer %||% NA_character_, nrow(df)),
       PANEL = rep(1L, nrow(df)),
       reference_id = df$seq_id,
-      display_instance = df$row_id,
-      selected_region = rep(region_name, nrow(df)),
+      display_instance = df$instance,
+      block = df$block,
+      position_priority = priority[df$index],
+      candidate_regions = I(rep(list(regions), nrow(df))),
+      selected_region = selected,
+      fallback_reason = fallback_reason,
+      fit_applied = fit_applied,
+      resolved_label_layout = I(rep(list(layout), nrow(df))),
       status = ifelse(keep, "placed", "unplaced"),
-      reason_code = ifelse(!is.na(reason), reason,
-        ifelse(keep & overflow & is_on_feature, "overflow_reported", NA_character_)),
-      display_anchor = I(lapply(seq_len(nrow(df)), function(k) c(x = df$anchor_x[k], y = df$anchor_y[k]))),
-      text_position = I(lapply(seq_len(nrow(df)), function(k) c(x = df$x[k], y = df$y[k], angle = ang[k]))),
+      reason_code = reason,
+      display_anchor = I(lapply(seq_len(nrow(df)), function(k) if (is.finite(df$anchor_x[k])) c(x = df$anchor_x[k], y = df$anchor_y[k]) else NULL)),
+      text_position = I(lapply(seq_len(nrow(df)), function(k) if (keep[k]) c(x = df$x[k], y = df$y[k], angle = ang[k]) else NULL)),
       stringsAsFactors = FALSE
     )
     label_state$positions[[length(label_state$positions) + 1L]] <- pos_df
@@ -941,9 +1213,10 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   args <- list(inherit.aes = FALSE, show.legend = layer$show.legend,
     na.rm = isTRUE(layer$geom_params$na.rm))
   for (key in c("colour", "alpha", "size")) {
-    q <- layer$ggchord_input_mapping[[key]]
+    q <- layer$ggchord_input_mapping[[key]] %||% if (isTRUE(layer$inherit.aes)) plot$mapping[[key]]
     fixed <- layer$aes_params[[key]]
-    if (key == "size" && params$label_size_fixed) fixed <- params$label_size
+    if (key == "size" && (params$label_size_fixed || is.null(params$size_source_values)))
+      fixed <- df$size
     if (!is.null(q) && is.null(fixed)) {
       mapping[[key]] <- q
     } else args[[key]] <- fixed %||% switch(key, colour = "#1A1A1A", size = params$label_size)
@@ -956,6 +1229,35 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   text <- input[df$index, , drop = FALSE]
   text[c("x", "y", "label")] <- df[c("x", "y", "label")]
   text_layer <- do.call(ggplot2::geom_text, c(list(data = text, mapping = mapping), args))
+  if ("size" %in% names(mapping) && !is.null(params$size_source_values)) {
+    # Train the user's scale and guide on the source values, but draw and
+    # export the exact physical sizes chosen by the placement solver.
+    columns <- tail(make.unique(c(names(text), ".ggchord_grid_size_input",
+      ".ggchord_grid_size_final")), 2L)
+    raw <- rep_len(params$size_source_values, nrow(input))
+    text[[columns[1L]]] <- raw[df$index]
+    text[[columns[2L]]] <- df$size
+    text_layer$data <- text
+    final <- columns[2L]
+    defaults <- ggplot2::GeomText$default_aes
+    defaults[[final]] <- new_quosure(NA_real_, emptyenv())
+    text_layer$mapping[[final]] <- new_quosure(call("I", sym(final)), baseenv())
+    text_layer$geom <- ggproto(NULL, ggplot2::GeomText, default_aes = defaults,
+      use_defaults = function(self, data, ...) {
+        data <- ggproto_parent(ggplot2::GeomText, self)$use_defaults(data, ...)
+        data$size <- as.numeric(data[[final]])
+        data[[final]] <- NULL
+        data
+      })
+    parent <- text_layer
+    raw_column <- columns[1L]
+    text_layer <- ggproto(NULL, parent, compute_aesthetics = function(self, data, plot) {
+      start <- self$computed_mapping
+      start$size <- new_quosure(sym(raw_column), emptyenv())
+      evaluation <- ggproto(NULL, self, computed_mapping = start)
+      ggproto_parent(parent, evaluation)$compute_aesthetics(data, plot)
+    })
+  }
   text_layer$ggchord_layer_id <- layer$ggchord_layer_id
   out_layers[[length(out_layers) + 1L]] <- text_layer
   out_layers
@@ -976,6 +1278,20 @@ ggchord_grid_project <- function(plot, space, metric) {
   label_state$placed <- list()
   label_state$diagnostics <- list()
   label_state$positions <- list()
+  feature_layers <- Filter(function(layer) (layer$ggchord_type %||% "") %in%
+    c("gene_poly", "restriction_site"), plot$layers)
+  label_state$features <- setNames(lapply(feature_layers, ggchord_grid_feature,
+    plot = plot, frame = frame, metric = metric),
+    vapply(feature_layers, function(layer) layer$ggchord_layer_id, character(1)))
+  label_layers <- which(vapply(plot$layers, function(layer)
+    identical(layer$ggchord_params$type, "domain_label"), logical(1)))
+  fixed <- vapply(plot$layers[label_layers], function(layer)
+    !inherits(layer$ggchord_params$label_layout, "LabelLayoutRepel"), logical(1))
+  labels <- list()
+  for (i in label_layers[order(!fixed)]) {
+    layer <- plot$layers[[i]]
+    labels[[layer$ggchord_layer_id]] <- ggchord_grid_label(layer, plot, frame, metric, label_state)
+  }
   plot$layers <- unlist(lapply(plot$layers, function(layer) {
     type <- layer$ggchord_type %||% ""
     if (type == "seq") return(list(ggplot2::geom_blank(data = data.frame(), inherit.aes = FALSE)))
@@ -985,9 +1301,9 @@ ggchord_grid_project <- function(plot, space, metric) {
     }
     if (type == "track") return(list(layer))
     if (type %in% c("gene_poly", "restriction_site"))
-      return(list(ggchord_grid_feature(layer, plot, frame, metric)))
+      return(list(label_state$features[[layer$ggchord_layer_id]]))
     if (identical(layer$ggchord_params$type, "domain_label"))
-      return(ggchord_grid_label(layer, plot, frame, metric, label_state = label_state))
+      return(labels[[layer$ggchord_layer_id]])
     if (!is.null(layer$ggchord_params$grid_arc_space))
       return(list(ggchord_grid_link_arcs(layer, plot, frame, metric)))
     if (type == "link") return(list(ggchord_project_grid_link(layer, plot, frame)))
@@ -1015,9 +1331,15 @@ ggchord_grid_project <- function(plot, space, metric) {
         consensus_index <<- consensus_index + 1L
         summary <- frame$consensus[consensus_index]
       }
+      visual <- layer$ggchord_grid_visual_source
+      keys <- if (!is.null(visual)) ggchord_grid_cell_key(data)
       data <- ggchord_grid_cells(data, frame, summary)
-      return(list(ggchord_grid_materialized_layer(layer, data,
-        mapping = ggchord_alignment_mappings(layer$mapping))))
+      out <- ggchord_grid_materialized_layer(layer, data,
+        mapping = ggchord_alignment_mappings(layer$mapping))
+      if (!is.null(visual))
+        out$ggchord_grid_visual_source <- ggchord_visual_rows(visual,
+          match(ggchord_grid_cell_key(data), keys))
+      return(list(out))
     }
     list(layer)
   }), recursive = FALSE)
@@ -1049,6 +1371,18 @@ ggchord_build_grid <- function(plot) {
   }
   domain <- plot$ggchord$grid_domain
   plot$ggchord$grid_axis <- ggchord_grid_wrapped_axis(plot)
+  label_layers <- Filter(function(layer) identical(layer$ggchord_params$type, "domain_label"),
+    plot$layers)
+  plot$ggchord$grid_label_inputs <- setNames(lapply(label_layers,
+    ggchord_grid_label_inputs, plot = plot),
+    vapply(label_layers, function(layer) layer$ggchord_layer_id, character(1)))
+  plot <- ggchord_prepare_site_size_scales(plot, grid_labels = plot$ggchord$grid_label_inputs)
+  for (layer in plot$layers) {
+    id <- layer$ggchord_layer_id %||% ""
+    prepared <- plot$ggchord$grid_label_inputs[[id]]
+    if (!is.null(prepared))
+      plot$ggchord$grid_label_inputs[[id]]$styles <- ggchord_label_styles(layer, prepared$input, plot)
+  }
   space <- ggchord_grid_spacing(plot)
   canvas <- ggchord_render_dimensions()
   canvas[!is.finite(canvas)] <- 160

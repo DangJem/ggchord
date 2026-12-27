@@ -67,7 +67,12 @@ A ggplot2 layer.
 }
 \description{
 Each row represents a sequence and each column one aligned position. A
-gap keeps its column. In \code{AC-G}, G lies in column 4 at source position 3.
+gap keeps its column. In \code{AC-G}, G lies in column 4 at local residue
+position 3. For an ordinary table, map \code{seq_id}, \code{pos} (display column),
+and \code{letter}; optional \code{source_pos} declares the original ungapped
+position. A position inferred from the displayed fragment has
+\code{source_scope = "fragment"}. Editing a prepared row's gap pattern
+without declaring new source positions also yields local fragment positions.
 \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} stores named aligned strings in a compact alignment object.
 \code{\link[=layout_grid]{layout_grid()}} wraps rows and \code{\link[=coord_grid]{coord_grid()}} sets cell proportions.
 Use \code{\link[=as_ggchord_grid]{as_ggchord_grid()}} to show unequal sequences without padding.

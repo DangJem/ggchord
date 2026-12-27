@@ -21,7 +21,10 @@ Read the provenance and changes of a data operation
 \details{
 Prepared records carry a stable \code{record_key}. For indexed tables,
 \code{metadata$evidence} returns source records in the current table order.
-Export this table separately when saving observations as CSV.
+Focused records retain their parent record and effective source window.
+A track's \code{metadata$output_input_rows} indexes the immediate operation
+input for each current row; missing observations have missing source
+identities. Export the evidence separately when saving observations as CSV.
 
 For link operation results, \code{lineage} follows the current rows
 while \code{changes} describes the recorded operation. If a summary combines

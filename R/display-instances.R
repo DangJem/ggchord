@@ -356,7 +356,7 @@ ggchord_check_reference_claim <- function(reference, claim, facet_fields, subset
 
 ggchord_reference_roles <- c("seq_id", "length", "seq_unit", "topology", "ring_id")
 
-ggchord_apply_seq_metadata <- function(ref, param, field, caller) {
+ggchord_apply_seq_metadata <- function(ref, param, field, caller, declared = FALSE) {
   if (is.null(param)) return(ref)
   ids <- ref$seq_id
   if (is.null(names(param))) {
@@ -368,33 +368,27 @@ ggchord_apply_seq_metadata <- function(ref, param, field, caller) {
     values <- unname(param[match(ids, names(param))])
   }
   existing <- ref[[field]]
-  if (field == "topology") {
-    conflict <- !is.na(values) & !is.na(existing) & existing != values
-    if (any(conflict))
-      ggchord_stop(caller, ": ", field, " parameter conflicts with declared reference ", field)
-    ref$topology[!is.na(values)] <- values[!is.na(values)]
-  } else {
-    ref[[field]][!is.na(values)] <- values[!is.na(values)]
-  }
+  if (field == "topology") declared <- TRUE
+  conflict <- rep_len(declared, length(ids)) & !is.na(values) & !is.na(existing) & existing != values
+  if (any(conflict))
+    ggchord_stop(caller, ": ", field, " parameter conflicts with declared reference ", field)
+  ref[[field]][!is.na(values)] <- values[!is.na(values)]
   ref
 }
 
-ggchord_reference_claim <- function(data, mapping, caller, topology = NULL, seq_unit = NULL) {
+ggchord_reference_claim <- function(data, mapping, caller, topology = NULL, seq_unit = NULL,
+    resolved = NULL) {
   if ("seq_ring" %in% names(mapping))
     ggchord_stop(caller, ": use ring_id instead of seq_ring")
   mapping <- ggchord_apply_canonical_mapping(mapping, data, "reference")
   ggchord_required_mapping(mapping, c("seq_id", "length"), caller)
-  claim <- ggchord_map_roles(data, mapping, ggchord_reference_roles, caller)
+  claim <- ggchord_map_roles(data, mapping, setdiff(ggchord_reference_roles, names(resolved)), caller)
+  claim[names(resolved)] <- resolved
   claim[setdiff(ggchord_reference_roles, names(mapping))] <- NULL
   explicit_unit <- "seq_unit" %in% names(mapping)
   out <- ggchord_reference_table(claim, caller)
-  if (!is.null(seq_unit) && explicit_unit) {
-    vals <- if (is.null(names(seq_unit))) rep(seq_unit, nrow(out)) else unname(seq_unit[match(out$seq_id, names(seq_unit))])
-    if (any(!is.na(vals) & out$seq_unit != vals))
-      ggchord_stop(caller, ": seq_unit parameter conflicts with declared reference seq_unit")
-  }
   out <- ggchord_apply_seq_metadata(out, topology, "topology", caller)
-  out <- ggchord_apply_seq_metadata(out, seq_unit, "seq_unit", caller)
+  out <- ggchord_apply_seq_metadata(out, seq_unit, "seq_unit", caller, declared = explicit_unit)
   out
 }
 
@@ -403,7 +397,16 @@ ggchord_resolve_reference <- function(plot) {
   data <- if (!is_waiver(plot$data)) plot$data
   global <- !is.null(data) && (all(c("seq_id", "length") %in% names(plot$mapping)) ||
     inherits(data, "ggchord_seq_df"))
-  reference <- if (global) ggchord_reference_claim(data, plot$mapping, "ggchord()")
+  global_mapping <- if (global) ggchord_apply_canonical_mapping(plot$mapping, data, "reference")
+  global_claim <- if (global) ggchord_reference_claim(data, global_mapping, "ggchord()")
+  reference <- global_claim
+  unit_declared <- if (global) rep("seq_unit" %in% names(global_mapping), nrow(reference)) else logical()
+  declared_by_parameter <- function(ref, param) {
+    if (is.null(param)) return(rep(FALSE, nrow(ref)))
+    if (is.null(names(param))) return(rep(!is.na(param), nrow(ref)))
+    !is.na(param[match(ref$seq_id, names(param))])
+  }
+  default_layers <- integer()
   facet <- plot$facet$params
   fields <- names(c(facet$facets, facet$rows, facet$cols))
   for (i in seq_along(plot$layers)) {
@@ -413,45 +416,69 @@ ggchord_resolve_reference <- function(plot) {
     mapping <- layer$ggchord_input_mapping %||% aes()
     l_topo <- layer$ggchord_params$seq_topology
     l_unit <- layer$ggchord_params$seq_unit
-    if (is.null(input) && !any(c("seq_id", "length") %in% names(mapping)) &&
-        !inherits(data, "ggchord_seq_df")) {
-      if (!is.null(reference)) {
-        reference <- ggchord_apply_seq_metadata(reference, l_topo, "topology", "geom_seq()")
-        reference <- ggchord_apply_seq_metadata(reference, l_unit, "seq_unit", "geom_seq()")
-      }
+    if (is.null(input) && !any(ggchord_reference_roles %in% names(mapping))) {
+      default_layers <- c(default_layers, i)
       next
     }
+    shared <- NULL
     if (isTRUE(layer$inherit.aes)) {
       for (key in setdiff(names(plot$mapping), names(mapping))) mapping[[key]] <- plot$mapping[[key]]
+      if (global && is.null(input)) {
+        # An inherited role on the same source uses the registered value.
+        # Local overrides and separately supplied observations get their own evaluation.
+        inherited <- setdiff(intersect(ggchord_reference_roles, names(global_mapping)),
+          names(layer$ggchord_input_mapping))
+        shared <- global_claim[inherited]
+      }
     }
-    if (is.function(input)) {
-      input <- input(data)
-      layer <- reconstruct_layer(layer, layer$data, layer$mapping)
-      layer$ggchord_input_data <- input
-      plot$layers[[i]] <- layer
-    }
-    claim <- ggchord_reference_claim(input %||% data, mapping, "geom_seq()",
-      topology = l_topo, seq_unit = l_unit)
-    # Materialize resolved reference roles onto this render-owned layer copy so
-    # downstream geometry/input resolution does not re-evaluate seq_id/length.
+    if (is.function(input)) input <- input(data)
+    input <- input %||% data
+    mapping <- ggchord_apply_canonical_mapping(mapping, input, "reference")
+    claim <- ggchord_reference_claim(input, mapping, "geom_seq()",
+      topology = l_topo, seq_unit = l_unit, resolved = shared)
+    claim_declared <- ("seq_unit" %in% names(mapping)) | declared_by_parameter(claim, l_unit)
+    # Keep the source mask intact. Only the resolved reference roles are
+    # carried to downstream mapping on the render-owned copy.
     resolved_layer <- reconstruct_layer(layer, layer$data, layer$mapping)
-    resolved_layer$ggchord_input_data <- claim
-    rmap <- resolved_layer$ggchord_input_mapping %||% aes()
-    for (rk in intersect(ggchord_reference_roles, names(mapping))) {
-      rmap[[rk]] <- rlang::new_quosure(rlang::sym(rk), emptyenv())
-    }
-    resolved_layer$ggchord_input_mapping <- rmap
+    resolved_layer$ggchord_input_data <- input
+    resolved_layer$ggchord_params$reference_roles <- claim[intersect(ggchord_reference_roles, names(claim))]
     plot$layers[[i]] <- resolved_layer
     if (is.null(reference)) {
       reference <- claim
+      unit_declared <- claim_declared
     } else {
       if (!is.null(l_topo)) reference <- ggchord_apply_seq_metadata(reference, l_topo, "topology", "geom_seq()")
-      if (!is.null(l_unit)) reference <- ggchord_apply_seq_metadata(reference, l_unit, "seq_unit", "geom_seq()")
-      ggchord_check_reference_claim(reference, claim, fields, global, "geom_seq()")
+      if (!is.null(l_unit)) reference <- ggchord_apply_seq_metadata(reference, l_unit, "seq_unit", "geom_seq()",
+        declared = unit_declared)
+      at <- ggchord_check_reference_claim(reference, claim, fields, global, "geom_seq()")
+      unit_declared[at] <- unit_declared[at] | claim_declared
     }
   }
   if (is.null(reference)) ggchord_stop(
     "ggchord(): supply a complete reference in ggchord(data = ...) or geom_seq(data = ...)")
+  for (i in default_layers) {
+    layer <- plot$layers[[i]]
+    params <- layer$ggchord_params
+    reference <- ggchord_apply_seq_metadata(reference, params$seq_topology, "topology", "geom_seq()")
+    reference <- ggchord_apply_seq_metadata(reference, params$seq_unit, "seq_unit", "geom_seq()",
+      declared = unit_declared)
+    unit_declared <- unit_declared | declared_by_parameter(reference, params$seq_unit)
+  }
+  for (i in seq_along(plot$layers)) {
+    layer <- plot$layers[[i]]
+    if (!identical(layer$ggchord_params$type, "seq")) next
+    copy <- reconstruct_layer(layer, layer$data, layer$mapping)
+    if (i %in% default_layers && global) {
+      copy$ggchord_input_data <- data
+      copy$ggchord_params$reference_roles <- reference[intersect(ggchord_reference_roles, names(reference))]
+    } else if (!is.null(copy$ggchord_params$reference_roles)) {
+      roles <- copy$ggchord_params$reference_roles
+      at <- match(roles$seq_id, reference$seq_id)
+      roles[c("seq_unit", "topology")] <- reference[at, c("seq_unit", "topology"), drop = FALSE]
+      copy$ggchord_params$reference_roles <- roles
+    }
+    plot$layers[[i]] <- copy
+  }
   # Reference row order is retained for group declaration defaults.
   rownames(reference) <- NULL
   plot$ggchord$reference_table <- reference

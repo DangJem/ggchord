@@ -353,7 +353,8 @@ geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity", posi
 #' @inheritParams geom_site_label
 #' @param anchor Select the first known member with auto, or start, center or
 #'   end of a recognition interval.
-#' @return A label layer with one default request per visible event.
+#' @return A label layer with one default request per visible cleavage event.
+#'   Automatic requests omit events with no known member.
 #' @examples
 #' refs <- data.frame(chr = "A", n = 100)
 #' events <- data.frame(chr = "A", a = 25, b = 29, enzyme = "E")
@@ -396,12 +397,13 @@ ggchord_identity_sizes <- function(value, n) {
 
 # Site and label dimensions enter geometry before ggplot2 draws the marks. Train
 # each participating size domain once across its layers, before faceting.
-ggchord_prepare_site_size_scales <- function(plot) {
+ggchord_prepare_site_size_scales <- function(plot, grid_labels = NULL) {
   layers <- plot$layers
   mapping <- lapply(layers, function(layer) {
     if (!is.null(layer$aes_params$size)) return(NULL)
     if (!is.null(layer$ggchord_type))
-      return(ggchord_start_mapping(layer$ggchord_input_mapping$size))
+      return(ggchord_start_mapping(layer$ggchord_input_mapping$size %||%
+        if (!is.null(grid_labels) && isTRUE(layer$inherit.aes)) plot$mapping$size))
     if (!"size" %in% layer$geom$aesthetics()) return(NULL)
     ggchord_start_mapping(layer$mapping$size %||% if (isTRUE(layer$inherit.aes)) plot$mapping$size)
   })
@@ -421,16 +423,31 @@ ggchord_prepare_site_size_scales <- function(plot) {
   for (domain in domains) {
     owners <- intersect(physical, domain$selected)
     if (!length(owners)) next
-    values <- lapply(domain$selected[lengths(mapping[domain$selected]) > 0L], function(i) {
+    selected <- domain$selected[lengths(mapping[domain$selected]) > 0L]
+    values <- lapply(selected, function(i) {
       layer <- layers[[i]]
-      data <- if (is.null(layer$ggchord_type)) layer$layer_data(plot$data) else
-        ggchord_resolve_layer_input(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
+      prepared <- grid_labels[[layer$ggchord_layer_id %||% ""]]
+      data <- if (!is.null(prepared)) prepared$input else if (is.null(layer$ggchord_type))
+        layer$layer_data(plot$data) else
+        ggchord_resolve_layer_input(layer, if (!is.null(grid_labels) &&
+          !ggchord_reference_layer(layer$ggchord_params$type %||% "", layer$ggchord_params$label_kind))
+          plot$ggchord_alignment else ggchord_layer_fallback(layer, plot$ggchord$data))
       if (!NROW(data)) return(NULL)
-      cached <- ggchord_visual_value(layer$ggchord_params$visual_source, "size",
+      visual <- layer$ggchord_grid_visual_source %||% layer$ggchord_params$visual_source
+      cached <- ggchord_visual_value(visual, "size",
         mapping[[i]], data, seq_len(nrow(data)))
       if (!is.null(cached)) return(cached[[1L]])
       ggchord_eval_input_mapping("size", mapping[[i]], data, ggchord_layer_input_context(layer))
     })
+    for (i in owners) {
+      id <- layers[[i]]$ggchord_layer_id %||% ""
+      if (!is.null(grid_labels[[id]])) {
+        layer <- plot$layers[[i]]
+        copy <- reconstruct_layer(layer, layer$data, layer$mapping)
+        copy$ggchord_params$size_source_values <- values[[match(i, selected)]]
+        plot$layers[[i]] <- copy
+      }
+    }
     values <- Filter(function(x) length(x) && !inherits(x, "AsIs"), values)
     if (!length(values)) next
     # Use ggplot2's active theme and default palette, which can be deferred

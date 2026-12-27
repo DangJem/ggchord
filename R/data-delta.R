@@ -9,6 +9,9 @@ ggchord_delta_source <- function(text, caller) {
     value <- trimws(text[line])
     if (!nzchar(value)) next
     fields <- strsplit(value, '[[:space:]]+')[[1L]]
+    if (!is.null(active) && (startsWith(value, '>') || length(fields) == 7L))
+      ggchord_stop(caller, ': unterminated delta edit script for alignment at line ',
+        alignments[[active]]$alignment_line, '; expected terminating 0 before line ', line)
     if (startsWith(value, '>')) {
       if (length(fields) != 4L) ggchord_stop(caller, ': malformed delta sequence header at line ', line)
       current <- list(seq_id2 = substring(fields[1L], 2L), seq_id = fields[2L],
@@ -31,6 +34,9 @@ ggchord_delta_source <- function(text, caller) {
       if (number == 0) active <- NULL
     } else ggchord_stop(caller, ': malformed delta data at line ', line)
   }
+  if (!is.null(active))
+    ggchord_stop(caller, ': unterminated delta edit script for alignment at line ',
+      alignments[[active]]$alignment_line, '; expected terminating 0 before end of file')
   list(mode = text[2L], original_preamble = text[1L], headers = headers, alignments = alignments)
 }
 
@@ -38,7 +44,9 @@ ggchord_delta_source <- function(text, caller) {
 #'
 #' Decode ranges with an already installed show-coords executable.
 #' Retain source blocks, the delta edit script and original position
-#' evidence. PROmer locations remain in bp and its reported identity
+#' evidence. Every alignment must include a zero-terminated delta edit script;
+#' incomplete scripts are rejected before invoking the decoder. PROmer
+#' locations remain in bp and its reported identity
 #' continues to describe a protein alignment.
 #'
 #' @param file Local delta paths.

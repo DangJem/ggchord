@@ -133,7 +133,10 @@ ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NU
 #'
 #' @details Prepared records carry a stable `record_key`. For indexed tables,
 #'   `metadata$evidence` returns source records in the current table order.
-#'   Export this table separately when saving observations as CSV.
+#'   Focused records retain their parent record and effective source window.
+#'   A track's `metadata$output_input_rows` indexes the immediate operation
+#'   input for each current row; missing observations have missing source
+#'   identities. Export the evidence separately when saving observations as CSV.
 #' @param x A ggchord data table or collection.
 #' @param sections Named report sections to select. NULL returns all sections.
 #' @return A report with section-level availability, operation, inputs,
@@ -205,6 +208,18 @@ data_report <- function(x, sections = NULL) {
       result$lineage <- data.frame(output_row = seq_len(nrow(x)), x[fields], check.names = FALSE)
     }
   }
+  keyed <- is.data.frame(x) && !is.null(x[["record_key"]])
+  if (keyed) {
+    if ("metadata" %in% requested) {
+      result$metadata$evidence <- ggchord_evidence_rows(x)
+    } else if ("lineage" %in% requested) {
+      ggchord_evidence_indices(x)
+    }
+    result$lineage <- ggchord_lineage_rows(result$lineage, x$record_key)
+    if ("metadata" %in% requested && identical(result$operation, "focus_ggchord_track")) {
+      result$metadata$output_input_rows <- result$lineage$input_row
+    }
+  }
   # Source row indices and segments follow the current annotation rows.
   location <- attr(x, "ggchord_annotation_location", exact = TRUE)
   # A raw search subset carries its input-row selection. Converted annotation
@@ -216,26 +231,22 @@ data_report <- function(x, sections = NULL) {
       all(c("seq_id", ggchord_annotation_coordinates(location)) %in% names(x)) &&
       (need_lineage || need_segments)) {
     identity <- ggchord_annotation_identity(x, location, caller = "data_report()")
-    if (need_lineage) result$lineage <- ggchord_annotation_lineage(x, identity)
+    if (need_lineage) {
+      annotation <- ggchord_annotation_lineage(x, identity)
+      if (identical(result$operation, "focus_ggchord_track")) {
+        annotation$output_row <- result$lineage$output_row
+        annotation$input_row <- result$lineage$input_row
+      }
+      result$lineage <- annotation
+    }
     if (need_segments) result$metadata$segments <- ggchord_annotation_segment_index(x, identity)
   }
-  if (is.data.frame(x) && !is.null(x[["record_key"]])) {
-    if ("metadata" %in% requested) result$metadata$evidence <- ggchord_evidence_rows(x)
+  if (keyed) {
     if ("lineage" %in% requested) {
       if (is.null(result$lineage)) {
         result$lineage <- data.frame(record_key = x$record_key)
-      } else if (is.data.frame(result$lineage) && "record_key" %in% names(result$lineage)) {
-        pos <- match(x$record_key, result$lineage$record_key)
-        if (any(!is.na(pos)) || (length(pos) && all(is.na(x$record_key)))) {
-          result$lineage <- result$lineage[pos, , drop = FALSE]
-          if ("output_row" %in% names(result$lineage))
-            result$lineage$output_row <- seq_len(nrow(result$lineage))
-          rownames(result$lineage) <- NULL
-        } else if (!length(pos)) {
-          result$lineage <- result$lineage[0L, , drop = FALSE]
-          rownames(result$lineage) <- NULL
-        }
-      } else if (is.data.frame(result$lineage) && nrow(result$lineage) == nrow(x)) {
+      } else if (is.data.frame(result$lineage) && !"record_key" %in% names(result$lineage) &&
+          nrow(result$lineage) == nrow(x)) {
         result$lineage$record_key <- x$record_key
       }
     }

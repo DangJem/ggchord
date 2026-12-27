@@ -29,7 +29,9 @@ source/decoder report.
 \description{
 Decode ranges with an already installed show-coords executable.
 Retain source blocks, the delta edit script and original position
-evidence. PROmer locations remain in bp and its reported identity
+evidence. Every alignment must include a zero-terminated delta edit script;
+incomplete scripts are rejected before invoking the decoder. PROmer
+locations remain in bp and its reported identity
 continues to describe a protein alignment.
 }
 \examples{

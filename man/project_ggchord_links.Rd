@@ -32,13 +32,19 @@ alignments require explicit per-column alignment information and cannot be
 projected by this endpoint-only helper.
 Any supplied \code{seq_unit} or \code{seq_unit2} must be
 \code{"aa"} for the input protein coordinates.
+Relative direction in the input describes the protein coordinates. This
+helper supports forward residue correspondence (\code{same}, \code{forward}, \code{+},
+or \code{1}, or no explicit direction evidence). Reverse correspondence and
+invalid direction codes are rejected. The returned genomic \code{direction}
+is determined by the CDS strands, with the original \code{direction}, when
+supplied, retained as \code{source_direction}.
 }
 \examples{
 coding <- data.frame(feature_id=c("ca","cb"), seq_id=c("A","B"),
   start=c(1,10), end=c(9,18), strand=c("+","-"), phase=0)
 cds <- build_ggchord_cds(coding, genetic_code=11)
 protein_links <- data.frame(feature_id = "ca", feature_id2 = "cb",
-  start=1, end=3, start2=1, end2=3)
+  start=1, end=3, start2=1, end2=3, direction="same")
 project_ggchord_links(protein_links, cds, ungapped=TRUE)
 }
 \seealso{

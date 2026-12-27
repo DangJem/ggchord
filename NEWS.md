@@ -182,6 +182,47 @@
   (`639.01 MB`), `L60` `1.103 s` (`430.46 MB`), `P60` `0.461 s` (`146.40 MB`),
   and `G100/G300/G600` builds `0.224 / 0.505 / 0.926 s`.
 
+## Round 4 independent audit corrections
+
+- Preserve the original reference-layer input and its visual mapping mask
+  while reusing resolved reference roles. Inherited global reference roles
+  evaluate once per render; conflicting explicit sequence units across
+  layers are rejected and mapped reference metadata follows the registered
+  reference.
+- Evaluate link-stat source aesthetics on the original observation mask
+  (including dynamic column access and environment expressions), retaining
+  computed statistic fields separately from facet membership and later
+  aesthetic stages.
+- Track focus records using the original parent observation and effective
+  source window, including both windows for links. Ordinary tracks assign
+  parent identity before window expansion; keyed subsetting keeps lineage and
+  immediate input-row mapping aligned without fabricating source rows for NA
+  placeholders.
+- Grid remapping that changes the gap pattern without an explicit new source
+  coordinate invalidates the affected row's source registration and uses
+  local fragment coordinates. Unchanged rows retain their verified source
+  positions. Full linear source strings determine the full reference length,
+  and conflicting sequences for one source accession are rejected.
+- Grid character exports retain original layer source data, normalized
+  mapped cells, separate computed summaries and observed residue geometry
+  with view identity. Source visual mappings retain their original columns.
+- Grid label placement searches valid regions using measured rotated
+  footprints, supports declared adjacent fallback and fitting, and retains
+  source anchors, block identities and placement reasons. Rotated text
+  reserves physical space on the relevant rows, and fixed layer occupancy
+  participates in automatic placement. Mapped text sizes are resolved
+  against their scale before measuring and placing the actual drawn text.
+- Validate the relative direction of protein residue correspondences in
+  protein coordinates before projecting them to the genomic CDS strands.
+  Forward direction aliases are consistent, and unsupported reverse
+  correspondence or invalid direction codes are rejected.
+- For restriction sites, each cleavage pair uses its first known boundary
+  and a single distinct-position count per enzyme and complete reference.
+  Unrelated four-cut enzymes cannot alter another enzyme's count.
+  Automatic cut labels skip events with no known cleavage member.
+- Reject incomplete DELTA edit scripts before decoding, including a missing
+  terminating zero at end of file or before the next alignment or header.
+
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
 - Unify aesthetics, positional shorthands, and layer/coordinate parameters across

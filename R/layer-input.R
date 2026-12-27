@@ -602,7 +602,14 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     data <- cached$data
   } else {
     controls <- ggchord_position_input_mappings(lyr, mapping, data)
-    data <- ggchord_map_roles(input, mapping, roles, ggchord_layer_input_context(lyr))
+    reference_roles <- if (identical(type, "seq") && !isTRUE(lyr$ggchord_params$instance_input))
+      lyr$ggchord_params$reference_roles
+    data <- ggchord_map_roles(input, mapping, setdiff(roles, names(reference_roles)),
+      ggchord_layer_input_context(lyr))
+    if (!is.null(reference_roles)) {
+      data[intersect(setdiff(ggchord_reference_roles, names(reference_roles)), names(data))] <- NULL
+      data[names(reference_roles)] <- reference_roles
+    }
     if (!is.null(role_cache)) {
       role_cache$entry <- list(
         input = input, mapping = mapping, roles = roles,

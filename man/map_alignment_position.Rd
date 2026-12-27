@@ -24,8 +24,12 @@ row_id/column, according to from.}
 }
 \value{
 A correspondence table retaining all matching rows, query IDs and
-explicit reasons for gaps and missing positions. For focused data it
-includes the original \code{alignment_row}, \code{locus_id} and \code{local_position}.
+explicit reasons for gaps and missing positions. When available,
+\code{source_scope} distinguishes full-source coordinates from local fragment
+positions, and \code{source_verified} records character verification. Changing
+the gap pattern without declaring new \code{source_pos} values invalidates the
+source registration of affected rows. For focused data it includes the
+original \code{alignment_row}, \code{locus_id} and \code{local_position}.
 }
 \description{
 Look up exact source positions and alignment columns

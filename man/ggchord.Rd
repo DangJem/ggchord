@@ -10,8 +10,11 @@ ggchord(data = NULL, mapping = aes(), ...)
 \item{data}{The default table for the plot, validated at build time
 according to the final coordinate system. Map both \code{seq_id} and \code{length}
 to register a reference, or use an independent \code{\link[=geom_seq]{geom_seq()}} layer
-when this table contains observations. With \code{\link[=coord_grid]{coord_grid()}}, map the
-source, row, column, position, letter and alphabet of each cell.
+when this table contains observations. With \code{\link[=coord_grid]{coord_grid()}}, map
+\code{seq_id}, \code{pos} (display column), and \code{letter}. Use \code{instance_id}
+for additional rows of the same sequence and \code{source_pos} to declare
+original ungapped positions separately. Supply \code{alphabet} as a layer
+parameter or in a prepared character table.
 \code{ggplot2::add_gg(p, table)} replaces the default table and preserves
 explicit layer tables.}
 

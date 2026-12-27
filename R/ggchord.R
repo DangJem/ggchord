@@ -56,8 +56,11 @@ globalVariables(c(
 #' @param data The default table for the plot, validated at build time
 #'   according to the final coordinate system. Map both `seq_id` and `length`
 #'   to register a reference, or use an independent [geom_seq()] layer
-#'   when this table contains observations. With [coord_grid()], map the
-#'   source, row, column, position, letter and alphabet of each cell.
+#'   when this table contains observations. With [coord_grid()], map
+#'   `seq_id`, `pos` (display column), and `letter`. Use `instance_id`
+#'   for additional rows of the same sequence and `source_pos` to declare
+#'   original ungapped positions separately. Supply `alphabet` as a layer
+#'   parameter or in a prepared character table.
 #'   `ggplot2::add_gg(p, table)` replaces the default table and preserves
 #'   explicit layer tables.
 #' @param mapping Default aesthetic mapping, constructed with [aes()] using named roles.

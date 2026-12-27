@@ -4,7 +4,9 @@
 #' Local references use the window IDs. Points are retained only when they
 #' are present in the window. Signals keep their original values and
 #' measurement units. Earliest source coordinates are available through
-#' the source columns and [data_report()].
+#' the source columns and [data_report()]. Each derived record is identified
+#' by its parent and effective source window, independently of the order
+#' or presence of other windows.
 #' A declared coordinate unit must agree with the observation's reference.
 #' With segmented interval input, segments are cropped and translated to each
 #' window along with the parent interval. A parent with supplied segments is
@@ -39,6 +41,7 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
   caller <- "focus_ggchord_track()"
   seq_data <- as_ggchord_seq(seq_data)
   if (!is.data.frame(data)) ggchord_stop(caller, ": data must be a data.frame")
+  data <- ggchord_focus_source_records(data, "focus_ggchord_track")
   source_ev <- attr(data, "ggchord_evidence", exact = TRUE)
   coords <- if (kind == "point") "pos" else c("start", "end")
   ggchord_require_columns(data, c("seq_id", coords), caller)
@@ -87,7 +90,8 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
   }
   # Row binding can reconstruct dimnames, POSIXlt fields and subclass
   # attributes. Keep those input methods when gathering structured metadata.
-  standard_attributes <- c("names", "row.names", "class", "groups", "ggchord_track_focus", "ggchord_data_report")
+  standard_attributes <- c("names", "row.names", "class", "groups", "ggchord_track_focus",
+    "ggchord_data_report", "ggchord_evidence")
   bind_rows <- length(lineage) > 1L && (
     !all(names(attributes(data)) %in% standard_attributes) ||
     any(vapply(data, function(x) !is.null(dim(x)) || inherits(x, "POSIXlt"), logical(1)))
@@ -120,7 +124,7 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
   }
   rownames(out) <- NULL
   attr(out, "ggchord_track_focus") <- list(kind = kind, input_rows = nrow(data),
-    output_input_rows = lineage, omitted_rows = setdiff(seq_len(nrow(data)), lineage),
+    omitted_rows = setdiff(seq_len(nrow(data)), lineage),
     windows = windows, source_focus = attr(data, "ggchord_track_focus"))
   out$source_seq_id <- out[[".source_seq_id"]] %||% character()
   if (kind == "point") out$source_position <- out[[".source_pos"]] %||% numeric()
@@ -129,8 +133,8 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
     out$source_end <- out[[".source_end"]] %||% numeric()
   }
   out <- ggchord_mark_table(out, if (kind == "interval") "interval_signal" else "point_signal")
-  out <- ggchord_record_table(out, "focus_ggchord_track",
-    source_evidence = source_ev, always_derive = TRUE)
+  out <- ggchord_focus_record_table(out, "focus_ggchord_track",
+    ggchord_focus_window_records(seq_data, windows), source_evidence = source_ev)
   ggchord_attach_data_report(out, "focus_ggchord_track", inputs = data_report(data),
     lineage = data.frame(output_row = seq_along(lineage), input_row = lineage,
       record_key = out$record_key, stringsAsFactors = FALSE),

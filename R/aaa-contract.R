@@ -165,6 +165,20 @@ ggchord_preserve_table_class <- function(out, source) {
   out
 }
 
+# A keyed column projection still supports provenance queries. It no longer
+# claims the complete canonical role when required columns are projected out.
+ggchord_partial_table_class <- function(out) {
+  if (!"record_key" %in% names(out)) return(out)
+  roles <- names(ggchord_canonical_classes)[ggchord_canonical_classes %in% class(out)]
+  complete <- vapply(roles, function(role) {
+    all(ggchord_schema[[role]]$required %in% names(out))
+  }, logical(1))
+  if (length(roles) && !any(complete)) {
+    class(out) <- setdiff(class(out), unname(ggchord_canonical_classes[roles]))
+  }
+  out
+}
+
 ggchord_trim_table_attributes <- function(out, template) {
   if (!is.data.frame(out)) return(out)
   ev <- attr(template, "ggchord_evidence", exact = TRUE)
@@ -193,33 +207,22 @@ ggchord_trim_table_attributes <- function(out, template) {
     rownames(trimmed) <- NULL
     attr(out, "ggchord_evidence") <- trimmed
   }
-  if (is.list(rep_attr) && is.data.frame(rep_attr$lineage)) {
-    lin <- rep_attr$lineage
-    if ("record_key" %in% names(lin) && "record_key" %in% names(out)) {
-      pos <- match(out$record_key, lin$record_key)
-      if (any(!is.na(pos)) || (length(pos) && all(is.na(out$record_key)))) {
-        lin <- lin[pos, , drop = FALSE]
-        if ("output_row" %in% names(lin)) lin$output_row <- seq_len(nrow(lin))
-        rownames(lin) <- NULL
-        rep_attr$lineage <- lin
-      } else if (!length(pos)) {
-        lin <- lin[0L, , drop = FALSE]
-        rownames(lin) <- NULL
-        rep_attr$lineage <- lin
-      }
+  if (is.list(rep_attr)) {
+    if ("record_key" %in% names(out)) {
+      rep_attr$lineage <- ggchord_lineage_rows(rep_attr$lineage, out$record_key)
+    }
+    if (identical(rep_attr$operation, "focus_ggchord_track")) {
+      rep_attr$metadata$output_input_rows <- NULL
     }
     attr(out, "ggchord_data_report") <- rep_attr
-  } else if (is.list(rep_attr)) {
-    attr(out, "ggchord_data_report") <- rep_attr
   }
-  out
+  ggchord_partial_table_class(out)
 }
 
 ggchord_dplyr_reconstruct <- function(data, template) {
-  out <- ggchord_trim_table_attributes(data, template)
-  if (is.data.frame(out) && "record_key" %in% names(out))
-    out <- ggchord_preserve_table_class(out, template)
-  out
+  if (is.data.frame(data) && "record_key" %in% names(data))
+    data <- ggchord_preserve_table_class(data, template)
+  ggchord_trim_table_attributes(data, template)
 }
 
 #' @export
@@ -238,5 +241,5 @@ ggchord_dplyr_reconstruct <- function(data, template) {
     attr(out, "ggchord_evidence") <- NULL
     attr(out, "ggchord_data_report") <- NULL
   }
-  out
+  ggchord_partial_table_class(out)
 }

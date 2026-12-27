@@ -60,7 +60,8 @@ end of a recognition interval.}
 \item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
 }
 \value{
-A label layer with one default request per visible event.
+A label layer with one default request per visible cleavage event.
+Automatic requests omit events with no known member.
 }
 \description{
 Label cleavage events
