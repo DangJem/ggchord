@@ -1,6 +1,6 @@
 <!-- Generated from website/readme-template.md and website/readme-text.json. -->
 <p align="center">
-  <img src="man/figures/logo.png" alt="ggchord" width="280">
+  <img src="man/figures/logo.png" alt="ggchord" width="420">
 </p>
 
 🌐 **{{language-switch}}** · [English](README.md) · [现代汉语](README-Hans.md)
