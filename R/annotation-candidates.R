@@ -1798,25 +1798,39 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
   }
   resources$outer_seeds <- ggchord_label_outer_seeds(requests, layout, resources)
   resources$leaders <- data.frame(x0 = numeric(), y0 = numeric(), x1 = numeric(), y1 = numeric())
-  solve <- function(sequence) {
+  solve <- function(sequence, previous = NULL) {
     fixed <- resources
     occupied <- ggchord_text_boxes(data.frame())
     chosen <- vector("list", length(requests))
-    for (i in sequence) {
+    # A priority retry changes only the suffix of the greedy order. The
+    # original prefix has the same resources, leaders and occupied labels;
+    # restore those choices without repeating their candidate searches.
+    # Gap retries have their own witness cache and keep its existing path.
+    prefix <- 0L
+    if (!is.null(previous) && is.null(gap_cache)) {
+      changed <- which(sequence != order)
+      prefix <- if (length(changed)) changed[1L] - 1L else length(sequence)
+    }
+    for (step in seq_along(sequence)) {
+      i <- sequence[step]
       request <- requests[[i]]
-      candidate <- NULL
-      if (!is.null(gap_cache)) candidate <- ggchord_label_reuse_pick(
-        request, layout, fixed, occupied, gap_cache$picks[[ids[i]]])
-      if (is.null(candidate)) {
-        witness <- if (!is.null(gap_cache)) new.env(parent = emptyenv())
-        candidate <- ggchord_label_pick(request, layout, fixed, occupied, witness = witness)
-        if (isTRUE(witness$first)) gap_cache$picks[[ids[i]]] <- list(
-          inputs = ggchord_label_pick_inputs(request, layout, fixed), winner = candidate)
-      }
-      if (is.null(candidate$row) && "inside" %in% request$regions &&
-          is.finite(ggchord_label_inner_depth(request, sqrt(sum(request$display^2))))) {
-        request$allow_deep_inside <- TRUE
-        candidate <- ggchord_label_pick(request, layout, fixed, occupied)
+      if (step <= prefix) {
+        candidate <- previous[[i]]
+      } else {
+        candidate <- NULL
+        if (!is.null(gap_cache)) candidate <- ggchord_label_reuse_pick(
+          request, layout, fixed, occupied, gap_cache$picks[[ids[i]]])
+        if (is.null(candidate)) {
+          witness <- if (!is.null(gap_cache)) new.env(parent = emptyenv())
+          candidate <- ggchord_label_pick(request, layout, fixed, occupied, witness = witness)
+          if (isTRUE(witness$first)) gap_cache$picks[[ids[i]]] <- list(
+            inputs = ggchord_label_pick_inputs(request, layout, fixed), winner = candidate)
+        }
+        if (is.null(candidate$row) && "inside" %in% request$regions &&
+            is.finite(ggchord_label_inner_depth(request, sqrt(sum(request$display^2))))) {
+          request$allow_deep_inside <- TRUE
+          candidate <- ggchord_label_pick(request, layout, fixed, occupied)
+        }
       }
       chosen[[i]] <- candidate
       if (NROW(candidate$route)) fixed$leaders <- rbind(fixed$leaders, candidate$route)
@@ -1853,6 +1867,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     seeded_outside <- outside
     choices <- solve(order)
   }
+  greedy <- choices
   choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
   refine_again <- FALSE
   unplaced <- which(vapply(choices, function(x) is.null(x$row), logical(1)))
@@ -1873,7 +1888,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     if (length(peers) < 2L || order[peers[1L]] == i) next
     sequence <- order
     sequence[peers] <- c(i, setdiff(order[peers], i))
-    trial <- solve(sequence)
+    trial <- solve(sequence, greedy)
     value <- utility(trial)
     change <- which(value != score)[1L]
     if (!is.na(change) && value[change] > score[change]) {

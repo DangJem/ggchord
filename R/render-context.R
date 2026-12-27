@@ -201,8 +201,19 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   source <- attr(built, "ggchord_source_plot")
   if (is.null(source)) source <- built$plot
   physical <- isTRUE(force) || !is.null(source$ggchord$layout_policy) || ggchord_physical_requested(source)
+  # The native sequence coordinates size a FacetNull panel by its trained
+  # ranges, aspect and table units. In addition to circular layouts, skip
+  # the intermediate construction of label and leader grobs on these paths.
+  # A small body-only plot may be cheaper to draw than to assemble another
+  # frame table, so keep its ordinary measurement path.
+  has_domain_labels <- any(vapply(built$plot$layers, function(layer)
+    identical(layer$ggchord_type, "domain_label") && NROW(layer$data) > 0L,
+    logical(1)))
+  label_frame <- has_domain_labels && class(source$coordinates)[1L] %in%
+    c("CoordChord", "CoordCollinear", "CoordSpokes", "CoordSankey")
   frame_only <- physical && dev.cur() > 1L && identical(class(source$facet)[1L], "FacetNull") &&
-    isTRUE(source$coordinates$ggchord_circular) && is.null(source$ggchord$layout_policy) &&
+    (isTRUE(source$coordinates$ggchord_circular) || label_frame) &&
+    is.null(source$ggchord$layout_policy) &&
     all(vapply(source$layers, function(layer)
       !is.null(layer$ggchord_type) && is.null(layer$ggchord_params$native_geom), logical(1)))
   table_context <- ggchord_render_context()

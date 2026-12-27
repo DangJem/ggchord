@@ -284,13 +284,33 @@ ggchord_body_display_runs <- function(unit, ref) {
   rows
 }
 
-ggchord_body_native_contours <- function(unit, center, ref) {
+ggchord_body_native_contours <- function(unit, center, ref, cache_trial = TRUE) {
   key <- sprintf("%.17g", center)
   if (exists(key, envir = unit$contour_cache, inherits = FALSE))
     return(unit$contour_cache[[key]])
   layout <- ref$layout
   id <- unit$sid
   sequence <- layout$sequence_reference
+  linear <- unit$contour_cache$linear_outline
+  if (!is.null(linear)) {
+    normal <- unname(sequence$y[id]) + center * ref$metric
+    # Reconstruct each vertex with the same operations as the drawing path.
+    # Ordinary linear contours differ only in their normal translation.
+    output <- lapply(linear, function(part) {
+      xy <- if (isTRUE(part$point)) {
+        cbind(part$angle, normal + part$radius)
+      } else {
+        xy <- cbind(x = part$angle, y = normal + part$radius - 1)
+        attr(xy, "part") <- part$part
+        attr(xy, "paint") <- part$paint
+        xy
+      }
+      list(xy = xy, closed = nrow(xy) > 2L && !identical(part$paint, "path"),
+        stroke = part$stroke)
+    })
+    if (cache_trial) unit$contour_cache[[key]] <- output
+    return(output)
+  }
   lens <- sequence$lens
   curve <- sequence$refs[[id]]
   circular <- isTRUE(layout$circular)
@@ -299,6 +319,10 @@ ggchord_body_native_contours <- function(unit, center, ref) {
   rows <- ggchord_body_display_runs(unit, ref)
   stroke <- max(unit$data$.position_outline_mm %||% 0)
   output <- list()
+  # Midpoint/stem symbols can change with their distance from the backbone.
+  # Retain their existing per-centre generation, including mixed units.
+  linear <- if (isTRUE(layout$collinear) &&
+      !any(rows$.feature_shape %in% ggchord_midpoint_shapes)) list()
   for (i in seq_len(nrow(rows))) {
     gene <- rows[i, , drop = FALSE]
     strand <- as.character(gene$strand)
@@ -318,6 +342,7 @@ ggchord_body_native_contours <- function(unit, center, ref) {
         x <- ggchord_collinear_x(c(piece$start, piece$end), id, sequence)
         backbone <- unname(sequence$y[id])
         normal <- backbone + center * ref$metric
+        template_key <- paste0("template:", i, ":", j)
         parts <- if (point) list(cbind(rep(x[1L], 2L), normal + c(-.5, .5) * width)) else
           ggchord_collinear_feature_parts(shape, x[1L], x[2L], normal, width,
             backbone, list(feature_normal_axis = ref$normal_axis),
@@ -328,7 +353,15 @@ ggchord_body_native_contours <- function(unit, center, ref) {
             profile = gene$.feature_profile[[1L]],
             nominal_width = gene$.feature_nominal_width, draw_tail = !cut$tail,
             template_cache = unit$contour_cache,
-            template_key = paste0("template:", i, ":", j))
+            template_key = template_key)
+        if (!is.null(linear)) {
+          raw <- if (point) list(list(angle = rep(x[1L], 2L),
+            radius = c(-.5, .5) * width, point = TRUE)) else unit$contour_cache[[template_key]]
+          linear <- c(linear, lapply(raw, function(part) {
+            part$stroke <- stroke / 2
+            part
+          }))
+        }
       } else {
         interval <- ggchord_feature_angle_interval(piece, lens[id], sequence$orientation[id],
           sequence$starts[id], sequence$ends[id])
@@ -373,7 +406,12 @@ ggchord_body_native_contours <- function(unit, center, ref) {
       }))
     }
   }
-  unit$contour_cache[[key]] <- output
+  if (!is.null(linear)) {
+    unit$contour_cache$linear_outline <- linear
+    # A fully prepared linear outline supersedes its per-piece templates.
+    rm(list = ls(unit$contour_cache, pattern = "^template:"), envir = unit$contour_cache)
+  }
+  if (cache_trial || is.null(linear)) unit$contour_cache[[key]] <- output
   output
 }
 
@@ -385,7 +423,7 @@ ggchord_body_footprint <- function(parts, units, project = identity) {
     footprint <- list(xy = xy, closed = part$closed, stroke = part$stroke,
       bounds = c(range(xy[, 1L]), range(xy[, 2L])) + part$stroke * c(-1, 1, -1, 1))
     if (part$closed)
-      footprint$polygon <- data.frame(x = xy[, 1L], y = xy[, 2L])
+      footprint$polygon <- list(x = xy[, 1L], y = xy[, 2L])
     footprint
   })
 }
@@ -405,15 +443,16 @@ ggchord_body_footprint_bbox <- function(fp) {
   b
 }
 
-ggchord_body_local_footprint <- function(unit, center, ref) {
+ggchord_body_local_footprint <- function(unit, center, ref, cache_trial = TRUE) {
   units <- ref$units
   key <- sprintf("fp:%.17g:%.17g:%.17g", center, units[1L], units[2L])
   if (!is.null(unit$contour_cache) && exists(key, envir = unit$contour_cache, inherits = FALSE)) {
     return(get(key, envir = unit$contour_cache, inherits = FALSE))
   }
-  fp <- ggchord_body_footprint(ggchord_body_native_contours(unit, center, ref), units)
+  fp <- ggchord_body_footprint(ggchord_body_native_contours(unit, center, ref, cache_trial), units)
   attr(fp, "bbox") <- ggchord_body_footprint_bbox(fp)
-  if (!is.null(unit$contour_cache)) assign(key, fp, envir = unit$contour_cache)
+  if (!is.null(unit$contour_cache) && (cache_trial || is.null(unit$contour_cache$linear_outline)))
+    assign(key, fp, envir = unit$contour_cache)
   fp
 }
 
@@ -637,6 +676,42 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
   use_geometry <- identical(settings$collision, "geometry") && isTRUE(settings$padding == 0)
   compact_false <- identical(settings$compact, FALSE)
   lane_gap <- settings$lane_gap
+  # Same-lane conflicts and physical neighbouring lanes are different
+  # queries. The normal-axis buckets cover at most a few nominal pitches;
+  # even with per-body shifts and compacted widths the exact centre-distance
+  # test below still decides which other lanes can collide.
+  by_lane <- new.env(parent = emptyenv())
+  by_center <- new.env(parent = emptyenv())
+  center_indexed <- n_units >= 32L && is.finite(pitch)
+  slot_key <- function(value) sprintf("%.0f", value)
+  center_bin <- function(center) floor(center / pitch)
+  center_rows <- function(center, half) {
+    bin <- center_bin(center)
+    if (!center_indexed || !is.finite(bin) || abs(bin) > 2^50) return(seq_len(n_oh))
+    reach <- half + width + lane_gap
+    bounds <- center_bin(center + c(-reach, reach))
+    if (any(!is.finite(bounds))) return(seq_len(n_oh))
+    bins <- seq.int(bounds[1L] - 1, bounds[2L] + 1)
+    sort(unlist(mget(slot_key(bins), by_center, ifnotfound = list(NULL)), use.names = FALSE))
+  }
+  # Non-compact transcript lanes reserve an entire lane even when there is
+  # no along-path overlap. Compress runs of occupied lanes so a new request
+  # can begin at the first unreserved lane at or above its floor. Pinned
+  # requests and circular centre-boundary diagnostics still use the regular
+  # trial path.
+  skip_occupied <- compact_false && overlap != "keep" && !ref$circle
+  next_lane <- new.env(parent = emptyenv())
+  first_free <- function(lane) {
+    visited <- character()
+    key <- slot_key(lane)
+    while (!is.null(next_lane[[key]])) {
+      visited <- c(visited, key)
+      lane <- next_lane[[key]]
+      key <- slot_key(lane)
+    }
+    for (key in visited) next_lane[[key]] <- lane
+    lane
+  }
   # Index already placed linear contours on the along axis. Queries use
   # actual bounds (including extensions and outline), then the unchanged
   # two-dimensional and exact contour tests.
@@ -653,6 +728,15 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
       seq.int(endpoints[1L], endpoints[2L])
     }
   }
+  candidates_in_bounds <- function(rows, bbox, gap) {
+    if (indexed && length(rows) > 32L) {
+      nearby <- bins(bbox[1L] - gap - 1e-8, bbox[2L] + gap + 1e-8)
+      rows <- rows[rows %in% unlist(buckets[nearby], use.names = FALSE)]
+    }
+    rows[which(bbox[1L] - gap < oh_xmax[rows] - 1e-8 &
+      bbox[2L] + gap > oh_xmin[rows] + 1e-8 & bbox[3L] - gap < oh_ymax[rows] - 1e-8 &
+      bbox[4L] + gap > oh_ymin[rows] + 1e-8)]
+  }
   order <- ggchord_body_order(units, settings$order == "priority")
   order <- c(intersect(order, hard), setdiff(order, hard))
   limit <- max(floors + n_units, pins[hard] + n_units,
@@ -664,6 +748,7 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
     shift <- if (is.na(unit$shift)) 0 else unit$shift
     preferred <- if (!is.na(pins[i])) pins[i] else NA_integer_
     lane <- if (is.na(preferred)) floors[i] else preferred
+    if (skip_occupied && is.na(preferred)) lane <- first_free(lane)
     side <- direction
     repeat {
       if (lane > budget) ggchord_body_error(unit,
@@ -689,14 +774,15 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
         settings$clearance, side)
       uv <- NULL
       uv_bbox <- NULL
-      if (legal && (n_occ || (overlap != "keep" && n_oh && use_geometry))) {
-        uv <- ggchord_body_local_footprint(unit, center, ref)
-        uv_bbox <- attr(uv, "bbox", exact = TRUE)
-      }
       if (legal && n_occ) {
-        cand <- which(unit$half + occ_half > abs(center - occ_center) + 1e-8 &
-          uv_bbox[1L] < occ_bb[2L, ] - 1e-8 & uv_bbox[2L] > occ_bb[1L, ] + 1e-8 &
-          uv_bbox[3L] < occ_bb[4L, ] - 1e-8 & uv_bbox[4L] > occ_bb[3L, ] + 1e-8)
+        cand <- which(unit$half + occ_half > abs(center - occ_center) + 1e-8)
+        if (length(cand)) {
+          uv <- ggchord_body_local_footprint(unit, center, ref, cache_trial = FALSE)
+          uv_bbox <- attr(uv, "bbox", exact = TRUE)
+          cand <- cand[which(uv_bbox[1L] < occ_bb[2L, cand] - 1e-8 &
+            uv_bbox[2L] > occ_bb[1L, cand] + 1e-8 & uv_bbox[3L] < occ_bb[4L, cand] - 1e-8 &
+            uv_bbox[4L] > occ_bb[3L, cand] + 1e-8)]
+        }
         for (j in cand) {
           if (ggchord_body_footprints_overlap(uv, occ_fp[[j]], 0)) {
             legal <- FALSE
@@ -704,34 +790,33 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
           }
         }
       }
-      parts <- if (legal) ggchord_body_parts(unit, ref, settings$collision,
+      parts <- if (legal && !use_geometry) ggchord_body_parts(unit, ref, settings$collision,
         center, settings$padding, ref$metric) else NULL
       collision <- FALSE
       if (legal && overlap != "keep" && n_oh) {
-        idx_oh <- seq_len(n_oh)
-        if (compact_false && any(oh_lane[idx_oh] == lane)) {
+        same_cand <- by_lane[[slot_key(lane)]] %||% integer()
+        if (compact_false && length(same_cand)) {
           collision <- TRUE
         } else if (use_geometry) {
-          if (indexed) {
-            nearby <- bins(uv_bbox[1L] - lane_gap - 1e-8, uv_bbox[2L] + lane_gap + 1e-8)
-            idx_oh <- sort(unique(unlist(buckets[nearby], use.names = FALSE)))
+          if (is.null(uv) && length(same_cand)) {
+            uv <- ggchord_body_local_footprint(unit, center, ref, cache_trial = FALSE)
+            uv_bbox <- attr(uv, "bbox", exact = TRUE)
           }
-          same <- oh_lane[idx_oh] == lane
-          same_cand <- idx_oh[which(same &
-            uv_bbox[1L] < oh_xmax[idx_oh] - 1e-8 & uv_bbox[2L] > oh_xmin[idx_oh] + 1e-8 &
-            uv_bbox[3L] < oh_ymax[idx_oh] - 1e-8 & uv_bbox[4L] > oh_ymin[idx_oh] + 1e-8)]
-          for (j in same_cand) {
+          for (j in candidates_in_bounds(same_cand, uv_bbox, 0)) {
             if (ggchord_body_footprints_overlap(uv, oh_fp[[j]], 0)) {
               collision <- TRUE
               break
             }
           }
           if (!collision) {
-            diff_cand <- idx_oh[which(!same &
-              abs(center - oh_center[idx_oh]) < unit$half + oh_half[idx_oh] + lane_gap - 1e-8 &
-              uv_bbox[1L] - lane_gap < oh_xmax[idx_oh] - 1e-8 & uv_bbox[2L] + lane_gap > oh_xmin[idx_oh] + 1e-8 &
-              uv_bbox[3L] - lane_gap < oh_ymax[idx_oh] - 1e-8 & uv_bbox[4L] + lane_gap > oh_ymin[idx_oh] + 1e-8)]
-            for (j in diff_cand) {
+            diff_cand <- center_rows(center, unit$half)
+            diff_cand <- diff_cand[which(oh_lane[diff_cand] != lane &
+              abs(center - oh_center[diff_cand]) < unit$half + oh_half[diff_cand] + lane_gap - 1e-8)]
+            if (is.null(uv) && length(diff_cand)) {
+              uv <- ggchord_body_local_footprint(unit, center, ref, cache_trial = FALSE)
+              uv_bbox <- attr(uv, "bbox", exact = TRUE)
+            }
+            for (j in candidates_in_bounds(diff_cand, uv_bbox, lane_gap)) {
               if ((lane_gap > 0 && ggchord_body_footprints_overlap(uv, oh_fp[[j]], lane_gap)) ||
                   ggchord_body_footprints_overlap(uv, oh_fp[[j]], 0)) {
                 collision <- TRUE
@@ -740,15 +825,19 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
             }
           }
         } else {
-          if (is.null(uv)) {
-            uv <- ggchord_body_local_footprint(unit, center, ref)
-            uv_bbox <- attr(uv, "bbox", exact = TRUE)
-          }
-          for (j in idx_oh) {
+          # Interval collision modes also use the exact physical distance
+          # rejection between lanes. Query only those lanes and the current
+          # lane; no contour is needed for an ordinary same-lane span test.
+          neighbours <- sort(unique(c(same_cand, center_rows(center, unit$half))))
+          for (j in neighbours) {
             other <- occupied_here[[j]]
             gap <- if (lane == oh_lane[j]) 0 else lane_gap
             if (lane != oh_lane[j]) {
               if (abs(center - oh_center[j]) >= unit$half + oh_half[j] + gap - 1e-8) next
+              if (gap > 0 && is.null(uv)) {
+                uv <- ggchord_body_local_footprint(unit, center, ref, cache_trial = FALSE)
+                uv_bbox <- attr(uv, "bbox", exact = TRUE)
+              }
               if (gap > 0 && ggchord_body_local_overlap(unit, center, other, ref,
                   clearance = gap, uv = uv, ov = oh_fp[[j]])) {
                 collision <- TRUE
@@ -767,11 +856,14 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
       if (direction < 0 && ref$circle && center - unit$half + ref$radius <= central$circle_mm)
         ggchord_body_error(unit, "body cannot fit inside the available circular region")
       lane <- lane + 1
+      if (skip_occupied) lane <- first_free(lane)
     }
     if (is.null(uv)) {
-      uv <- ggchord_body_local_footprint(unit, center, ref)
+      uv <- ggchord_body_local_footprint(unit, center, ref, cache_trial = FALSE)
       uv_bbox <- attr(uv, "bbox", exact = TRUE)
     }
+    if (use_geometry) parts <- ggchord_body_parts(unit, ref, settings$collision,
+      center, settings$padding, ref$metric)
     unit$lane <- as.integer(lane)
     unit$center <- center
     unit$parts <- parts
@@ -788,6 +880,18 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
     oh_center[n_oh] <- center
     oh_half[n_oh] <- unit$half
     oh_fp[[n_oh]] <- uv
+    lane_key <- slot_key(lane)
+    by_lane[[lane_key]] <- c(by_lane[[lane_key]], n_oh)
+    if (skip_occupied) next_lane[[lane_key]] <- first_free(lane + 1)
+    if (center_indexed) {
+      bin <- center_bin(center)
+      if (!is.finite(bin) || abs(bin) > 2^50) {
+        center_indexed <- FALSE
+      } else {
+        key <- slot_key(bin)
+        by_center[[key]] <- c(by_center[[key]], n_oh)
+      }
+    }
     if (indexed) for (bucket in bins(uv_bbox[1L], uv_bbox[2L]))
       buckets[[bucket]] <- c(buckets[[bucket]], n_oh)
   }

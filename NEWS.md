@@ -279,6 +279,18 @@
 - Avoid unnecessary Fusion guide-probe builds for layers with no guide
   mappings. Retain the root link mapping and trained styles across automatic
   residue-detail selection, while measuring the final guide and panel sizes.
+- Query occupied body lanes by lane identity and physical centre before exact
+  collision testing. Reuse complete linear outline templates, avoid retaining
+  rejected translated contours, and skip already reserved lanes in non-compact
+  linear transcript placement.
+- Prune bounded callout search states using their existing cost lower bound,
+  batch marginal pair scores, and reuse unchanged greedy placement prefixes
+  during priority retries.
+- Share the native training build for eligible independent Fusion paint scales
+  on the same leaves, retaining declaration order, trained domains and the
+  individual path for custom scales or diagnostic-producing probes. Measure
+  intermediate labelled native sequence panels with lightweight tables before
+  drawing the final geometry.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 

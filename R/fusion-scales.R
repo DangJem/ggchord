@@ -108,37 +108,144 @@ ggchord_fusion_add_scope <- function(plot, groups, scale) {
   plot
 }
 
+ggchord_fusion_prepare_scale <- function(plot, scope) {
+  groups <- ggchord_fusion_scale_targets(plot, scope$targets, scope$scale)
+  scale <- scope$scale$clone()
+  if (!inherits(scale, c("ScaleContinuous", "ScaleDiscrete")) || inherits(scale, "ScaleBinned"))
+    ggchord_stop("Fusion scale_for(): shared visual scale must be native continuous or discrete")
+  if (is.null(scale$palette)) {
+    styles <- Filter(function(x) inherits(x, "theme"), plot$styles)
+    theme <- Reduce(`+`, styles, init = ggplot2::theme_get())
+    registry <- ggplot()$scales
+    registry$add(scale)
+    registry$set_palettes(theme)
+  }
+  list(scope = scope, groups = groups, scale = scale)
+}
+
+ggchord_fusion_finish_scale <- function(plot, spec, records, check_map = FALSE) {
+  scale <- spec$scale
+  for (record in records) for (value in record$values) scale$train(value)
+  locked <- ggchord_fusion_freeze_scale(scale)
+  if (check_map) {
+    # Individual probes would also map using the previously frozen
+    # domains. A joint probe must detect failures such as a manual palette
+    # that covers each local domain but not their union.
+    preview <- locked$clone()
+    for (record in records) for (value in record$values) preview$map(unique(value))
+  }
+  plot <- ggchord_fusion_add_scope(plot, spec$groups, locked)
+  plot$fusion_trained_scales[[length(plot$fusion_trained_scales) + 1L]] <-
+    list(panel_path = character(), targets = spec$scope$targets, aesthetics = scale$aesthetics,
+      limits = locked$limits, transform = if (!scale$is_discrete()) scale$get_transformation()$name,
+      discrete = scale$is_discrete(), observations = sum(unlist(lapply(records,
+        function(record) lengths(record$values)), use.names = FALSE)))
+  plot
+}
+
+# Sequence paths and feature polygons provide an explicit drawing group.
+# Paint channels are trained after their geometry has been prepared. When
+# several independent paint scopes address these same leaves, one native
+# build can record them all, without changing the projected vertices or
+# exposing one probe's mapped values to another scope's source expression.
+ggchord_fusion_paint_leaf <- function(view) {
+  if (!ggchord_sequence_plot(view) || !inherits(view$facet, "FacetNull") ||
+      length(view$ggchord$scoped_scales) || !is.null(view$ggchord$palette_preset) ||
+      !is.null(view$ggchord$layout_policy) || length(view$guides$guides)) return(FALSE)
+  all(vapply(view$layers, function(layer) {
+    params <- layer$ggchord_params
+    mapping <- c(layer$ggchord_input_mapping, view$mapping)
+    (layer$ggchord_type %||% "") %in% c("seq", "gene_poly") &&
+      identical(layer$stat, ggplot2::StatIdentity) && is.null(params$source_stat) &&
+      identical(layer$position, ggplot2::PositionIdentity) &&
+      (identical(layer$geom, GeomChordSeq) || identical(layer$geom, feature_geom)) &&
+      is.null(params$native_geom) && !is.null(layer$mapping$group) &&
+      !any(vapply(mapping, ggchord_has_stage, logical(1)))
+  }, logical(1)))
+}
+
+ggchord_fusion_paint_scale <- function(scale) {
+  call <- as.list(scale$call)
+  if (!length(call) || is.null(scale$palette) ||
+      !class(scale)[1L] %in% c("ScaleContinuous", "ScaleDiscrete")) return(FALSE)
+  constructor <- tail(as.character(call[[1L]]), 1L)
+  manual <- constructor %in%
+    c("scale_fill_manual", "scale_colour_manual", "scale_color_manual", "scale_alpha_manual")
+  supported <- manual || constructor %in%
+    c("scale_fill_viridis_c", "scale_colour_viridis_c", "scale_color_viridis_c",
+      "scale_fill_viridis_d", "scale_colour_viridis_d", "scale_color_viridis_d",
+      "scale_alpha_continuous")
+  if (!supported) return(FALSE)
+  args <- call[-1L]
+  if (length(args) && (is.null(names(args)) || any(!nzchar(names(args))))) return(FALSE)
+  if (any(c("palette", "rescaler", "oob") %in% names(args))) return(FALSE)
+  transform <- args[intersect(names(args), c("transform", "trans"))]
+  if (!all(vapply(transform, function(value)
+      is.character(value) && length(value) == 1L && value %in% c("identity", "log10"),
+      logical(1)))) return(FALSE)
+  if (!scale$is_discrete() && !scale$get_transformation()$name %in% c("identity", "log-10"))
+    return(FALSE)
+  # A named manual palette supplies its own independent limits function.
+  # Leave user callbacks and theme-provided palettes to individual probes.
+  independent_limits <- !is.function(scale$limits) || (manual && !"limits" %in% names(args))
+  independent_limits && is.atomic(scale$na.value) && length(scale$na.value) == 1L &&
+    is.null(attributes(scale$na.value)) && is_waiver(scale$breaks) && is_waiver(scale$labels) &&
+    (is.character(scale$guide) || is_waiver(scale$guide)) && is.null(scale$ggchord_palette)
+}
+
+ggchord_fusion_train_paint_scales <- function(plot, scopes) {
+  aesthetics <- unlist(lapply(scopes, function(scope) scope$scale$aesthetics), use.names = FALSE)
+  if (length(scopes) < 2L || anyDuplicated(aesthetics) ||
+      any(!aesthetics %in% c("fill", "colour", "alpha"))) return(NULL)
+  if (!all(vapply(scopes, function(scope) ggchord_fusion_paint_scale(scope$scale),
+      logical(1)))) return(NULL)
+  specs <- lapply(scopes, function(scope) ggchord_fusion_prepare_scale(plot, scope))
+  groups <- unlist(lapply(specs, `[[`, "groups"), recursive = FALSE)
+  keys <- vapply(groups, function(group) ggchord_fusion_path_key(group$path), character(1))
+  if (!anyDuplicated(keys)) return(NULL)
+  views <- groups[!duplicated(keys)]
+  if (!all(vapply(views, function(group)
+      ggchord_fusion_paint_leaf(ggchord_fusion_get(plot, group$path)), logical(1)))) return(NULL)
+  probe <- plot
+  records <- lapply(specs, function(spec) {
+    lapply(spec$groups, function(group) {
+      record <- new.env(parent = emptyenv())
+      probe <<- ggchord_fusion_add_scope(probe, list(group),
+        ggchord_fusion_scale_probe(spec$scale, record))
+      record
+    })
+  })
+  for (group in views) ggchord_fusion_build_leaf(ggchord_fusion_get(probe, group$path))
+  # Train each domain in its declared view order, including the order of
+  # discrete factor levels when the different scopes select views differently.
+  for (i in seq_along(specs)) plot <- ggchord_fusion_finish_scale(plot,
+    specs[[i]], records[[i]], check_map = TRUE)
+  plot
+}
+
 ggchord_fusion_train_scales <- function(plot, on_error, path = character()) {
   declare <- function(scope) {
-    groups <- ggchord_fusion_scale_targets(plot, scope$targets, scope$scale)
-    scale <- scope$scale$clone()
-    if (!inherits(scale, c("ScaleContinuous", "ScaleDiscrete")) || inherits(scale, "ScaleBinned"))
-      ggchord_stop("Fusion scale_for(): shared visual scale must be native continuous or discrete")
-    if (is.null(scale$palette)) {
-      styles <- Filter(function(x) inherits(x, "theme"), plot$styles)
-      theme <- Reduce(`+`, styles, init = ggplot2::theme_get())
-      registry <- ggplot()$scales
-      registry$add(scale)
-      registry$set_palettes(theme)
-    }
+    spec <- ggchord_fusion_prepare_scale(plot, scope)
     record <- new.env(parent = emptyenv())
-    probe <- ggchord_fusion_add_scope(plot, groups, ggchord_fusion_scale_probe(scale, record))
-    for (group in groups) {
+    probe <- ggchord_fusion_add_scope(plot, spec$groups, ggchord_fusion_scale_probe(spec$scale, record))
+    for (group in spec$groups) {
       view <- ggchord_fusion_get(probe, group$path)
       if (inherits(view, "ggchord_fusion")) ggchord_fusion_build_styles(view) else ggchord_fusion_build_leaf(view)
     }
-    for (values in record$values) scale$train(values)
-    locked <- ggchord_fusion_freeze_scale(scale)
-    plot <<- ggchord_fusion_add_scope(plot, groups, locked)
-    plot$fusion_trained_scales[[length(plot$fusion_trained_scales) + 1L]] <<-
-      list(panel_path = character(), targets = scope$targets, aesthetics = scale$aesthetics,
-        limits = locked$limits, transform = if (!scale$is_discrete()) scale$get_transformation()$name,
-        discrete = scale$is_discrete(), observations = sum(lengths(record$values)))
+    plot <<- ggchord_fusion_finish_scale(plot, spec, list(record))
   }
-  for (scope in plot$fusion_shared_scales) tryCatch(declare(scope), error = function(e) {
-    if (is.null(on_error)) ggchord_rethrow(e)
-    on_error(path, e)
-  })
+  # A failed or diagnostic-producing joint probe must use the individual
+  # declarations, retaining their original reporting and partial recovery.
+  batched <- tryCatch(ggchord_fusion_train_paint_scales(plot, plot$fusion_shared_scales),
+    error = function(e) NULL, warning = function(w) NULL, message = function(m) NULL)
+  if (!is.null(batched)) {
+    plot <- batched
+  } else {
+    for (scope in plot$fusion_shared_scales) tryCatch(declare(scope), error = function(e) {
+      if (is.null(on_error)) ggchord_rethrow(e)
+      on_error(path, e)
+    })
+  }
   for (key in names(plot$panels)) {
     child <- plot$panels[[key]]$plot
     if (inherits(child, "ggchord_fusion"))

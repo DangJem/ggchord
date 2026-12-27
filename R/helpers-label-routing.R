@@ -412,14 +412,18 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
   }
   selected <- rep(1L, n)
   marginal <- function(i, others) {
-    vapply(seq_along(options[[i]]), function(a) {
-      cost <- costs[[i]][a]
-      for (j in others) {
-        cost <- cost + pair_cost(i, j, a, selected[j])
-        if (!is.finite(cost)) break
-      }
-      cost
-    }, numeric(1L))
+    cost <- costs[[i]]
+    available <- seq_along(cost)
+    # Accumulate in the original neighbour order, but use the same packed
+    # comparison as the beam when the fixed option precedes this word.
+    for (j in others) {
+      if (!length(available)) break
+      pair <- if (j < i) pair_values(j, i, selected[j], available) else
+        vapply(available, function(a) pair_cost(i, j, a, selected[j]), numeric(1L))
+      cost[available] <- cost[available] + pair
+      available <- available[is.finite(cost[available])]
+    }
+    cost
   }
   used_tracks <- function(trial) {
     used <- unique(vapply(which(trial > 0L), function(i) tracks[[i]][trial[i]], integer(1L)))
@@ -453,15 +457,29 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
         if (!length(a)) break
         value <- value + pair_values(j, i, beam[j, state], a)
         finite <- is.finite(value)
+        # Costs from the remaining neighbours cannot lower the final score
+        # under the ordinary nonnegative crossing penalty. A partial score
+        # at the existing cutoff can no longer enter the beam (stable ties
+        # keep the earlier states).
+        if (crossing_cost >= 0 && is.finite(cutoff))
+          finite <- finite & (beam_cost[state] + value + prior_track_cost - prior_track_cost < cutoff)
         a <- a[finite]
         value <- value[finite]
+      }
+      if (!length(a)) next
+      value <- beam_cost[state] + value + with_track(used, tracks[[i]][a]) - prior_track_cost
+      # Materialise only columns that may enter the bounded beam. Keep
+      # their candidate order so equal scores have the same stable rank.
+      if (is.finite(cutoff)) {
+        keep <- value < cutoff
+        a <- a[keep]
+        value <- value[keep]
       }
       if (!length(a)) next
       trial <- beam[, rep.int(state, length(a)), drop = FALSE]
       trial[i, ] <- a
       next_beam <- cbind(next_beam, trial)
-      next_cost <- c(next_cost, beam_cost[state] + value + with_track(used, tracks[[i]][a]) -
-        prior_track_cost)
+      next_cost <- c(next_cost, value)
       if (length(next_cost) >= beam_width) {
         rank <- head(order(next_cost), beam_width)
         next_beam <- next_beam[, rank, drop = FALSE]
