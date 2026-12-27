@@ -310,12 +310,17 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     for(d in seq_len(nrow(defs))){
     motif<-defs$motif[d];m<-nchar(motif)
     if (m > len) next
-    search<-if(circular&&m>1L)paste0(target,substr(target,1L,m-1L))else target
     rc<-ggchord_reverse_complement(motif);strands<-if(identical(rc,motif))"+" else c("+","-")
     for(site_strand in strands){
       query<-if(site_strand=="+")motif else rc
       cache_key<-paste0(query,"\r",m)
-      if(exists(cache_key,envir=match_cache,inherits=FALSE))starts<-get(cache_key,envir=match_cache,inherits=FALSE) else {starts<-ggchord_restriction_match_starts(search,query,len);assign(cache_key,starts,envir=match_cache)}
+      if (exists(cache_key, envir = match_cache, inherits = FALSE)) {
+        starts <- get(cache_key, envir = match_cache, inherits = FALSE)
+      } else {
+        search <- if (circular && m > 1L) paste0(target, substr(target, 1L, m - 1L)) else target
+        starts <- ggchord_restriction_match_starts(search, query, len)
+        assign(cache_key, starts, envir = match_cache)
+      }
       if(length(starts)){
         count<-length(starts);numbers<-seq.int(match_number+1L,match_number+count);match_number<-match_number+count
         offsets<-as.numeric(unlist(defs[d,paste0("cut_offset_",1:4)],use.names=FALSE))
@@ -399,12 +404,13 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
         recog_offset <- if (!is_circ) min(6L, out$start[i] - 1L) else 6L
         recog_lo <- recog_offset + 1L
         recog_hi <- recog_offset + out$motif_length[i]
-        window <- paste0(strsplit(target, "", fixed = TRUE)[[1L]][positions],
-          collapse = "")
-        rx <- ggchord_iupac_regex(out$methylation_motif[i])
+        window <- paste0(substring(target, positions, positions), collapse = "")
+        motif <- toupper(out$methylation_motif[i])
+        mlen <- nchar(motif)
+        # Overlapping methylation motifs are independent candidates.
+        rx <- paste0("(?=", ggchord_iupac_regex(motif), ")")
         hits <- gregexpr(rx, window, perl = TRUE)[[1L]]
-        if (length(hits) == 1L && hits[1L] == -1L) return(FALSE)
-        mlen <- attr(hits, "match.length")
+        hits <- hits[hits > 0L]
         any((hits + mlen - 1L) >= recog_lo & hits <= recog_hi)
       }, logical(1L))
       out$methylation_status[!explicit_status] <- "unknown"

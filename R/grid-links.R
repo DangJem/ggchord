@@ -57,14 +57,19 @@ ggchord_prepare_grid_link <- function(layer, input, domain, observed, displayed,
   field <- if (space == "source") "pos" else "column"
   ends <- function(ids, positions, side) {
     if (!length(ids)) return(data.frame(row = integer(), x = numeric(), block = integer()))
-    columns <- vapply(seq_along(ids), function(i) {
-      id <- ids[i]
-      cells <- observed[[id]]
-      column <- cells$column[match(positions[i], cells[[field]])]
-      if (!column %in% displayed[[id]])
-        ggchord_stop(caller, ": ", side, " endpoint is not visible on row '", id, "' (record ", i, ")")
-      column
-    }, numeric(1))
+    # Build each row's matching index once for all its endpoint queries.
+    columns <- rep(NA_real_, length(ids))
+    for (at in split(seq_along(ids), ids)) {
+      id <- ids[at[1L]]
+      row <- observed[[id]]
+      column <- row$column[match(positions[at], row[[field]])]
+      column[!column %in% displayed[[id]]] <- NA_real_
+      columns[at] <- column
+    }
+    if (anyNA(columns)) {
+      i <- which(is.na(columns))[1L]
+      ggchord_stop(caller, ": ", side, " endpoint is not visible on row '", ids[i], "' (record ", i, ")")
+    }
     address <- ggchord_grid_addresses(domain, ids, columns)
     if (anyNA(address$block))
       ggchord_stop(caller, ": ", side, " endpoint is outside the displayed columns",
@@ -101,16 +106,30 @@ ggchord_project_grid_link <- function(layer, plot, frame) {
   link <- layer$ggchord_params$grid_link
   fronts <- ggchord_grid_link_fronts(link, frame)
   route <- layer$ggchord_params$route
-  pieces <- lapply(seq_len(nrow(link$q)), function(i) {
-    xy <- ggchord_grid_connection_path(
-      c(link$q$x[i], fronts$query[i]), c(link$s$x[i], fronts$subject[i]), route)
-    data.frame(x = xy[, 1L], y = xy[, 2L], group = i, source_row = i)
-  })
-  geometry <- ggchord_rbind_fill(pieces)
-  if (is.null(geometry)) {
+  n <- nrow(link$q)
+  if (!n) {
     geometry <- link$input
     geometry$x <- geometry$y <- numeric()
     geometry$group <- integer()
+  } else if (route$route == "straight") {
+    group <- rep(seq_len(n), each = 2L)
+    geometry <- data.frame(x = as.vector(rbind(link$q$x, link$s$x)),
+      y = as.vector(rbind(fronts$query, fronts$subject)), group = group, source_row = group)
+  } else {
+    # All curves share the same cubic parameterization. Evaluate their
+    # coordinates in matrices, whose columns retain input row order.
+    t <- seq(0, 1, length.out = 50L)
+    w0 <- (1 - t)^3
+    w1 <- 3 * (1 - t)^2 * t
+    w2 <- 3 * (1 - t) * t^2
+    w3 <- t^3
+    bend <- ggchord_connection_bend(route) * (fronts$subject - fronts$query)
+    x <- outer(w0, link$q$x) + outer(w1, link$q$x) +
+      outer(w2, link$s$x) + outer(w3, link$s$x)
+    y <- outer(w0, fronts$query) + outer(w1, fronts$query + bend) +
+      outer(w2, fronts$subject - bend) + outer(w3, fronts$subject)
+    group <- rep(seq_len(n), each = length(t))
+    geometry <- data.frame(x = as.vector(x), y = as.vector(y), group = group, source_row = group)
   }
   layer <- ggchord_bind_visual_mapping(layer, plot)
   ggchord_draw_layer(layer, ggchord_attach_input_columns(geometry, link$input), link$input)

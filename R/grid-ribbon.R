@@ -20,21 +20,21 @@ ggchord_grid_consecutive_slots <- function(slots) {
   !anyNA(slots) && (all(steps == 1L) || all(steps == -1L))
 }
 
-ggchord_grid_ribbon_interval <- function(observed, displayed, domain, bounds, space, caller) {
+ggchord_grid_ribbon_interval <- function(observed, visible, addresses, bounds, space, caller) {
   if (bounds[1L] > bounds[2L]) ggchord_stop(caller, ": start must not exceed end")
   if (space == "source") {
     span <- ggchord_grid_source_span(observed, bounds)
     if (is.null(span)) ggchord_stop(caller,
       ": source interval is incomplete or inconsistent with the grid row's strand and columns")
-    columns <- observed$column[span]
   } else {
-    columns <- sort(observed$column[observed$column >= bounds[1L] & observed$column <= bounds[2L]])
-    if (length(columns) != diff(bounds) + 1)
+    span <- which(observed$column >= bounds[1L] & observed$column <= bounds[2L])
+    span <- span[order(observed$column[span])]
+    if (length(span) != diff(bounds) + 1)
       ggchord_stop(caller, ": interval is not fully visible on its grid row")
   }
-  if (!all(columns %in% displayed))
+  if (!all(visible[span]))
     ggchord_stop(caller, ": interval is not fully visible on its grid row")
-  address <- ggchord_grid_addresses(domain, "", columns)
+  address <- addresses[span, , drop = FALSE]
   if (anyNA(address$block))
     ggchord_stop(caller, ": interval is not fully visible on its grid row")
   if (any(address$block != address$block[1L]))
@@ -61,10 +61,35 @@ ggchord_prepare_grid_ribbon <- function(layer, input, domain, observed, displaye
   if (any(q_ids == s_ids)) ggchord_stop(caller, ": use two distinct grid rows")
   gaps <- ggchord_ribbon_gap_mm(params, domain$rows, layer)
   ends <- function(ids, start, end, side) {
+    # Each row is indexed once, then only the cells between the endpoint
+    # columns need to be checked for gaps, completeness and display order.
+    indexed <- list()
+    slices <- matrix(NA_integer_, nrow = length(ids), ncol = 2L)
+    for (at in split(seq_along(ids), ids)) {
+      id <- ids[at[1L]]
+      row <- observed[[id]][c("column", "pos", "is_gap", "strand")]
+      row <- row[order(row$column), , drop = FALSE]
+      index <- if (space == "source") which(!is.na(row$pos)) else seq_len(nrow(row))
+      coordinate <- if (space == "source") row$pos else row$column
+      index <- index[order(coordinate[index])]
+      lower <- findInterval(start[at], coordinate[index], left.open = TRUE) + 1L
+      upper <- findInterval(end[at], coordinate[index])
+      for (j in seq_along(at)) {
+        if (lower[j] <= upper[j]) {
+          selected <- index[seq.int(lower[j], upper[j])]
+          slices[at[j], ] <- range(selected)
+        }
+      }
+      indexed[[id]] <- list(cells = row, visible = row$column %in% displayed[[id]],
+        addresses = ggchord_grid_addresses(domain, rep("", nrow(row)), row$column))
+    }
     rows <- lapply(seq_along(ids), function(j) {
       id <- ids[j]
       label <- paste0(caller, " (", side, " interval on ", id, ", record ", j, ")")
-      extent <- ggchord_grid_ribbon_interval(observed[[id]], displayed[[id]], domain,
+      row <- indexed[[id]]
+      slice <- if (is.na(slices[j, 1L])) integer() else seq.int(slices[j, 1L], slices[j, 2L])
+      extent <- ggchord_grid_ribbon_interval(row$cells[slice, , drop = FALSE],
+        row$visible[slice], row$addresses[slice, , drop = FALSE],
         c(start[j], end[j]), space, label)
       data.frame(as.list(extent), row = match(id, domain$rows), gap = unname(gaps[id]))
     })

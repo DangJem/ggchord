@@ -12,6 +12,22 @@ ggchord_require_columns <- function(data, columns, caller) {
   if (length(missing)) ggchord_stop(caller, ": missing required column(s): ", paste(missing, collapse = ", "))
   invisible(data)
 }
+
+# Enumerate inclusive interval intersections with sorted input starts. Each
+# pair contains the later start, so the two passes include ties only once.
+# Work and intermediate storage depend on actual hits, even when a very long
+# interval spans many short, otherwise disjoint observations and windows.
+ggchord_interval_overlap_pairs <- function(left, right, lower, upper) {
+  win <- order(lower)
+  window_starts <- lower[win]
+  before <- findInterval(lower, left, left.open = TRUE)
+  n_intervals <- findInterval(upper, left) - before
+  through <- findInterval(left, window_starts)
+  n_windows <- findInterval(right, window_starts) - through
+  consecutive <- function(offset, count) rep(offset, count) + sequence(count)
+  list(input = c(consecutive(before, n_intervals), rep(seq_along(left), n_windows)),
+    window = c(rep(seq_along(lower), n_intervals), win[consecutive(through, n_windows)]))
+}
 # Structural roles are evaluated against the original observation table.
 ggchord_structural_fields <- unique(c("length", "row_id", "row_id2", "column", "column2",
   "source_pos", "cut_top", "cut_bottom", "seq_unit", "seq_unit2", "topology",

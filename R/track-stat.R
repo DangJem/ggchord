@@ -297,19 +297,21 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     }
     if ("strand" %in% names(raw)) seg_check$strand <- raw$strand
     ggchord_validate_feature_segments(seg_check, "stat_coverage()")
-    expanded <- lapply(seq_len(nrow(raw)), function(i) {
+    segments <- lapply(seq_len(nrow(raw)), function(i) {
       parts <- raw$segments[[i]]
-      if (is.null(parts) || !nrow(parts)) return(start_aes$data[i, , drop = FALSE])
+      if (is.null(parts) || !nrow(parts))
+        return(list(start = raw$.coverage_start[i], end = raw$.coverage_end[i]))
       ggchord_require_columns(parts, c("start", "end"), "Coverage segments")
       if ("segment_type" %in% names(parts))
         parts <- parts[is.na(parts$segment_type) | parts$segment_type != "gap", , drop = FALSE]
       start <- pmax(parts$start, raw$.coverage_start[i]); end <- pmin(parts$end, raw$.coverage_end[i])
       keep <- start <= end
-      result <- start_aes$data[rep(i, sum(keep)), , drop = FALSE]
-      result$.coverage_start <- start[keep]; result$.coverage_end <- end[keep]
-      result
+      list(start = start[keep], end = end[keep])
     })
-    start_aes$data <- ggchord_rbind_fill(expanded)
+    input <- rep.int(seq_len(nrow(raw)), lengths(lapply(segments, `[[`, "start")))
+    start_aes$data <- start_aes$data[input, , drop = FALSE]
+    start_aes$data$.coverage_start <- as.double(unlist(lapply(segments, `[[`, "start"), use.names = FALSE))
+    start_aes$data$.coverage_end <- as.double(unlist(lapply(segments, `[[`, "end"), use.names = FALSE))
     present_domains <- if (is.data.frame(start_aes$data) && nrow(start_aes$data)) {
       unique(start_aes$data$.track_domain)
     } else integer()

@@ -91,7 +91,10 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
   # Row binding can reconstruct dimnames, POSIXlt fields and subclass
   # attributes. Keep those input methods when gathering structured metadata.
   standard_attributes <- c("names", "row.names", "class", "groups", "ggchord_track_focus",
-    "ggchord_data_report", "ggchord_evidence")
+    "ggchord_data_report", "ggchord_evidence", "ggchord_import",
+    "ggchord_conversion", "ggchord_projection", "ggchord_focus",
+    "ggchord_link_report", "ggchord_translation", "ggchord_annotation_location",
+    "ggchord_gap_chars", "ggchord_location_type")
   bind_rows <- length(lineage) > 1L && (
     !all(names(attributes(data)) %in% standard_attributes) ||
     any(vapply(data, function(x) !is.null(dim(x)) || inherits(x, "POSIXlt"), logical(1)))
@@ -141,8 +144,8 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
     metadata = attr(out, "ggchord_track_focus"))
 }
 
-# Locate candidate spans in the sorted observations of each reference. The
-# prefix maximum keeps intervals that start earlier but reach into a window.
+# Locate matches within each reference. Complete containment can exclude
+# intervals by their start before checking the right endpoint.
 ggchord_track_window_hits <- function(ref, start, end, window_ref, lower, upper, boundary) {
   rows <- split(seq_along(ref), ref)
   windows <- split(seq_along(window_ref), window_ref)
@@ -152,14 +155,17 @@ ggchord_track_window_hits <- function(ref, start, end, window_ref, lower, upper,
     i <- i[order(start[i], method = "radix")]
     j <- windows[[key]]
     starts <- start[i]
+    if (boundary == "trim") {
+      hits <- ggchord_interval_overlap_pairs(starts, end[i], lower[j], upper[j])
+      members[j] <- split(i[hits$input], factor(j[hits$window], levels = j))
+      next
+    }
     last <- findInterval(upper[j], starts)
-    lower_index <- if (boundary == "drop") starts else cummax(end[i])
-    first <- findInterval(lower[j], lower_index, left.open = TRUE) + 1L
+    first <- findInterval(lower[j], starts, left.open = TRUE) + 1L
     for (k in which(first <= last)) {
       candidates <- i[seq.int(first[k], last[k])]
       w <- j[k]
-      keep <- if (boundary == "drop") end[candidates] <= upper[w] else end[candidates] >= lower[w]
-      members[[w]] <- candidates[keep]
+      members[[w]] <- candidates[end[candidates] <= upper[w]]
     }
   }
   input <- as.integer(unlist(members, use.names = FALSE))

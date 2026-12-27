@@ -49,6 +49,13 @@ ggchord_feature_label_shifted <- function(candidate, height) {
 # of making a visibility-graph detour; transparent feature fills stay honest.
 ggchord_simple_feature_leaders <- function(registry, layout) {
   registry <- ggchord_clear_simple_annotation_exits(registry, layout)
+  owners <- names(Filter(function(owner) {
+    geometry <- owner$gene_label_repel
+    is.data.frame(geometry) && nrow(geometry) &&
+      any(geometry$label_layout %in% "feature") &&
+      any(geometry$.component %in% "segment")
+  }, registry))
+  if (!length(owners)) return(registry)
   boxes <- ggchord_annotation_text_obstacles(registry, layout)
   units <- layout$text_units_per_inch %||% .35
   source_maps <- ggchord_annotation_source_maps(layout)
@@ -57,21 +64,29 @@ ggchord_simple_feature_leaders <- function(registry, layout) {
       source_maps$input_row %in% source & source_maps$component %in% components])
     if (length(keys)==1L) keys else paste(owner,source,sep="/")
   }
-  feature_registry <- registry
-  for (id in names(feature_registry)) {
-    p <- feature_registry[[id]]$gene_poly
+  contours <- list()
+  for (id in names(registry)) {
+    p <- registry[[id]]$gene_poly
     if (!is.data.frame(p) || !nrow(p)) next
-    p$.attachment_id <- vapply(p$source_row,function(source)
-      attachment_key(id,source,"gene_poly"),character(1))
-    feature_registry[[id]]$gene_poly <- p
+    p <- p[p$.component %in% "polygon", , drop = FALSE]
+    if (!nrow(p)) next
+    source <- unique(p$source_row)
+    keys <- vapply(source, function(i) attachment_key(id, i, "gene_poly"), character(1))
+    p$.attachment_id <- keys[match(p$source_row, source)]
+    contours <- c(contours, lapply(split(p, p$group, drop = TRUE), function(part) {
+      xy <- cbind(part$x, part$y)
+      edge <- xy[c(seq_len(nrow(xy))[-1L], 1L), , drop = FALSE] - xy
+      list(key = as.character(part$.attachment_id[1L]), xy = xy, edge = edge,
+        length2 = pmax(rowSums(edge^2), 1e-20),
+        bounds = c(range(xy[, 1L]), range(xy[, 2L])))
+    }))
   }
-  for (owner in names(registry)) {
+  bounds <- if (length(contours)) do.call(rbind, lapply(contours, `[[`, "bounds")) else
+    matrix(numeric(), ncol = 4L)
+  keys <- vapply(contours, `[[`, character(1), "key")
+  for (owner in owners) {
     geometry <- registry[[owner]]$gene_label_repel
-    if (!is.data.frame(geometry) || !nrow(geometry) ||
-        !"label_layout" %in% names(geometry) ||
-        !any(geometry$label_layout %in% "feature")) next
     segments <- which(geometry$.component %in% "segment")
-    if (!length(segments)) next
     parts <- list(geometry[-segments, , drop = FALSE])
     texts <- geometry[geometry$.component %in% "text", , drop = FALSE]
     for (source in unique(geometry$source_row[segments])) {
@@ -90,7 +105,7 @@ ggchord_simple_feature_leaders <- function(registry, layout) {
       row$.attachment_id <- attachment_key(owner,source,
         c("gene_text","gene_text_repel","gene_label_repel"))
       if (ggchord_feature_short_attachment(row,boxes[own,,drop=FALSE],
-          feature_registry,units)) next
+          contours,bounds,keys,units)) next
       route <- data.frame(x0 = row$anchor_x, y0 = row$anchor_y,
         x1 = row$x, y1 = row$y)
       own_cuts <- ggchord_inner_leader_intervals(route, boxes[own, , drop = FALSE])
@@ -134,7 +149,7 @@ ggchord_simple_feature_leaders <- function(registry, layout) {
 
 # Omit an isolated, centred, near-source attachment. Tangential displacement,
 # intervening features, and competing nearby sources still require a leader.
-ggchord_feature_short_attachment <- function(row, boxes, registry, units) {
+ggchord_feature_short_attachment <- function(row, boxes, contours, bounds, keys, units) {
   if (!row$feature_label_mode %in% "adjacent" ||
       isTRUE(row$repeat_count>1L) || !nrow(boxes)) return(FALSE)
   if (ggchord_feature_label_shifted(row,max(boxes$oh))) return(FALSE)
@@ -145,21 +160,20 @@ ggchord_feature_short_attachment <- function(row, boxes, registry, units) {
   if (distance*fraction > 1.5*units/25.4) return(FALSE)
   # Association remains explicit when another feature is just as close to
   # the name. Compare contour distance, not distant polygon vertices alone.
-  for (owner in registry) {
-    p <- owner$gene_poly
-    if (!is.data.frame(p) || !nrow(p)) next
-    p <- p[p$.component %in% "polygon",,drop=FALSE]
-    for (part in split(p,p$group,drop=TRUE)) {
-      if (!nrow(part)) next
-      # Shared feature/label source IDs are local; caller supplies own key.
-      if (identical(as.character(part$.attachment_id[1L]),row$.attachment_id)) next
-      xy<-cbind(part$x,part$y);edge<-xy[c(2:nrow(xy),1L),,drop=FALSE]-xy
-      relative<-matrix(c(row$x,row$y),nrow(xy),2,byrow=TRUE)-xy
-      along<-pmin(1,pmax(0,rowSums(relative*edge)/pmax(rowSums(edge^2),1e-20)))
-      closest<-xy+edge*along
-      if (min(sqrt((closest[,1L]-row$x)^2+(closest[,2L]-row$y)^2)) <=
-          distance*1.15) return(FALSE)
-    }
+  limit <- distance * 1.15
+  # The bounding box is a conservative rejection test. Surviving contours
+  # still use the original point-to-segment distance calculation.
+  broad_limit <- limit + 1e-12 * max(1, abs(row$x), abs(row$y), limit)
+  candidates <- which(keys != row$.attachment_id &
+    bounds[, 1L] <= row$x + broad_limit & bounds[, 2L] >= row$x - broad_limit &
+    bounds[, 3L] <= row$y + broad_limit & bounds[, 4L] >= row$y - broad_limit)
+  for (i in candidates) {
+    part <- contours[[i]]
+    relative <- matrix(c(row$x, row$y), nrow(part$xy), 2L, byrow = TRUE) - part$xy
+    along <- pmin(1, pmax(0, rowSums(relative * part$edge) / part$length2))
+    closest <- part$xy + part$edge * along
+    if (min(sqrt((closest[, 1L] - row$x)^2 + (closest[, 2L] - row$y)^2)) <= limit)
+      return(FALSE)
   }
   TRUE
 }

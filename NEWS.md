@@ -249,6 +249,23 @@
   `10.876 MiB` to `5.393 MiB` (`-50.4%`) and full measured layout unique
   memory dropped from `35.666 MiB` to `25.637 MiB` (`-28.1%`).
 
+## Internal algorithm and architecture audit
+
+- Share an output-sensitive interval-intersection index between window
+  selection and coverage statistics. Crop point links, interval links,
+  ordinary features and prepared signal observations in batches, preserving
+  derived record identity, window order and source provenance.
+- Calculate coverage depth directly for single-interval observations, merging
+  only repeated segments of the same observation. Materialize compound
+  coverage segments in one batch.
+- Index Grid point and ribbon endpoints once per displayed row, and generate
+  point-link vertices in batches. Retain the visibility, gap, wrap and strand
+  checks for ribbon intervals.
+- Reuse feature contours and their bounding boxes when evaluating circular
+  label attachments, including the original exact contour-distance checks.
+- Extract only the required local sequence around methylation-sensitive
+  restriction sites and recognize overlapping methylation motifs.
+
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
 - Unify aesthetics, positional shorthands, and layer/coordinate parameters across

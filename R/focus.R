@@ -63,14 +63,36 @@ ggchord_focus_validate_loci <- function(seq_data, loci, expand, caller) {
   out
 }
 
-ggchord_focus_interval <- function(a, b, lo, hi) {
-  if (a == b) {
-    if (a >= lo && a <= hi) return(c(0, 1))
-    return(NULL)
+ggchord_focus_link_window_pairs <- function(ids, start, end, ids2, start2, end2,
+                                           window_ids, lower, upper, boundary) {
+  q <- ggchord_track_window_hits(ids, pmin(start, end), pmax(start, end),
+    window_ids, lower, upper, boundary)
+  s <- ggchord_track_window_hits(ids2, pmin(start2, end2), pmax(start2, end2),
+    window_ids, lower, upper, boundary)
+  pairs <- merge(data.frame(input = q$input, first = q$window),
+    data.frame(input = s$input, second = s$window), by = "input", sort = FALSE)
+  pairs[order(pairs$input, pairs$first, pairs$second), , drop = FALSE]
+}
+
+# Match the row names formerly produced by binding individual selected rows.
+# Record keys, not these display row names, establish scientific identity.
+ggchord_focus_row_names <- function(data, input) {
+  rows <- attr(data, "row.names")[input]
+  if (is.integer(rows) && length(rows)) {
+    prefix <- seq_len(match(FALSE, rows == 1L, nomatch = length(rows) + 1L) - 1L)
+    rows[prefix] <- prefix
   }
-  t <- sort(c((lo - a) / (b - a), (hi - a) / (b - a)))
-  range <- c(max(0, t[1]), min(1, t[2]))
-  if (range[2] < range[1]) NULL else range
+  if (anyDuplicated(rows)) make.unique(as.character(rows), sep = "") else rows
+}
+
+# The window index already establishes overlap, including for point-sized
+# intervals. Express each endpoint window in alignment traversal fractions.
+ggchord_focus_interval <- function(a, b, lo, hi) {
+  span <- b - a
+  t1 <- (lo - a) / span
+  t2 <- (hi - a) / span
+  list(start = ifelse(span == 0, 0, pmax(0, pmin(t1, t2))),
+    end = ifelse(span == 0, 1, pmin(1, pmax(t1, t2))))
 }
 
 # Focus transforms genomic coordinates, including nested annotation tables.
@@ -115,11 +137,6 @@ ggchord_focus_record_table <- function(x, operation, windows, source_evidence,
   rownames(window) <- NULL
   ggchord_record_table(x, operation, source_evidence = source_evidence,
     always_derive = TRUE, window = window)
-}
-
-ggchord_focus_original <- function(row, name, fallback) {
-  value <- row[[name]]
-  if (is.numeric(value) && length(value) == 1L && is.finite(value)) value else fallback
 }
 
 ggchord_focus_points <- function(value, lo, hi) {
@@ -270,139 +287,136 @@ ggchord_focus_tables <- function(
         any(!is.finite(feature_data$start)) || any(!is.finite(feature_data$end))) {
       ggchord_stop(caller, ": feature_data must contain seq_id, numeric start/end, and strand")
     }
-    pieces <- list()
-    for (i in seq_len(nrow(feature_data))) {
-      hits <- which(focus$.source_seq_id == as.character(feature_data$seq_id[i]))
-      if (!length(hits)) next
-      a <- feature_data$start[i]
-      b <- feature_data$end[i]
-      glo <- min(a, b)
-      ghi <- max(a, b)
-      for (j in hits) {
-        lo <- focus$.focus_start[j]
-        hi <- focus$.focus_end[j]
-        keep <- if (boundary == "drop") glo >= lo && ghi <= hi else {
-          ghi >= lo && glo <= hi
-        }
-        if (!keep) next
-        clipped <- c(max(glo, lo), min(ghi, hi))
-        row <- as.data.frame(feature_data[i, , drop = FALSE],
-                             stringsAsFactors = FALSE)
-        input_seq <- seq_index[j]
-        row <- ggchord_focus_feature_parts(row, lo, hi, source$origin[input_seq], caller,
+    hits <- ggchord_track_window_hits(as.character(feature_data$seq_id),
+      pmin(feature_data$start, feature_data$end), pmax(feature_data$start, feature_data$end),
+      focus$.source_seq_id, focus$.focus_start, focus$.focus_end, boundary)
+    feature_kept <- hits$input
+    window <- hits$window
+    feature_out <- as.data.frame(feature_data[feature_kept, , drop = FALSE],
+      stringsAsFactors = FALSE)
+    # Nested geometry retains its specialized clipping logic. Ordinary
+    # intervals never pass through a per-observation data frame.
+    nested <- intersect(c("segments", ".feature_runs", ".feature_boundaries",
+      "cleavage_arrows"), names(feature_out))
+    if (length(nested) && nrow(feature_out)) {
+      rows <- lapply(seq_len(nrow(feature_out)), function(i) {
+        j <- window[i]
+        ggchord_focus_feature_parts(feature_out[i, , drop = FALSE], focus$.focus_start[j],
+          focus$.focus_end[j], source$origin[seq_index[j]], caller,
           seq_id = focus$.output_accver[j])
-        if (is.null(row)) next
-        row$seq_id <- focus$.output_accver[j]
-        if (a <= b) {
-          row$start <- clipped[1] - lo + 1
-          row$end <- clipped[2] - lo + 1
-        } else {
-          row$start <- clipped[2] - lo + 1
-          row$end <- clipped[1] - lo + 1
-        }
-        row$.source_start <- ggchord_focus_original(row, ".source_start",
-          a + source$origin[input_seq] - 1)
-        row$.source_end <- ggchord_focus_original(row, ".source_end",
-          b + source$origin[input_seq] - 1)
-        row$.source_seq_id <- source$seq_id[input_seq]
-        row$.source_origin <- source_origin[j]
-        row$.truncated_left <- isTRUE(row$.truncated_left) || clipped[1L] > glo
-        row$.truncated_right <- isTRUE(row$.truncated_right) || clipped[2L] < ghi
-        row$.source_row <- ggchord_focus_original(row, ".source_row", i)
-        row$.locus_row <- focus$.locus_row[j]
-        pieces[[length(pieces) + 1L]] <- row
-        feature_kept <- c(feature_kept, i)
-      }
+      })
+      keep <- !vapply(rows, is.null, logical(1))
+      feature_kept <- feature_kept[keep]
+      window <- window[keep]
+      feature_out <- ggchord_rbind_fill(rows[keep])
     }
-    feature_out <- if (length(pieces)) ggchord_rbind_fill(pieces) else {
+    if (length(feature_kept)) {
+      a <- feature_data$start[feature_kept]
+      b <- feature_data$end[feature_kept]
+      lo <- focus$.focus_start[window]
+      hi <- unname(focus$.focus_end[window])
+      clipped_start <- pmax(pmin(a, b), lo)
+      clipped_end <- pmin(pmax(a, b), hi)
+      input_seq <- seq_index[window]
+      origin <- source$origin[input_seq]
+      feature_out$seq_id <- focus$.output_accver[window]
+      feature_out$start <- ifelse(a <= b, clipped_start, clipped_end) - lo + 1
+      feature_out$end <- ifelse(a <= b, clipped_end, clipped_start) - lo + 1
+      feature_out$.source_start <- ggchord_track_source_values(feature_out$.source_start, a + origin - 1)
+      feature_out$.source_end <- ggchord_track_source_values(feature_out$.source_end, b + origin - 1)
+      feature_out$.source_seq_id <- source$seq_id[input_seq]
+      feature_out$.source_origin <- source_origin[window]
+      feature_out$.truncated_left <- ggchord_track_truncated(feature_out$.truncated_left) |
+        clipped_start > pmin(a, b)
+      feature_out$.truncated_right <- ggchord_track_truncated(feature_out$.truncated_right) |
+        clipped_end < pmax(a, b)
+      feature_out$.source_row <- ggchord_track_source_values(feature_out$.source_row, feature_kept)
+      feature_out$.locus_row <- focus$.locus_row[window]
+      rownames(feature_out) <- ggchord_focus_row_names(feature_data, feature_kept)
+      # Match the previous multi-row assembly's table attributes. The caller
+      # rebuilds the derived evidence from the original keyed source table.
+      if (nrow(feature_out) > 1L)
+        attributes(feature_out) <- attributes(feature_out)[c("names", "row.names", "class")]
+    } else {
       empty <- feature_data[0, , drop = FALSE]
       empty$.source_seq_id <- character(0)
       empty$.source_start <- empty$.source_end <- empty$.source_origin <- numeric()
       empty$.truncated_left <- empty$.truncated_right <- logical()
       empty$.source_row <- integer(0)
       empty$.locus_row <- integer(0)
-      empty
+      feature_out <- empty
     }
   }
 
   ribbon_out <- NULL
   if (!is.null(ribbon_data)) {
-    pieces <- list()
-    for (i in seq_len(nrow(ribbon_data))) {
-      qhits <- which(focus$.source_seq_id == as.character(ribbon_data$seq_id[i]))
-      shits <- which(focus$.source_seq_id == as.character(ribbon_data$seq_id2[i]))
-      if (!length(qhits) || !length(shits)) next
-      for (qj in qhits) for (sj in shits) {
-        qr <- ggchord_focus_interval(
-          ribbon_data$start[i], ribbon_data$end[i],
-          focus$.focus_start[qj], focus$.focus_end[qj]
-        )
-        sr <- ggchord_focus_interval(
-          ribbon_data$start2[i], ribbon_data$end2[i],
-          focus$.focus_start[sj], focus$.focus_end[sj]
-        )
-        if (is.null(qr) || is.null(sr)) next
-        tr <- if (boundary == "drop") {
-          if (qr[1] > 0 || qr[2] < 1 || sr[1] > 0 || sr[2] < 1) next
-          c(0, 1)
-        } else {
-          c(max(qr[1], sr[1]), min(qr[2], sr[2]))
+    pairs <- ggchord_focus_link_window_pairs(ribbon_data$seq_id, ribbon_data$start, ribbon_data$end,
+      ribbon_data$seq_id2, ribbon_data$start2, ribbon_data$end2,
+      focus$.source_seq_id, focus$.focus_start, focus$.focus_end, boundary)
+    i <- pairs$input
+    first <- pairs$first
+    second <- pairs$second
+    q <- ggchord_focus_interval(ribbon_data$start[i], ribbon_data$end[i],
+      focus$.focus_start[first], focus$.focus_end[first])
+    t <- ggchord_focus_interval(ribbon_data$start2[i], ribbon_data$end2[i],
+      focus$.focus_start[second], focus$.focus_end[second])
+    enter <- pmax(q$start, t$start)
+    exit <- pmin(q$end, t$end)
+    keep <- which(enter <= exit)
+    ribbon_kept <- i[keep]
+    first <- first[keep]
+    second <- second[keep]
+    enter <- unname(enter[keep])
+    exit <- unname(exit[keep])
+    if (length(ribbon_kept)) {
+      ribbon_out <- as.data.frame(ribbon_data[ribbon_kept, , drop = FALSE],
+        stringsAsFactors = FALSE)
+      for (side in c("q", "s")) {
+        window <- if (side == "q") first else second
+        input_seq <- seq_index[window]
+        id <- ggchord_endpoint_field(side, "seq_id")
+        start <- ggchord_endpoint_field(side, "start")
+        end <- ggchord_endpoint_field(side, "end")
+        a <- as.numeric(ribbon_out[[start]])
+        b <- as.numeric(ribbon_out[[end]])
+        projected_start <- a + enter * (b - a)
+        projected_end <- a + exit * (b - a)
+        for (field in c(start, end)) {
+          name <- paste0(".source_", field)
+          original <- if (field == start) a else b
+          ribbon_out[[name]] <- ggchord_track_source_values(ribbon_out[[name]],
+            original + source$origin[input_seq] - 1)
         }
-        if (tr[2] < tr[1]) next
-        row <- as.data.frame(ribbon_data[i, , drop = FALSE],
-                             stringsAsFactors = FALSE)
-        qcoord <- ribbon_data$start[i] + tr *
-          (ribbon_data$end[i] - ribbon_data$start[i])
-        scoord <- ribbon_data$start2[i] + tr *
-          (ribbon_data$end2[i] - ribbon_data$start2[i])
-        row$seq_id <- focus$.output_accver[qj]
-        row$seq_id2 <- focus$.output_accver[sj]
-        row$start <- round(qcoord[1] - focus$.focus_start[qj] + 1)
-        row$end <- round(qcoord[2] - focus$.focus_start[qj] + 1)
-        row$start2 <- round(scoord[1] - focus$.focus_start[sj] + 1)
-        row$end2 <- round(scoord[2] - focus$.focus_start[sj] + 1)
-        query_source <- seq_index[qj]; subject_source <- seq_index[sj]
-        for (end in c("q", "s")) {
-          source_seq <- if (end == "q") query_source else subject_source
-          locus_row <- if (end == "q") qj else sj
-          original <- as.numeric(ribbon_data[i, ggchord_endpoint_field(end, c("start", "end"))])
-          projected <- if (end == "q") qcoord else scoord
-          for (coordinate in c("start", "end")) {
-            name <- paste0(".source_", ggchord_endpoint_field(end, coordinate))
-            row[[name]] <- ggchord_focus_original(row, name,
-              original[if (coordinate == "start") 1L else 2L] +
-                source$origin[source_seq] - 1)
-          }
-          row[[paste0(".source_", ggchord_endpoint_field(end, "seq_id"))]] <- source$seq_id[source_seq]
-          row[[paste0(".", end, "source_origin")]] <- source_origin[locus_row]
-          row[[paste0(".", end, "truncated_left")]] <-
-            isTRUE(row[[paste0(".", end, "truncated_left")]]) ||
-              min(projected) > min(original)
-          row[[paste0(".", end, "truncated_right")]] <-
-            isTRUE(row[[paste0(".", end, "truncated_right")]]) ||
-              max(projected) < max(original)
-        }
-        clipped <- tr[1L] > 0 || tr[2L] < 1
-        row$.alignment_clipped <- isTRUE(row$.alignment_clipped) || clipped
-        row$.alignment_projection <- if (row$.alignment_clipped) "linear" else "unchanged"
-        row$.length_estimated <- isTRUE(row$.length_estimated) ||
-          (clipped && "alignment_length" %in% names(ribbon_data))
-        if ("alignment_length" %in% names(ribbon_data)) {
-          row$.source_alignment_length <- ggchord_focus_original(row,
-            ".source_alignment_length", ribbon_data$alignment_length[i])
-        }
-        if ("identity_pct" %in% names(ribbon_data)) {
-          row$.source_identity_pct <- ggchord_focus_original(row, ".source_identity_pct", ribbon_data$identity_pct[i])
-        }
-        if ("alignment_length" %in% names(ribbon_data)) row$alignment_length <- max(1, round(ribbon_data$alignment_length[i] * diff(tr)))
-        row$.source_row <- ggchord_focus_original(row, ".source_row", i)
-        row$.query_locus_row <- focus$.locus_row[qj]
-        row$.subject_locus_row <- focus$.locus_row[sj]
-        pieces[[length(pieces) + 1L]] <- row
-        ribbon_kept <- c(ribbon_kept, i)
+        ribbon_out[[id]] <- focus$.output_accver[window]
+        ribbon_out[[start]] <- round(projected_start - focus$.focus_start[window] + 1)
+        ribbon_out[[end]] <- round(projected_end - focus$.focus_start[window] + 1)
+        ribbon_out[[paste0(".source_", id)]] <- source$seq_id[input_seq]
+        ribbon_out[[paste0(".", side, "source_origin")]] <- source_origin[window]
+        left <- paste0(".", side, "truncated_left")
+        right <- paste0(".", side, "truncated_right")
+        ribbon_out[[left]] <- ggchord_track_truncated(ribbon_out[[left]]) |
+          pmin(projected_start, projected_end) > pmin(a, b)
+        ribbon_out[[right]] <- ggchord_track_truncated(ribbon_out[[right]]) |
+          pmax(projected_start, projected_end) < pmax(a, b)
       }
-    }
-    ribbon_out <- if (length(pieces)) ggchord_rbind_fill(pieces) else {
+      clipped <- enter > 0 | exit < 1
+      ribbon_out$.alignment_clipped <- ggchord_track_truncated(ribbon_out$.alignment_clipped) | clipped
+      ribbon_out$.alignment_projection <- ifelse(ribbon_out$.alignment_clipped, "linear", "unchanged")
+      ribbon_out$.length_estimated <- ggchord_track_truncated(ribbon_out$.length_estimated) |
+        (clipped & "alignment_length" %in% names(ribbon_out))
+      for (field in intersect(c("alignment_length", "identity_pct"), names(ribbon_out))) {
+        original <- paste0(".source_", field)
+        ribbon_out[[original]] <- ggchord_track_source_values(ribbon_out[[original]], ribbon_out[[field]])
+      }
+      if ("alignment_length" %in% names(ribbon_out))
+        ribbon_out$alignment_length <- pmax(1, round(ribbon_out$alignment_length * (exit - enter)))
+      ribbon_out$.source_row <- ggchord_track_source_values(ribbon_out$.source_row, ribbon_kept)
+      ribbon_out$.query_locus_row <- focus$.locus_row[first]
+      ribbon_out$.subject_locus_row <- focus$.locus_row[second]
+      rownames(ribbon_out) <- ggchord_focus_row_names(ribbon_data, ribbon_kept)
+      if (nrow(ribbon_out) > 1L)
+        attributes(ribbon_out) <- attributes(ribbon_out)[c("names", "row.names", "class")]
+    } else {
       empty <- ribbon_data[0, , drop = FALSE]
       empty$.source_row <- integer(0)
       for (end in c("q", "s")) {
@@ -420,7 +434,7 @@ ggchord_focus_tables <- function(
       if ("identity_pct" %in% names(empty)) empty$.source_identity_pct <- numeric()
       empty$.query_locus_row <- integer(0)
       empty$.subject_locus_row <- integer(0)
-      empty
+      ribbon_out <- empty
     }
   }
 

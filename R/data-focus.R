@@ -17,30 +17,25 @@ ggchord_focus_link_table <- function(data, sequences, loci, windows, boundary, c
   role <- if (point) "point_link" else "interval_link"
   validate_ggchord_data(canonical, role = role, sequences = sequences, action = "error")
   if (point) {
-    rows <- list()
+    # Index each endpoint independently. Join only actual window memberships,
+    # then gather observations once, including their keyed source evidence.
+    pairs <- ggchord_focus_link_window_pairs(canonical$seq_id, canonical$pos, canonical$pos,
+      canonical$seq_id2, canonical$pos2, canonical$pos2,
+      loci$seq_id, loci$start, loci$end, boundary)
+    out <- canonical[pairs$input, , drop = FALSE]
     original <- ggchord_focus_source(sequences)
-    for (i in seq_len(nrow(canonical))) {
-      q <- loci$locus_id[loci$seq_id == canonical$seq_id[i] &
-        loci$start <= canonical$pos[i] & loci$end >= canonical$pos[i]]
-      s <- loci$locus_id[loci$seq_id == canonical$seq_id2[i] &
-        loci$start <= canonical$pos2[i] & loci$end >= canonical$pos2[i]]
-      for (qid in q) for (sid in s) {
-        row <- canonical[i, , drop = FALSE]
-        for (side in c("q", "s")) {
-          out_id <- if (side == "q") qid else sid
-          id <- ggchord_endpoint_field(side, "seq_id")
-          pos <- ggchord_endpoint_field(side, "pos")
-          at <- match(row[[id]], sequences$seq_id)
-          row[[paste0("source_", id)]] <- row[[paste0("source_", id)]] %||% original$seq_id[at]
-          row[[paste0("source_", pos)]] <- row[[paste0("source_", pos)]] %||%
-            (row[[pos]] + original$origin[at] - 1)
-          row[[id]] <- out_id
-          row[[pos]] <- row[[pos]] - loci$start[match(out_id, loci$locus_id)] + 1
-        }
-        rows[[length(rows) + 1L]] <- row
-      }
+    if (nrow(out)) for (side in c("q", "s")) {
+      window <- if (side == "q") pairs$first else pairs$second
+      id <- ggchord_endpoint_field(side, "seq_id")
+      pos <- ggchord_endpoint_field(side, "pos")
+      at <- match(out[[id]], sequences$seq_id)
+      out[[paste0("source_", id)]] <- out[[paste0("source_", id)]] %||% original$seq_id[at]
+      out[[paste0("source_", pos)]] <- out[[paste0("source_", pos)]] %||%
+        (out[[pos]] + original$origin[at] - 1)
+      out[[id]] <- as.character(loci$locus_id[window])
+      out[[pos]] <- out[[pos]] - loci$start[window] + 1
     }
-    out <- ggchord_rbind_fill(rows) %||% canonical[0, , drop = FALSE]
+    rownames(out) <- ggchord_focus_row_names(canonical, pairs$input)
     return(ggchord_focus_record_table(out, "focus_ggchord_data", windows,
       source_evidence = link_ev, window_id2 = out$seq_id2))
   }

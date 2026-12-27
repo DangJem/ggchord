@@ -133,8 +133,6 @@ ggchord_coverage_grid <- function(sequences, binwidth, windows, observed) {
   split(grid, factor(index, levels = seq_len(nrow(sequences))))
 }
 
-# Each intersecting pair contains the later of its two starts. The first
-# pass includes ties and the second excludes them, for one entry per pair.
 ggchord_coverage_windows <- function(data, grid, empty_domain = "zero") {
   sentinel_only <- nrow(data) > 0L && all(data$.ggchord_source_index == 0L)
   if (sentinel_only) {
@@ -158,16 +156,8 @@ ggchord_coverage_windows <- function(data, grid, empty_domain = "zero") {
   ord <- order(data$xmin)
   left <- data$xmin[ord]
   right <- data$xmax[ord]
-  win <- order(grid$window_start)
-  window_starts <- grid$window_start[win]
-  before <- findInterval(grid$window_start - 1, left)
-  n_intervals <- findInterval(grid$window_end, left) - before
-  through <- findInterval(left, window_starts)
-  n_windows <- findInterval(right, window_starts) - through
-  consecutive <- function(offset, count) rep(offset, count) + sequence(count)
-  interval <- c(consecutive(before, n_intervals), rep(seq_along(left), n_windows))
-  window <- c(rep(seq_len(nrow(grid)), n_intervals), win[consecutive(through, n_windows)])
-  intersections <- split(interval, factor(window, levels = seq_len(nrow(grid))))
+  pairs <- ggchord_interval_overlap_pairs(left, right, grid$window_start, grid$window_end)
+  intersections <- split(pairs$input, factor(pairs$window, levels = seq_len(nrow(grid))))
   hits <- vector("list", nrow(grid))
   covered <- depth_sum <- numeric(nrow(grid))
   for (j in seq_along(intersections)) {
@@ -177,11 +167,18 @@ ggchord_coverage_windows <- function(data, grid, empty_domain = "zero") {
     if (!length(i)) next
     a <- pmax(left[i], grid$window_start[j])
     b <- pmin(right[i], grid$window_end[j])
-    part_groups <- split(seq_along(a), member)
-    depth_sum[j] <- sum(vapply(part_groups, function(at) {
-      aa <- a[at]; bb <- b[at]
-      sum(pmax(0, bb - pmax(aa - 1, c(aa[1L] - 1, head(cummax(bb), -1L)))))
-    }, numeric(1)))
+    # Ordinary intervals contribute their clipped lengths directly. Only
+    # multiple segments belonging to one observation need a second union.
+    repeated <- duplicated(member) | duplicated(member, fromLast = TRUE)
+    single <- !repeated & !is.na(member)
+    depth_sum[j] <- sum(pmax(0, b[single] - a[single] + 1))
+    if (any(repeated)) {
+      part_groups <- split(which(repeated), member[repeated])
+      depth_sum[j] <- depth_sum[j] + sum(vapply(part_groups, function(at) {
+        aa <- a[at]; bb <- b[at]
+        sum(pmax(0, bb - pmax(aa - 1, c(aa[1L] - 1, head(cummax(bb), -1L)))))
+      }, numeric(1)))
+    }
     previous_end <- c(a[1L] - 1, head(cummax(b), -1L))
     covered[j] <- sum(pmax(0, b - pmax(a - 1, previous_end)))
   }
