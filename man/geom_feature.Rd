@@ -93,8 +93,8 @@ point records or for marks derived from an interval.
 refs <- data.frame(chr = "A", n = 100)
 regions <- data.frame(chr = "A", lo = 8, hi = 45)
 ggchord() +
-  geom_seq(ggchord::aes(chr, n), data = refs) +
-  geom_feature(ggchord::aes(chr, lo, hi), data = regions) +
-  geom_feature(ggchord::aes(chr, lo, hi), data = regions, geom = "cuts", gap = 1) +
+  geom_seq(aes(seq_id = chr, length = n), data = refs) +
+  geom_feature(aes(seq_id = chr, start = lo, end = hi), data = regions) +
+  geom_feature(aes(seq_id = chr, start = lo, end = hi), data = regions, geom = "cuts", gap = 1) +
   coord_collinear()
 }

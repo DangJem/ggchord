@@ -98,5 +98,5 @@ refs <- data.frame(seq_id = "A", length = 100)
 features <- data.frame(seq_id = "A", start = 10, end = 40, name = "one")
 ggchord(refs, aes(seq_id = seq_id, length = length)) +
   geom_seq() + geom_feature(aes(seq_id = seq_id, start = start, end = end), data = features, id = "region") +
-  geom_labels(ggchord::aes(name), layer = "region") + coord_collinear()
+  geom_labels(aes(label = name), layer = "region") + coord_collinear()
 }

@@ -74,7 +74,7 @@ Draw the known members of cleavage events
 refs <- data.frame(chr = "A", n = 8)
 events <- data.frame(chr = "A", upper = c(0, 8), lower = c(3, 6))
 ggchord() +
-  geom_seq(ggchord::aes(chr, n), data = refs) +
-  geom_cuts(ggchord::aes(chr, boundary = upper, boundary2 = lower), data = events) +
+  geom_seq(aes(seq_id = chr, length = n), data = refs) +
+  geom_cuts(aes(seq_id = chr, boundary = upper, boundary2 = lower), data = events) +
   coord_collinear()
 }

@@ -251,8 +251,8 @@ geom_site <- function(mapping = NULL, data = NULL, stat = "identity", position =
 #' refs <- data.frame(chr = "A", n = 8)
 #' events <- data.frame(chr = "A", upper = c(0, 8), lower = c(3, 6))
 #' ggchord() +
-#'   geom_seq(ggchord::aes(chr, n), data = refs) +
-#'   geom_cuts(ggchord::aes(chr, boundary = upper, boundary2 = lower), data = events) +
+#'   geom_seq(aes(seq_id = chr, length = n), data = refs) +
+#'   geom_cuts(aes(seq_id = chr, boundary = upper, boundary2 = lower), data = events) +
 #'   coord_collinear()
 geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
     position = ggplot2::waiver(), ..., location_type = NULL, coord_space = "auto",
@@ -360,9 +360,9 @@ geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity", posi
 #' refs <- data.frame(chr = "A", n = 100)
 #' events <- data.frame(chr = "A", a = 25, b = 29, enzyme = "E")
 #' ggchord() +
-#'   geom_seq(ggchord::aes(chr, n), data = refs) +
-#'   geom_cuts(ggchord::aes(chr, boundary = a, boundary2 = b), data = events, id = "cuts") +
-#'   geom_cuts_label(ggchord::aes(enzyme), layer = "cuts") +
+#'   geom_seq(aes(seq_id = chr, length = n), data = refs) +
+#'   geom_cuts(aes(seq_id = chr, boundary = a, boundary2 = b), data = events, id = "cuts") +
+#'   geom_cuts_label(aes(label = enzyme), layer = "cuts") +
 #'   coord_collinear()
 #' @export
 geom_cuts_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
