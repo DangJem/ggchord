@@ -465,7 +465,8 @@ ggchord_common_protein_frames <- function(target, code = ggchord_genetic_code) {
     dna <- if (strand == "+") target else rc
     out[[paste0(strand, frame)]] <- list(
       strand = strand, frame = frame,
-      protein = ggchord_translate_frame(dna, frame, code)
+      protein = ggchord_translate_frame(dna, frame, code),
+      seed_index = new.env(parent = emptyenv())
     )
   }
   out
@@ -480,19 +481,50 @@ ggchord_common_protein_coordinates <- function(frame, aa_start, aa_length,
 }
 
 ggchord_common_approx_hits <- function(reference, target,
-                                       min_identity, min_coverage) {
+                                       min_identity, min_coverage, seed_index = NULL) {
   nr <- nchar(reference); nt <- nchar(target)
   if (nr < 40L || nt < 12L) return(data.frame())
-  k <- min(8L, max(5L, floor(nr / 12L)))
-  ref_positions <- unique(c(seq.int(1L, max(1L, nr - k + 1L),
-    by = max(1L, floor((nr - k + 1L) / 12L))), nr - k + 1L))
-  starts <- integer()
-  for (rp in ref_positions) {
-    seed <- substr(reference, rp, rp + k - 1L)
-    hit <- ggchord_protein_match_starts(seed, target)
-    starts <- c(starts, hit - rp + 1L)
+  seed_hits <- function(word) {
+    k <- nchar(word)
+    # Reuse small translated-frame word indices across the database's
+    # reference proteins. For very long frames, keep the bounded literal
+    # search instead of retaining a dictionary for every possible width.
+    if (is.null(seed_index) || nt > 50000L)
+      return(ggchord_protein_match_starts(word, target))
+    key <- as.character(k)
+    index <- seed_index[[key]]
+    if (is.null(index)) {
+      positions <- seq_len(max(0L, nt - k + 1L))
+      words <- substring(target, positions, positions + k - 1L)
+      index <- split(positions, words)
+      seed_index[[key]] <- index
+    }
+    index[[word]] %||% integer()
   }
-  starts <- sort(unique(starts))
+  # Enumerate all possible ungapped overlaps meeting the coverage threshold.
+  # A partition into non-overlapping k-mers guarantees a shared exact seed
+  # whenever the number of fully included blocks exceeds the mismatch
+  # allowance. Use the largest safe seed size; if none is guaranteed, score
+  # all coverage-eligible offsets directly.
+  offsets <- seq.int(2L - nr, nt)
+  overlap_lengths <- pmin(nr, nt - offsets + 1L) - pmax(1L, 2L - offsets) + 1L
+  possible <- which(overlap_lengths > 0L & overlap_lengths / nr >= min_coverage)
+  if (!length(possible)) return(data.frame())
+  sizes <- seq.int(min(overlap_lengths[possible]), max(overlap_lengths[possible]))
+  misses <- floor((1 - min_identity) * sizes) + 1L
+  safe <- Filter(function(k) all(floor((sizes - k + 1L) / k) > misses), 1:8)
+  if (length(safe)) {
+    k <- max(safe)
+    ref_positions <- seq.int(1L, nr - k + 1L, by = k)
+    seed <- substring(reference, ref_positions, ref_positions + k - 1L)
+    groups <- split(ref_positions, seed)
+    candidates <- logical(length(offsets))
+    for (word in names(groups)) {
+      hits <- seed_hits(word)
+      for (rp in groups[[word]]) candidates[hits - rp + nr] <- TRUE
+    }
+    starts <- offsets[possible[candidates[possible]]]
+  } else starts <- offsets[possible]
   ref_lo <- pmax(1L, 2L - starts)
   ref_hi <- pmin(nr, nt - starts + 1L)
   overlap <- ref_hi - ref_lo + 1L
@@ -512,7 +544,19 @@ ggchord_common_approx_hits <- function(reference, target,
     out <- data.frame(start = tar_lo[rows], identity = identity[keep],
       coverage = coverage[rows], aa_length = overlap[rows], ref_lo = ref_lo[rows])
   } else out <- data.frame()
-  if (!nrow(out) && length(starts) && nr <= 200L) {
+  # Keep the existing gapped fallback and its original seed eligibility.
+  # The exhaustive ungapped path changes recall without changing the
+  # separate edit-distance heuristic.
+  seeded <- FALSE
+  if (!nrow(out) && nr <= 200L) {
+    k <- min(8L, max(5L, floor(nr / 12L)))
+    ref_positions <- unique(c(seq.int(1L, nr - k + 1L,
+      by = max(1L, floor((nr - k + 1L) / 12L))), nr - k + 1L))
+    seeded <- any(vapply(ref_positions, function(rp)
+      length(seed_hits(substr(reference, rp, rp + k - 1L))) > 0L,
+      logical(1)))
+  }
+  if (!nrow(out) && seeded) {
     distance <- utils::adist(reference, target, partial = TRUE, counts = TRUE)
     counts <- attr(distance, "counts")
     offsets <- attr(distance, "offsets")
@@ -554,7 +598,7 @@ ggchord_match_common_protein <- function(target, seq_id, feature, frames,
       method <- "protein_exact"
     } else {
       matches <- ggchord_common_approx_hits(
-        reference, frame$protein, min_identity, min_coverage
+        reference, frame$protein, min_identity, min_coverage, frame$seed_index
       )
       method <- "protein_approx"
     }

@@ -321,6 +321,9 @@
 - Report overlapping protein search hits, including overlapping seed
   positions, and index common-feature candidates before exact circular
   overlap evaluation. Accept empty custom feature databases.
+- Recover ungapped approximate protein matches that satisfy the configured
+  identity and coverage thresholds even when the former fixed seed set
+  misses them. Reuse short translated-frame seed indices where practical.
 - Batch relation-file parsing, reuse parsed GFF3 attributes, and index
   reference-length reconciliation, alignment focus rows and restriction
   site window membership. Compare ordinary evidence columns in batches
