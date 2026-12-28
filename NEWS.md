@@ -324,6 +324,10 @@
 - Recover ungapped approximate protein matches that satisfy the configured
   identity and coverage thresholds even when the former fixed seed set
   misses them. Reuse short translated-frame seed indices where practical.
+- Extend the approximate protein fallback to recover qualifying gapped
+  matches missed by the former seed and reference-length limits. Use
+  edit-bounded candidate windows and search for disjoint matches within
+  them while preserving the reported identity and coverage definitions.
 - Batch relation-file parsing, reuse parsed GFF3 attributes, and index
   reference-length reconciliation, alignment focus rows and restriction
   site window membership. Compare ordinary evidence columns in batches

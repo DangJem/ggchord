@@ -480,6 +480,109 @@ ggchord_common_protein_coordinates <- function(frame, aa_start, aa_length,
     c(start = seq_length - rc_end + 1L, end = seq_length - rc_start + 1L)
 }
 
+# An edit-bounded alignment must retain at least blocks - edits whole
+# partition blocks. Count distinct blocks that could support each start,
+# allowing the seed's displacement to vary by the entire edit budget.
+ggchord_common_gapped_windows <- function(reference, nt, edits, seed_hits) {
+  nr <- nchar(reference)
+  k <- min(8L, floor(nr / (edits + 1L)))
+  if (k < 1L) return(cbind(1L, nt))
+  positions <- seq.int(1L, nr - k + 1L, by = k)
+  needed <- length(positions) - edits
+  words <- substring(reference, positions, positions + k - 1L)
+  unique_words <- unique(words)
+  hits <- seed_hits(unique_words)[match(words, unique_words)]
+  counts <- lengths(hits)
+  if (sum(counts > 0L) < needed) return(matrix(numeric(), ncol = 2L))
+  single <- which(counts == 1L)
+  offsets <- unlist(hits[single], use.names = FALSE) - positions[single] + 1
+  lo <- pmax(1, offsets - edits)
+  hi <- pmin(nt, offsets + edits)
+  at <- which(lo <= hi)
+  evidence <- lapply(which(counts > 1L), function(i) {
+    offsets <- hits[[i]] - positions[i] + 1
+    lo <- pmax(1, offsets - edits)
+    hi <- pmin(nt, offsets + edits)
+    at <- which(lo <= hi)
+    if (!length(at)) return(NULL)
+    lo <- lo[at]
+    hi <- hi[at]
+    breaks <- which(c(TRUE, lo[-1L] > hi[-length(hi)] + 1))
+    last <- c(breaks[-1L] - 1L, length(lo))
+    cbind(lo[breaks], hi[last] + 1)
+  })
+  evidence <- do.call(rbind, c(list(cbind(lo[at], hi[at] + 1)), evidence))
+  if (!nrow(evidence)) return(matrix(numeric(), ncol = 2L))
+  events <- c(evidence[, 1L], evidence[, 2L])
+  order <- order(events)
+  events <- events[order]
+  counts <- cumsum(rep(c(1, -1), each = nrow(evidence))[order])
+  last <- which(c(diff(events) != 0, TRUE))
+  supported <- counts[last] >= needed
+  if (!any(supported)) return(matrix(numeric(), ncol = 2L))
+  breaks <- which(diff(c(FALSE, supported, FALSE)) != 0)
+  lo <- events[last[breaks[seq.int(1L, length(breaks), by = 2L)]]]
+  hi <- events[last[breaks[seq.int(2L, length(breaks), by = 2L)]]] - 1
+  # Every supported start can extend to at most nr + edits target residues.
+  # Merge the resulting overlapping windows before running edit distance.
+  hi <- pmin(nt, hi + nr + edits - 1)
+  first <- which(c(TRUE, tail(lo, -1L) > head(hi, -1L) + 1))
+  last <- c(tail(first, -1L) - 1L, length(lo))
+  cbind(lo[first], hi[last])
+}
+
+ggchord_common_gapped_extension <- function(reference, target, min_identity,
+    min_coverage, seed_hits) {
+  nr <- nchar(reference); nt <- nchar(target)
+  # Extend the existing heuristic conservatively. Bound total substitutions,
+  # insertions and deletions as well as applying the existing separate
+  # identity and coverage thresholds to the selected minimum-edit path.
+  edits <- max(1L, floor(nr * (1 - min_identity * min_coverage) + 1e-8))
+  windows <- ggchord_common_gapped_windows(reference, nt, edits, seed_hits)
+  if (!nrow(windows)) return(data.frame())
+  span <- nr + edits
+  width <- max(2 * span, min(4096, floor(2e6 / nr)))
+  output <- lapply(seq_len(nrow(windows)), function(i) {
+    lo <- windows[i, 1L]
+    hi <- windows[i, 2L]
+    # Adjacent windows overlap by at least the maximum target span minus
+    # one, so an eligible alignment is never split across window edges.
+    starts <- seq(lo, max(lo, hi - span + 1), by = width - span + 1)
+    minimum_target <- max(1, ceiling(nr * min_coverage - 1e-8))
+    parts <- lapply(starts, function(start) {
+      pending <- list(c(start, min(hi, start + width - 1)))
+      retained <- list()
+      while (length(pending)) {
+        bounds <- pending[[length(pending)]]
+        pending[[length(pending)]] <- NULL
+        if (diff(bounds) + 1 < minimum_target) next
+        fragment <- substr(target, bounds[1L], bounds[2L])
+        distance <- utils::adist(reference, fragment, partial = TRUE, counts = TRUE)
+        if (as.numeric(distance) > edits) next
+        counts <- attr(distance, "counts")
+        ends <- attr(distance, "offsets")
+        aligned <- nr - counts[1L, 1L, "del"]
+        identity <- if (aligned > 0L) (aligned - counts[1L, 1L, "sub"]) / aligned else 0
+        coverage <- aligned / nr
+        aa_length <- ends[1L, 1L, "last"] - ends[1L, 1L, "first"] + 1L
+        if (identity < min_identity || coverage < min_coverage || aa_length <= 0L) next
+        at <- bounds[1L] + ends[1L, 1L, "first"] - 1L
+        retained[[length(retained) + 1L]] <- data.frame(start = at,
+          identity = identity, coverage = coverage, aa_length = aa_length, ref_lo = 1L)
+        # A stronger minimum-edit hit should not conceal a disjoint repeat
+        # within the same tiled window.
+        if (at - bounds[1L] >= minimum_target)
+          pending[[length(pending) + 1L]] <- c(bounds[1L], at - 1L)
+        if (bounds[2L] - at - aa_length + 1L >= minimum_target)
+          pending[[length(pending) + 1L]] <- c(at + aa_length, bounds[2L])
+      }
+      do.call(rbind, retained)
+    })
+    do.call(rbind, parts)
+  })
+  unique(do.call(rbind, output)) %||% data.frame()
+}
+
 ggchord_common_approx_hits <- function(reference, target,
                                        min_identity, min_coverage, seed_index = NULL) {
   nr <- nchar(reference); nt <- nchar(target)
@@ -573,6 +676,8 @@ ggchord_common_approx_hits <- function(reference, target,
       )
     }
   }
+  if (!nrow(out)) out <- ggchord_common_gapped_extension(reference, target,
+    min_identity, min_coverage, seed_hits)
   if (!nrow(out)) return(data.frame())
   out[order(-out$coverage, -out$identity, out$start), , drop = FALSE]
 }
