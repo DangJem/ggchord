@@ -484,22 +484,22 @@ ggchord_common_approx_hits <- function(reference, target,
                                        min_identity, min_coverage, seed_index = NULL) {
   nr <- nchar(reference); nt <- nchar(target)
   if (nr < 40L || nt < 12L) return(data.frame())
-  seed_hits <- function(word) {
-    k <- nchar(word)
+  seed_hits <- function(words) {
+    k <- nchar(words[1L])
     # Reuse small translated-frame word indices across the database's
     # reference proteins. For very long frames, keep the bounded literal
     # search instead of retaining a dictionary for every possible width.
     if (is.null(seed_index) || nt > 50000L)
-      return(ggchord_protein_match_starts(word, target))
+      return(lapply(words, ggchord_protein_match_starts, target = target))
     key <- as.character(k)
     index <- seed_index[[key]]
     if (is.null(index)) {
       positions <- seq_len(max(0L, nt - k + 1L))
-      words <- substring(target, positions, positions + k - 1L)
-      index <- split(positions, words)
+      target_words <- substring(target, positions, positions + k - 1L)
+      index <- split(positions, target_words)
       seed_index[[key]] <- index
     }
-    index[[word]] %||% integer()
+    unname(index[words])
   }
   # Enumerate all possible ungapped overlaps meeting the coverage threshold.
   # A partition into non-overlapping k-mers guarantees a shared exact seed
@@ -519,9 +519,9 @@ ggchord_common_approx_hits <- function(reference, target,
     seed <- substring(reference, ref_positions, ref_positions + k - 1L)
     groups <- split(ref_positions, seed)
     candidates <- logical(length(offsets))
-    for (word in names(groups)) {
-      hits <- seed_hits(word)
-      for (rp in groups[[word]]) candidates[hits - rp + nr] <- TRUE
+    hits <- seed_hits(names(groups))
+    for (i in seq_along(groups)) {
+      for (rp in groups[[i]]) candidates[hits[[i]] - rp + nr] <- TRUE
     }
     starts <- offsets[possible[candidates[possible]]]
   } else starts <- offsets[possible]
@@ -552,9 +552,8 @@ ggchord_common_approx_hits <- function(reference, target,
     k <- min(8L, max(5L, floor(nr / 12L)))
     ref_positions <- unique(c(seq.int(1L, nr - k + 1L,
       by = max(1L, floor((nr - k + 1L) / 12L))), nr - k + 1L))
-    seeded <- any(vapply(ref_positions, function(rp)
-      length(seed_hits(substr(reference, rp, rp + k - 1L))) > 0L,
-      logical(1)))
+    seeded <- any(lengths(seed_hits(substring(reference, ref_positions,
+      ref_positions + k - 1L))) > 0L)
   }
   if (!nrow(out) && seeded) {
     distance <- utils::adist(reference, target, partial = TRUE, counts = TRUE)

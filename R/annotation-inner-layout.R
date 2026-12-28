@@ -156,6 +156,13 @@ ggchord_clear_corridor_combination <- function(options, anchors) {
     angle = vapply(pool, `[[`, numeric(1), "angle"),
     track = vapply(pool, `[[`, integer(1), "track")))
   anchors <- (anchors - anchors[1L]) %% (2 * pi)
+  pair_cache <- new.env(parent = emptyenv())
+  cache_pairs <- prod(as.double(lengths(pools))) > 1e4
+  compatible <- function(left, right, bs, i, j) {
+    reverse <- left$track > 0L & left$track == right$track[bs] &
+      (anchors[i] + left$angle - anchors[j] - right$angle[bs]) * sign(j - i) > 0
+    ggchord_callout_batch(left, right, bs, reverse, ordered = TRUE, crossing_cost = 1) == 0
+  }
   search <- function(available, chosen) {
     pending <- which(is.na(chosen))
     if (!length(pending)) return(Map(function(pool, i) pool[[i]]$candidate, pools, chosen))
@@ -166,10 +173,20 @@ ggchord_clear_corridor_combination <- function(options, anchors) {
       for (j in setdiff(pending, i)) {
         bs <- rest[[j]]
         right <- packed[[j]]
-        reverse <- left$track > 0L & left$track == right$track[bs] &
-          (anchors[i] + left$angle - anchors[j] - right$angle[bs]) * sign(j - i) > 0
-        cost <- ggchord_callout_batch(left, right, bs, reverse, ordered = TRUE, crossing_cost = 1)
-        rest[[j]] <- bs[cost == 0]
+        # The first choice is visited once. Deeper branches can repeatedly
+        # test the same pair of remaining words against different subsets.
+        if (cache_pairs && length(pending) < length(pools)) {
+          key <- paste(i, index, j, sep = "/")
+          safe <- pair_cache[[key]] %||% rep(NA, length(right$track))
+          missing <- bs[is.na(safe[bs])]
+          if (length(missing)) {
+            safe[missing] <- compatible(left, right, missing, i, j)
+            pair_cache[[key]] <- safe
+          }
+          rest[[j]] <- bs[safe[bs]]
+        } else {
+          rest[[j]] <- bs[compatible(left, right, bs, i, j)]
+        }
         if (!length(rest[[j]])) break
       }
       if (!all(lengths(rest[pending]))) next
@@ -777,12 +794,18 @@ ggchord_label_clear_corridor_routes <- function(choices, requests, layout, resou
   affected <- intersect(eligible, as.integer(hits))
   if (length(affected) < 2L) return(choices)
   trial <- ggchord_label_refine_inner(choices, requests, layout, resources, affected)
-  if (NROW(ggchord_label_route_contacts(trial)) < NROW(hits)) choices <- trial
+  trial_hits <- if (identical(trial, choices)) hits else ggchord_label_route_contacts(trial)
+  if (NROW(trial_hits) < NROW(hits)) {
+    choices <- trial
+    hits <- trial_hits
+  }
   # A neighbouring word can occupy the only available text row. Free it
   # with the two parties, keeping their source angles, fonts and annulus.
   # Check a small physical margin while repairing this already blocked lane.
   margin <- .08 / 25.4
+  prior_hits <- NROW(hits)
   hits <- ggchord_label_route_contacts(choices, margin)
+  current <- hits
   for (j in seq_len(NROW(hits))) {
     pair <- unname(hits[j, ])
     if (!all(pair %in% eligible)) next
@@ -801,12 +824,14 @@ ggchord_label_clear_corridor_routes <- function(choices, requests, layout, resou
     local <- c(pair, head(neighbour[order(distance)], 1L))
     trial <- ggchord_label_refine_inner(choices, requests, layout, resources, local,
       clear_corridor = TRUE)
-    current <- ggchord_label_route_contacts(choices, margin)
+    if (identical(trial, choices)) next
     remaining <- ggchord_label_route_contacts(trial, margin)
-    prior_hits <- NROW(ggchord_label_route_contacts(choices))
     next_hits <- NROW(ggchord_label_route_contacts(trial))
-    if (next_hits < prior_hits || (next_hits == prior_hits && NROW(remaining) < NROW(current)))
+    if (next_hits < prior_hits || (next_hits == prior_hits && NROW(remaining) < NROW(current))) {
       choices <- trial
+      current <- remaining
+      prior_hits <- next_hits
+    }
   }
   choices
 }

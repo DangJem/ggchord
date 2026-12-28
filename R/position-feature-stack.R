@@ -267,6 +267,21 @@ ggchord_body_reference <- function(layout, sid, metric, normal_axis) {
 
 ggchord_body_overlap <- function(parts, other) {
   if (!NROW(parts) || !NROW(other)) return(FALSE)
+  # Large compound features can have hundreds of disjoint parts. For an
+  # inclusive interval query, the greatest right endpoint among intervals
+  # starting at or before the query end is sufficient to establish overlap.
+  if (min(nrow(parts), nrow(other)) >= 16L &&
+      as.double(nrow(parts)) * nrow(other) >= 4096 &&
+      all(is.finite(parts)) && all(is.finite(other))) {
+    if (nrow(other) > nrow(parts)) {
+      tmp <- other
+      other <- parts
+      parts <- tmp
+    }
+    at <- order(other[, 1L])
+    last <- findInterval(parts[, 2L], other[at, 1L])
+    return(any(c(-Inf, cummax(other[at, 2L]))[last + 1L] >= parts[, 1L]))
+  }
   any(outer(parts[, 1L], other[, 2L], "<=") & outer(parts[, 2L], other[, 1L], ">="))
 }
 
@@ -411,7 +426,7 @@ ggchord_body_native_contours <- function(unit, center, ref, cache_trial = TRUE) 
     # A fully prepared linear outline supersedes its per-piece templates.
     rm(list = ls(unit$contour_cache, pattern = "^template:"), envir = unit$contour_cache)
   }
-  if (cache_trial || is.null(linear)) unit$contour_cache[[key]] <- output
+  if (cache_trial) unit$contour_cache[[key]] <- output
   output
 }
 
@@ -451,7 +466,7 @@ ggchord_body_local_footprint <- function(unit, center, ref, cache_trial = TRUE) 
   }
   fp <- ggchord_body_footprint(ggchord_body_native_contours(unit, center, ref, cache_trial), units)
   attr(fp, "bbox") <- ggchord_body_footprint_bbox(fp)
-  if (!is.null(unit$contour_cache) && (cache_trial || is.null(unit$contour_cache$linear_outline)))
+  if (!is.null(unit$contour_cache) && cache_trial)
     assign(key, fp, envir = unit$contour_cache)
   fp
 }
@@ -880,6 +895,12 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
     if (is.null(uv)) {
       uv <- ggchord_body_local_footprint(unit, center, ref, cache_trial = FALSE)
       uv_bbox <- attr(uv, "bbox", exact = TRUE)
+    }
+    # Retain an accepted footprint for subsequent placement/reflow passes;
+    # rejected circular offsets can otherwise retain quadratic geometry.
+    if (is.null(unit$contour_cache$linear_outline)) {
+      key <- sprintf("fp:%.17g:%.17g:%.17g", center, ref$units[1L], ref$units[2L])
+      unit$contour_cache[[key]] <- uv
     }
     if (use_geometry) parts <- ggchord_body_parts(unit, ref, settings$collision,
       center, settings$padding, ref$metric)

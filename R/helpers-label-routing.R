@@ -514,10 +514,22 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
   }
   for (i in c(seq_len(n), rev(seq_len(n)))) {
     others <- setdiff(seq_len(n), i)
-    scores <- marginal(i, others)
     partial <- selected
     partial[i] <- 0L
-    scores <- scores + with_track(used_tracks(partial), tracks[[i]])
+    track_penalty <- with_track(used_tracks(partial), tracks[[i]])
+    # A word already at its unary/track lower bound cannot improve through
+    # another nonnegative pair cost. Verify only its incumbent before
+    # evaluating every alternative against all the stationary neighbours.
+    if (crossing_cost >= 0) {
+      current <- costs[[i]][selected[i]]
+      for (j in others) {
+        if (!is.finite(current)) break
+        current <- current + pair_cost(j, i, selected[j], selected[i])
+      }
+      current <- current + track_penalty[selected[i]]
+      if (is.finite(current) && current <= min(costs[[i]] + track_penalty) + .25) next
+    }
+    scores <- marginal(i, others) + track_penalty
     a <- which.min(scores)
     if (length(a) && scores[a] + .25 < scores[selected[i]]) selected[i] <- a
   }
