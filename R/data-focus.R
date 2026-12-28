@@ -121,23 +121,29 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, windows, caller
   rows <- list()
   root <- ggchord_focus_source(sequences)
   units <- data[["seq_unit"]]
+  prepare <- function(candidates) {
+    groups <- split(candidates, row_key[candidates])
+    list(rows = candidates, groups = lapply(groups, function(i)
+      i[order(data$column[i])]))
+  }
+  source_rows <- split(seq_len(nrow(data)), as.character(data$seq_id))
+  by_source <- if (is.null(previous_loci)) lapply(source_rows, prepare) else
+    lapply(source_rows, function(i) lapply(split(i, previous_loci[i]), prepare))
   for (j in seq_len(nrow(loci))) {
     at <- match(loci$seq_id[j], sequences$seq_id)
     lower <- loci$start[j] + root$origin[at] - 1
     upper <- loci$end[j] + root$origin[at] - 1
-    matches <- data$seq_id == root$seq_id[at]
-    if (!is.null(previous_loci)) matches <- matches & previous_loci == loci$seq_id[j]
-    candidates <- which(matches)
-    ggchord_check_declared_unit(units[candidates], sequences$seq_unit[at], caller)
-    groups <- split(candidates, row_key[candidates])
-    for (rows_for_source in groups) {
-      columns <- data$column[rows_for_source]
-      cells <- data[rows_for_source[order(columns)], , drop = FALSE]
-      members <- which(!cells$is_gap & cells$pos >= lower & cells$pos <= upper)
+    source <- by_source[[root$seq_id[at]]]
+    if (!is.null(previous_loci)) source <- source[[as.character(loci$seq_id[j])]]
+    ggchord_check_declared_unit(units[source$rows], sequences$seq_unit[at], caller)
+    for (rows_for_source in source$groups) {
+      gap <- data$is_gap[rows_for_source]
+      pos <- data$pos[rows_for_source]
+      members <- which(!gap & pos >= lower & pos <= upper)
       if (!length(members)) next
       keep <- seq.int(members[1L], tail(members, 1L))
-      keep <- keep[cells$is_gap[keep] | keep %in% members]
-      cells <- cells[keep, , drop = FALSE]
+      keep <- keep[gap[keep] | keep %in% members]
+      cells <- data[rows_for_source[keep], , drop = FALSE]
       cells$locus_id <- as.character(loci$locus_id[j])
       cells$local_position <- cells$pos - lower + 1
       rows[[length(rows) + 1L]] <- cells

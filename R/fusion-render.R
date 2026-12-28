@@ -450,6 +450,8 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
   paths <- list()
   ribbons <- list()
   grid_lines <- list()
+  # The measured leaf registry is fixed from here through root links.
+  endpoint_lookup <- new.env(parent = emptyenv())
   for (i in seq_along(x$ribbons)) {
     layer <- x$ribbons[[i]]
     input <- ribbon_mapped[[layer$id]]
@@ -481,7 +483,8 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
             required <- layer$required[endsWith(layer$required, "2") == (side == "s")]
             if (!ggchord_fusion_incomplete(record, required))
               ggchord_fusion_endpoint(panels, record, side, layer$id, source_row, layer$kind,
-                if (side == "q") layer$location_type else layer$location_type2)
+                if (side == "q") layer$location_type else layer$location_type2,
+                lookup = endpoint_lookup)
           }
           TRUE
         }, error = function(e) ggchord_fusion_layer_error(layer, "geometry", e, on_error))
@@ -491,8 +494,10 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         next
       }
       connection <- tryCatch({
-        q <- ggchord_fusion_endpoint(panels, record, "q", layer$id, source_row, layer$kind, layer$location_type)
-        s <- ggchord_fusion_endpoint(panels, record, "s", layer$id, source_row, layer$kind, layer$location_type2)
+        q <- ggchord_fusion_endpoint(panels, record, "q", layer$id, source_row, layer$kind,
+          layer$location_type, lookup = endpoint_lookup)
+        s <- ggchord_fusion_endpoint(panels, record, "s", layer$id, source_row, layer$kind,
+          layer$location_type2, lookup = endpoint_lookup)
         if (q$panel == s$panel) ggchord_stop("Fusion: links require distinct panels")
         if (q$unit != s$unit) ggchord_stop("Fusion: bp/aa links require an explicit source projection")
         ggchord_check_character_origin(q, s, "Fusion link")
@@ -593,7 +598,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       layer$scale_inheritance <- target$magnify_scale_status
     }
     tryCatch({
-      parts <- ggchord_render_zoom(layer, panels)
+      parts <- ggchord_render_zoom(layer, panels, endpoint_lookup)
       if (!is.null(layer$capture))
         layer$capture$mapped <- ggchord_rbind_fill(lapply(parts, `[[`, "region"))
       parts

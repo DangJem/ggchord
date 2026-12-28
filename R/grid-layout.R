@@ -75,18 +75,20 @@ ggchord_grid_inputs <- function(plot) {
   if (!is.null(reference)) ggchord_grid_check_reference(cells, reference)
   if (is.null(reference)) {
     ids <- unique(as.character(cells$seq_id))
-    lens <- vapply(ids, function(id) {
-      sub <- cells[cells$seq_id == id, , drop = FALSE]
-      sl <- sub$source_length[!is.na(sub$source_length)]
-      if (length(sl)) max(sl) else max(c(1, sub$pos[!is.na(sub$pos)]))
+    by_source <- split(seq_len(nrow(cells)), factor(cells$seq_id, levels = ids))
+    lens <- vapply(by_source, function(rows) {
+      sl <- cells$source_length[rows]
+      sl <- sl[!is.na(sl)]
+      pos <- cells$pos[rows]
+      if (length(sl)) max(sl) else max(c(1, pos[!is.na(pos)]))
     }, numeric(1))
-    units <- vapply(ids, function(id) {
-      u <- unique(as.character(cells$seq_unit[cells$seq_id == id]))
+    units <- vapply(by_source, function(rows) {
+      u <- unique(as.character(cells$seq_unit[rows]))
       u <- u[!is.na(u) & nzchar(u)]
       if (length(u)) u[1L] else "bp"
     }, character(1))
-    circ <- vapply(ids, function(id) {
-      vals <- cells$source_circular[cells$seq_id == id]
+    circ <- vapply(by_source, function(rows) {
+      vals <- cells$source_circular[rows]
       if (is.null(vals) || all(is.na(vals))) NA_character_
       else if (any(!is.na(vals) & vals)) "circular" else "linear"
     }, character(1))
@@ -239,7 +241,8 @@ ggchord_grid_inputs <- function(plot) {
       data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()", gap_chars = lgaps)
     }
     mapped <- data
-    data <- if (consensus) ggchord_grid_consensus_data(data, gap_chars = lgaps) else
+    data <- if (consensus) ggchord_grid_consensus_data(data, gap_chars = lgaps,
+      aligned = isTRUE(layer$ggchord_aligned)) else
       ggchord_grid_logo_data(data, layer$grid_logo$method, layer$grid_logo$correction,
         alphabet = lalpha, gap_chars = lgaps)
     ggchord_grid_capture_stages(layer, source, mapped, data)

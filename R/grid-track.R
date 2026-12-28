@@ -6,12 +6,18 @@ ggchord_prepare_grid_tracks <- function(plot, columns, rows) {
     if (identical(params$native_stat, "coverage") || isTRUE(params$closed))
       ggchord_stop("Grid tracks require a native geom with a column or row mapping")
     source <- ggchord_layer_input_data(layer, plot$data)
+    capture <- params$stage_capture
+    if (!is.null(capture)) capture$source <- source
     if (is.null(params$native_geom) && identical(params$track_kind, "tile")) {
       input <- ggchord_resolve_layer_input(layer, plot$data, data = source)
       ggchord_require_columns(input, c("start", "end"), "Grid interval track")
       ggchord_project_integer(input$start, "start", "Grid interval track")
       ggchord_project_integer(input$end, "end", "Grid interval track")
       if (any(input$start > input$end)) ggchord_stop("Grid interval track requires start <= end")
+      if (!is.null(capture)) {
+        if ("mapped" %in% capture$requested) capture$mapped <- input
+        if ("statistic" %in% capture$requested) capture$statistic <- input
+      }
       copy <- ggproto(NULL, layer, ggchord_input_data = input)
       return(list(layer = copy, by_row = FALSE, interval = TRUE))
     }

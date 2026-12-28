@@ -877,7 +877,8 @@ ggchord_fusion_endpoint_selectors <- function(row, prefix, where) {
   list(panel = panel, instance = instance, facet = facet, ring = ring)
 }
 
-ggchord_fusion_endpoint <- function(panels, row, prefix, layer_id, source_row, kind, location_type = NULL) {
+ggchord_fusion_endpoint <- function(panels, row, prefix, layer_id, source_row, kind,
+    location_type = NULL, lookup = NULL) {
   where <- paste0("Fusion ", layer_id, " row ", source_row, " ", prefix, ": ")
   selected <- ggchord_fusion_endpoint_selectors(row, prefix, where)
   point <- kind == "link"
@@ -892,14 +893,68 @@ ggchord_fusion_endpoint <- function(panels, row, prefix, layer_id, source_row, k
     end <- lower
   }
   resolved <- ggchord_resolve_panel_interval(panels, entity, start, end,
-    selected$panel, selected$instance, where, selected$facet, point, selected$ring, location_type)
+    selected$panel, selected$instance, where, selected$facet, point, selected$ring,
+    location_type, lookup = lookup)
   resolved$strand <- strand
   resolved
 }
 
+# Index display instances once per resolved composition. Retain original
+# facet and reference order for ambiguity and unavailable-endpoint reports.
+ggchord_fusion_interval_index <- function(panel, id, where) {
+  layout <- panel$layout
+  frames <- layout$panel_references %||% list(layout)
+  records <- panel$seq_data
+  available <- vector("list", sum(vapply(frames, function(frame) length(frame$seqs), integer(1))))
+  count <- 0L
+  for (facet in seq_along(frames)) {
+    frame <- frames[[facet]]
+    facet_at <- match(facet, as.integer(layout$facet_layout$PANEL))
+    facet_key <- if (length(layout$facet_keys))
+      as.list(layout$facet_layout[facet_at, layout$facet_keys, drop = FALSE]) else list()
+    keys <- frame$seqs
+    if (!length(keys)) next
+    # prepare_instances() keys the built reference by display ID. Its
+    # private provenance already includes both focus and window offsets.
+    # An accession can name another display, so never join by accession.
+    instances <- frame$display_instances
+    at <- match(keys, records$seq_id)
+    if (anyNA(at)) ggchord_stop(where, "the displayed backbone has no reference row")
+    if (is.null(instances)) {
+      instance_ids <- keys
+      source <- ggchord_focus_source(records)
+    } else {
+      index <- match(keys, instances$key)
+      if (anyNA(index) || !all(c(".source_seq_id", ".source_origin", ".source_length") %in% names(records)))
+        ggchord_stop(where, "the displayed backbone has no instance provenance")
+      instance_ids <- instances$instance_id[index]
+      source <- list(seq_id = records[[".source_seq_id"]], origin = records[[".source_origin"]],
+        length = records[[".source_length"]])
+    }
+    originals <- source$seq_id[at]
+    origins <- source$origin[at]
+    sizes <- unname(frame$sequence_reference$lens[keys])
+    for (j in which(!is.na(originals) & is.finite(origins) & is.finite(sizes))) {
+      key <- keys[j]
+      origin <- origins[j]
+      count <- count + 1L
+      available[[count]] <- list(panel = id, facet = facet, facet_key = facet_key, key = key,
+        instance = as.character(instance_ids[j]), entity = originals[j],
+        origin = origin, visible_end = origin + sizes[j] - 1,
+        reference_length = source$length[at[j]],
+        reference_namespace = records[["reference_namespace"]][at[j]],
+        start = NULL, end = NULL, point = NULL, location_type = NULL,
+        ring_id = frame$seq_ring[[key]], unit = frame$seq_unit %||% "bp")
+    }
+  }
+  available <- available[seq_len(count)]
+  entities <- vapply(available, function(endpoint) as.character(endpoint$entity), character(1))
+  list(available = available, by_entity = split(seq_along(available), entities))
+}
+
 ggchord_resolve_panel_interval <- function(panels, entity, start, end,
     selected_panel, selected_instance, where, selected_facet = NULL, point = FALSE,
-    selected_ring = NULL, location_type = NULL) {
+    selected_ring = NULL, location_type = NULL, lookup = NULL) {
   if (length(entity)!=1 || is.na(entity) || !nzchar(entity) ||
       !is.numeric(start) || !is.numeric(end) || any(!is.finite(c(start,end))) || min(start,end) < 1 ||
       any(c(start,end) != floor(c(start,end)))) ggchord_stop(where, "invalid accession or one-based interval")
@@ -912,9 +967,16 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
   for (id in selected) {
     layout <- panels[[id]]$layout
     if (isTRUE(layout$character)) {
-      if (!length(selected_facet) && is.null(selected_ring))
+      if (!length(selected_facet) && is.null(selected_ring)) {
+        index <- lookup[[id]]
+        if (!is.null(lookup) && is.null(index)) {
+          index <- ggchord_alignment_interval_index(panels[[id]])
+          lookup[[id]] <- index
+        }
         candidates <- c(candidates, ggchord_alignment_interval(panels[[id]], id,
-          entity, start, end, selected_instance, point = point, location_type = location_type))
+          entity, start, end, selected_instance, point = point, location_type = location_type,
+          index = index))
+      }
       next
     }
     if (isTRUE(layout$dotplot) || is.null(layout) || is.null(layout$sequence_reference)) {
@@ -923,53 +985,21 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
           "the selected plot has no registered source coordinate provider")
       next
     }
-    frames <- layout$panel_references %||% list(layout)
-    for (facet in seq_along(frames)) {
-      frame <- frames[[facet]]
-      facet_at <- match(facet, as.integer(layout$facet_layout$PANEL))
-      facet_key <- if (length(layout$facet_keys))
-        as.list(layout$facet_layout[facet_at, layout$facet_keys, drop = FALSE]) else list()
-      keys <- frame$seqs
-      if (!length(keys)) next
-      # prepare_instances() keys the built reference by display ID. Its
-      # private provenance already includes both focus and window offsets.
-      # An accession can name another display, so never join by accession.
-      instances <- frame$display_instances
-      records <- panels[[id]]$seq_data
-      at <- match(keys, records$seq_id)
-      if (anyNA(at)) ggchord_stop(where, "the displayed backbone has no reference row")
-      if (is.null(instances)) {
-        instance_ids <- keys
-        source <- ggchord_focus_source(records)
-      } else {
-        index <- match(keys, instances$key)
-        if (anyNA(index) || !all(c(".source_seq_id", ".source_origin", ".source_length") %in% names(records)))
-          ggchord_stop(where, "the displayed backbone has no instance provenance")
-        instance_ids <- instances$instance_id[index]
-        source <- list(seq_id = records[[".source_seq_id"]], origin = records[[".source_origin"]],
-          length = records[[".source_length"]])
-      }
-      originals <- source$seq_id[at]
-      origins <- source$origin[at]
-      for (j in which(!is.na(originals))) {
-        key <- keys[j]
-        origin <- origins[j]
-        size <- unname(frame$sequence_reference$lens[key])
-        if (!is.finite(origin) || !is.finite(size)) next
-        endpoint <- list(panel = id, facet = facet, facet_key = facet_key, key = key,
-          instance = as.character(instance_ids[j]), entity = originals[j],
-          origin = origin, visible_end = origin + size - 1,
-          reference_length = source$length[at[j]],
-          reference_namespace = records[["reference_namespace"]][at[j]],
-          start = start, end = end, point = point, location_type = location_type,
-          ring_id = frame$seq_ring[[key]],
-          unit = frame$seq_unit %||% "bp")
-        available[[length(available) + 1L]] <- endpoint
-        if (originals[j] == entity && min(start, end) >= origin && max(start, end) <= endpoint$visible_end &&
-            (is.null(selected_instance) || identical(endpoint$instance, selected_instance)) &&
-            (is.null(selected_ring) || identical(endpoint$ring_id, selected_ring)) &&
-            ggchord_fusion_facet_match(facet_key, selected_facet))
-          candidates[[length(candidates) + 1L]] <- endpoint
+    index <- lookup[[id]]
+    if (is.null(index)) {
+      index <- ggchord_fusion_interval_index(panels[[id]], id, where)
+      if (!is.null(lookup)) lookup[[id]] <- index
+    }
+    if (length(available) < 8L)
+      available <- c(available, head(index$available, 8L - length(available)))
+    for (at in index$by_entity[[as.character(entity)]]) {
+      endpoint <- index$available[[at]]
+      if (min(start, end) >= endpoint$origin && max(start, end) <= endpoint$visible_end &&
+          (is.null(selected_instance) || identical(endpoint$instance, selected_instance)) &&
+          (is.null(selected_ring) || identical(endpoint$ring_id, selected_ring)) &&
+          ggchord_fusion_facet_match(endpoint$facet_key, selected_facet)) {
+        endpoint[c("start", "end", "point", "location_type")] <- list(start, end, point, location_type)
+        candidates[[length(candidates) + 1L]] <- endpoint
       }
     }
   }
@@ -1023,21 +1053,37 @@ ggchord_fusion_front <- function(panel, endpoint) {
   boundary <- if (!isTRUE(endpoint$point)) ggchord_interval_front(endpoint$start, endpoint$end, type) - endpoint$origin + 1
   pos <- if (isTRUE(endpoint$point)) ggchord_cell_edge(endpoint$start - endpoint$origin + 1, type) else
     seq(boundary[1L], boundary[2L], length.out = 40)
-  frame <- ggchord_panel_backbone_frame(layout, endpoint$key, pos)
+  metric <- (panel$context$facet_contexts[[facet]] %||% panel$context)$units_per_mm
+  oblique <- !isTRUE(layout$collinear) || isTRUE(layout$curved_backbone) || isTRUE(layout$radial_projected)
+  anisotropic <- oblique && length(metric) == 2L && all(is.finite(metric)) && all(metric > 0) &&
+    abs(diff(metric)) > max(metric) * 1e-10
+  frame <- ggchord_panel_backbone_frame(layout, endpoint$key, pos, tangent_points = anisotropic)
   xy <- frame$xy
   normal <- frame$normal
   project <- function(points) as.data.frame(ggchord_query_transform(panel, points, facet))
   projected <- project(xy)
   if (any(!is.finite(c(projected$x,projected$y))) || any(projected$x < -1e-7 | projected$x > 1+1e-7 | projected$y < -1e-7 | projected$y > 1+1e-7))
     ggchord_stop("Fusion: source front is outside the visible coordinate limits in panel '", endpoint$panel, "'")
-  bounds <- panel$context$panel_bounds_mm
-  facet_context <- panel$context$facet_contexts[[facet]]
-  if (!is.null(facet_context))
-    bounds <- facet_context$panel_bounds_mm - (panel$context$device_panel_bounds_mm - bounds)
+  bounds <- ggchord_fusion_panel_bounds(panel$context, facet)
   normal_tip <- project(xy+normal)
   normal <- cbind((normal_tip$x-projected$x)*diff(bounds[1:2]),
     (normal_tip$y-projected$y)*diff(bounds[3:4]))
   normal <- normal / sqrt(rowSums(normal^2))
+  if (anisotropic) {
+    ends <- project(rbind(frame$backward, frame$forward))
+    before <- seq_along(pos); after <- before + length(pos)
+    tangent <- cbind((ends$x[after] - ends$x[before]) * diff(bounds[1:2]),
+      (ends$y[after] - ends$y[before]) * diff(bounds[3:4]))
+    tangent <- tangent / sqrt(rowSums(tangent^2))
+    # Anisotropic projection does not preserve orthogonality. Construct
+    # the physical normal from the displayed path's tangent and retain
+    # the outward sign of the local reference normal.
+    change <- which(abs(rowSums(tangent * normal)) > 1e-10)
+    if (length(change)) {
+      ortho <- cbind(-tangent[change, 2L], tangent[change, 1L])
+      normal[change, ] <- ortho * ifelse(rowSums(ortho * normal[change, , drop = FALSE]) < 0, -1, 1)
+    }
+  }
   data.frame(position_boundary = if (isTRUE(endpoint$point)) NA_real_ else pos + endpoint$origin - 1,
     source_position = if (isTRUE(endpoint$point)) endpoint$start else NA_real_, local_x=xy[,1],local_y=xy[,2],
     x=bounds[1]+projected$x*diff(bounds[1:2]),y=bounds[3]+projected$y*diff(bounds[3:4]),

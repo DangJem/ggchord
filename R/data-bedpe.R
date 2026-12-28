@@ -34,11 +34,8 @@ read_bedpe <- function(file, seq_unit = "bp", keep_source_file = FALSE) {
       grepl("^[[:space:]]*(track|browser)[[:space:]]", lines)
     kept <- which(nzchar(trimws(lines)) & !grepl("^[[:space:]]*#", lines) & !header)
     if (!length(kept)) ggchord_stop(caller, ": no data rows in ", path)
-    fields <- lapply(kept, function(i) {
-      # A sentinel preserves trailing empty metadata fields in strsplit().
-      value <- strsplit(paste0(lines[i], "\t__end__"), "\t", fixed = TRUE)[[1L]]
-      head(value, -1L)
-    })
+    # A sentinel preserves trailing empty metadata fields in strsplit().
+    fields <- lapply(strsplit(paste0(lines[kept], "\t__end__"), "\t", fixed = TRUE), head, -1L)
     widths <- lengths(fields)
     if (length(unique(widths)) != 1L || any(widths < 6L))
       ggchord_stop(caller, ": each file needs a consistent field count of at least 6 tab-separated columns: ", path)

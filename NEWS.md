@@ -311,6 +311,33 @@
 - Index sampled ribbon obstacle fronts by their physical station and
   reuse Grid cell addresses and native display projections during position
   queries. Retain the existing exact inverse-query tolerance.
+- Accumulate exact integral reference-layout weights on the sparse graph
+  of observed relationships and reuse incident rows during orientation
+  voting.
+- Count sequence composition directly from validated characters, and
+  respect registered, case-sensitive gap identity when calculating
+  alignment frequencies and consensus. Allow explicitly exploratory
+  consensus summaries over unequal-length rows without imputing cells.
+- Report overlapping protein search hits, including overlapping seed
+  positions, and index common-feature candidates before exact circular
+  overlap evaluation. Accept empty custom feature databases.
+- Batch relation-file parsing, reuse parsed GFF3 attributes, and index
+  reference-length reconciliation, alignment focus rows and restriction
+  site window membership. Compare ordinary evidence columns in batches
+  while preserving their scalar types and missing-value semantics.
+- Validate optional Grid row and column addresses, letter shapes, declared
+  gap symbols and scalar link identity percentages. Preserve the original
+  source, mapped and statistic stages for Grid tracks, including source
+  membership after visibility filtering.
+- Batch same-row Grid arc endpoint lookup and vertex construction. Reuse
+  cross-panel Fusion endpoint indices from the final measured layout.
+- Recognize declared Grid row selectors and Fusion endpoint selectors
+  in link and ribbon mappings, including explicitly mapped row IDs when
+  a source has multiple registered display rows.
+- Measure Fusion text obstacles in their own facets, skip glyph
+  measurement for tile-only residue layers, and derive cross-panel
+  curve normals from the physically projected tangent. Non-isometric
+  curve control points now follow the correct device-space normal.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 

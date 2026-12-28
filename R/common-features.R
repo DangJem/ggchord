@@ -43,6 +43,7 @@ ggchord_common_database <- function(database) {
   if (is.null(database)) return(ggchord_builtin_common_features())
   if (is.data.frame(database)) {
     x <- as.data.frame(database, stringsAsFactors = FALSE)
+    n <- nrow(x)
     name_col <- intersect(c("name", "anno", "feature_name"), names(x))[1L]
     dna_col <- intersect(c(
       "reference_dna", "sequence", "dna_sequence",
@@ -61,24 +62,24 @@ ggchord_common_database <- function(database) {
       } else as.character(x[[id_col]])
     }
     x$name <- as.character(x[[name_col]])
-    if (!"type" %in% names(x)) x$type <- "misc_feature"
+    if (!"type" %in% names(x)) x$type <- rep("misc_feature", n)
     if (!"directionality_label" %in% names(x)) {
       strand_col <- intersect(c("strand", "directionality"), names(x))[1L]
-      x$directionality_label <- if (is.na(strand_col)) "forward" else
+      x$directionality_label <- if (is.na(strand_col)) rep("forward", n) else
         ifelse(x[[strand_col]] == "-", "reverse",
           ifelse(x[[strand_col]] %in% c(".", "0", "nondirectional"),
             "nondirectional", "forward"))
     }
     x$reference_dna_feature_5to3 <- as.character(x[[dna_col]])
-    if (!"reference_protein" %in% names(x)) x$reference_protein <- NA_character_
-    if (!"detectionMode" %in% names(x)) x$detectionMode <- NA_character_
-    if (!"geneticCode" %in% names(x)) x$geneticCode <- NA_integer_
+    if (!"reference_protein" %in% names(x)) x$reference_protein <- rep(NA_character_, n)
+    if (!"detectionMode" %in% names(x)) x$detectionMode <- rep(NA_character_, n)
+    if (!"geneticCode" %in% names(x)) x$geneticCode <- rep(NA_integer_, n)
     segments <- data.frame(
       feature_id = x$common_feature_id,
-      segment_index = 1L, segment_type = "standard", start = 1L,
+      segment_index = rep(1L, n), segment_type = rep("standard", n), start = rep(1L, n),
       end = nchar(x$reference_dna_feature_5to3),
-      length_bp = nchar(x$reference_dna_feature_5to3), translated = FALSE,
-      segment_name = NA_character_,
+      length_bp = nchar(x$reference_dna_feature_5to3), translated = rep(FALSE, n),
+      segment_name = rep(NA_character_, n),
       dna_sequence_top_strand = x$reference_dna_feature_5to3,
       stringsAsFactors = FALSE
     )
@@ -238,6 +239,24 @@ ggchord_overlapping_regex_starts <- function(pattern, target, max_start) {
   hit <- gregexpr(paste0("(?=", pattern, ")"), target, perl = TRUE)[[1L]]
   if (length(hit) == 1L && hit[1L] < 0L) return(integer())
   hit[hit <= max_start]
+}
+
+ggchord_protein_match_starts <- function(query, target) {
+  width <- nchar(query)
+  last <- nchar(target) - width + 1L
+  if (!width || last < 1L) return(integer())
+  # A short literal anchor avoids the regex compiler's pattern-size limit
+  # for long proteins. Check the full word in bounded batches.
+  anchor <- substr(query, 1L, min(64L, width))
+  hits <- ggchord_overlapping_regex_starts(paste0("\\Q", anchor, "\\E"), target, last)
+  if (width <= nchar(anchor) || !length(hits)) return(hits)
+  keep <- logical(length(hits))
+  batch <- max(1L, floor(2^20 / width))
+  for (first in seq.int(1L, length(hits), by = batch)) {
+    at <- seq.int(first, min(first + batch - 1L, length(hits)))
+    keep[at] <- substring(target, hits[at], hits[at] + width - 1L) == query
+  }
+  hits[keep]
 }
 
 ggchord_wrap_position <- function(x, length, circular) {
@@ -436,7 +455,7 @@ ggchord_translate_frame <- function(sequence, frame, code = ggchord_genetic_code
 
 ggchord_normalize_protein <- function(x) {
   if (length(x) == 0L || is.na(x) || !nzchar(x)) return("")
-  toupper(gsub("[^A-Z*]", "", x))
+  gsub("[^A-Z*]", "", toupper(x))
 }
 
 ggchord_common_protein_frames <- function(target, code = ggchord_genetic_code) {
@@ -470,26 +489,30 @@ ggchord_common_approx_hits <- function(reference, target,
   starts <- integer()
   for (rp in ref_positions) {
     seed <- substr(reference, rp, rp + k - 1L)
-    hit <- gregexpr(seed, target, fixed = TRUE)[[1L]]
-    if (!(length(hit) == 1L && hit[1L] < 0L)) starts <- c(starts, hit - rp + 1L)
+    hit <- ggchord_protein_match_starts(seed, target)
+    starts <- c(starts, hit - rp + 1L)
   }
   starts <- sort(unique(starts))
-  rows <- lapply(starts, function(s) {
-    ref_lo <- max(1L, 2L - s)
-    ref_hi <- min(nr, nt - s + 1L)
-    overlap <- ref_hi - ref_lo + 1L
-    if (overlap <= 0L) return(NULL)
-    tar_lo <- s + ref_lo - 1L
-    a <- strsplit(substr(reference, ref_lo, ref_hi), "", fixed = TRUE)[[1L]]
-    b <- strsplit(substr(target, tar_lo, tar_lo + overlap - 1L), "", fixed = TRUE)[[1L]]
-    identity <- mean(a == b)
-    coverage <- overlap / nr
-    if (identity < min_identity || coverage < min_coverage) return(NULL)
-    data.frame(start = tar_lo, identity = identity, coverage = coverage,
-      aa_length = overlap, ref_lo = ref_lo)
-  })
-  rows <- Filter(Negate(is.null), rows)
-  if (!length(rows) && length(starts) && nr <= 200L) {
+  ref_lo <- pmax(1L, 2L - starts)
+  ref_hi <- pmin(nr, nt - starts + 1L)
+  overlap <- ref_hi - ref_lo + 1L
+  coverage <- overlap / nr
+  tar_lo <- starts + ref_lo - 1L
+  eligible <- which(overlap > 0L & coverage >= min_coverage)
+  if (length(eligible)) {
+    # Split each protein once rather than reconstructing two strings for
+    # every seeded offset. Coverage alone can exclude short boundary hits.
+    a <- strsplit(reference, "", fixed = TRUE)[[1L]]
+    b <- strsplit(target, "", fixed = TRUE)[[1L]]
+    identity <- vapply(eligible, function(i) mean(
+      a[seq.int(ref_lo[i], ref_hi[i])] ==
+        b[seq.int(tar_lo[i], tar_lo[i] + overlap[i] - 1L)]), numeric(1))
+    keep <- which(identity >= min_identity)
+    rows <- eligible[keep]
+    out <- data.frame(start = tar_lo[rows], identity = identity[keep],
+      coverage = coverage[rows], aa_length = overlap[rows], ref_lo = ref_lo[rows])
+  } else out <- data.frame()
+  if (!nrow(out) && length(starts) && nr <= 200L) {
     distance <- utils::adist(reference, target, partial = TRUE, counts = TRUE)
     counts <- attr(distance, "counts")
     offsets <- attr(distance, "offsets")
@@ -499,7 +522,7 @@ ggchord_common_approx_hits <- function(reference, target,
     } else 0
     coverage <- aligned_reference / nr
     if (identity >= min_identity && coverage >= min_coverage) {
-      rows[[1L]] <- data.frame(
+      out <- data.frame(
         start = offsets[1L, 1L, "first"], identity = identity,
         coverage = coverage,
         aa_length = offsets[1L, 1L, "last"] - offsets[1L, 1L, "first"] + 1L,
@@ -507,8 +530,7 @@ ggchord_common_approx_hits <- function(reference, target,
       )
     }
   }
-  if (!length(rows)) return(data.frame())
-  out <- do.call(rbind, rows)
+  if (!nrow(out)) return(data.frame())
   out[order(-out$coverage, -out$identity, out$start), , drop = FALSE]
 }
 
@@ -519,11 +541,12 @@ ggchord_match_common_protein <- function(target, seq_id, feature, frames,
   if (!nzchar(reference_with_stop)) return(list())
   reference <- reference_with_stop
   reference <- sub("\\*$", "", reference)
+  if (!nzchar(reference)) return(list())
   out <- list(); target_length <- nchar(target)
   for (frame in frames) {
     if (!approximate) {
-      hit <- gregexpr(reference, frame$protein, fixed = TRUE)[[1L]]
-      if (length(hit) == 1L && hit[1L] < 0L) next
+      hit <- ggchord_protein_match_starts(reference, frame$protein)
+      if (!length(hit)) next
       matches <- data.frame(
         start = hit, identity = 1, coverage = 1,
         aa_length = nchar(reference), ref_lo = 1L
@@ -566,45 +589,52 @@ ggchord_match_common_protein <- function(target, seq_id, feature, frames,
   out
 }
 
-ggchord_common_overlap <- function(a, b, length) {
-  intervals <- function(start, end) {
-    if (start <= end) matrix(c(start, end), nrow = 1L) else
-      rbind(c(start, length), c(1, end))
-  }
-  aa <- intervals(a$start, a$end); bb <- intervals(b$start, b$end)
-  overlap <- 0
-  for (i in seq_len(nrow(aa))) for (j in seq_len(nrow(bb))) {
-    overlap <- overlap + max(0, min(aa[i, 2], bb[j, 2]) -
-      max(aa[i, 1], bb[j, 1]) + 1)
-  }
-  min(overlap / sum(aa[, 2] - aa[, 1] + 1),
-      overlap / sum(bb[, 2] - bb[, 1] + 1))
-}
-
 ggchord_resolve_common_candidates <- function(candidates, lengths) {
   if (!nrow(candidates)) return(candidates)
   method_rank <- match(candidates$match_method,
     c("reference_exact", "dna_exact", "protein_exact", "dna_near_exact",
       "protein_approx"))
-  span <- vapply(seq_len(nrow(candidates)), function(i) {
-    if (candidates$start[i] <= candidates$end[i])
-      candidates$end[i] - candidates$start[i] + 1 else
-      lengths[[candidates$seq_id[i]]] - candidates$start[i] +
-        candidates$end[i] + 1
-  }, numeric(1))
+  start <- as.double(candidates$start)
+  end <- as.double(candidates$end)
+  size <- unname(lengths[candidates$seq_id])
+  wrap <- start > end
+  span <- ifelse(wrap, size - start + end + 1, end - start + 1)
   ord <- order(candidates$seq_id, candidates$type, -span,
     -candidates$coverage, -candidates$identity, method_rank,
     candidates$common_feature_id, candidates$start)
   keep <- logical(nrow(candidates))
-  for (i in ord) {
-    rivals <- which(keep & candidates$seq_id == candidates$seq_id[i] &
-      candidates$type == candidates$type[i])
-    duplicate <- any(vapply(rivals, function(j) {
-      ggchord_common_overlap(
-        candidates[i, ], candidates[j, ], lengths[[candidates$seq_id[i]]]
-      ) >= .40
-    }, logical(1)))
-    if (!duplicate) keep[i] <- TRUE
+  keep[is.na(candidates$type)] <- TRUE
+  hi <- ifelse(wrap, size, end)
+  second_hi <- ifelse(wrap, end, 0)
+  overlap <- function(lo1, hi1, lo2, hi2) pmax(0, pmin(hi1, hi2) - pmax(lo1, lo2) + 1)
+  by_reference <- split(ord, candidates$seq_id[ord], drop = TRUE)
+  for (reference in by_reference) for (group in split(reference, candidates$type[reference], drop = TRUE)) {
+    if (length(group) == 1L) {
+      keep[group] <- TRUE
+      next
+    }
+    reference_length <- size[group[1L]]
+    sorted <- group[order(start[group])]
+    # A retained rival needs at least 40% reciprocal overlap, so its
+    # length cannot exceed the current span / .40. Index possible starts
+    # in a conservative circular neighbourhood; extra seam candidates
+    # are harmless because the split-interval overlap remains exact.
+    starts <- c(start[sorted] - reference_length, start[sorted], start[sorted] + reference_length)
+    indexed <- rep(sorted, 3L)
+    reach <- pmin(reference_length, ceiling(span[group] / .40) + 1)
+    first <- findInterval(start[group] - reach, starts, left.open = TRUE) + 1L
+    last <- findInterval(start[group] + span[group], starts)
+    for (j in seq_along(group)) {
+      i <- group[j]
+      rivals <- indexed[seq.int(first[j], last[j])]
+      rivals <- unique(rivals[keep[rivals]])
+      shared <- overlap(start[i], hi[i], start[rivals], hi[rivals]) +
+        overlap(start[i], hi[i], 1, second_hi[rivals]) +
+        overlap(1, second_hi[i], start[rivals], hi[rivals]) +
+        overlap(1, second_hi[i], 1, second_hi[rivals])
+      duplicate <- any(pmin(shared / span[i], shared / span[rivals]) >= .40)
+      if (!duplicate) keep[i] <- TRUE
+    }
   }
   candidates[keep, , drop = FALSE]
 }

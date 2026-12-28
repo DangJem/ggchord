@@ -470,6 +470,7 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
   grid_characters <- function(layer) {
     ggchord_is_grid_char_layer(layer) || isTRUE(layer$grid_consensus) || !is.null(layer$grid_logo)
   }
+  grid_tracks <- function(layer) identical(layer$ggchord_type, "track")
   if (genomic) {
     # An auto-typed feature reads its source to determine its layer type.
     # Capture readers first so even a failed leaf uses the same callback
@@ -490,7 +491,7 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
       # before ggplot2 sees any projected x/y positions. Install the same
       # stage capture before that preparation, on render-owned layers.
       plot$layers <- lapply(plot$layers, function(layer) {
-        if (!grid_characters(layer)) return(layer)
+        if (!grid_characters(layer) && !grid_tracks(layer)) return(layer)
         copy <- ggproto(NULL, layer)
         copy$ggchord_params$stage_capture <- fresh_capture()
         copy
@@ -520,7 +521,9 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
     grid_character <- grid && grid_characters(layer)
-    capture <- if (grid_character) layer$ggchord_params$stage_capture else fresh_capture()
+    grid_track <- grid && grid_tracks(layer)
+    capture <- if (grid_character || grid_track)
+      layer$ggchord_params$stage_capture %||% fresh_capture() else fresh_capture()
     capture$track <- identical(layer$ggchord_type, "track")
     capture$anchor <- layer$ggchord_params$anchor_layer
     native <- is.null(layer$ggchord_type)
@@ -591,6 +594,8 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
         }
       })
     }
+    if (grid_track && !is.null(capture$source))
+      source <- local({ value <- capture$source; function() value })
     if (native && !grid_character && any(stages %in% c("mapped", "statistic", "geometry", "position")))
       layer <- ggchord_output_native_stat(layer, capture)
     plot$layers[[i]] <- layer

@@ -431,9 +431,9 @@ read_gff3_single <- function(file, feature_types = "CDS",
          call. = FALSE)
   }
 
-  anno <- vapply(sub$attributes, function(a) {
-    extract_gff3_attr(a, anno_from)
-  }, character(1), USE.NAMES = FALSE)
+  attribute_parts <- strsplit(sub$attributes, ";", fixed = TRUE)
+  anno <- vapply(attribute_parts, extract_gff3_attr, character(1),
+    keys = anno_from, USE.NAMES = FALSE)
 
   out <- data.frame(
     seq_id = sub$seqid,
@@ -450,21 +450,20 @@ read_gff3_single <- function(file, feature_types = "CDS",
     stringsAsFactors = FALSE
   )
   out$source_strand <- source_strand
-  out$feature_id <- vapply(sub$attributes, extract_gff3_attr, character(1), keys = "ID")
-  transl_table <- vapply(sub$attributes, extract_gff3_attr, character(1), keys = "transl_table")
+  out$feature_id <- vapply(attribute_parts, extract_gff3_attr, character(1), keys = "ID")
+  transl_table <- vapply(attribute_parts, extract_gff3_attr, character(1), keys = "transl_table")
   if (any(!is.na(transl_table))) {
     tc <- suppressWarnings(as.numeric(transl_table))
     if (any(!is.na(transl_table) & (!is.finite(tc) | tc < 1 | tc != floor(tc))))
       ggchord_stop("read_gff3(): invalid transl_table value in ", file)
     out$genetic_code <- tc
   }
-  transl_except <- vapply(sub$attributes, extract_gff3_attr, character(1), keys = "transl_except")
+  transl_except <- vapply(attribute_parts, extract_gff3_attr, character(1), keys = "transl_except")
   if (any(!is.na(transl_except))) out$transl_except <- transl_except
-  slippage <- vapply(sub$attributes, extract_gff3_attr, character(1), keys = "ribosomal_slippage")
+  slippage <- vapply(attribute_parts, extract_gff3_attr, character(1), keys = "ribosomal_slippage")
   if (any(!is.na(slippage))) out$ribosomal_slippage <- slippage
   # Split before decoding: an escaped comma is part of one identifier.
-  out$parent_ids <- I(lapply(sub$attributes, function(a) {
-    parts <- strsplit(a, ";", fixed = TRUE)[[1]]
+  out$parent_ids <- I(lapply(attribute_parts, function(parts) {
     hit <- parts[startsWith(parts, "Parent=")]
     if (!length(hit) || !nzchar(substring(hit[1L], 8L))) return(character())
     vapply(strsplit(substring(hit[1L], 8L), ",", fixed = TRUE)[[1]],
@@ -545,9 +544,8 @@ read_gff3 <- function(file, feature_types = NULL,
 
 #' Extract a GFF3 attribute value by key
 #' @noRd
-extract_gff3_attr <- function(attrs, keys) {
-  if (is.na(attrs) || !nzchar(attrs)) return(NA_character_)
-  parts <- strsplit(attrs, ";", fixed = TRUE)[[1]]
+extract_gff3_attr <- function(parts, keys) {
+  if (!length(parts) || is.na(parts[1L])) return(NA_character_)
   for (k in keys) {
     prefix <- paste0(k, "=")
     hit <- parts[startsWith(parts, prefix)]

@@ -232,7 +232,9 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     link_branch = if (controls$route == "shared") "query" else "none",
     link_branch_fraction = 0.15, source_stat = parameters$stat,
     grid_arc_space = if (grid_arc) space, grid_link_space = if (!grid_arc) space)
-  ggchord_capture_layer_input(layer, data, mapping, c("seq_id", "seq_id2", "pos", "pos2", "ring_id", "ring_id2", "instance_id", "instance_id2"))
+  ggchord_capture_layer_input(layer, data, mapping,
+    c("seq_id", "seq_id2", "pos", "pos2", "row_id", "row_id2",
+      "strand", "strand2", "direction", ggchord_fusion_link_roles))
 }
 
 GeomChordLinkLine <- ggproto("GeomChordLinkLine", ggplot2::GeomPath,

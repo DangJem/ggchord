@@ -41,7 +41,7 @@ ggchord_data_endpoints <- function(role) {
   endpoints <- list(seq_id = intersect(required, c("length", "start", "end", "pos")))
   if ("seq_id2" %in% required)
     endpoints$seq_id2 <- intersect(required, c("start2", "end2", "pos2"))
-  if ("row_id" %in% required) endpoints$row_id <- "column"
+  if (role %in% c("grid", "alignment")) endpoints$row_id <- "column"
   endpoints
 }
 
@@ -61,13 +61,24 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
   endpoints <- ggchord_data_endpoints(role)
   required <- ggchord_schema[[role]]$required
   cells <- role %in% c("grid", "alignment")
-  gaps <- if (cells) data[["letter"]] %in% c(".", "-") else rep(FALSE, nrow(data))
+  gap_chars <- if (cells) attr(data, "ggchord_gap_chars", exact = TRUE) %||% c(".", "-")
+  if (cells) {
+    checked <- tryCatch(ggchord_validate_gap_chars(gap_chars, "validate_ggchord_data()"), error = identity)
+    if (inherits(checked, "error")) {
+      if (enabled("schema")) add("invalid_gap", conditionMessage(checked), column = "letter")
+      gap_chars <- c(".", "-")
+    } else gap_chars <- checked
+  }
+  letter <- data[["letter"]]
+  gaps <- if (cells && !is.null(dim(letter))) logical() else
+    if (cells) letter %in% gap_chars else rep(FALSE, nrow(data))
   if (enabled("schema")) {
     for (column in setdiff(required, names(data))) {
       add("missing_column", paste("Missing required column", column), column = column)
     }
     if (anyDuplicated(names(data))) add("duplicate_column", "Column names must be unique")
     ids <- intersect(required, c("seq_id", "seq_id2", "row_id", "instance_id"))
+    if (cells && "row_id" %in% names(data)) ids <- union(ids, "row_id")
     for (key in intersect(ids, names(data))) {
       values <- data[[key]]
       if (is.atomic(values) && is.null(dim(values))) {
@@ -213,7 +224,8 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
           which(local > limits | (values >= 1 & local < 1 & !is.na(limits))), column)
       }
     }
-    if (length(columns) == 2L && all(vapply(data[columns], is.numeric, logical(1)))) {
+    if (length(columns) == 2L && all(vapply(data[columns], function(x)
+      is.numeric(x) && is.null(dim(x)), logical(1)))) {
       add("reversed_interval", "Interval endpoints must be ordered", which(data[[columns[1L]]] >
         data[[columns[2L]]]), columns[1L])
     }
@@ -244,7 +256,8 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
   }
   if (enabled("coordinates") && link && "identity_pct" %in% names(data)) {
     values <- data$identity_pct
-    if (!is.numeric(values)) add("invalid_identity_pct", "identity_pct must be numeric", column = "identity_pct")
+    if (!is.numeric(values) || !is.null(dim(values)))
+      add("invalid_identity_pct", "identity_pct must be numeric", column = "identity_pct")
     else add("invalid_identity_pct", "identity_pct must be a percentage in [0, 100]",
       which(!is.na(values) & (!is.finite(values) | values < 0 | values > 100)), "identity_pct")
   }
@@ -291,17 +304,29 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         add("invalid_gap", "is_gap must be a logical vector", column = "is_gap")
       } else {
         add("invalid_gap", "is_gap must be known for each cell", which(is.na(is_gap)), "is_gap")
-        add("invalid_symbol", "Characters and gap status must agree", which(is_gap != gaps), "letter")
+        if (length(gaps) == nrow(data))
+          add("invalid_symbol", "Characters and gap status must agree", which(is_gap != gaps), "letter")
       }
     }
     alphabet <- data[["alphabet"]]
     letter <- data[["letter"]]
+    valid_letters <- !is.null(letter) && (is.character(letter) || is.factor(letter)) && is.null(dim(letter))
+    if (!is.null(letter)) {
+      if (!valid_letters) {
+        add("invalid_symbol", "letter must contain one non-whitespace character per cell", column = "letter")
+      } else {
+        letter <- as.character(letter)
+        add("invalid_symbol", "letter must contain one non-whitespace character per cell",
+          which(is.na(letter) | nchar(letter) != 1L | grepl("[[:space:]]", letter)), "letter")
+      }
+    }
     if (!is.null(alphabet)) {
       add("invalid_alphabet", "Alphabet must be DNA, RNA, or AA",
         which(!is.na(alphabet) & !alphabet %in% c("DNA", "RNA", "AA")), "alphabet")
-      for (type in intersect(c("DNA", "RNA", "AA"), alphabet)) {
+      for (type in if (valid_letters) intersect(c("DNA", "RNA", "AA"), alphabet) else character()) {
         at <- which(alphabet == type)
-        allowed <- c(ggchord_alphabet_letters(type), if (cells) c(".", "-"))
+        if (cells && length(gaps) == nrow(data)) at <- at[!gaps[at]]
+        allowed <- ggchord_alphabet_letters(type)
         add("invalid_symbol", "Character is outside the declared alphabet",
           at[!toupper(letter[at]) %in% allowed], "letter")
       }

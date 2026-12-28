@@ -108,15 +108,33 @@ ggchord_record_table <- function(x, operation, source_evidence = NULL, always_de
     meta_cols <- c("record_key", "operation", "previous_operation", "parent_record", window_fields)
     original <- setdiff(names(previous)[!startsWith(names(previous), "derived_")], meta_cols)
     matched <- if ("record_key" %in% names(previous)) !is.na(previous$record_key) else rep(TRUE, nrow(previous))
+    ordinary <- function(value) typeof(value) %in% c("logical", "integer", "double", "character") &&
+      !length(setdiff(names(attributes(value)), "names"))
     for (field in original) {
       if (!field %in% names(evidence)) {
         evidence[[field]] <- previous[[field]]
       } else if (!identical(previous[[field]], evidence[[field]])) {
         prev_val <- previous[[field]]
         cur_val <- evidence[[field]]
-        diff <- matched & vapply(seq_len(length(cur_val)), function(k) {
-          !identical(unname(prev_val[k]), unname(cur_val[k]))
-        }, logical(1))
+        if (ordinary(prev_val) && ordinary(cur_val) && length(prev_val) == length(cur_val)) {
+          if (typeof(prev_val) != typeof(cur_val)) {
+            diff <- matched
+          } else {
+            # identical() distinguishes NA from NaN and integer from double.
+            # Preserve those scalar semantics without allocating an R object
+            # for every position of each ordinary evidence column.
+            missing <- is.na(prev_val)
+            diff <- xor(missing, is.na(cur_val))
+            known <- !missing & !is.na(cur_val)
+            diff[known] <- prev_val[known] != cur_val[known]
+            if (is.double(prev_val)) diff <- diff | xor(is.nan(prev_val), is.nan(cur_val))
+            diff <- matched & diff
+          }
+        } else {
+          diff <- matched & vapply(seq_len(length(cur_val)), function(k) {
+            !identical(unname(prev_val[k]), unname(cur_val[k]))
+          }, logical(1))
+        }
         merged <- prev_val
         if (any(!matched)) merged[!matched] <- cur_val[!matched]
         if (any(diff)) {

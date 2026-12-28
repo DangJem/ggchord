@@ -35,7 +35,7 @@ ggchord_emit_components <- function(paths, local) {
     endpoints = ggchord_rbind_fill(endpoints) %||% data.frame())
 }
 
-ggchord_panel_backbone_frame <- function(layout, id, position) {
+ggchord_panel_backbone_frame <- function(layout, id, position, tangent_points = FALSE) {
   n <- length(position)
   if (!n) return(list(xy = matrix(numeric(), 0L, 2L),
     normal = matrix(numeric(), 0L, 2L), tangent = matrix(numeric(), 0L, 2L)))
@@ -58,7 +58,25 @@ ggchord_panel_backbone_frame <- function(layout, id, position) {
     ortho <- cbind(-tangent[, 2L], tangent[, 1L])
     normal <- ortho * sign(rowSums(ortho * normal))
   }
-  list(xy = xy, normal = normal, tangent = tangent)
+  result <- list(xy = xy, normal = normal, tangent = tangent)
+  if (tangent_points) {
+    # Device-space derivatives need the actual finite-difference endpoints,
+    # not a normal in the untransformed coordinate system.
+    result$backward <- combined$xy[i2, , drop = FALSE]
+    result$forward <- combined$xy[i3, , drop = FALSE]
+  }
+  result
+}
+
+# Facet measurements retain device coordinates, whereas a Fusion leaf's
+# enclosing bounds are expressed relative to the current composition.
+# Apply that same translation to the selected child facet.
+ggchord_fusion_panel_bounds <- function(context, facet = 1L) {
+  bounds <- context$panel_bounds_mm
+  child <- context$facet_contexts[[facet]]
+  if (!is.null(child))
+    bounds <- child$panel_bounds_mm - (context$device_panel_bounds_mm - bounds)
+  bounds
 }
 
 # Move child exports from their local composition to the enclosing canvas.

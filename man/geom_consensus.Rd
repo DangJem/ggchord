@@ -45,6 +45,8 @@ A character layer for \code{\link[=coord_grid]{coord_grid()}}.
 Each row of the declared analysis table has one vote. Letters compare without regard to case,
 including ambiguity codes. A tie displays \code{+} and an all-gap column
 displays \code{-}. The summary cells have no source positions.
+With \code{aligned = FALSE}, an exploratory column summary also accepts
+unequal-length rows and counts only observed cells in each column.
 }
 \examples{
 alignment <- as_ggchord_alignment(c(A = "AC-G", B = "AT-G"), "DNA")

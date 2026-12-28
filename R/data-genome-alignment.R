@@ -60,10 +60,13 @@ ggchord_alignment_dictionary <- function(rows, seq_unit, caller) {
   if (anyNA(out$seq_id) || any(!nzchar(out$seq_id))) ggchord_stop(caller, ': source IDs must be nonempty')
   if (any(!is.finite(out$length) | out$length < 1 | out$length > 2^53-1 | out$length != floor(out$length)))
     ggchord_stop(caller, ': source lengths must be exact positive integers')
-  for (id in unique(out$seq_id)) if (length(unique(out$length[out$seq_id == id])) != 1L)
-    ggchord_stop(caller, ': conflicting full lengths for accession ', id, '; supply distinct source identifiers explicitly')
+  first <- match(out$seq_id, out$seq_id)
+  conflicting <- which(out$length != out$length[first])
+  if (length(conflicting))
+    ggchord_stop(caller, ': conflicting full lengths for accession ',
+      out$seq_id[min(first[conflicting])], '; supply distinct source identifiers explicitly')
   out <- out[!duplicated(out$seq_id), , drop = FALSE]
-  out$seq_unit <- seq_unit; rownames(out) <- NULL
+  out$seq_unit <- rep(seq_unit, nrow(out)); rownames(out) <- NULL
   out
 }
 

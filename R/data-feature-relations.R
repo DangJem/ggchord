@@ -86,24 +86,41 @@ read_feature_relations <- function(file, format = "pairs", features = NULL,
     kept <- which(nzchar(trimws(lines)) & !grepl('^[[:space:]]*#', lines))
     fields <- strsplit(trimws(lines[kept]), '[[:space:]]+')
     records[[input]] <- list(file = paths[input], lines = kept, fields = fields)
-    for (row in seq_along(fields)) {
-      x <- fields[[row]]
-      provenance <- data.frame(.source_input = input, .source_record = row, .source_line = kept[row])
-      if (format == 'pairs') {
-        if (!length(x) %in% c(2L, 3L)) ggchord_stop(caller, ': pairs need 2 or 3 fields in ', paths[input], ' at line ', kept[row])
-        out <- cbind(data.frame(feature_id = x[1L], feature_id2 = x[2L],
-          source_score = if (length(x) == 3L) x[3L] else NA_character_), provenance)
-        pairs[[length(pairs)+1L]] <- ggchord_add_source_file(out, paths[input], keep_source_file)
+    if (!length(fields)) next
+    widths <- lengths(fields)
+    row <- seq_along(fields)
+    # Assemble each file's records once. Source line and member indices
+    # remain tied to the original text, including skipped comment lines.
+    provenance <- data.frame(.source_input = rep(input, length(row)),
+      .source_record = row, .source_line = kept)
+    if (format == 'pairs') {
+      bad <- which(!widths %in% c(2L, 3L))
+      if (length(bad)) ggchord_stop(caller, ': pairs need 2 or 3 fields in ',
+        paths[input], ' at line ', kept[bad[1L]])
+      out <- cbind(data.frame(
+        feature_id = vapply(fields, `[`, character(1), 1L),
+        feature_id2 = vapply(fields, `[`, character(1), 2L),
+        source_score = vapply(fields, `[`, character(1), 3L)), provenance)
+      pairs[[length(pairs)+1L]] <- ggchord_add_source_file(out, paths[input], keep_source_file)
+    } else {
+      if (format == 'named_groups') {
+        bad <- which(widths < 2L)
+        if (length(bad)) ggchord_stop(caller,
+          ': named_groups need a group ID and at least one member at line ', kept[bad[1L]])
+        group_id <- vapply(fields, `[`, character(1), 1L)
+        ids <- lapply(fields, `[`, -1L)
       } else {
-        if (format == 'named_groups' && length(x) < 2L)
-          ggchord_stop(caller, ': named_groups need a group ID and at least one member at line ', kept[row])
-        group_id <- if (format == 'named_groups') x[1L] else NA_character_
-        ids <- if (format == 'named_groups') x[-1L] else x
-        out <- cbind(data.frame(group_id = group_id, feature_id = ids,
-          .source_group = row, .source_member = seq_along(ids)), provenance[rep(1L, length(ids)), , drop = FALSE])
-        rownames(out) <- NULL
-        members[[length(members)+1L]] <- ggchord_add_source_file(out, paths[input], keep_source_file)
+        group_id <- rep(NA_character_, length(fields))
+        ids <- fields
       }
+      counts <- lengths(ids)
+      parent <- rep(row, counts)
+      out <- cbind(data.frame(group_id = group_id[parent],
+        feature_id = unlist(ids, use.names = FALSE),
+        .source_group = parent, .source_member = sequence(counts)),
+        provenance[parent, , drop = FALSE])
+      rownames(out) <- NULL
+      members[[length(members)+1L]] <- ggchord_add_source_file(out, paths[input], keep_source_file)
     }
   }
   pair_table <- ggchord_rbind_fill(pairs) %||% data.frame(feature_id = character(),

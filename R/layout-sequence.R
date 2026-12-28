@@ -625,16 +625,54 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
   if (!is.numeric(values) || any(!is.finite(values) | values < 0))
     ggchord_stop(caller, ": missing or invalid nonnegative link weights")
   direction <- ggchord_reference_direction(links, caller)
-  adjacency <- matrix(0, length(ids), length(ids), dimnames = list(ids, ids))
-  for (i in which(q != s)) {
-    adjacency[q[i], s[i]] <- adjacency[q[i], s[i]] + values[i]
-    adjacency[s[i], q[i]] <- adjacency[s[i], q[i]] + values[i]
-  }
-  if (is.null(order)) {
-    order <- reference %||% ids[which.max(rowSums(adjacency))]
-    while (length(order) < length(ids)) {
-      remaining <- setdiff(ids, order)
-      order <- c(order, remaining[which.max(rowSums(adjacency[remaining, order, drop = FALSE]))])
+  q_index <- match(q, ids)
+  s_index <- match(s, ids)
+  edges <- which(q_index != s_index)
+  incidents <- split(rep(edges, 2L),
+    factor(c(q_index[edges], s_index[edges]), levels = seq_along(ids)))
+  incidents <- lapply(incidents, sort)
+  peers <- lapply(seq_along(ids), function(i) {
+    rows <- incidents[[i]]
+    ifelse(q_index[rows] == i, s_index[rows], q_index[rows])
+  })
+  # With exact integer weights, incremental scores preserve both sums and
+  # ties. Only adjacent references need updates when a reference is selected.
+  # Retain the former summation order for arbitrary fractional weights.
+  exact <- !is.object(values) && is.null(dim(values)) &&
+    all(values == floor(values)) && sum(values) <= 2^53 - 1
+  if (exact) {
+    degree <- setNames(vapply(incidents, function(rows) sum(values[rows]), numeric(1)), ids)
+    if (is.null(order)) {
+      order <- reference %||% ids[which.max(degree)]
+      scores <- numeric(length(ids))
+      visited <- rep(FALSE, length(ids))
+      current <- match(order, ids)
+      for (step in seq_len(length(ids) - 1L)) {
+        visited[current] <- TRUE
+        neighbours <- peers[[current]]
+        if (length(neighbours)) {
+          weights <- rowsum(as.double(values[incidents[[current]]]), neighbours, reorder = FALSE)
+          at <- as.integer(rownames(weights))
+          scores[at] <- scores[at] + weights[, 1L]
+        }
+        scores[visited] <- -Inf
+        current <- which.max(scores)
+        order <- c(order, ids[current])
+      }
+    }
+  } else {
+    adjacency <- matrix(0, length(ids), length(ids), dimnames = list(ids, ids))
+    for (i in edges) {
+      adjacency[q[i], s[i]] <- adjacency[q[i], s[i]] + values[i]
+      adjacency[s[i], q[i]] <- adjacency[s[i], q[i]] + values[i]
+    }
+    degree <- rowSums(adjacency)
+    if (is.null(order)) {
+      order <- reference %||% ids[which.max(degree)]
+      while (length(order) < length(ids)) {
+        remaining <- setdiff(ids, order)
+        order <- c(order, remaining[which.max(rowSums(adjacency[remaining, order, drop = FALSE]))])
+      }
     }
   }
   reference <- reference %||% order[1L]
@@ -643,14 +681,15 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
     confidence = NA_real_, orientation = 1, status = "unresolved")
   evidence$status[order == reference] <- "reference"
   evidence$source_rows <- rep(list(integer()), length(ids))
-  visited <- reference
+  visited <- ids == reference
   for (id in setdiff(order, reference)) {
     at <- match(id, order)
-    query <- q == id & s %in% visited
-    subject <- s == id & q %in% visited
-    rows <- which((query | subject) & !is.na(direction) & values > 0)
-    peer <- ifelse(query[rows], s[rows], q[rows])
-    vote <- direction[rows] * orientation[peer]
+    i <- match(id, ids)
+    rows <- incidents[[i]]
+    peer <- peers[[i]]
+    keep <- visited[peer] & !is.na(direction[rows]) & values[rows] > 0
+    rows <- rows[keep]
+    vote <- direction[rows] * orientation[peer[keep]]
     forward <- sum(values[rows][vote > 0])
     reverse <- sum(values[rows][vote < 0])
     total <- forward + reverse
@@ -662,11 +701,11 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
       orientation[id] <- if (forward > reverse) 1 else -1
       evidence$status[at] <- "supported"
     }
-    visited <- c(visited, id)
+    visited[i] <- TRUE
   }
   evidence$orientation <- unname(orientation[order])
   unresolved <- evidence[evidence$status == "unresolved", c("seq_id", "confidence")]
-  unresolved$reason <- ifelse(rowSums(adjacency)[unresolved$seq_id] == 0, "isolated",
+  unresolved$reason <- ifelse(degree[unresolved$seq_id] == 0, "isolated",
     ifelse(is.na(unresolved$confidence), "missing_direction", "insufficient_support"))
   list(layout = list(order = order, orientation = orientation[order]),
     evidence = evidence, diagnostics = unresolved)

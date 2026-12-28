@@ -127,64 +127,78 @@ ggchord_route_shortest <- function(start, end, boxes, canvas, clearance = .6, ba
 # Device metrics of final native layer text. Rectangles conservatively enclose
 # rotated glyphs; arc strings receive a larger envelope, not an exact-glyph claim.
 ggchord_fusion_text_obstacles <- function(panel, id) {
-  bounds <- panel$context$panel_bounds_mm
+  coordinate <- panel$built$layout$coord
   result <- list()
   for (index in seq_along(panel$built$data)) {
+    geom <- panel$built$plot$layers[[index]]
+    # Tile-only residue layers have no glyphs on the final device.
+    if (inherits(geom$geom, 'GeomResidue') && identical(geom$geom_params$representation, 'tile'))
+      next
     layer <- panel$built$data[[index]]
     if (!all(c('x', 'y', 'label', 'size') %in% names(layer))) next
     if ('.component' %in% names(layer)) layer <- layer[layer$.component %in%
       c('text', 'arc_text', 'track_axis_text', 'track_axis_title', 'label'), , drop = FALSE]
     layer <- layer[!is.na(layer$label) & nzchar(as.character(layer$label)), , drop = FALSE]
     if (!nrow(layer)) next
-    xy <- panel$built$layout$coord$transform(layer, panel$built$layout$panel_params[[1L]])
-    # Use the same installed ggplot2 resolver as GeomText for inward/outward
-    # justification; do not approximate it differently in composition space.
+    points_per_unit <- switch(geom$geom_params$size.unit %||% 'mm',
+      mm = 72.27/25.4, cm = 72.27/2.54, 'in' = 72.27, pt = 1, pc = 12, 72.27/25.4)
     justify <- ggchord_ggplot2_private("compute_just")
-    if ('hjust' %in% names(xy)) layer$hjust <- justify(xy$hjust, xy$x, xy$y, xy$angle %||% 0)
-    if ('vjust' %in% names(xy)) layer$vjust <- justify(xy$vjust, xy$y, xy$x, xy$angle %||% 0)
-    for (i in seq_len(nrow(layer))) {
-      d <- layer[i, , drop = FALSE]
-      if ('alpha' %in% names(d) && !is.na(d$alpha) && d$alpha == 0) next
-      if ('colour' %in% names(d) && (is.na(d$colour) ||
-          col2rgb(d$colour, alpha = TRUE)[4L] == 0)) next
-      scalar <- function(name, default) if (name %in% names(d)) d[[name]][[1L]] else default
-      geom <- panel$built$plot$layers[[index]]
-      points_per_unit <- switch(geom$geom_params$size.unit %||% 'mm',
-        mm = 72.27/25.4, cm = 72.27/2.54, 'in' = 72.27, pt = 1, pc = 12, 72.27/25.4)
-      label <- if (isTRUE(geom$geom_params$parse)) parse(text = as.character(d$label)) else d$label
-      glyph <- textGrob(label, gp = gpar(
-        fontsize = as.numeric(d$size)*points_per_unit, fontfamily = scalar('family', ''),
-        fontface = scalar('fontface', 'plain'), lineheight = scalar('lineheight', 1.2)))
-      w <- convertWidth(grobWidth(glyph), 'mm', TRUE)
-      h <- convertHeight(grobHeight(glyph), 'mm', TRUE)
-      if (inherits(geom$geom, 'GeomResidue')) {
-        corners <- d[rep(1L, 2L), , drop = FALSE]
-        corners$x <- d$x + c(-.46, .46); corners$y <- as.numeric(d$y) + c(-.4, .4)
-        corners <- panel$built$layout$coord$transform(corners, panel$built$layout$panel_params[[1L]])
-        if (abs(diff(corners$x))*diff(bounds[1:2]) < w*1.15 ||
-            abs(diff(corners$y))*diff(bounds[3:4]) < h*1.15) next
+    # Coordinates and justification belong to the row's own facet. Retain
+    # the layer's original row order when merging the measured envelopes.
+    facets <- as.integer(layer$PANEL %||% rep(1L, nrow(layer)))
+    layer_result <- vector("list", nrow(layer))
+    for (rows in split(seq_len(nrow(layer)), facets)) {
+      facet <- facets[rows[1L]]
+      bounds <- ggchord_fusion_panel_bounds(panel$context, facet)
+      params <- panel$built$layout$panel_params[[facet]]
+      part <- layer[rows, , drop = FALSE]
+      xy <- coordinate$transform(part, params)
+      # Use the same installed ggplot2 resolver as GeomText for inward/outward
+      # justification; do not approximate it differently in composition space.
+      if ('hjust' %in% names(xy)) part$hjust <- justify(xy$hjust, xy$x, xy$y, xy$angle %||% 0)
+      if ('vjust' %in% names(xy)) part$vjust <- justify(xy$vjust, xy$y, xy$x, xy$angle %||% 0)
+      for (i in seq_len(nrow(part))) {
+        d <- part[i, , drop = FALSE]
+        if ('alpha' %in% names(d) && !is.na(d$alpha) && d$alpha == 0) next
+        if ('colour' %in% names(d) && (is.na(d$colour) ||
+            col2rgb(d$colour, alpha = TRUE)[4L] == 0)) next
+        scalar <- function(name, default) if (name %in% names(d)) d[[name]][[1L]] else default
+        label <- if (isTRUE(geom$geom_params$parse)) parse(text = as.character(d$label)) else d$label
+        glyph <- textGrob(label, gp = gpar(
+          fontsize = as.numeric(d$size)*points_per_unit, fontfamily = scalar('family', ''),
+          fontface = scalar('fontface', 'plain'), lineheight = scalar('lineheight', 1.2)))
+        w <- convertWidth(grobWidth(glyph), 'mm', TRUE)
+        h <- convertHeight(grobHeight(glyph), 'mm', TRUE)
+        if (inherits(geom$geom, 'GeomResidue')) {
+          corners <- d[rep(1L, 2L), , drop = FALSE]
+          corners$x <- d$x + c(-.46, .46); corners$y <- as.numeric(d$y) + c(-.4, .4)
+          corners <- coordinate$transform(corners, params)
+          if (abs(diff(corners$x))*diff(bounds[1:2]) < w*1.15 ||
+              abs(diff(corners$y))*diff(bounds[3:4]) < h*1.15) next
+        }
+        if (inherits(geom$geom, 'GeomLabel')) {
+          padding <- geom$geom_params$label.padding %||% unit(.25, 'lines')
+          pushViewport(viewport(gp = gpar(fontsize = as.numeric(d$size)*points_per_unit)))
+          pad <- convertUnit(padding, 'mm', valueOnly = TRUE)
+          popViewport()
+          w <- w + 2*pad; h <- h + 2*pad
+        }
+        angle <- scalar('angle', 0)*pi/180
+        x <- c(-scalar('hjust', .5), 1-scalar('hjust', .5))*w
+        y <- c(-scalar('vjust', .5), 1-scalar('vjust', .5))*h
+        corners <- as.matrix(expand.grid(x = x, y = y)) %*%
+          matrix(c(cos(angle), sin(angle), -sin(angle), cos(angle)), 2, 2, byrow = TRUE)
+        arc <- isTRUE(scalar('.draw_as_arc', FALSE)) || identical(scalar('.component', ''), 'arc_text')
+        if (arc) corners <- rbind(c(-w-h, -w-h), c(w+h, w+h))
+        center <- c(bounds[1]+xy$x[i]*diff(bounds[1:2]), bounds[3]+xy$y[i]*diff(bounds[3:4]))
+        if (any(!is.finite(c(center, corners)))) next
+        layer_result[[rows[i]]] <- data.frame(panel_id = id, kind = 'text',
+          xmin = center[1]+min(corners[, 1]), xmax = center[1]+max(corners[, 1]),
+          ymin = center[2]+min(corners[, 2]), ymax = center[2]+max(corners[, 2]),
+          measurement = if (arc) 'conservative_arc_envelope' else 'device_text_envelope')
       }
-      if (inherits(geom$geom, 'GeomLabel')) {
-        padding <- geom$geom_params$label.padding %||% unit(.25, 'lines')
-        pushViewport(viewport(gp = gpar(fontsize = as.numeric(d$size)*points_per_unit)))
-        pad <- convertUnit(padding, 'mm', valueOnly = TRUE)
-        popViewport()
-        w <- w + 2*pad; h <- h + 2*pad
-      }
-      angle <- scalar('angle', 0)*pi/180
-      x <- c(-scalar('hjust', .5), 1-scalar('hjust', .5))*w
-      y <- c(-scalar('vjust', .5), 1-scalar('vjust', .5))*h
-      corners <- as.matrix(expand.grid(x = x, y = y)) %*%
-        matrix(c(cos(angle), sin(angle), -sin(angle), cos(angle)), 2, 2, byrow = TRUE)
-      arc <- isTRUE(scalar('.draw_as_arc', FALSE)) || identical(scalar('.component', ''), 'arc_text')
-      if (arc) corners <- rbind(c(-w-h, -w-h), c(w+h, w+h))
-      center <- c(bounds[1]+xy$x[i]*diff(bounds[1:2]), bounds[3]+xy$y[i]*diff(bounds[3:4]))
-      if (any(!is.finite(c(center, corners)))) next
-      result[[length(result)+1L]] <- data.frame(panel_id = id, kind = 'text',
-        xmin = center[1]+min(corners[, 1]), xmax = center[1]+max(corners[, 1]),
-        ymin = center[2]+min(corners[, 2]), ymax = center[2]+max(corners[, 2]),
-        measurement = if (arc) 'conservative_arc_envelope' else 'device_text_envelope')
     }
+    result <- c(result, layer_result)
   }
   ggchord_rbind_fill(result) %||% data.frame()
 }

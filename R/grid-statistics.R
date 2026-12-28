@@ -18,12 +18,7 @@
 #' as_ggchord_grid(fragments, alphabet = "DNA")
 as_ggchord_grid <- function(sequences, alphabet = "DNA") {
   ggchord_check_argument_names(sys.call(), sys.function())
-  alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
-  if (is.data.frame(sequences)) {
-    ggchord_require_columns(sequences, c("seq_id", "sequence"), "as_ggchord_grid()")
-    if ("alphabet" %in% names(sequences) && any(!sequences$alphabet %in% alphabet))
-      ggchord_stop("as_ggchord_grid(): alphabet disagrees with the input table")
-  }
+  alphabet <- ggchord_grid_sequence_alphabet(sequences, alphabet)
   cells <- as_ggchord_residues(sequences, alphabet)
   cells$column <- sequence(rle(cells$seq_id)$lengths)
   cells$row_id <- cells$seq_id
@@ -34,13 +29,25 @@ as_ggchord_grid <- function(sequences, alphabet = "DNA") {
   ggchord_mark_table(cells, "grid")
 }
 
+ggchord_grid_sequence_alphabet <- function(sequences, alphabet) {
+  alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
+  if (is.data.frame(sequences)) {
+    ggchord_require_columns(sequences, c("seq_id", "sequence"), "as_ggchord_grid()")
+    if ("alphabet" %in% names(sequences) && any(!sequences$alphabet %in% alphabet))
+      ggchord_stop("as_ggchord_grid(): alphabet disagrees with the input table")
+  }
+  alphabet
+}
+
 # The first K symbols of the validated alphabets are the standard residues.
 ggchord_canonical_letters <- function(alphabet) {
   head(ggchord_alphabet_letters(alphabet), if (alphabet == "AA") 20L else 4L)
 }
 
 ggchord_stat_cells <- function(alignment, caller, gap_chars = c("-", "."),
-    require_alignment_id = TRUE, require_alphabet = TRUE) {
+    require_alignment_id = TRUE, require_alphabet = TRUE, require_rectangular = TRUE) {
+  if (missing(gap_chars)) gap_chars <- attr(alignment, "ggchord_gap_chars", exact = TRUE) %||% gap_chars
+  gap_chars <- ggchord_validate_gap_chars(gap_chars, caller)
   if (inherits(alignment, "ggchord_alignment")) return(alignment_cells(alignment))
   required <- c(if (require_alignment_id) "alignment_id", ggchord_alignment_columns)
   ggchord_require_columns(alignment, required, caller)
@@ -52,64 +59,59 @@ ggchord_stat_cells <- function(alignment, caller, gap_chars = c("-", "."),
     ggchord_stop(caller, ": use one declared alphabet ('DNA', 'RNA', or 'AA') for all rows")
   if (!require_alphabet && length(alphabets) > 1L)
     ggchord_stop(caller, ": use one alphabet for all rows")
-  if (nrow(cells) != as.double(length(unique(cells$row_id))) * length(unique(cells$column)))
+  if (require_rectangular &&
+      nrow(cells) != as.double(length(unique(cells$row_id))) * length(unique(cells$column)))
     ggchord_stop(caller, ": supply one observation per row and column, including observed gaps")
   cells
 }
 
-ggchord_stat_counts <- function(cells, margin, gap_chars = c("-", ".")) {
+ggchord_stat_counts <- function(cells, margin) {
   # Keep column IDs and row IDs in input order, including non-contiguous views.
   address <- if (margin == "row") as.character(cells$row_id) else cells$column
   keys <- unique(address)
-  alphabet <- if (nrow(cells)) as.character(cells$alphabet[1L]) else
+  declared <- unique(as.character(cells$alphabet[!is.na(cells$alphabet)]))
+  alphabet <- if (length(declared)) declared[1L] else
     attr(cells, "ggchord_conversion")$alphabet %||% NA_character_
-  known_alpha <- !is.na(alphabet) && alphabet %in% c("DNA", "RNA", "AA")
   n <- length(keys)
-  if (known_alpha) {
-    symbols <- unique(c(ggchord_alphabet_letters(alphabet), toupper(gap_chars)))
-    matched <- match(toupper(cells$letter), symbols)
-    if (anyNA(matched)) {
-      bad <- unique(as.character(cells$letter[is.na(matched)]))
-      ggchord_stop("alignment statistics: character(s) outside declared alphabet and gap_chars: ",
-        paste(bad, collapse = ", "))
-    }
-    index <- match(address, keys) + n * (matched - 1L)
-    counts <- matrix(tabulate(index, nbins = n * length(symbols)), nrow = n,
-      ncol = length(symbols), dimnames = list(NULL, symbols))
-    canonical <- counts[, ggchord_canonical_letters(alphabet), drop = FALSE]
-    total <- rowSums(counts)
-    gap_cols <- intersect(toupper(gap_chars), colnames(counts))
-    gaps <- if (length(gap_cols)) rowSums(counts[, gap_cols, drop = FALSE]) else integer(n)
-    stops <- if (alphabet == "AA") counts[, "*"] else integer(n)
-    valid <- rowSums(canonical)
-    summary <- data.frame(alphabet = rep(alphabet, n), n_total = total, n_gap = gaps,
-      n_nongap = total - gaps, n_canonical = valid, n_ambiguous = total - gaps - valid - stops,
-      n_stop = stops, stringsAsFactors = FALSE)
-    frequencies <- canonical / replace(valid, valid == 0, NA_real_)
-  } else {
-    observed <- unique(toupper(as.character(cells$letter)))
-    nongap_syms <- setdiff(observed, toupper(gap_chars))
-    symbols <- unique(c(nongap_syms, toupper(gap_chars)))
-    if (!length(symbols)) symbols <- "-"
-    index <- match(address, keys) + n * (match(toupper(cells$letter), symbols) - 1L)
-    counts <- matrix(tabulate(index, nbins = n * length(symbols)), nrow = n,
-      ncol = length(symbols), dimnames = list(NULL, symbols))
-    canonical <- counts[, nongap_syms, drop = FALSE]
-    total <- rowSums(counts)
-    gap_cols <- intersect(toupper(gap_chars), colnames(counts))
-    gaps <- if (length(gap_cols)) rowSums(counts[, gap_cols, drop = FALSE]) else integer(n)
-    valid <- total - gaps
-    summary <- data.frame(alphabet = rep(NA_character_, n), n_total = total, n_gap = gaps,
-      n_nongap = valid, n_canonical = valid, n_ambiguous = integer(n),
-      n_stop = integer(n), stringsAsFactors = FALSE)
-    frequencies <- if (ncol(canonical)) canonical / replace(valid, valid == 0, NA_real_) else
-      matrix(numeric(0), nrow = n, ncol = 0)
-  }
+  # Gap identity has already been registered with the source position.
+  # Count gaps before folding letter case: a custom gap may share the same
+  # uppercase spelling as a genuine observed residue.
+  at <- match(address, keys)
+  gap <- cells$is_gap
+  observed <- toupper(as.character(cells$letter[!gap]))
+  symbols <- if (!is.na(alphabet) && alphabet %in% c("DNA", "RNA", "AA"))
+    ggchord_alphabet_letters(alphabet) else unique(observed)
+  matched <- match(observed, symbols)
+  if (anyNA(matched)) ggchord_stop(
+    "alignment statistics: character(s) outside declared alphabet and gap_chars: ",
+    paste(unique(as.character(cells$letter[!gap][is.na(matched)])), collapse = ", "))
+  index <- at[!gap] + n * (matched - 1L)
+  counts <- matrix(tabulate(index, nbins = n * length(symbols)), nrow = n,
+    ncol = length(symbols), dimnames = list(NULL, symbols))
+  gaps <- tabulate(at[gap], nbins = n)
+  if (length(attr(cells, "ggchord_gap_chars", exact = TRUE) %||% c("-", ".")))
+    gaps <- as.double(gaps)
   key <- if (margin == "row") data.frame(row_id = keys) else data.frame(column = keys)
   if ("alignment_id" %in% names(cells)) key$alignment_id <- rep(unique(cells$alignment_id), length.out = n)
   if (margin == "row") key$seq_id <- cells$seq_id[match(keys, cells$row_id)]
+  ggchord_stat_count_table(counts, gaps, alphabet, key)
+}
+
+ggchord_stat_count_table <- function(counts, gaps, alphabet, key) {
+  n <- nrow(counts)
+  known <- !is.na(alphabet) && alphabet %in% c("DNA", "RNA", "AA")
+  canonical <- if (known) counts[, ggchord_canonical_letters(alphabet), drop = FALSE] else counts
+  nongap <- rowSums(counts)
+  valid <- rowSums(canonical)
+  stops <- if (known && alphabet == "AA") counts[, "*"] else integer(n)
+  summary <- data.frame(alphabet = rep(if (known) alphabet else NA_character_, n),
+    n_total = nongap + gaps, n_gap = gaps, n_nongap = nongap,
+    n_canonical = valid, n_ambiguous = if (known) nongap - valid - stops else integer(n),
+    n_stop = stops, stringsAsFactors = FALSE)
+  frequencies <- if (ncol(canonical)) canonical / replace(valid, valid == 0, NA_real_) else
+    matrix(numeric(0), nrow = n, ncol = 0)
   list(summary = cbind(key, summary), counts = counts, canonical = canonical,
-    frequencies = frequencies, gap_chars = toupper(gap_chars))
+    frequencies = frequencies)
 }
 
 ggchord_check_correction <- function(correction) {
@@ -127,8 +129,7 @@ ggchord_information <- function(entropy, k, n, correction) {
 # characters literally. Only the canonical alphabet enters the entropy.
 ggchord_stat_summary <- function(x, correction) {
   out <- x$summary
-  gaps <- x$gap_chars %||% c("-", ".")
-  counts <- x$counts[, !colnames(x$counts) %in% gaps, drop = FALSE]
+  counts <- x$counts
   if (ncol(counts) > 0L && nrow(counts) > 0L) {
     first <- max.col(counts, ties.method = "first")
     peak <- counts[cbind(seq_len(nrow(out)), first)]
@@ -164,7 +165,9 @@ ggchord_stat_summary <- function(x, correction) {
 #' @param alignment An existing [as_ggchord_alignment()] object or a rectangular
 #'   [alignment_cells()] table with one observation per row and column. Select
 #'   rows and columns before computing the summary. Missing cells are rejected.
-#' @param gap_chars Single-character symbols treated as alignment gaps.
+#' @param gap_chars Single-character symbols treated as alignment gaps in
+#'   cell tables. Matching gap symbols is case-sensitive. If omitted, a
+#'   registered gap declaration takes precedence over the default.
 #' @param require_alignment_id Whether plain cell tables must include an
 #'   `alignment_id` column.
 #' @return A data frame with a row for each original `column` and standard
@@ -174,7 +177,7 @@ ggchord_stat_summary <- function(x, correction) {
 #'   standard residues, ambiguous or rare codes and stops accompany each row.
 #' @details Each displayed sequence has equal weight. The four standard
 #'   nucleotides or twenty standard amino acids form the frequency alphabet.
-#'   Gaps (`-` and `.`), ambiguous codes, rare amino acids O and U, and
+#'   Gaps (by default `-` and `.`), ambiguous codes, rare amino acids O and U, and
 #'   protein stops do not contribute to the standard residue frequencies.
 #' @export
 #' @examples
@@ -183,9 +186,10 @@ ggchord_stat_summary <- function(x, correction) {
 alignment_frequencies <- function(alignment, gap_chars = c("-", "."),
     require_alignment_id = TRUE) {
   ggchord_check_argument_names(sys.call(), sys.function())
+  if (missing(gap_chars)) gap_chars <- attr(alignment, "ggchord_gap_chars", exact = TRUE) %||% gap_chars
   cells <- ggchord_stat_cells(alignment, "alignment_frequencies()",
     gap_chars = gap_chars, require_alignment_id = require_alignment_id, require_alphabet = TRUE)
-  x <- ggchord_stat_counts(cells, "column", gap_chars = gap_chars)
+  x <- ggchord_stat_counts(cells, "column")
   k <- ncol(x$canonical)
   out <- x$summary[rep(seq_len(nrow(x$summary)), each = k), , drop = FALSE]
   out$letter <- rep(colnames(x$canonical), nrow(x$summary))
@@ -278,7 +282,14 @@ alignment_differences <- function(alignment, reference) {
 #' sequence_statistics(c(A = "ACGU", B = "GUUNN"), alphabet = "RNA")
 sequence_statistics <- function(sequences, alphabet = "DNA") {
   ggchord_check_argument_names(sys.call(), sys.function())
-  x <- ggchord_stat_counts(as_ggchord_grid(sequences, alphabet), "row")
+  alphabet <- ggchord_grid_sequence_alphabet(sequences, alphabet)
+  records <- ggchord_residue_records(sequences, alphabet, "as_ggchord_residues()")$letters
+  symbols <- ggchord_alphabet_letters(alphabet)
+  counts <- t(vapply(records, function(letters)
+    tabulate(match(toupper(letters), symbols), nbins = length(symbols)), integer(length(symbols))))
+  dimnames(counts) <- list(NULL, symbols)
+  key <- data.frame(row_id = names(records), seq_id = names(records))
+  x <- ggchord_stat_count_table(counts, numeric(length(records)), alphabet, key)
   out <- ggchord_stat_summary(x, FALSE)
   names(out)[names(out) == "consensus"] <- "modal_letter"
   out$row_id <- NULL
@@ -292,14 +303,15 @@ sequence_statistics <- function(sequences, alphabet = "DNA") {
   out
 }
 
-ggchord_grid_consensus_data <- function(alignment, gap_chars = c("-", ".")) {
+ggchord_grid_consensus_data <- function(alignment, gap_chars = c("-", "."), aligned = TRUE) {
   cells <- ggchord_stat_cells(alignment, "geom_consensus()",
-    gap_chars = gap_chars, require_alignment_id = FALSE, require_alphabet = FALSE)
-  out <- ggchord_stat_summary(ggchord_stat_counts(cells, "column", gap_chars = gap_chars), FALSE)
+    gap_chars = gap_chars, require_alignment_id = FALSE, require_alphabet = FALSE,
+    require_rectangular = aligned)
+  out <- ggchord_stat_summary(ggchord_stat_counts(cells, "column"), FALSE)
   out$row_id <- rep("Consensus", nrow(out))
   out$pos <- rep(NA_real_, nrow(out))
   out$letter <- out$consensus
-  out$is_gap <- out$letter %in% gap_chars
+  out$is_gap <- out$n_nongap == 0
   out$conservation <- out$majority_fraction
   out
 }

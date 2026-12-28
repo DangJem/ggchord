@@ -254,8 +254,8 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
       for (field in intersect(c("source_length", "source_circular"), names(mapped)))
         mapped[[field]][rederive] <- NA
       bio_pos[rederive] <- NA_real_
-      for (rid in unique(row_id[rederive])) {
-        idx <- which(row_id == rid)
+      rows <- split(which(rederive), row_id[rederive])
+      for (idx in rows) {
         ord <- idx[order(grid_col[idx], method = "radix")]
         present <- !is_gap[ord]
         if (!any(present)) next
@@ -356,8 +356,13 @@ ggchord_alignment_cells <- function(data, caller, gap_chars = c("-", ".")) {
     if (any(value[known] != value[first]))
       ggchord_stop(caller, ": conflicting ", field, " declarations for one source sequence")
   }
-  for (id in unique(as.character(data$row_id))) {
-    d <- data[as.character(data$row_id) == id, , drop = FALSE]
+  # Index row membership once. Preserve the first-occurrence validation
+  # order so malformed rows still identify the same offending row.
+  ids <- unique(data$row_id)
+  rows <- split(seq_len(nrow(data)), factor(data$row_id, levels = ids))
+  for (i in seq_along(ids)) {
+    id <- ids[i]
+    d <- data[rows[[i]], , drop = FALSE]
     if (length(unique(d$source_scope)) != 1L)
       ggchord_stop(caller, ": conflicting source_scope declarations for row '", id, "'")
     alphabet <- unique(as.character(d$alphabet))
@@ -366,7 +371,7 @@ ggchord_alignment_cells <- function(data, caller, gap_chars = c("-", ".")) {
       ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
     if (length(alphabet) == 1L) {
       allowed <- ggchord_alphabet_letters(alphabet)
-      if (is.null(allowed) || any(!toupper(d$letter) %in% c(allowed, gap_chars)) ||
+      if (is.null(allowed) || any(!toupper(d$letter[!d$is_gap]) %in% allowed) ||
           any(d$seq_unit != if (alphabet == "AA") "aa" else "bp"))
         ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
     }
@@ -499,12 +504,35 @@ ggchord_alignment_layout <- function(built, data) {
     seq_unit = unique(data$seq_unit))
 }
 
-ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, point = FALSE, location_type = NULL) {
+ggchord_alignment_interval_index <- function(panel) {
+  d <- panel$layout$character_data
+  membership <- unique(d[c("seq_id", "display_row")])
+  list(by_entity = split(membership$display_row, membership$seq_id),
+    rows = split(seq_len(nrow(d)), d$display_row), observed = new.env(parent = emptyenv()))
+}
+
+ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, point = FALSE,
+    location_type = NULL, index = NULL) {
   d <- panel$layout$character_data
   candidates <- list()
-  for (row in unique(d$display_row[d$seq_id == entity])) {
+  rows <- if (is.null(index)) unique(d$display_row[d$seq_id == entity]) else
+    index$by_entity[[as.character(entity)]]
+  for (row in rows) {
     if (!is.null(instance) && row != instance) next
-    a <- d[d$display_row == row, , drop = FALSE]
+    if (is.null(index)) {
+      a <- d[d$display_row == row, , drop = FALSE]
+    } else {
+      # A registered display row can serve many endpoint queries. Keep only
+      # the columns needed for exact interval validation and source address.
+      key <- as.character(row)
+      a <- index$observed[[key]]
+      if (is.null(a)) {
+        fields <- c("pos", "column", "is_gap", "strand", "display_column", "display_y",
+          "seq_unit", "source_length", "reference_namespace", "source_scope")
+        a <- d[index$rows[[key]], intersect(fields, names(d)), drop = FALSE]
+        index$observed[[key]] <- a
+      }
+    }
     span <- ggchord_grid_source_span(a, c(start, end))
     if (is.null(span) || !ggchord_grid_consecutive_slots(a$display_column[span])) next
     a <- a[span[!a$is_gap[span]], , drop = FALSE]

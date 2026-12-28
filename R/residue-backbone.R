@@ -24,6 +24,17 @@ ggchord_alphabet_letters <- function(alphabet) {
   if (length(symbols)) strsplit(symbols, "", fixed = TRUE)[[1L]]
 }
 
+ggchord_residue_records <- function(sequences, alphabet, caller) {
+  letters <- ggchord_character_records(sequences, alphabet, caller)
+  widths <- lengths(letters)
+  starts <- if (is.data.frame(sequences)) sequences[["start"]]
+  starts <- starts %||% rep(1, length(letters))
+  ggchord_project_integer(starts, "start", caller)
+  if (any(starts > (2^53 - 1) - (widths - 1)))
+    ggchord_stop(caller, ": residue interval exceeds the range of exact source coordinates")
+  list(letters = letters, widths = widths, starts = starts)
+}
+
 #' Turn ungapped sequence strings into observations for a backbone
 #'
 #' @param sequences Named character vector, or a table with `seq_id` and
@@ -45,13 +56,10 @@ ggchord_alphabet_letters <- function(alphabet) {
 as_ggchord_residues <- function(sequences, alphabet, pair = NULL, pair_order = "aligned") {
   caller <- "as_ggchord_residues()"
   alphabet <- ggchord_match_arg(alphabet, c("DNA", "RNA", "AA"))
-  records <- ggchord_character_records(sequences, alphabet, caller)
-  widths <- lengths(records)
-  starts <- if (is.data.frame(sequences)) sequences[["start"]]
-  starts <- starts %||% rep(1, length(records))
-  ggchord_project_integer(starts, "start", caller)
-  if (any(starts > (2^53 - 1) - (widths - 1)))
-    ggchord_stop(caller, ": residue interval exceeds the range of exact source coordinates")
+  input <- ggchord_residue_records(sequences, alphabet, caller)
+  records <- input$letters
+  widths <- input$widths
+  starts <- input$starts
   first <- data.frame(seq_id = rep(names(records), widths),
     pos = rep(starts, widths) + (sequence(widths) - 1),
     letter = unlist(records, use.names = FALSE), alphabet = alphabet,

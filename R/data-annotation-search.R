@@ -96,10 +96,28 @@ filter_restriction_sites <- function(sites, enzymes = NULL, min_site_length = NU
   if (identical(profile, "reference") && !is.null(enzymes))
     selected <- selected[selected$enzyme %in% enzymes, , drop = FALSE]
   if (!is.null(window)) {
-    inside <- vapply(seq_len(nrow(selected)), function(i) {
-      relevant <- which(window$seq_id == selected$seq_id[i])
-      any(selected$pos[i] >= window$start[relevant] & selected$pos[i] <= window$end[relevant])
-    }, logical(1))
+    if (is.character(window$seq_id) && is.character(selected$seq_id) &&
+        is.numeric(selected$pos) && !is.object(selected$pos) && all(is.finite(selected$pos))) {
+      # Only membership in the union is needed. A prefix maximum of the
+      # sorted window ends answers this query without enumerating overlaps.
+      windows <- split(seq_len(nrow(window)), window$seq_id)
+      observations <- split(seq_len(nrow(selected)), selected$seq_id)
+      inside <- logical(nrow(selected))
+      for (id in intersect(names(windows), names(observations))) {
+        w <- windows[[id]]
+        w <- w[order(window$start[w])]
+        extent <- cummax(window$end[w])
+        rows <- observations[[id]]
+        previous <- findInterval(selected$pos[rows], window$start[w])
+        at <- which(previous > 0L)
+        inside[rows[at]] <- selected$pos[rows[at]] <= extent[previous[at]]
+      }
+    } else {
+      inside <- vapply(seq_len(nrow(selected)), function(i) {
+        relevant <- which(window$seq_id == selected$seq_id[i])
+        any(selected$pos[i] >= window$start[relevant] & selected$pos[i] <= window$end[relevant])
+      }, logical(1))
+    }
     selected <- selected[inside, , drop = FALSE]
   }
   if (representatives == "preferred" && nrow(selected)) {

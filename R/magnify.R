@@ -425,7 +425,7 @@ ggchord_magnify_source <- function(layer) {
   region
 }
 
-ggchord_render_zoom <- function(layer, panels) {
+ggchord_render_zoom <- function(layer, panels, lookup = NULL) {
   connector <- layer$connector %||% "interval"
   line <- layer$linetype %||% if (connector == "border") "dashed" else "solid"
   outline <- gpar(fill = alpha(layer$fill, layer$alpha),
@@ -434,7 +434,8 @@ ggchord_render_zoom <- function(layer, panels) {
     instance <- ggchord_fusion_selector(region, paste0(side, "_instance"))
     facet <- ggchord_fusion_selector(region, paste0(side, "_facet"))
     ggchord_resolve_panel_interval(panels, region$seq_id, region$start, region$end,
-      panel, instance, paste0("Fusion Magnify '", layer$id, "' row ", row, " ", side, ": "), facet)
+      panel, instance, paste0("Fusion Magnify '", layer$id, "' row ", row, " ", side, ": "), facet,
+      lookup = lookup)
   }
   source_overlay <- function(front) {
     half <- front$cell_half_height_mm %||% rep(0.7, nrow(front))
@@ -447,12 +448,7 @@ ggchord_render_zoom <- function(layer, panels) {
         col = layer$colour, lwd = layer$linewidth * ggplot2::.pt))
   }
   bounds <- function(panel, facet) {
-    context <- panel$context
-    result <- context$panel_bounds_mm
-    leaf <- if (length(context$facet_contexts) >= facet) context$facet_contexts[[facet]]
-    if (!is.null(leaf))
-      result <- leaf$panel_bounds_mm - (context$device_panel_bounds_mm - result)
-    matrix(result, nrow = 2L)
+    matrix(ggchord_fusion_panel_bounds(panel$context, facet), nrow = 2L)
   }
   facing_axis <- function(from, to) {
     gap <- pmax(from[1L, ] - to[2L, ], to[1L, ] - from[2L, ], 0)

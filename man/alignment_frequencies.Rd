@@ -15,7 +15,9 @@ alignment_frequencies(
 \code{\link[=alignment_cells]{alignment_cells()}} table with one observation per row and column. Select
 rows and columns before computing the summary. Missing cells are rejected.}
 
-\item{gap_chars}{Single-character symbols treated as alignment gaps.}
+\item{gap_chars}{Single-character symbols treated as alignment gaps in
+cell tables. Matching gap symbols is case-sensitive. If omitted, a
+registered gap declaration takes precedence over the default.}
 
 \item{require_alignment_id}{Whether plain cell tables must include an
 \code{alignment_id} column.}
@@ -33,7 +35,7 @@ Count standard residues in each alignment column
 \details{
 Each displayed sequence has equal weight. The four standard
 nucleotides or twenty standard amino acids form the frequency alphabet.
-Gaps (\code{-} and \code{.}), ambiguous codes, rare amino acids O and U, and
+Gaps (by default \code{-} and \code{.}), ambiguous codes, rare amino acids O and U, and
 protein stops do not contribute to the standard residue frequencies.
 }
 \examples{

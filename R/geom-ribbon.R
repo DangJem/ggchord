@@ -262,7 +262,7 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
     link_branch_fraction = .15, source_stat = parameters$stat, grid_ribbon_space = space)
   layer <- ggchord_capture_layer_input(layer, data, mapping,
     c("seq_id", "start", "end", "seq_id2", "start2", "end2",
-      "strand", "strand2", "direction", "ring_id", "ring_id2", "instance_id", "instance_id2"))
+      "strand", "strand2", "direction", "row_id", "row_id2", ggchord_fusion_link_roles))
   layer$ggchord_params$fusion_controls <- union(fusion_controls,
     c(if (tip != "none") "tip", if (tip_length_supplied) "tip_length"))
   if (!is.null(special$stat)) layer <- ggchord_apply_ribbon_stat(layer, special)

@@ -21,12 +21,12 @@ ggchord_format_lines <- function(file, caller, bed = FALSE) {
   if (bed) keep <- keep & !header
   index <- which(keep)
   if (!length(index)) ggchord_stop(caller, ": no data rows in ", file)
-  values <- lapply(lines[index], function(line) {
-    if (grepl("\t", line, fixed = TRUE)) strsplit(line, "\t", fixed = TRUE)[[1L]] else {
-      if (!bed) ggchord_stop(caller, ": PAF fields must be tab-separated in ", file)
-      strsplit(trimws(line), "[[:space:]]+")[[1L]]
-    }
-  })
+  data_lines <- lines[index]
+  tabbed <- grepl("\t", data_lines, fixed = TRUE)
+  if (!bed && any(!tabbed)) ggchord_stop(caller, ": PAF fields must be tab-separated in ", file)
+  values <- vector("list", length(index))
+  values[tabbed] <- strsplit(data_lines[tabbed], "\t", fixed = TRUE)
+  values[!tabbed] <- strsplit(trimws(data_lines[!tabbed]), "[[:space:]]+")
   metadata <- which(header | grepl("^[[:space:]]*#", lines))
   list(fields = values, line = index,
     headers = data.frame(.source_line = metadata, text = lines[metadata], stringsAsFactors = FALSE))

@@ -35,6 +35,7 @@ ggchord_restriction_match_starts <- function(search, query, max_start) {
   # every possible anchor start while keeping the inexpensive fixed anchor.
   hits <- gregexpr(paste0("(?=", anchor, ")"), search, perl=TRUE)[[1L]]
   if (length(hits)==1L && hits[1L]<0L) return(integer())
+  if (run_lengths[chosen] == m) return(hits[hits <= max_start])
   starts <- unique(hits-anchor_start+1L)
   starts <- starts[starts>=1L & starts<=max_start]
   if (!length(starts)) return(integer())
