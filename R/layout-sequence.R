@@ -635,11 +635,16 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
     rows <- incidents[[i]]
     ifelse(q_index[rows] == i, s_index[rows], q_index[rows])
   })
-  # With exact integer weights, incremental scores preserve both sums and
-  # ties. Only adjacent references need updates when a reference is selected.
-  # Retain the former summation order for arbitrary fractional weights.
-  exact <- !is.object(values) && is.null(dim(values)) &&
-    all(values == floor(values)) && sum(values) <= 2^53 - 1
+  dense_order <- function(adjacency, degree) {
+    selected <- reference %||% ids[which.max(degree)]
+    while (length(selected) < length(ids)) {
+      remaining <- setdiff(ids, selected)
+      selected <- c(selected, remaining[which.max(rowSums(adjacency[remaining, selected, drop = FALSE]))])
+    }
+    selected
+  }
+  ordinary <- !is.object(values) && is.null(dim(values))
+  exact <- ordinary && all(values == floor(values)) && sum(values) <= 2^53 - 1
   if (exact) {
     degree <- setNames(vapply(incidents, function(rows) sum(values[rows]), numeric(1)), ids)
     if (is.null(order)) {
@@ -660,6 +665,50 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
         order <- c(order, ids[current])
       }
     }
+  } else if (ordinary) {
+    # Aggregate each unordered pair in source row order. For fractional
+    # weights, preserve the former dense rowSums order: degree uses reference
+    # order and each candidate score uses the order of selected references.
+    # A new reference can change only the scores of its neighbours.
+    adjacency <- lapply(seq_along(ids), function(i) {
+      if (!length(peers[[i]])) return(list(peer = integer(), weight = numeric()))
+      weights <- rowsum(as.double(values[incidents[[i]]]), peers[[i]], reorder = TRUE)
+      list(peer = as.integer(rownames(weights)), weight = as.numeric(weights[, 1L]))
+    })
+    degree <- setNames(vapply(adjacency, function(row) sum(row$weight), numeric(1)), ids)
+    if (is.null(order)) {
+      cells <- as.double(length(ids))^2
+      density <- sum(vapply(adjacency, function(row) length(row$peer), integer(1))) / cells
+      # For small or dense fractional graphs, vectorised rowSums is
+      # faster than per-neighbour R calls. Bound the dense allocation.
+      dense <- cells <= 4e6 && (length(ids) <= 128L || density > .1)
+      if (dense) {
+        matrix_weights <- matrix(0, length(ids), length(ids), dimnames = list(ids, ids))
+        for (i in seq_along(adjacency))
+          matrix_weights[i, adjacency[[i]]$peer] <- adjacency[[i]]$weight
+        order <- dense_order(matrix_weights, degree)
+      } else {
+        order <- reference %||% ids[which.max(degree)]
+        scores <- numeric(length(ids))
+        visit_order <- integer(length(ids))
+        current <- match(order, ids)
+        for (step in seq_len(length(ids) - 1L)) {
+          visit_order[current] <- step
+          row <- adjacency[[current]]
+          at <- which(visit_order[row$peer] == 0L & row$weight > 0)
+          neighbours <- row$peer[at]
+          for (i in neighbours) {
+            candidate <- adjacency[[i]]
+            ranks <- visit_order[candidate$peer]
+            selected <- which(ranks > 0L)
+            scores[i] <- sum(candidate$weight[selected[order(ranks[selected])]])
+          }
+          scores[current] <- -Inf
+          current <- which.max(scores)
+          order <- c(order, ids[current])
+        }
+      }
+    }
   } else {
     adjacency <- matrix(0, length(ids), length(ids), dimnames = list(ids, ids))
     for (i in edges) {
@@ -667,13 +716,7 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
       adjacency[s[i], q[i]] <- adjacency[s[i], q[i]] + values[i]
     }
     degree <- rowSums(adjacency)
-    if (is.null(order)) {
-      order <- reference %||% ids[which.max(degree)]
-      while (length(order) < length(ids)) {
-        remaining <- setdiff(ids, order)
-        order <- c(order, remaining[which.max(rowSums(adjacency[remaining, order, drop = FALSE]))])
-      }
-    }
+    if (is.null(order)) order <- dense_order(adjacency, degree)
   }
   reference <- reference %||% order[1L]
   orientation <- setNames(rep(1, length(ids)), ids)

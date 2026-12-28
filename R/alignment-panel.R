@@ -525,22 +525,41 @@ ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, 
       # A registered display row can serve many endpoint queries. Keep only
       # the columns needed for exact interval validation and source address.
       key <- as.character(row)
-      a <- index$observed[[key]]
-      if (is.null(a)) {
+      cached <- index$observed[[key]]
+      if (is.null(cached)) {
         fields <- c("pos", "column", "is_gap", "strand", "display_column", "display_y",
           "seq_unit", "source_length", "reference_namespace", "source_scope")
         a <- d[index$rows[[key]], intersect(fields, names(d)), drop = FALSE]
-        index$observed[[key]] <- a
+        ordered <- a[order(a$column), , drop = FALSE]
+        spans <- ggchord_grid_span_index(ordered)
+        if (!is.null(spans)) a <- ordered
+        # Endpoint metadata is normally constant within one displayed row.
+        # If not, retain the complete interval when deriving its unique values.
+        constant <- all(vapply(a[intersect(c("source_length", "reference_namespace",
+          "source_scope"), names(a))], function(x) length(unique(x[!a$is_gap])) <= 1L,
+          logical(1)))
+        cached <- list(cells = a, spans = spans,
+          slots = ggchord_grid_slot_runs(a$display_column), constant = constant)
+        index$observed[[key]] <- cached
       }
+      a <- cached$cells
     }
-    span <- ggchord_grid_source_span(a, c(start, end))
-    if (is.null(span) || !ggchord_grid_consecutive_slots(a$display_column[span])) next
+    if (!is.null(index) && !is.null(cached$spans)) {
+      limits <- range(start, end)
+      span <- ggchord_grid_indexed_span(cached$spans, limits[1L], limits[2L], "source")
+      first <- span[1L, 1L]
+      last <- span[1L, 2L]
+      if (is.na(first) || is.na(a$display_column[first]) ||
+          is.na(a$display_column[last]) ||
+          !ggchord_grid_indexed_slots(cached$slots, first, last)) next
+      span <- if (cached$constant) unique(c(first, last)) else seq.int(first, last)
+    } else {
+      span <- ggchord_grid_source_span(a, c(start, end))
+      if (is.null(span) || !ggchord_grid_consecutive_slots(a$display_column[span])) next
+    }
     a <- a[span[!a$is_gap[span]], , drop = FALSE]
     strand_sign <- if (a$strand[1L] == "+") 1 else -1
     ends <- match(c(start, end), a$pos)
-    direction <- strand_sign * if (end >= start) 1 else -1
-    if (nrow(a) > 1L) direction <- direction *
-      sign(tail(a$display_column, 1L) - a$display_column[1L])
     # Source boundaries flank exact endpoint cells; interior gap columns are retained.
     type <- location_type %||% ggchord_location_type(NULL, interval = !point)
     x <- if (point) a$display_column[ends[1L]] +

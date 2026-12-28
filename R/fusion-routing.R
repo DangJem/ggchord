@@ -157,24 +157,60 @@ ggchord_fusion_text_obstacles <- function(panel, id) {
       # justification; do not approximate it differently in composition space.
       if ('hjust' %in% names(xy)) part$hjust <- justify(xy$hjust, xy$x, xy$y, xy$angle %||% 0)
       if ('vjust' %in% names(xy)) part$vjust <- justify(xy$vjust, xy$y, xy$x, xy$angle %||% 0)
+      # Device/font context is fixed for this facet. Repeated labels with
+      # identical typography need a single measurement even if their
+      # positions, orientation or justification differ.
+      style <- part[intersect(c("label", "size", "family", "fontface", "lineheight"), names(part))]
+      glyph_index <- seq_len(nrow(part))
+      if (all(vapply(style, function(x) is.atomic(x) && is.null(dim(x)), logical(1)))) {
+        keys <- do.call(paste, c(unname(lapply(style, function(x) match(x, x))), sep = ":"))
+        glyph_index <- match(keys, keys)
+      }
+      glyph_metrics <- vector("list", nrow(part))
+      # Native Grid has independent Cartesian x/y transforms. Measure the
+      # same cell corners in two vector transforms rather than creating
+      # another two-row geometry table for every residue.
+      cell_width <- cell_height <- NULL
+      if (inherits(geom$geom, 'GeomResidue') &&
+          identical(class(coordinate)[1L], "CoordGrid") &&
+          all(is.finite(part$x)) && all(is.finite(as.numeric(part$y)))) {
+        lo <- coordinate$transform(data.frame(x = part$x - .46,
+          y = as.numeric(part$y) - .4), params)
+        hi <- coordinate$transform(data.frame(x = part$x + .46,
+          y = as.numeric(part$y) + .4), params)
+        cell_width <- abs(hi$x - lo$x) * diff(bounds[1:2])
+        cell_height <- abs(hi$y - lo$y) * diff(bounds[3:4])
+      }
       for (i in seq_len(nrow(part))) {
         d <- part[i, , drop = FALSE]
         if ('alpha' %in% names(d) && !is.na(d$alpha) && d$alpha == 0) next
         if ('colour' %in% names(d) && (is.na(d$colour) ||
             col2rgb(d$colour, alpha = TRUE)[4L] == 0)) next
         scalar <- function(name, default) if (name %in% names(d)) d[[name]][[1L]] else default
-        label <- if (isTRUE(geom$geom_params$parse)) parse(text = as.character(d$label)) else d$label
-        glyph <- textGrob(label, gp = gpar(
-          fontsize = as.numeric(d$size)*points_per_unit, fontfamily = scalar('family', ''),
-          fontface = scalar('fontface', 'plain'), lineheight = scalar('lineheight', 1.2)))
-        w <- convertWidth(grobWidth(glyph), 'mm', TRUE)
-        h <- convertHeight(grobHeight(glyph), 'mm', TRUE)
+        dimensions <- glyph_metrics[[glyph_index[i]]]
+        if (is.null(dimensions)) {
+          label <- if (isTRUE(geom$geom_params$parse)) parse(text = as.character(d$label)) else d$label
+          glyph <- textGrob(label, gp = gpar(
+            fontsize = as.numeric(d$size)*points_per_unit, fontfamily = scalar('family', ''),
+            fontface = scalar('fontface', 'plain'), lineheight = scalar('lineheight', 1.2)))
+          dimensions <- c(convertWidth(grobWidth(glyph), 'mm', TRUE),
+            convertHeight(grobHeight(glyph), 'mm', TRUE))
+          glyph_metrics[[glyph_index[i]]] <- dimensions
+        }
+        w <- dimensions[1L]
+        h <- dimensions[2L]
         if (inherits(geom$geom, 'GeomResidue')) {
-          corners <- d[rep(1L, 2L), , drop = FALSE]
-          corners$x <- d$x + c(-.46, .46); corners$y <- as.numeric(d$y) + c(-.4, .4)
-          corners <- coordinate$transform(corners, params)
-          if (abs(diff(corners$x))*diff(bounds[1:2]) < w*1.15 ||
-              abs(diff(corners$y))*diff(bounds[3:4]) < h*1.15) next
+          if (is.null(cell_width)) {
+            corners <- d[rep(1L, 2L), , drop = FALSE]
+            corners$x <- d$x + c(-.46, .46); corners$y <- as.numeric(d$y) + c(-.4, .4)
+            corners <- coordinate$transform(corners, params)
+            width <- abs(diff(corners$x))*diff(bounds[1:2])
+            height <- abs(diff(corners$y))*diff(bounds[3:4])
+          } else {
+            width <- cell_width[i]
+            height <- cell_height[i]
+          }
+          if (width < w*1.15 || height < h*1.15) next
         }
         if (inherits(geom$geom, 'GeomLabel')) {
           padding <- geom$geom_params$label.padding %||% unit(.25, 'lines')

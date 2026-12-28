@@ -834,8 +834,10 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
               uv_bbox <- attr(uv, "bbox", exact = TRUE)
             }
             for (j in candidates_in_bounds(diff_cand, uv_bbox, lane_gap)) {
-              if ((lane_gap > 0 && ggchord_body_footprints_overlap(uv, oh_fp[[j]], lane_gap)) ||
-                  ggchord_body_footprints_overlap(uv, oh_fp[[j]], 0)) {
+              # The nonnegative clearance test includes the zero-clearance
+              # containment and edge intersections, so a second exact
+              # contour test cannot find an additional collision.
+              if (ggchord_body_footprints_overlap(uv, oh_fp[[j]], lane_gap)) {
                 collision <- TRUE
                 break
               }

@@ -284,7 +284,8 @@ ggchord_callout_pierced <- function(lines, i, boxes, j, owner) {
   owner[near[which(hit)]]
 }
 
-ggchord_callout_batch <- function(left, right, bs, reverse, ordered, crossing_cost) {
+ggchord_callout_batch <- function(left, right, bs, reverse, ordered, crossing_cost,
+    transposed = FALSE) {
   # Only combinations overlapping on both axes need glyph/segment tests.
   intersects <- function(bounds, peers, k) bounds[1L] <= peers[2L,k] + 1e-9 &
     peers[1L,k] <= bounds[2L] + 1e-9 & bounds[3L] <= peers[4L,k] + 1e-9 &
@@ -296,7 +297,11 @@ ggchord_callout_batch <- function(left, right, bs, reverse, ordered, crossing_co
   rows <- ggchord_callout_rows(box, near)
   for (i in seq_len(nrow(left$box))) {
     if (!length(rows)) break
-    hit <- ggchord_box_pairs_overlap(left$box, box, i, rows)
+    # Preserve the original operand order of the separating-axis sums
+    # when the fixed word follows the candidate word.
+    hit <- if (transposed)
+      ggchord_box_pairs_overlap(box, left$box, rows, rep.int(i, length(rows))) else
+      ggchord_box_pairs_overlap(left$box, box, i, rows)
     blocked[box$owner[rows[hit]]] <- TRUE
     rows <- rows[!blocked[box$owner[rows]]]
   }
@@ -379,34 +384,50 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     value
   }
   packed <- new.env(parent = emptyenv())
+  packed_pool <- function(j) {
+    id <- as.character(j)
+    pool <- packed[[id]]
+    if (is.null(pool)) {
+      boxes <- c("xmin","xmax","ymin","ymax","cx","cy","angle","ow","oh")
+      items <- options[[j]]
+      pool <- list(box = ggchord_callout_pack(items,"box",boxes),
+        ink = ggchord_callout_pack(items,"ink",c("cx","cy","angle","ow","oh")),
+        line = ggchord_callout_pack(items,"line",c("x0","y0","x1","y1")),
+        box_bounds = vapply(items,`[[`, numeric(4L), "box_bounds"),
+        line_bounds = vapply(items,`[[`, numeric(4L), "line_bounds"),
+        angle = vapply(items,`[[`, numeric(1L), "angle"), track = tracks[[j]])
+      packed[[id]] <- pool
+    }
+    pool
+  }
   pair_values <- function(i, j, a, bs) {
     if (length(bs) == 1L) return(pair_cost(i, j, a, bs))
-    keys_here <- keys[[j]][bs]
-    cache <- caches[[i]][[a]]
-    values <- unlist(mget(keys_here, cache, ifnotfound = list(NA_real_), inherits = FALSE), use.names = FALSE)
+    transposed <- i > j
+    if (transposed) {
+      key <- keys[[i]][[a]]
+      rows <- caches[[j]][bs]
+      values <- vapply(rows, function(row) row[[key]] %||% NA_real_, numeric(1L))
+    } else {
+      keys_here <- keys[[j]][bs]
+      cache <- caches[[i]][[a]]
+      values <- unlist(mget(keys_here, cache, ifnotfound = list(NA_real_), inherits = FALSE), use.names = FALSE)
+    }
     missing <- which(is.na(values))
     if (length(missing) < 12L) {
       if (length(missing)) values[missing] <- vapply(bs[missing], function(b)
         pair_cost(i, j, a, b), numeric(1L))
     } else {
-      id <- as.character(j)
-      pool <- packed[[id]]
-      if (is.null(pool)) {
-        boxes <- c("xmin","xmax","ymin","ymax","cx","cy","angle","ow","oh")
-        items <- options[[j]]
-        pool <- list(box = ggchord_callout_pack(items,"box",boxes),
-          ink = ggchord_callout_pack(items,"ink",c("cx","cy","angle","ow","oh")),
-          line = ggchord_callout_pack(items,"line",c("x0","y0","x1","y1")),
-          box_bounds = vapply(items,`[[`, numeric(4L), "box_bounds"),
-          line_bounds = vapply(items,`[[`, numeric(4L), "line_bounds"),
-          angle = vapply(items,`[[`, numeric(1L), "angle"), track = tracks[[j]])
-        packed[[id]] <- pool
-      }
+      pool <- packed_pool(j)
       left <- options[[i]][[a]]
       b <- bs[missing]
-      reverse <- left$track > 0L & left$track == pool$track[b] & angles[i] + left$angle > angles[j] + pool$angle[b]
-      values[missing] <- ggchord_callout_batch(left, pool, b, reverse, ordered, crossing_cost)
-      list2env(setNames(as.list(values[missing]), keys_here[missing]), cache)
+      same_track <- left$track > 0L & left$track == pool$track[b]
+      reverse <- same_track & if (transposed) angles[i] + left$angle < angles[j] + pool$angle[b] else
+        angles[i] + left$angle > angles[j] + pool$angle[b]
+      values[missing] <- ggchord_callout_batch(left, pool, b, reverse, ordered, crossing_cost,
+        transposed = transposed)
+      if (transposed) {
+        for (k in missing) rows[[k]][[key]] <- values[k]
+      } else list2env(setNames(as.list(values[missing]), keys_here[missing]), cache)
     }
     values
   }
@@ -414,12 +435,11 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
   marginal <- function(i, others) {
     cost <- costs[[i]]
     available <- seq_along(cost)
-    # Accumulate in the original neighbour order, but use the same packed
-    # comparison as the beam when the fixed option precedes this word.
+    # Accumulate in the original neighbour order, using packed comparisons
+    # on either side of this word.
     for (j in others) {
       if (!length(available)) break
-      pair <- if (j < i) pair_values(j, i, selected[j], available) else
-        vapply(available, function(a) pair_cost(i, j, a, selected[j]), numeric(1L))
+      pair <- pair_values(j, i, selected[j], available)
       cost[available] <- cost[available] + pair
       available <- available[is.finite(cost[available])]
     }

@@ -338,6 +338,14 @@
   measurement for tile-only residue layers, and derive cross-panel
   curve normals from the physically projected tangent. Non-isometric
   curve control points now follow the correct device-space normal.
+- Aggregate fractional reference-layout weights by adjacent reference,
+  preserving the original summation and tie order. Reuse continuity and
+  visibility indices for long Grid ribbons and registered Fusion
+  intervals, including reversed source rows and gap columns.
+- Reuse identical glyph measurements within a Fusion facet and batch
+  native Grid cell projections. Batch callout pair costs in both search
+  directions and avoid redundant zero-clearance contour tests in lane
+  placement.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
