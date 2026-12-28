@@ -360,6 +360,13 @@
 - Skip callout marginal searches when the incumbent already meets their
   nonnegative cost lower bound. Cache repeated compatibility checks in
   large corridor searches and reuse unchanged contact counts during repair.
+- Reject out-of-canvas straight-label candidates in batches while preserving
+  trial order, exact boundary diagnostics and the existing placement policy.
+  Calculate rotated rectangle extrema without materializing every corner.
+- Reuse resolved layer inputs within a geometry pass, including ribbon
+  obstacle updates after track placement. Reuse label-to-source matches
+  across physical refinement when both source tables and matching rules
+  are identical.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 

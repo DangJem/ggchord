@@ -609,8 +609,17 @@ ggchord_label_source_rows <- function(input, target, lhs, rhs) {
   })
 }
 
-ggchord_label_match <- function(input, target, kind, allow_row_match, location = NULL) {
+ggchord_label_match <- function(input, target, kind, allow_row_match, location = NULL,
+    cache = NULL) {
   location <- location %||% if (kind == "feature") "interval" else "site"
+  # Anchor matching is entirely in source coordinates. Physical lane and
+  # device refinements may reuse the same match, provided both complete
+  # source tables and the matching contract are identical.
+  entry <- if (!is.null(cache)) cache$label_match else NULL
+  if (!is.null(entry) && identical(entry$input, input) &&
+      identical(entry$target, target) && identical(entry$kind, kind) &&
+      identical(entry$allow_row_match, allow_row_match) && identical(entry$location, location))
+    return(entry$matched)
   lhs <- ggchord_annotation_identity(input, location, caller = "Label data")
   rhs <- ggchord_annotation_identity(target, location, caller = "Label target")
   keys <- ggchord_annotation_key(target$seq_id, rhs$key)
@@ -674,6 +683,8 @@ ggchord_label_match <- function(input, target, kind, allow_row_match, location =
   matched <- vapply(matches, `[`, integer(1), 1L)
   if (any(lengths(matches) > 1L)) attr(matched, "entity_rows") <- matches
   attr(matched, "annotation_identity") <- rhs
+  if (!is.null(cache)) cache$label_match <- list(input = input, target = target,
+    kind = kind, allow_row_match = allow_row_match, location = location, matched = matched)
   matched
 }
 

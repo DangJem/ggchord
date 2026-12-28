@@ -698,6 +698,22 @@ ggchord_boxes_corners <- function(boxes) {
         boxes$cy[row] + along * sin(angle) + across * cos(angle))
 }
 
+# The extremal corner on each axis uses the signs of the two projected
+# half-extents. Keep the same addition order as ggchord_boxes_corners(),
+# without allocating four vertices for every rectangle.
+ggchord_box_corner_extents <- function(boxes) {
+  ca <- cos(boxes$angle)
+  sa <- sin(boxes$angle)
+  along_x <- abs(boxes$ow / 2 * ca)
+  across_x <- abs(boxes$oh / 2 * sa)
+  along_y <- abs(boxes$ow / 2 * sa)
+  across_y <- abs(boxes$oh / 2 * ca)
+  list(xmin = boxes$cx - along_x - across_x,
+    xmax = boxes$cx + along_x + across_x,
+    ymin = boxes$cy - along_y - across_y,
+    ymax = boxes$cy + along_y + across_y)
+}
+
 # Test one oriented text rectangle against zero or more oriented rectangles.
 # A cheap axis-aligned prefilter is followed by the separating-axis theorem;
 # this avoids treating a diagonal label's large empty corner triangles as

@@ -265,38 +265,53 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   registry <- list()
   inputs <- list()
   layouts <- list()
+  ribbon_inputs <- list()
   for (id in group_order) {
     idx <- groups[[id]]
     main_type <- group_type[[id]]
     if (main_type == "track") next
     sub_layout <- primary
+    resolved <- list()
     body <- geometry_cache$bodies[[id]]
     if (!is.null(body)) {
       sub_layout <- ggchord_body_layout(primary, body)
     } else if (main_type == "ribbon") {
-      sub_layout <- ggchord_ribbon_layer_geometry(plot$layers[[idx[1L]]], plot, primary, primary$obstacles)
+      layer <- plot$layers[[idx[1L]]]
+      ribbon_input <- ggchord_resolve_layer_input(layer, chord$data$ribbon_data)
+      ribbon_inputs[id] <- list(ribbon_input)
+      sub_layout <- ggchord_ribbon_layer_geometry(layer, plot, primary, primary$obstacles,
+        ribbon_data = ribbon_input)
+      if (!is.null(layer$ggchord_input_data) ||
+          identical(chord$data$ribbon_data, ggchord_layer_fallback(layer, chord$data)))
+        resolved$ribbon <- list(input = ribbon_input, layer = idx[1L])
     }
     if (main_type == "link") {
       link_layer <- plot$layers[[idx[1L]]]
       link_input <- ggchord_resolve_layer_input(link_layer, ggchord_layer_fallback(link_layer, chord$data))
+      resolved$link <- list(input = link_input, layer = idx[1L])
       sub_layout$link_lines <- ggchord_attach_input_columns(
         ggchord_link_geometry(link_input, link_layer$ggchord_params, primary), link_input)
     }
     if (main_type == "seq_break") {
       break_layer <- plot$layers[[idx[1L]]]
+      break_input <- ggchord_resolve_layer_input(break_layer, chord$data$seq_data)
+      resolved$seq_break <- list(input = break_input, layer = idx[1L])
       sub_layout$seq_breaks <- ggchord_seq_break_geometry(
-        ggchord_resolve_layer_input(break_layer, chord$data$seq_data),
+        break_input,
         break_layer$ggchord_params, primary, chord)
     }
     if (main_type == "seq_scale") {
       scale_layer <- plot$layers[[idx[1L]]]
+      scale_input <- ggchord_resolve_layer_input(scale_layer, chord$data$seq_data)
+      resolved$seq_scale <- list(input = scale_input, layer = idx[1L])
       sub_layout$sequence_scales <- ggchord_seq_scale_geometry(
-        ggchord_resolve_layer_input(scale_layer, chord$data$seq_data),
+        scale_input,
         scale_layer$ggchord_params, primary)
     }
     if (main_type == "restriction_site") {
       layer <- plot$layers[[idx[1L]]]
       source <- ggchord_resolve_layer_input(layer, ggchord_layer_fallback(layer, chord$data))
+      resolved$restriction_site <- list(input = source, layer = idx[1L])
       sub_layout$restriction_sites <- ggchord_site_geometry(layer, source, primary, plot)
     }
     layouts[[id]] <- sub_layout
@@ -306,9 +321,11 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       lyr <- plot$layers[[i]]
       component <- lyr$ggchord_type
       registry[[id]][[component]] <- if (identical(component, "seq")) {
+        seq_input <- ggchord_resolve_layer_input(lyr, chord$data$seq_data)
+        resolved$seq <- list(input = seq_input, layer = i)
         ggchord_seq_style_geometry(
           sub_layout$seq_arcs[intersect(names(sub_layout$seq_arcs), as.character(
-            ggchord_resolve_layer_input(lyr, chord$data$seq_data)$seq_id))],
+            seq_input$seq_id))],
           modifyList(lyr$ggchord_params, list(
             circular = isTRUE(sub_layout$circular),
             pair_paths = primary$pair_paths, geometry_reference_ids = sub_layout$seqs,
@@ -333,6 +350,8 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
         sub_layout$ribbon_stat_data
       } else if (!is.null(body)) {
         body$input
+      } else if (identical(resolved[[component]]$layer, i)) {
+        resolved[[component]]$input
       } else {
         ggchord_resolve_layer_input(lyr, fallback)
       }
@@ -389,7 +408,8 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
           identical(params$link_avoid %||% "none", "none") ||
           !is.null(params$ribbon_gap %||% params$link_gap)) next
       if (params$type == "ribbon") {
-        updated <- ggchord_ribbon_layer_geometry(layer, plot, primary, primary$obstacles)
+        updated <- ggchord_ribbon_layer_geometry(layer, plot, primary, primary$obstacles,
+          ribbon_data = ribbon_inputs[[id]])
         layouts[[id]] <- updated
         registry[[id]]$ribbon <- ggchord_attach_input_columns(
           updated$ribbon_polys, inputs[[id]]$ribbon,

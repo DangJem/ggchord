@@ -224,7 +224,8 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     source$.site_edge <- selected$edge
     identity <- list(id = target$.event_key, key = target$.event_key)
   } else if (!is.null(target)) {
-    matched <- ggchord_label_match(input, target, kind, isTRUE(p$anchor_same_source), p$anchor_location)
+    matched <- ggchord_label_match(input, target, kind, isTRUE(p$anchor_same_source),
+      p$anchor_location, cache = p$role_map_cache)
     entity_rows <- attr(matched, "entity_rows")
     identity <- attr(matched, "annotation_identity")
     if (isTRUE(p$anchor_default_data)) rows <- rows[!duplicated(matched)]
@@ -1106,10 +1107,11 @@ ggchord_label_route_boxes <- function(boxes) {
 ggchord_label_hard_failure <- function(request, box, region, frame, resources,
     exempt = integer()) {
   if (!nrow(box)) return("geometry_obstacle")
-  corners <- ggchord_boxes_corners(box)
-  if (any(!is.finite(corners))) return("geometry_obstacle")
-  xr <- range(corners[, 1L])
-  yr <- range(corners[, 2L])
+  extent <- ggchord_box_corner_extents(box)
+  if (any(!is.finite(unlist(extent, use.names = FALSE)))) return("geometry_obstacle")
+  xr <- c(min(extent$xmin), max(extent$xmax))
+  yr <- c(min(extent$ymin), max(extent$ymax))
+  corners <- NULL
   if (any(box$xmin < resources$xlim[1L] | box$xmax > resources$xlim[2L] |
       box$ymin < resources$ylim[1L] | box$ymax > resources$ylim[2L]) ||
       isTRUE(diff(xr) > resources$canvas[1L]) || isTRUE(diff(yr) > resources$canvas[2L])) {
@@ -1133,6 +1135,7 @@ ggchord_label_hard_failure <- function(request, box, region, frame, resources,
     far <- c(max(abs(xr)), max(abs(yr)))
     if (sqrt(sum((near * resources$metrics)^2)) <= minimum + 1e-10 ||
         sqrt(sum((far * resources$metrics)^2)) >= maximum - 1e-10) {
+      corners <- ggchord_boxes_corners(box)
       radial <- ggchord_label_radial_distance(box, resources$metrics, corners)
       if (region == "inside" && length(corridor) &&
           (radial[1L] < corridor[1L] || radial[2L] > corridor[2L]))
@@ -1317,6 +1320,25 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         boxes$.route_padding <- max(0, padding - if (renderer == "box") .47 / 25.4 else 0)
         boxes
       }
+      # Most outward trial positions in a tightly fitted circle fail the
+      # canvas bounds before any polygon or route test. Evaluate these
+      # straight rectangles together, retaining the exact per-slot failure
+      # reason and boundary diagnostics in the original search order.
+      canvas_failures <- NULL
+      if (!is.null(rectangles) && region != "on_feature" && !anyNA(c(resources$xlim, resources$ylim))) {
+        extent <- ggchord_box_corner_extents(rectangles)
+        flags <- cbind(rectangles$xmin < resources$xlim[1L] | rectangles$xmax > resources$xlim[2L],
+          rectangles$ymin < resources$ylim[1L] | rectangles$ymax > resources$ylim[2L],
+          extent$xmax - extent$xmin > resources$canvas[1L],
+          extent$ymax - extent$ymin > resources$canvas[2L])
+        flags[is.na(flags)] <- FALSE
+        finite <- is.finite(extent$xmin) & is.finite(extent$xmax) &
+          is.finite(extent$ymin) & is.finite(extent$ymax)
+        outside <- finite & rowSums(flags) > 0L
+        if (any(outside)) canvas_failures <- list(outside = outside, flags = flags,
+          names = c(paste0(resources$limit_sources["x"], "_xlim"),
+            paste0(resources$limit_sources["y"], "_ylim"), "canvas_width", "canvas_height"))
+      }
       blocked <- logical(nrow(slots))
       # The elbow repair accepts only a clear winner in this one region.
       # Preserve original slot indices and the normal inward/outward stopping
@@ -1331,9 +1353,49 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           blocked[available] <- FALSE
         }
       }
-      for (j in which(valid)) {
+      indices <- which(valid)
+      skipped_canvas <- list()
+      displacement_by_slot <- NULL
+      if (!is.null(rectangles)) {
+        displacement <- (slots$x - request$display[1L]) * request$normal[1L] +
+          (slots$y - request$display[2L]) * request$normal[2L]
+        if (all(is.finite(displacement[indices]))) {
+          displacement_by_slot <- displacement
+          allowed <- rep(TRUE, length(indices))
+          if (region != "on_feature") {
+            if (strategy$side == "positive") allowed <- displacement[indices] >= -1e-8
+            if (strategy$side == "negative") allowed <- displacement[indices] <= 1e-8
+          }
+          if (region != "on_feature" && region != "fixed")
+            allowed <- allowed & abs(displacement[indices]) + 1e-8 >= strategy$offset / 25.4
+          indices <- indices[allowed]
+          if (!is.null(canvas_failures)) {
+            outside <- canvas_failures$outside[indices]
+            # Keep the rejected runs before each viable slot. A search that
+            # returns early must count only the candidates it would have
+            # visited, including their original diagnostic ordering.
+            if (any(outside)) {
+              skipped_canvas <- split(indices[outside], cumsum(!outside)[outside] + 1L)
+              indices <- indices[!outside]
+            }
+          }
+        }
+      }
+      for (step in seq_len(length(indices) + 1L)) {
+        skipped <- skipped_canvas[[as.character(step)]]
+        if (length(skipped)) {
+          tested <- tested + length(skipped)
+          boundary_hits <- boundary_hits + length(skipped)
+          flags <- canvas_failures$flags[skipped, , drop = FALSE]
+          constraints <- rep(canvas_failures$names, length(skipped))[as.vector(t(flags))]
+          boundary_constraints <- union(boundary_constraints, unique(constraints))
+          reason <- "canvas_boundary"
+        }
+        if (step > length(indices)) break
+        j <- indices[step]
         slot <- list(x = slots$x[j], y = slots$y[j], just = slots$just[j], vjust = slots$vjust[j])
-        displacement <- sum((c(slot$x, slot$y) - request$display) * request$normal)
+        displacement <- if (is.null(displacement_by_slot))
+          sum((c(slot$x, slot$y) - request$display) * request$normal) else displacement_by_slot[j]
         # Outward placements remain available when no inward footprint is
         # feasible. Do not trade a feasible inward name for zero crossings.
         if (prefer_radial && strategy$side == "both" && !is.null(best) &&
@@ -1346,6 +1408,13 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
             abs(displacement) + 1e-8 < strategy$offset / 25.4) next
         if (blocked[j]) next
         tested <- tested + 1L
+        if (!is.null(canvas_failures) && canvas_failures$outside[j]) {
+          boundary_hits <- boundary_hits + 1L
+          boundary_constraints <- union(boundary_constraints,
+            canvas_failures$names[canvas_failures$flags[j, ]])
+          reason <- "canvas_boundary"
+          next
+        }
         if (is.null(rectangles)) {
           candidate <- ggchord_label_candidate(request, slot, orientation, renderer, fontface,
             resources$metrics, variant, dimensions, padding, arc_cache)

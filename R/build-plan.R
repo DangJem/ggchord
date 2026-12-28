@@ -77,7 +77,8 @@ ggchord_orient_link_endpoints <- function(data) {
   data
 }
 
-ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = primary$obstacles) {
+ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = primary$obstacles,
+    ribbon_data = ggchord_resolve_layer_input(layer, plot$ggchord$data$ribbon_data)) {
   chord <- plot$ggchord
   params <- layer$ggchord_params
   seqs <- primary$seqs
@@ -105,7 +106,6 @@ ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = prim
       identical(ribbon_ctrl_pt$route, "curve") &&
       length(layer$aes_params$colour) == 1L && is.na(layer$aes_params$colour))
     ribbon_ctrl_pt$check_corner_gap <- TRUE
-  ribbon_data <- ggchord_resolve_layer_input(layer, chord$data$ribbon_data)
   ribbon_stat_data <- if (!is.null(params$link_stat)) ribbon_data else NULL
   ribbon_stat_report <- if (is.null(ribbon_stat_data)) NULL else data.frame(
     source_rows = I(ggchord_link_source_members(ribbon_stat_data)))

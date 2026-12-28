@@ -955,7 +955,7 @@ ggchord_body_label_demands <- function(plot, inputs, frame, policy) {
     if (!inherits(layout, "LabelLayoutRepel") || !"inside" %in% c(layout$region, layout$fallback))
       return(NULL)
     rows <- ggchord_label_match(input, target, kind,
-      isTRUE(p$anchor_same_source), p$anchor_location)
+      isTRUE(p$anchor_same_source), p$anchor_location, cache = p$role_map_cache)
     text <- as.character(input$label)
     if (!length(text)) return(NULL)
     keep <- !is.na(text) & nzchar(text)

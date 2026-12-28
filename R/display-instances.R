@@ -637,7 +637,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
       # A separate label table follows its target's visibility in each window.
       if (follow_target && NROW(expanded$data)) {
         matching <- ggchord_label_match(input, p$anchor_data, p$label_kind,
-          isTRUE(p$anchor_same_source), p$anchor_location)
+          isTRUE(p$anchor_same_source), p$anchor_location, cache = p$role_map_cache)
         members <- attr(matching, "entity_rows") %||% as.list(matching)
         targets <- ggchord_instance_expand(p$anchor_data, instances, location = p$anchor_location)
         visible <- split(targets$rows, targets$data$seq_id)
