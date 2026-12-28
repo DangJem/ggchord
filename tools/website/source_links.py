@@ -133,6 +133,12 @@ def installation_markdown(text, commit):
     return replace_block(text, 'check-install', check)
 
 
+@lru_cache(maxsize=1)
+def family_owners():
+    families = json.loads((WEB/'reference-manual/families.json').read_text())
+    return {member: owner for owner, members in families.items() for member in members}
+
+
 def site_document(text, figures='../assets'):
     """Resolve repository paths for HTML/tutorial output, before adding macros."""
     # Explicit source anchors coexist with Pandoc IDs only in the Markdown.
@@ -155,7 +161,11 @@ def site_document(text, figures='../assets'):
         if path in inverse:return figures+'/'+inverse[path]+fragment
         if path=='../../man/':return 'reference/index.html'
         if path.startswith('../../man/') and path.endswith('.Rd'):
-            return 'reference/'+Path(path).stem+'.html'+fragment
+            stem = Path(path).stem
+            owner = family_owners().get(stem)
+            if owner and owner != stem and not fragment:
+                return 'reference/'+owner+'.html#api-'+stem
+            return 'reference/'+stem+'.html'+fragment
         if path.endswith('.md') and not path.startswith('../'):
             return path[:-3]+'.html'+fragment
         return url

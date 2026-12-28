@@ -82,4 +82,4 @@ For example, to keep your sequence backbones but hide their position guides, add
 | Fixed placement, clearance and lane spacing | Consult the exact parameter on the [Position family](../../man/position_offset.Rd); physical spacing is in mm. |
 | Feature colour or a measured signal | Map the data column and configure a visual scale. [Layer grammar](layer-grammar.md). |
 
-The [API reference](reference.md) marks support next to the individual argument. Read that entry before applying a format from one parameter to another.
+The [API reference](../../man/) marks support next to the individual argument. Read that entry before applying a format from one parameter to another.

@@ -76,9 +76,7 @@
   "chord-geometry.html": {
     "direction": "multi-sequence-layout.html#direction",
     "order": "multi-sequence-layout.html#direction",
-    "": "multi-sequence-layout.html",
     "shape": "parameters.html#scalar",
-    "curvature": "parameters.html#scalar",
     "parameters": "parameters.html#scalar",
     "orientation": "multi-sequence-layout.html#direction"
   },
@@ -121,7 +119,6 @@
     "sequence-labels": "styling.html#styles",
     "gene-labels": "annotations.html#anchors",
     "sequence-parameters": "parameters.html#named-label",
-    "": "styling.html#styles",
     "moved": "styling.html#styles"
   },
   "plasmid-start.html": {
@@ -414,7 +411,6 @@
     "check-result": "residue-positions.html#query"
   },
   "collinear-layout.html": {
-    "": "multi-sequence-layout.html",
     "gap": "collinear.html#multi-span",
     "anchor": "multi-sequence-layout.html#instances",
     "parameters": "parameters.html#scope",

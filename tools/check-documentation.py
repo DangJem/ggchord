@@ -159,6 +159,20 @@ def source_check():
         for slug in active
         for text in ((WEB/'en'/(slug+'.md')).read_text(),)
     }
+    for path_part, slug in canonical_by_path.items():
+        mapping = migrations.get(path_part)
+        if not isinstance(mapping, dict):
+            continue
+        require('' not in mapping,
+                f'page-migrations.json: active page {path_part} has a full-page ("") redirect to {mapping.get("")!r}')
+        md_text = (WEB/'en'/(slug+'.md')).read_text()
+        live_anchors = (
+            {a for a in re.findall(r'^#{1,6}\s+.*?\{#([A-Za-z0-9_.:-]+)\}\s*$', md_text, flags=re.M)}
+            | {'example-' + ex for ex in EXAMPLE.findall(md_text)}
+        )
+        colliding = sorted(live_anchors & set(mapping))
+        require(not colliding,
+                f'page-migrations.json: active page {path_part} redirects live anchor(s) {colliding}')
     for src, mapping in migrations.items():
         if not isinstance(mapping, dict):
             continue

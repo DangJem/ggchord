@@ -1,5 +1,5 @@
 {
-  "source_sha256": "bf41e22ac1d66d0fe5a62c896b1bd17c37aa38d0b23cee8d230557f83e21d1d2",
+  "source_sha256": "d9c078ca18bb68bb6bb4c4606a5ca9b6b1f44ede6ef7143cf2b772fede154d3f",
   "blocks": {
     "0": {
       "source_sha256": "f02c39660399a419411d3c07fab66da94c021c4e619ecc7a36c7debf21042f7f",
@@ -173,9 +173,9 @@
       "translation": "| 特征颜色或实测信号 | 映射数据列，再配置视觉标度。见[图形组件的分工](layer-grammar.md)。 |\n"
     },
     "50": {
-      "source_sha256": "cb05dfc83d599dcdb8ba7407eb43709a28505fd711c277fc98f57f3e9e0dd2db",
+      "source_sha256": "2a4fe674121bbc118817187a8fd81f44370a05749b09ea454153b0a61f547908",
       "status": "reviewed",
-      "translation": "[API 参考](reference.md)在具体参数旁标出支持范围。把一种参数格式用于其他参数前，可查阅接收参数的条目。\n"
+      "translation": "[API 参考](../../man/)在具体参数旁标出支持范围。把一种参数格式用于其他参数前，可查阅接收参数的条目。\n"
     }
   }
 }

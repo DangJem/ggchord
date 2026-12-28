@@ -1,5 +1,5 @@
 {
-  "source_sha256": "46eecaf4b017588f631908b353c788fac15be5a80e039e11f6a7211a1e8c671a",
+  "source_sha256": "cee2b55215ee3fa60704b94eee0955d183afb0c56561aa779e8e78157ff94ff7",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -9927,7 +9927,7 @@
       "arguments": {
         "data": "绑定目标后，省略 `data` 即使用目标层完成统计后的实体。子集表可按序列及实体 ID，或按来源文件与原始行匹配。显式绑定到具名目标的回调函数接收该目标的实体表。",
         "stat": "兼容的 ggplot2 Stat 或其名称，默认 `\"identity\"`。绑定时标签层须使用恒等 Stat，实体取自目标层的统计结果。",
-        "layer": "省略数据，或只给出含匹配标识而无坐标的表时，[`auto_layer()`](auto_layer.html#api-auto_layer) 选择唯一相容的目标层。若有多个相容目标，请指定图层 ID。若显式给出坐标表、数据回调、非 identity Stat 或 Position，默认独立放置。也可用 `NULL` 明确选择独立放置。",
+        "layer": "省略数据，或只给出含匹配标识而无坐标的表时，[`auto_layer()`](layer_id.html#api-auto_layer) 选择唯一相容的目标层。若有多个相容目标，请指定图层 ID。若显式给出坐标表、数据回调、非 identity Stat 或 Position，默认独立放置。也可用 `NULL` 明确选择独立放置。",
         "anchor": "通用入口默认 \"auto\"，取区间中点、引物的方向头端、普通位点的残基位置，或切口已知的上链边界（缺失时取下链边界）。区间可选择 \"start\"、\"end\"、\"middle\"、\"head\" 或 \"tail\"。方向端点需要可靠链向。",
         "position": "绑定时保留 `NULL`，标签跟随目标层的显示位置，包括所在链侧与分道。独立放置可用`\"identity\"` 位置 或 [`position_offset()`](position_offset.html#api-position_offset)。 独立标签使用 `position_offset()` 时，可映射以毫米为单位的逐行 `position_offset`。",
         "label_layout": "省略时按视图和目标选择策略。质粒视图中的内圈区间标签依次尝试特征本体、圈内空间、圈外空间。位点和引物标签先尝试圈外。用 `label_repel(region = ..., fallback = ...)` 指定候选区域的顺序，用 `label_fixed()` 直接指定位置。",
@@ -10087,7 +10087,7 @@
     },
     "label_fixed": {
       "intro": "本页包含 2 个标签排布策略函数：\n\n- `label_fixed()`：按固定朝向（`\"feature\"`、`\"tangent\"`、`\"normal\"`、`\"horizontal\"` 或 `\"vertical\"`）与毫米偏移量摆放每个标签。\n- `label_repel()`：按优先级搜索候选区域（`\"on_feature\"`、`\"adjacent\"`、`\"inside\"`、`\"outside\"`），支持换行、缩小字号与避让引线。",
-      "details": "需要用锚点、偏移和方向控制标签位置时使用 `label_fixed()`，标签拥挤时使用 `label_repel()`。将布局传给相容的标签图层，再按实际输出尺寸查看。\n\n在圆图中，`region` 指定文字可占用的区域。质粒场景里，绑定到内圈特征时省略 `label_layout`，允许尝试圈外空间。显式提供 `label_repel(region = \"inside\")` 只尝试圈内，加上 `fallback = \"outside\"` 才会继续尝试圈外。可用 [`diagnose_ggchord()`](diagnose_ggchord.html#api-diagnose_ggchord) 按实际出图尺寸查看未放置标签的边界或碰撞记录。",
+      "details": "需要用锚点、偏移和方向控制标签位置时使用 `label_fixed()`，标签拥挤时使用 `label_repel()`。将布局传给相容的标签图层，再按实际输出尺寸查看。\n\n在圆图中，`region` 指定文字可占用的区域。质粒场景里，绑定到内圈特征时省略 `label_layout`，允许尝试圈外空间。显式提供 `label_repel(region = \"inside\")` 只尝试圈内，加上 `fallback = \"outside\"` 才会继续尝试圈外。可用 [`diagnose_ggchord()`](export_ggchord_layout.html#api-diagnose_ggchord) 按实际出图尺寸查看未放置标签的边界或碰撞记录。",
       "value": "返回标签布局声明。",
       "related_notes": {
         "geom_feature_label": "通过 `label_layout = ...` 应用任一排布策略。",
