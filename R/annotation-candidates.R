@@ -70,12 +70,25 @@ ggchord_label_styles <- function(layer, input, plot) {
 ggchord_label_row_settings <- function(policy, kind, source, plot, layout) {
   result <- list()
   ids <- as.character(source$seq_id)
-  use_strand <- kind == "feature" && inherits(policy, "LabelLayoutFixed")
+  n_rows <- length(ids)
+  is_fixed <- inherits(policy, "LabelLayoutFixed")
+  use_strand <- kind == "feature" && is_fixed
   defaults <- list(offset = 1, along = 0)
-  if (inherits(policy, "LabelLayoutFixed")) defaults$side <- "positive"
+  if (is_fixed) {
+    defaults$side <- "positive"
+    defaults$orientation <- "feature"
+  }
   for (field in intersect(names(defaults), names(policy))) {
     value <- policy[[field]]
     if (!is.list(value) && length(value) == 1L && is.null(names(value))) next
+    # Per-row vectorized override for label_fixed() when length matches source rows
+    # without colliding with per-sequence display-order vectors.
+    if (is_fixed && !is.list(value) && is.null(names(value)) &&
+        length(value) == n_rows && n_rows > 1L &&
+        (field == "orientation" || length(value) != length(layout$seqs))) {
+      result[[field]] <- value
+      next
+    }
     default <- defaults[[field]]
     values <- ggchord_geometry_parameter(value, layout$seqs, plot$ggchord,
       paste("label", field), default, strands = use_strand)

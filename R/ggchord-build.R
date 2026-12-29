@@ -203,23 +203,37 @@ compute_chord_geometry_prepared <- function(plot) {
   gap_cache <- if (any(vapply(centres, function(x) length(unique(x)) > 1L, logical(1))))
     new.env(parent = emptyenv())
   layout <- ggchord_geometry_with_body_plan(plot, plan, geometry_cache, gap_cache)
-  if (NROW(layout$plasmid_gap_feedback))
+  if (NROW(layout$plasmid_gap_feedback) && !isTRUE(plot$ggchord$probe_scales_only))
     layout <- ggchord_retry_plasmid_gaps(plot, plan, layout, geometry_cache, gap_cache)
   ggchord_finish_inner_bends(plot, layout)
+}
+
+ggchord_can_skip_probe_labels <- function(plot) {
+  if (!isTRUE(plot$ggchord$probe_scales_only)) return(FALSE)
+  roles <- c(ggchord_source_roles, "group", "label", ggchord_position_controls)
+  for (layer in plot$layers) {
+    if (!identical(layer$ggchord_type, "domain_label")) next
+    if (any(layer$show.legend %in% TRUE)) return(FALSE)
+    mapping <- names(layer$ggchord_input_mapping)
+    if (isTRUE(layer$inherit.aes)) mapping <- union(mapping, names(plot$mapping))
+    if (length(setdiff(mapping, roles))) return(FALSE)
+  }
+  TRUE
 }
 
 ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cache = NULL) {
   chord <- plot$ggchord
   plot$ggchord$body_position_plan <- plan
   ggchord_place_bodies(geometry_cache, plan)
-  avoid_requested <- any(vapply(plot$layers, function(layer) {
+  probe_only <- isTRUE(plot$ggchord$probe_scales_only)
+  avoid_requested <- !probe_only && any(vapply(plot$layers, function(layer) {
     params <- layer$ggchord_params
     !is.null(params) && params$type %in% c("ribbon", "link") &&
       !identical(params$link_avoid %||% "none", "none") &&
       is.null(params$ribbon_gap %||% params$link_gap)
   }, logical(1)))
   has_tracks <- any(vapply(plot$layers, function(layer) identical(layer$ggchord_type, "track"), logical(1)))
-  plot$ggchord$obstacles <- if (avoid_requested || has_tracks) {
+  plot$ggchord$obstacles <- if (avoid_requested) {
     ggchord_collect_obstacles(plot, geometry_cache)
   } else {
     ggchord_empty_obstacles()
@@ -597,7 +611,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     ggchord_body_position_records(plan, primary)))
   primary$axis_ticks <- ggchord_space_axis_endpoints(primary)
   label_ids <- names(groups)[group_type == "domain_label"]
-  if (length(label_ids))
+  if (length(label_ids) && !ggchord_can_skip_probe_labels(plot))
     primary <- ggchord_solve_domain_labels(plot, primary, groups[label_ids], inputs, gap_cache)
   primary <- ggchord_place_shared_axis(primary)
   primary$axis_heading <- ggchord_axis_heading(plot, primary)

@@ -587,12 +587,18 @@ ggchord_fusion_collect_guides <- function(x, partial = FALSE) {
       # The guide probe and the allocated child have different physical
       # frames. Share only the prepared source/scale declarations when the
       # child has no canvas-dependent policy or native scope rewrite.
-      built <- attempt(ggchord_fusion_build_leaf(plot))
+      probe_plot <- plot
+      if (ggchord_sequence_plot(probe_plot)) probe_plot$ggchord$probe_scales_only <- TRUE
+      built <- attempt(ggchord_fusion_build_leaf(probe_plot))
       if (!is.null(built)) {
         plot$ggchord_fusion_omit_guides <- attempt(collect(built, path))
-        if (ggchord_sequence_plot(plot) && is.null(plot$ggchord$layout_policy) &&
-            !length(plot$ggchord_fusion_native_scopes))
-          attr(plot, "ggchord_collected_inputs") <- attr(built, "ggchord_refinement_inputs")
+        if (ggchord_sequence_plot(plot) &&
+            !identical(plot$ggchord$layout_policy$mode, "adaptive") &&
+            !length(plot$ggchord_fusion_native_scopes)) {
+          ci <- attr(built, "ggchord_refinement_inputs")
+          if (!is.null(ci) && !is.null(ci$plot$ggchord)) ci$plot$ggchord$probe_scales_only <- NULL
+          attr(plot, "ggchord_collected_inputs") <- ci
+        }
       }
     }
     plot

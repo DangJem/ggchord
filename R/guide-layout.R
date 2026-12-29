@@ -167,7 +167,8 @@ ggchord_guide_bounds <- function(table, canvas) {
   ggchord_rbind_fill(rows) %||% data.frame()
 }
 
-ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions = NULL) {
+ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions = NULL,
+    candidate_cache = NULL) {
   canvas <- ggchord_render_dimensions()
   if (any(!is.finite(canvas))) return(list(built=built,report=list(status="unavailable")))
   if (identical(built$plot$theme$legend.position, "none")) return(list(built = built,
@@ -181,10 +182,29 @@ ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions
   # package_box consumes resolved units, whereas guide drawing resolves text.
   for (name in c("legend.spacing.x", "legend.spacing.y"))
     theme[[name]] <- ggplot2::calc_element(name, theme)
-  candidates <- lapply(seq_along(guides),function(i)
-    ggchord_guide_candidates(guides[[i]],params[[i]],theme,source))
-  if (!is.null(positions)) candidates <- lapply(candidates, function(items)
-    Filter(function(item) item$position %in% positions, items))
+  candidates <- NULL
+  if (!is.null(candidate_cache)) {
+    cache_sig <- list(
+      guide_classes = lapply(guides, class),
+      params = params,
+      theme = theme,
+      canvas = canvas,
+      positions = positions
+    )
+    if (!is.null(candidate_cache$sig) && identical(candidate_cache$sig, cache_sig)) {
+      candidates <- candidate_cache$candidates
+    }
+  }
+  if (is.null(candidates)) {
+    candidates <- lapply(seq_along(guides),function(i)
+      ggchord_guide_candidates(guides[[i]],params[[i]],theme,source))
+    if (!is.null(positions)) candidates <- lapply(candidates, function(items)
+      Filter(function(item) item$position %in% positions, items))
+    if (!is.null(candidate_cache)) {
+      candidate_cache$sig <- cache_sig
+      candidate_cache$candidates <- candidates
+    }
+  }
   if (any(lengths(candidates)==0L)) return(list(built=built,report=list(status="unmeasurable_guide")))
   # Keep all finalist drawing hooks for guides that supply their own layout.
   native_guides <- all(vapply(candidates, function(items) items[[1L]]$known, logical(1)))
@@ -219,17 +239,31 @@ ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions
   }
   # Bounded deterministic beam: joint candidates compete across all visible
   # guides. Preserve trained ordering, labels, keys and scale semantics.
-  beam <- list(list(choices=list(),index=integer(),score=0))
-  for (i in seq_along(candidates)) {
-    next_beam <- list()
-    for (state in beam) for (j in seq_along(candidates[[i]])) {
-      chosen <- c(state$choices,list(candidates[[i]][[j]]))
-      index <- c(state$index, j)
-      evaluation <- score(chosen, index)
-      next_beam[[length(next_beam)+1L]] <- list(choices=chosen,index=index,score=evaluation$score)
+  beam <- if (!is.null(candidate_cache) && is.null(evaluate) &&
+      !is.null(candidate_cache$sig) && identical(candidate_cache$sig, cache_sig) &&
+      !is.null(candidate_cache$beam)) {
+    candidate_cache$beam
+  } else {
+    b <- list(list(choices=list(),index=integer(),score=0))
+    for (i in seq_along(candidates)) {
+      next_beam <- list()
+      for (state in b) for (j in seq_along(candidates[[i]])) {
+        chosen <- c(state$choices,list(candidates[[i]][[j]]))
+        index <- c(state$index, j)
+        evaluation <- score(chosen, index)
+        next_beam[[length(next_beam)+1L]] <- list(choices=chosen,index=index,score=evaluation$score)
+      }
+      ordering <- order(vapply(next_beam,`[[`,numeric(1),"score"))
+      b <- next_beam[head(ordering,16L)]
     }
-    ordering <- order(vapply(next_beam,`[[`,numeric(1),"score"))
-    beam <- next_beam[head(ordering,16L)]
+    if (!is.null(candidate_cache) && is.null(evaluate)) {
+      candidate_cache$beam <- b
+      candidate_cache$side_sizes <- side_sizes
+    }
+    b
+  }
+  if (!is.null(candidate_cache) && is.null(evaluate) && !is.null(candidate_cache$side_sizes)) {
+    side_sizes <- candidate_cache$side_sizes
   }
   winner <- NULL
   for (state in head(beam, 4L)) {

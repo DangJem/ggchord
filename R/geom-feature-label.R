@@ -54,7 +54,11 @@ label_fixed <- function(orientation = "feature", side = "positive", offset = 1,
     offset_along = 0, overlap = "allow", fit = "none", wrap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  orientation <- ggchord_match_arg(orientation, c("feature", "tangent", "normal", "horizontal", "vertical"))
+  orient_choices <- c("feature", "tangent", "normal", "horizontal", "vertical")
+  if (!is.character(orientation) || !length(orientation) || anyNA(orientation) || any(!nzchar(orientation)))
+    ggchord_stop("label_fixed(orientation): use one or more of ", paste(orient_choices, collapse = ", "))
+  orientation <- setNames(vapply(orientation, ggchord_match_arg, character(1),
+    choices = orient_choices, USE.NAMES = FALSE), names(orientation))
   side <- ggchord_fixed_label_side(side)
   overlap <- ggchord_match_arg(overlap, c("hide", "allow"))
   fit <- ggchord_match_arg(fit, c("none", "wrap"))

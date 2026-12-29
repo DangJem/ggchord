@@ -1439,10 +1439,14 @@ ggchord_build_grid <- function(plot) {
   residual <- NA_real_
   status <- if (physical) "estimated" else "not_required"
   previous <- NULL
+  grid_frame_only <- inherits(plot$facet, "FacetNull") &&
+    all(vapply(plot$layers, function(l) !is.null(l$ggchord_type) ||
+      inherits(l, "LayerResidue") || !is.null(l$grid_logo), logical(1)))
   for (i in seq_len(budget)) {
     built <- ggchord_grid_project(plot, space, unname(metric))
     if (!physical || dev.cur() == 1L) break
-    context <- ggchord_panel_context(ggplot_gtable(built), built)
+    measure_tbl <- if (grid_frame_only) ggchord_base_gtable(built, frame_only = TRUE) else ggplot_gtable(built)
+    context <- ggchord_panel_context(measure_tbl, built)
     if (!identical(context$status, "measured")) break
     updated <- unname(context$units_per_mm)
     residual <- max(abs(updated / metric - 1))

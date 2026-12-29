@@ -208,24 +208,18 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   }
   physical <- isTRUE(force) || !is.null(source$ggchord$layout_policy) || ggchord_physical_requested(source)
   # The native sequence coordinates size a FacetNull panel by its trained
-  # ranges, aspect and table units. In addition to circular layouts, skip
-  # the intermediate construction of label and leader grobs on these paths.
-  # A small body-only plot may be cheaper to draw than to assemble another
-  # frame table, so keep its ordinary measurement path.
-  has_domain_labels <- any(vapply(built$plot$layers, function(layer)
-    identical(layer$ggchord_type, "domain_label") && NROW(layer$data) > 0L,
-    logical(1)))
-  label_frame <- has_domain_labels && class(source$coordinates)[1L] %in%
-    c("CoordChord", "CoordCollinear", "CoordSpokes", "CoordSankey")
+  # ranges, aspect and table units. Skip constructing heavy panel grobs on
+  # intermediate measurement passes and assemble the full gtable once at the end.
+  adaptive_guides <- identical(source$ggchord$layout_policy$mode, "adaptive")
   frame_only <- physical && dev.cur() > 1L && identical(class(source$facet)[1L], "FacetNull") &&
-    (isTRUE(source$coordinates$ggchord_circular) || label_frame) &&
-    is.null(source$ggchord$layout_policy) &&
-    all(vapply(source$layers, function(layer)
-      !is.null(layer$ggchord_type) && is.null(layer$ggchord_params$native_geom), logical(1)))
+    !adaptive_guides &&
+    all(vapply(source$layers, function(layer) !is.null(layer$ggchord_type), logical(1)))
   table_context <- ggchord_render_context()
+  guide_cache <- if (adaptive_guides) new.env(parent = emptyenv()) else NULL
   guided <- function(value) {
-    if (identical(source$ggchord$layout_policy$mode,"adaptive"))
-      ggchord_guide_joint_layout(value,source) else list(built=value,table=ggchord_base_gtable(value, frame_only))
+    if (adaptive_guides)
+      ggchord_guide_joint_layout(value, source, candidate_cache = guide_cache)
+    else list(built = value, table = ggchord_base_gtable(value, frame_only))
   }
   annotation_state <- function(built) {
     records <- built$plot$ggchord$ref$layout$annotation_positions
@@ -364,19 +358,22 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
       previous <- input$facet_units_per_mm %||% input$units_per_mm
       relative <- if (identical(dim(metric), dim(previous))) max(abs(metric / previous - 1)) else Inf
       stable_annotations <- identical(previous_annotations, annotation_state(built))
-      # If the first measured circular pass returns exactly its complete
-      # input context, another projection would receive the same prepared
-      # declarations, ink and device metric. The preceding estimated
-      # annotation state need not agree with that measured solution.
+      # If the first measured pass returns the exact same physical render
+      # context that it received, a second pass would receive identical inputs
+      # and deterministically produce the identical layout and annotations.
       if (!stable_annotations && pass == 1L && !is.null(inputs) &&
-          isTRUE(source$coordinates$ggchord_circular) && is.null(input$facet_contexts) &&
-          is.null(source$ggchord$layout_policy) && !length(source$scales$scales) &&
-          !length(source$ggchord$scoped_scales) && !length(source$ggchord$position_scales) &&
-          all(vapply(source$layers, function(layer) {
-            layer$ggchord_type %in% c("seq", "gene_poly", "domain_label") &&
-              all(vapply(layer$ggchord_input_mapping, function(q) is_symbol(get_expr(q)), logical(1)))
-          }, logical(1))) && identical(input, ggchord_ink_context(context, ink)))
-        stable_annotations <- TRUE
+          is.null(input$facet_contexts) && !adaptive_guides) {
+        next_check <- ggchord_ink_context(context, ink)
+        if (inherits(built$plot$coordinates, "CoordCollinear") &&
+            any(built$plot$coordinates$expand))
+          next_check$unexpanded_limits <- built$plot$coordinates$limits
+        fp_fields <- c("status", "panel_mm", "canvas_mm", "panel_bounds_mm",
+          "available_canvas_mm", "x_range", "y_range", "units_per_mm",
+          "axis_units_per_inch", "units_per_inch", "layer_ink",
+          "unexpanded_limits", "bent_row_gap", "contain_panel")
+        if (identical(input[fp_fields], next_check[fp_fields]))
+          stable_annotations <- TRUE
+      }
       context$refinement_residual <- relative
       context$converged <- is.finite(relative) && relative <= .005 && stable_annotations
       context$geometry_metric_status <- if (isTRUE(context$converged)) "measured" else "estimated"

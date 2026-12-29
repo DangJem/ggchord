@@ -215,7 +215,11 @@ ggchord_fusion_train_paint_scales <- function(plot, scopes) {
       record
     })
   })
-  for (group in views) ggchord_fusion_build_leaf(ggchord_fusion_get(probe, group$path))
+  for (group in views) {
+    leaf_view <- ggchord_fusion_get(probe, group$path)
+    if (ggchord_sequence_plot(leaf_view)) leaf_view$ggchord$probe_scales_only <- TRUE
+    ggchord_fusion_build_leaf(leaf_view)
+  }
   # Train each domain in its declared view order, including the order of
   # discrete factor levels when the different scopes select views differently.
   for (i in seq_along(specs)) plot <- ggchord_fusion_finish_scale(plot,
@@ -230,7 +234,12 @@ ggchord_fusion_train_scales <- function(plot, on_error, path = character()) {
     probe <- ggchord_fusion_add_scope(plot, spec$groups, ggchord_fusion_scale_probe(spec$scale, record))
     for (group in spec$groups) {
       view <- ggchord_fusion_get(probe, group$path)
-      if (inherits(view, "ggchord_fusion")) ggchord_fusion_build_styles(view) else ggchord_fusion_build_leaf(view)
+      if (inherits(view, "ggchord_fusion")) {
+        ggchord_fusion_build_styles(view)
+      } else {
+        if (ggchord_sequence_plot(view)) view$ggchord$probe_scales_only <- TRUE
+        ggchord_fusion_build_leaf(view)
+      }
     }
     plot <<- ggchord_fusion_finish_scale(plot, spec, list(record))
   }
@@ -361,8 +370,11 @@ ggchord_fusion_auto_scales <- function(plot, on_error, path = character()) {
     } else if (length(panel$derived_from) == 1L) {
       parent_id <- ggchord_fusion_path_key(panel$derived_from)
       view <- tryCatch({
-        if (is.null(prepared[[parent_id]]))
-          prepared[[parent_id]] <- ggplot_build(plot$panels[[parent_id]]$plot)
+        if (is.null(prepared[[parent_id]])) {
+          parent_view <- plot$panels[[parent_id]]$plot
+          if (ggchord_sequence_plot(parent_view)) parent_view$ggchord$probe_scales_only <- TRUE
+          prepared[[parent_id]] <- ggplot_build(parent_view)
+        }
         ggchord_magnify_inherit_scales(view, prepared[[parent_id]])
       }, error = function(e) {
         if (is.null(on_error)) ggchord_rethrow(e)
