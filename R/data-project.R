@@ -272,6 +272,9 @@ build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") 
         ord <- order(explicit)
       } else ord <- if (strds[1L] == "+") genomic else rev(genomic)
       rows <- rows[ord]; st_v <- st_v[ord]; en_v <- en_v[ord]; ph_v <- ph_v[ord]
+    } else if (has_seg_ord && !all(is.na(data$segment_order[rows]))) {
+      explicit <- ggchord_project_integer(data$segment_order[rows], "segment_order", caller)
+      if (!setequal(explicit, 1L)) ggchord_stop(caller, ": segment_order must identify every CDS segment once")
     }
     width <- en_v - st_v + 1
     before <- if (nr == 1L) 0 else c(0, head(cumsum(width), -1L))

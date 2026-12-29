@@ -160,6 +160,8 @@ GeomRibbonFlow <- ggproto("GeomRibbonFlow", ggplot2::GeomPolygon,
     groups <- split(data, data$group)
     device_pixels <- if (dev.cur() == 1L) 1e6 else prod(dev.size("px"))
     pixel_budget <- min(8e6, max(2e6, device_pixels * 4)) / max(1, length(groups))
+    pats <- tryCatch(grDevices::dev.capabilities("patterns")$patterns, error = function(e) FALSE)
+    supports_linear_grad <- is.character(pats) && "LinearGradient" %in% pats
     # During gtable construction the active viewport is normally the full
     # canvas, not the eventual panel. Use the same metric as geometry export.
     context <- ggchord_render_context()
@@ -181,10 +183,10 @@ GeomRibbonFlow <- ggproto("GeomRibbonFlow", ggplot2::GeomPolygon,
       endpoints <- c(d$fill_from[1L], d$fill_to[1L])
       if (anyNA(endpoints)) return(nullGrob())
       opacity <- col2rgb(endpoints, alpha = TRUE)[4L, ] / 255
-      if (ggchord_opt("opt_native_gradient", TRUE) && is.null(trace$paint$t)) {
-        # Use native grid::linearGradient() when the ribbon centerline is smooth
-        # and gently curved relative to its chord, falling back to C11 mesh raster
-        # for tightly looping or S-bent ribbons.
+      if (supports_linear_grad && ggchord_opt("opt_native_gradient", TRUE) && is.null(trace$paint$t)) {
+        # Use native grid::linearGradient() when the device supports it and the
+        # ribbon is untwisted with gently curved centerline and fronts nearly
+        # perpendicular to the chord vector; convert p0/p1 to grob-bbox NPC!
         center <- (trace$edge1 + trace$edge2) / 2
         c_tr <- coord$transform(data.frame(x = center[, 1L], y = center[, 2L]), panel_params)
         p0 <- c(c_tr$x[1L], c_tr$y[1L])
@@ -198,30 +200,52 @@ GeomRibbonFlow <- ggproto("GeomRibbonFlow", ggplot2::GeomPolygon,
           perp <- abs(-vx * uy + vy * ux)
           monotonic <- all(diff(along) >= -0.02 * chord_len)
           if (monotonic && max(perp) <= 0.12 * chord_len) {
-            n_stops <- 16L
-            cols_g <- alpha(
-              grDevices::colorRampPalette(endpoints, space = "Lab")(n_stops),
-              (if (is.na(d$alpha[1L])) 1 else d$alpha[1L]) *
-                seq(opacity[1L], opacity[2L], length.out = n_stops)
-            )
-            grad <- grid::linearGradient(
-              colours = cols_g,
-              stops = seq(0, 1, length.out = n_stops),
-              x1 = unit(p0[1L], "npc"), y1 = unit(p0[2L], "npc"),
-              x2 = unit(p1[1L], "npc"), y2 = unit(p1[2L], "npc"),
-              extend = "pad"
-            )
+            e1_tr <- coord$transform(data.frame(x = trace$edge1[, 1L], y = trace$edge1[, 2L]), panel_params)
+            e2_tr <- coord$transform(data.frame(x = trace$edge2[, 1L], y = trace$edge2[, 2L]), panel_params)
+            nq <- as.integer(d$flow_qn[1L]); ns <- as.integer(d$flow_sn[1L])
             poly_tr <- coord$transform(data.frame(x = xy[, 1L], y = xy[, 2L]), panel_params)
-            return(polygonGrob(
-              x = unit(poly_tr$x, "npc"), y = unit(poly_tr$y, "npc"),
-              gp = gpar(
-                fill = grad,
-                col = if (is.na(d$colour[1L])) NA else d$colour[1L],
-                lwd = (d$linewidth[1L] %||% 0.18) * ggplot2::.pt,
-                lty = d$linetype[1L] %||% 1,
-                linejoin = "round"
+            # Reject ribbons whose side edges twist/cross or whose end fronts are oblique to the chord
+            s_vec <- cbind(e2_tr$x - e1_tr$x, e2_tr$y - e1_tr$y)
+            c_dir <- c(-uy, ux)
+            proj_sides <- s_vec[, 1L] * c_dir[1L] + s_vec[, 2L] * c_dir[2L]
+            untwisted <- all(proj_sides > 0) || all(proj_sides < 0)
+            q_spread <- max(abs((c(e1_tr$x[1L], e2_tr$x[1L]) - p0[1L]) * ux +
+                                (c(e1_tr$y[1L], e2_tr$y[1L]) - p0[2L]) * uy))
+            s_spread <- max(abs((c(e1_tr$x[nrow(e1_tr)], e2_tr$x[nrow(e2_tr)]) - p1[1L]) * ux +
+                                (c(e1_tr$y[nrow(e1_tr)], e2_tr$y[nrow(e2_tr)]) - p1[2L]) * uy))
+            if (untwisted && q_spread <= 0.03 * chord_len && s_spread <= 0.03 * chord_len) {
+              xr <- range(poly_tr$x, finite = TRUE)
+              yr <- range(poly_tr$y, finite = TRUE)
+              wx <- xr[2L] - xr[1L]; wy <- yr[2L] - yr[1L]
+              g_x1 <- if (wx > 1e-12) (p0[1L] - xr[1L]) / wx else 0.5
+              g_y1 <- if (wy > 1e-12) (p0[2L] - yr[1L]) / wy else 0.5
+              g_x2 <- if (wx > 1e-12) (p1[1L] - xr[1L]) / wx else 0.5
+              g_y2 <- if (wy > 1e-12) (p1[2L] - yr[1L]) / wy else 0.5
+              n_stops <- 16L
+              cols_g <- alpha(
+                grDevices::colorRampPalette(endpoints, space = "Lab")(n_stops),
+                (if (is.na(d$alpha[1L])) 1 else d$alpha[1L]) *
+                  seq(opacity[1L], opacity[2L], length.out = n_stops)
               )
-            ))
+              grad <- grid::linearGradient(
+                colours = cols_g,
+                stops = seq(0, 1, length.out = n_stops),
+                x1 = unit(g_x1, "npc"), y1 = unit(g_y1, "npc"),
+                x2 = unit(g_x2, "npc"), y2 = unit(g_y2, "npc"),
+                extend = "pad"
+              )
+              return(grid::pathGrob(
+                x = unit(poly_tr$x, "npc"), y = unit(poly_tr$y, "npc"),
+                rule = rule,
+                gp = gpar(
+                  fill = grad,
+                  col = if (is.na(d$colour[1L])) NA else d$colour[1L],
+                  lwd = (d$linewidth[1L] %||% 0.18) * ggplot2::.pt,
+                  lty = d$linetype[1L] %||% 1,
+                  linejoin = "round"
+                )
+              ))
+            }
           }
         }
       }

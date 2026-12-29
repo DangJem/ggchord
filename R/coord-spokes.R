@@ -305,7 +305,10 @@ ggchord_radial_inner <- function(layout, plot, frames) {
   if (!isTRUE(plot$coordinates$radial_inner_automatic)) return(frames$inner)
   # Reserve less than half of each adjacent angular channel to one spoke.
   # A wide feature contributes only where it is close enough to the centre.
-  tangent <- tan(.40 * 2 * pi / nrow(frames))
+  thetas <- sort(frames$theta %% (2 * pi))
+  gaps <- if (length(thetas) > 1L) c(diff(thetas), thetas[1L] + 2 * pi - tail(thetas, 1L)) else 2 * pi
+  min_gap <- min(gaps[gaps > 1e-9], 2 * pi / max(1L, nrow(frames)))
+  tangent <- tan(.40 * min_gap)
   mm <- ggchord_units_per_mm()
   backbone <- layout$ribbon_clearance
   ribbons <- Filter(function(layer) identical(layer$ggchord_type, "ribbon"), plot$layers)

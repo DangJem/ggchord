@@ -283,8 +283,13 @@ ggchord_sankey_paths <- function(layout, plot, inputs = NULL) {
     layout$axis_ticks <- ggchord_sankey_bent_ticks(layout$axis_ticks, local_ticks, layout, horizontal)
   tab$axis_min <- tab$xmin; tab$axis_max <- tab$xmax
   at <- match(tab$seq_id,frames$key)
-  tab$ymax <- frames$top[at]; tab$ymin <- tab$ymax - unname(span[tab$seq_id])
-  tab$xmin <- tab$xmax <- frames$column_x[at]; tab$y <- (tab$ymax+tab$ymin)/2
+  if (horizontal) {
+    tab$xmin <- -frames$top[at]; tab$xmax <- tab$xmin + unname(span[tab$seq_id])
+    tab$ymin <- tab$ymax <- -frames$column_x[at]; tab$y <- tab$ymin
+  } else {
+    tab$ymax <- frames$top[at]; tab$ymin <- tab$ymax - unname(span[tab$seq_id])
+    tab$xmin <- tab$xmax <- frames$column_x[at]; tab$y <- (tab$ymax+tab$ymin)/2
+  }
   if (isTRUE(layout$curved_backbone)) {
     tab$xmin <- vapply(layout$seq_arcs[tab$seq_id], function(d) min(d$x), numeric(1))
     tab$xmax <- vapply(layout$seq_arcs[tab$seq_id], function(d) max(d$x), numeric(1))

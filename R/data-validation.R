@@ -357,8 +357,12 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       field <- if (key == "seq_id2" && "seq_unit2" %in% names(data)) "seq_unit2" else "seq_unit"
       if (field %in% names(data)) {
         units <- data[[field]]
-        add("invalid_unit", "Sequence units must be bp or aa",
-          which(is.na(units) | !units %in% c("bp", "aa")), field)
+        bad_unit <- if (identical(role, "reference")) {
+          which(is.na(units) | !units %in% c("bp", "aa"))
+        } else {
+          which(!is.na(units) & !units %in% c("bp", "aa"))
+        }
+        add("invalid_unit", "Sequence units must be bp or aa", bad_unit, field)
         if ("alphabet" %in% names(data) && key == "seq_id") {
           alpha <- as.character(data$alphabet)
           exp_u <- ifelse(alpha == "AA", "aa", ifelse(alpha %in% c("DNA", "RNA"), "bp", NA_character_))

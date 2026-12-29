@@ -123,7 +123,8 @@ filter_restriction_sites <- function(sites, enzymes = NULL, min_site_length = NU
   if (representatives == "preferred" && nrow(selected)) {
     ggchord_require_columns(selected, c("preferred_enzyme", "is_preferred_enzyme",
       "cut_top", "cut_bottom"), caller)
-    key <- selected[c("seq_id", "preferred_enzyme", "pos", "cut_top", "cut_bottom")]
+    key_cols <- intersect(c("seq_id", "preferred_enzyme", "pos", "cut_top", "cut_bottom", "cut_pair", "strand"), names(selected))
+    key <- selected[key_cols]
     index <- order(!selected$is_preferred_enzyme, selected$enzyme, selected$site_id)
     selected <- selected[sort(index[!duplicated(key[index, , drop = FALSE])]), , drop = FALSE]
   }

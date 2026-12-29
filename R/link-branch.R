@@ -39,8 +39,10 @@ ggchord_branch_built <- function(built) {
       if (ribbon) {
         nq <- original$.q_n[idx[1]]; ns <- original$.s_n[idx[1]]
         if (is.null(nq) || is.null(ns)) return(NULL)
+        ne <- as.integer((nrow(xy) - nq - ns) / 2L)
+        if (is.na(ne) || ne < 2L || nq + 2L * ne + ns != nrow(xy)) return(NULL)
         q <- xy[seq_len(nq),,drop=FALSE]
-        s <- xy[nq+50+seq_len(ns),,drop=FALSE][ns:1,,drop=FALSE]
+        s <- xy[nq+ne+seq_len(ns),,drop=FALSE][ns:1,,drop=FALSE]
         near <- if (side == "query") q else s
         far <- if (side == "query") s else q
       } else {
@@ -57,8 +59,8 @@ ggchord_branch_built <- function(built) {
         unname(near), control)
       key <- paste(as.integer(serialize(signature,NULL,version=2)),collapse=".")
       path <- if (!ribbon) xy else {
-        right <- xy[nq+seq_len(50),,drop=FALSE]
-        left <- xy[nrow(xy)-seq_len(50)+1L,,drop=FALSE]
+        right <- xy[nq+seq_len(ne),,drop=FALSE]
+        left <- xy[nrow(xy)-seq_len(ne)+1L,,drop=FALSE]
         (right+left)/2
       }
       list(idx=idx,row=row,near=near,far=far,xy=xy,key=key,
@@ -71,9 +73,10 @@ ggchord_branch_built <- function(built) {
     emit <- function(item, xy, component, members, first=TRUE,last=TRUE,preserve=FALSE,front_counts=NULL) {
       if(ribbon && !preserve && !is.null(front_counts) && side=="subject") {
         a<-front_counts[1];b<-front_counts[2]
-        xy<-rbind(xy[a+50+rev(seq_len(b)),,drop=FALSE],
-          xy[a+rev(seq_len(50)),,drop=FALSE],xy[rev(seq_len(a)),,drop=FALSE],
-          xy[a+50+b+rev(seq_len(50)),,drop=FALSE])
+        ne_xy <- as.integer((nrow(xy) - a - b) / 2L)
+        xy<-rbind(xy[a+ne_xy+rev(seq_len(b)),,drop=FALSE],
+          xy[a+rev(seq_len(ne_xy)),,drop=FALSE],xy[rev(seq_len(a)),,drop=FALSE],
+          xy[a+ne_xy+b+rev(seq_len(ne_xy)),,drop=FALSE])
         front_counts<-rev(front_counts)
       }
       next_group <<- next_group + 1L
@@ -167,8 +170,12 @@ ggchord_branch_built <- function(built) {
         }
       } else {
         polygon <- function(a,b,c1,c2) {
-          right <- bezier_pts(a[nrow(a),],b[nrow(b),],c1[2,],c2[2,],n=50)
-          left <- bezier_pts(a[1,],b[1,],c1[1,],c2[1,],n=50)
+          ne_p <- max(
+            bezier_edge_n(a[nrow(a),],b[nrow(b),],c1[2,],c2[2,],50L),
+            bezier_edge_n(a[1,],b[1,],c1[1,],c2[1,],50L)
+          )
+          right <- bezier_pts_fixed(a[nrow(a),],b[nrow(b),],c1[2,],c2[2,],n=ne_p)
+          left <- bezier_pts_fixed(a[1,],b[1,],c1[1,],c2[1,],n=ne_p)
           rbind(a,right,b[nrow(b):1,,drop=FALSE],left[nrow(left):1,,drop=FALSE])
         }
         edges <- near[c(1,nrow(near)),,drop=FALSE]

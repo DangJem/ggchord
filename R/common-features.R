@@ -396,23 +396,36 @@ ggchord_common_reference_candidates <- function(target, seq_id, database,
 
 ggchord_common_dna_index <- function(feature_table, split_segments,
                                      source_sequences = character(),
-                                     use_cache = FALSE) {
+                                     use_cache = FALSE,
+                                     full_feature_table = NULL) {
   n <- nrow(feature_table)
   fids <- as.character(feature_table$common_feature_id)
+  if (use_cache && is.null(.ggchord_common_dna_cache$index) && !is.null(full_feature_table)) {
+    # Always populate the shared built-in cache from the UNFILTERED table so a
+    # filtered first call never poisons the cache.
+    full_idx <- ggchord_common_dna_index(full_feature_table, split_segments,
+      source_sequences = source_sequences, use_cache = FALSE)
+    .ggchord_common_dna_cache$index <- full_idx
+  }
   if (use_cache && !is.null(.ggchord_common_dna_cache$index)) {
     cached <- .ggchord_common_dna_cache$index
     if (identical(cached$fids, fids)) return(cached)
-    # Subset cached built-in full index when user passed types/features filter
     at <- match(fids, cached$fids)
     if (!anyNA(at)) {
+      pq_sub <- cached$plus_q[at]
+      mq_sub <- cached$minus_q[at]
+      used_q <- sort(unique(c(pq_sub, mq_sub)))
+      used_q <- used_q[used_q > 0L]
+      pq_new <- ifelse(pq_sub > 0L, match(pq_sub, used_q), 0L)
+      mq_new <- ifelse(mq_sub > 0L, match(mq_sub, used_q), 0L)
       return(list(
         fids = fids,
         parts = cached$parts[at],
         spans = cached$spans[at],
-        queries = cached$queries,
-        q_lens = cached$q_lens,
-        plus_q = cached$plus_q[at],
-        minus_q = cached$minus_q[at]
+        queries = cached$queries[used_q],
+        q_lens = cached$q_lens[used_q],
+        plus_q = as.integer(pq_new),
+        minus_q = as.integer(mq_new)
       ))
     }
   }
@@ -1019,7 +1032,8 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
     protein_exact_matched <- character()
     if (mode == "dna") {
       dna_index <- ggchord_common_dna_index(feature_table, split_segments, source_sequences,
-                                            use_cache = is.null(database))
+                                            use_cache = is.null(database),
+                                            full_feature_table = if (is.null(database)) .ggchord_common_dna_cache$runtime_db$feature_table else NULL)
       target_len <- nchar(target)
       valid_q <- which(dna_index$q_lens > 0L & dna_index$q_lens <= target_len)
       if (length(valid_q)) {

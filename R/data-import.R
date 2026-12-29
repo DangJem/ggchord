@@ -145,9 +145,8 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
     ggchord_stop("read_blast(): comment must be one character or an empty string")
   content <- lines
   if (nzchar(comment)) {
-    at <- regexpr(comment, lines, fixed = TRUE)
-    has_comment <- at > 0L
-    content[has_comment] <- substr(lines[has_comment], 1L, at[has_comment] - 1L)
+    is_comment <- startsWith(trimws(lines, which = "left"), comment)
+    content[is_comment] <- ""
   }
   source_line <- which(nzchar(trimws(content)))
   if (!is.null(dots$skip)) source_line <- source_line[source_line > dots$skip]
@@ -189,8 +188,8 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
   dots$na.strings <- NULL
   raw <- if (empty) as.data.frame(matrix(character(), 0L, widths)) else
     do.call(utils::read.table, c(list(
-    text = paste(lines, collapse = "\n"), sep = "\t", header = FALSE, quote = "",
-    comment.char = comment, fill = FALSE,
+    text = paste(content[source_line], collapse = "\n"), sep = "\t", header = FALSE, quote = "",
+    comment.char = "", fill = FALSE,
     stringsAsFactors = FALSE, colClasses = classes, na.strings = missing_values), dots))
   if (ncol(raw) == 0 || (!empty && nrow(raw) == 0)) {
     ggchord_stop("read_blast(): no data rows parsed from ", file, call. = FALSE)
@@ -375,7 +374,7 @@ read_gff3_single <- function(file, feature_types = "CDS",
   if (length(data_lines) == 0) {
     ggchord_stop("read_gff3(): no feature rows found in ", file)
   }
-  if (any(lengths(strsplit(data_lines, "\t", fixed = TRUE)) != 9L))
+  if (any(lengths(strsplit(paste0(data_lines, "\t__end__"), "\t", fixed = TRUE)) != 10L))
     ggchord_stop("read_gff3(): expected exactly 9 tab-separated fields in ", file)
   raw <- utils::read.table(text = paste(data_lines, collapse = "\n"),
                            sep = "\t", header = FALSE, quote = "",

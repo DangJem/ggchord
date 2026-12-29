@@ -410,8 +410,13 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     computed$track_ymin <- computed$ymin %||% computed$track_value
     computed$track_ymax <- computed$ymax %||% computed$track_value
     if (p$baseline != 0) {
-      computed$track_ymin <- pmin(p$baseline, computed$track_value)
-      computed$track_ymax <- pmax(p$baseline, computed$track_value)
+      if (identical(p$native_geom, "area")) {
+        computed$track_ymin <- rep(p$baseline, nrow(computed))
+        computed$track_ymax <- computed$track_value
+      } else {
+        computed$track_ymin <- pmin(p$baseline, computed$track_value)
+        computed$track_ymax <- pmax(p$baseline, computed$track_value)
+      }
     }
     # Positions move display coordinates; memberships index the full layer input.
     members <- switch(p$native_stat,

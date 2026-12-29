@@ -96,7 +96,9 @@ ggchord_guide_candidates <- function(guide, params, theme, source) {
   columns <- if (!known || !discrete || !is.null(locks$nrow) || !is.null(locks$ncol)) {
     list(params$ncol)
   } else if (prune_guides && n_keys > 4L) {
-    cand_cols <- unique(c(1L, 2L, as.integer(ceiling(n_keys / 2L)), min(8L, n_keys)))
+    cand_cols <- sort(unique(pmax(1L, pmin(n_keys, as.integer(c(
+      1L, 2L, 3L, 4L, round(sqrt(n_keys)), ceiling(n_keys / 2L), min(8L, n_keys)
+    ))))))
     c(list(params$ncol), as.list(setdiff(cand_cols, params$ncol %||% integer())))
   } else {
     c(list(params$ncol), as.list(setdiff(unique(c(seq_len(min(8L, n_keys)),
@@ -192,11 +194,33 @@ ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions
   for (name in c("legend.spacing.x", "legend.spacing.y"))
     theme[[name]] <- ggplot2::calc_element(name, theme)
   candidates <- NULL
+  cache_sig <- NULL
   if (!is.null(candidate_cache)) {
+    # Strip per-build ggproto_method closure environments (e.g. decor[[j]]$draw_key)
+    # so the cache actually hits across refinement passes.
+    strip_env <- function(x) {
+      if (is.function(x)) return(list(formals = formals(x), body = body(x)))
+      if (is.environment(x)) return(NULL)
+      if (is.list(x)) {
+        nm <- names(x)
+        keep <- if (!is.null(nm)) nm != "super" else rep(TRUE, length(x))
+        return(lapply(x[keep], strip_env))
+      }
+      x
+    }
+    clean_params <- lapply(params, function(p) {
+      keep_fields <- intersect(c("aesthetic", "title", "key", "override.aes",
+        "position", "direction", "nrow", "ncol", "byrow", "reverse", "order",
+        "theme", "ggchord_composite", "decor", "nbin", "barwidth", "barheight",
+        "limits", "breaks", "labels"), names(p))
+      strip_env(p[keep_fields])
+    })
     cache_sig <- list(
-      guide_classes = lapply(guides, class),
-      params = params,
-      theme = theme,
+      guide_classes = lapply(guides, function(g) class(g)[1L]),
+      params = clean_params,
+      theme = strip_env(theme[intersect(c("legend.position", "legend.direction",
+        "legend.spacing.x", "legend.spacing.y", "legend.box", "legend.key.size",
+        "legend.key.width", "legend.key.height", "legend.text", "legend.title"), names(theme))]),
       canvas = canvas,
       positions = positions
     )
@@ -276,25 +300,42 @@ ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions
     side_sizes <- candidate_cache$side_sizes
   }
   winner <- NULL
-  finalist_k <- if (ggchord_opt("opt_guide_pruning", TRUE)) 2L else 4L
-  for (state in head(beam, finalist_k)) {
+  # Diversify finalists by (position, direction) and score with frame_only gtables
+  # so a cramped primary side does not trigger false insufficient_space.
+  seen_orient <- character()
+  finalist_indices <- integer()
+  max_finalists <- if (ggchord_opt("opt_guide_pruning", TRUE)) 4L else length(beam)
+  for (bi in seq_along(beam)) {
+    key_o <- paste(vapply(beam[[bi]]$choices, function(ch) paste(ch$position, ch$direction, sep = ":"), character(1)), collapse = "|")
+    if (!(key_o %in% seen_orient) || length(finalist_indices) < 2L) {
+      seen_orient <- c(seen_orient, key_o)
+      finalist_indices <- c(finalist_indices, bi)
+    }
+    if (length(finalist_indices) >= max_finalists) break
+  }
+  for (bi in finalist_indices) {
+    state <- beam[[bi]]
     # The beam is sorted. Measurement can only add a penalty, and ties
     # belong to the earlier state, as in which.min().
-    if (native_guides && !is.null(winner) && state$score >= winner$score) break
+    if (native_guides && !is.null(winner) && winner$feasible && state$score >= winner$score) break
     trial <- built
     trial$plot$guides <- ggproto(NULL,collection)
     trial$plot$guides$guides <- guides
     trial$plot$guides$params <- setNames(lapply(state$choices,`[[`,"params"),names(params))
-    table <- ggchord_base_gtable(trial)
+    table <- ggchord_base_gtable(trial, frame_only = TRUE)
     bounds <- ggchord_guide_bounds(table,canvas)
     panel <- ggchord_panel_context(table,trial)
     evaluation <- score(state$choices, state$index)
     feasible <- evaluation$budget_ok && !any(bounds$overflow) && identical(panel$status,"measured")
     final_score <- state$score + if (feasible) 0 else 1e6
     if (is.null(winner) || final_score < winner$score) {
-      winner <- list(built=trial,table=table,choices=state$choices,index=state$index,
+      winner <- list(built=trial,table=NULL,choices=state$choices,index=state$index,
         bounds=bounds,feasible=feasible,score=final_score)
     }
+    if (feasible && native_guides) break
+  }
+  if (!is.null(winner) && is.null(winner$table)) {
+    winner$table <- ggchord_base_gtable(winner$built)
   }
   rows <- lapply(seq_along(winner$choices),function(i) {
     choice <- winner$choices[[i]]; p <- choice$params

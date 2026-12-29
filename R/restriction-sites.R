@@ -72,22 +72,9 @@ ggchord_parse_rebase <- function(path) {
       any(!defs$ncuts %in% c(0L,1L,2L,4L))) {
     ggchord_stop("Invalid REBASE pattern lengths or cut counts")
   }
-  # EMBOSS uses a lower-case recognition sequence when an equivalent enzyme's
-  # cleavage orientation is reversed relative to the normalized motif.  Keep
-  # the source spelling, but orient the top/bottom cut pairs consistently for
-  # downstream coordinate calculation.
-  reverse_cleavage <- source_motif == tolower(source_motif) &
-    source_motif != toupper(source_motif)
-  if (any(reverse_cleavage)) {
-    first <- defs$cut_offset_1[reverse_cleavage]
-    defs$cut_offset_1[reverse_cleavage] <-
-      defs$cut_offset_2[reverse_cleavage]
-    defs$cut_offset_2[reverse_cleavage] <- first
-    third <- defs$cut_offset_3[reverse_cleavage]
-    defs$cut_offset_3[reverse_cleavage] <-
-      defs$cut_offset_4[reverse_cleavage]
-    defs$cut_offset_4[reverse_cleavage] <- third
-  }
+  # Note: In EMBOSS embossa_e.txt, lowercase recognition sequences denote
+  # non-commercial availability, NOT reversed cleavage orientation; cut offsets
+  # in columns 6-9 are always ordered (top1, bot1, top2, bot2).
 
   supplier_lines <- readLines(file.path(path, "embossa_s.txt"), warn = FALSE)
   supplier_lines <- supplier_lines[nzchar(trimws(supplier_lines)) & !grepl("^#", supplier_lines)]
@@ -183,10 +170,15 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
   if (!"pattern_source_row"%in%names(out)) out$pattern_source_row <- seq_len(nrow(out))
   if (!"motif_length"%in%names(out)) out$motif_length <- nchar(out$motif)
   if (!"ncuts"%in%names(out)) out$ncuts <- 0L
-  if (!"blunt"%in%names(out)) out$blunt <- FALSE
+  has_blunt <- "blunt" %in% names(out)
+  if (!has_blunt) out$blunt <- FALSE
   if (all(c("cut_top","cut_bottom")%in%names(out))) {
     out$cut_offset_1 <- out$cut_top; out$cut_offset_2 <- out$cut_bottom
     out$ncuts[out$ncuts==0L] <- 2L
+    if (!has_blunt) {
+      out$blunt <- !is.na(out$cut_offset_1) & !is.na(out$cut_offset_2) &
+        out$cut_offset_1 != 0 & out$cut_offset_1 == out$cut_offset_2
+    }
   }
   for(i in 1:4){nm<-paste0("cut_offset_",i);if(!nm%in%names(out))out[[nm]]<-0L}
   defaults <- list(source_motif=out$motif,organism=NA_character_,
@@ -246,8 +238,24 @@ ggchord_prepared_builtin_rebase <- function() {
   defs <- ggchord_normalize_restriction_patterns(ggchord_builtin_rebase())
   motifs <- defs$motif
   rcs <- vapply(motifs, ggchord_reverse_complement, character(1L), USE.NAMES = FALSE)
-  attr(defs, "ggchord_rc") <- rcs
-  attr(defs, "ggchord_palindrome") <- (rcs == motifs)
+    # Palindromic sequence alone is insufficient for strand deduplication:
+    # asymmetric cleavage (e.g. Type IIS / 1-cut nickases / asymmetric 4-cutters)
+    # produces distinct cuts on the '-' strand.
+    mlens_p <- nchar(motifs)
+    nc_p <- defs$ncuts
+    c1 <- as.numeric(defs$cut_offset_1); c2 <- as.numeric(defs$cut_offset_2)
+    c3 <- as.numeric(defs$cut_offset_3); c4 <- as.numeric(defs$cut_offset_4)
+    b1 <- ifelse(c1 > 0, c1, c1 + 1); b2 <- ifelse(c2 > 0, c2, c2 + 1)
+    b3 <- ifelse(c3 > 0, c3, c3 + 1); b4 <- ifelse(c4 > 0, c4, c4 + 1)
+    k1p <- nc_p > 0L & c1 != 0; k2p <- nc_p > 0L & c2 != 0
+    is_sym <- (rcs == motifs) & (
+      nc_p == 0L |
+      (nc_p == 2L & k1p & k2p & (b1 + b2 == mlens_p)) |
+      (nc_p == 4L & ((b1 + b2 == mlens_p & b3 + b4 == mlens_p) |
+                     (b1 + b4 == mlens_p & b2 + b3 == mlens_p)))
+    )
+    attr(defs, "ggchord_rc") <- rcs
+    attr(defs, "ggchord_palindrome") <- is_sym
   .ggchord_rebase_cache$defs <- defs
   defs
 }
@@ -346,7 +354,19 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     rcs <- attr(defs, "ggchord_rc", exact = TRUE)
     if (is.null(rcs)) rcs <- vapply(motifs, ggchord_reverse_complement, character(1L), USE.NAMES = FALSE)
     is_pal <- attr(defs, "ggchord_palindrome", exact = TRUE)
-    if (is.null(is_pal)) is_pal <- (rcs == motifs)
+    if (is.null(is_pal)) {
+      nc_t <- defs$ncuts
+      c1t <- as.numeric(defs$cut_offset_1); c2t <- as.numeric(defs$cut_offset_2)
+      c3t <- as.numeric(defs$cut_offset_3); c4t <- as.numeric(defs$cut_offset_4)
+      b1t <- ifelse(c1t > 0, c1t, c1t + 1); b2t <- ifelse(c2t > 0, c2t, c2t + 1)
+      b3t <- ifelse(c3t > 0, c3t, c3t + 1); b4t <- ifelse(c4t > 0, c4t, c4t + 1)
+      is_pal <- (rcs == motifs) & (
+        nc_t == 0L |
+        (nc_t == 2L & c1t != 0 & c2t != 0 & (b1t + b2t == mlens)) |
+        (nc_t == 4L & ((b1t + b2t == mlens & b3t + b4t == mlens) |
+                       (b1t + b4t == mlens & b2t + b3t == mlens)))
+      )
+    }
 
     # Precompute per-definition cut metadata once across all sequences
     ncuts_v <- defs$ncuts
@@ -360,8 +380,9 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     end_type_v <- ifelse(ncuts_v == 0L, "unknown",
       ifelse(ncuts_v == 1L, "nick",
         ifelse(ncuts_v == 4L, "complex",
-          ifelse(blunt_v %in% TRUE, "blunt",
-            ifelse(co1 < co2, "5_prime_overhang", "3_prime_overhang")))))
+          ifelse(!k1 | !k2, "unknown",
+            ifelse((blunt_v %in% TRUE) | (bo1 == bo2), "blunt",
+              ifelse(bo1 < bo2, "5_prime_overhang", "3_prime_overhang"))))))
     anchor_kind_v <- ifelse(ncuts_v > 0L, "cut", "recognition")
 
     # Unique queries across all definitions (forward + non-palindromic reverse)
@@ -723,8 +744,10 @@ ggchord_filter_restriction_profile<-function(sites,set=c("all","unique","unique_
     ggchord_require_columns(sites,c("preferred_enzyme","is_preferred_enzyme"),"filter_restriction_sites()")
     candidate<-which(keep)
     if(length(candidate)){
+      pair_key <- if ("cut_pair" %in% names(sites)) as.character(sites$cut_pair[candidate]) else rep("1", length(candidate))
+      strand_key <- if ("strand" %in% names(sites)) as.character(sites$strand[candidate]) else rep("+", length(candidate))
       group<-paste(sites$seq_id[candidate],sites$preferred_enzyme[candidate],
-        sites$start[candidate],sep="\r")
+        sites$start[candidate],pair_key,strand_key,sep="\r")
       source_order<-if("pattern_source_row"%in%names(sites))
         sites$pattern_source_row[candidate] else candidate
       rank<-order(group,!sites$is_preferred_enzyme[candidate],source_order,

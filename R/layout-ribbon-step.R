@@ -249,10 +249,29 @@ ggchord_layout_ribbon_step <- function(
             ring, route$crossing, i, warn = FALSE))
         if (inherits(ribbon_ctrl_point, "ggchord_link_route") && ribbon_ctrl_point$route == "straight")
           return(rbind(a, b))
-        bezier_pts(a, b, control, control, n = 50)
+        bezier_pts_fixed(a, b, control, control, n = n_edge)
+      }
+      n_edge <- if (inherits(ribbon_ctrl_point, "ggchord_link_route") && ribbon_ctrl_point$route == "straight") {
+        2L
+      } else {
+        max(
+          bezier_edge_n(q_coords[1, ], s_coords[1, ], c1, c1, 50L),
+          bezier_edge_n(q_coords[nrow(q_coords), ], s_coords[nrow(s_coords), ], c2, c2, 50L)
+        )
       }
       b1 <- edge(q_coords[1, ], s_coords[1, ], c1, FALSE)
       b2 <- edge(q_coords[nrow(q_coords), ], s_coords[nrow(s_coords), ], c2, FALSE)
+      if (nrow(b1) != nrow(b2)) {
+        n_sync <- max(nrow(b1), nrow(b2))
+        if (nrow(b1) < n_sync) {
+          t_src <- seq(0, 1, length.out = nrow(b1)); t_dst <- seq(0, 1, length.out = n_sync)
+          b1 <- cbind(x = approx(t_src, b1[, 1L], t_dst)$y, y = approx(t_src, b1[, 2L], t_dst)$y)
+        }
+        if (nrow(b2) < n_sync) {
+          t_src <- seq(0, 1, length.out = nrow(b2)); t_dst <- seq(0, 1, length.out = n_sync)
+          b2 <- cbind(x = approx(t_src, b2[, 1L], t_dst)$y, y = approx(t_src, b2[, 2L], t_dst)$y)
+        }
+      }
 
       poly_xy <- cbind(
         x = c(q_coords[, 1], b2[, 1], rev(s_coords[, 1]), rev(b1[, 1])),

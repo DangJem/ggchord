@@ -276,8 +276,11 @@ ggchord_prepare_dotplot <- function(plot) {
     layer$ggchord_resolved_input <- inputs$alignment
     geometry <- layout$alignment[[layer$ggchord_layer_id]]
     drawing <- inputs$alignment[geometry$source_row, , drop = FALSE]
-    restore <- names(inputs$source)
-    drawing[restore] <- inputs$source[geometry$source_row, restore, drop = FALSE]
+    if (is.null(layer$ggchord_params$source_stat) &&
+        identical(NROW(inputs$source), NROW(inputs$alignment))) {
+      restore <- names(inputs$source)
+      drawing[restore] <- inputs$source[geometry$source_row, restore, drop = FALSE]
+    }
     mapping <- ggchord_effective_mapping(layer)
     is_point <- ggchord_dotplot_is_point(layer)
     if (identical(layer$ggchord_type, "ribbon")) {

@@ -123,8 +123,10 @@ ggchord_grid_ribbon_interval <- function(observed, visible, addresses, bounds, s
     ggchord_stop(caller, ": interval spans different wrapped blocks")
   if (!ggchord_grid_consecutive_slots(address$x))
     ggchord_stop(caller, ": interval requires consecutive grid columns in forward or reverse order")
+  col_rev <- if (nrow(address) > 1L) address$x[1L] > tail(address$x, 1L) else FALSE
+  strand_rev <- (space == "source") && identical(observed$strand[1L], "-")
   list(block = address$block[1L], left = min(address$x) - .5, right = max(address$x) + .5,
-    reversed = (address$x[1L] > tail(address$x, 1L)) != (observed$strand[1L] == "-"))
+    reversed = xor(col_rev, strand_rev))
 }
 
 ggchord_prepare_grid_ribbon <- function(layer, input, domain, observed, displayed, space, caller, cells) {

@@ -897,12 +897,18 @@ ggchord_attach_input_columns <- function(geometry, input, keep_cols = NULL) {
   n_geom <- nrow(geometry)
   for (nm in cols) {
     source <- input[[nm]]
-    if (all_valid) {
+    if (is.data.frame(source) || !is.null(dim(source))) {
+      idx_2d <- if (all_valid) valid_idx else ifelse(valid, idx, NA_integer_)
+      geometry[[nm]] <- source[idx_2d, , drop = FALSE]
+    } else if (all_valid) {
       geometry[[nm]] <- source[valid_idx]
-    } else if (is.list(source) && !is.data.frame(source)) {
+    } else if (is.list(source) && (!is.object(source) || inherits(source, "AsIs"))) {
       value <- vector("list", n_geom)
-      value[valid] <- source[valid_idx]
-      geometry[[nm]] <- value
+      value[valid] <- unclass(source)[valid_idx]
+      geometry[[nm]] <- if (inherits(source, "AsIs")) I(value) else value
+    } else if (is.object(source)) {
+      idx_obj <- ifelse(valid, idx, NA_integer_)
+      geometry[[nm]] <- source[idx_obj]
     } else {
       value <- rep(ggchord_typed_na(source), n_geom)
       value[valid] <- source[valid_idx]

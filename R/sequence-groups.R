@@ -230,7 +230,7 @@ ggchord_path_group_labels <- function(layer, layout, plot) {
         raw <- diff(positions)
         delta <- (raw + pi) %% (2*pi) - pi
         angles <- c(positions[1L], positions[1L] + cumsum(delta))
-        angle <- range(angles)
+        angle <- c(angles[1L], tail(angles, 1L))
         theta <- angle[1L] + fraction * diff(angle)
         radius <- sqrt(rowSums(xy^2))
         r <- if (p$side == "inside") min(radius) - offset * mean(metric) else max(radius) + offset * mean(metric)

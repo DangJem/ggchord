@@ -121,9 +121,23 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
         } else {
           if (isTRUE(p$closed) && length(run) == length(rows) && all(valid)) {
             len <- layout$sequence_reference$lens[[d$seq_id[run[1L]]]]
-            seam <- seq(tail(x, 1L), x[1L] + len, length.out = 24L)
-            top$x <- c(top$x, seam %% len)
-            top$y <- c(top$y, seq(tail(upper, 1L), upper[1L], length.out = 24L))
+            x_end <- tail(x, 1L); x_start <- x[1L]
+            if (geom == "path" && x_end < x_start) {
+              seam <- seq(x_end, x_start, length.out = 24L)
+            } else {
+              x_target <- if (x_start < x_end) x_start + len else x_start
+              seam <- seq(x_end, x_target, length.out = 24L) %% len
+            }
+            y_end <- tail(upper, 1L); y_start <- upper[1L]
+            y_seam <- if (!is.null(sc$transform) && !is.null(sc$transform$inverse)) {
+              t_end <- suppressWarnings(sc$transform$transform(y_end))
+              t_start <- suppressWarnings(sc$transform$transform(y_start))
+              if (is.finite(t_end) && is.finite(t_start)) {
+                sc$transform$inverse(seq(t_end, t_start, length.out = 24L))
+              } else seq(y_end, y_start, length.out = 24L)
+            } else seq(y_end, y_start, length.out = 24L)
+            top$x <- c(top$x, seam)
+            top$y <- c(top$y, y_seam)
             top$rows <- c(top$rows, rep(tail(run, 1L), 24L))
           }
           add(top$x, top$y, top$rows, "track_line")

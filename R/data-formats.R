@@ -25,8 +25,11 @@ ggchord_format_lines <- function(file, caller, bed = FALSE) {
   tabbed <- grepl("\t", data_lines, fixed = TRUE)
   if (!bed && any(!tabbed)) ggchord_stop(caller, ": PAF fields must be tab-separated in ", file)
   values <- vector("list", length(index))
-  values[tabbed] <- strsplit(data_lines[tabbed], "\t", fixed = TRUE)
-  values[!tabbed] <- strsplit(trimws(data_lines[!tabbed]), "[[:space:]]+")
+  if (any(tabbed)) {
+    split_tab <- strsplit(paste0(data_lines[tabbed], "\t__end__"), "\t", fixed = TRUE)
+    values[tabbed] <- lapply(split_tab, function(v) v[-length(v)])
+  }
+  if (any(!tabbed)) values[!tabbed] <- strsplit(trimws(data_lines[!tabbed]), "[[:space:]]+")
   metadata <- which(header | grepl("^[[:space:]]*#", lines))
   list(fields = values, line = index,
     headers = data.frame(.source_line = metadata, text = lines[metadata], stringsAsFactors = FALSE))

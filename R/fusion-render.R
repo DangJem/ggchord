@@ -130,7 +130,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       coord <- view$coordinates
       default_grid <- inherits(view, "ggchord_grid_plot") && identical(coord$ratio, 1) &&
         is.null(coord$limits$x) && is.null(coord$limits$y) &&
-        isTRUE(coord$expand) && identical(coord$clip, "on")
+        isFALSE(coord$expand) && identical(coord$clip, "on")
       if (length(targets) && ggchord_character_plot(view) &&
           (default_grid || isTRUE(coord$default))) {
         widths <- vapply(targets, function(zoom) {
@@ -508,8 +508,9 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
           record$strand <- q$strand
           record$strand2 <- s$strand
           direction <- ggchord_reference_direction(record, "Fusion ribbon")
-          if (is.finite(direction) && q$start != q$end && s$start != s$end &&
-              sign(q$end - q$start) * sign(s$end - s$start) != direction) {
+          q_dir <- if (q$start != q$end) sign(q$end - q$start) else if (identical(q$strand, "-")) -1 else 1
+          s_dir <- if (s$start != s$end) sign(s$end - s$start) else if (identical(s$strand, "-")) -1 else 1
+          if (is.finite(direction) && q_dir * s_dir != direction) {
             if (!s$strand %in% c("+", "-")) s[c("start", "end")] <- s[c("end", "start")]
             else if (!q$strand %in% c("+", "-")) q[c("start", "end")] <- q[c("end", "start")]
           }

@@ -72,6 +72,14 @@ ggchord_track_frame <- function(pos, id, layout) {
   if (ref$orientation[id] != 1) fraction <- 1 - fraction
   angles <- unname(ref$starts[id]) + fraction * unname(ref$ends[id] - ref$starts[id])
   reference <- ref$refs[[id]]
+  if (isTRUE(reference$circle)) {
+    r <- unname(ref$radius[id])
+    base <- cbind(r * cos(angles), r * sin(angles))
+    normal <- cbind(cos(angles), sin(angles))
+    rot <- layout$rotation %||% 0
+    return(list(base = ggchord_rotate_points(base, rot),
+      normal = ggchord_rotate_points(normal, rot), mapper_sign = 1))
+  }
   cache <- layout$track_frame_cache
   info <- if (!is.null(cache)) cache[[id]] else NULL
   if (is.null(info)) {
@@ -467,7 +475,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     if (!is.null(p$native_geom)) {
       if (p$native_geom %in% c("point", "line", "path", "step", "area")) {
         sequence_length <- unname(ref$lens[d$seq_id])
-        outside <- is.finite(mapped) & (d$pos < 0 | d$pos > sequence_length)
+        outside <- is.finite(mapped) & (d$pos < 1 | d$pos > sequence_length)
         if (any(outside)) {
           if (p$bounds == "error") ggchord_stop("Track sample coordinate outside sequence length")
           draw_data$pos[outside] <- pmax(1, pmin(d$pos[outside], sequence_length[outside]))
@@ -482,11 +490,6 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     }
     if (identical(p$native_geom, "point")) {
       heights <- mapped
-      if (is.null(local_scales) && (!is.null(ggchord_track_y_scale(plot, id)) || !is.null(shared[[id]]))) {
-        # A user scale callback can depend on how many values it receives.
-        heights <- vapply(d$track_value, function(value)
-          ggchord_track_fraction(sc, suppressWarnings(sc$transform(value))), numeric(1))
-      }
       geometry <- list(ggchord_track_points(draw_data, p, layout, at_value, heights))
     } else if (!is.null(p$native_geom) && p$track_kind != "tile") {
       draw_rows <- seq_len(nrow(d))
@@ -549,6 +552,10 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         }
       }
     } else {
+      is_cov <- identical(p$native_stat, "coverage")
+      a_col <- if (is_cov) d$window_start else d$start
+      z_col <- if (is_cov) d$window_end else d$end
+      seq_col <- d$seq_id
       n_pts_iv <- if (isTRUE(layout$collinear)) 2L else if (ggchord_opt("opt_adaptive_vertices", TRUE)) {
         max_span <- max(abs(z_col - a_col) / pmax(unname(ref$lens[seq_col]), 1), na.rm = TRUE)
         if (is.finite(max_span)) max(2L, min(32L, as.integer(ceiling(max_span * 180)) + 1L)) else 32L
@@ -556,10 +563,6 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       t_iv <- seq(0, 1, length.out = n_pts_iv)
       baseline <- if (p$track_kind == "bar") ggchord_track_fraction(sc, sc$transform(p$baseline)) else 0
       loc_type <- p$location_type %||% c("start", "end")
-      is_cov <- identical(p$native_stat, "coverage")
-      a_col <- if (is_cov) d$window_start else d$start
-      z_col <- if (is_cov) d$window_end else d$end
-      seq_col <- d$seq_id
       pos_list <- list(); val_list <- list(); grp_list <- integer(); src_list <- integer(); seq_list <- character()
       for (j in seq_len(nrow(d))) {
         if (is.na(mapped[j])) next

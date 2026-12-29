@@ -135,7 +135,7 @@ ggchord_terminal_geometry <- function(p, layout, plot) {
       if (identical(labels, "auto")) {
         alphabet <- unique(unlist(lapply(plot$layers, function(x) {
           if (isTRUE(x$ggchord_backbone_residue))
-            as.character(x$data$alphabet[x$data$seq_id == source])
+            as.character(x$data$alphabet[x$data$seq_id == id | x$data$seq_id == source])
         })))
         if (length(alphabet) != 1L || !alphabet %in% c("DNA", "RNA"))
           ggchord_stop("Auto end labels require a known nucleotide alphabet")

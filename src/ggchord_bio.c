@@ -1,8 +1,10 @@
 #include <R.h>
 #include <Rinternals.h>
+#include <R_ext/Utils.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <limits.h>
 
 /* =========================================================================
  * 1. High-Speed 4-Bitmask IUPAC Multi-Motif DNA Scanner
@@ -40,23 +42,40 @@ static inline int base_to_2bit(uint8_t mask) {
   }
 }
 
-typedef struct {
-  int *motif_id;  /* 1-based motif index */
-  int *start_pos; /* 1-based start position */
+#define HIT_CHUNK_CAP 4096
+
+typedef struct HitChunk {
+  int motif_id[HIT_CHUNK_CAP];
+  int start_pos[HIT_CHUNK_CAP];
   int len;
-  int cap;
+  struct HitChunk *next;
+} HitChunk;
+
+typedef struct {
+  HitChunk *head;
+  HitChunk *tail;
+  R_xlen_t total;
 } HitBuf;
 
+static inline void hitbuf_init(HitBuf *hb) {
+  hb->head = NULL;
+  hb->tail = NULL;
+  hb->total = 0;
+}
+
 static inline void hitbuf_push(HitBuf *hb, int mid, int pos) {
-  if (hb->len == hb->cap) {
-    int ncap = hb->cap ? hb->cap * 2 : 1024;
-    hb->motif_id = (int *)realloc(hb->motif_id, (size_t)ncap * sizeof(int));
-    hb->start_pos = (int *)realloc(hb->start_pos, (size_t)ncap * sizeof(int));
-    hb->cap = ncap;
+  if (!hb->tail || hb->tail->len == HIT_CHUNK_CAP) {
+    HitChunk *ch = (HitChunk *)R_alloc(1, sizeof(HitChunk));
+    ch->len = 0;
+    ch->next = NULL;
+    if (hb->tail) hb->tail->next = ch;
+    else hb->head = ch;
+    hb->tail = ch;
   }
-  hb->motif_id[hb->len] = mid;
-  hb->start_pos[hb->len] = pos;
-  hb->len++;
+  int k = hb->tail->len++;
+  hb->tail->motif_id[k] = mid;
+  hb->tail->start_pos[k] = pos;
+  hb->total++;
 }
 
 /*
@@ -68,10 +87,20 @@ static inline void hitbuf_push(HitBuf *hb, int mid, int pos) {
  *  satisfying (seq_mask & motif_mask) == seq_mask!).
  */
 SEXP c_iupac_scan_all(SEXP s_search, SEXP s_motifs, SEXP s_max_start) {
+  if (!isString(s_search) || LENGTH(s_search) < 1 || STRING_ELT(s_search, 0) == NA_STRING ||
+      !isString(s_motifs)) {
+    SEXP out = PROTECT(allocVector(VECSXP, 2));
+    SET_VECTOR_ELT(out, 0, allocVector(INTSXP, 0));
+    SET_VECTOR_ELT(out, 1, allocVector(INTSXP, 0));
+    UNPROTECT(1);
+    return out;
+  }
   const char *seq_str = CHAR(STRING_ELT(s_search, 0));
-  int L = (int)strlen(seq_str);
+  size_t L_sz = strlen(seq_str);
+  if (L_sz > (size_t)INT_MAX) Rf_error("c_iupac_scan_all(): sequence exceeds INT_MAX length");
+  int L = (int)L_sz;
   int max_start = asInteger(s_max_start);
-  if (max_start > L) max_start = L;
+  if (max_start == NA_INTEGER || max_start > L) max_start = L;
   int M = LENGTH(s_motifs);
 
   if (L <= 0 || M <= 0 || max_start <= 0) {
@@ -83,8 +112,8 @@ SEXP c_iupac_scan_all(SEXP s_search, SEXP s_motifs, SEXP s_max_start) {
   }
 
   /* Encode search sequence into 4-bit exact ACGT masks (0 for non-ACGT) */
-  uint8_t *seq = (uint8_t *)malloc((size_t)L);
-  int8_t *seq2 = (int8_t *)malloc((size_t)L);
+  uint8_t *seq = (uint8_t *)R_alloc((size_t)L, sizeof(uint8_t));
+  int8_t *seq2 = (int8_t *)R_alloc((size_t)L, sizeof(int8_t));
   for (int i = 0; i < L; i++) {
     uint8_t mk = iupac_mask((unsigned char)seq_str[i]);
     int b2 = base_to_2bit(mk);
@@ -93,10 +122,10 @@ SEXP c_iupac_scan_all(SEXP s_search, SEXP s_motifs, SEXP s_max_start) {
   }
 
   /* Build 4-mer direct index (256 buckets) over sequence positions 0 .. L-4 */
-  int *head4 = (int *)malloc(256 * sizeof(int));
+  int *head4 = (int *)R_alloc(256, sizeof(int));
   for (int b = 0; b < 256; b++) head4[b] = -1;
   int n4 = L >= 4 ? (L - 3) : 0;
-  int *next4 = (int *)malloc((size_t)(n4 > 0 ? n4 : 1) * sizeof(int));
+  int *next4 = (int *)R_alloc((size_t)(n4 > 0 ? n4 : 1), sizeof(int));
   for (int i = n4 - 1; i >= 0; i--) {
     int b0 = seq2[i], b1 = seq2[i + 1], b2 = seq2[i + 2], b3 = seq2[i + 3];
     if ((b0 | b1 | b2 | b3) >= 0) {
@@ -109,10 +138,10 @@ SEXP c_iupac_scan_all(SEXP s_search, SEXP s_motifs, SEXP s_max_start) {
   }
 
   /* Also build 2-mer direct index (16 buckets) for short/highly-ambiguous motifs with 2-3bp exact run */
-  int *head2 = (int *)malloc(16 * sizeof(int));
+  int *head2 = (int *)R_alloc(16, sizeof(int));
   for (int b = 0; b < 16; b++) head2[b] = -1;
   int n2 = L >= 2 ? (L - 1) : 0;
-  int *next2 = (int *)malloc((size_t)(n2 > 0 ? n2 : 1) * sizeof(int));
+  int *next2 = (int *)R_alloc((size_t)(n2 > 0 ? n2 : 1), sizeof(int));
   for (int i = n2 - 1; i >= 0; i--) {
     int b0 = seq2[i], b1 = seq2[i + 1];
     if ((b0 | b1) >= 0) {
@@ -124,21 +153,26 @@ SEXP c_iupac_scan_all(SEXP s_search, SEXP s_motifs, SEXP s_max_start) {
     }
   }
 
-  HitBuf hb = {NULL, NULL, 0, 0};
+  HitBuf hb;
+  hitbuf_init(&hb);
   uint8_t *pat = NULL;
   int pat_cap = 0;
 
   for (int mi = 0; mi < M; mi++) {
-    const char *ms = CHAR(STRING_ELT(s_motifs, mi));
-    int mlen = (int)strlen(ms);
-    if (mlen <= 0 || mlen > L) continue;
+    if ((mi & 255) == 0) R_CheckUserInterrupt();
+    SEXP m_elt = STRING_ELT(s_motifs, mi);
+    if (m_elt == NA_STRING) continue;
+    const char *ms = CHAR(m_elt);
+    size_t mlen_sz = strlen(ms);
+    if (mlen_sz == 0 || mlen_sz > (size_t)L) continue;
+    int mlen = (int)mlen_sz;
     int lim = L - mlen + 1;
     if (lim > max_start) lim = max_start;
     if (lim <= 0) continue;
 
     if (mlen > pat_cap) {
       pat_cap = mlen + 64;
-      pat = (uint8_t *)realloc(pat, (size_t)pat_cap);
+      pat = (uint8_t *)R_alloc((size_t)pat_cap, sizeof(uint8_t));
     }
 
     /* Find longest contiguous exact ACGT run in motif for seed indexing */
@@ -198,25 +232,21 @@ SEXP c_iupac_scan_all(SEXP s_search, SEXP s_motifs, SEXP s_max_start) {
     }
   }
 
-  SEXP s_mid = PROTECT(allocVector(INTSXP, hb.len));
-  SEXP s_pos = PROTECT(allocVector(INTSXP, hb.len));
-  if (hb.len > 0) {
-    memcpy(INTEGER(s_mid), hb.motif_id, (size_t)hb.len * sizeof(int));
-    memcpy(INTEGER(s_pos), hb.start_pos, (size_t)hb.len * sizeof(int));
+  SEXP s_mid = PROTECT(allocVector(INTSXP, hb.total));
+  SEXP s_pos = PROTECT(allocVector(INTSXP, hb.total));
+  if (hb.total > 0) {
+    int *d_mid = INTEGER(s_mid);
+    int *d_pos = INTEGER(s_pos);
+    R_xlen_t off = 0;
+    for (HitChunk *ch = hb.head; ch != NULL; ch = ch->next) {
+      memcpy(d_mid + off, ch->motif_id, (size_t)ch->len * sizeof(int));
+      memcpy(d_pos + off, ch->start_pos, (size_t)ch->len * sizeof(int));
+      off += ch->len;
+    }
   }
   SEXP out = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(out, 0, s_mid);
   SET_VECTOR_ELT(out, 1, s_pos);
-
-  free(seq);
-  free(seq2);
-  free(head4);
-  free(next4);
-  free(head2);
-  free(next2);
-  if (pat) free(pat);
-  if (hb.motif_id) free(hb.motif_id);
-  if (hb.start_pos) free(hb.start_pos);
 
   UNPROTECT(3);
   return out;
@@ -239,13 +269,24 @@ typedef struct {
 } DpCell;
 
 SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
-  const char *ref = CHAR(STRING_ELT(s_ref, 0));
-  const char *tar = CHAR(STRING_ELT(s_tar, 0));
-  int nr = (int)strlen(ref);
-  int nt = (int)strlen(tar);
-
   SEXP ans = PROTECT(allocVector(INTSXP, 6));
   int *out = INTEGER(ans);
+  if (!isString(s_ref) || LENGTH(s_ref) < 1 || STRING_ELT(s_ref, 0) == NA_STRING ||
+      !isString(s_tar) || LENGTH(s_tar) < 1 || STRING_ELT(s_tar, 0) == NA_STRING) {
+    for (int k = 0; k < 6; k++) out[k] = NA_INTEGER;
+    UNPROTECT(1);
+    return ans;
+  }
+  const char *ref = CHAR(STRING_ELT(s_ref, 0));
+  const char *tar = CHAR(STRING_ELT(s_tar, 0));
+  size_t nr_sz = strlen(ref);
+  size_t nt_sz = strlen(tar);
+  if (nr_sz > (size_t)(INT_MAX - 1) || nt_sz > (size_t)(INT_MAX - 1)) {
+    Rf_error("c_semi_global_adist(): input exceeds INT_MAX length");
+  }
+  int nr = (int)nr_sz;
+  int nt = (int)nt_sz;
+
   if (nr == 0) {
     out[0] = 0; out[1] = 0; out[2] = 0; out[3] = 0; out[4] = 1; out[5] = 0;
     UNPROTECT(1);
@@ -257,8 +298,8 @@ SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
     return ans;
   }
 
-  DpCell *prev = (DpCell *)malloc((size_t)(nr + 1) * sizeof(DpCell));
-  DpCell *curr = (DpCell *)malloc((size_t)(nr + 1) * sizeof(DpCell));
+  DpCell *prev = (DpCell *)R_alloc((size_t)(nr + 1), sizeof(DpCell));
+  DpCell *curr = (DpCell *)R_alloc((size_t)(nr + 1), sizeof(DpCell));
 
   /* Initialize column j = 0: transforming ref[0..i-1] to empty string requires i deletions */
   for (int i = 0; i <= nr; i++) {
@@ -273,6 +314,7 @@ SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
   int best_end = 0; /* 1-based inclusive end in target (0 means empty) */
 
   for (int j = 1; j <= nt; j++) {
+    if ((j & 255) == 0) R_CheckUserInterrupt();
     char tj = tar[j - 1];
     /* Free leading target skip: alignment can start at target position j (0-based) */
     curr[0].cost = 0;
@@ -296,22 +338,28 @@ SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
         curr[i].del = prev[i - 1].del;
         curr[i].sub = prev[i - 1].sub + is_sub;
         curr[i].start = prev[i - 1].start;
-      } else if (c_del <= c_ins) {
-        curr[i].cost = c_del;
-        curr[i].ins = curr[i - 1].ins;
-        curr[i].del = curr[i - 1].del + 1;
-        curr[i].sub = curr[i - 1].sub;
-        curr[i].start = curr[i - 1].start;
-      } else {
+      } else if (c_ins <= c_del) {
         curr[i].cost = c_ins;
         curr[i].ins = prev[i].ins + 1;
         curr[i].del = prev[i].del;
         curr[i].sub = prev[i].sub;
         curr[i].start = prev[i].start;
+      } else {
+        curr[i].cost = c_del;
+        curr[i].ins = curr[i - 1].ins;
+        curr[i].del = curr[i - 1].del + 1;
+        curr[i].sub = curr[i - 1].sub;
+        curr[i].start = curr[i - 1].start;
       }
     }
 
-    if (curr[nr].cost < best.cost) {
+    int cand_indel = curr[nr].ins + curr[nr].del;
+    int best_indel = best.ins + best.del;
+    int cand_span = j - curr[nr].start;
+    int best_span = best_end - best.start;
+    if (curr[nr].cost < best.cost ||
+        (curr[nr].cost == best.cost &&
+         (cand_indel < best_indel || (cand_indel == best_indel && cand_span > best_span)))) {
       best = curr[nr];
       best_end = j;
     }
@@ -326,8 +374,6 @@ SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
   out[4] = best.start + 1; /* 1-based inclusive first */
   out[5] = best_end;       /* 1-based inclusive last */
 
-  free(prev);
-  free(curr);
   UNPROTECT(1);
   return ans;
 }

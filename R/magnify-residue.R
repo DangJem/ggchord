@@ -28,7 +28,8 @@ ggchord_magnify_residue_reference <- function(plot, seqs, windows) {
     d <- d[order(d$pos, decreasing = isTRUE(w$orientation == -1)), , drop = FALSE]
     d$row_id <- w$instance_id
     d$column <- seq_len(nrow(d))
-    d$strand <- if (isTRUE(w$orientation == -1)) "-" else "+"
+    if (!"strand" %in% names(d)) d$strand <- "+"
+    else d$strand[is.na(d$strand) | !nzchar(as.character(d$strand))] <- "+"
     d$source_scope <- "source"
     d$seq_unit <- w$seq_unit
     d$source_length <- source_lengths[match(w$seq_id, seqs$seq_id)]

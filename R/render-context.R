@@ -263,8 +263,8 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
       context$units_per_inch <- max(context$axis_units_per_inch)
     }
     relaxed_conv <- ggchord_opt("opt_relaxed_convergence", TRUE)
-    tol_rel <- if (relaxed_conv) 0.02 else 0.005
-    passes_allowed <- if (relaxed_conv) 3L else 10L
+    tol_rel <- if (relaxed_conv) 0.01 else 0.005
+    passes_allowed <- if (relaxed_conv) 5L else 10L
     for (pass in seq_len(passes_allowed)) {
       # Try one scalar extrapolation only for an observed circular contraction.
       if (isTRUE(source$coordinates$ggchord_circular) && is.null(context$facet_contexts) && !acceleration$attempted &&
@@ -306,7 +306,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
             list(built = trial_built, result = trial_result, table = trial_table,
               context = trial_context, relative = error)
           }, error = function(e) list(relative = Inf, message = conditionMessage(e)))
-          accepted <- is.finite(trial$relative) && trial$relative <= .005 &&
+          accepted <- is.finite(trial$relative) && trial$relative <= tol_rel &&
             identical(annotation_state(trial$built), annotation_state(built)) &&
             !identical(trial$result$report$status, 'insufficient_space')
           acceleration$accepted <- accepted
@@ -376,15 +376,8 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
         if (identical(input[fp_fields], next_check[fp_fields]))
           stable_annotations <- TRUE
       }
-      if (relaxed_conv && !stable_annotations && is.finite(relative) && relative <= tol_rel) {
-        stable_annotations <- TRUE
-      }
       context$refinement_residual <- relative
       context$converged <- is.finite(relative) && relative <= tol_rel && stable_annotations
-      if (relaxed_conv && !isTRUE(context$converged) && pass >= 2L &&
-          is.finite(relative) && relative <= 0.05) {
-        context$converged <- TRUE
-      }
       context$geometry_metric_status <- if (isTRUE(context$converged)) "measured" else "estimated"
       if (length(context$facet_contexts)) {
         for (i in seq_along(context$facet_contexts)) {

@@ -256,8 +256,8 @@ alignment_differences <- function(alignment, reference) {
     ggchord_stop("alignment_differences(): reference must name one displayed alignment row")
   ref <- cells[cells$row_id == reference, , drop = FALSE]
   index <- match(cells$column, ref$column)
-  keep <- toupper(cells$letter) != toupper(ref$letter[index]) &
-    !(cells$is_gap & ref$is_gap[index])
+  keep <- (cells$is_gap != ref$is_gap[index]) |
+    (!cells$is_gap & toupper(cells$letter) != toupper(ref$letter[index]))
   out <- cells[keep, , drop = FALSE]
   out$reference <- rep(reference, nrow(out))
   out$reference_letter <- as.character(ref$letter[index[keep]])

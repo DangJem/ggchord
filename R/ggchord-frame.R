@@ -539,8 +539,9 @@ ggplot_build.ggchord <- function(plot, ...) {
     collected$canvas <- ggchord_render_dimensions()
     collected
   }
-  if (dev.cur() > 1L && is.null(ggchord_render_context()) &&
-      ggchord_opt("opt_relaxed_convergence", TRUE) &&
+  # Never skip labels during public ggplot_build(plot); only ggchord_render_table()
+  # may opt into an internal chrome-only probe pass when a measured rebuild follows.
+  if (isTRUE(attr(plot, "ggchord_internal_pass0_probe")) &&
       !isTRUE(plot$ggchord$probe_scales_only) &&
       !identical(plot$coordinates$fit, "labels") &&
       !identical(plot$ggchord$layout_policy$mode, "adaptive") &&

@@ -54,11 +54,23 @@ label_fixed <- function(orientation = "feature", side = "positive", offset = 1,
     offset_along = 0, overlap = "allow", fit = "none", wrap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
+  if (!is.null(names(orientation))) ggchord_position_keys(orientation, "label_fixed(orientation)")
   orient_choices <- c("feature", "tangent", "normal", "horizontal", "vertical")
-  if (!is.character(orientation) || !length(orientation) || anyNA(orientation) || any(!nzchar(orientation)))
-    ggchord_stop("label_fixed(orientation): use one or more of ", paste(orient_choices, collapse = ", "))
-  orientation <- setNames(vapply(orientation, ggchord_match_arg, character(1),
-    choices = orient_choices, USE.NAMES = FALSE), names(orientation))
+  if (is.list(orientation)) {
+    if (!length(orientation)) ggchord_stop("label_fixed(orientation): expected at least one value")
+    orientation <- lapply(orientation, function(v) {
+      if (!is.character(v) || !length(v) || anyNA(v) || any(!nzchar(v)))
+        ggchord_stop("label_fixed(orientation): use one or more of ", paste(orient_choices, collapse = ", "))
+      if (!is.null(names(v))) ggchord_position_keys(v, "label_fixed(orientation)")
+      setNames(vapply(v, ggchord_match_arg, character(1),
+        choices = orient_choices, USE.NAMES = FALSE), names(v))
+    })
+  } else {
+    if (!is.character(orientation) || !length(orientation) || anyNA(orientation) || any(!nzchar(orientation)))
+      ggchord_stop("label_fixed(orientation): use one or more of ", paste(orient_choices, collapse = ", "))
+    orientation <- setNames(vapply(orientation, ggchord_match_arg, character(1),
+      choices = orient_choices, USE.NAMES = FALSE), names(orientation))
+  }
   side <- ggchord_fixed_label_side(side)
   overlap <- ggchord_match_arg(overlap, c("hide", "allow"))
   fit <- ggchord_match_arg(fit, c("none", "wrap"))

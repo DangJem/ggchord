@@ -144,7 +144,7 @@ ggchord_reference_primer_bindings <- function(ids, sequences) {
     hit$tm_method <- "source"
     hit$match_type <- ifelse(hit$annealed_length == nchar(hit$sequence),
       "reference_exact", "reference_partial")
-    hit$binding_count <- ave(hit$primer_id, hit$primer_id, FUN = length)
+    hit$binding_count <- as.integer(ave(seq_len(nrow(hit)), hit$primer_id, FUN = length))
     hit$is_unique <- hit$binding_count == 1L
     rows[[length(rows) + 1L]] <- hit
   }

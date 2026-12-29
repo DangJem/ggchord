@@ -186,25 +186,32 @@ ggchord_collinear_ribbons <- function(p, layout) {
       "geom_link_ribbon()")
     outside <- ggchord_outside_controls(route, layout$sequence_layout, c(q, s),
       c(min(q_xy[, 1L]), q_xy[1L, 2L]), c(min(s_xy[, 1L]), s_xy[1L, 2L]))
-    edge <- function(index, control_edge) {
+    edge_spec <- function(index, control_edge) {
       from <- q_xy[index[1L], ]; to <- s_xy[index[2L], ]
       # Distinct spokes share only a temporary linear origin, not a row.
       if (same_row && (!col_radial || identical(q, s))) {
         if (identical(route$route, "straight"))
           ggchord_stop("geom_link_ribbon(): a same-row ribbon requires a curved route")
         rise <- abs(to[1L] - from[1L]) * (route$curvature %||% .5)
-        return(bezier_pts(from, to, from + c(0, rise), to + c(0, rise), n = 50L))
+        return(list(from = from, to = to, c1 = from + c(0, rise), c2 = to + c(0, rise), straight = FALSE))
       }
       if (is_route) {
-        if (route$route == "straight") return(rbind(from, to))
+        if (route$route == "straight")
+          return(list(from = from, to = to, c1 = from, c2 = to, straight = TRUE))
         bend <- ggchord_connection_bend(route) * (to[2L] - from[2L])
         cp <- outside %||% list(c(from[1L], from[2L] + bend),
           c(to[1L], to[2L] - bend))
       } else cp <- ggchord_collinear_controls(from, to, route, i, edge = control_edge)
-      bezier_pts(from, to, cp[[1L]], cp[[2L]], n = 50L)
+      list(from = from, to = to, c1 = cp[[1L]], c2 = cp[[2L]], straight = FALSE)
     }
-    first_edge <- edge(c(1L, 1L), 1L)
-    last_edge <- edge(c(nrow(q_xy), nrow(s_xy)), 2L)
+    e1_spec <- edge_spec(c(1L, 1L), 1L)
+    e2_spec <- edge_spec(c(nrow(q_xy), nrow(s_xy)), 2L)
+    n_edge <- max(
+      if (e1_spec$straight) 2L else bezier_edge_n(e1_spec$from, e1_spec$to, e1_spec$c1, e1_spec$c2, 50L),
+      if (e2_spec$straight) 2L else bezier_edge_n(e2_spec$from, e2_spec$to, e2_spec$c1, e2_spec$c2, 50L)
+    )
+    first_edge <- bezier_pts_fixed(e1_spec$from, e1_spec$to, e1_spec$c1, e1_spec$c2, n_edge)
+    last_edge <- bezier_pts_fixed(e2_spec$from, e2_spec$to, e2_spec$c1, e2_spec$c2, n_edge)
     xy <- rbind(q_xy, last_edge, s_xy[nrow(s_xy):1L, , drop = FALSE],
       first_edge[nrow(first_edge):1L, , drop = FALSE])
     biological_direction <- rel_dir_col[i]

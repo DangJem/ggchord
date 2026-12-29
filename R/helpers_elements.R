@@ -52,11 +52,11 @@ generate_curvature_path <- function(start_angle, end_angle, radius, curvature, n
 #' @return data.frame containing columns x, y (coordinates of points on the Bezier curve)
 #' @keywords internal
 #' @noRd
-bezier_pts <- function(p0, p3, c1, c2, n = 100) {
+bezier_edge_n <- function(p0, p3, c1, c2, n = 100L) {
+  n <- as.integer(n)
   if (n > 2L && ggchord_opt("opt_adaptive_vertices", TRUE)) {
     dx <- p3[1L] - p0[1L]; dy <- p3[2L] - p0[2L]
     chord <- sqrt(dx * dx + dy * dy)
-    # Maximum deviation of cubic control points from the straight 1/3, 2/3 chord stations
     l1x <- p0[1L] + dx / 3; l1y <- p0[2L] + dy / 3
     l2x <- p0[1L] + 2 * dx / 3; l2y <- p0[2L] + 2 * dy / 3
     dev <- max(
@@ -65,17 +65,29 @@ bezier_pts <- function(p0, p3, c1, c2, n = 100) {
     )
     if (is.finite(chord) && is.finite(dev)) {
       if (dev <= 1e-6 * max(1, chord)) {
-        n <- 2L
+        return(2L)
       } else if (n > 16L) {
         rel <- dev / max(chord, 1e-9)
         target_n <- if (rel < 0.08) 16L else if (rel < 0.25) 24L else 32L
-        n <- min(as.integer(n), target_n)
+        return(min(n, target_n))
       }
     }
   }
+  n
+}
+
+bezier_pts <- function(p0, p3, c1, c2, n = 100) {
+  n <- bezier_edge_n(p0, p3, c1, c2, n)
   t <- seq(0, 1, length.out = n)
   bx <- (1 - t)^3*p0[1] + 3*(1 - t)^2*t*c1[1] + 3*(1 - t)*t^2*c2[1] + t^3*p3[1]
   by <- (1 - t)^3*p0[2] + 3*(1 - t)^2*t*c1[2] + 3*(1 - t)*t^2*c2[2] + t^3*p3[2]
+  cbind(x = bx, y = by)
+}
+
+bezier_pts_fixed <- function(p0, p3, c1, c2, n = 50L) {
+  t <- seq(0, 1, length.out = as.integer(n))
+  bx <- (1 - t)^3*p0[1L] + 3*(1 - t)^2*t*c1[1L] + 3*(1 - t)*t^2*c2[1L] + t^3*p3[1L]
+  by <- (1 - t)^3*p0[2L] + 3*(1 - t)^2*t*c1[2L] + 3*(1 - t)*t^2*c2[2L] + t^3*p3[2L]
   cbind(x = bx, y = by)
 }
 

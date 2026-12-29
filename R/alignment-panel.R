@@ -559,13 +559,18 @@ ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, 
     }
     a <- a[span[!a$is_gap[span]], , drop = FALSE]
     strand_sign <- if (a$strand[1L] == "+") 1 else -1
+    col_dir <- if (nrow(cached$cells) > 1L) {
+      dcol <- diff(cached$cells$display_column[1:2])
+      if (is.finite(dcol) && dcol != 0) sign(dcol) else 1
+    } else 1
+    display_sign <- strand_sign * col_dir
     ends <- match(c(start, end), a$pos)
     # Source boundaries flank exact endpoint cells; interior gap columns are retained.
     type <- location_type %||% ggchord_location_type(NULL, interval = !point)
     x <- if (point) a$display_column[ends[1L]] +
-      (ggchord_cell_edge(1, type)-.5)*strand_sign else {
+      (ggchord_cell_edge(1, type)-.5)*display_sign else {
       if (start > end) type <- rev(type)
-      a$display_column[ends] + (ggchord_cell_edge(rep(1,2),type)-.5)*strand_sign
+      a$display_column[ends] + (ggchord_cell_edge(rep(1,2),type)-.5)*display_sign
     }
     candidates[[length(candidates) + 1L]] <- list(panel = id, key = row, instance = row,
       entity = entity, origin = 1, start = start, end = end, unit = a$seq_unit[1L],

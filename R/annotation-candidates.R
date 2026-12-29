@@ -124,7 +124,7 @@ ggchord_label_center_resources <- function(plot, layout) {
     hjust <- ifelse(is.finite(styles$hjust), styles$hjust, .5)
     vjust <- ifelse(is.finite(styles$vjust), styles$vjust, .5)
     angle <- ifelse(is.finite(styles$angle), styles$angle,
-      if (strategy$orientation %in% c("vertical", "normal")) 90 else 0)
+      ifelse(rep_len(strategy$orientation, nrow(input)) %in% c("vertical", "normal"), 90, 0))
     row <- data.frame(text = text, size = styles$size, family = styles$family,
       fontface = styles$fontface, lineheight = styles$lineheight,
       hjust = hjust, vjust = vjust, text_angle = angle,
@@ -360,7 +360,11 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     xy <- drop(frame$xy) / metrics
     normal <- drop(frame$normal) / metrics
     normal <- normal / sqrt(sum(normal^2))
-    tangent <- c(normal[2L], -normal[1L])
+    tangent <- if (!is.null(frame$tangent) && all(is.finite(frame$tangent))) {
+      tv <- drop(frame$tangent) / metrics
+      tl <- sqrt(sum(tv^2))
+      if (is.finite(tl) && tl > 1e-12) tv / tl else c(normal[2L], -normal[1L])
+    } else c(normal[2L], -normal[1L])
     outer_cut_attachment <- NULL
     if (kind == "site" && isTRUE(cut_anchor) && is.null(owner) && p$leader == "auto" &&
         !independent_offset && isTRUE(layout$circular)) {

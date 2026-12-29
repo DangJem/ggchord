@@ -1,9 +1,12 @@
 #include <R.h>
 #include <Rinternals.h>
+#include <R_ext/Utils.h>
+#include <R_ext/Arith.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <limits.h>
 
 /* =========================================================================
  * 1. Exact Contour Contact & CSP Word Packer (ggchord_pack_contour_words)
@@ -19,12 +22,30 @@ typedef struct {
 static inline int c_seg_cross(double ax, double ay, double bx, double by,
                               double cx, double cy, double dx, double dy,
                               double tol) {
-  double o1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-  double o2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
-  if (!(o1 * o2 < -tol)) return 0;
-  double o3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
-  double o4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
-  return (o3 * o4 < -tol) ? 1 : 0;
+  double ux = bx - ax, uy = by - ay;
+  double vx = dx - cx, vy = dy - cy;
+  double l1 = sqrt(ux * ux + uy * uy);
+  double l2 = sqrt(vx * vx + vy * vy);
+  if (l1 <= 1e-12 || l2 <= 1e-12) return 0;
+  double scale = l1 * l2;
+  double eps = tol * (scale > 1.0 ? 1.0 : scale);
+  double o1 = ux * (cy - ay) - uy * (cx - ax);
+  double o2 = ux * (dy - ay) - uy * (dx - ax);
+  double o3 = vx * (ay - cy) - vy * (ax - cx);
+  double o4 = vx * (by - cy) - vy * (bx - cx);
+  if (fabs(o1) <= eps && fabs(o2) <= eps && fabs(o3) <= eps && fabs(o4) <= eps) {
+    double min_a = ax < bx ? ax : bx, max_a = ax > bx ? ax : bx;
+    double min_b = cx < dx ? cx : dx, max_b = cx > dx ? cx : dx;
+    double ox = (max_a < max_b ? max_a : max_b) - (min_a > min_b ? min_a : min_b);
+    double min_ay = ay < by ? ay : by, max_ay = ay > by ? ay : by;
+    double min_by = cy < dy ? cy : dy, max_by = cy > dy ? cy : dy;
+    double oy = (max_ay < max_by ? max_ay : max_by) - (min_ay > min_by ? min_ay : min_by);
+    double seps = 1e-6 * (l1 < l2 ? l1 : l2);
+    return (ox > seps || oy > seps) ? 1 : 0;
+  }
+  double prod_tol = eps * eps;
+  if (!(o1 * o2 < -prod_tol)) return 0;
+  return (o3 * o4 < -prod_tol) ? 1 : 0;
 }
 
 static inline int c_perim_line_hits_box(double x, double y, double dx, double dy,
@@ -34,8 +55,8 @@ static inline int c_perim_line_hits_box(double x, double y, double dx, double dy
   double high_x = cx + w * 0.5;
   if (fabs(dx) <= 1e-9) {
     if (x > low_x && x < high_x) {
-      hlo = -INFINITY;
-      hhi = INFINITY;
+      hlo = R_NegInf;
+      hhi = R_PosInf;
     } else {
       return 0;
     }
@@ -49,8 +70,8 @@ static inline int c_perim_line_hits_box(double x, double y, double dx, double dy
   double high_y = cy + h * 0.5;
   if (fabs(dy) <= 1e-9) {
     if (y > low_y && y < high_y) {
-      vlo = -INFINITY;
-      vhi = INFINITY;
+      vlo = R_NegInf;
+      vhi = R_PosInf;
     } else {
       return 0;
     }
@@ -165,7 +186,7 @@ static inline int csp_compatible(CspCtx *csp, int a, int ia, int b, int ib) {
   int nb = csp->open_len[b];
   unsigned char *mat = csp->pair_mat[pair_idx];
   if (!mat) {
-    mat = (unsigned char *)calloc((size_t)na * (size_t)nb, 1);
+    mat = (unsigned char *)R_Calloc((size_t)na * (size_t)nb, unsigned char);
     csp->pair_mat[pair_idx] = mat;
   }
   size_t pos = (size_t)ia * (size_t)nb + (size_t)ib;
@@ -202,12 +223,12 @@ static int csp_fit(CspCtx *csp, int depth, int **cur_open, int *cur_len, unsigne
   int j = best_j;
   avail[j] = 0;
 
-  /* Allocate next-level filtered lists for remaining variables */
-  int **next_open = (int **)malloc((size_t)csp->gsize * sizeof(int *));
-  int *next_len = (int *)malloc((size_t)csp->gsize * sizeof(int));
+  /* Allocate next-level filtered lists using R_Calloc/R_Free (safe across interrupts; pair_mat uses R_Calloc too) */
+  int **next_open = (int **)R_Calloc((size_t)csp->gsize, int *);
+  int *next_len = (int *)R_Calloc((size_t)csp->gsize, int);
   for (int k = 0; k < csp->gsize; k++) {
     if (avail[k]) {
-      next_open[k] = (int *)malloc((size_t)cur_len[k] * sizeof(int));
+      next_open[k] = (int *)R_Calloc((size_t)(cur_len[k] > 0 ? cur_len[k] : 1), int);
     } else {
       next_open[k] = NULL;
     }
@@ -250,10 +271,10 @@ static int csp_fit(CspCtx *csp, int depth, int **cur_open, int *cur_len, unsigne
   }
 
   for (int k = 0; k < csp->gsize; k++) {
-    if (next_open[k]) free(next_open[k]);
+    if (next_open[k]) R_Free(next_open[k]);
   }
-  free(next_open);
-  free(next_len);
+  R_Free(next_open);
+  R_Free(next_len);
   avail[j] = 1;
   return solved;
 }
@@ -265,7 +286,7 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
     int off = ctx->offsets[i];
     int cnt = ctx->counts[i];
     int best = 0;
-    double best_d = INFINITY;
+    double best_d = R_PosInf;
     double mex = ctx->marks_ex[i], mey = ctx->marks_ey[i];
     for (int j = 0; j < cnt; j++) {
       double dx = ctx->cands[off + j].ex - mex;
@@ -279,11 +300,12 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
     chosen[i] = best;
   }
 
-  double *neg_faults = (double *)malloc((size_t)n * sizeof(double));
-  int *visit = (int *)malloc((size_t)n * sizeof(int));
+  double *neg_faults = (double *)R_alloc((size_t)n, sizeof(double));
+  int *visit = (int *)R_alloc((size_t)n, sizeof(int));
 
   /* 5 greedy passes */
   for (int pass = 1; pass <= 5; pass++) {
+    R_CheckUserInterrupt();
     int changed = 0;
     if (pass <= 3) {
       for (int i = 0; i < n; i++) {
@@ -303,7 +325,7 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
       int off = ctx->offsets[i];
       int cnt = ctx->counts[i];
       int best = 0;
-      double best_score = INFINITY;
+      double best_score = R_PosInf;
       for (int j = 0; j < cnt; j++) {
         const ContourCand *tr = &ctx->cands[off + j];
         int col = c_collisions_one(ctx, i, tr, chosen, NULL);
@@ -323,14 +345,15 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
 
   /* Group CSP backtracking for sizes 5, 8, 12, 18 */
   const int sizes[4] = {5, 8, 12, 18};
-  int *bad_list = (int *)malloc((size_t)n * sizeof(int));
-  double *ang_dist = (double *)malloc((size_t)n * sizeof(double));
-  int *ord_idx = (int *)malloc((size_t)n * sizeof(int));
-  int *group = (int *)malloc((size_t)n * sizeof(int));
-  unsigned char *in_group = (unsigned char *)malloc((size_t)n);
-  unsigned char *hit_arr = (unsigned char *)malloc((size_t)n);
+  int *bad_list = (int *)R_alloc((size_t)n, sizeof(int));
+  double *ang_dist = (double *)R_alloc((size_t)n, sizeof(double));
+  int *ord_idx = (int *)R_alloc((size_t)n, sizeof(int));
+  int *group = (int *)R_alloc((size_t)n, sizeof(int));
+  unsigned char *in_group = (unsigned char *)R_alloc((size_t)n, sizeof(unsigned char));
+  unsigned char *hit_arr = (unsigned char *)R_alloc((size_t)n, sizeof(unsigned char));
 
   for (int si = 0; si < 4; si++) {
+    R_CheckUserInterrupt();
     int gtarget = sizes[si];
     int n_bad = 0;
     for (int i = 0; i < n; i++) {
@@ -383,12 +406,13 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
         }
       }
 
-      /* Build open candidate lists for each word in group */
+      /* Build open candidate lists for each word in group (arena-freed per iteration) */
+      const void *vmax_g = vmaxget();
       int total_open_cap = 0;
       for (int j = 0; j < gsize; j++) total_open_cap += ctx->counts[group[j]];
-      int *open_pool = (int *)malloc((size_t)(total_open_cap > 0 ? total_open_cap : 1) * sizeof(int));
-      int *open_off = (int *)malloc((size_t)(gsize + 1) * sizeof(int));
-      int *open_len = (int *)malloc((size_t)gsize * sizeof(int));
+      int *open_pool = (int *)R_alloc((size_t)(total_open_cap > 0 ? total_open_cap : 1), sizeof(int));
+      int *open_off = (int *)R_alloc((size_t)(gsize + 1), sizeof(int));
+      int *open_len = (int *)R_alloc((size_t)gsize, sizeof(int));
       int any_empty = 0;
       int pos_pool = 0;
 
@@ -398,8 +422,8 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
         int cnt = ctx->counts[w];
         open_off[j] = pos_pool;
         int n_ok = 0;
-        int *tmp_idx = (int *)malloc((size_t)(cnt > 0 ? cnt : 1) * sizeof(int));
-        double *tmp_cost = (double *)malloc((size_t)(cnt > 0 ? cnt : 1) * sizeof(double));
+        int *tmp_idx = (int *)R_alloc((size_t)(cnt > 0 ? cnt : 1), sizeof(int));
+        double *tmp_cost = (double *)R_alloc((size_t)(cnt > 0 ? cnt : 1), sizeof(double));
         for (int c = 0; c < cnt; c++) {
           const ContourCand *tr = &ctx->cands[off + c];
           if (tr->cost < 10000.0 && c_collisions_one(ctx, w, tr, chosen, in_group) == 0) {
@@ -409,23 +433,18 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
           }
         }
         if (n_ok == 0) {
-          free(tmp_idx);
-          free(tmp_cost);
           open_len[j] = 0;
           any_empty = 1;
           break;
         }
         /* Stable sort by cost */
-        int *local_ord = (int *)malloc((size_t)n_ok * sizeof(int));
+        int *local_ord = (int *)R_alloc((size_t)n_ok, sizeof(int));
         for (int t = 0; t < n_ok; t++) local_ord[t] = t;
         c_stable_sort_di(local_ord, n_ok, tmp_cost, NULL);
         for (int t = 0; t < n_ok; t++) {
           open_pool[pos_pool++] = tmp_idx[local_ord[t]];
         }
         open_len[j] = n_ok;
-        free(local_ord);
-        free(tmp_idx);
-        free(tmp_cost);
       }
       open_off[gsize] = pos_pool;
 
@@ -437,16 +456,16 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
         csp.open_pool = open_pool;
         csp.open_off = open_off;
         csp.open_len = open_len;
-        csp.pair_mat = (unsigned char **)calloc((size_t)gsize * (size_t)gsize, sizeof(unsigned char *));
+        csp.pair_mat = (unsigned char **)R_Calloc((size_t)gsize * (size_t)gsize, unsigned char *);
         csp.tried = 0;
-        csp.picks = (int *)malloc((size_t)gsize * sizeof(int));
+        csp.picks = (int *)R_alloc((size_t)gsize, sizeof(int));
 
-        int **init_open = (int **)malloc((size_t)gsize * sizeof(int *));
-        int *init_len = (int *)malloc((size_t)gsize * sizeof(int));
-        unsigned char *avail = (unsigned char *)malloc((size_t)gsize);
+        int **init_open = (int **)R_alloc((size_t)gsize, sizeof(int *));
+        int *init_len = (int *)R_alloc((size_t)gsize, sizeof(int));
+        unsigned char *avail = (unsigned char *)R_alloc((size_t)gsize, sizeof(unsigned char));
         for (int j = 0; j < gsize; j++) {
           init_len[j] = open_len[j];
-          init_open[j] = (int *)malloc((size_t)open_len[j] * sizeof(int));
+          init_open[j] = (int *)R_alloc((size_t)open_len[j], sizeof(int));
           for (int t = 0; t < open_len[j]; t++) init_open[j][t] = t;
           avail[j] = 1;
         }
@@ -457,31 +476,15 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
           }
         }
 
-        for (int j = 0; j < gsize; j++) free(init_open[j]);
-        free(init_open);
-        free(init_len);
-        free(avail);
         for (int p = 0; p < gsize * gsize; p++) {
-          if (csp.pair_mat[p]) free(csp.pair_mat[p]);
+          if (csp.pair_mat[p]) R_Free(csp.pair_mat[p]);
         }
-        free(csp.pair_mat);
-        free(csp.picks);
+        R_Free(csp.pair_mat);
       }
 
-      free(open_pool);
-      free(open_off);
-      free(open_len);
+      vmaxset(vmax_g);
     }
   }
-
-  free(neg_faults);
-  free(visit);
-  free(bad_list);
-  free(ang_dist);
-  free(ord_idx);
-  free(group);
-  free(in_group);
-  free(hit_arr);
 }
 
 static int c_actual_contacts(const PackCtx *ctx, const int *chosen) {
@@ -502,14 +505,22 @@ SEXP c_pack_contour_words(SEXP s_offsets, SEXP s_bx, SEXP s_by, SEXP s_ex, SEXP 
   int n = LENGTH(s_mex);
   int total = LENGTH(s_bx);
   int compact = asLogical(s_compact) == TRUE;
+  if (n <= 0) return allocVector(INTSXP, 0);
+  if (LENGTH(s_offsets) != n + 1) Rf_error("c_pack_contour_words(): invalid offsets length");
   const int *offsets = INTEGER(s_offsets);
+  for (int i = 0; i < n; i++) {
+    if (offsets[i] == NA_INTEGER || offsets[i + 1] == NA_INTEGER ||
+        offsets[i] < 0 || offsets[i + 1] < offsets[i] || offsets[i + 1] > total) {
+      Rf_error("c_pack_contour_words(): invalid offsets range");
+    }
+  }
   const double *bx = REAL(s_bx), *by = REAL(s_by);
   const double *ex = REAL(s_ex), *ey = REAL(s_ey);
   const double *xmin = REAL(s_xmin), *xmax = REAL(s_xmax);
   const double *ymin = REAL(s_ymin), *ymax = REAL(s_ymax);
   const double *cost = REAL(s_cost);
 
-  ContourCand *cands = (ContourCand *)malloc((size_t)(total > 0 ? total : 1) * sizeof(ContourCand));
+  ContourCand *cands = (ContourCand *)R_alloc((size_t)(total > 0 ? total : 1), sizeof(ContourCand));
   for (int k = 0; k < total; k++) {
     cands[k].bx = bx[k]; cands[k].by = by[k];
     cands[k].ex = ex[k]; cands[k].ey = ey[k];
@@ -528,8 +539,11 @@ SEXP c_pack_contour_words(SEXP s_offsets, SEXP s_bx, SEXP s_by, SEXP s_ex, SEXP 
     cands[k].eymin = ylo; cands[k].eymax = yhi;
   }
 
-  int *counts = (int *)malloc((size_t)(n > 0 ? n : 1) * sizeof(int));
-  for (int i = 0; i < n; i++) counts[i] = offsets[i + 1] - offsets[i];
+  int *counts = (int *)R_alloc((size_t)(n > 0 ? n : 1), sizeof(int));
+  for (int i = 0; i < n; i++) {
+    counts[i] = offsets[i + 1] - offsets[i];
+    if (counts[i] <= 0) Rf_error("c_pack_contour_words(): empty candidate list for word %d", i + 1);
+  }
 
   PackCtx ctx;
   ctx.n = n;
@@ -545,7 +559,7 @@ SEXP c_pack_contour_words(SEXP s_offsets, SEXP s_bx, SEXP s_by, SEXP s_ex, SEXP 
   ctx.env_pad = ctx.padding > ctx.clearance ? ctx.padding : ctx.clearance;
   ctx.env_pad += 1e-6;
 
-  int *chosen = (int *)malloc((size_t)(n > 0 ? n : 1) * sizeof(int));
+  int *chosen = (int *)R_alloc((size_t)(n > 0 ? n : 1), sizeof(int));
   if (n > 0) run_pack_core(&ctx, chosen);
 
   if (!compact && n > 0) {
@@ -562,12 +576,11 @@ SEXP c_pack_contour_words(SEXP s_offsets, SEXP s_bx, SEXP s_by, SEXP s_ex, SEXP 
       alt_ctx.padding = 0.22;
       alt_ctx.clearance = 0.0;
       alt_ctx.env_pad = 0.22 + 1e-6;
-      int *alt_chosen = (int *)malloc((size_t)n * sizeof(int));
+      int *alt_chosen = (int *)R_alloc((size_t)n, sizeof(int));
       run_pack_core(&alt_ctx, alt_chosen);
       if (c_actual_contacts(&ctx, alt_chosen) < c_actual_contacts(&ctx, chosen)) {
         memcpy(chosen, alt_chosen, (size_t)n * sizeof(int));
       }
-      free(alt_chosen);
     }
   }
 
@@ -575,9 +588,6 @@ SEXP c_pack_contour_words(SEXP s_offsets, SEXP s_bx, SEXP s_by, SEXP s_ex, SEXP 
   int *out = INTEGER(ans);
   for (int i = 0; i < n; i++) out[i] = chosen[i] + 1; /* 1-based for R */
 
-  free(cands);
-  free(counts);
-  free(chosen);
   UNPROTECT(1);
   return ans;
 }
@@ -710,7 +720,7 @@ SEXP c_route_shortest_dijkstra(SEXP s_nx, SEXP s_ny,
   const double *ly2 = nl ? REAL(s_ly2) : NULL;
 
   double max_abs = 1.0;
-  double *remaining = (double *)malloc((size_t)nn * sizeof(double));
+  double *remaining = (double *)R_alloc((size_t)nn, sizeof(double));
   double ex = nx[1], ey = ny[1];
   for (int i = 0; i < nn; i++) {
     double axv = fabs(nx[i]), ayv = fabs(ny[i]);
@@ -721,15 +731,17 @@ SEXP c_route_shortest_dijkstra(SEXP s_nx, SEXP s_ny,
   }
   double slack = 64.0 * DBL_EPSILON * max_abs * (double)nn;
 
-  double *dist = (double *)malloc((size_t)nn * sizeof(double));
-  int *prev = (int *)malloc((size_t)nn * sizeof(int));
-  unsigned char *vis = (unsigned char *)calloc((size_t)nn, 1);
-  for (int i = 0; i < nn; i++) { dist[i] = INFINITY; prev[i] = -1; }
+  double *dist = (double *)R_alloc((size_t)nn, sizeof(double));
+  int *prev = (int *)R_alloc((size_t)nn, sizeof(int));
+  unsigned char *vis = (unsigned char *)R_alloc((size_t)nn, sizeof(unsigned char));
+  memset(vis, 0, (size_t)nn);
+  for (int i = 0; i < nn; i++) { dist[i] = R_PosInf; prev[i] = -1; }
   dist[0] = 0.0;
 
   for (int step = 0; step < nn; step++) {
+    if ((step & 63) == 0) R_CheckUserInterrupt();
     int at = -1;
-    double best_d = INFINITY;
+    double best_d = R_PosInf;
     for (int i = 0; i < nn; i++) {
       if (!vis[i] && dist[i] < best_d) {
         best_d = dist[i];
@@ -767,7 +779,7 @@ SEXP c_route_shortest_dijkstra(SEXP s_nx, SEXP s_ny,
   if (!R_FINITE(dist[1])) {
     ans = PROTECT(allocVector(INTSXP, 0));
   } else {
-    int *path = (int *)malloc((size_t)nn * sizeof(int));
+    int *path = (int *)R_alloc((size_t)nn, sizeof(int));
     int len = 0;
     int cur = 1;
     while (cur != 0 && cur >= 0 && len < nn) {
@@ -778,13 +790,8 @@ SEXP c_route_shortest_dijkstra(SEXP s_nx, SEXP s_ny,
     ans = PROTECT(allocVector(INTSXP, len));
     int *out = INTEGER(ans);
     for (int k = 0; k < len; k++) out[k] = path[len - 1 - k];
-    free(path);
   }
 
-  free(remaining);
-  free(dist);
-  free(prev);
-  free(vis);
   UNPROTECT(1);
   return ans;
 }
@@ -800,6 +807,8 @@ SEXP c_box_pairs_overlap(SEXP s_cxmin, SEXP s_cxmax, SEXP s_cymin, SEXP s_cymax,
                          SEXP s_i, SEXP s_j, SEXP s_tol) {
   int nj = LENGTH(s_j);
   int ni = LENGTH(s_i);
+  int nc = LENGTH(s_cxmin);
+  int no = LENGTH(s_oxmin);
   int scalar_i = (ni == 1);
   double tol = asReal(s_tol);
   const int *ii = INTEGER(s_i);
@@ -819,6 +828,9 @@ SEXP c_box_pairs_overlap(SEXP s_cxmin, SEXP s_cxmax, SEXP s_cymin, SEXP s_cymax,
   int *out = LOGICAL(ans);
 
   int sidx = scalar_i ? (ii[0] - 1) : 0;
+  if (scalar_i && nj > 0 && (ii[0] == NA_INTEGER || sidx < 0 || sidx >= nc)) {
+    Rf_error("c_box_pairs_overlap(): index i out of bounds");
+  }
   double s_ca = 0.0, s_sa = 0.0, s_ac = 0.0, s_aw = 0.0, s_ah = 0.0;
   double s_x0 = 0.0, s_x1 = 0.0, s_y0 = 0.0, s_y1 = 0.0, s_cx = 0.0, s_cy = 0.0;
   if (scalar_i && nj > 0) {
@@ -831,13 +843,22 @@ SEXP c_box_pairs_overlap(SEXP s_cxmin, SEXP s_cxmax, SEXP s_cymin, SEXP s_cymax,
   }
 
   for (int k = 0; k < nj; k++) {
-    int b = jj[k] - 1;
+    int bj = jj[k];
+    if (bj == NA_INTEGER || bj < 1 || bj > no) {
+      out[k] = NA_LOGICAL;
+      continue;
+    }
+    int b = bj - 1;
     double ax0, ax1, ay0, ay1;
     int a;
     if (scalar_i) {
       ax0 = s_x0; ax1 = s_x1; ay0 = s_y0; ay1 = s_y1;
       a = sidx;
     } else {
+      if (k >= ni || ii[k] == NA_INTEGER || ii[k] < 1 || ii[k] > nc) {
+        out[k] = NA_LOGICAL;
+        continue;
+      }
       a = ii[k] - 1;
       ax0 = cxmin[a]; ax1 = cxmax[a]; ay0 = cymin[a]; ay1 = cymax[a];
     }
@@ -1038,6 +1059,13 @@ SEXP c_ribbon_mesh_rasterize(SEXP s_ax, SEXP s_ay, SEXP s_bx, SEXP s_by, SEXP s_
   int np = LENGTH(s_px);
   int nx = LENGTH(s_xx);
   int ny = LENGTH(s_yy);
+  if (nx <= 0 || ny <= 0) return allocMatrix(INTSXP, ny > 0 ? ny : 0, nx > 0 ? nx : 0);
+  if (m < 2 || np < 3) {
+    SEXP empty = PROTECT(allocMatrix(INTSXP, ny, nx));
+    memset(INTEGER(empty), 0, (size_t)nx * (size_t)ny * sizeof(int));
+    UNPROTECT(1);
+    return empty;
+  }
   const double *ax = REAL(s_ax), *ay = REAL(s_ay);
   const double *bx = REAL(s_bx), *by = REAL(s_by);
   const double *tv = REAL(s_t);
@@ -1046,9 +1074,11 @@ SEXP c_ribbon_mesh_rasterize(SEXP s_ax, SEXP s_ay, SEXP s_bx, SEXP s_by, SEXP s_
   double qx = asReal(s_qx), qy = asReal(s_qy);
   double sx = asReal(s_sx), sy = asReal(s_sy);
 
+  if ((double)nx * (double)ny > 64e6) {
+    Rf_error("c_ribbon_mesh_rasterize(): raster grid exceeds 64M pixels");
+  }
   size_t ntotal = (size_t)nx * (size_t)ny;
-  double *values = (double *)malloc(ntotal * sizeof(double));
-  if (!values) error("c_ribbon_mesh_rasterize(): out of memory");
+  double *values = (double *)R_alloc(ntotal, sizeof(double));
 
   /* 1. Initial endpoint cap values */
   for (int ix = 0; ix < nx; ix++) {
@@ -1066,6 +1096,7 @@ SEXP c_ribbon_mesh_rasterize(SEXP s_ax, SEXP s_ay, SEXP s_bx, SEXP s_by, SEXP s_
 
   /* 2. Rasterize quad triangles in exact original order */
   for (int i = 0; i < m - 1; i++) {
+    if ((i & 31) == 0) R_CheckUserInterrupt();
     c_raster_tri(values, ny, nx, xx, yy,
                  ax[i], ay[i], ax[i + 1], ay[i + 1], bx[i + 1], by[i + 1],
                  tv[i], tv[i + 1], tv[i + 1]);
@@ -1079,8 +1110,9 @@ SEXP c_ribbon_mesh_rasterize(SEXP s_ax, SEXP s_ay, SEXP s_bx, SEXP s_by, SEXP s_
   int *out = INTEGER(ans);
   memset(out, 0, ntotal * sizeof(int));
 
-  double *cuts = (double *)malloc((size_t)(np > 0 ? np : 1) * sizeof(double));
+  double *cuts = (double *)R_alloc((size_t)(np > 0 ? np : 1), sizeof(double));
   for (int iy = 0; iy < ny; iy++) {
+    if ((iy & 127) == 0) R_CheckUserInterrupt();
     double y = yy[iy];
     int nc = 0;
     for (int e = 0; e < np; e++) {
@@ -1101,6 +1133,7 @@ SEXP c_ribbon_mesh_rasterize(SEXP s_ax, SEXP s_ay, SEXP s_bx, SEXP s_by, SEXP s_
       while (ci < nc && cuts[ci] <= xv) ci++;
       if (ci & 1) {
         double val = values[(size_t)ix * (size_t)ny + (size_t)iy];
+        if (!R_FINITE(val)) continue;
         int idx = (int)floor(val * 255.0 + 0.5) + 1;
         if (idx < 1) idx = 1;
         if (idx > 256) idx = 256;
@@ -1109,8 +1142,6 @@ SEXP c_ribbon_mesh_rasterize(SEXP s_ax, SEXP s_ay, SEXP s_bx, SEXP s_by, SEXP s_
     }
   }
 
-  free(cuts);
-  free(values);
   UNPROTECT(1);
   return ans;
 }

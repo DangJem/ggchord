@@ -268,7 +268,9 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
       next
     }
     if (!nrow(candidates) && "window_start" %in% names(instances) &&
-        is.null(between) && is.null(input$instance_id) && is.null(input$instance_id2)) {
+        is.null(between) &&
+        (is.null(input$instance_id) || is.na(input$instance_id[i])) &&
+        (is.null(input$instance_id2) || is.na(input$instance_id2[i]))) {
       omitted[i] <- "endpoint_not_displayed"
       next
     }
