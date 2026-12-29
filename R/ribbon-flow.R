@@ -197,7 +197,7 @@ GeomRibbonFlow <- ggproto("GeomRibbonFlow", ggplot2::GeomPolygon,
           along <- vx * ux + vy * uy
           perp <- abs(-vx * uy + vy * ux)
           monotonic <- all(diff(along) >= -0.02 * chord_len)
-          if (monotonic && max(perp) <= 0.35 * chord_len) {
+          if (monotonic && max(perp) <= 0.12 * chord_len) {
             n_stops <- 16L
             cols_g <- alpha(
               grDevices::colorRampPalette(endpoints, space = "Lab")(n_stops),

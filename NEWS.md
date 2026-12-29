@@ -44,13 +44,14 @@
   - Extended `label_fixed()` to support per-row vectorized `orientation`,
     `side`, `offset`, and `offset_along` while preserving full backwards
     compatibility.
-- **Toggleable Tier-2 visual strategy candidates (`ggchord.opt_*`, pending visual
-  review)**: added isolated switches for adaptive vertex density
-  (`opt_adaptive_vertices`), fast label search (`opt_fast_label_solver`),
-  relaxed convergence (`opt_relaxed_convergence`), native `grid::linearGradient()`
-  endpoint ribbons (`opt_native_gradient`), and adaptive guide pruning
-  (`opt_guide_pruning`), accelerating pETDuet-1 to 8.80s (14.0×) and 80-cut
-  plasmid maps to 1.77s (14.5×).
+- **Adopted Tier-2 visual strategy optimizations (`ggchord.opt_*`, toggleable)**:
+  adaptive vertex density (`opt_adaptive_vertices`), fast label candidate search
+  (`opt_fast_label_solver`), relaxed physical convergence
+  (`opt_relaxed_convergence`), native `grid::linearGradient()` for straight and
+  gently curved endpoint ribbons (`opt_native_gradient`, falling back to C11
+  mesh rasterization when centerline deviation exceeds `0.12 * chord_length`),
+  and adaptive guide pruning (`opt_guide_pruning`), accelerating pETDuet-1 to
+  8.80s (14.0×) and 80-cut plasmid maps to 1.77s (14.5×).
 
 ## Scientific correctness and API consistency
 
