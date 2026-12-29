@@ -1,0 +1,41 @@
+#include <R.h>
+#include <Rinternals.h>
+#include <R_ext/Rdynload.h>
+
+extern SEXP c_pack_contour_words(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                 SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_route_targets_blocked(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                    SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_route_shortest_dijkstra(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                      SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_box_pairs_overlap(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                SEXP, SEXP, SEXP);
+extern SEXP c_box_overlaps_feature(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                   SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_ribbon_mesh_rasterize(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                    SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_iupac_scan_all(SEXP, SEXP, SEXP);
+extern SEXP c_semi_global_adist(SEXP, SEXP);
+extern SEXP c_perimeter_line_hits_box(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_contour_contact(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                              SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+
+static const R_CallMethodDef CallEntries[] = {
+  {"c_pack_contour_words",      (DL_FUNC) &c_pack_contour_words,      15},
+  {"c_route_targets_blocked",   (DL_FUNC) &c_route_targets_blocked,   13},
+  {"c_route_shortest_dijkstra", (DL_FUNC) &c_route_shortest_dijkstra, 11},
+  {"c_box_pairs_overlap",       (DL_FUNC) &c_box_pairs_overlap,       21},
+  {"c_box_overlaps_feature",    (DL_FUNC) &c_box_overlaps_feature,    13},
+  {"c_ribbon_mesh_rasterize",   (DL_FUNC) &c_ribbon_mesh_rasterize,   13},
+  {"c_iupac_scan_all",          (DL_FUNC) &c_iupac_scan_all,           3},
+  {"c_semi_global_adist",       (DL_FUNC) &c_semi_global_adist,        2},
+  {"c_perimeter_line_hits_box", (DL_FUNC) &c_perimeter_line_hits_box,  8},
+  {"c_contour_contact",         (DL_FUNC) &c_contour_contact,         18},
+  {NULL, NULL, 0}
+};
+
+void R_init_ggchord(DllInfo *dll) {
+  R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
+  R_useDynamicSymbols(dll, FALSE);
+}

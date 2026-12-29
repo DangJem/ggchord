@@ -261,72 +261,25 @@ ggchord_ribbon_mesh_fill <- function(edge1,edge2,outline,colours,alpha,coord,pan
   # Outside the two sampled side edges only the true curved endpoint cap can
   # remain. Its colour is the corresponding endpoint, not screen-x colour.
   q<-colMeans(rbind(a[1,],b[1,]));s<-colMeans(rbind(tail(a,1),tail(b,1)))
-  values<-outer(yy,xx,function(y,x) as.numeric((x-s[1])^2+(y-s[2])^2 < (x-q[1])^2+(y-q[2])^2))
   t<-progress %||% seq(0,1,length.out=nrow(a))
-  trace<-function(p,v,ix,iy) {
-    if(!length(ix)||!length(iy))return()
-    det<-(p[2,2]-p[3,2])*(p[1,1]-p[3,1])+(p[3,1]-p[2,1])*(p[1,2]-p[3,2])
-    if(abs(det)<1e-16)return()
-    x<-rep(xx[ix],each=length(iy));y<-rep(yy[iy],times=length(ix))
-    w1<-((p[2,2]-p[3,2])*(x-p[3,1])+(p[3,1]-p[2,1])*(y-p[3,2]))/det
-    w2<-((p[3,2]-p[1,2])*(x-p[3,1])+(p[1,1]-p[3,1])*(y-p[3,2]))/det
-    w3<-1-w1-w2;inside<-w1>=-1e-8 & w2>=-1e-8 & w3>=-1e-8
-    at<-cbind(rep(iy,times=length(ix)),rep(ix,each=length(iy)))
-    values[at[inside,,drop=FALSE]]<<-(w1*v[1]+w2*v[2]+w3*v[3])[inside]
-  }
-  # Find the original inclusive pixel ranges for all triangle bounds at once.
-  # The triangles still overwrite pixels in precisely their original order.
-  first <- seq_len(nrow(a)-1L)
-  from <- rbind(a[first, , drop=FALSE], a[first, , drop=FALSE])
-  middle <- rbind(a[first+1L, , drop=FALSE], b[first+1L, , drop=FALSE])
-  to <- rbind(b[first+1L, , drop=FALSE], b[first, , drop=FALSE])
-  spans <- function(axis, centres) {
-    lo <- pmin(from[,axis],middle[,axis],to[,axis])
-    hi <- pmax(from[,axis],middle[,axis],to[,axis])
-    cbind(first=findInterval(lo, centres, left.open=TRUE)+1L,last=findInterval(hi,centres))
-  }
-  xspans <- spans(1L, xx); yspans <- spans(2L, yy)
-  pixels_at <- function(span, row) {
-    if (span[row,1L] > span[row,2L]) return(integer())
-    seq.int(span[row,1L],span[row,2L])
-  }
-  for(i in first) {
-    trace(rbind(a[i,],a[i+1,],b[i+1,]),c(t[i],t[i+1],t[i+1]),
-      pixels_at(xspans,i), pixels_at(yspans,i))
-    j <- i+length(first)
-    trace(rbind(a[i,],b[i+1,],b[i,]),c(t[i],t[i+1],t[i]),
-      pixels_at(xspans,j), pixels_at(yspans,j))
-  }
-  mask<-matrix(FALSE,ny,nx)
-  closed<-rbind(polygon,polygon[1,,drop=FALSE])
-  previous <- head(closed[,2],-1L); following <- tail(closed[,2],-1L)
-  lower <- findInterval(pmin(previous,following), yy, left.open=TRUE)+1L
-  upper <- findInterval(pmax(previous,following), yy, left.open=TRUE)
-  count <- pmax.int(0L, upper-lower+1L)
-  # Store only actual half-open scanline crossings, with a bounded scratch
-  # allocation for unusually tangled outlines.
-  active <- if (sum(as.double(count)) <= 5e5) {
-    edges <- rep(seq_along(count),count)
-    scanlines <- rep(lower,count)+sequence(count)-1L
-    split(edges,factor(scanlines,levels=seq_len(ny)))
-  }
-  for(j in seq_len(ny)) {
-    y<-yy[j];cross<-if (is.null(active)) which((previous>y)!=(following>y)) else active[[j]]
-    if(!length(cross))next
-    cuts<-sort(closed[cross,1]+(y-closed[cross,2])*
-      (closed[cross+1,1]-closed[cross,1])/(closed[cross+1,2]-closed[cross,2]))
-    mask[j,]<-findInterval(xx,cuts)%%2L==1L
-  }
+  idx_mat <- .Call(
+    c_ribbon_mesh_rasterize,
+    as.double(a[, 1L]), as.double(a[, 2L]),
+    as.double(b[, 1L]), as.double(b[, 2L]),
+    as.double(t),
+    as.double(polygon[, 1L]), as.double(polygon[, 2L]),
+    as.double(xx), as.double(yy),
+    as.double(q[1L]), as.double(q[2L]),
+    as.double(s[1L]), as.double(s[2L])
+  )
   ramp<-if(all(is.na(colours)))rep(NA_character_,256) else
     grDevices::colorRampPalette(colours,space='Lab')(256)
-  index<-pmax(1L,pmin(256L,round(values*255)+1L))
   opacity<-if(all(is.na(colours))) rep(0,256) else approx(seq(0,1,length.out=length(colours)),
     col2rgb(colours,alpha=TRUE)[4,]/255,xout=seq(0,1,length.out=256))$y
-  # Resolve the finite colour palette once, then look up each pixel.
-  palette <- scales::alpha(ramp, (if (is.na(alpha)) 1 else alpha) * opacity)
-  raster<-matrix(palette[index],ny,nx)
-  raster[!mask]<-NA_character_
-  grob <- grid::rasterGrob(as.raster(raster[ny:1,,drop=FALSE]),
+  # Resolve the finite colour palette once, then look up each pixel (0 -> NA).
+  palette <- c(NA_character_, scales::alpha(ramp, (if (is.na(alpha)) 1 else alpha) * opacity))
+  raster <- matrix(palette[idx_mat + 1L], ny, nx)
+  grob <- grid::rasterGrob(as.raster(raster),
     x=mean(limits[1:2]),y=mean(limits[3:4]),width=diff(limits[1:2]),height=diff(limits[3:4]),
     default.units='npc',interpolate=TRUE)
   device_dimensions <- pmax(2L,ceiling(c(diff(limits[1:2]),diff(limits[3:4]))*panel_inches*(pixels/canvas)))

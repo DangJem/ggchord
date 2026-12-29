@@ -192,25 +192,12 @@ ggchord_perimeter_rail_crossings <- function(tasks, rows, edge_x, edge_y) {
 # Clip a segment against an axis-aligned label box. Either argument may be
 # a column of placement candidates; parallel edges use the open box interior.
 ggchord_perimeter_line_hits_box <- function(x, y, dx, dy, box) {
-  limits <- function(start, delta, centre, size) {
-    low <- centre - size / 2
-    high <- centre + size / 2
-    parallel <- abs(delta) <= 1e-9
-    inside <- start > low & start < high
-    divisor <- ifelse(parallel, 1, delta)
-    a <- (low - start) / divisor
-    b <- (high - start) / divisor
-    lo <- pmin(a, b)
-    hi <- pmax(a, b)
-    lo[parallel] <- -Inf
-    hi[parallel] <- Inf
-    hi[parallel & !inside] <- -Inf
-    list(lo = lo, hi = hi)
-  }
-  horizontal <- limits(x, dx, box$target_x, box$w)
-  vertical <- limits(y, dy, box$target_y, box$h)
-  pmax(1e-5, horizontal$lo, vertical$lo) + 1e-7 <
-    pmin(1 - 1e-5, horizontal$hi, vertical$hi)
+  .Call(
+    c_perimeter_line_hits_box,
+    as.double(x), as.double(y), as.double(dx), as.double(dy),
+    as.double(box$target_x), as.double(box$target_y),
+    as.double(box$w), as.double(box$h)
+  )
 }
 
 ggchord_perimeter_pair_blocked <- function(a, b, gap) {

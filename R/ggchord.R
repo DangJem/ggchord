@@ -1,3 +1,7 @@
+#' @useDynLib ggchord, .registration = TRUE
+#' @keywords internal
+"_PACKAGE"
+
 # One S7 dispatch adapter avoids competing S3 arithmetic methods on older R.
 # The existing S3 build/print tags still identify the domain-specific stages.
 GGChordPlot <- S7::new_class("GGChordPlot", package = "ggchord",

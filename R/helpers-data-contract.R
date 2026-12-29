@@ -42,11 +42,75 @@ ggchord_source_roles <- union(ggchord_structural_fields,
 # Combine tables with different columns, supplying typed missing values.
 ggchord_rbind_fill <- function(xs, mixed_factor_fields = character()) {
   xs <- Filter(function(x) !is.null(x), xs)
-  if (length(xs) == 0) return(NULL)
-  if (length(xs) == 1) return(xs[[1]])
+  n_xs <- length(xs)
+  if (n_xs == 0L) return(NULL)
+  if (n_xs == 1L) return(xs[[1L]])
   fields <- lapply(xs, names)
   seen <- unlist(fields, use.names = FALSE)
   cols <- unique(seen)
+  # Fast columnar path for plain data.frames with default integer row names
+  # and atomic/list (non-S3, non-matrix) columns — avoids base::rbind.data.frame's
+  # quadratic row-name and per-row overhead.
+  if (is.null(names(xs)) || !any(nzchar(names(xs)))) {
+    nrows <- vapply(xs, nrow, integer(1L))
+    all_plain <- all(vapply(xs, function(d) {
+      identical(class(d), "data.frame") && length(attributes(d)) == 3L &&
+        .row_names_info(d, 1L) <= 0L
+    }, logical(1L)))
+    if (all_plain) {
+      total_n <- sum(nrows)
+      out_cols <- vector("list", length(cols))
+      names(out_cols) <- cols
+      fast_ok <- TRUE
+      for (ci in seq_along(cols)) {
+        col_name <- cols[ci]
+        col_list <- vector("list", n_xs)
+        template <- NULL
+        has_factor <- FALSE
+        has_non_plain_obj <- FALSE
+        has_list <- FALSE
+        has_mat <- FALSE
+        for (i in seq_len(n_xs)) {
+          v <- .subset2(xs[[i]], col_name)
+          if (!is.null(v)) {
+            if (is.null(template)) template <- v
+            if (is.factor(v)) has_factor <- TRUE
+            else if (is.matrix(v) || !is.null(dim(v))) has_mat <- TRUE
+            else if (is.list(v)) has_list <- TRUE
+            else if (is.object(v)) has_non_plain_obj <- TRUE
+            col_list[[i]] <- v
+          }
+        }
+        if (has_factor || has_mat || has_non_plain_obj) {
+          fast_ok <- FALSE
+          break
+        }
+        if (has_list) {
+          # Only take fast path if all present entries are lists (including I(list()))
+          all_lists <- all(vapply(col_list, function(v) is.null(v) || is.list(v), logical(1L)))
+          if (!all_lists) { fast_ok <- FALSE; break }
+          is_asis <- inherits(template, "AsIs")
+          for (i in seq_len(n_xs)) {
+            if (is.null(col_list[[i]])) col_list[[i]] <- vector("list", nrows[i])
+            else if (inherits(col_list[[i]], "AsIs")) class(col_list[[i]]) <- setdiff(class(col_list[[i]]), "AsIs")
+          }
+          combined <- unlist(col_list, recursive = FALSE, use.names = FALSE)
+          if (is_asis) combined <- I(combined)
+          out_cols[[ci]] <- combined
+        } else {
+          for (i in seq_len(n_xs)) {
+            if (is.null(col_list[[i]])) {
+              col_list[[i]] <- rep(template[NA_integer_], length.out = nrows[i])
+            }
+          }
+          out_cols[[ci]] <- unlist(col_list, recursive = FALSE, use.names = FALSE)
+        }
+      }
+      if (fast_ok) {
+        return(structure(out_cols, row.names = .set_row_names(total_n), class = "data.frame"))
+      }
+    }
+  }
   first_table <- rep(seq_along(xs), lengths(fields))[match(cols, seen)]
   sources <- xs
   xs <- Map(function(d, present) {
@@ -60,13 +124,10 @@ ggchord_rbind_fill <- function(xs, mixed_factor_fields = character()) {
     })
     names(fill) <- miss
     if (plain) {
-      # Assemble the underlying columns once. Preserve explicit row names and
-      # typed columns, including list, matrix, and date columns.
       columns <- as.list(d)
       columns[miss] <- fill
       return(structure(columns[cols], row.names = .row_names_info(d, 0L), class = "data.frame"))
     }
-    # Allow subclasses to run their own assignment and selection methods.
     for (m in miss) d[[m]] <- fill[[m]]
     d[, cols, drop = FALSE]
   }, xs, fields)
@@ -76,8 +137,6 @@ ggchord_rbind_fill <- function(xs, mixed_factor_fields = character()) {
       for (i in seq_along(xs)) xs[[i]][[field]] <- as.character(values[[i]])
     }
   }
-  # Panel and layer IDs can also be formal arguments of rbind.data.frame.
-  # Keep ordinary row-name prefixes, but never pass an ID as a control.
   if (!is.null(names(xs))) {
     controls <- names(formals(base::rbind.data.frame))
     names(xs)[names(xs) %in% controls] <- ""

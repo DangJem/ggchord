@@ -69,16 +69,16 @@ ggchord_render_text_cache <- function() {
   cache
 }
 
-# Device text in inches does not depend on the panel's native range. Reuse
-# only during one render on its original device, in the root viewport. Every
-# measurement below supplies its own size, face, family and line height.
+# Device text in inches does not depend on the panel's native range or
+# viewport size; only the active device and inherited gpar("cex") affect
+# convertWidth/Height("inches"), and both are part of the cache key.
 ggchord_measure_inches <- function(text, size, family, face, lineheight, kind,
     measure, extra = NULL) {
   n <- length(text)
   direct <- function() vapply(seq_len(n), measure, numeric(2L))
   cache <- .ggchord_render_state$text_metrics
   if (!n || is.null(cache) || !identical(dev.cur(), cache$device) ||
-      !is.null(grid::current.vpPath()) || !is.character(text) || is.object(text) ||
+      !is.character(text) || is.object(text) ||
       (!is.null(extra) && (!is.character(extra) || is.object(extra))) ||
       is.object(family) || is.object(face) || is.object(size) || is.object(lineheight))
     return(direct())

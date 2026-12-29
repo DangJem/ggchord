@@ -726,36 +726,27 @@ ggchord_oriented_box_overlaps <- function(candidate, other, tol = 1e-7, i = 1L) 
 # A scalar i compares one glyph with several others. Equally long i and j
 # compare corresponding pairs directly without copying data-frame columns.
 ggchord_box_pairs_overlap <- function(candidate, other, i, j, tol = 1e-7) {
-  possible <- candidate$xmin[i] < other$xmax[j] - tol &
-    candidate$xmax[i] > other$xmin[j] + tol &
-    candidate$ymin[i] < other$ymax[j] - tol &
-    candidate$ymax[i] > other$ymin[j] + tol
-  out <- rep(FALSE, length(j))
-  keep <- which(possible)
-  if (!length(keep)) return(out)
-  if (length(i) > 1L) i <- i[keep]
-  j <- j[keep]
-  angle <- candidate$angle[i] %||% 0
-  other_angle <- other$angle[j] %||% 0
-  ca <- cos(angle); sa <- sin(angle)
-  cb <- cos(other_angle); sb <- sin(other_angle)
-  x <- other$cx[j] - candidate$cx[i]
-  y <- other$cy[j] - candidate$cy[i]
-  aw <- (candidate$ow[i] %||% candidate$bw[i]) / 2
-  ah <- (candidate$oh[i] %||% candidate$bh[i]) / 2
-  bw <- (other$ow[j] %||% other$bw[j]) / 2
-  bh <- (other$oh[j] %||% other$bh[j]) / 2
-  # Project both rectangles on all four local axes. Keep the same dot
-  # products (including the squared unit lengths) and boundary tolerance.
-  ac <- ca * ca + sa * sa
-  bc <- cb * cb + sb * sb
-  parallel <- abs(ca * cb + sa * sb)
-  perpendicular <- abs(sa * cb - ca * sb)
-  out[keep] <- abs(x * ca + y * sa) < aw * ac + bw * parallel + bh * perpendicular - tol &
-    abs(-x * sa + y * ca) < ah * ac + bw * perpendicular + bh * parallel - tol &
-    abs(x * cb + y * sb) < aw * parallel + ah * perpendicular + bw * bc - tol &
-    abs(-x * sb + y * cb) < aw * perpendicular + ah * parallel + bh * bc - tol
-  out
+  nj <- length(j)
+  if (!nj || !length(i)) return(logical(nj))
+  if (length(i) != 1L && length(i) != nj) i <- rep_len(i, nj)
+  cang <- candidate$angle; if (is.null(cang)) cang <- numeric(nrow(candidate))
+  oang <- other$angle;     if (is.null(oang)) oang <- numeric(nrow(other))
+  cow <- candidate$ow %||% candidate$bw
+  coh <- candidate$oh %||% candidate$bh
+  oow <- other$ow %||% other$bw
+  ooh <- other$oh %||% other$bh
+  .Call(
+    c_box_pairs_overlap,
+    as.double(candidate$xmin), as.double(candidate$xmax),
+    as.double(candidate$ymin), as.double(candidate$ymax),
+    as.double(candidate$cx), as.double(candidate$cy),
+    as.double(cang), as.double(cow), as.double(coh),
+    as.double(other$xmin), as.double(other$xmax),
+    as.double(other$ymin), as.double(other$ymax),
+    as.double(other$cx), as.double(other$cy),
+    as.double(oang), as.double(oow), as.double(ooh),
+    as.integer(i), as.integer(j), as.double(tol)
+  )
 }
 
 ggchord_point_in_polygon <- function(x, y, polygon) {
@@ -797,45 +788,16 @@ ggchord_segment_intersects <- function(a, b, c, d, tol = 1e-10) {
 
 ggchord_box_overlaps_feature <- function(box, polygon, tol = .004, bounds_checked = FALSE) {
   if (nrow(polygon) < 3L) return(FALSE)
-  if (!bounds_checked && (box$xmax[1] < min(polygon$x) - tol ||
-      box$xmin[1] > max(polygon$x) + tol ||
-      box$ymax[1] < min(polygon$y) - tol ||
-      box$ymin[1] > max(polygon$y) + tol)) return(FALSE)
-  # Dense contours frequently have a vertex inside the label. Check that
-  # inexpensive sufficient condition before ray casting or testing edges.
-  dx <- polygon$x - box$cx[1L]
-  dy <- polygon$y - box$cy[1L]
-  ca <- cos(box$angle[1L]); sa <- sin(box$angle[1L])
-  local_x <- dx * ca + dy * sa
-  local_y <- -dx * sa + dy * ca
-  if (any(abs(local_x) <= box$ow[1L] / 2 + tol &
-      abs(local_y) <= box$oh[1L] / 2 + tol)) return(TRUE)
-  corners <- ggchord_box_corners(box)
-  if (any(vapply(seq_len(nrow(corners)), function(i) {
-    ggchord_point_in_polygon(corners[i, 1], corners[i, 2], polygon)
-  }, logical(1)))) return(TRUE)
-  if (ggchord_point_in_polygon(box$cx[1], box$cy[1], polygon)) return(TRUE)
-  closed_corners <- rbind(corners, corners[1L, , drop = FALSE])
-  # Test one box edge against all polygon edges using the same intersection
-  # parameters and tolerance as ggchord_segment_intersects().
-  px <- polygon$x
-  py <- polygon$y
-  following <- c(seq.int(2L, length(px)), 1L)
-  edge_x <- px[following] - px
-  edge_y <- py[following] - py
-  for (i in seq_len(nrow(closed_corners) - 1L)) {
-    start <- closed_corners[i, ]
-    step <- closed_corners[i + 1L, ] - start
-    denominator <- step[1] * edge_y - step[2] * edge_x
-    use <- which(abs(denominator) > tol)
-    dx <- px[use] - start[1]
-    dy <- py[use] - start[2]
-    along_box <- (dx * edge_y[use] - dy * edge_x[use]) / denominator[use]
-    along_polygon <- (dx * step[2] - dy * step[1]) / denominator[use]
-    if (any(along_box >= -tol & along_box <= 1 + tol &
-            along_polygon >= -tol & along_polygon <= 1 + tol)) return(TRUE)
-  }
-  FALSE
+  .Call(
+    c_box_overlaps_feature,
+    as.double(box$xmin[1L]), as.double(box$xmax[1L]),
+    as.double(box$ymin[1L]), as.double(box$ymax[1L]),
+    as.double(box$cx[1L]), as.double(box$cy[1L]),
+    as.double(box$angle[1L] %||% 0),
+    as.double(box$ow[1L]), as.double(box$oh[1L]),
+    as.double(polygon$x), as.double(polygon$y),
+    as.double(tol), isTRUE(bounds_checked)
+  )
 }
 
 ggchord_label_hits_features <- function(box, polygons, source_row = NA_integer_,

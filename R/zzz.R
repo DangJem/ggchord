@@ -79,9 +79,18 @@ ggchord_rethrow <- function(error) {
 
 # Preserve base partial matching and the choices from the caller's formals.
 ggchord_match_arg <- function(arg, choices) {
-  if (missing(choices)) {
+  if (!missing(choices)) {
+    if (is.character(arg) && length(arg) == 1L && !is.na(arg) &&
+        match(arg, choices, nomatch = 0L) > 0L) {
+      return(arg)
+    }
+  } else {
     default <- formals(sys.function(sys.parent()))[[as.character(substitute(arg))]]
     choices <- eval(default, parent.frame())
+    if (is.character(arg) && length(arg) == 1L && !is.na(arg) &&
+        match(arg, choices, nomatch = 0L) > 0L) {
+      return(arg)
+    }
   }
   force(arg)
   force(choices)

@@ -1,17 +1,14 @@
 # Distance is measured in the output device. Each candidate owns both the
 # last segment and its complete measured horizontal word or painted frame.
 ggchord_contour_contact <- function(a, b, padding = .60, clearance = .16) {
-  hits <- function(ax, ay, x, y, b) {
-    box <- list(
-      target_x = (b$xmin + b$xmax) / 2, target_y = (b$ymin + b$ymax) / 2,
-      w = b$xmax - b$xmin + 2 * clearance, h = b$ymax - b$ymin + 2 * clearance
-    )
-    ggchord_perimeter_line_hits_box(ax, ay, x - ax, y - ay, box)
-  }
-  boxes <- a$xmin < b$xmax + padding & a$xmax > b$xmin - padding &
-    a$ymin < b$ymax + padding & a$ymax > b$ymin - padding
-  2L * boxes + ggchord_segments_cross(a$bx, a$by, a$ex, a$ey, b$bx, b$by, b$ex, b$ey, tol = 1e-7) +
-    hits(a$bx, a$by, a$ex, a$ey, b) + hits(b$bx, b$by, b$ex, b$ey, a)
+  .Call(
+    c_contour_contact,
+    as.double(a$bx), as.double(a$by), as.double(a$ex), as.double(a$ey),
+    as.double(a$xmin), as.double(a$xmax), as.double(a$ymin), as.double(a$ymax),
+    as.double(b$bx), as.double(b$by), as.double(b$ex), as.double(b$ey),
+    as.double(b$xmin), as.double(b$xmax), as.double(b$ymin), as.double(b$ymax),
+    as.double(padding), as.double(clearance)
+  )
 }
 
 ggchord_contour_slots <- function(i, marks, boxes, fixed, stems, radius, stem,
@@ -118,124 +115,43 @@ ggchord_contour_slots <- function(i, marks, boxes, fixed, stems, radius, stem,
 }
 
 ggchord_pack_contour_words <- function(options, marks, compact = FALSE) {
-  # If extra visual clearance prevents a solution, keep the ordered target
-  # and retry with the minimum physical clearance between actual words.
-  contact <- if (compact) function(a, b) ggchord_contour_contact(a, b, .22, 0) else ggchord_contour_contact
   n <- length(options)
-  chosen <- vapply(seq_len(n), function(i) {
-    which.min((options[[i]]$ex - marks$ex[i])^2 +
-      (options[[i]]$ey - marks$ey[i])^2)
-  }, integer(1))
-  placed <- do.call(rbind, Map(function(d, j) d[j, , drop = FALSE], options, chosen))
-  collisions <- function(i, trial, omitted = i) {
-    other <- setdiff(seq_len(n), omitted)
-    if (!length(other)) {
-      return(integer(nrow(trial)))
-    }
-    ax <- c(min(trial$bx, trial$xmin, trial$ex), max(trial$bx, trial$xmax, trial$ex))
-    ay <- c(min(trial$by, trial$ymin, trial$ey), max(trial$by, trial$ymax, trial$ey))
-    b <- placed[other, , drop = FALSE]
-    keep <- pmin(b$bx, b$xmin, b$ex) < ax[2L] + .61 & pmax(b$bx, b$xmax, b$ex) > ax[1L] - .61 &
-      pmin(b$by, b$ymin, b$ey) < ay[2L] + .61 & pmax(b$by, b$ymax, b$ey) > ay[1L] - .61
-    b <- b[keep, , drop = FALSE]
-    if (!nrow(b)) {
-      return(integer(nrow(trial)))
-    }
-    risk <- contact(
-      trial[rep(seq_len(nrow(trial)), each = nrow(b)), ],
-      b[rep(seq_len(nrow(b)), nrow(trial)), ]
-    )
-    colSums(matrix(risk, nrow = nrow(b)))
+  if (!n) return(data.frame())
+  counts <- vapply(options, nrow, integer(1L))
+  offsets <- c(0L, cumsum(counts))
+  total <- offsets[n + 1L]
+  bx <- numeric(total); by <- numeric(total)
+  ex <- numeric(total); ey <- numeric(total)
+  xmin <- numeric(total); xmax <- numeric(total)
+  ymin <- numeric(total); ymax <- numeric(total)
+  cost <- numeric(total)
+  for (i in seq_len(n)) {
+    cnt <- counts[i]
+    if (!cnt) next
+    idx <- (offsets[i] + 1L):offsets[i + 1L]
+    d <- options[[i]]
+    bx[idx] <- d$bx; by[idx] <- d$by
+    ex[idx] <- d$ex; ey[idx] <- d$ey
+    xmin[idx] <- d$xmin; xmax[idx] <- d$xmax
+    ymin[idx] <- d$ymin; ymax[idx] <- d$ymax
+    cost[idx] <- d$cost
   }
-  option_counts <- vapply(options, nrow, integer(1))
-  faults <- function() vapply(seq_len(n), function(i) collisions(i, placed[i, , drop = FALSE]), numeric(1))
-  for (pass in seq_len(5L)) {
-    changed <- FALSE
-    visit <- if (pass <= 3L) order(-faults(), option_counts) else if (pass %% 2L == 0L) seq_len(n) else rev(seq_len(n))
-    for (i in visit) {
-      d <- options[[i]]
-      j <- which.min(10000 * collisions(i, d) + d$cost)
-      if (chosen[i] == j) next
-      placed[i, ] <- d[j, ]
-      chosen[i] <- j
-      changed <- TRUE
-    }
-    if (!changed) break
-  }
-  # When none of the individual words can move, vacate their neighbouring
-  # slots together and fill the tightest available one first.
-  for (size in c(5L, 8L, 12L, 18L)) {
-    bad <- which(faults() > 0)
-    if (!length(bad)) break
-    for (i in bad) {
-      hit <- contact(placed[i, ], placed) > 0
-      hit[i] <- FALSE
-      if (!any(hit)) next
-      distance <- abs(atan2(marks$ux[i] * marks$uy - marks$uy[i] * marks$ux, marks$ux[i] * marks$ux + marks$uy[i] * marks$uy))
-      group <- unique(c(utils::head(order(distance), size), which(hit)))
-      open <- lapply(group, function(k) {
-        d <- options[[k]]
-        at <- which(collisions(k, d, group) == 0L & d$cost < 10000)
-        at[order(d$cost[at])]
-      })
-      if (any(lengths(open) == 0L)) next
-      tried <- 0L
-      fit <- function(open, available, picks) {
-        if (!length(available)) {
-          return(picks)
-        }
-        if (tried >= 1500L) {
-          return(NULL)
-        }
-        j <- available[which.min(lengths(open)[available])]
-        rest <- setdiff(available, j)
-        for (v in open[[j]]) {
-          tried <<- tried + 1L
-          filtered <- open
-          for (k in rest) {
-            at <- open[[k]]
-            allowed <- contact(
-              options[[group[j]]][v, , drop = FALSE],
-              options[[group[k]]][at, , drop = FALSE]
-            ) == 0L
-            filtered[[k]] <- at[allowed]
-            if (!any(allowed)) break
-          }
-          if (all(lengths(filtered)[rest] > 0L)) {
-            picks[j] <- v
-            result <- fit(filtered, rest, picks)
-            if (length(result)) {
-              return(result)
-            }
-          }
-          if (tried >= 1500L) break
-        }
-        NULL
-      }
-      answer <- fit(open, seq_along(group), integer(length(group)))
-      if (length(answer)) {
-        for (j in seq_along(group)) {
-          k <- group[j]
-          placed[k, ] <- options[[k]][answer[j], ]
-          chosen[k] <- answer[j]
-        }
-      }
-    }
-  }
-  if (!compact && any(faults() > 0)) {
-    alternative <- ggchord_pack_contour_words(options, marks, compact = TRUE)
-    actual <- function(d) {
-      sum(vapply(seq_len(n), function(i) {
-        other <- seq_len(i - 1L)
-        if (!length(other)) {
-          return(0)
-        }
-        sum(ggchord_contour_contact(d[i, ], d[other, , drop = FALSE], 0, 0))
-      }, numeric(1)))
-    }
-    if (actual(alternative) < actual(placed)) placed <- alternative
-  }
-  placed
+  chosen <- .Call(
+    c_pack_contour_words,
+    as.integer(offsets),
+    as.double(bx), as.double(by), as.double(ex), as.double(ey),
+    as.double(xmin), as.double(xmax), as.double(ymin), as.double(ymax),
+    as.double(cost),
+    as.double(marks$ex), as.double(marks$ey),
+    as.double(marks$ux), as.double(marks$uy),
+    isTRUE(compact)
+  )
+  sel <- offsets[seq_len(n)] + chosen
+  list2DF(list(
+    bx = bx[sel], by = by[sel], ex = ex[sel], ey = ey[sel],
+    xmin = xmin[sel], xmax = xmax[sel], ymin = ymin[sel], ymax = ymax[sel],
+    cost = cost[sel]
+  ))
 }
 
 ggchord_space_contour_leaders <- function(registry, layout) {

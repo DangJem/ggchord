@@ -22,7 +22,7 @@ Encoding: UTF-8
 LazyData: true
 URL: https://github.com/DangJem/ggchord, https://dangjem.github.io/ggchord/
 BugReports: https://github.com/DangJem/ggchord/issues
-NeedsCompilation: no
+NeedsCompilation: yes
 Config/roxygen2/version: 8.0.0
 Roxygen: list(markdown = TRUE)
 Config/Needs/website: pkgdown, jsonlite, pkgload, rmarkdown, yaml, xml2,
