@@ -23,6 +23,8 @@ ggchord_track_points <- function(d, p, layout, at_value, heights) {
 
 ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows) {
   pieces <- list(); group <- 0L
+  geom <- p$native_geom
+  batch_polygons <- geom %in% c("bar", "col", "rect", "tile") && length(draw_rows) > 1L
   map_value <- function(x) ggchord_track_fraction(sc, suppressWarnings(sc$transform(x)))
   add <- function(pos, value, rows, component) {
     if (!length(pos)) return()
@@ -35,7 +37,9 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       if (p$bounds == "error") ggchord_stop("Track source geometry outside sequence boundaries; set bounds='clip' or adjust width")
       pos <- pmax(0, pmin(pos, len))
     }
-    xy <- at_value(pos, acc, mapped)
+    # Keep mapping and bounds validation per polygon, including user scale
+    # callbacks. Project independent polygons together on their backbone.
+    xy <- if (batch_polygons) cbind(pos, mapped) else at_value(pos, acc, mapped)
     group <<- group + 1L
     pieces[[length(pieces) + 1L]] <<- data.frame(x = xy[, 1], y = xy[, 2],
       group = group, source_row = rep_len(rows, length(pos)), seq_id = acc,
@@ -47,16 +51,18 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
     if (length(x) < 2L) return(list(x = x, y = y, rows = rows))
     transform <- sc$get_transformation()
     y <- transform$transform(y)
-    xx <- yy <- numeric(); rr <- integer()
+    n <- if (isTRUE(layout$collinear)) 2L else 16L
+    size <- as.double(length(x) - 1L) * n
+    xx <- yy <- numeric(size)
+    rr <- integer(size)
     for (i in seq_len(length(x) - 1L)) {
-      n <- if (isTRUE(layout$collinear)) 2L else 16L
-      xx <- c(xx, seq(x[i], x[i+1L], length.out = n))
-      yy <- c(yy, seq(y[i], y[i+1L], length.out = n))
-      rr <- c(rr, rep(rows[i], n-1L), rows[i+1L])
+      at <- seq.int((as.double(i) - 1) * n + 1, length.out = n)
+      xx[at] <- seq(x[i], x[i+1L], length.out = n)
+      yy[at] <- seq(y[i], y[i+1L], length.out = n)
+      rr[at] <- c(rep(rows[i], n-1L), rows[i+1L])
     }
     list(x = xx, y = transform$inverse(yy), rows = rr)
   }
-  geom <- p$native_geom
   if (geom %in% c("line", "path", "step", "area", "ribbon")) {
     band <- geom %in% c("area", "ribbon")
     # Summary statistics can return a valid centre and missing interval
@@ -123,5 +129,14 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       }
     }
   }
-  if (length(pieces)) ggchord_rbind_fill(pieces) else ggchord_empty_track_geometry()
+  if (!length(pieces)) return(ggchord_empty_track_geometry())
+  result <- ggchord_rbind_fill(pieces)
+  if (batch_polygons) {
+    for (rows in split(seq_len(nrow(result)), result$seq_id)) {
+      xy <- at_value(result$x[rows], result$seq_id[rows[1L]], result$y[rows])
+      result$x[rows] <- xy[, 1L]
+      result$y[rows] <- xy[, 2L]
+    }
+  }
+  result
 }

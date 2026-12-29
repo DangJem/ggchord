@@ -134,22 +134,23 @@ ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions
   if (any(lengths(candidates)==0L)) return(list(built=built,report=list(status="unmeasurable_guide")))
   # Keep all finalist drawing hooks for guides that supply their own layout.
   native_guides <- all(vapply(candidates, function(items) items[[1L]]$known, logical(1)))
-  # The same candidate can occupy a side alone in many joint layouts.
-  # Its packaged size is specific to this theme, viewport and search.
-  single_sizes <- if (native_guides && length(guides) > 1L)
-    lapply(candidates, function(items) vector("list", length(items)))
+  # The same ordered candidates can occupy a side in many joint layouts.
+  # Their packaged size is specific to this theme, viewport and search.
+  side_sizes <- if (native_guides && length(guides) > 1L)
+    new.env(parent = emptyenv())
   score <- function(choices, index) {
     sizes <- matrix(0,4,2,dimnames=list(c("left","right","top","bottom"),c("width","height")))
     sides <- vapply(choices, `[[`, character(1), "position")
     for (side in rownames(sizes)) {
       rows <- which(sides == side)
       if (!length(rows)) next
-      single <- length(rows) == 1L && !is.null(single_sizes)
-      size <- if (single) single_sizes[[rows]][[index[rows]]]
+      key <- if (!is.null(side_sizes)) paste(side,
+        paste(rows, index[rows], sep = ":", collapse = "/"), sep = "/")
+      size <- if (!is.null(key)) side_sizes[[key]]
       if (is.null(size)) {
         size <- ggchord_guide_size(collection$package_box(
           lapply(choices[rows], `[[`, "grob"), side, theme))
-        if (single) single_sizes[[rows]][[index[rows]]] <<- size
+        if (!is.null(key)) side_sizes[[key]] <- size
       }
       sizes[side, ] <- size
     }

@@ -367,6 +367,13 @@
   obstacle updates after track placement. Reuse label-to-source matches
   across physical refinement when both source tables and matching rules
   are identical.
+- Preallocate interpolated track paths and their source-row indices, removing
+  repeated vector growth. Project independent track columns and rectangles in
+  batches per reference while retaining per-polygon scale evaluation.
+- Resolve the endpoint ribbon colour and opacity palette once per raster,
+  then look up the colour of each pixel.
+- Reuse the measured size of identical ordered guide combinations on the
+  same side during adaptive guide layout.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 

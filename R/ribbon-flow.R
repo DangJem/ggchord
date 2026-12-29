@@ -293,7 +293,9 @@ ggchord_ribbon_mesh_fill <- function(edge1,edge2,outline,colours,alpha,coord,pan
   index<-pmax(1L,pmin(256L,round(values*255)+1L))
   opacity<-if(all(is.na(colours))) rep(0,256) else approx(seq(0,1,length.out=length(colours)),
     col2rgb(colours,alpha=TRUE)[4,]/255,xout=seq(0,1,length.out=256))$y
-  raster<-matrix(scales::alpha(ramp[index],(if(is.na(alpha))1 else alpha)*opacity[index]),ny,nx)
+  # Resolve the finite colour palette once, then look up each pixel.
+  palette <- scales::alpha(ramp, (if (is.na(alpha)) 1 else alpha) * opacity)
+  raster<-matrix(palette[index],ny,nx)
   raster[!mask]<-NA_character_
   grob <- grid::rasterGrob(as.raster(raster[ny:1,,drop=FALSE]),
     x=mean(limits[1:2]),y=mean(limits[3:4]),width=diff(limits[1:2]),height=diff(limits[3:4]),
