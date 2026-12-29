@@ -53,6 +53,26 @@ generate_curvature_path <- function(start_angle, end_angle, radius, curvature, n
 #' @keywords internal
 #' @noRd
 bezier_pts <- function(p0, p3, c1, c2, n = 100) {
+  if (n > 2L && ggchord_opt("opt_adaptive_vertices", TRUE)) {
+    dx <- p3[1L] - p0[1L]; dy <- p3[2L] - p0[2L]
+    chord <- sqrt(dx * dx + dy * dy)
+    # Maximum deviation of cubic control points from the straight 1/3, 2/3 chord stations
+    l1x <- p0[1L] + dx / 3; l1y <- p0[2L] + dy / 3
+    l2x <- p0[1L] + 2 * dx / 3; l2y <- p0[2L] + 2 * dy / 3
+    dev <- max(
+      sqrt((c1[1L] - l1x)^2 + (c1[2L] - l1y)^2),
+      sqrt((c2[1L] - l2x)^2 + (c2[2L] - l2y)^2)
+    )
+    if (is.finite(chord) && is.finite(dev)) {
+      if (dev <= 1e-6 * max(1, chord)) {
+        n <- 2L
+      } else if (n > 16L) {
+        rel <- dev / max(chord, 1e-9)
+        target_n <- if (rel < 0.08) 16L else if (rel < 0.25) 24L else 32L
+        n <- min(as.integer(n), target_n)
+      }
+    }
+  }
   t <- seq(0, 1, length.out = n)
   bx <- (1 - t)^3*p0[1] + 3*(1 - t)^2*t*c1[1] + 3*(1 - t)*t^2*c2[1] + t^3*p3[1]
   by <- (1 - t)^3*p0[2] + 3*(1 - t)^2*t*c1[2] + 3*(1 - t)*t^2*c2[2] + t^3*p3[2]

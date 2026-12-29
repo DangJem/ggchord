@@ -322,15 +322,17 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       # Match the ordinary bounded inward search; explicit inward-only
       # requests may use the rest of the available disk.
       allowed <- allowed & (delta >= 0 | -delta <= ggchord_label_inner_depth(r, radius))
-      rings <- head(shared[allowed], 8L)
+      fast_lbl <- ggchord_opt("opt_fast_label_solver", TRUE)
+      rings <- head(shared[allowed], if (fast_lbl) 6L else 8L)
       width <- samples[[as.character(i)]]$w
-      shifts <- if (same_pitch) c(0, -.25, .25, -.44, .44) * width else
+      shifts <- if (same_pitch) c(0, -.25, .25, -.44, .44) * width else if (fast_lbl)
+        c(0, -.18, .18, -.38, .38) * width else
         c(0, -.12, .12, -.25, .25, -.44, .44) * width
       if (!same_pitch && (abs(initial$angle) * initial$radius > 4 * mm || initial$crossing)) {
         # A checked seed with a legibility defect benefits from a second
         # set of rows between the shared pitch positions.
         mid <- head(rings, -1L) - diff(-rings) / 2
-        rings <- c(rings, head(mid, 3L))
+        rings <- c(rings, head(mid, if (fast_lbl) 2L else 3L))
         if (width > 24 * mm) shifts <- c(shifts, c(-.05, .05) * width)
       }
       bends <- !same_pitch && (length(group) >= 3L || repair)
@@ -343,9 +345,9 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
           bounds <- c(max(resources$center_radius * mm, radius - 28 * mm), inner[j])
         half <- heights[j] / 2 + .12 * mm
         if (diff(bounds) > 2 * half)
-          rings <- unique(c(rings, seq(bounds[2L] - half, bounds[1L] + half, by = -.9 * mm)))
+          rings <- unique(c(rings, seq(bounds[2L] - half, bounds[1L] + half, by = if (fast_lbl) -1.3 * mm else -.9 * mm)))
         span <- min(24 * mm, 1.5 * width)
-        shifts <- unique(c(shifts, seq(-span, span, length.out = 35L)))
+        shifts <- unique(c(shifts, seq(-span, span, length.out = if (fast_lbl) 19L else 35L)))
       }
       positions <- expand.grid(radius = rings, shift = shifts)
       if (clear_corridor) {
@@ -453,9 +455,10 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       if (!is.null(solution)) choices[group] <- solution
       next
     }
+    beam_w <- if (ggchord_opt("opt_fast_label_solver", TRUE)) 20L else 48L
     pair_cache <- new.env(parent = emptyenv())
     improved <- ggchord_choose_circular_callouts(options, anchors,
-      beam_width = 48L, ordered = TRUE, crossing_cost = crossing_cost, pair_cache = pair_cache)
+      beam_width = beam_w, ordered = TRUE, crossing_cost = crossing_cost, pair_cache = pair_cache)
     selected <- improved %||% rep(1L, length(group))
     selection <- Map(function(pool, i) pool[[i]], options, selected)
     needs_fallback <- vapply(seq_along(group), function(j) {
@@ -503,7 +506,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         added <- TRUE
       }
       if (added) improved <- ggchord_choose_circular_callouts(options, anchors,
-        beam_width = 48L, ordered = TRUE, crossing_cost = crossing_cost, pair_cache = pair_cache)
+        beam_width = beam_w, ordered = TRUE, crossing_cost = crossing_cost, pair_cache = pair_cache)
     }
     if (!is.null(improved)) choices[group] <- Map(function(pool, i) pool[[i]]$candidate, options, improved)
   }

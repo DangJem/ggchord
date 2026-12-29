@@ -1320,7 +1320,11 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
       best <- NULL
       feasible <- 0L
       prefer_radial <- region == "inside" && renderer == "arc" && request$leader == "auto"
-      route_budget <- if (match(region, request$regions) < length(request$regions)) 8L else 24L
+      route_budget <- if (ggchord_opt("opt_fast_label_solver", TRUE)) {
+        if (match(region, request$regions) < length(request$regions)) 5L else 12L
+      } else {
+        if (match(region, request$regions) < length(request$regions)) 8L else 24L
+      }
       valid <- !is.na(slots$x) & !is.na(slots$y) & !is.na(slots$just) &
         !is.na(slots$vjust) & !is.na(slots$arrangement)
       # Straight text has a constant angle within a variant. Prepare its

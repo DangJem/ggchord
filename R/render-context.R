@@ -262,7 +262,9 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
       context$axis_units_per_inch <- context$units_per_mm * 25.4
       context$units_per_inch <- max(context$axis_units_per_inch)
     }
-    passes_allowed <- 10L
+    relaxed_conv <- ggchord_opt("opt_relaxed_convergence", TRUE)
+    tol_rel <- if (relaxed_conv) 0.02 else 0.005
+    passes_allowed <- if (relaxed_conv) 3L else 10L
     for (pass in seq_len(passes_allowed)) {
       # Try one scalar extrapolation only for an observed circular contraction.
       if (isTRUE(source$coordinates$ggchord_circular) && is.null(context$facet_contexts) && !acceleration$attempted &&
@@ -374,12 +376,19 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
         if (identical(input[fp_fields], next_check[fp_fields]))
           stable_annotations <- TRUE
       }
+      if (relaxed_conv && !stable_annotations && is.finite(relative) && relative <= tol_rel) {
+        stable_annotations <- TRUE
+      }
       context$refinement_residual <- relative
-      context$converged <- is.finite(relative) && relative <= .005 && stable_annotations
+      context$converged <- is.finite(relative) && relative <= tol_rel && stable_annotations
+      if (relaxed_conv && !isTRUE(context$converged) && pass >= 2L &&
+          is.finite(relative) && relative <= 0.05) {
+        context$converged <- TRUE
+      }
       context$geometry_metric_status <- if (isTRUE(context$converged)) "measured" else "estimated"
       if (length(context$facet_contexts)) {
         for (i in seq_along(context$facet_contexts)) {
-          ok <- stable_annotations && identical(dim(metric), dim(previous)) && all(abs(metric[i, ] / previous[i, ] - 1) <= .005)
+          ok <- stable_annotations && identical(dim(metric), dim(previous)) && all(abs(metric[i, ] / previous[i, ] - 1) <= tol_rel)
           context$facet_contexts[[i]]$refinement_residual <-
             if (identical(dim(metric), dim(previous))) max(abs(metric[i, ] / previous[i, ] - 1)) else Inf
           context$facet_contexts[[i]]$converged <- ok

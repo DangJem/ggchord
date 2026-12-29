@@ -89,16 +89,25 @@ ggchord_guide_candidates <- function(guide, params, theme, source) {
     if (position %in% c("top","bottom")) "horizontal" else "vertical"
   known <- class(guide)[1] %in% c("GuideLegend", "GuideColourbar", "GuideColoursteps")
   discrete <- inherits(guide,"GuideLegend") && !inherits(guide,"GuideColourbar")
+  prune_guides <- ggchord_opt("opt_guide_pruning", TRUE)
   positions <- if (!known || !is.null(locks$position) || position == "inside") position else
     unique(c(position,"right","bottom","left","top"))
-  columns <- if (!known || !discrete || !is.null(locks$nrow) || !is.null(locks$ncol)) list(params$ncol) else
-    c(list(params$ncol), as.list(setdiff(unique(c(seq_len(min(8L,nrow(params$key))),
-      ceiling(nrow(params$key)/seq_len(min(8L,nrow(params$key)))))), params$ncol %||% integer())))
+  n_keys <- if (discrete) nrow(params$key) else 0L
+  columns <- if (!known || !discrete || !is.null(locks$nrow) || !is.null(locks$ncol)) {
+    list(params$ncol)
+  } else if (prune_guides && n_keys > 4L) {
+    cand_cols <- unique(c(1L, 2L, as.integer(ceiling(n_keys / 2L)), min(8L, n_keys)))
+    c(list(params$ncol), as.list(setdiff(cand_cols, params$ncol %||% integer())))
+  } else {
+    c(list(params$ncol), as.list(setdiff(unique(c(seq_len(min(8L, n_keys)),
+      ceiling(n_keys / seq_len(min(8L, n_keys))))), params$ncol %||% integer())))
+  }
   candidates <- list()
   draw_candidate <- ggchord_guide_candidate_drawer(guide, params, theme)
   for (where in positions) {
-    directions <- if (!known || !is.null(locks$direction)) direction else
-      unique(c(if(where %in% c("top","bottom")) "horizontal" else "vertical", direction))
+    natural_dir <- if (where %in% c("top", "bottom")) "horizontal" else "vertical"
+    directions <- if (!known || !is.null(locks$direction)) direction else if (prune_guides && where != position)
+      natural_dir else unique(c(natural_dir, direction))
     for (orientation in directions) for (column in columns) {
       p <- params
       p$position <- where; p$direction <- orientation
@@ -244,6 +253,7 @@ ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions
       !is.null(candidate_cache$beam)) {
     candidate_cache$beam
   } else {
+    beam_k <- if (ggchord_opt("opt_guide_pruning", TRUE)) 8L else 16L
     b <- list(list(choices=list(),index=integer(),score=0))
     for (i in seq_along(candidates)) {
       next_beam <- list()
@@ -254,7 +264,7 @@ ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions
         next_beam[[length(next_beam)+1L]] <- list(choices=chosen,index=index,score=evaluation$score)
       }
       ordering <- order(vapply(next_beam,`[[`,numeric(1),"score"))
-      b <- next_beam[head(ordering,16L)]
+      b <- next_beam[head(ordering, beam_k)]
     }
     if (!is.null(candidate_cache) && is.null(evaluate)) {
       candidate_cache$beam <- b
@@ -266,7 +276,8 @@ ggchord_guide_joint_layout <- function(built, source, evaluate = NULL, positions
     side_sizes <- candidate_cache$side_sizes
   }
   winner <- NULL
-  for (state in head(beam, 4L)) {
+  finalist_k <- if (ggchord_opt("opt_guide_pruning", TRUE)) 2L else 4L
+  for (state in head(beam, finalist_k)) {
     # The beam is sorted. Measurement can only add a penalty, and ties
     # belong to the earlier state, as in which.min().
     if (native_guides && !is.null(winner) && state$score >= winner$score) break

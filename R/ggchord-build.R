@@ -203,13 +203,14 @@ compute_chord_geometry_prepared <- function(plot) {
   gap_cache <- if (any(vapply(centres, function(x) length(unique(x)) > 1L, logical(1))))
     new.env(parent = emptyenv())
   layout <- ggchord_geometry_with_body_plan(plot, plan, geometry_cache, gap_cache)
-  if (NROW(layout$plasmid_gap_feedback) && !isTRUE(plot$ggchord$probe_scales_only))
+  if (NROW(layout$plasmid_gap_feedback) && !isTRUE(plot$ggchord$probe_scales_only) &&
+      !isTRUE(plot$ggchord$pass0_skip_labels))
     layout <- ggchord_retry_plasmid_gaps(plot, plan, layout, geometry_cache, gap_cache)
   ggchord_finish_inner_bends(plot, layout)
 }
 
 ggchord_can_skip_probe_labels <- function(plot) {
-  if (!isTRUE(plot$ggchord$probe_scales_only)) return(FALSE)
+  if (!isTRUE(plot$ggchord$probe_scales_only) && !isTRUE(plot$ggchord$pass0_skip_labels)) return(FALSE)
   roles <- c(ggchord_source_roles, "group", "label", ggchord_position_controls)
   for (layer in plot$layers) {
     if (!identical(layer$ggchord_type, "domain_label")) next

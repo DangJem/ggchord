@@ -27,14 +27,16 @@ ggchord_contour_slots <- function(i, marks, boxes, fixed, stems, radius, stem,
   } else {
     near <- which(sign(marks$ex) == sign(m$ex) & marks$ux * m$ux + marks$uy * m$uy >= .5)
     targets <- as.matrix(marks[near, c("ex", "ey")])
-    mix <- seq(0, 1, length.out = 8L)
+    fast_lbl <- ggchord_opt("opt_fast_label_solver", TRUE)
+    mix <- seq(0, 1, length.out = if (fast_lbl) 5L else 8L)
     x <- as.vector(outer(mix, targets[, 1L] - m$bx)) + m$bx
     y <- as.vector(outer(mix, targets[, 2L] - m$by)) + m$by
-    depths <- c(4, 8, 15, 25, 40)
-    tangent <- c(-16, -10, -6, -3, -1, 1, 3, 6, 10, 16)
+    depths <- if (fast_lbl) c(4, 10, 22, 38) else c(4, 8, 15, 25, 40)
+    tangent <- if (fast_lbl) c(-14, -7, -3, -1, 1, 3, 7, 14) else c(-16, -10, -6, -3, -1, 1, 3, 6, 10, 16)
+    x_grid <- if (fast_lbl) c(0, -1.5, 1.5, -4, 4, -9, 9, -16, 16) else c(0, -1, 1, -3, 3, -6, 6, -12, 12, -18, 18)
+    y_grid <- if (fast_lbl) c(0, -.75, .75, -2, 2, -4.5, 4.5, -9, 9) else c(0, -.5, .5, -1.25, 1.25, -2.5, 2.5, -5, 5, -10, 10)
     pos <- rbind(
-      prior, as.matrix(expand.grid(x = m$ex + c(0, -1, 1, -3, 3, -6, 6, -12, 12, -18, 18),
-        y = m$ey + c(0, -.5, .5, -1.25, 1.25, -2.5, 2.5, -5, 5, -10, 10))), cbind(x, y),
+      prior, as.matrix(expand.grid(x = m$ex + x_grid, y = m$ey + y_grid)), cbind(x, y),
       cbind(
         as.vector(outer(v[1L] * tangent, u[1L] * (radius + depths), "+")),
         as.vector(outer(v[2L] * tangent, u[2L] * (radius + depths), "+"))
@@ -412,7 +414,11 @@ ggchord_clear_contour_exits <- function(placed, marks, options, slots) {
     turns <- turns[turns$cost < 10000, , drop = FALSE]
     if (!nrow(turns)) next
     nearby <- order((turns$ex - placed$ex[i])^2 + (turns$ey - placed$ey[i])^2)
-    turns <- turns[unique(c(head(order(turns$cost), 50L), head(nearby, 12L))), , drop = FALSE]
+    if (ggchord_opt("opt_fast_label_solver", TRUE)) {
+      turns <- turns[unique(c(head(order(turns$cost), 24L), head(nearby, 8L))), , drop = FALSE]
+    } else {
+      turns <- turns[unique(c(head(order(turns$cost), 50L), head(nearby, 12L))), , drop = FALSE]
+    }
     trial <- ggchord_local_contour_fan(placed, rows, turns, slots, radius[i], side, pole, marks)
     if (is.null(trial)) next
     placed <- trial
@@ -425,8 +431,13 @@ ggchord_clear_contour_exits <- function(placed, marks, options, slots) {
 ggchord_local_contour_fan <- function(placed, rows, turns, slots, radius, side, pole, marks) {
   below <- if (pole > 0) placed$ey - placed$ymin else placed$ymax - placed$ey
   above <- if (pole > 0) placed$ymax - placed$ey else placed$ey - placed$ymin
-  rules <- expand.grid(turn = seq_len(nrow(turns)), slope = c(0, .12, -.12, .25, -.25, .40, -.45),
-    gap = c(.25, .5, .85, .05, 1.25), bend = c(0, .15, -.15, .4, -.4))
+  rules <- if (ggchord_opt("opt_fast_label_solver", TRUE)) {
+    expand.grid(turn = seq_len(nrow(turns)), slope = c(0, .15, -.15, .35, -.35),
+      gap = c(.25, .6, 1.1), bend = c(0, .2, -.2))
+  } else {
+    expand.grid(turn = seq_len(nrow(turns)), slope = c(0, .12, -.12, .25, -.25, .40, -.45),
+      gap = c(.25, .5, .85, .05, 1.25), bend = c(0, .15, -.15, .4, -.4))
+  }
   origin_x <- side * turns$ex[rules$turn]
   origin_y <- pole * turns$ey[rules$turn]
   y <- origin_y

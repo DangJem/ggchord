@@ -181,6 +181,50 @@ GeomRibbonFlow <- ggproto("GeomRibbonFlow", ggplot2::GeomPolygon,
       endpoints <- c(d$fill_from[1L], d$fill_to[1L])
       if (anyNA(endpoints)) return(nullGrob())
       opacity <- col2rgb(endpoints, alpha = TRUE)[4L, ] / 255
+      if (ggchord_opt("opt_native_gradient", TRUE) && is.null(trace$paint$t)) {
+        # Use native grid::linearGradient() when the ribbon centerline is smooth
+        # and gently curved relative to its chord, falling back to C11 mesh raster
+        # for tightly looping or S-bent ribbons.
+        center <- (trace$edge1 + trace$edge2) / 2
+        c_tr <- coord$transform(data.frame(x = center[, 1L], y = center[, 2L]), panel_params)
+        p0 <- c(c_tr$x[1L], c_tr$y[1L])
+        p1 <- c(c_tr$x[nrow(c_tr)], c_tr$y[nrow(c_tr)])
+        dx <- p1[1L] - p0[1L]; dy <- p1[2L] - p0[2L]
+        chord_len <- sqrt(dx * dx + dy * dy)
+        if (is.finite(chord_len) && chord_len > 1e-6) {
+          ux <- dx / chord_len; uy <- dy / chord_len
+          vx <- c_tr$x - p0[1L]; vy <- c_tr$y - p0[2L]
+          along <- vx * ux + vy * uy
+          perp <- abs(-vx * uy + vy * ux)
+          monotonic <- all(diff(along) >= -0.02 * chord_len)
+          if (monotonic && max(perp) <= 0.35 * chord_len) {
+            n_stops <- 16L
+            cols_g <- alpha(
+              grDevices::colorRampPalette(endpoints, space = "Lab")(n_stops),
+              (if (is.na(d$alpha[1L])) 1 else d$alpha[1L]) *
+                seq(opacity[1L], opacity[2L], length.out = n_stops)
+            )
+            grad <- grid::linearGradient(
+              colours = cols_g,
+              stops = seq(0, 1, length.out = n_stops),
+              x1 = unit(p0[1L], "npc"), y1 = unit(p0[2L], "npc"),
+              x2 = unit(p1[1L], "npc"), y2 = unit(p1[2L], "npc"),
+              extend = "pad"
+            )
+            poly_tr <- coord$transform(data.frame(x = xy[, 1L], y = xy[, 2L]), panel_params)
+            return(polygonGrob(
+              x = unit(poly_tr$x, "npc"), y = unit(poly_tr$y, "npc"),
+              gp = gpar(
+                fill = grad,
+                col = if (is.na(d$colour[1L])) NA else d$colour[1L],
+                lwd = (d$linewidth[1L] %||% 0.18) * ggplot2::.pt,
+                lty = d$linetype[1L] %||% 1,
+                linejoin = "round"
+              )
+            ))
+          }
+        }
+      }
       n <- max(2L, (trace$paint$count %||% nrow(trace$edge1)) - 1L)
       colors <- alpha(grDevices::colorRampPalette(endpoints, space = "Lab")(n),
         seq(opacity[1L], opacity[2L], length.out = n))

@@ -60,12 +60,18 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
     cmp_list[k] <<- component
     n_list[k] <<- n_p
   }
+  adaptive_v <- !isTRUE(layout$collinear) && ggchord_opt("opt_adaptive_vertices", TRUE)
   path <- function(x, y, rows) {
     m <- length(x)
     if (m < 2L) return(list(x = x, y = y, rows = rows))
     transform <- sc$get_transformation()
     y <- transform$transform(y)
-    n <- if (isTRUE(layout$collinear)) 2L else 16L
+    n <- if (isTRUE(layout$collinear)) 2L else if (adaptive_v) {
+      acc <- d$seq_id[rows[1L]]
+      len <- layout$sequence_reference$lens[[acc]]
+      max_step <- max(abs(diff(x)), na.rm = TRUE)
+      max(2L, min(16L, as.integer(ceiling(max_step / max(len, 1) * 180)) + 1L))
+    } else 16L
     n_seg <- m - 1L
     t_seq <- seq(0, 1, length.out = n)
     idx1 <- seq_len(n_seg); idx2 <- idx1 + 1L
@@ -125,13 +131,24 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       }
     }
   } else if (geom %in% c("bar", "col", "rect", "tile") && length(draw_rows) > 0L) {
-    n <- if (isTRUE(layout$collinear)) 2L else 32L
-    t_seq <- seq(0, 1, length.out = n)
     st_col <- d$start; en_col <- d$end
     ymin_col <- d$track_ymin; ymax_col <- d$track_ymax
-    for (i in draw_rows) {
-      pos <- st_col[i] + t_seq * (en_col[i] - st_col[i])
-      add(c(pos, rev(pos)), c(rep(ymin_col[i], n), rep(ymax_col[i], n)), i, "track_poly")
+    if (adaptive_v) {
+      lens_map <- layout$sequence_reference$lens
+      seq_col <- d$seq_id
+      for (i in draw_rows) {
+        span_frac <- abs(en_col[i] - st_col[i]) / max(lens_map[[seq_col[i]]], 1)
+        ni <- max(2L, min(32L, as.integer(ceiling(span_frac * 180)) + 1L))
+        pos <- seq(st_col[i], en_col[i], length.out = ni)
+        add(c(pos, rev(pos)), c(rep(ymin_col[i], ni), rep(ymax_col[i], ni)), i, "track_poly")
+      }
+    } else {
+      n <- if (isTRUE(layout$collinear)) 2L else 32L
+      t_seq <- seq(0, 1, length.out = n)
+      for (i in draw_rows) {
+        pos <- st_col[i] + t_seq * (en_col[i] - st_col[i])
+        add(c(pos, rev(pos)), c(rep(ymin_col[i], n), rep(ymax_col[i], n)), i, "track_poly")
+      }
     }
   } else for (i in draw_rows) {
     if (geom == "text") {

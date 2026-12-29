@@ -160,10 +160,14 @@ ggchord_layout_ribbon_step <- function(
         normal <- map_to_curve(middle, radius + 1, ref) - from
         outward <- if (horizontal_ref[[id]]) normal[2L] else sum(normal * from)
         if (outward < 0) offset <- -offset
+        n_front <- if (ggchord_opt("opt_adaptive_vertices", TRUE)) {
+          span_rad <- abs(diff(angles(id, bounds)))
+          max(4L, min(50L, as.integer(ceiling(span_rad / 0.04)) + 1L))
+        } else 50L
         if (!ribbon_gap_auto) {
           displacement <- unname(ribbonGap[[id]]) + offset
           return(list(xy = map_to_curve_many(angles(id, seq(bounds[1L], bounds[2L],
-            length.out = 50L)), radius + displacement, ref), gap = displacement))
+            length.out = n_front)), radius + displacement, ref), gap = displacement))
         }
         to <- map_to_curve(mean(other_angles), seqRadius[[other]], seq_refs[[other]])
         direction <- if (sum(normal * (to - from)) >= 0) 1 else -1
@@ -176,7 +180,7 @@ ggchord_layout_ribbon_step <- function(
           ribbon_normal_mm, gap_mm)
         obstacles <- obstacle_index[[id]]
         front <- ggchord_connection_front(bounds, obstacles, direction, link_avoid,
-          baseline, ribbon_normal_mm, along_units[[id]], n = 50L,
+          baseline, ribbon_normal_mm, along_units[[id]], n = n_front,
           gap_mm = gap_mm, strength = ribbon_avoid_strength)
         a <- angles(id, front$position)
         gap <- direction * front$gap + offset

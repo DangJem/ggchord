@@ -483,7 +483,9 @@ ggchord_build_projected <- function(plot, source, inputs = NULL) {
   if (is.null(inputs)) {
     plot <- prepare_ggchord_plot(plot)
   } else {
-    plot <- prepare_ggchord_plot(ggchord_refinement_copy(inputs, source), prepared_inputs = TRUE)
+    copy_p <- ggchord_refinement_copy(inputs, source)
+    if (isTRUE(plot$ggchord$pass0_skip_labels)) copy_p$ggchord$pass0_skip_labels <- TRUE
+    plot <- prepare_ggchord_plot(copy_p, prepared_inputs = TRUE)
   }
   plot$ggchord$ref$layout$adaptive_layout <- plot$ggchord$adaptive_report
   scopes <- ggchord_drawing_scopes(plot)
@@ -536,6 +538,14 @@ ggplot_build.ggchord <- function(plot, ...) {
     # geometry has not been retained from the guide probe.
     collected$canvas <- ggchord_render_dimensions()
     collected
+  }
+  if (dev.cur() > 1L && is.null(ggchord_render_context()) &&
+      ggchord_opt("opt_relaxed_convergence", TRUE) &&
+      !isTRUE(plot$ggchord$probe_scales_only) &&
+      !identical(plot$coordinates$fit, "labels") &&
+      !identical(plot$ggchord$layout_policy$mode, "adaptive") &&
+      ggchord_physical_requested(plot)) {
+    plot$ggchord$pass0_skip_labels <- TRUE
   }
   ggchord_build_projected(plot, source, inputs)
 }

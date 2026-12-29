@@ -549,7 +549,10 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         }
       }
     } else {
-      n_pts_iv <- if (isTRUE(layout$collinear)) 2L else 32L
+      n_pts_iv <- if (isTRUE(layout$collinear)) 2L else if (ggchord_opt("opt_adaptive_vertices", TRUE)) {
+        max_span <- max(abs(z_col - a_col) / pmax(unname(ref$lens[seq_col]), 1), na.rm = TRUE)
+        if (is.finite(max_span)) max(2L, min(32L, as.integer(ceiling(max_span * 180)) + 1L)) else 32L
+      } else 32L
       t_iv <- seq(0, 1, length.out = n_pts_iv)
       baseline <- if (p$track_kind == "bar") ggchord_track_fraction(sc, sc$transform(p$baseline)) else 0
       loc_type <- p$location_type %||% c("start", "end")
