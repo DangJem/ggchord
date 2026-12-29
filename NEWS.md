@@ -52,6 +52,40 @@
   mesh rasterization when centerline deviation exceeds `0.12 * chord_length`),
   and adaptive guide pruning (`opt_guide_pruning`), accelerating pETDuet-1 to
   8.80s (14.0×) and 80-cut plasmid maps to 1.77s (14.5×).
+- **Independent full-codebase audit remediation (branch `v0.50.0-independent-audit-refactor`)**:
+  - **C11 safety & correctness**: replaced all raw `malloc`/`calloc`/`realloc`/`free`
+    calls in `src/ggchord_bio.c` and `src/ggchord_geom.c` with `R_alloc`
+    (`vmaxget`/`vmaxset`) / `R_Calloc`/`R_Free`, added `R_CheckUserInterrupt()`,
+    `NA`/bounds/`R_FINITE` guards, 64M-pixel overflow protection,
+    `c_semi_global_adist` tie-breaking preferring fewer indels then longer span,
+    and length-normalized `c_seg_cross` collinear overlap detection.
+  - **REBASE & scientific fixes**: removed erroneous lowercase
+    `reverse_cleavage` swap in `R/restriction-sites.R` and rebuilt
+    `R/sysdata.rda` (fixing 881 non-commercial enzymes and 22 non-commercial
+    nickases), replaced `is_pal` with exact cleavage symmetry, fixed blunt
+    custom enzyme inference, `cut_pair`/`strand` dedup keys, DNA cache
+    poisoning in `R/common-features.R`, insertion-aware protein identity,
+    non-nested multi-exon CDS `codon_start`, `find_primer_bindings(match = "three_prime")`
+    per-3'-position tracking & integer `binding_count`, VCF symbolic SV
+    `INFO/END` & `keep_source_file = FALSE` memory release, `ggchord_event_labels()`
+    cross-table index bug, and `B2`–`B7` regressions (`linearGradient()`
+    grob-bbox NPC coordinates & capability check, public `ggplot_build()`
+    keeping labels, strict `tol_rel = 0.01` / 5-pass convergence, shared
+    Bezier edge counts preventing ribbon tearing, `guide-layout` cache
+    signature, `label_fixed()` validation & flipped `frame$tangent`).
+  - **New C11 kernels & speedups**: added `c_dedup_links_group`
+    (`deduplicate_ggchord_links(5k, overlap)`: 5.145s → 0.122s, **42.2×**),
+    eliminated 46 GB string-copy `nchar()` bug and single-pass `four_cut`
+    expansion in `find_restriction_sites(50k)` (26.974s → 3.395s, **7.95×**
+    even with +3,312 exact minus-strand palindrome hits), vectorized
+    `data-genbank`/`data-delta` accumulation, cached contour path edges, and
+    added radix window grouping in `stat_coverage`.
+  - **C11 label solver & visual polish**: added zero-environment C11
+    `c_choose_callout_beam()` in `src/ggchord_geom.c`, defaulted
+    `opt_fast_label_solver` to `FALSE` (restoring full rings, shifts, beam
+    width, route budget, and contour fan search — visibly improving `map-duet`
+    and `map-cambia` inner labels), fixed `geom_residue` `auto_size` shrinking
+    down to 1.4 mm, and fixed top-to-bottom legend stacking in Fusion.
 
 ## Scientific correctness and API consistency
 
