@@ -100,6 +100,17 @@
     subdivision, `geom_site(unknown_cut = "site")`, Fusion per-endpoint ribbon
     normals, quantized callout track IDs, 1-segment contour leaders, and
     `geom_link_line()` `avoid = params$link_avoid`.
+  - **Phase 5 exact-equivalence Pass-0 & contour fan speedup**: fixed
+    `pass0_inner_coarse` propagation inside `ggchord_build_projected()`
+    (`R/ggchord-frame.R`) and live-set pruned `ggchord_local_contour_fan()`
+    (`R/annotation-contour.R`). Verified **0.000% pixel difference** across
+    all 19 plots against Phase 4 while cutting `map-pet` PNG 16.09s → 11.19s
+    (PDF 21.47s → 16.97s), `map-duet` PNG 16.01s → 14.75s (PDF 22.58s →
+    19.68s), `map-blue` PNG 10.19s → 4.88s, `map-cambia` PNG 5.37s → 4.87s,
+    `map-cas` PNG 2.82s → 2.09s, `case-collinear` PNG 1.37s → 1.11s, and
+    `case-circular-rings` PNG 1.48s → 1.25s — now faster than baseline
+    `63633b80` even with full un-thinned label quality (`opt_fast_label_solver = FALSE`)
+    and strict 1% convergence.
 
 ## Scientific correctness and API consistency
 

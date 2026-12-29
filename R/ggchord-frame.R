@@ -491,6 +491,7 @@ ggchord_build_projected <- function(plot, source, inputs = NULL) {
   } else {
     copy_p <- ggchord_refinement_copy(inputs, source)
     if (isTRUE(plot$ggchord$pass0_skip_labels)) copy_p$ggchord$pass0_skip_labels <- TRUE
+    if (isTRUE(plot$ggchord$pass0_inner_coarse)) copy_p$ggchord$pass0_inner_coarse <- TRUE
     plot <- prepare_ggchord_plot(copy_p, prepared_inputs = TRUE)
   }
   plot$ggchord$ref$layout$adaptive_layout <- plot$ggchord$adaptive_report
