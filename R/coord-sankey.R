@@ -227,30 +227,53 @@ ggchord_sankey_paths <- function(layout, plot, inputs = NULL) {
         offsets[[end_role]][[id]], normal_mm, along_mm)
       ggchord_sankey_points(xy[, 1L], xy[, 2L], id, frames)
     }
-    pieces <- list()
-    for (i in seq_len(nrow(input))) {
-      template <- d[d$source_row == i, , drop=FALSE]
-      if (!nrow(template)) next
-      q <- as.character(input$seq_id[i]); s <- as.character(input$seq_id2[i])
-      if (component == "ribbon") {
+    n_in <- nrow(input)
+    first_pos <- match(seq_len(n_in), d$source_row)
+    present <- which(!is.na(first_pos))
+    if (!length(present)) return(list(data = d[FALSE, , drop = FALSE]))
+    n_p <- length(present)
+    x_list <- vector("list", n_p)
+    y_list <- vector("list", n_p)
+    lens <- integer(n_p)
+    tpl_idx <- first_pos[present]
+    grp_vals <- present
+    qn_vals <- integer(n_p)
+    sn_vals <- integer(n_p)
+    q_ids <- as.character(input$seq_id)
+    s_ids <- as.character(input$seq_id2)
+    is_rib <- identical(component, "ribbon")
+    for (k in seq_len(n_p)) {
+      i <- present[k]
+      q <- q_ids[i]; s <- s_ids[i]
+      if (is_rib) {
         qxy <- front(q, ggchord_interval_front(input$start[i], input$end[i], params$route$location_type %||% c("start", "end")), 2L, "query")
         sxy <- front(s, ggchord_interval_front(input$start2[i], input$end2[i], params$route$location_type2 %||% c("start", "end")), 2L, "subject")
-        edge <- function(a, b) ggchord_sankey_route(a, b, params$route, horizontal)
-        a <- edge(qxy[1,],sxy[1,]); b <- edge(qxy[nrow(qxy),],sxy[nrow(sxy),])
-        xy <- rbind(qxy,b,sxy[nrow(sxy):1,,drop=FALSE],a[nrow(a):1,,drop=FALSE])
+        a <- ggchord_sankey_route(qxy[1L, ], sxy[1L, ], params$route, horizontal)
+        b <- ggchord_sankey_route(qxy[nrow(qxy), ], sxy[nrow(sxy), ], params$route, horizontal)
+        xy <- rbind(qxy, b, sxy[nrow(sxy):1L, , drop = FALSE], a[nrow(a):1L, , drop = FALSE])
+        qn_vals[k] <- nrow(qxy)
+        sn_vals[k] <- nrow(sxy)
       } else {
         a <- front(q, rep(ggchord_cell_edge(input$pos[i], params$route$location_type %||% "center"), 2L), 1L, "query")[1L, ]
         b <- front(s, rep(ggchord_cell_edge(input$pos2[i], params$route$location_type2 %||% "center"), 2L), 1L, "subject")[1L, ]
         xy <- ggchord_sankey_route(a, b, params$route, horizontal)
-
       }
-      piece <- template[rep(1L,nrow(xy)),,drop=FALSE]
-      piece$x <- xy[,1]; piece$y <- xy[,2]; piece$group <- i
-      piece$.ggchord_adjacent <- TRUE; piece$linetype_val <- "solid"
-      if(component=="ribbon") {piece$.q_n<-nrow(qxy);piece$.s_n<-nrow(sxy)}
-      pieces[[length(pieces)+1L]] <- piece
+      x_list[[k]] <- xy[, 1L]
+      y_list[[k]] <- xy[, 2L]
+      lens[k] <- nrow(xy)
     }
-    list(data = ggchord_rbind_fill(pieces) %||% d[FALSE,,drop=FALSE])
+    out <- d[rep(tpl_idx, lens), , drop = FALSE]
+    rownames(out) <- NULL
+    out$x <- unlist(x_list, use.names = FALSE)
+    out$y <- unlist(y_list, use.names = FALSE)
+    out$group <- rep(grp_vals, lens)
+    out$.ggchord_adjacent <- TRUE
+    out$linetype_val <- "solid"
+    if (is_rib) {
+      out$.q_n <- rep(qn_vals, lens)
+      out$.s_n <- rep(sn_vals, lens)
+    }
+    list(data = out)
   }
   layout$seq_arcs <- lapply(layout$seq_arcs,ggchord_project_sankey_data,frames=frames)
   local_ticks <- layout$axis_ticks

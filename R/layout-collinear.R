@@ -129,53 +129,73 @@ ggchord_collinear_ribbons <- function(p, layout) {
       "longdash", "twodash"), n)
   ) else NULL
   obstacle_index <- ggchord_obstacle_index(p$ribbon_obstacles, p$link_avoid)
-  pieces <- lapply(seq_along(valid), function(j) {
+  nv <- length(valid)
+  x_list <- vector("list", nv); y_list <- vector("list", nv); n_pts <- integer(nv)
+  v_src <- integer(nv); v_alpha <- numeric(nv); v_outline <- character(nv)
+  v_lt <- character(nv); v_dir <- character(nv); v_adj <- logical(nv)
+  v_qn <- integer(nv); v_sn <- integer(nv); v_qgap <- numeric(nv); v_sgap <- numeric(nv)
+  v_extra <- if (identical(scheme, "identity_pct") || identical(scheme, "value")) numeric(nv) else character(nv)
+  q_ids <- as.character(input$seq_id); s_ids <- as.character(input$seq_id2)
+  src_col <- input$.ggchord_source_row
+  rel_dir_col <- input$.ggchord_relative_direction
+  adj_col <- input$.ggchord_adjacent
+  id_pct_col <- input$identity_pct
+  color_by_col <- if (identical(scheme, "value")) as.numeric(input[[p$ribbon_color_by]]) else NULL
+  outline_by_col <- if (!is.null(outline_map)) as.character(input[[p$ribbon_outline_by]]) else NULL
+  linetype_by_col <- if (!is.null(linetype_map)) as.character(input[[p$ribbon_linetype_by]]) else NULL
+  along_mm <- ggchord_units_per_mm(if (isTRUE(p$collinear_vertical)) "y" else "x")
+  normal_mm <- p$ribbon_normal_mm
+  route <- p$ribbon_ctrl_point
+  is_route <- inherits(route, "ggchord_link_route")
+  cfg <- if (is_route) route else list()
+  loc_q <- cfg$location_type %||% c("start", "end")
+  loc_s <- cfg$location_type2 %||% c("start", "end")
+  gap_auto <- isTRUE(p$ribbon_gap_auto)
+  defer_bend <- isTRUE(p$defer_connection_bend)
+  col_radial <- isTRUE(p$collinear_radial)
+  crossrow_styles <- isTRUE(p$collinear_crossrow_styles)
+  for (j in seq_len(nv)) {
     i <- valid[j]
-    q <- as.character(input$seq_id[i]); s <- as.character(input$seq_id2[i])
-    direction_q <- sign(ref$y[s] - ref$y[q])
-    channel <- abs(unname(ref$y[q] - ref$y[s]))
-    same_row <- channel == 0
+    q <- q_ids[i]; s <- s_ids[i]
+    yq <- unname(ref$y[q]); ys <- unname(ref$y[s])
+    direction_q <- sign(ys - yq)
+    same_row <- yq == ys
     direction_s <- if (same_row) 1 else -direction_q
     if (same_row) direction_q <- 1
-    make_front <- function(id, start, end, direction, end_role) {
-      cfg <- if (inherits(p$ribbon_ctrl_point, "ggchord_link_route")) p$ribbon_ctrl_point else list()
-      type <- if (end_role == "query") cfg$location_type else cfg$location_type2
-      bounds <- ggchord_interval_front(start, end, type %||% c("start", "end"))
-      normal_mm <- p$ribbon_normal_mm
-      front <- if (isTRUE(p$ribbon_gap_auto)) {
-        gap_mm <- ggchord_endpoint_gap(p$ribbon_gap_mm, id, input$.ggchord_source_row[i] %||% i)
+    src_i <- if (!is.null(src_col)) src_col[i] else i
+    make_front <- function(id, start, end, direction, end_role, loc_type, y_id) {
+      bounds <- ggchord_interval_front(start, end, loc_type)
+      front <- if (gap_auto) {
+        gap_mm <- ggchord_endpoint_gap(p$ribbon_gap_mm, id, src_i)
         base <- ggchord_ribbon_base_gap(p$ribbon_clearance, id, direction, normal_mm, gap_mm)
         ggchord_connection_front(bounds, obstacle_index[[id]], direction, p$link_avoid,
-          base, normal_mm, ggchord_collinear_scale(id, ref) * normal_mm /
-            ggchord_units_per_mm(if (isTRUE(p$collinear_vertical)) "y" else "x"),
+          base, normal_mm, ggchord_collinear_scale(id, ref) * normal_mm / along_mm,
           gap_mm = gap_mm, strength = p$ribbon_avoid_strength)
       } else list(position = bounds, gap = rep(unname(p$ribbonGap[[id]]), 2L))
       x <- ggchord_collinear_x(front$position, id, ref)
       displacement <- p$ribbon_offset[[end_role]][[id]] %||% 0
-      y <- unname(ref$y[id]) + direction * front$gap
-      xy <- if (isTRUE(p$defer_connection_bend)) cbind(x = x, y = y) else
-        ggchord_bend_front(id, x, y, ref, displacement, normal_mm,
-          ggchord_units_per_mm(if (isTRUE(p$collinear_vertical)) "y" else "x"))
+      y <- y_id + direction * front$gap
+      xy <- if (defer_bend) cbind(x = x, y = y) else
+        ggchord_bend_front(id, x, y, ref, displacement, normal_mm, along_mm)
       list(xy = xy, gap = max(front$gap))
     }
-    q_front <- make_front(q, input$start[i], input$end[i], direction_q, "query")
-    s_front <- make_front(s, input$start2[i], input$end2[i], direction_s, "subject")
+    q_front <- make_front(q, input$start[i], input$end[i], direction_q, "query", loc_q, yq)
+    s_front <- make_front(s, input$start2[i], input$end2[i], direction_s, "subject", loc_s, ys)
     q_xy <- q_front$xy; s_xy <- s_front$xy
     ggchord_collinear_check_gap(q, s, q_front$gap, s_front$gap, ref,
       "geom_link_ribbon()")
-    outside <- ggchord_outside_controls(p$ribbon_ctrl_point, layout$sequence_layout, c(q, s),
-      c(min(q_xy[, 1]), q_xy[1, 2]), c(min(s_xy[, 1]), s_xy[1, 2]))
+    outside <- ggchord_outside_controls(route, layout$sequence_layout, c(q, s),
+      c(min(q_xy[, 1L]), q_xy[1L, 2L]), c(min(s_xy[, 1L]), s_xy[1L, 2L]))
     edge <- function(index, control_edge) {
       from <- q_xy[index[1L], ]; to <- s_xy[index[2L], ]
-      route <- p$ribbon_ctrl_point
       # Distinct spokes share only a temporary linear origin, not a row.
-      if (same_row && (!isTRUE(p$collinear_radial) || identical(q, s))) {
+      if (same_row && (!col_radial || identical(q, s))) {
         if (identical(route$route, "straight"))
           ggchord_stop("geom_link_ribbon(): a same-row ribbon requires a curved route")
         rise <- abs(to[1L] - from[1L]) * (route$curvature %||% .5)
         return(bezier_pts(from, to, from + c(0, rise), to + c(0, rise), n = 50L))
       }
-      if (inherits(route, "ggchord_link_route")) {
+      if (is_route) {
         if (route$route == "straight") return(rbind(from, to))
         bend <- ggchord_connection_bend(route) * (to[2L] - from[2L])
         cp <- outside %||% list(c(from[1L], from[2L] + bend),
@@ -187,41 +207,64 @@ ggchord_collinear_ribbons <- function(p, layout) {
     last_edge <- edge(c(nrow(q_xy), nrow(s_xy)), 2L)
     xy <- rbind(q_xy, last_edge, s_xy[nrow(s_xy):1L, , drop = FALSE],
       first_edge[nrow(first_edge):1L, , drop = FALSE])
-    biological_direction <- input$.ggchord_relative_direction[i]
+    biological_direction <- rel_dir_col[i]
     opacity <- alpha[i]
     if (identical(p$ribbon_direction, "alpha") && biological_direction != "unknown") {
       opacity <- opacity * p$ribbon_direction_alpha[biological_direction]
     }
     outline <- if (!is.null(outline_map)) {
-      outline_map[as.character(input[[p$ribbon_outline_by]][i])]
+      outline_map[outline_by_col[i]]
     } else if (identical(p$ribbon_direction, "outline")) {
       p$ribbon_direction_colors[biological_direction]
     } else "black"
     linetype <- if (!is.null(linetype_map)) {
-      linetype_map[as.character(input[[p$ribbon_linetype_by]][i])]
+      linetype_map[linetype_by_col[i]]
     } else if (identical(p$ribbon_direction, "linetype")) {
       p$ribbon_direction_linetypes[biological_direction]
-    } else if (same_row || !isTRUE(p$collinear_crossrow_styles) ||
-        isTRUE(input$.ggchord_adjacent[i])) "solid" else "dashed"
-    out <- data.frame(x = xy[, 1L], y = xy[, 2L], group = j,
-      source_row = input$.ggchord_source_row[i] %||% i,
-      alpha = unname(opacity), outline_col = unname(outline),
-      linetype_val = unname(linetype), direction = biological_direction,
-      .ggchord_adjacent = isTRUE(input$.ggchord_adjacent[i]),
-      .q_n = nrow(q_xy), .s_n = nrow(s_xy),
-      q_gap = q_front$gap, s_gap = s_front$gap, stringsAsFactors = FALSE)
+    } else if (same_row || !crossrow_styles ||
+        isTRUE(adj_col[i])) "solid" else "dashed"
+    x_list[[j]] <- xy[, 1L]; y_list[[j]] <- xy[, 2L]; n_pts[j] <- nrow(xy)
+    v_src[j] <- src_i
+    v_alpha[j] <- unname(opacity)
+    v_outline[j] <- unname(outline)
+    v_lt[j] <- unname(linetype)
+    v_dir[j] <- biological_direction
+    v_adj[j] <- isTRUE(adj_col[i])
+    v_qn[j] <- nrow(q_xy); v_sn[j] <- nrow(s_xy)
+    v_qgap[j] <- q_front$gap; v_sgap[j] <- s_front$gap
     if (identical(scheme, "identity_pct")) {
-      out$identity_pct <- input$identity_pct[i] %||% NA_real_
+      v_extra[j] <- if (!is.null(id_pct_col)) id_pct_col[i] else NA_real_
     } else if (identical(scheme, "value")) {
-      out$value <- as.numeric(input[[p$ribbon_color_by]][i])
+      v_extra[j] <- color_by_col[i]
     } else {
-      out$fill <- unname(switch(scheme,
+      v_extra[j] <- unname(switch(scheme,
         single = p$ribbon_colors[[1L]],
         query = p$ribbon_colors[q], subject = p$ribbon_colors[s]))
     }
-    out
-  })
-  do.call(rbind, pieces)
+  }
+  cols <- list(
+    x = unlist(x_list, use.names = FALSE),
+    y = unlist(y_list, use.names = FALSE),
+    group = rep(seq_len(nv), n_pts),
+    source_row = rep(v_src, n_pts),
+    alpha = rep(v_alpha, n_pts),
+    outline_col = rep(v_outline, n_pts),
+    linetype_val = rep(v_lt, n_pts),
+    direction = rep(v_dir, n_pts),
+    .ggchord_adjacent = rep(v_adj, n_pts),
+    .q_n = rep(v_qn, n_pts),
+    .s_n = rep(v_sn, n_pts),
+    q_gap = rep(v_qgap, n_pts),
+    s_gap = rep(v_sgap, n_pts)
+  )
+  if (identical(scheme, "identity_pct")) {
+    cols$identity_pct <- rep(v_extra, n_pts)
+  } else if (identical(scheme, "value")) {
+    cols$value <- rep(v_extra, n_pts)
+  } else {
+    cols$fill <- rep(v_extra, n_pts)
+  }
+  list2DF(cols)
 }
 
 ggchord_collinear_link_geometry <- function(data, params, layout, rows) {

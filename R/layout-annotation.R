@@ -468,12 +468,52 @@ ggchord_layout_annotation_step <- function(
 ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWidth,
     lens, seq_refs, circular, orientation, starts, ends, seqRadius,
     gene_track_radius, arrow_head_length, short_feature) {
-  gene_poly_list <- list()
   gene_rows_to_draw <- if (isTRUE(draw_gene_geometry)) {
     seq_len(nrow(geometry_genes))
   } else {
     integer(0)
   }
+  if (!length(gene_rows_to_draw)) return(data.frame())
+  cap <- length(gene_rows_to_draw) * 2L + 16L
+  p_x <- vector("list", cap); p_y <- vector("list", cap); p_ord <- vector("list", cap)
+  p_tip <- vector("list", cap); p_nv <- integer(cap)
+  p_grp <- integer(cap); p_anno <- character(cap); p_strand <- character(cap)
+  p_fshape <- character(cap); p_sspec <- character(cap); p_spart <- character(cap)
+  p_spaint <- character(cap); p_bstrand <- character(cap); p_ffill <- character(cap)
+  p_pname <- character(cap); p_boff <- numeric(cap); p_lane <- integer(cap)
+  p_noff <- numeric(cap); p_srow <- integer(cap); p_comp <- character(cap)
+  p_blt <- character(cap); p_bdlt <- character(cap)
+  has_poly <- FALSE; has_bndry <- FALSE
+  k_p <- 0L
+  add_part_rec <- function(xv, yv, grp, anno, strand, fshape, sspec, spart, spaint,
+      bstrand, ffill, pname, boff, lane, noff, srow, tip_v, comp, blt, bdlt) {
+    k_p <<- k_p + 1L
+    if (k_p > cap) {
+      nc <- cap * 2L
+      length(p_x) <<- nc; length(p_y) <<- nc; length(p_ord) <<- nc
+      length(p_tip) <<- nc; length(p_nv) <<- nc
+      length(p_grp) <<- nc; length(p_anno) <<- nc; length(p_strand) <<- nc
+      length(p_fshape) <<- nc; length(p_sspec) <<- nc; length(p_spart) <<- nc
+      length(p_spaint) <<- nc; length(p_bstrand) <<- nc; length(p_ffill) <<- nc
+      length(p_pname) <<- nc; length(p_boff) <<- nc; length(p_lane) <<- nc
+      length(p_noff) <<- nc; length(p_srow) <<- nc; length(p_comp) <<- nc
+      length(p_blt) <<- nc; length(p_bdlt) <<- nc
+      cap <<- nc
+    }
+    nv <- length(xv)
+    p_x[[k_p]] <<- xv; p_y[[k_p]] <<- yv; p_ord[[k_p]] <<- seq_len(nv)
+    p_tip[[k_p]] <<- tip_v; p_nv[k_p] <<- nv
+    p_grp[k_p] <<- grp; p_anno[k_p] <<- anno; p_strand[k_p] <<- strand
+    p_fshape[k_p] <<- fshape; p_sspec[k_p] <<- sspec; p_spart[k_p] <<- spart
+    p_spaint[k_p] <<- spaint; p_bstrand[k_p] <<- bstrand; p_ffill[k_p] <<- ffill
+    p_pname[k_p] <<- pname; p_boff[k_p] <<- boff; p_lane[k_p] <<- lane
+    p_noff[k_p] <<- noff; p_srow[k_p] <<- srow; p_comp[k_p] <<- comp
+    p_blt[k_p] <<- blt; p_bdlt[k_p] <<- bdlt
+  }
+  has_fshape_col <- ".feature_shape" %in% names(geometry_genes)
+  has_fcolor_col <- "feature_color" %in% names(geometry_genes)
+  has_bndry_col <- ".feature_boundaries" %in% names(geometry_genes)
+  has_bstyle_col <- ".feature_boundary_styles" %in% names(geometry_genes)
   for (i in gene_rows_to_draw) {
     gene <- geometry_genes[i, ]
     sid <- gene$seq_id
@@ -488,43 +528,30 @@ ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWi
     if (!is.finite(gene$start) || !is.finite(gene$end)) next
     ref <- seq_refs[[sid]]
     ref$periodic <- isTRUE(circular) && ggchord_closed_reference(ref)
-    feature_shape <- if (".feature_shape" %in% names(gene)) {
-      as.character(gene[[".feature_shape"]])
-    } else {
-      "arrow_block"
-    }
+    feature_shape <- if (has_fshape_col) as.character(gene[[".feature_shape"]]) else "arrow_block"
     full_cells <- isTRUE(gene$.feature_full_cells)
+    pname <- as.character(gene$.position_name %||% "identity")
+    noff <- as.numeric(gene$.normal_offset %||% 0)
+    lane <- as.integer(gene$.position_lane %||% NA_integer_)
+    srow <- as.integer(gene$.source_row)
+    sspec <- as.character(gene$.shape_spec %||% "block")
+    bstrand <- as.character(gene$.feature_biological_strand %||% strand)
+    ffill <- if (has_fcolor_col) as.character(gene$feature_color) else NA_character_
     if (!full_cells && gene$start == gene$end && !feature_shape %in% ggchord_midpoint_shapes) {
       at <- ggchord_residue_center(gene$start)
       point_piece <- list(start = at, end = at)
       point_angle <- ggchord_feature_angle_interval(
         point_piece, sequence_length, orientation[sid], starts[sid], ends[sid]
       )[1L]
-      # Point features are backbone annotations, not artificially widened
-      # intervals. Keep the short radial mark centred on the DNA backbone.
       r0 <- gene_track_radius(gene, sid, strand, point_angle)
       tick_half <- width / 2
       mapped <- map_to_curve_many(
         rep(point_angle, 2L), c(r0 - tick_half, r0 + tick_half), ref
       )
-      gene_poly_list[[length(gene_poly_list) + 1L]] <- data.frame(
-        x = mapped[, 1L], y = mapped[, 2L], group = i * 100L + 1L,
-        anno = anno, strand = strand, feature_shape = "point",
-        .shape_spec = gene$.shape_spec %||% "block",
-        biological_strand = as.character(
-          gene$.feature_biological_strand %||% strand
-        ),
-        feature_fill_explicit = as.character(
-          gene$feature_color %||% NA_character_
-        ),
-        position_name = as.character(gene$.position_name %||% "identity"),
-        base_offset = as.numeric(gene$.normal_offset %||% 0),
-        lane = as.integer(gene$.position_lane %||% NA_integer_),
-        lane_offset = 0,
-        normal_offset = as.numeric(gene$.normal_offset %||% 0),
-        source_row = gene$.source_row, ord = 1:2,
-        .component = "point", stringsAsFactors = FALSE
-      )
+      add_part_rec(mapped[, 1L], mapped[, 2L], i * 100L + 1L, anno, strand,
+        "point", sspec, NA_character_, NA_character_, bstrand, ffill,
+        pname, noff, lane, noff, srow, rep(NA_character_, 2L), "point",
+        NA_character_, NA_character_)
       next
     }
     pieces <- ggchord_feature_intervals(
@@ -538,13 +565,10 @@ ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWi
       interval <- ggchord_feature_angle_interval(
         piece, sequence_length, orientation[sid], starts[sid], ends[sid]
       )
-      r0 <- gene_track_radius(
-        gene, sid, strand, mean(interval)
-      )
-      biological_strand <- as.character(gene$.feature_biological_strand %||% strand)
+      r0 <- gene_track_radius(gene, sid, strand, mean(interval))
       draw_head <- !cut$head && piece$draw_head && isTRUE(gene$.feature_draw_head %||% TRUE)
       draw_start_head <- !cut$tail && piece_index == 1L && isTRUE(
-        gene$.feature_draw_start_head %||% identical(biological_strand, "+/-")
+        gene$.feature_draw_start_head %||% identical(bstrand, "+/-")
       )
       shape_parts <- ggchord_feature_geometry(
         feature_shape, interval[1L], interval[2L], r0, width,
@@ -556,7 +580,7 @@ ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWi
         end_stroke_mm = if (identical(gene$.position_name, "plasmid_inside"))
           gene$.position_outline_mm else 0,
         draw_head = draw_head, draw_start_head = draw_start_head,
-        bidirectional = identical(biological_strand, "+/-"),
+        bidirectional = identical(bstrand, "+/-"),
         fixed_body_width = isTRUE(gene$.feature_fixed_body_width),
         profile = gene$.feature_profile[[1L]], nominal_width = gene$.feature_nominal_width %||% width,
         along_metric = ggchord_units_per_mm(), normal_metric = ggchord_units_per_mm(),
@@ -583,39 +607,16 @@ ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWi
           piece_polygons[[length(piece_polygons) + 1L]] <- data.frame(
             x = mapped[, 1L], y = mapped[, 2L])
         }
-        gene_poly_list[[length(gene_poly_list) + 1L]] <- data.frame(
-        x = mapped[, 1],
-        y = mapped[, 2],
-        group = i * 100L + part_index,
-        anno = anno,
-        strand = strand,
-        feature_shape = feature_shape,
-        .shape_spec = gene$.shape_spec %||% "block",
-        .shape_part = vertices$part %||% NA_character_,
-        .shape_paint = vertices$paint %||% NA_character_,
-        biological_strand = biological_strand,
-        feature_fill_explicit = if ("feature_color" %in% names(gene)) {
-          as.character(gene$feature_color)
-        } else NA_character_,
-        position_name = as.character(gene$.position_name %||% "identity"),
-        base_offset = as.numeric(gene$.normal_offset %||% 0),
-        lane = as.integer(gene$.position_lane %||% NA_integer_),
-        lane_offset = 0,
-        normal_offset = as.numeric(gene$.normal_offset %||% 0),
-        source_row = gene$.source_row,
-        ord = seq_len(nrow(mapped)),
-        .feature_tip = tip,
-        .component = "polygon",
-        stringsAsFactors = FALSE
-      )
+        has_poly <- TRUE
+        add_part_rec(mapped[, 1L], mapped[, 2L], i * 100L + part_index, anno, strand,
+          feature_shape, sspec, vertices$part %||% NA_character_, vertices$paint %||% NA_character_,
+          bstrand, ffill, pname, noff, lane, noff, srow, tip, "polygon",
+          NA_character_, NA_character_)
       }
 
-      boundaries <- if (".feature_boundaries" %in% names(gene)) {
-        gene$.feature_boundaries[[1L]]
-      } else numeric()
-      boundary_styles <- if (".feature_boundary_styles" %in% names(gene)) {
-        as.character(gene$.feature_boundary_styles[[1L]])
-      } else rep(NA_character_, length(boundaries))
+      boundaries <- if (has_bndry_col) gene$.feature_boundaries[[1L]] else numeric()
+      boundary_styles <- if (has_bstyle_col) as.character(gene$.feature_boundary_styles[[1L]]) else
+        rep(NA_character_, length(boundaries))
       if (length(boundaries) && length(pieces) == 1L) {
         keep_boundaries <- if (isTRUE(circular) && gene$start > gene$end) {
           boundaries > gene$start | boundaries < gene$end
@@ -632,43 +633,59 @@ ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWi
           )[1L]
           boundary_style <- boundary_styles[boundary_index]
           pattern <- if (identical(boundary_style, "dotted")) {
-            matrix(c(0, .13, .29, .42, .58, .71, .87, 1), ncol = 2,
-              byrow = TRUE)
+            matrix(c(0, .13, .29, .42, .58, .71, .87, 1), ncol = 2, byrow = TRUE)
           } else if (identical(boundary_style, "dashed")) {
             matrix(c(0, .38, .62, 1), ncol = 2, byrow = TRUE)
           } else matrix(c(0, 1), ncol = 2)
+          bdlt <- if (boundary_style %in% c("dotted", "dashed")) "solid" else boundary_style
           for (pattern_row in seq_len(nrow(pattern))) {
             radii <- r0 - width / 2 + pattern[pattern_row, ] * width
-            boundary_xy <- map_to_curve_many(
-              rep(boundary_angle, 2L), radii, ref
-            )
+            boundary_xy <- map_to_curve_many(rep(boundary_angle, 2L), radii, ref)
             clipped_marks <- ggchord_clip_feature_boundary(boundary_xy, piece_polygons)
-            for (boundary_xy in clipped_marks) {
-            part_index <- part_index + 1L
-            gene_poly_list[[length(gene_poly_list) + 1L]] <- data.frame(
-              x = boundary_xy[, 1L], y = boundary_xy[, 2L],
-              group = i * 100L + part_index, anno = anno,
-              strand = strand, feature_shape = feature_shape,
-              position_name = as.character(gene$.position_name %||% "identity"),
-              base_offset = as.numeric(gene$.normal_offset %||% 0),
-              lane = as.integer(gene$.position_lane %||% NA_integer_),
-              lane_offset = 0,
-              normal_offset = as.numeric(gene$.normal_offset %||% 0),
-              boundary_linetype = boundary_style,
-              boundary_draw_linetype = if (
-                boundary_style %in% c("dotted", "dashed")) "solid" else
-                  boundary_style,
-              source_row = gene$.source_row,
-              ord = seq_len(nrow(boundary_xy)),
-              .component = "boundary", stringsAsFactors = FALSE
-            )
+            for (bxy in clipped_marks) {
+              part_index <- part_index + 1L
+              has_bndry <- TRUE
+              add_part_rec(bxy[, 1L], bxy[, 2L], i * 100L + part_index, anno, strand,
+                feature_shape, NA_character_, NA_character_, NA_character_,
+                NA_character_, NA_character_, pname, noff, lane, noff, srow,
+                rep(NA_character_, nrow(bxy)), "boundary", boundary_style, bdlt)
             }
           }
         }
       }
     }
   }
-  if (length(gene_poly_list)) {
-    ggchord_rbind_fill(gene_poly_list)
-  } else data.frame()
+  if (!k_p) return(data.frame())
+  idx <- seq_len(k_p)
+  nv <- p_nv[idx]
+  total_n <- sum(nv)
+  cols <- list(
+    x = unlist(p_x[idx], use.names = FALSE),
+    y = unlist(p_y[idx], use.names = FALSE),
+    group = rep(p_grp[idx], nv),
+    anno = rep(p_anno[idx], nv),
+    strand = rep(p_strand[idx], nv),
+    feature_shape = rep(p_fshape[idx], nv),
+    .shape_spec = rep(p_sspec[idx], nv),
+    biological_strand = rep(p_bstrand[idx], nv),
+    feature_fill_explicit = rep(p_ffill[idx], nv),
+    position_name = rep(p_pname[idx], nv),
+    base_offset = rep(p_boff[idx], nv),
+    lane = rep(p_lane[idx], nv),
+    lane_offset = rep(0, total_n),
+    normal_offset = rep(p_noff[idx], nv),
+    source_row = rep(p_srow[idx], nv),
+    ord = unlist(p_ord[idx], use.names = FALSE),
+    .component = rep(p_comp[idx], nv)
+  )
+  if (has_poly) {
+    cols$.shape_part <- rep(p_spart[idx], nv)
+    cols$.shape_paint <- rep(p_spaint[idx], nv)
+    cols$.feature_tip <- unlist(p_tip[idx], use.names = FALSE)
+  }
+  if (has_bndry) {
+    cols$boundary_linetype <- rep(p_blt[idx], nv)
+    cols$boundary_draw_linetype <- rep(p_bdlt[idx], nv)
+  }
+  list2DF(cols)
 }

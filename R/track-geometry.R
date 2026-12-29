@@ -22,10 +22,13 @@ ggchord_track_points <- function(d, p, layout, at_value, heights) {
 }
 
 ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows) {
-  pieces <- list(); group <- 0L
   geom <- p$native_geom
   batch_polygons <- geom %in% c("bar", "col", "rect", "tile") && length(draw_rows) > 1L
   map_value <- function(x) ggchord_track_fraction(sc, suppressWarnings(sc$transform(x)))
+  x_list <- list(); y_list <- list(); grp_list <- integer(); src_list <- list()
+  seq_list <- character(); lbl_list <- list(); cmp_list <- character(); n_list <- integer()
+  group <- 0L
+  is_text <- identical(geom, "text")
   add <- function(pos, value, rows, component) {
     if (!length(pos)) return()
     mapped <- map_value(value)
@@ -39,28 +42,37 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
     }
     # Keep mapping and bounds validation per polygon, including user scale
     # callbacks. Project independent polygons together on their backbone.
-    xy <- if (batch_polygons) cbind(pos, mapped) else at_value(pos, acc, mapped)
+    if (batch_polygons) {
+      px <- pos; py <- mapped
+    } else {
+      xy <- at_value(pos, acc, mapped)
+      px <- xy[, 1L]; py <- xy[, 2L]
+    }
     group <<- group + 1L
-    pieces[[length(pieces) + 1L]] <<- data.frame(x = xy[, 1], y = xy[, 2],
-      group = group, source_row = rep_len(rows, length(pos)), seq_id = acc,
-      track_id = p$track_id,
-      label = if (p$native_geom == "text") as.character(d$label[rep_len(rows, length(pos))]) else NA_character_,
-      .component = component)
+    k <- length(x_list) + 1L
+    n_p <- length(pos)
+    x_list[[k]] <<- px; y_list[[k]] <<- py
+    grp_list[k] <<- group
+    src_v <- rep_len(rows, n_p)
+    src_list[[k]] <<- src_v
+    seq_list[k] <<- acc
+    if (is_text) lbl_list[[k]] <<- as.character(d$label[src_v])
+    cmp_list[k] <<- component
+    n_list[k] <<- n_p
   }
   path <- function(x, y, rows) {
-    if (length(x) < 2L) return(list(x = x, y = y, rows = rows))
+    m <- length(x)
+    if (m < 2L) return(list(x = x, y = y, rows = rows))
     transform <- sc$get_transformation()
     y <- transform$transform(y)
     n <- if (isTRUE(layout$collinear)) 2L else 16L
-    size <- as.double(length(x) - 1L) * n
-    xx <- yy <- numeric(size)
-    rr <- integer(size)
-    for (i in seq_len(length(x) - 1L)) {
-      at <- seq.int((as.double(i) - 1) * n + 1, length.out = n)
-      xx[at] <- seq(x[i], x[i+1L], length.out = n)
-      yy[at] <- seq(y[i], y[i+1L], length.out = n)
-      rr[at] <- c(rep(rows[i], n-1L), rows[i+1L])
-    }
+    n_seg <- m - 1L
+    t_seq <- seq(0, 1, length.out = n)
+    idx1 <- seq_len(n_seg); idx2 <- idx1 + 1L
+    xx <- as.vector(outer(t_seq, x[idx2] - x[idx1])) + rep(x[idx1], each = n)
+    yy <- as.vector(outer(t_seq, y[idx2] - y[idx1])) + rep(y[idx1], each = n)
+    rr <- rep(rows[idx1], each = n)
+    rr[seq.int(n, n_seg * n, by = n)] <- rows[idx2]
     list(x = xx, y = transform$inverse(yy), rows = rr)
   }
   if (geom %in% c("line", "path", "step", "area", "ribbon")) {
@@ -112,13 +124,18 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
         }
       }
     }
+  } else if (geom %in% c("bar", "col", "rect", "tile") && length(draw_rows) > 0L) {
+    n <- if (isTRUE(layout$collinear)) 2L else 32L
+    t_seq <- seq(0, 1, length.out = n)
+    st_col <- d$start; en_col <- d$end
+    ymin_col <- d$track_ymin; ymax_col <- d$track_ymax
+    for (i in draw_rows) {
+      pos <- st_col[i] + t_seq * (en_col[i] - st_col[i])
+      add(c(pos, rev(pos)), c(rep(ymin_col[i], n), rep(ymax_col[i], n)), i, "track_poly")
+    }
   } else for (i in draw_rows) {
     if (geom == "text") {
       add(d$pos[i], d$track_value[i], i, "track_text")
-    } else if (geom %in% c("bar", "col", "rect", "tile")) {
-      n <- if (isTRUE(layout$collinear)) 2L else 32L
-      pos <- seq(d$start[i], d$end[i], length.out = n)
-      add(c(pos, rev(pos)), c(rep(d$track_ymin[i],n),rep(d$track_ymax[i],n)), i, "track_poly")
     } else if (geom == "segment") {
       v <- path(c(d$pos[i], d$xend[i]), c(d$track_value[i], d$yend[i]), c(i,i))
       add(v$x,v$y,v$rows,"track_line")
@@ -129,8 +146,18 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       }
     }
   }
-  if (!length(pieces)) return(ggchord_empty_track_geometry())
-  result <- ggchord_rbind_fill(pieces)
+  if (!length(x_list)) return(ggchord_empty_track_geometry())
+  total_n <- sum(n_list)
+  result <- list2DF(list(
+    x = unlist(x_list, use.names = FALSE),
+    y = unlist(y_list, use.names = FALSE),
+    group = rep(grp_list, n_list),
+    source_row = unlist(src_list, use.names = FALSE),
+    seq_id = rep(seq_list, n_list),
+    track_id = rep(p$track_id, total_n),
+    label = if (is_text) unlist(lbl_list, use.names = FALSE) else rep(NA_character_, total_n),
+    .component = rep(cmp_list, n_list)
+  ))
   if (batch_polygons) {
     for (rows in split(seq_len(nrow(result)), result$seq_id)) {
       xy <- at_value(result$x[rows], result$seq_id[rows[1L]], result$y[rows])

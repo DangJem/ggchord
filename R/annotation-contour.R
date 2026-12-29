@@ -73,37 +73,85 @@ ggchord_contour_slots <- function(i, marks, boxes, fixed, stems, radius, stem,
   cand$cost <- sqrt((ex - m$ex)^2 + 3 * (ey - m$ey)^2) + .004 * distance
   # Candidates must clear fixed text, the other radial stems and all existing
   # internal leaders. The label can keep its own painted edge attachment.
-  barriers <- rbind(fixed, stems[-i, , drop = FALSE])
-  xmin <- min(cand$xmin, ex, m$bx)
-  xmax <- max(cand$xmax, ex, m$bx)
-  ymin <- min(cand$ymin, ey, m$by)
-  ymax <- max(cand$ymax, ey, m$by)
-  near <- function(a, b, c, d) a < xmax & b > xmin & c < ymax & d > ymin
-  obstacles <- boxes[near(boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax), , drop = FALSE]
-  crop <- function(lines) {
-    lines[near(
-      pmin(lines$x1, lines$x2), pmax(lines$x1, lines$x2),
-      pmin(lines$y1, lines$y2), pmax(lines$y1, lines$y2)
-    ), , drop = FALSE]
+  idx <- which(allowed)
+  if (length(idx)) {
+    c_xmin <- cand$xmin[idx]; c_xmax <- cand$xmax[idx]
+    c_ymin <- cand$ymin[idx]; c_ymax <- cand$ymax[idx]
+    c_ex <- ex[idx]; c_ey <- ey[idx]
+    xmin <- min(c_xmin, c_ex, m$bx)
+    xmax <- max(c_xmax, c_ex, m$bx)
+    ymin <- min(c_ymin, c_ey, m$by)
+    ymax <- max(c_ymax, c_ey, m$by)
+    near <- function(a, b, c, d) a < xmax & b > xmin & c < ymax & d > ymin
+    obstacles <- boxes[near(boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax), , drop = FALSE]
+    n_obs <- nrow(obstacles)
+    if (n_obs) {
+      ox1 <- obstacles$xmin - .2; ox2 <- obstacles$xmax + .2
+      oy1 <- obstacles$ymin - .2; oy2 <- obstacles$ymax + .2
+      keep <- rep(TRUE, length(idx))
+      for (j in seq_len(n_obs)) {
+        keep <- keep & !(c_xmin < ox2[j] & c_xmax > ox1[j] & c_ymin < oy2[j] & c_ymax > oy1[j])
+        if (!any(keep)) break
+      }
+      if (!all(keep)) {
+        idx <- idx[keep]
+        c_xmin <- c_xmin[keep]; c_xmax <- c_xmax[keep]
+        c_ymin <- c_ymin[keep]; c_ymax <- c_ymax[keep]
+        c_ex <- c_ex[keep]; c_ey <- c_ey[keep]
+      }
+    }
+    if (length(idx)) {
+      # For collisions of a moving rectangle against fixed objects use the
+      # same open-interior clipping as the ordered perimeter layout.
+      rect_tx <- (c_xmin + c_xmax) / 2
+      rect_ty <- (c_ymin + c_ymax) / 2
+      rect_w <- c_xmax - c_xmin
+      rect_h <- c_ymax - c_ymin
+      hit_self <- .Call(c_perimeter_line_hits_box,
+        as.double(m$bx), as.double(m$by), as.double(c_ex - m$bx), as.double(c_ey - m$by),
+        rect_tx, rect_ty, rect_w, rect_h)
+      if (any(hit_self)) {
+        keep <- !hit_self
+        idx <- idx[keep]
+        rect_tx <- rect_tx[keep]; rect_ty <- rect_ty[keep]
+        rect_w <- rect_w[keep]; rect_h <- rect_h[keep]
+      }
+    }
+    if (length(idx)) {
+      crop <- function(lines) {
+        if (!nrow(lines)) return(lines)
+        lines[near(
+          pmin(lines$x1, lines$x2), pmax(lines$x1, lines$x2),
+          pmin(lines$y1, lines$y2), pmax(lines$y1, lines$y2)
+        ), , drop = FALSE]
+      }
+      lines <- crop(rbind(fixed, stems))
+      n_lin <- nrow(lines)
+      if (n_lin) {
+        lx1 <- as.double(lines$x1); ly1 <- as.double(lines$y1)
+        ldx <- as.double(lines$x2 - lines$x1); ldy <- as.double(lines$y2 - lines$y1)
+        for (j in seq_len(n_lin)) {
+          hit_l <- .Call(c_perimeter_line_hits_box,
+            lx1[j], ly1[j], ldx[j], ldy[j],
+            rect_tx, rect_ty, rect_w, rect_h)
+          if (any(hit_l)) {
+            keep <- !hit_l
+            idx <- idx[keep]
+            if (!length(idx)) break
+            rect_tx <- rect_tx[keep]; rect_ty <- rect_ty[keep]
+            rect_w <- rect_w[keep]; rect_h <- rect_h[keep]
+          }
+        }
+      }
+      if (length(idx)) {
+        barriers <- crop(rbind(fixed, stems[-i, , drop = FALSE]))
+        blocked_rt <- ggchord_route_targets_blocked(bend, pos[idx, , drop = FALSE], obstacles, barriers)
+        if (any(blocked_rt)) idx <- idx[!blocked_rt]
+      }
+    }
   }
-  allowed <- allowed & !ggchord_route_targets_blocked(bend, pos, obstacles, crop(barriers))
-  # For collisions of a moving rectangle against fixed objects use the
-  # same open-interior clipping as the ordered perimeter layout.
-  rect <- data.frame(
-    target_x = (cand$xmin + cand$xmax) / 2, target_y = (cand$ymin + cand$ymax) / 2,
-    w = cand$xmax - cand$xmin, h = cand$ymax - cand$ymin
-  )
-  allowed <- allowed & !ggchord_perimeter_line_hits_box(m$bx, m$by, ex - m$bx, ey - m$by, rect)
-  for (j in seq_len(nrow(obstacles))) {
-    b <- obstacles[j, ]
-    allowed <- allowed & !(cand$xmin < b$xmax + .2 & cand$xmax > b$xmin - .2 &
-      cand$ymin < b$ymax + .2 & cand$ymax > b$ymin - .2)
-  }
-  lines <- crop(rbind(fixed, stems))
-  for (j in seq_len(nrow(lines))) {
-    b <- lines[j, ]
-    allowed <- allowed & !ggchord_perimeter_line_hits_box(b$x1, b$y1, b$x2 - b$x1, b$y2 - b$y1, rect)
-  }
+  allowed <- logical(nrow(cand))
+  if (length(idx)) allowed[idx] <- TRUE
   bounded <- abs(ex) <= max(abs(marks$ex)) + 3 & abs(ey) <= max(abs(marks$ey)) + 3
   if (any(allowed & bounded)) allowed <- allowed & bounded
   if (!any(allowed)) {

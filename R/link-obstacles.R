@@ -237,13 +237,26 @@ ggchord_entity_obstacles <- function(layer, layout, input) {
       length2 = pmax(length2, .Machine$double.eps), step = sqrt(max(length2)))
   })
   names(paths) <- names(refs$refs)
-  parts <- lapply(split(polys, polys$group), function(d) {
-    stroke_mm <- ggchord_ink_half_mm(layer, d$source_row[1L])
-    row <- input[d$source_row[1], , drop = FALSE]
-    id <- as.character(row$seq_id)
+  grp_idx <- split(seq_len(nrow(polys)), polys$group)
+  px_all <- polys$x; py_all <- polys$y
+  psrc_all <- polys$source_row
+  pshape_all <- polys$feature_shape
+  in_seq_ids <- as.character(input$seq_id)
+  layer_id <- layer$ggchord_layer_id
+  rot_neg <- -layout$rotation
+  cap <- length(grp_idx) + 16L
+  o_seq <- character(cap); o_start <- numeric(cap); o_end <- numeric(cap)
+  o_side <- character(cap); o_nmin <- numeric(cap); o_nmax <- numeric(cap)
+  o_stroke <- numeric(cap); o_prof <- vector("list", cap)
+  k_out <- 0L
+  for (rows in grp_idx) {
+    r1 <- rows[1L]
+    srow <- psrc_all[r1]
+    stroke_mm <- ggchord_ink_half_mm(layer, srow)
+    id <- in_seq_ids[srow]
     ref <- refs$refs[[id]]
     # Project the actual rendered polygon, including lollipop heads and stems.
-    xy <- ggchord_rotate_points(as.matrix(d[c("x", "y")]), -layout$rotation)
+    xy <- ggchord_rotate_points(cbind(px_all[rows], py_all[rows]), rot_neg)
     station <- ggchord_obstacle_station(xy, ref, refs$radius[id], paths[[id]])
     offset <- station[, "offset"]
     f <- (station[, "angle"] - refs$starts[id]) / (refs$ends[id] - refs$starts[id])
@@ -257,7 +270,7 @@ ggchord_entity_obstacles <- function(layer, layout, input) {
     lo <- min(offset); hi <- max(offset)
     profile <- ggchord_obstacle_profile(pos, offset)
     # Keep the true contour for the final curved-front clearance check.
-    if (is.matrix(profile) && identical(d$feature_shape[1L], "block") &&
+    if (is.matrix(profile) && !is.null(pshape_all) && identical(pshape_all[r1], "block") &&
         isTRUE(stroke_mm == 0) && !isTRUE(ref$circle) && !isTRUE(ref$periodic))
       attr(profile, "arc_xy") <- xy
     extent <- range(pos)
@@ -267,18 +280,37 @@ ggchord_entity_obstacles <- function(layer, layout, input) {
       if (extent[1L] < 0) shifts <- c(shifts, size)
       if (extent[2L] > size) shifts <- c(shifts, -size)
     }
-    ggchord_rbind_fill(lapply(shifts, function(shift) {
+    side_str <- if (lo >= 0) "positive" else if (hi <= 0) "negative" else "both"
+    for (shift in shifts) {
+      k_out <- k_out + 1L
+      if (k_out > cap) {
+        new_cap <- cap * 2L
+        length(o_seq) <- new_cap; length(o_start) <- new_cap; length(o_end) <- new_cap
+        length(o_side) <- new_cap; length(o_nmin) <- new_cap; length(o_nmax) <- new_cap
+        length(o_stroke) <- new_cap; length(o_prof) <- new_cap
+        cap <- new_cap
+      }
       local <- profile
       if (!is.null(local)) local[, "pos"] <- local[, "pos"] + shift
       ends <- pmin(size, pmax(0, extent + shift))
-      data.frame(seq_id = id, start = ends[1L], end = ends[2L],
-        side = if (lo >= 0) "positive" else if (hi <= 0) "negative" else "both",
-        normal_min = lo, normal_max = hi, priority = 1,
-        source_layer = layer$ggchord_layer_id, stroke_mm = stroke_mm,
-        profile = I(list(local)), stringsAsFactors = FALSE)
-    }))
-  })
-  ggchord_rbind_fill(parts)
+      o_seq[k_out] <- id
+      o_start[k_out] <- ends[1L]
+      o_end[k_out] <- ends[2L]
+      o_side[k_out] <- side_str
+      o_nmin[k_out] <- lo
+      o_nmax[k_out] <- hi
+      o_stroke[k_out] <- stroke_mm
+      o_prof[[k_out]] <- local
+    }
+  }
+  if (!k_out) return(ggchord_empty_obstacles())
+  idx <- seq_len(k_out)
+  list2DF(list(
+    seq_id = o_seq[idx], start = o_start[idx], end = o_end[idx],
+    side = o_side[idx], normal_min = o_nmin[idx], normal_max = o_nmax[idx],
+    priority = rep(1, k_out), source_layer = rep(layer_id, k_out),
+    stroke_mm = o_stroke[idx], profile = I(o_prof[idx])
+  ))
 }
 
 ggchord_obstacle_index <- function(obstacles, avoid) {

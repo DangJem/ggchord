@@ -72,35 +72,49 @@ ggchord_track_frame <- function(pos, id, layout) {
   if (ref$orientation[id] != 1) fraction <- 1 - fraction
   angles <- unname(ref$starts[id]) + fraction * unname(ref$ends[id] - ref$starts[id])
   reference <- ref$refs[[id]]
-  # Continuous interpolation avoids quantizing short quantitative intervals
-  # to the nearest precomputed backbone sample.
-  path <- reference$path
-  before <- pmax(1L, seq_len(nrow(path)) - 1L)
-  after <- pmin(nrow(path), seq_len(nrow(path)) + 1L)
-  # A geometrically closed backbone has one tangent at its duplicated seam.
-  # One-sided endpoint differences cross even a narrow inward offset there.
-  # This is geometric closure, not an inference of biological circularity.
-  if (nrow(path) > 2L &&
-      sqrt((path$x[1L] - tail(path$x, 1L))^2 +
-           (path$y[1L] - tail(path$y, 1L))^2) <=
-        1e-10 * max(1, diff(range(path$x)), diff(range(path$y)))) {
-    before[1L] <- nrow(path) - 1L
-    after[nrow(path)] <- 2L
+  cache <- layout$track_frame_cache
+  info <- if (!is.null(cache)) cache[[id]] else NULL
+  if (is.null(info)) {
+    # Continuous interpolation avoids quantizing short quantitative intervals
+    # to the nearest precomputed backbone sample.
+    path <- reference$path
+    before <- pmax(1L, seq_len(nrow(path)) - 1L)
+    after <- pmin(nrow(path), seq_len(nrow(path)) + 1L)
+    # A geometrically closed backbone has one tangent at its duplicated seam.
+    # One-sided endpoint differences cross even a narrow inward offset there.
+    # This is geometric closure, not an inference of biological circularity.
+    if (nrow(path) > 2L &&
+        sqrt((path$x[1L] - tail(path$x, 1L))^2 +
+             (path$y[1L] - tail(path$y, 1L))^2) <=
+          1e-10 * max(1, diff(range(path$x)), diff(range(path$y)))) {
+      before[1L] <- nrow(path) - 1L
+      after[nrow(path)] <- 2L
+    }
+    dx <- path$x[after] - path$x[before]; dy <- path$y[after] - path$y[before]
+    norm <- sqrt(dx^2 + dy^2)
+    if (any(norm <= 0)) ggchord_stop("Track backbone has an undefined local normal")
+    nx <- -dy / norm; ny <- dx / norm
+    sample <- map_to_curve_many(reference$angles, unname(ref$radius[id]), reference)
+    outward <- map_to_curve_many(reference$angles, unname(ref$radius[id]) + 1, reference) - sample
+    sign <- if (median(rowSums(sample * outward)) < 0) -1 else 1
+    info <- list(
+      angles = reference$angles, px = path$x, py = path$y,
+      nx = nx, ny = ny, dr = unname(ref$radius[id]) - reference$r0,
+      sign = sign
+    )
+    if (!is.null(cache)) cache[[id]] <- info
   }
-  dx <- path$x[after] - path$x[before]; dy <- path$y[after] - path$y[before]
-  norm <- sqrt(dx^2 + dy^2)
-  if (any(norm <= 0)) ggchord_stop("Track backbone has an undefined local normal")
-  nx <- -dy / norm; ny <- dx / norm
-  interpolate <- function(value) approx(reference$angles, value, xout = angles, rule = 2)$y
-  normal <- cbind(interpolate(nx), interpolate(ny))
-  normal <- normal / sqrt(rowSums(normal^2))
-  base <- cbind(interpolate(path$x), interpolate(path$y)) + normal *
-    (unname(ref$radius[id]) - reference$r0)
-  sample <- map_to_curve_many(reference$angles, unname(ref$radius[id]), reference)
-  outward <- map_to_curve_many(reference$angles, unname(ref$radius[id]) + 1, reference) - sample
-  sign <- if (median(rowSums(sample * outward)) < 0) -1 else 1
-  list(base = ggchord_rotate_points(base, layout$rotation %||% 0),
-    normal = ggchord_rotate_points(normal * sign, layout$rotation %||% 0), mapper_sign = sign)
+  nx_i <- approx(info$angles, info$nx, xout = angles, rule = 2)$y
+  ny_i <- approx(info$angles, info$ny, xout = angles, rule = 2)$y
+  n_len <- sqrt(nx_i^2 + ny_i^2)
+  nx_i <- nx_i / n_len; ny_i <- ny_i / n_len
+  px_i <- approx(info$angles, info$px, xout = angles, rule = 2)$y
+  py_i <- approx(info$angles, info$py, xout = angles, rule = 2)$y
+  base <- cbind(px_i + nx_i * info$dr, py_i + ny_i * info$dr)
+  normal <- cbind(nx_i * info$sign, ny_i * info$sign)
+  rot <- layout$rotation %||% 0
+  list(base = ggchord_rotate_points(base, rot),
+    normal = ggchord_rotate_points(normal, rot), mapper_sign = info$sign)
 }
 
 ggchord_track_units <- function(normal, layout) {
@@ -217,6 +231,7 @@ ggchord_facet_track_scales <- function(plot, sources, members, panels) {
 ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   layout$track_projection_axis <- if (identical(ggchord_path_normal_axis(plot$coordinates), "x"))
     "vertical" else "horizontal"
+  layout$track_frame_cache <- new.env(parent = emptyenv())
   layers <- Filter(function(l) identical(l$ggchord_type, "track"), plot$layers)
   seqs <- layout$seqs; ref <- layout$sequence_reference
   data <- lapply(layers, function(l) ggchord_resolve_layer_input(l, plot$ggchord$data$seq_data))
@@ -506,45 +521,82 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       usable[outside] <- FALSE; reason[outside] <- "outside_window"; clipped[outside] <- TRUE
       series <- split(seq_len(nrow(d)), interaction(match(d$seq_id, unique(d$seq_id)),
         match(d$group, unique(d$group)), drop = TRUE))
+      count <- if (isTRUE(layout$collinear)) 2L else 16L
+      t_seg <- seq(0, 1, length.out = count)
       for (rows in series) {
         runs <- split(rows[usable[rows]], cumsum(!usable[rows])[usable[rows]])
         for (run in runs) {
           if (length(run) < 2L) { reason[run] <- "isolated_sample"; next }
-          seq <- d$seq_id[run[1L]]; vertices <- list(); sources <- integer()
-          for (j in seq_len(length(run) - 1L)) {
-            a <- run[j]; b <- run[j + 1L]
-            count <- if (isTRUE(layout$collinear)) 2L else 16L
-            pos <- seq(d$pos[a], d$pos[b], length.out = count)
-            value <- seq(mapped[a], mapped[b], length.out = count)
-            vertices[[length(vertices) + 1L]] <- at_value(ggchord_residue_center(pos), seq, value)
-            sources <- c(sources, rep(a, count - 1L), b)
-          }
+          seq <- d$seq_id[run[1L]]
+          n_seg <- length(run) - 1L
+          a_idx <- run[seq_len(n_seg)]
+          b_idx <- run[seq_len(n_seg) + 1L]
+          p_a <- d$pos[a_idx]; p_b <- d$pos[b_idx]
+          v_a <- mapped[a_idx]; v_b <- mapped[b_idx]
+          pos_all <- as.vector(outer(t_seg, p_b - p_a)) + rep(p_a, each = count)
+          val_all <- as.vector(outer(t_seg, v_b - v_a)) + rep(v_a, each = count)
+          sources <- rep(a_idx, each = count)
+          sources[seq.int(count, n_seg * count, by = count)] <- b_idx
+          pos_proj <- ggchord_residue_center(pos_all)
           if (isTRUE(p$closed) && length(run) == length(rows) && all(usable[rows])) {
             seam <- seq(d$pos[run[length(run)]], d$pos[run[1L]] + ref$lens[[seq]], length.out = 24L)
-            value <- seq(mapped[run[length(run)]], mapped[run[1L]], length.out = 24L)
-            vertices[[length(vertices) + 1L]] <- at_value(ggchord_residue_center(seam) %% ref$lens[[seq]], seq, value)
+            seam_val <- seq(mapped[run[length(run)]], mapped[run[1L]], length.out = 24L)
+            pos_proj <- c(pos_proj, ggchord_residue_center(seam) %% ref$lens[[seq]])
+            val_all <- c(val_all, seam_val)
             sources <- c(sources, rep(run[length(run)], length(seam)))
           }
-          add(do.call(rbind, vertices), sources, seq, "track_line")
+          add(at_value(pos_proj, seq, val_all), sources, seq, "track_line")
         }
       }
-    } else for (j in seq_len(nrow(d))) {
-      if (is.na(mapped[j])) next
-      seq <- d$seq_id[j]; len <- ref$lens[[seq]]
-      a <- if (identical(p$native_stat, "coverage")) d$window_start[j] else d$start[j]
-      z <- if (identical(p$native_stat, "coverage")) d$window_end[j] else d$end[j]
-      if ((min(a, z) < 1 || max(a, z) > len) && p$bounds == "error") ggchord_stop("Track interval outside sequence length")
-      if (max(a, z) < 1 || min(a, z) > len) { reason[j] <- "outside_window"; next }
-      if (min(a, z) < 1 || max(a, z) > len) { a <- max(1, min(a, len)); z <- max(1, min(z, len)); clipped[j] <- TRUE }
-      if (a > z && !isTRUE(layout$circular)) ggchord_stop("Origin-crossing track intervals require circular coordinates or explicit window splitting")
-      pieces <- if (a > z) list(c(a, len), c(1, z)) else list(c(a, z))
+    } else {
+      n_pts_iv <- if (isTRUE(layout$collinear)) 2L else 32L
+      t_iv <- seq(0, 1, length.out = n_pts_iv)
       baseline <- if (p$track_kind == "bar") ggchord_track_fraction(sc, sc$transform(p$baseline)) else 0
-      for (part in pieces) {
-        edges <- ggchord_cell_edge(part, p$location_type %||% c("start", "end"))
-        if (edges[2L] <= edges[1L]) ggchord_stop("Track interval needs positive width")
-        pos <- seq(edges[1L], edges[2L], length.out = if (isTRUE(layout$collinear)) 2L else 32L)
-        xy <- rbind(at_value(pos, seq, baseline), at_value(rev(pos), seq, mapped[j]))
-        add(xy, j, seq, "track_poly")
+      loc_type <- p$location_type %||% c("start", "end")
+      is_cov <- identical(p$native_stat, "coverage")
+      a_col <- if (is_cov) d$window_start else d$start
+      z_col <- if (is_cov) d$window_end else d$end
+      seq_col <- d$seq_id
+      pos_list <- list(); val_list <- list(); grp_list <- integer(); src_list <- integer(); seq_list <- character()
+      for (j in seq_len(nrow(d))) {
+        if (is.na(mapped[j])) next
+        seq <- seq_col[j]; len <- ref$lens[[seq]]
+        a <- a_col[j]; z <- z_col[j]
+        if ((min(a, z) < 1 || max(a, z) > len) && p$bounds == "error") ggchord_stop("Track interval outside sequence length")
+        if (max(a, z) < 1 || min(a, z) > len) { reason[j] <- "outside_window"; next }
+        if (min(a, z) < 1 || max(a, z) > len) { a <- max(1, min(a, len)); z <- max(1, min(z, len)); clipped[j] <- TRUE }
+        if (a > z && !isTRUE(layout$circular)) ggchord_stop("Origin-crossing track intervals require circular coordinates or explicit window splitting")
+        pieces <- if (a > z) list(c(a, len), c(1, z)) else list(c(a, z))
+        for (part in pieces) {
+          edges <- ggchord_cell_edge(part, loc_type)
+          if (edges[2L] <= edges[1L]) ggchord_stop("Track interval needs positive width")
+          pos <- edges[1L] + t_iv * (edges[2L] - edges[1L])
+          group <- group + 1L
+          k <- length(pos_list) + 1L
+          pos_list[[k]] <- c(pos, rev(pos))
+          val_list[[k]] <- c(rep(baseline, n_pts_iv), rep(mapped[j], n_pts_iv))
+          grp_list[k] <- group; src_list[k] <- j; seq_list[k] <- seq
+        }
+      }
+      if (length(pos_list)) {
+        n_v <- 2L * n_pts_iv
+        n_poly <- length(pos_list)
+        all_pos <- unlist(pos_list, use.names = FALSE)
+        all_val <- unlist(val_list, use.names = FALSE)
+        all_seq <- rep(seq_list, each = n_v)
+        xy_all <- matrix(NA_real_, nrow = length(all_pos), ncol = 2L)
+        for (rows_s in split(seq_along(all_pos), all_seq)) {
+          xy_all[rows_s, ] <- at_value(all_pos[rows_s], all_seq[rows_s[1L]], all_val[rows_s])
+        }
+        geometry <- list(list2DF(list(
+          x = xy_all[, 1L], y = xy_all[, 2L],
+          group = rep(grp_list, each = n_v),
+          source_row = rep(src_list, each = n_v),
+          seq_id = all_seq,
+          track_id = rep(id, length(all_pos)),
+          label = rep(NA_character_, length(all_pos)),
+          .component = rep("track_poly", length(all_pos))
+        )))
       }
     }
     out <- if (length(geometry)) ggchord_rbind_fill(geometry) else ggchord_empty_track_geometry()

@@ -139,11 +139,29 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
   avoid <- if (is.null(configured)) params$link_avoid %||% "none" else "none"
   obstacles <- ggchord_obstacle_index(layout$obstacles, avoid)
   normal_mm <- ggchord_units_per_mm()
-  pieces <- list(); endpoints <- list(); channels <- list()
-  for (i in unique(d$source_row)) {
-    template <- d[d$source_row == i, , drop = FALSE]
-    q <- as.character(input$seq_id[i]); s <- as.character(input$seq_id2[i])
-    qi <- match(q, frames$key); si <- match(s, frames$key); count <- nrow(frames)
+  u_rows <- unique(d$source_row)
+  first_pos <- match(u_rows, d$source_row)
+  n_p <- length(u_rows)
+  x_list <- vector("list", n_p); y_list <- vector("list", n_p)
+  lens <- integer(n_p); adj_vals <- logical(n_p)
+  lt_vals <- character(n_p); qn_vals <- integer(n_p); sn_vals <- integer(n_p)
+  is_rib <- identical(component, "ribbon")
+  if (is_rib) {
+    ep_q <- character(n_p); ep_s <- character(n_p)
+    ep_st <- numeric(n_p); ep_en <- numeric(n_p); ep_st2 <- numeric(n_p); ep_en2 <- numeric(n_p)
+    ep_qbs <- numeric(n_p); ep_qbe <- numeric(n_p); ep_sbs <- numeric(n_p); ep_sbe <- numeric(n_p)
+    ep_qxs <- numeric(n_p); ep_qys <- numeric(n_p); ep_qxe <- numeric(n_p); ep_qye <- numeric(n_p)
+    ep_sxs <- numeric(n_p); ep_sys <- numeric(n_p); ep_sxe <- numeric(n_p); ep_sye <- numeric(n_p)
+    ep_delta <- numeric(n_p); ep_bulge <- numeric(n_p)
+  }
+  channels <- list()
+  q_ids <- as.character(input$seq_id); s_ids <- as.character(input$seq_id2)
+  count <- nrow(frames)
+  route <- params$route
+  for (k in seq_len(n_p)) {
+    i <- u_rows[k]
+    q <- q_ids[i]; s <- s_ids[i]
+    qi <- match(q, frames$key); si <- match(s, frames$key)
     forward <- (si - qi) %% count
     adjacent <- forward %in% c(1L, count - 1L)
     # For two spokes, anchor the one physical channel to declared-order pair,
@@ -152,22 +170,21 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
     if (count == 2L && qi != si) step <- if (qi < si) 1 else -1
     delta <- step * (if (isTRUE(layout$radial_clockwise)) -1 else 1) * 2 * pi / count
     normal_q <- sign(delta); normal_s <- -sign(delta)
-    route <- params$route
     front <- function(id, start, end, sign, end_role) {
       if (!is.numeric(start) || !is.numeric(end) || any(!is.finite(c(start, end))) ||
           any(c(start, end) < 1 | c(start, end) > ref$lens[id]))
         ggchord_stop("coord_spokes(): endpoints must be finite and within sequence length")
       type <- if (end_role == "query") route$location_type else route$location_type2
-      bounds <- if (component == "ribbon") ggchord_interval_front(start, end, type %||% c("start", "end")) else
+      bounds <- if (is_rib) ggchord_interval_front(start, end, type %||% c("start", "end")) else
         ggchord_cell_edge(c(start, end), type %||% "center")
       endpoint_gap <- ggchord_endpoint_gap(ribbon_gap_mm, id, i)
       base <- if (is.null(configured))
         ggchord_ribbon_base_gap(layout$ribbon_clearance, id, sign, normal_mm,
           endpoint_gap) else gaps[[id]]
-      gap_mm <- if (component == "ribbon") endpoint_gap else .30
+      gap_mm <- if (is_rib) endpoint_gap else .30
       profile <- ggchord_connection_front(bounds, obstacles[[id]], sign, avoid,
         base, normal_mm, ggchord_collinear_scale(id, ref),
-        n = if (component == "ribbon") 2L else 1L,
+        n = if (is_rib) 2L else 1L,
         gap_mm = gap_mm, strength = params$avoid_strength %||% .5)
       pos <- profile$position
       gap <- profile$gap
@@ -185,7 +202,7 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
         ggchord_stop("coord_spokes(): endpoint clearance does not fit its angular channel; increase inner_radius or reduce bands/gaps")
       ggchord_radial_points(xy[, 1L], xy[, 2L], id, frames)
     }
-    if (component == "ribbon") {
+    if (is_rib) {
       qxy <- front(q, input$start[i], input$end[i], normal_q, "query")
       sxy <- front(s, input$start2[i], input$end2[i], normal_s, "subject")
     } else {
@@ -236,34 +253,52 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       }
       channels[[channel]] <- c(occupied, list(span))
     }
-    if (component == "ribbon") {
+    if (is_rib) {
       a <- ggchord_radial_route(qxy[1, ], sxy[1, ], delta, route, bulge)
       b <- ggchord_radial_route(qxy[nrow(qxy), ], sxy[nrow(sxy), ], delta, route, bulge)
       xy <- rbind(qxy, b, sxy[nrow(sxy):1L, , drop = FALSE], a[nrow(a):1L, , drop = FALSE])
+      lt_vals[k] <- if (adjacent || qi == si) "solid" else "dashed"
+      qn_vals[k] <- nrow(qxy); sn_vals[k] <- nrow(sxy)
+      ep_q[k] <- q; ep_s[k] <- s
+      st1 <- input$start[i]; en1 <- input$end[i]; st2 <- input$start2[i]; en2 <- input$end2[i]
+      ep_st[k] <- st1; ep_en[k] <- en1; ep_st2[k] <- st2; ep_en2[k] <- en2
+      ep_qbs[k] <- if (st1 <= en1) st1 - 1 else st1
+      ep_qbe[k] <- if (st1 <= en1) en1 else en1 - 1
+      ep_sbs[k] <- if (st2 <= en2) st2 - 1 else st2
+      ep_sbe[k] <- if (st2 <= en2) en2 else en2 - 1
+      ep_qxs[k] <- qxy[1L, 1L]; ep_qys[k] <- qxy[1L, 2L]
+      ep_qxe[k] <- qxy[nrow(qxy), 1L]; ep_qye[k] <- qxy[nrow(qxy), 2L]
+      ep_sxs[k] <- sxy[1L, 1L]; ep_sys[k] <- sxy[1L, 2L]
+      ep_sxe[k] <- sxy[nrow(sxy), 1L]; ep_sye[k] <- sxy[nrow(sxy), 2L]
+      ep_delta[k] <- delta; ep_bulge[k] <- bulge
     } else {
       xy <- ggchord_radial_route(qxy[1L, ], sxy[1L, ], delta, route, bulge)
     }
-    piece <- template[rep(1L, nrow(xy)), , drop = FALSE]
-    piece$x <- xy[, 1]; piece$y <- xy[, 2]; piece$group <- i
-    piece$.ggchord_adjacent <- adjacent
-    if (component == "ribbon") {
-      piece$linetype_val <- if (adjacent || qi == si) "solid" else "dashed"
-      piece$.q_n <- nrow(qxy); piece$.s_n <- nrow(sxy)
-      endpoints[[length(endpoints) + 1L]] <- data.frame(source_row = i,
-        seq_id = q, seq_id2 = s, start = input$start[i], end = input$end[i],
-        start2 = input$start2[i], end2 = input$end2[i],
-        qboundary_start = if (input$start[i] <= input$end[i]) input$start[i] - 1 else input$start[i],
-        qboundary_end = if (input$start[i] <= input$end[i]) input$end[i] else input$end[i] - 1,
-        sboundary_start = if (input$start2[i] <= input$end2[i]) input$start2[i] - 1 else input$start2[i],
-        sboundary_end = if (input$start2[i] <= input$end2[i]) input$end2[i] else input$end2[i] - 1,
-        qx_start = qxy[1, 1], qy_start = qxy[1, 2], qx_end = tail(qxy[, 1], 1), qy_end = tail(qxy[, 2], 1),
-        sx_start = sxy[1, 1], sy_start = sxy[1, 2], sx_end = tail(sxy[, 1], 1), sy_end = tail(sxy[, 2], 1),
-        adjacent = adjacent, channel_angle = delta,
-        route_bulge = bulge)
-    }
-    pieces[[length(pieces) + 1L]] <- piece
+    x_list[[k]] <- xy[, 1L]; y_list[[k]] <- xy[, 2L]
+    lens[k] <- nrow(xy)
+    adj_vals[k] <- adjacent
   }
-  list(data = ggchord_rbind_fill(pieces), endpoints = ggchord_rbind_fill(endpoints))
+  out <- d[rep(first_pos, lens), , drop = FALSE]
+  rownames(out) <- NULL
+  out$x <- unlist(x_list, use.names = FALSE)
+  out$y <- unlist(y_list, use.names = FALSE)
+  out$group <- rep(u_rows, lens)
+  out$.ggchord_adjacent <- rep(adj_vals, lens)
+  if (is_rib) {
+    out$linetype_val <- rep(lt_vals, lens)
+    out$.q_n <- rep(qn_vals, lens)
+    out$.s_n <- rep(sn_vals, lens)
+    ep_df <- list2DF(list(
+      source_row = u_rows, seq_id = ep_q, seq_id2 = ep_s,
+      start = ep_st, end = ep_en, start2 = ep_st2, end2 = ep_en2,
+      qboundary_start = ep_qbs, qboundary_end = ep_qbe,
+      sboundary_start = ep_sbs, sboundary_end = ep_sbe,
+      qx_start = ep_qxs, qy_start = ep_qys, qx_end = ep_qxe, qy_end = ep_qye,
+      sx_start = ep_sxs, sy_start = ep_sys, sx_end = ep_sxe, sy_end = ep_sye,
+      adjacent = adj_vals, channel_angle = ep_delta, route_bulge = ep_bulge
+    ))
+  } else ep_df <- NULL
+  list(data = out, endpoints = ep_df)
 }
 
 ggchord_radial_inner <- function(layout, plot, frames) {

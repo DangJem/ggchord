@@ -284,6 +284,9 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
         to <- instances$window_end[window]
         for (field in intersect(ggchord_endpoint_field(name, c("start", "end", "pos")), names(input))) {
           source_field <- paste0(".window_source_", field)
+          if (!source_field %in% names(out)) {
+            out[[source_field]] <- rep(ggchord_typed_na(input[[field]]), nrow(out))
+          }
           out[[source_field]][i] <- input[[field]][i]
           out[[field]][i] <- pmax(from, pmin(to, input[[field]][i])) - from + 1
         }

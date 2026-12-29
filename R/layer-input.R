@@ -830,7 +830,7 @@ ggchord_core_input_columns <- c(
   "source_cut_top", "source_cut_bottom", "source_cut_status", "cut_clipped",
   "identity_pct", "alignment_length", "n_members", "sum_weight", "is_summary",
   "density", "density_raw", "bin_weight", "bin_area", "q_bin", "s_bin",
-  "normalization", "density_unit", "source_members", "source_member_locations",
+  "normalization", "density_unit",
   "seq_unit", "seq_unit2", "topology", "value", "y", "group", "PANEL",
   "track_id", "type", "location_kind", "row_id", "row_id2", "column",
   ".pair_source_row", ".ggchord_relative_direction", ".ggchord_source_row",
@@ -892,16 +892,22 @@ ggchord_attach_input_columns <- function(geometry, input, keep_cols = NULL) {
   # A source column such as label may still supply an ordinary visual mapping.
   candidate <- if (is.null(keep_cols)) names(input) else intersect(names(input), keep_cols)
   cols <- setdiff(candidate, intersect(protected, names(geometry)))
+  all_valid <- all(valid)
+  valid_idx <- if (all_valid) idx else idx[valid]
+  n_geom <- nrow(geometry)
   for (nm in cols) {
     source <- input[[nm]]
-    if (is.list(source) && !is.data.frame(source)) {
-      value <- rep(list(NULL), nrow(geometry))
-      value[valid] <- source[idx[valid]]
+    if (all_valid) {
+      geometry[[nm]] <- source[valid_idx]
+    } else if (is.list(source) && !is.data.frame(source)) {
+      value <- vector("list", n_geom)
+      value[valid] <- source[valid_idx]
+      geometry[[nm]] <- value
     } else {
-      value <- rep(ggchord_typed_na(source), nrow(geometry))
-      value[valid] <- source[idx[valid]]
+      value <- rep(ggchord_typed_na(source), n_geom)
+      value[valid] <- source[valid_idx]
+      geometry[[nm]] <- value
     }
-    geometry[[nm]] <- value
   }
   geometry
 }
