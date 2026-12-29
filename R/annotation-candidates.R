@@ -193,8 +193,6 @@ ggchord_event_labels <- function(input, target, params) {
       }
       matched[labels] <- indices[hit[1L]]
       edge[labels] <- values[hit[1L]]
-      if (!is.null(params$pair_member) && isTRUE(params$anchor_default_data))
-        rows[rows == i] <- matched[i]
     }
     if (is.null(params$pair_member) && length(unique(input$label[labels])) > 1L)
       ggchord_stop("Conflicting event labels: select pair_member or provide one event label")
@@ -1324,7 +1322,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
       best <- NULL
       feasible <- 0L
       prefer_radial <- region == "inside" && renderer == "arc" && request$leader == "auto"
-      route_budget <- if (ggchord_opt("opt_fast_label_solver", TRUE)) {
+      route_budget <- if (ggchord_opt("opt_fast_label_solver", FALSE)) {
         if (match(region, request$regions) < length(request$regions)) 5L else 12L
       } else {
         if (match(region, request$regions) < length(request$regions)) 8L else 24L

@@ -548,7 +548,7 @@ makeContent.ggchord_residue_grob <- function(x) {
   panel_w <- convertWidth(unit(1, "npc"), "mm", valueOnly = TRUE)
   panel_h <- convertHeight(unit(1, "npc"), "mm", valueOnly = TRUE)
   if (isTRUE(x$auto_size) && x$representation != "tile")
-    d$size <- pmax(d$size, .86 * pmin(widths * panel_w, heights * panel_h))
+    d$size <- pmax(1.4, .86 * pmin(widths * panel_w, heights * panel_h))
   fit <- if (x$representation == "tile") rep(FALSE, nrow(d)) else
     ggchord_residue_glyph_fit(d, widths * panel_w, heights * panel_h)
   if (x$representation != "tile" && any(!fit) && x$overflow == "error")

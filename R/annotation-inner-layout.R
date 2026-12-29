@@ -322,7 +322,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       # Match the ordinary bounded inward search; explicit inward-only
       # requests may use the rest of the available disk.
       allowed <- allowed & (delta >= 0 | -delta <= ggchord_label_inner_depth(r, radius))
-      fast_lbl <- ggchord_opt("opt_fast_label_solver", TRUE)
+      fast_lbl <- ggchord_opt("opt_fast_label_solver", FALSE)
       rings <- head(shared[allowed], if (fast_lbl) 6L else 8L)
       width <- samples[[as.character(i)]]$w
       shifts <- if (same_pitch) c(0, -.25, .25, -.44, .44) * width else if (fast_lbl)
@@ -455,7 +455,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       if (!is.null(solution)) choices[group] <- solution
       next
     }
-    beam_w <- if (ggchord_opt("opt_fast_label_solver", TRUE)) 20L else 48L
+    beam_w <- if (ggchord_opt("opt_fast_label_solver", FALSE)) 20L else 48L
     pair_cache <- new.env(parent = emptyenv())
     improved <- ggchord_choose_circular_callouts(options, anchors,
       beam_width = beam_w, ordered = TRUE, crossing_cost = crossing_cost, pair_cache = pair_cache)

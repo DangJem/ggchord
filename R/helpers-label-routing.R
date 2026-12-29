@@ -353,9 +353,76 @@ ggchord_callout_batch <- function(left, right, bs, reverse, ordered, crossing_co
 ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     ordered = FALSE, crossing_cost = 6, pair_cache = NULL) {
   angles <- (angles - angles[1L]) %% (2 * pi)
+  n <- length(options)
+  if (n >= 2L) {
+    # Fast C11 beam + coordinate-descent + adjacent-swap solver (zero R environments)
+    opt_counts <- lengths(options)
+    if (all(opt_counts > 0L)) {
+      opt_starts <- c(0L, cumsum(head(opt_counts, -1L)))
+      flat <- unlist(options, recursive = FALSE, use.names = FALSE)
+      n_opts <- length(flat)
+      opt_cost <- vapply(flat, `[[`, numeric(1L), "cost")
+      opt_track <- vapply(flat, `[[`, integer(1L), "track")
+      opt_angle <- vapply(flat, `[[`, numeric(1L), "angle")
+      box_bounds <- as.double(unlist(lapply(flat, `[[`, "box_bounds"), use.names = FALSE))
+      line_bounds <- as.double(unlist(lapply(flat, `[[`, "line_bounds"), use.names = FALSE))
+
+      box_dfs <- lapply(flat, `[[`, "box")
+      ink_dfs <- lapply(flat, function(item) item$ink %||% item$box)
+      line_dfs <- lapply(flat, `[[`, "line")
+      box_cnt <- vapply(box_dfs, NROW, integer(1L))
+      ink_cnt <- vapply(ink_dfs, NROW, integer(1L))
+      line_cnt <- vapply(line_dfs, NROW, integer(1L))
+      box_st <- if (n_opts) c(0L, cumsum(head(box_cnt, -1L))) else integer()
+      ink_st <- if (n_opts) c(0L, cumsum(head(ink_cnt, -1L))) else integer()
+      line_st <- if (n_opts) c(0L, cumsum(head(line_cnt, -1L))) else integer()
+
+      pack_boxes <- function(dfs, cnt) {
+        tot <- sum(cnt)
+        if (tot == 0L) return(double())
+        xmin <- as.double(unlist(lapply(dfs, `[[`, "xmin"), use.names = FALSE))
+        xmax <- as.double(unlist(lapply(dfs, `[[`, "xmax"), use.names = FALSE))
+        ymin <- as.double(unlist(lapply(dfs, `[[`, "ymin"), use.names = FALSE))
+        ymax <- as.double(unlist(lapply(dfs, `[[`, "ymax"), use.names = FALSE))
+        cx <- as.double(unlist(lapply(dfs, `[[`, "cx"), use.names = FALSE))
+        cy <- as.double(unlist(lapply(dfs, `[[`, "cy"), use.names = FALSE))
+        ang <- as.double(unlist(lapply(dfs, `[[`, "angle"), use.names = FALSE))
+        ow <- as.double(unlist(lapply(dfs, `[[`, "ow"), use.names = FALSE))
+        oh <- as.double(unlist(lapply(dfs, `[[`, "oh"), use.names = FALSE))
+        as.double(rbind(xmin, xmax, ymin, ymax, cx, cy, cos(ang), sin(ang), ow * 0.5, oh * 0.5))
+      }
+      pack_inks <- function(dfs, cnt) {
+        tot <- sum(cnt)
+        if (tot == 0L) return(double())
+        cx <- as.double(unlist(lapply(dfs, `[[`, "cx"), use.names = FALSE))
+        cy <- as.double(unlist(lapply(dfs, `[[`, "cy"), use.names = FALSE))
+        ang <- as.double(unlist(lapply(dfs, `[[`, "angle"), use.names = FALSE))
+        ow <- as.double(unlist(lapply(dfs, `[[`, "ow"), use.names = FALSE))
+        oh <- as.double(unlist(lapply(dfs, `[[`, "oh"), use.names = FALSE))
+        as.double(rbind(cx, cy, cos(ang), sin(ang), ow * 0.5, oh * 0.5))
+      }
+      pack_lines <- function(dfs, cnt) {
+        tot <- sum(cnt)
+        if (tot == 0L) return(double())
+        x0 <- as.double(unlist(lapply(dfs, `[[`, "x0"), use.names = FALSE))
+        y0 <- as.double(unlist(lapply(dfs, `[[`, "y0"), use.names = FALSE))
+        x1 <- as.double(unlist(lapply(dfs, `[[`, "x1"), use.names = FALSE))
+        y1 <- as.double(unlist(lapply(dfs, `[[`, "y1"), use.names = FALSE))
+        as.double(rbind(x0, y0, x1, y1))
+      }
+      sel <- .Call(c_choose_callout_beam,
+        as.integer(opt_starts), as.integer(opt_counts), as.double(angles),
+        as.double(opt_cost), as.integer(opt_track), as.double(opt_angle),
+        box_bounds, line_bounds,
+        as.integer(box_st), as.integer(box_cnt), pack_boxes(box_dfs, box_cnt),
+        as.integer(ink_st), as.integer(ink_cnt), pack_inks(ink_dfs, ink_cnt),
+        as.integer(line_st), as.integer(line_cnt), pack_lines(line_dfs, line_cnt),
+        as.integer(beam_width), isTRUE(ordered), as.double(crossing_cost))
+      return(if (any(sel != 1L)) sel else NULL)
+    }
+  }
   costs <- lapply(options, function(x) vapply(x, `[[`, numeric(1L), "cost"))
   tracks <- lapply(options, function(x) vapply(x, `[[`, integer(1L), "track"))
-  n <- length(options)
   # Each pair is looked up repeatedly while extending the beam. Reuse the
   # option's precomputed key and store only pairs the search actually visits.
   # A sector can append an exterior option and rerun the search. The old

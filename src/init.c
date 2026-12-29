@@ -21,6 +21,9 @@ extern SEXP c_dedup_links_group(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, 
 extern SEXP c_perimeter_line_hits_box(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_contour_contact(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                               SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_choose_callout_beam(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                  SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                                  SEXP, SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef CallEntries[] = {
   {"c_pack_contour_words",      (DL_FUNC) &c_pack_contour_words,      15},
@@ -34,6 +37,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"c_dedup_links_group",       (DL_FUNC) &c_dedup_links_group,        9},
   {"c_perimeter_line_hits_box", (DL_FUNC) &c_perimeter_line_hits_box,  8},
   {"c_contour_contact",         (DL_FUNC) &c_contour_contact,         18},
+  {"c_choose_callout_beam",     (DL_FUNC) &c_choose_callout_beam,     20},
   {NULL, NULL, 0}
 };
 

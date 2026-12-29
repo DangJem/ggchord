@@ -1226,3 +1226,466 @@ SEXP c_contour_contact(SEXP s_abx, SEXP s_aby, SEXP s_aex, SEXP s_aey,
   UNPROTECT(1);
   return ans;
 }
+
+/* =========================================================================
+ * 5. Fast Circular Callout Beam Solver (zero R environments, R_alloc only)
+ * ========================================================================= */
+
+static inline int c_bounds_overlap_tol(const double *a, const double *b, double tol) {
+  return (a[0] <= b[1] + tol) && (b[0] <= a[1] + tol) &&
+         (a[2] <= b[3] + tol) && (b[2] <= a[3] + tol);
+}
+
+static inline int c_sat_box_overlap(const double *a, const double *b, double tol) {
+  /* layout: [0]=xmin,[1]=xmax,[2]=ymin,[3]=ymax,[4]=cx,[5]=cy,[6]=ca,[7]=sa,[8]=hw,[9]=hh */
+  if (!(a[0] < b[1] - tol && a[1] > b[0] + tol &&
+        a[2] < b[3] - tol && a[3] > b[2] + tol)) return 0;
+  double ca = a[6], sa = a[7], ac = ca * ca + sa * sa, aw = a[8], ah = a[9];
+  double cb = b[6], sb = b[7], bc = cb * cb + sb * sb, bw = b[8], bh = b[9];
+  double x = b[4] - a[4], y = b[5] - a[5];
+  double par = fabs(ca * cb + sa * sb);
+  double perp = fabs(sa * cb - ca * sb);
+  return (fabs(x * ca + y * sa) < aw * ac + bw * par + bh * perp - tol) &&
+         (fabs(-x * sa + y * ca) < ah * ac + bw * perp + bh * par - tol) &&
+         (fabs(x * cb + y * sb) < aw * par + ah * perp + bw * bc - tol) &&
+         (fabs(-x * sb + y * cb) < aw * perp + ah * par + bh * bc - tol);
+}
+
+static inline int c_seg_pierces_glyph(const double *seg, const double *g) {
+  /* seg: [0]=x0,[1]=y0,[2]=x1,[3]=y1; g: [0]=cx,[1]=cy,[2]=ca,[3]=sa,[4]=hw,[5]=hh */
+  double x0 = seg[0], y0 = seg[1], x1 = seg[2], y1 = seg[3];
+  double cx = g[0], cy = g[1], ca = g[2], sa = g[3], hw = g[4], hh = g[5];
+  double ex = fabs(ca) * hw + fabs(sa) * hh;
+  double ey = fabs(sa) * hw + fabs(ca) * hh;
+  double sminx = x0 < x1 ? x0 : x1, smaxx = x0 > x1 ? x0 : x1;
+  double sminy = y0 < y1 ? y0 : y1, smaxy = y0 > y1 ? y0 : y1;
+  if (cx - ex > smaxx + 1e-9 || cx + ex < sminx - 1e-9 ||
+      cy - ey > smaxy + 1e-9 || cy + ey < sminy - 1e-9) return 0;
+  double rx = x0 - cx, ry = y0 - cy;
+  double dx = x1 - x0, dy = y1 - y0;
+  double ox = rx * ca + ry * sa;
+  double oy = -rx * sa + ry * ca;
+  double vx = dx * ca + dy * sa;
+  double vy = -dx * sa + dy * ca;
+  int px = fabs(vx) < 1e-10;
+  int py = fabs(vy) < 1e-10;
+  if ((px && fabs(ox) >= hw) || (py && fabs(oy) >= hh)) return 0;
+  double tx0 = 0.0, tx1 = 1.0, ty0 = 0.0, ty1 = 1.0;
+  if (!px) {
+    double a = (-hw - ox) / vx, b = (hw - ox) / vx;
+    tx0 = a < b ? a : b; tx1 = a > b ? a : b;
+  }
+  if (!py) {
+    double a = (-hh - oy) / vy, b = (hh - oy) / vy;
+    ty0 = a < b ? a : b; ty1 = a > b ? a : b;
+  }
+  double st = tx0 > ty0 ? tx0 : ty0; if (st < 0.0) st = 0.0;
+  double en = tx1 < ty1 ? tx1 : ty1; if (en > 1.0) en = 1.0;
+  return (st < en - 1e-10) && (st < 1.0 - 1e-7) && (en > 1e-7);
+}
+
+typedef struct {
+  int n;
+  const int *opt_start;
+  const int *opt_count;
+  const double *angles;
+  const double *opt_cost;
+  const int *opt_track;
+  const double *opt_angle;
+  const double *box_bounds; /* 4 * total_opts */
+  const double *line_bounds;/* 4 * total_opts */
+  const int *box_start, *box_count;
+  const double *boxes;      /* 10 * total_boxes */
+  const int *ink_start, *ink_count;
+  const double *inks;       /* 6 * total_inks */
+  const int *line_start, *line_count;
+  const double *lines;      /* 4 * total_lines */
+  int ordered;
+  double crossing_cost;
+} CalloutCtx;
+
+static double c_callout_pair(const CalloutCtx *ctx, int i, int j, int a, int b) {
+  if (i > j) return c_callout_pair(ctx, j, i, b, a);
+  int oi = ctx->opt_start[i] + a;
+  int oj = ctx->opt_start[j] + b;
+  int reverse = (ctx->opt_track[oi] > 0 && ctx->opt_track[oi] == ctx->opt_track[oj] &&
+                 ctx->angles[i] + ctx->opt_angle[oi] > ctx->angles[j] + ctx->opt_angle[oj]);
+  if (ctx->ordered && reverse) return R_PosInf;
+
+  const double *bb_i = ctx->box_bounds + (ptrdiff_t)oi * 4;
+  const double *bb_j = ctx->box_bounds + (ptrdiff_t)oj * 4;
+  if (c_bounds_overlap_tol(bb_i, bb_j, 1e-9)) {
+    int bs_i = ctx->box_start[oi], bc_i = ctx->box_count[oi];
+    int bs_j = ctx->box_start[oj], bc_j = ctx->box_count[oj];
+    for (int p = 0; p < bc_i; p++) {
+      const double *bp = ctx->boxes + (ptrdiff_t)(bs_i + p) * 10;
+      for (int q = 0; q < bc_j; q++) {
+        const double *bq = ctx->boxes + (ptrdiff_t)(bs_j + q) * 10;
+        if (c_sat_box_overlap(bp, bq, 1e-7)) return R_PosInf;
+      }
+    }
+  }
+
+  const double *lb_i = ctx->line_bounds + (ptrdiff_t)oi * 4;
+  const double *lb_j = ctx->line_bounds + (ptrdiff_t)oj * 4;
+  int ls_i = ctx->line_start[oi], lc_i = ctx->line_count[oi];
+  int ls_j = ctx->line_start[oj], lc_j = ctx->line_count[oj];
+  if (lc_i > 0 && lc_j > 0 && c_bounds_overlap_tol(lb_i, lb_j, 1e-9)) {
+    for (int p = 0; p < lc_i; p++) {
+      const double *sp = ctx->lines + (ptrdiff_t)(ls_i + p) * 4;
+      for (int q = 0; q < lc_j; q++) {
+        const double *sq = ctx->lines + (ptrdiff_t)(ls_j + q) * 4;
+        if (c_seg_cross(sp[0], sp[1], sp[2], sp[3], sq[0], sq[1], sq[2], sq[3], 1e-10))
+          return R_PosInf;
+      }
+    }
+  }
+
+  int p1 = 0;
+  if (lc_i > 0 && c_bounds_overlap_tol(lb_i, bb_j, 1e-9)) {
+    int is_j = ctx->ink_start[oj], ic_j = ctx->ink_count[oj];
+    for (int p = 0; p < lc_i && !p1; p++) {
+      const double *sp = ctx->lines + (ptrdiff_t)(ls_i + p) * 4;
+      for (int q = 0; q < ic_j; q++) {
+        if (c_seg_pierces_glyph(sp, ctx->inks + (ptrdiff_t)(is_j + q) * 6)) { p1 = 1; break; }
+      }
+    }
+  }
+  int p2 = 0;
+  if (lc_j > 0 && c_bounds_overlap_tol(lb_j, bb_i, 1e-9)) {
+    int is_i = ctx->ink_start[oi], ic_i = ctx->ink_count[oi];
+    for (int p = 0; p < lc_j && !p2; p++) {
+      const double *sp = ctx->lines + (ptrdiff_t)(ls_j + p) * 4;
+      for (int q = 0; q < ic_i; q++) {
+        if (c_seg_pierces_glyph(sp, ctx->inks + (ptrdiff_t)(is_i + q) * 6)) { p2 = 1; break; }
+      }
+    }
+  }
+  return ctx->crossing_cost * (double)(p1 + p2) + (reverse ? 3.0 : 0.0);
+}
+
+static double c_callout_track_cost(const int *sel, int n, int skip1, int skip2,
+                                   const int *opt_start, const int *opt_track,
+                                   int *used_buf, int *n_used_out) {
+  int nu = 0;
+  for (int i = 0; i < n; i++) {
+    if (i == skip1 || i == skip2 || sel[i] < 0) continue;
+    int t = opt_track[opt_start[i] + sel[i]];
+    if (t <= 0) continue;
+    int found = 0;
+    for (int k = 0; k < nu; k++) if (used_buf[k] == t) { found = 1; break; }
+    if (!found) used_buf[nu++] = t;
+  }
+  if (n_used_out) *n_used_out = nu;
+  return 3.0 * (double)(nu > 2 ? nu - 2 : 0);
+}
+
+static inline double c_callout_with_track(const int *used_buf, int nu, int track) {
+  int extra = 0;
+  if (track > 0) {
+    int found = 0;
+    for (int k = 0; k < nu; k++) if (used_buf[k] == track) { found = 1; break; }
+    if (!found) extra = 1;
+  }
+  int total = nu + extra;
+  return 3.0 * (double)(total > 2 ? total - 2 : 0);
+}
+
+static int c_cmp_opt_order(const void *pa, const void *pb, void *vcosts) {
+  int ia = *(const int *)pa, ib = *(const int *)pb;
+  const double *c = (const double *)vcosts;
+  if (c[ia] < c[ib]) return -1;
+  if (c[ia] > c[ib]) return 1;
+  return ia - ib;
+}
+
+static void c_sort_indices_by_cost(int *idx, int m, const double *costs) {
+  /* Simple stable insertion sort (fast for small m, portable C11 without qsort_r differences) */
+  for (int i = 1; i < m; i++) {
+    int key = idx[i];
+    double kc = costs[key];
+    int j = i - 1;
+    while (j >= 0 && (costs[idx[j]] > kc || (costs[idx[j]] == kc && idx[j] > key))) {
+      idx[j + 1] = idx[j];
+      j--;
+    }
+    idx[j + 1] = key;
+  }
+}
+
+SEXP c_choose_callout_beam(SEXP s_opt_start, SEXP s_opt_count, SEXP s_angles,
+                           SEXP s_opt_cost, SEXP s_opt_track, SEXP s_opt_angle,
+                           SEXP s_box_bounds, SEXP s_line_bounds,
+                           SEXP s_box_start, SEXP s_box_count, SEXP s_boxes,
+                           SEXP s_ink_start, SEXP s_ink_count, SEXP s_inks,
+                           SEXP s_line_start, SEXP s_line_count, SEXP s_lines,
+                           SEXP s_beam_width, SEXP s_ordered, SEXP s_crossing_cost) {
+  (void)c_cmp_opt_order;
+  int n = LENGTH(s_opt_start);
+  SEXP ans = PROTECT(allocVector(INTSXP, n));
+  int *out = INTEGER(ans);
+  if (n <= 0) { UNPROTECT(1); return ans; }
+
+  CalloutCtx ctx;
+  ctx.n = n;
+  ctx.opt_start = INTEGER(s_opt_start);
+  ctx.opt_count = INTEGER(s_opt_count);
+  ctx.angles = REAL(s_angles);
+  ctx.opt_cost = REAL(s_opt_cost);
+  ctx.opt_track = INTEGER(s_opt_track);
+  ctx.opt_angle = REAL(s_opt_angle);
+  ctx.box_bounds = REAL(s_box_bounds);
+  ctx.line_bounds = REAL(s_line_bounds);
+  ctx.box_start = INTEGER(s_box_start);
+  ctx.box_count = INTEGER(s_box_count);
+  ctx.boxes = REAL(s_boxes);
+  ctx.ink_start = INTEGER(s_ink_start);
+  ctx.ink_count = INTEGER(s_ink_count);
+  ctx.inks = REAL(s_inks);
+  ctx.line_start = INTEGER(s_line_start);
+  ctx.line_count = INTEGER(s_line_count);
+  ctx.lines = REAL(s_lines);
+  ctx.ordered = asLogical(s_ordered) == TRUE;
+  ctx.crossing_cost = asReal(s_crossing_cost);
+
+  int beam_width = asInteger(s_beam_width);
+  if (beam_width < 0) beam_width = 0;
+
+  const void *vmax = vmaxget();
+  int *selected = (int *)R_alloc((size_t)n, sizeof(int));
+  int *used_buf = (int *)R_alloc((size_t)(n > 0 ? n : 1), sizeof(int));
+  for (int i = 0; i < n; i++) selected[i] = 0;
+
+  /* Exact 2-word branch */
+  if (n == 2 && ctx.crossing_cost >= 0.0 && beam_width > 0) {
+    int m0 = ctx.opt_count[0], m1 = ctx.opt_count[1];
+    int *ord0 = (int *)R_alloc((size_t)(m0 > 0 ? m0 : 1), sizeof(int));
+    int *ord1 = (int *)R_alloc((size_t)(m1 > 0 ? m1 : 1), sizeof(int));
+    for (int a = 0; a < m0; a++) ord0[a] = a;
+    for (int b = 0; b < m1; b++) ord1[b] = b;
+    const double *c0 = ctx.opt_cost + ctx.opt_start[0];
+    const double *c1 = ctx.opt_cost + ctx.opt_start[1];
+    c_sort_indices_by_cost(ord0, m0, c0);
+    c_sort_indices_by_cost(ord1, m1, c1);
+    int best0 = 0, best1 = 0;
+    double best_score = c0[0] + c1[0] + c_callout_pair(&ctx, 0, 1, 0, 0);
+    for (int ia = 0; ia < m0; ia++) {
+      int a = ord0[ia];
+      if (m1 == 0 || c0[a] + c1[ord1[0]] + 0.25 >= best_score) break;
+      for (int ib = 0; ib < m1; ib++) {
+        int b = ord1[ib];
+        if (c0[a] + c1[b] + 0.25 >= best_score) break;
+        double sc = c0[a] + c1[b] + c_callout_pair(&ctx, 0, 1, a, b);
+        if (sc + 0.25 < best_score) {
+          best0 = a; best1 = b; best_score = sc;
+        }
+      }
+    }
+    out[0] = best0 + 1;
+    out[1] = best1 + 1;
+    vmaxset(vmax);
+    UNPROTECT(1);
+    return ans;
+  }
+
+  /* Beam search */
+  int max_m = 1;
+  for (int i = 0; i < n; i++) if (ctx.opt_count[i] > max_m) max_m = ctx.opt_count[i];
+
+  int beam_cap = beam_width > 0 ? beam_width : 1;
+  int *beam = (int *)R_alloc((size_t)beam_cap * (size_t)n, sizeof(int));
+  double *beam_cost = (double *)R_alloc((size_t)beam_cap, sizeof(double));
+  int *next_beam = (int *)R_alloc((size_t)beam_cap * (size_t)n, sizeof(int));
+  double *next_cost = (double *)R_alloc((size_t)beam_cap, sizeof(double));
+  int *ord_opt = (int *)R_alloc((size_t)max_m, sizeof(int));
+  int *cand_a = (int *)R_alloc((size_t)max_m, sizeof(int));
+  double *cand_v = (double *)R_alloc((size_t)max_m, sizeof(double));
+
+  int n_beam = 1;
+  for (int i = 0; i < n; i++) beam[i] = -1;
+  beam_cost[0] = 0.0;
+
+  if (beam_width > 0) {
+    for (int i = 0; i < n; i++) {
+      R_CheckUserInterrupt();
+      int mi = ctx.opt_count[i];
+      const double *ci = ctx.opt_cost + ctx.opt_start[i];
+      for (int a = 0; a < mi; a++) ord_opt[a] = a;
+      c_sort_indices_by_cost(ord_opt, mi, ci);
+
+      int n_next = 0;
+      double cutoff = R_PosInf;
+      for (int st = 0; st < n_beam; st++) {
+        int *bstate = beam + (ptrdiff_t)st * n;
+        int nu = 0;
+        double prior_tc = c_callout_track_cost(bstate, n, -1, -1, ctx.opt_start, ctx.opt_track, used_buf, &nu);
+        double base = beam_cost[st];
+        int na = 0;
+        for (int ia = 0; ia < mi; ia++) {
+          int a = ord_opt[ia];
+          if (!R_FINITE(ci[a])) continue;
+          if (ctx.crossing_cost >= 0.0 && R_FINITE(cutoff) && base + ci[a] >= cutoff) continue;
+          cand_a[na] = a;
+          cand_v[na] = ci[a];
+          na++;
+        }
+        for (int j = 0; j < i && na > 0; j++) {
+          int bj = bstate[j];
+          int nw = 0;
+          for (int k = 0; k < na; k++) {
+            double v = cand_v[k] + c_callout_pair(&ctx, j, i, bj, cand_a[k]);
+            if (!R_FINITE(v)) continue;
+            if (ctx.crossing_cost >= 0.0 && R_FINITE(cutoff) && base + v >= cutoff) continue;
+            cand_a[nw] = cand_a[k];
+            cand_v[nw] = v;
+            nw++;
+          }
+          na = nw;
+        }
+        for (int k = 0; k < na; k++) {
+          int a = cand_a[k];
+          double total = base + cand_v[k] +
+            c_callout_with_track(used_buf, nu, ctx.opt_track[ctx.opt_start[i] + a]) - prior_tc;
+          if (R_FINITE(cutoff) && total >= cutoff) continue;
+          /* Insert into next_beam keeping sorted order up to beam_width */
+          int pos = n_next;
+          if (n_next < beam_width) {
+            n_next++;
+          } else {
+            pos = beam_width - 1;
+          }
+          while (pos > 0 && next_cost[pos - 1] > total) {
+            next_cost[pos] = next_cost[pos - 1];
+            memcpy(next_beam + (ptrdiff_t)pos * n,
+                   next_beam + (ptrdiff_t)(pos - 1) * n, (size_t)n * sizeof(int));
+            pos--;
+          }
+          next_cost[pos] = total;
+          int *dst = next_beam + (ptrdiff_t)pos * n;
+          memcpy(dst, bstate, (size_t)n * sizeof(int));
+          dst[i] = a;
+          if (n_next == beam_width) cutoff = next_cost[beam_width - 1];
+        }
+      }
+      if (n_next == 0) { n_beam = 0; break; }
+      n_beam = n_next;
+      memcpy(beam_cost, next_cost, (size_t)n_beam * sizeof(double));
+      memcpy(beam, next_beam, (size_t)n_beam * (size_t)n * sizeof(int));
+    }
+  }
+
+  /* Coordinate descent: forward then backward */
+  double *marg = (double *)R_alloc((size_t)max_m, sizeof(double));
+  for (int pass = 0; pass < 2 * n; pass++) {
+    int i = pass < n ? pass : (2 * n - 1 - pass);
+    int mi = ctx.opt_count[i];
+    if (mi <= 0) continue;
+    const double *ci = ctx.opt_cost + ctx.opt_start[i];
+    int nu = 0;
+    c_callout_track_cost(selected, n, i, -1, ctx.opt_start, ctx.opt_track, used_buf, &nu);
+    if (ctx.crossing_cost >= 0.0) {
+      double cur = ci[selected[i]];
+      for (int j = 0; j < n && R_FINITE(cur); j++) {
+        if (j == i) continue;
+        cur += c_callout_pair(&ctx, j, i, selected[j], selected[i]);
+      }
+      cur += c_callout_with_track(used_buf, nu, ctx.opt_track[ctx.opt_start[i] + selected[i]]);
+      double lb = R_PosInf;
+      for (int a = 0; a < mi; a++) {
+        double v = ci[a] + c_callout_with_track(used_buf, nu, ctx.opt_track[ctx.opt_start[i] + a]);
+        if (v < lb) lb = v;
+      }
+      if (R_FINITE(cur) && cur <= lb + 0.25) continue;
+    }
+    int best_a = 0;
+    double best_sc = R_PosInf;
+    for (int a = 0; a < mi; a++) {
+      double v = ci[a];
+      for (int j = 0; j < n && R_FINITE(v); j++) {
+        if (j == i) continue;
+        v += c_callout_pair(&ctx, j, i, selected[j], a);
+      }
+      v += c_callout_with_track(used_buf, nu, ctx.opt_track[ctx.opt_start[i] + a]);
+      marg[a] = v;
+      if (a == 0 || v < best_sc) { best_sc = v; best_a = a; }
+    }
+    if (best_sc + 0.25 < marg[selected[i]]) selected[i] = best_a;
+  }
+
+  /* Adjacent pair swaps */
+  double *left_m = (double *)R_alloc((size_t)max_m, sizeof(double));
+  double *right_m = (double *)R_alloc((size_t)max_m, sizeof(double));
+  int *used2 = (int *)R_alloc((size_t)(n > 0 ? n : 1), sizeof(int));
+  for (int i = 0; i < n - 1; i++) {
+    int j = i + 1;
+    double cur_pair = c_callout_pair(&ctx, i, j, selected[i], selected[j]);
+    if (cur_pair < 6.0) continue;
+    int mi = ctx.opt_count[i], mj = ctx.opt_count[j];
+    const double *ci = ctx.opt_cost + ctx.opt_start[i];
+    const double *cj = ctx.opt_cost + ctx.opt_start[j];
+    double min_r = R_PosInf;
+    for (int a = 0; a < mi; a++) {
+      double v = ci[a];
+      for (int k = 0; k < n && R_FINITE(v); k++) {
+        if (k == i || k == j) continue;
+        v += c_callout_pair(&ctx, k, i, selected[k], a);
+      }
+      left_m[a] = v;
+    }
+    for (int b = 0; b < mj; b++) {
+      double v = cj[b];
+      for (int k = 0; k < n && R_FINITE(v); k++) {
+        if (k == i || k == j) continue;
+        v += c_callout_pair(&ctx, k, j, selected[k], b);
+      }
+      right_m[b] = v;
+      if (v < min_r) min_r = v;
+    }
+    int nu = 0;
+    double tc_all = c_callout_track_cost(selected, n, -1, -1, ctx.opt_start, ctx.opt_track, used_buf, &nu);
+    double best_score = left_m[selected[i]] + right_m[selected[j]] + cur_pair + tc_all;
+    int best_a = selected[i], best_b = selected[j];
+    int nu_fixed = 0;
+    c_callout_track_cost(selected, n, i, j, ctx.opt_start, ctx.opt_track, used_buf, &nu_fixed);
+    for (int a = 0; a < mi; a++) {
+      if (!R_FINITE(left_m[a]) || left_m[a] + min_r >= best_score) continue;
+      int nu2 = nu_fixed;
+      for (int u = 0; u < nu_fixed; u++) used2[u] = used_buf[u];
+      int ta = ctx.opt_track[ctx.opt_start[i] + a];
+      if (ta > 0) {
+        int found = 0;
+        for (int u = 0; u < nu2; u++) if (used2[u] == ta) { found = 1; break; }
+        if (!found) used2[nu2++] = ta;
+      }
+      for (int b = 0; b < mj; b++) {
+        if (!R_FINITE(right_m[b]) || left_m[a] + right_m[b] >= best_score) continue;
+        double sc = left_m[a] + right_m[b] + c_callout_pair(&ctx, i, j, a, b) +
+          c_callout_with_track(used2, nu2, ctx.opt_track[ctx.opt_start[j] + b]);
+        if (sc + 0.25 < best_score) {
+          best_score = sc; best_a = a; best_b = b;
+        }
+      }
+    }
+    selected[i] = best_a;
+    selected[j] = best_b;
+  }
+
+  /* Final comparison against best beam assignment */
+  if (beam_width > 0 && n_beam > 0) {
+    double total = c_callout_track_cost(selected, n, -1, -1, ctx.opt_start, ctx.opt_track, used_buf, NULL);
+    for (int i = 0; i < n; i++) total += ctx.opt_cost[ctx.opt_start[i] + selected[i]];
+    for (int i = 0; i < n - 1 && R_FINITE(total); i++) {
+      for (int j = i + 1; j < n && R_FINITE(total); j++) {
+        total += c_callout_pair(&ctx, i, j, selected[i], selected[j]);
+      }
+    }
+    if (beam_cost[0] + 0.25 < total) {
+      memcpy(selected, beam, (size_t)n * sizeof(int));
+    }
+  }
+
+  for (int i = 0; i < n; i++) out[i] = selected[i] + 1;
+  vmaxset(vmax);
+  UNPROTECT(1);
+  return ans;
+}

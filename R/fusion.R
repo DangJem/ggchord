@@ -706,6 +706,7 @@ ggchord_fusion_shared_guides <- function(styles, boxes, x, canvas) {
     dims <- if(horizontal) c(extent,row+depth) else c(row+depth,extent)
     grobs <- lapply(seq_along(items),function(i) {
       pos<-positions[[i]];if(!horizontal) pos<-rev(pos)
+      if (!horizontal || row > 0) pos[2] <- dims[2] - pos[2]
       grobTree(items[[i]]$grob,vp=viewport(x=pos[1],y=pos[2],
         width=sizes[[i]][1],height=sizes[[i]][2],default.units="mm"))
     })
