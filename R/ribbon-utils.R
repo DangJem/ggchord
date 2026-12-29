@@ -79,9 +79,16 @@ ggchord_filter_link_rows <- function(
   if (!is.logical(drop_self_links) || length(drop_self_links) != 1L || is.na(drop_self_links))
     ggchord_stop("filter_ggchord_links(): drop_self_links must be TRUE or FALSE")
   n_input <- nrow(ribbon_data)
-  reasons <- replicate(n_input, character(0), simplify = FALSE)
+  rej_rows_list <- list()
+  rej_reasons_list <- list()
+  kept <- rep(TRUE, n_input)
   mark_reason <- function(idx, value) {
-    for (i in idx) reasons[[i]] <<- unique(c(reasons[[i]], value))
+    if (length(idx) > 0L) {
+      kept[idx] <<- FALSE
+      k <- length(rej_rows_list) + 1L
+      rej_rows_list[[k]] <<- idx
+      rej_reasons_list[[k]] <<- rep.int(value, length(idx))
+    }
   }
 
   require_col <- function(col, arg) {
@@ -161,16 +168,14 @@ ggchord_filter_link_rows <- function(
     pairs <- normalize_keep_pairs(keep_pairs)
     ggchord_conversion_ids(pairs$q, "ggchord_filter_link_rows() keep_pairs")
     ggchord_conversion_ids(pairs$s, "ggchord_filter_link_rows() keep_pairs")
-    keep_row <- vapply(seq_len(n_input), function(i) {
-      q <- as.character(ribbon_data$seq_id[i])
-      s <- as.character(ribbon_data$seq_id2[i])
-      any((pairs$q == q & pairs$s == s) | (pairs$q == s & pairs$s == q))
-    }, logical(1))
-    idx <- which(!keep_row)
+    allowed_keys <- unique(c(paste(pairs$q, pairs$s, sep = "\r"),
+                             paste(pairs$s, pairs$q, sep = "\r")))
+    row_keys <- paste(as.character(ribbon_data$seq_id),
+                      as.character(ribbon_data$seq_id2), sep = "\r")
+    idx <- which(!row_keys %in% allowed_keys)
     if (length(idx) > 0) mark_reason(idx, "keep_pairs")
   }
 
-  kept <- lengths(reasons) == 0L
   removed_rows <- which(!kept)
   out <- ribbon_data[kept, , drop = FALSE]
   kept_src <- which(kept)
@@ -223,12 +228,13 @@ ggchord_filter_link_rows <- function(
 
   attr(out, "source_rows") <- kept_src
 
-  removed_detail <- if (length(removed_rows) == 0) {
+  removed_detail <- if (length(rej_rows_list) == 0L) {
     data.frame(row = integer(0), reason = character(0))
   } else {
-    do.call(rbind, lapply(removed_rows, function(i) {
-      data.frame(row = i, reason = reasons[[i]], stringsAsFactors = FALSE)
-    }))
+    rr <- unlist(rej_rows_list, use.names = FALSE)
+    rs <- unlist(rej_reasons_list, use.names = FALSE)
+    ord_r <- order(rr)
+    list2DF(list(row = rr[ord_r], reason = rs[ord_r]))
   }
   if (nrow(removed_detail) == 0) {
     removed_by_reason <- data.frame(reason = character(0), n = integer(0))

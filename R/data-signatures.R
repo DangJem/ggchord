@@ -40,23 +40,53 @@ ggchord_signature_row <- function(id, length, start, end, signature, description
 
 ggchord_signature_tsv <- function(text, caller) {
   index <- which(nzchar(trimws(text)) & !grepl('^[[:space:]]*#', text))
-  rows <- list(); original <- list(); sequences <- list()
-  for (i in seq_along(index)) {
-    # Retain even empty trailing fields; metadata is not whitespace-delimited.
-    fields <- strsplit(paste0(text[index[i]], '\t.'), '\t', fixed = TRUE)[[1L]]
-    fields <- head(fields, -1L)
-    if (length(fields) < 11L || length(fields) > 15L) ggchord_stop(caller,
-      ': signature TSV needs 11-15 tab-separated fields at line ', index[i])
-    description <- if (nzchar(fields[6L])) fields[6L] else NA_character_
-    out <- ggchord_signature_row(fields[1L], fields[3L], fields[7L], fields[8L],
-      fields[5L], description, fields[4L], 'signature_match', NA_character_,
-      fields[9L], fields, i, 1L, caller)
-    out$source_md5 <- fields[2L]
-    out$.source_line <- index[i]; out$.source_record <- i
-    rows[[i]] <- out; original[[i]] <- fields
-    sequences[[i]] <- out[c('seq_id', 'source_length', 'source_md5')]
+  n <- length(index)
+  if (!n) return(list(rows = list(), sequences = list(), parsed = list(), pagination = NULL))
+  # Retain even empty trailing fields; metadata is not whitespace-delimited.
+  raw_fields <- strsplit(paste0(text[index], '\t.'), '\t', fixed = TRUE)
+  lens <- lengths(raw_fields) - 1L
+  bad <- which(lens < 11L | lens > 15L)
+  if (length(bad)) ggchord_stop(caller,
+    ': signature TSV needs 11-15 tab-separated fields at line ', index[bad[1L]])
+  fields_list <- lapply(seq_len(n), function(i) raw_fields[[i]][seq_len(lens[i])])
+  f1 <- vapply(fields_list, `[`, character(1L), 1L)
+  f2 <- vapply(fields_list, `[`, character(1L), 2L)
+  f3 <- vapply(fields_list, `[`, character(1L), 3L)
+  f4 <- vapply(fields_list, `[`, character(1L), 4L)
+  f5 <- vapply(fields_list, `[`, character(1L), 5L)
+  f6 <- vapply(fields_list, `[`, character(1L), 6L)
+  f7 <- vapply(fields_list, `[`, character(1L), 7L)
+  f8 <- vapply(fields_list, `[`, character(1L), 8L)
+  f9 <- vapply(fields_list, `[`, character(1L), 9L)
+  if (anyNA(f1) || any(!nzchar(f1))) ggchord_stop(caller, ': missing/noncharacter protein accession')
+  if (anyNA(f5) || any(!nzchar(f5))) ggchord_stop(caller, ': missing/noncharacter signature accession')
+  parse_int_vec <- function(v, name) {
+    num <- suppressWarnings(as.numeric(v))
+    if (any(!is.finite(num) | num < 1 | num != floor(num) | num > 2^53 - 1))
+      ggchord_stop(caller, ': ', name, ' must be an exact positive integer')
+    num
   }
-  list(rows = rows, sequences = sequences, parsed = original, pagination = NULL)
+  len_num <- parse_int_vec(f3, 'full protein length')
+  st_num  <- parse_int_vec(f7, 'start')
+  en_num  <- parse_int_vec(f8, 'end')
+  if (any(en_num < st_num | en_num > len_num))
+    ggchord_stop(caller, ': signature interval exceeds its declared protein length')
+  desc <- ifelse(nzchar(f6), f6, NA_character_)
+  tbl <- list2DF(list(
+    seq_id = f1, start = st_num, end = en_num,
+    strand = rep('.', n), directionality = rep('none', n),
+    feature_id = rep(NA_character_, n), anno = f5,
+    type = rep('signature_match', n), signature_id = f5,
+    signature_description = desc, analysis = f4,
+    model_id = rep(NA_character_, n), source_length = len_num,
+    .source_match = seq_len(n), .source_fragment = rep(1L, n),
+    source_score = I(as.list(f9)),
+    source_fields = I(fields_list),
+    source_md5 = f2,
+    .source_line = index, .source_record = seq_len(n)
+  ))
+  seq_tbl <- list2DF(list(seq_id = f1, source_length = len_num, source_md5 = f2))
+  list(rows = list(tbl), sequences = list(seq_tbl), parsed = fields_list, pagination = NULL)
 }
 
 ggchord_signature_json <- function(parsed, caller) {
@@ -152,10 +182,13 @@ read_signature_matches <- function(file, format = "scan_tsv", keep_source_file =
   }
   features <- ggchord_rbind_fill(tables) %||% data.frame()
   source <- ggchord_rbind_fill(dictionary)
-  if (!is.null(source)) for (id in unique(source$seq_id)) {
-    known <- source$source_md5[source$seq_id == id]
-    known <- unique(known[!is.na(known) & nzchar(known) & known != '-'])
-    if (length(unique(tolower(known))) > 1L) ggchord_stop(caller, ': conflicting source MD5 declarations for ', id)
+  if (!is.null(source) && nrow(source)) {
+    valid_md5 <- !is.na(source$source_md5) & nzchar(source$source_md5) & source$source_md5 != '-'
+    if (any(valid_md5)) {
+      md5_by_id <- split(tolower(source$source_md5[valid_md5]), source$seq_id[valid_md5])
+      bad <- which(vapply(md5_by_id, function(v) length(unique(v)) > 1L, logical(1L)))
+      if (length(bad)) ggchord_stop(caller, ': conflicting source MD5 declarations for ', names(md5_by_id)[bad[1L]])
+    }
   }
   sequence_rows <- lapply(Filter(Negate(is.null), dictionary), function(d)
     data.frame(seq_id = d$seq_id, length = d$source_length))

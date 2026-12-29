@@ -229,7 +229,27 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
       ggchord_stop("Restriction cut offsets must contain finite exact integers")
     }
   }
-  invisible(lapply(out$motif,ggchord_iupac_regex));out
+  if (!isTRUE(attr(out, "ggchord_motifs_validated", exact = TRUE))) {
+    if (any(!grepl("^[ACGTRYSWKMBDHVNacgtryswkmbdhvn]+$", out$motif, perl = TRUE))) {
+      ggchord_stop("Restriction motifs may contain only IUPAC DNA symbols")
+    }
+    attr(out, "ggchord_motifs_validated") <- TRUE
+  }
+  out
+}
+
+.ggchord_rebase_cache <- new.env(parent = emptyenv())
+
+ggchord_prepared_builtin_rebase <- function() {
+  cached <- .ggchord_rebase_cache$defs
+  if (!is.null(cached)) return(cached)
+  defs <- ggchord_normalize_restriction_patterns(ggchord_builtin_rebase())
+  motifs <- defs$motif
+  rcs <- vapply(motifs, ggchord_reverse_complement, character(1L), USE.NAMES = FALSE)
+  attr(defs, "ggchord_rc") <- rcs
+  attr(defs, "ggchord_palindrome") <- (rcs == motifs)
+  .ggchord_rebase_cache$defs <- defs
+  defs
 }
 
 #' Find restriction pattern matches and cleavage coordinates
@@ -290,71 +310,212 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   seqs <- normalized$sequences
   topology <- ggchord_search_topology(sequence, circular, ids, caller)
   if (!is.null(patterns) && !is.null(database)) ggchord_stop(caller, ": supply patterns or database")
-  defs<-if(!is.null(patterns))patterns else database%||%ggchord_builtin_rebase()
-  defs<-ggchord_normalize_restriction_patterns(defs)
-  if(!is.null(enzymes)){
-    if(!is.character(enzymes)||anyNA(enzymes))ggchord_stop("find_restriction_sites(): enzymes must be character")
-    unknown<-setdiff(enzymes,unique(defs$enzyme));if(length(unknown))ggchord_stop("Unknown restriction enzyme(s): ",paste(unknown,collapse=", "))
-    defs<-defs[defs$enzyme%in%enzymes,,drop=FALSE]
-    defs<-defs[order(match(defs$enzyme,enzymes),seq_len(nrow(defs))),,drop=FALSE]
+  using_builtin <- is.null(patterns) && is.null(database)
+  defs <- if (using_builtin) ggchord_prepared_builtin_rebase() else
+    ggchord_normalize_restriction_patterns(if (!is.null(patterns)) patterns else database)
+  if (!is.null(enzymes)) {
+    if (!is.character(enzymes) || anyNA(enzymes)) ggchord_stop("find_restriction_sites(): enzymes must be character")
+    unknown <- setdiff(enzymes, unique(defs$enzyme))
+    if (length(unknown)) ggchord_stop("Unknown restriction enzyme(s): ", paste(unknown, collapse = ", "))
+    keep_idx <- which(defs$enzyme %in% enzymes)
+    ord_idx <- keep_idx[order(match(defs$enzyme[keep_idx], enzymes), keep_idx)]
+    rcs_all <- attr(defs, "ggchord_rc", exact = TRUE)
+    pal_all <- attr(defs, "ggchord_palindrome", exact = TRUE)
+    defs <- defs[ord_idx, , drop = FALSE]
+    if (!is.null(rcs_all)) {
+      attr(defs, "ggchord_rc") <- rcs_all[ord_idx]
+      attr(defs, "ggchord_palindrome") <- pal_all[ord_idx]
+    }
   }
-  empty_template <- function(){
-    out<-data.frame(seq_id=character(),match_id=character(),pattern_id=character(),pattern_source_row=integer(),enzyme=character(),preferred_enzyme=character(),is_preferred_enzyme=logical(),motif=character(),source_motif=character(),motif_length=integer(),recognition_sequence=character(),start=integer(),end=integer(),crosses_origin=logical(),strand=character(),ncuts=integer(),blunt=logical(),end_type=character(),position=numeric(),display_position=numeric(),enzyme_site_count=integer(),anchor_kind=character(),organism=character(),supplier_codes=character(),suppliers=character(),commercial=logical(),database_version=character(),source=character(),blocked_by=character(),methylation_motif=character(),sensitivity_source=character(),methylation_status=character(),display_warning=character(),stringsAsFactors=FALSE)
-    for(k in 1:4){out[[paste0("cut_offset_",k)]]<-numeric();out[[paste0("cut_",k,"_unwrapped")]]<-numeric();out[[paste0("cut_",k)]]<-numeric()};out
+  empty_template <- function() {
+    out <- data.frame(seq_id=character(),match_id=character(),pattern_id=character(),pattern_source_row=integer(),enzyme=character(),preferred_enzyme=character(),is_preferred_enzyme=logical(),motif=character(),source_motif=character(),motif_length=integer(),recognition_sequence=character(),start=integer(),end=integer(),crosses_origin=logical(),strand=character(),ncuts=integer(),blunt=logical(),end_type=character(),position=numeric(),display_position=numeric(),enzyme_site_count=integer(),anchor_kind=character(),organism=character(),supplier_codes=character(),suppliers=character(),commercial=logical(),database_version=character(),source=character(),blocked_by=character(),methylation_motif=character(),sensitivity_source=character(),methylation_status=character(),display_warning=character(),stringsAsFactors=FALSE)
+    for (k in 1:4) {
+      out[[paste0("cut_offset_", k)]] <- numeric()
+      out[[paste0("cut_", k, "_unwrapped")]] <- numeric()
+      out[[paste0("cut_", k)]] <- numeric()
+    }
+    out
   }
-  rows<-list();match_number<-0L
-  for(s in seq_along(seqs)){
-    target <- seqs[s]
-    circular <- topology[s]
-    len <- nchar(target)
-    match_cache <- new.env(hash = TRUE, parent = emptyenv())
-    for(d in seq_len(nrow(defs))){
-    motif<-defs$motif[d];m<-nchar(motif)
-    if (m > len) next
-    rc<-ggchord_reverse_complement(motif);strands<-if(identical(rc,motif))"+" else c("+","-")
-    for(site_strand in strands){
-      query<-if(site_strand=="+")motif else rc
-      cache_key<-paste0(query,"\r",m)
-      if (exists(cache_key, envir = match_cache, inherits = FALSE)) {
-        starts <- get(cache_key, envir = match_cache, inherits = FALSE)
-      } else {
-        search <- if (circular && m > 1L) paste0(target, substr(target, 1L, m - 1L)) else target
-        starts <- ggchord_restriction_match_starts(search, query, len)
-        assign(cache_key, starts, envir = match_cache)
-      }
-      if(length(starts)){
-        count<-length(starts);numbers<-seq.int(match_number+1L,match_number+count);match_number<-match_number+count
-        offsets<-as.numeric(unlist(defs[d,paste0("cut_offset_",1:4)],use.names=FALSE))
-        known<-defs$ncuts[d]>0L & offsets!=0
-        # REBASE numbers residues as ... -2, -1, 1, 2, ... and defines each
-        # cut immediately to the right of that residue. Convert to a
-        # zero-based boundary displacement from just before motif base 1.
-        boundary_offsets<-ifelse(offsets>0,offsets,offsets+1)
-        if(site_strand=="-"){
-          boundary_offsets<-m-c(boundary_offsets[2L],boundary_offsets[1L],boundary_offsets[4L],boundary_offsets[3L])
-          known<-known[c(2L,1L,4L,3L)]
+
+  n_defs <- nrow(defs)
+  if (n_defs == 0L || length(seqs) == 0L) {
+    out <- empty_template()
+  } else {
+    motifs <- defs$motif
+    mlens <- nchar(motifs)
+    rcs <- attr(defs, "ggchord_rc", exact = TRUE)
+    if (is.null(rcs)) rcs <- vapply(motifs, ggchord_reverse_complement, character(1L), USE.NAMES = FALSE)
+    is_pal <- attr(defs, "ggchord_palindrome", exact = TRUE)
+    if (is.null(is_pal)) is_pal <- (rcs == motifs)
+
+    # Precompute per-definition cut metadata once across all sequences
+    ncuts_v <- defs$ncuts
+    blunt_v <- defs$blunt
+    co1 <- as.numeric(defs$cut_offset_1); co2 <- as.numeric(defs$cut_offset_2)
+    co3 <- as.numeric(defs$cut_offset_3); co4 <- as.numeric(defs$cut_offset_4)
+    bo1 <- ifelse(co1 > 0, co1, co1 + 1); bo2 <- ifelse(co2 > 0, co2, co2 + 1)
+    bo3 <- ifelse(co3 > 0, co3, co3 + 1); bo4 <- ifelse(co4 > 0, co4, co4 + 1)
+    k1 <- ncuts_v > 0L & co1 != 0; k2 <- ncuts_v > 0L & co2 != 0
+    k3 <- ncuts_v > 0L & co3 != 0; k4 <- ncuts_v > 0L & co4 != 0
+    end_type_v <- ifelse(ncuts_v == 0L, "unknown",
+      ifelse(ncuts_v == 1L, "nick",
+        ifelse(ncuts_v == 4L, "complex",
+          ifelse(blunt_v %in% TRUE, "blunt",
+            ifelse(co1 < co2, "5_prime_overhang", "3_prime_overhang")))))
+    anchor_kind_v <- ifelse(ncuts_v > 0L, "cut", "recognition")
+
+    # Unique queries across all definitions (forward + non-palindromic reverse)
+    plus_q <- motifs
+    minus_q <- rcs[!is_pal]
+    all_q <- unique(c(plus_q, minus_q))
+    plus_q_idx <- match(plus_q, all_q)
+    minus_q_idx <- match(rcs, all_q)
+
+    # Accumulate compact hit indices (seq_idx, def_idx, strand_flag, start_pos)
+    chunks_s <- list(); chunks_d <- list(); chunks_st <- list(); chunks_pos <- list()
+    chunks_rec <- list(); n_chunks <- 0L
+
+    for (s in seq_along(seqs)) {
+      target <- seqs[s]
+      circ <- topology[s]
+      len <- nchar(target)
+      valid_q <- which(nchar(all_q) <= len)
+      if (!length(valid_q)) next
+      max_m <- max(nchar(all_q[valid_q]))
+      search <- if (circ && max_m > 1L) paste0(target, substr(target, 1L, min(len, max_m - 1L))) else target
+      scan_res <- .Call(c_iupac_scan_all, search, all_q[valid_q], as.integer(len))
+      hit_q_local <- scan_res[[1L]]
+      hit_pos_all <- scan_res[[2L]]
+      if (!length(hit_q_local)) next
+      hit_q <- valid_q[hit_q_local]
+      # Group hits by query index once (O(hits))
+      hits_by_q <- split(hit_pos_all, hit_q)
+      q_keys <- as.integer(names(hits_by_q))
+      hits_lookup <- vector("list", length(all_q))
+      hits_lookup[q_keys] <- hits_by_q
+
+      # Preserve exact (d in 1..n_defs, strand in c("+", "-")) ordering!
+      for (d in seq_len(n_defs)) {
+        m <- mlens[d]
+        if (m > len) next
+        st_plus <- hits_lookup[[plus_q_idx[d]]]
+        if (length(st_plus)) {
+          n_chunks <- n_chunks + 1L
+          chunks_s[[n_chunks]] <- rep.int(s, length(st_plus))
+          chunks_d[[n_chunks]] <- rep.int(d, length(st_plus))
+          chunks_st[[n_chunks]] <- rep.int(1L, length(st_plus))
+          chunks_pos[[n_chunks]] <- st_plus
+          chunks_rec[[n_chunks]] <- substring(search, st_plus, st_plus + m - 1L)
         }
-        if (any(known) && (any(abs(boundary_offsets[known]) > 2^52) ||
-            any(abs(starts) + max(abs(boundary_offsets[known])) >= 2^53))) {
-          ggchord_stop("find_restriction_sites(): cut offsets exceed exact double-precision integer range (2^53 - 1)")
+        if (!is_pal[d]) {
+          st_minus <- hits_lookup[[minus_q_idx[d]]]
+          if (length(st_minus)) {
+            n_chunks <- n_chunks + 1L
+            chunks_s[[n_chunks]] <- rep.int(s, length(st_minus))
+            chunks_d[[n_chunks]] <- rep.int(d, length(st_minus))
+            chunks_st[[n_chunks]] <- rep.int(2L, length(st_minus))
+            chunks_pos[[n_chunks]] <- st_minus
+            chunks_rec[[n_chunks]] <- substring(search, st_minus, st_minus + m - 1L)
+          }
         }
-        unwrapped<-matrix(NA_real_,nrow=count,ncol=4L)
-        for(k in which(known))unwrapped[,k]<-starts+boundary_offsets[k]-1
-        cuts<-unwrapped
-        if (circular) cuts[, known] <- ((unwrapped[, known, drop = FALSE] - 1) %% len) + 1
-        else cuts[cuts < 0 | cuts > len] <- NA_real_
-        finish_unwrapped<-starts+m-1L;finish<-if(circular)((finish_unwrapped-1L)%%len)+1L else finish_unwrapped
-        end_type<-if(defs$ncuts[d]==0L)"unknown" else if(defs$ncuts[d]==1L)"nick" else if(defs$ncuts[d]==4L)"complex" else if(isTRUE(defs$blunt[d]))"blunt" else if(defs$cut_offset_1[d]<defs$cut_offset_2[d])"5_prime_overhang" else "3_prime_overhang"
-        # Event positions are determined after all cleavage pairs are expanded.
-        has_cut <- defs$ncuts[d] > 0L
-        position <- rep(NA_real_, count)
-        row<-data.frame(seq_id=rep(ids[s],count),match_id=sprintf("%s:%s:%s:%d:%06d",ids[s],defs$pattern_id[d],site_strand,starts,numbers),pattern_id=rep(defs$pattern_id[d],count),pattern_source_row=rep(defs$pattern_source_row[d],count),enzyme=rep(defs$enzyme[d],count),preferred_enzyme=rep(defs$preferred_enzyme[d],count),is_preferred_enzyme=rep(defs$is_preferred_enzyme[d],count),motif=rep(motif,count),source_motif=rep(defs$source_motif[d],count),motif_length=rep(m,count),recognition_sequence=substring(search,starts,starts+m-1L),start=starts,end=finish,crosses_origin=finish_unwrapped>len,strand=rep(site_strand,count),ncuts=rep(defs$ncuts[d],count),blunt=rep(defs$blunt[d],count),end_type=rep(end_type,count),position=position,display_position=position,anchor_kind=rep(if(has_cut)"cut" else "recognition",count),organism=rep(defs$organism[d],count),supplier_codes=rep(defs$supplier_codes[d],count),suppliers=rep(defs$suppliers[d],count),commercial=rep(defs$commercial[d],count),database_version=rep(defs$database_version[d],count),source=rep(defs$source[d],count),blocked_by=rep(defs$blocked_by[d],count),methylation_motif=rep(defs$methylation_motif[d],count),sensitivity_source=rep(defs$sensitivity_source[d],count),methylation_status=rep(defs$methylation_status[d],count),display_warning=rep(defs$display_warning[d],count),stringsAsFactors=FALSE)
-        for(k in 1:4){row[[paste0("cut_offset_",k)]]<-rep(as.numeric(defs[[paste0("cut_offset_",k)]][d]),count);row[[paste0("cut_",k,"_unwrapped")]]<-unwrapped[,k];row[[paste0("cut_",k)]]<-cuts[,k]}
-        rows[[length(rows)+1L]]<-row
       }
     }
-  }}
-  out<-if(length(rows))ggchord_rbind_fill(rows)else empty_template();rownames(out)<-NULL
+
+    if (n_chunks == 0L) {
+      out <- empty_template()
+    } else {
+      hs <- unlist(chunks_s, use.names = FALSE)
+      hd <- unlist(chunks_d, use.names = FALSE)
+      hst <- unlist(chunks_st, use.names = FALSE)
+      starts <- unlist(chunks_pos, use.names = FALSE)
+      rec_seq <- unlist(chunks_rec, use.names = FALSE)
+      n_hits <- length(starts)
+      numbers <- seq_len(n_hits)
+      strand_ch <- ifelse(hst == 1L, "+", "-")
+      is_minus <- (hst == 2L)
+      m_hit <- mlens[hd]
+      len_hit <- nchar(seqs)[hs]
+      circ_hit <- topology[hs]
+
+      # Vectorized boundary offsets & cuts for all 4 cut positions
+      b1 <- ifelse(is_minus, m_hit - bo2[hd], bo1[hd])
+      b2 <- ifelse(is_minus, m_hit - bo1[hd], bo2[hd])
+      b3 <- ifelse(is_minus, m_hit - bo4[hd], bo3[hd])
+      b4 <- ifelse(is_minus, m_hit - bo3[hd], bo4[hd])
+      kn1 <- ifelse(is_minus, k2[hd], k1[hd])
+      kn2 <- ifelse(is_minus, k1[hd], k2[hd])
+      kn3 <- ifelse(is_minus, k4[hd], k3[hd])
+      kn4 <- ifelse(is_minus, k3[hd], k4[hd])
+
+      check_exact_range <- function(b_vec, kn_vec) {
+        if (any(kn_vec)) {
+          bv <- b_vec[kn_vec]; sv <- starts[kn_vec]
+          if (any(abs(bv) > 2^52) || any(abs(sv) + abs(bv) >= 2^53))
+            ggchord_stop("find_restriction_sites(): cut offsets exceed exact double-precision integer range (2^53 - 1)")
+        }
+      }
+      check_exact_range(b1, kn1); check_exact_range(b2, kn2)
+      check_exact_range(b3, kn3); check_exact_range(b4, kn4)
+
+      calc_cut <- function(b_vec, kn_vec) {
+        u <- rep(NA_real_, n_hits)
+        if (any(kn_vec)) u[kn_vec] <- starts[kn_vec] + b_vec[kn_vec] - 1
+        cv <- u
+        if (any(kn_vec)) {
+          cm <- kn_vec & circ_hit
+          if (any(cm)) cv[cm] <- ((u[cm] - 1) %% len_hit[cm]) + 1
+          lm <- kn_vec & !circ_hit & (cv < 0 | cv > len_hit)
+          if (any(lm)) cv[lm] <- NA_real_
+        }
+        list(u = u, c = cv)
+      }
+      r1 <- calc_cut(b1, kn1); r2 <- calc_cut(b2, kn2)
+      r3 <- calc_cut(b3, kn3); r4 <- calc_cut(b4, kn4)
+
+      finish_unwrapped <- starts + m_hit - 1L
+      finish <- ifelse(circ_hit, ((finish_unwrapped - 1L) %% len_hit) + 1L, finish_unwrapped)
+      pos_na <- rep(NA_real_, n_hits)
+
+      out <- list2DF(list(
+        seq_id = ids[hs],
+        match_id = sprintf("%s:%s:%s:%d:%06d", ids[hs], defs$pattern_id[hd], strand_ch, starts, numbers),
+        pattern_id = defs$pattern_id[hd],
+        pattern_source_row = defs$pattern_source_row[hd],
+        enzyme = defs$enzyme[hd],
+        preferred_enzyme = defs$preferred_enzyme[hd],
+        is_preferred_enzyme = defs$is_preferred_enzyme[hd],
+        motif = motifs[hd],
+        source_motif = defs$source_motif[hd],
+        motif_length = m_hit,
+        recognition_sequence = rec_seq,
+        start = starts,
+        end = as.integer(finish),
+        crosses_origin = finish_unwrapped > len_hit,
+        strand = strand_ch,
+        ncuts = ncuts_v[hd],
+        blunt = blunt_v[hd],
+        end_type = end_type_v[hd],
+        position = pos_na,
+        display_position = pos_na,
+        anchor_kind = anchor_kind_v[hd],
+        organism = defs$organism[hd],
+        supplier_codes = defs$supplier_codes[hd],
+        suppliers = defs$suppliers[hd],
+        commercial = defs$commercial[hd],
+        database_version = defs$database_version[hd],
+        source = defs$source[hd],
+        blocked_by = defs$blocked_by[hd],
+        methylation_motif = defs$methylation_motif[hd],
+        sensitivity_source = defs$sensitivity_source[hd],
+        methylation_status = defs$methylation_status[hd],
+        display_warning = defs$display_warning[hd],
+        cut_offset_1 = co1[hd], cut_1_unwrapped = r1$u, cut_1 = r1$c,
+        cut_offset_2 = co2[hd], cut_2_unwrapped = r2$u, cut_2 = r2$c,
+        cut_offset_3 = co3[hd], cut_3_unwrapped = r3$u, cut_3 = r3$c,
+        cut_offset_4 = co4[hd], cut_4_unwrapped = r4$u, cut_4 = r4$c
+      ))
+    }
+  }
   reference_profiles <- data.frame()
   common_db <- tryCatch(ggchord_builtin_common_features(),
     error = function(e) NULL)

@@ -141,14 +141,14 @@ read_vcf <- function(file, structural = FALSE,
       }
     }
     rows <- which(nzchar(text) & !startsWith(text, '#'))
-    fields <- lapply(text[rows], strsplit, split = '\t', fixed = TRUE)
-    n_cols <- vapply(fields, function(x) length(x[[1L]]), integer(1))
+    fields <- strsplit(text[rows], '\t', fixed = TRUE)
+    n_cols <- lengths(fields)
     if (any(n_cols < 8L)) {
       bad <- which(n_cols < 8L)[1L]
       ggchord_stop(caller, ': incomplete VCF record in ', path,
         ' at line ', rows[bad], ' (expected at least 8 tab-separated columns, found ', n_cols[bad], ')')
     }
-    ids <- vapply(fields, function(x) x[[1L]][3L], character(1))
+    ids <- vapply(fields, `[`, character(1L), 3L)
     ids[ids == '.'] <- NA_character_
     warnings <- character()
     vcf <- withCallingHandlers(VariantAnnotation::readVcf(vcf_input), warning = function(w) {
@@ -156,14 +156,32 @@ read_vcf <- function(file, structural = FALSE,
     })
     if (nrow(vcf) != length(rows)) ggchord_stop(caller, ': decoder record count differs from source text: ', path)
     ranges <- GenomicRanges::granges(vcf)
-    out <- data.frame(seq_id = as.character(GenomicRanges::seqnames(ranges)),
-      start = as.numeric(GenomicRanges::start(ranges)),
-      end = as.numeric(GenomicRanges::start(ranges)) + nchar(as.character(VariantAnnotation::ref(vcf))) - 1,
-      feature_id = ids, strand = rep('.', nrow(vcf)), directionality = rep('none', nrow(vcf)), type = rep('variant', nrow(vcf)),
-      REF = as.character(VariantAnnotation::ref(vcf)), QUAL = VariantAnnotation::qual(vcf),
-      FILTER = VariantAnnotation::filt(vcf), .source_input = rep(i, nrow(vcf)),
-      .source_record = seq_len(nrow(vcf)), stringsAsFactors = FALSE)
-    out$ALT <- I(lapply(as.list(VariantAnnotation::alt(vcf)), as.character))
+    ref_ch <- as.character(VariantAnnotation::ref(vcf))
+    st_num <- as.numeric(GenomicRanges::start(ranges))
+    n_vcf <- nrow(vcf)
+    alt_raw <- VariantAnnotation::alt(vcf)
+    alt_list <- tryCatch({
+      alt_lens <- S4Vectors::elementNROWS(alt_raw)
+      alt_flat <- as.character(unlist(alt_raw, use.names = FALSE))
+      if (length(alt_lens) == 0L) list()
+      else if (all(alt_lens == 1L)) as.list(alt_flat)
+      else unname(split(alt_flat, factor(rep.int(seq_along(alt_lens), alt_lens), levels = seq_along(alt_lens))))
+    }, error = function(e) lapply(as.list(alt_raw), as.character))
+    out <- list2DF(list(
+      seq_id = as.character(GenomicRanges::seqnames(ranges)),
+      start = st_num,
+      end = st_num + nchar(ref_ch) - 1,
+      feature_id = ids,
+      strand = rep('.', n_vcf),
+      directionality = rep('none', n_vcf),
+      type = rep('variant', n_vcf),
+      REF = ref_ch,
+      QUAL = VariantAnnotation::qual(vcf),
+      FILTER = VariantAnnotation::filt(vcf),
+      .source_input = rep(i, n_vcf),
+      .source_record = seq_len(n_vcf),
+      ALT = I(alt_list)
+    ))
     if (!binary) out$.source_line <- rows
     information <- ggchord_conversion_seqinfo(GenomicRanges::seqinfo(vcf), caller)
     full_length <- information$length[match(out$seq_id, information$seq_id)]

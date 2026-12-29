@@ -392,6 +392,74 @@ ggchord_common_reference_candidates <- function(target, seq_id, database,
   })
 }
 
+.ggchord_common_dna_cache <- new.env(parent = emptyenv())
+
+ggchord_common_dna_index <- function(feature_table, split_segments,
+                                     source_sequences = character(),
+                                     use_cache = FALSE) {
+  n <- nrow(feature_table)
+  fids <- as.character(feature_table$common_feature_id)
+  if (use_cache && !is.null(.ggchord_common_dna_cache$index)) {
+    cached <- .ggchord_common_dna_cache$index
+    if (identical(cached$fids, fids)) return(cached)
+    # Subset cached built-in full index when user passed types/features filter
+    at <- match(fids, cached$fids)
+    if (!anyNA(at)) {
+      return(list(
+        fids = fids,
+        parts = cached$parts[at],
+        spans = cached$spans[at],
+        queries = cached$queries,
+        q_lens = cached$q_lens,
+        plus_q = cached$plus_q[at],
+        minus_q = cached$minus_q[at]
+      ))
+    }
+  }
+  parts_list <- vector("list", n)
+  spans <- integer(n)
+  plus_s <- character(n)
+  minus_s <- character(n)
+  for (i in seq_len(n)) {
+    seg <- split_segments[[fids[i]]]
+    if (is.null(seg)) next
+    parts <- ggchord_common_pattern_parts(seg, source_sequences)
+    if (!nrow(parts) || any(parts$length_bp < 0L) ||
+        any(parts$segment_type != "gap" & !nzchar(parts$dna))) next
+    span <- as.integer(sum(parts$length_bp))
+    if (!span) next
+    parts_list[[i]] <- parts
+    spans[i] <- span
+    seg_is_gap <- (parts$segment_type == "gap")
+    fwd_pieces <- ifelse(seg_is_gap, strrep("N", parts$length_bp), toupper(parts$dna))
+    plus_s[i] <- paste0(fwd_pieces, collapse = "")
+    rev_idx <- seq.int(nrow(parts), 1L)
+    rev_pieces <- character(nrow(parts))
+    for (k in seq_along(rev_idx)) {
+      r <- rev_idx[k]
+      rev_pieces[k] <- if (seg_is_gap[r]) strrep("N", parts$length_bp[r]) else ggchord_reverse_complement(parts$dna[r])
+    }
+    minus_s[i] <- paste0(rev_pieces, collapse = "")
+  }
+  valid <- which(spans > 0L)
+  queries <- unique(c(plus_s[valid], minus_s[valid]))
+  q_lens <- nchar(queries)
+  plus_q <- integer(n); minus_q <- integer(n)
+  if (length(valid)) {
+    plus_q[valid] <- match(plus_s[valid], queries)
+    minus_q[valid] <- match(minus_s[valid], queries)
+  }
+  idx <- list(
+    fids = fids, parts = parts_list, spans = spans,
+    queries = queries, q_lens = q_lens,
+    plus_q = plus_q, minus_q = minus_q
+  )
+  if (use_cache && is.null(.ggchord_common_dna_cache$index)) {
+    .ggchord_common_dna_cache$index <- idx
+  }
+  idx
+}
+
 ggchord_match_common_dna <- function(target, seq_id, feature, segments,
                                      circular, metadata,
                                      source_sequences = character()) {
@@ -557,16 +625,14 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
         pending[[length(pending)]] <- NULL
         if (diff(bounds) + 1 < minimum_target) next
         fragment <- substr(target, bounds[1L], bounds[2L])
-        distance <- utils::adist(reference, fragment, partial = TRUE, counts = TRUE)
-        if (as.numeric(distance) > edits) next
-        counts <- attr(distance, "counts")
-        ends <- attr(distance, "offsets")
-        aligned <- nr - counts[1L, 1L, "del"]
-        identity <- if (aligned > 0L) (aligned - counts[1L, 1L, "sub"]) / aligned else 0
+        ad <- .Call(c_semi_global_adist, reference, fragment)
+        if (ad[1L] > edits) next
+        aligned <- nr - ad[3L]
+        identity <- if (aligned > 0L) (aligned - ad[4L]) / aligned else 0
         coverage <- aligned / nr
-        aa_length <- ends[1L, 1L, "last"] - ends[1L, 1L, "first"] + 1L
+        aa_length <- ad[6L] - ad[5L] + 1L
         if (identity < min_identity || coverage < min_coverage || aa_length <= 0L) next
-        at <- bounds[1L] + ends[1L, 1L, "first"] - 1L
+        at <- bounds[1L] + ad[5L] - 1L
         retained[[length(retained) + 1L]] <- data.frame(start = at,
           identity = identity, coverage = coverage, aa_length = aa_length, ref_lo = 1L)
         # A stronger minimum-edit hit should not conceal a disjoint repeat
@@ -659,19 +725,17 @@ ggchord_common_approx_hits <- function(reference, target,
       ref_positions + k - 1L))) > 0L)
   }
   if (!nrow(out) && seeded) {
-    distance <- utils::adist(reference, target, partial = TRUE, counts = TRUE)
-    counts <- attr(distance, "counts")
-    offsets <- attr(distance, "offsets")
-    aligned_reference <- nr - counts[1L, 1L, "del"]
+    ad <- .Call(c_semi_global_adist, reference, target)
+    aligned_reference <- nr - ad[3L]
     identity <- if (aligned_reference > 0L) {
-      (aligned_reference - counts[1L, 1L, "sub"]) / aligned_reference
+      (aligned_reference - ad[4L]) / aligned_reference
     } else 0
     coverage <- aligned_reference / nr
-    if (identity >= min_identity && coverage >= min_coverage) {
+    if (identity >= min_identity && coverage >= min_coverage && ad[6L] >= ad[5L]) {
       out <- data.frame(
-        start = offsets[1L, 1L, "first"], identity = identity,
+        start = ad[5L], identity = identity,
         coverage = coverage,
-        aa_length = offsets[1L, 1L, "last"] - offsets[1L, 1L, "first"] + 1L,
+        aa_length = ad[6L] - ad[5L] + 1L,
         ref_lo = 1L
       )
     }
@@ -887,25 +951,44 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
   }
   if (mode == "reference" && any(!input$sequences %in% db$reference_sequences$sequence))
     ggchord_stop(caller, ": reference mode requires matching complete source characters")
-  feature_table <- ggchord_common_feature_columns(
-    as.data.frame(db$features, stringsAsFactors = FALSE)
-  )
-  segment_table <- as.data.frame(db$segments, stringsAsFactors = FALSE)
-  segment_id_column <- intersect(c("common_feature_id", "feature_id"),
-    names(segment_table))[1L]
-  coordinate_backed <- all(c("source_sequence_id",
-    "start_1based_inclusive", "end_1based_inclusive") %in%
-    names(segment_table))
-  embedded_dna <- "dna_sequence_top_strand" %in% names(segment_table)
-  if (!all(c("common_feature_id", "name", "type") %in% names(feature_table)) ||
-      is.na(segment_id_column) ||
-      !all(c("segment_index", "segment_type", "length_bp") %in%
-        names(segment_table)) || (!coordinate_backed && !embedded_dna)) {
-    ggchord_stop("find_common_features(): malformed feature database")
-  }
-  source_sequences <- ggchord_common_source_sequence_map(db)
-  if (coordinate_backed && !length(source_sequences)) {
-    ggchord_stop("find_common_features(): source sequence is missing")
+  if (is.null(database) && !is.null(.ggchord_common_dna_cache$runtime_db)) {
+    cached_db <- .ggchord_common_dna_cache$runtime_db
+    feature_table <- cached_db$feature_table
+    split_segments <- cached_db$split_segments
+    source_sequences <- cached_db$source_sequences
+  } else {
+    feature_table <- ggchord_common_feature_columns(
+      as.data.frame(db$features, stringsAsFactors = FALSE)
+    )
+    segment_table <- as.data.frame(db$segments, stringsAsFactors = FALSE)
+    segment_id_column <- intersect(c("common_feature_id", "feature_id"),
+      names(segment_table))[1L]
+    coordinate_backed <- all(c("source_sequence_id",
+      "start_1based_inclusive", "end_1based_inclusive") %in%
+      names(segment_table))
+    embedded_dna <- "dna_sequence_top_strand" %in% names(segment_table)
+    if (!all(c("common_feature_id", "name", "type") %in% names(feature_table)) ||
+        is.na(segment_id_column) ||
+        !all(c("segment_index", "segment_type", "length_bp") %in%
+          names(segment_table)) || (!coordinate_backed && !embedded_dna)) {
+      ggchord_stop("find_common_features(): malformed feature database")
+    }
+    source_sequences <- ggchord_common_source_sequence_map(db)
+    if (coordinate_backed && !length(source_sequences)) {
+      ggchord_stop("find_common_features(): source sequence is missing")
+    }
+    split_segments <- split(segment_table,
+      factor(segment_table[[segment_id_column]],
+        levels = unique(segment_table[[segment_id_column]])))
+    feature_table <- ggchord_common_runtime_features(feature_table,
+      split_segments, db$qualifiers %||% data.frame(), source_sequences)
+    if (is.null(database)) {
+      .ggchord_common_dna_cache$runtime_db <- list(
+        feature_table = feature_table,
+        split_segments = split_segments,
+        source_sequences = source_sequences
+      )
+    }
   }
   if (!is.null(types)) {
     if (!is.character(types) || anyNA(types))
@@ -921,11 +1004,6 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
         feature_table$common_feature_id %in% features, , drop = FALSE]
   }
   if (!nrow(feature_table)) return(finish(ggchord_empty_common_features()))
-  split_segments <- split(segment_table,
-    factor(segment_table[[segment_id_column]],
-      levels = unique(segment_table[[segment_id_column]])))
-  feature_table <- ggchord_common_runtime_features(feature_table,
-    split_segments, db$qualifiers %||% data.frame(), source_sequences)
   candidates <- list()
   for (s in seq_along(input$sequences)) {
     target <- input$sequences[s]; seq_id <- input$ids[s]
@@ -940,16 +1018,52 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
     }
     protein_exact_matched <- character()
     if (mode == "dna") {
-      for (i in seq_len(nrow(feature_table))) {
-        feature <- feature_table[i, , drop = FALSE]
-        seg <- split_segments[[as.character(feature$common_feature_id)]]
-        if (is.null(seg)) next
-        hit <- ggchord_match_common_dna(
-          target, seq_id, feature, seg, circular, db$metadata,
-          source_sequences
-        )
-        if (length(hit)) {
-          candidates <- c(candidates, hit)
+      dna_index <- ggchord_common_dna_index(feature_table, split_segments, source_sequences,
+                                            use_cache = is.null(database))
+      target_len <- nchar(target)
+      valid_q <- which(dna_index$q_lens > 0L & dna_index$q_lens <= target_len)
+      if (length(valid_q)) {
+        max_span <- max(dna_index$q_lens[valid_q])
+        search_seq <- if (circular && max_span > 1L) {
+          paste0(target, substr(target, 1L, min(target_len, max_span - 1L)))
+        } else target
+        scan_res <- .Call(c_iupac_scan_all, search_seq, dna_index$queries[valid_q], as.integer(target_len))
+        hit_q <- valid_q[scan_res[[1L]]]
+        hit_pos <- scan_res[[2L]]
+        if (length(hit_q)) {
+          hits_by_q <- split(hit_pos, hit_q)
+          q_hit_ids <- as.integer(names(hits_by_q))
+          hits_lookup <- vector("list", length(dna_index$queries))
+          hits_lookup[q_hit_ids] <- hits_by_q
+          # Iterate matched features in original feature_table order
+          matched_feats <- sort(unique(c(
+            which(dna_index$plus_q %in% q_hit_ids),
+            which(dna_index$minus_q %in% q_hit_ids)
+          )))
+          for (i in matched_feats) {
+            feature <- feature_table[i, , drop = FALSE]
+            parts <- dna_index$parts[[i]]
+            span <- dna_index$spans[i]
+            pq <- dna_index$plus_q[i]; mq <- dna_index$minus_q[i]
+            strands_to_check <- if (pq == mq) "+" else c("+", "-")
+            for (observed in strands_to_check) {
+              qi <- if (observed == "+") pq else mq
+              hits <- hits_lookup[[qi]]
+              if (!length(hits)) next
+              for (hit in hits) {
+                target_segments <- ggchord_common_target_segments(
+                  parts, hit, target_len, observed == "-", circular
+                )
+                hit_end <- hit + span - 1L
+                candidates[[length(candidates) + 1L]] <- ggchord_common_candidate(
+                  seq_id, feature, "dna_exact", hit,
+                  ggchord_wrap_position(hit_end, target_len, circular),
+                  ggchord_common_strand(feature$directionality_label, observed),
+                  hit_end > target_len, target_segments, metadata = db$metadata
+                )
+              }
+            }
+          }
         }
       }
     }
