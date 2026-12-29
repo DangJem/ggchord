@@ -277,11 +277,13 @@ ggchord_adaptive_limits <- function(layout, axis_labels = NULL) {
 #' (and on the shared reference environment) during preparation. Used by the
 #' callers that need a fully prepared ggplot object.
 #' @noRd
-prepare_ggchord_plot <- function(plot) {
-  ggchord_validate_annotation_policy(plot)
-  ggchord_check_theme_elements(plot$theme)
+prepare_ggchord_plot <- function(plot, prepared_inputs = FALSE) {
+  if (!prepared_inputs) {
+    ggchord_validate_annotation_policy(plot)
+    ggchord_check_theme_elements(plot$theme)
+  }
   if (isTRUE(plot$coordinates$ggchord_dotplot)) return(ggchord_prepare_dotplot(plot))
-  plot <- ggchord_prepare_geometry_inputs(plot)
+  if (!prepared_inputs) plot <- ggchord_prepare_geometry_inputs(plot)
   layout <- compute_chord_geometry_prepared(plot)
   new_layers <- plot$layers
   track_axes <- list()
@@ -448,6 +450,58 @@ ggchord_build_context <- function(plot) {
   list(source = source, styled = ggchord_apply_adaptive_styles(source))
 }
 
+# The prepared input graph is independent of a panel's measured metric.
+# Keep it only inside this build and clone mutable layer/scale objects for
+# each projection. Native extension layers and mapped physical size scales
+# can perform additional training during preparation and use the full path.
+ggchord_refinement_inputs <- function(plot) {
+  if (dev.cur() == 1L || isTRUE(plot$coordinates$ggchord_dotplot) ||
+      (is.null(plot$ggchord$layout_policy) && !ggchord_physical_requested(plot)) ||
+      !all(vapply(plot$layers, function(layer) {
+    params <- layer$ggchord_params
+    !is.null(layer$ggchord_type) &&
+      is.null(params$source_stat) &&
+      !(layer$ggchord_type %in% c("domain_label", "restriction_site") &&
+        (!is.null(layer$ggchord_input_mapping$size) ||
+          (isTRUE(layer$inherit.aes) && !is.null(plot$mapping$size))))
+  }, logical(1)))) return(NULL)
+  ggchord_validate_annotation_policy(plot)
+  ggchord_check_theme_elements(plot$theme)
+  list(plot = ggchord_prepare_geometry_inputs(plot), canvas = ggchord_render_dimensions())
+}
+
+ggchord_refinement_copy <- function(inputs, source) {
+  plot <- ggchord_fusion_clone_layers(inputs$plot)
+  plot$ggchord$ref <- new.env(parent = emptyenv())
+  plot$scales <- plot$scales$clone()
+  plot$ggchord$measured_chord_frame <- source$ggchord$measured_chord_frame
+  plot$ggchord_fusion_omit_guides <- source$ggchord_fusion_omit_guides
+  plot
+}
+
+ggchord_build_projected <- function(plot, source, inputs = NULL) {
+  if (is.null(inputs)) {
+    plot <- prepare_ggchord_plot(plot)
+  } else {
+    plot <- prepare_ggchord_plot(ggchord_refinement_copy(inputs, source), prepared_inputs = TRUE)
+  }
+  plot$ggchord$ref$layout$adaptive_layout <- plot$ggchord$adaptive_report
+  scopes <- ggchord_drawing_scopes(plot)
+  user_scales <- Filter(function(scale) !isTRUE(scale$ggchord_managed), plot$scales$scales)
+  user_scopes <- Filter(function(scope) !isTRUE(scope$automatic), scopes)
+  explicit_aes <- c(unlist(lapply(user_scales, `[[`, "aesthetics"), use.names = FALSE),
+    unlist(lapply(user_scopes, `[[`, "aliases"), use.names = FALSE))
+  plot <- ggchord_apply_scoped_scales(plot, scopes)
+  plot <- ggchord_track_mapping_titles(plot)
+  plot <- ggchord_add_visual_scales(plot, explicit_aes)
+  built <- ggchord_branch_built(ggchord_build_native(plot))
+  ggchord_cache_layout(source, built$plot$ggchord$ref$layout)
+  attr(built, "ggchord_source_plot") <- source
+  attr(built, "ggchord_refinement_inputs") <- inputs
+  class(built) <- unique(c("ggchord_built", class(built)))
+  built
+}
+
 #' @export
 ggplot_build.ggchord <- function(plot, ...) {
 
@@ -470,25 +524,20 @@ ggplot_build.ggchord <- function(plot, ...) {
   if (any(vapply(plot$layers, function(l) identical(l$ggchord_character_space, "alignment") ||
       !is.null(l$grid_logo) || !is.null(l$ggchord_params$grid_arc_space), logical(1))))
     ggchord_stop("Grid layers require coord_grid()")
+  collected <- attr(plot, "ggchord_collected_inputs")
+  attr(plot, "ggchord_collected_inputs") <- NULL
   context <- ggchord_build_context(plot)
   source <- context$source
   plot <- ggchord_frame_facets(context$styled)
   plot$ggchord$ref <- new.env(parent = emptyenv())
-  plot <- prepare_ggchord_plot(plot)
-  plot$ggchord$ref$layout$adaptive_layout <- plot$ggchord$adaptive_report
-  scopes <- ggchord_drawing_scopes(plot)
-  user_scales <- Filter(function(scale) !isTRUE(scale$ggchord_managed), plot$scales$scales)
-  user_scopes <- Filter(function(scope) !isTRUE(scope$automatic), scopes)
-  explicit_aes <- c(unlist(lapply(user_scales, `[[`, "aesthetics"), use.names = FALSE),
-    unlist(lapply(user_scopes, `[[`, "aliases"), use.names = FALSE))
-  plot <- ggchord_apply_scoped_scales(plot, scopes)
-  plot <- ggchord_track_mapping_titles(plot)
-  plot <- ggchord_add_visual_scales(plot, explicit_aes)
-  built <- ggchord_branch_built(ggchord_build_native(plot))
-  ggchord_cache_layout(source, built$plot$ggchord$ref$layout)
-  attr(built, "ggchord_source_plot") <- source
-  class(built) <- unique(c("ggchord_built", class(built)))
-  built
+  inputs <- if (is.null(collected)) ggchord_refinement_inputs(plot) else {
+    # Collection and final projection have different viewports, but these
+    # input declarations do not adapt to canvas size. Their physical
+    # geometry has not been retained from the guide probe.
+    collected$canvas <- ggchord_render_dimensions()
+    collected
+  }
+  ggchord_build_projected(plot, source, inputs)
 }
 
 # Closed-form bound for a measured, guide-free Chord made only of simple paths.

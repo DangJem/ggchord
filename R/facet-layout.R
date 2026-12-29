@@ -92,8 +92,11 @@ ggchord_facet_backbones <- function(plot, panels, params) {
   rows$.ggchord_input_index <- seq_len(nrow(data))
   membership <- plot$facet$map_data(rows, panels, params)
   order <- plot$ggchord$sequence_layout$order %||% ids
+  groups <- if (!anyNA(membership$PANEL)) split(membership$.ggchord_input_index,
+    factor(as.integer(membership$PANEL), levels = seq_len(nrow(panels))))
   lapply(seq_len(nrow(panels)), function(panel) {
-    local <- membership$.ggchord_input_index[as.integer(membership$PANEL) == panel]
+    local <- if (is.null(groups)) membership$.ggchord_input_index[as.integer(membership$PANEL) == panel] else
+      groups[[panel]]
     list(order = order, displayed = intersect(order, ids[local]))
   })
 }
@@ -199,6 +202,11 @@ ggchord_facet_layout <- function(plot) {
     rows$.ggchord_input_index <- seq_len(nrow(data))
     plot$facet$map_data(rows, panels, params)
   }, sources, plot$layers)
+  members_by_panel <- lapply(members, function(map) {
+    if (is.null(map) || anyNA(map$PANEL)) return(NULL)
+    split(map$.ggchord_input_index,
+      factor(as.integer(map$PANEL), levels = seq_len(nrow(panels))))
+  })
   plot$ggchord$shared_track_scales <- ggchord_facet_track_scales(plot, sources, members, panels)
   backbones <- ggchord_facet_backbones(plot, panels, params)
   if (isTRUE(plot$coordinates$ggchord_circular) && identical(plot$coordinates$rings %||% "single", "single")) {
@@ -261,8 +269,10 @@ ggchord_facet_layout <- function(plot) {
           if (!is.null(names(value))) copy$ggchord_params[[field]] <- value[intersect(local, names(value))]
         }
       }
-      map <- members[[i]]
-      rows <- map$.ggchord_input_index[as.integer(map$PANEL) == panel]
+      rows <- if (is.null(members_by_panel[[i]])) {
+        map <- members[[i]]
+        map$.ggchord_input_index[as.integer(map$PANEL) == panel]
+      } else members_by_panel[[i]][[panel]]
       source_data <- sources[[i]]
       if ("seq_id" %in% names(source_data)) rows <- rows[source_data$seq_id[rows] %in% local]
       if (all(c("seq_id", "seq_id2") %in% names(source_data)))

@@ -138,11 +138,13 @@ ggchord_track_polygons_overlap <- function(a, b) {
   if (ggchord_point_in_polygon(a$x[1L], a$y[1L], b) ||
       ggchord_point_in_polygon(b$x[1L], b$y[1L], a)) return(TRUE)
   aa <- rbind(as.matrix(a), as.matrix(a[1L, ])); bb <- rbind(as.matrix(b), as.matrix(b[1L, ]))
+  lower <- pmin(bb[-1L, , drop = FALSE], bb[-nrow(bb), , drop = FALSE])
+  upper <- pmax(bb[-1L, , drop = FALSE], bb[-nrow(bb), , drop = FALSE])
   for (i in seq_len(nrow(a))) {
-    candidates <- which(pmax(bb[-1L, 1], bb[-nrow(bb), 1]) >= min(aa[i:(i + 1L), 1]) &
-      pmin(bb[-1L, 1], bb[-nrow(bb), 1]) <= max(aa[i:(i + 1L), 1]) &
-      pmax(bb[-1L, 2], bb[-nrow(bb), 2]) >= min(aa[i:(i + 1L), 2]) &
-      pmin(bb[-1L, 2], bb[-nrow(bb), 2]) <= max(aa[i:(i + 1L), 2]))
+    candidates <- which(upper[, 1L] >= min(aa[i:(i + 1L), 1L]) &
+      lower[, 1L] <= max(aa[i:(i + 1L), 1L]) &
+      upper[, 2L] >= min(aa[i:(i + 1L), 2L]) &
+      lower[, 2L] <= max(aa[i:(i + 1L), 2L]))
     for (j in candidates) if (ggchord_segment_intersects(aa[i, ], aa[i + 1L, ], bb[j, ], bb[j + 1L, ])) return(TRUE)
   }
   FALSE
@@ -367,35 +369,49 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   }
   band_table <- ggchord_rbind_fill(bands) %||% data.frame()
   if (!isTRUE(layout$collinear) && length(seqs) > 1L && NROW(band_table)) {
+    paths <- setNames(lapply(seqs, function(other)
+      ggchord_track_frame(seq(0, ref$lens[[other]], length.out = 65L), other, layout)$base), seqs)
+    boxes <- ggchord_polygon_bounds(band_polygons)
+    index <- ggchord_bounds_index(boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax)
     for (i in seq_len(nrow(band_table))) for (other in setdiff(seqs, band_table$seq_id[i])) {
-      path <- ggchord_track_frame(seq(0, ref$lens[[other]], length.out = 65L), other, layout)$base
+      path <- paths[[other]]
       polygon <- band_polygons[[i]]
-      if (any(vapply(seq_len(nrow(path)), function(j)
+      margin <- 16 * .Machine$double.eps * max(1, abs(path), abs(unlist(boxes[i, ])))
+      near <- which(path[, 1L] >= boxes$xmin[i] - margin & path[, 1L] <= boxes$xmax[i] + margin &
+        path[, 2L] >= boxes$ymin[i] - margin & path[, 2L] <= boxes$ymax[i] + margin)
+      if (any(vapply(near, function(j)
           ggchord_point_in_polygon(path[j, 1], path[j, 2], polygon), logical(1))))
         ggchord_stop("Track band reaches another sequence backbone; change sequence layout or reduce track width/gap")
     }
-    if (nrow(band_table) > 1L) for (i in seq_len(nrow(band_table) - 1L)) for (j in seq.int(i + 1L, nrow(band_table))) {
-      if (band_table$seq_id[i] == band_table$seq_id[j]) next
-      if (ggchord_track_polygons_overlap(band_polygons[[i]], band_polygons[[j]]))
-        ggchord_stop("Tracks from different sequences intersect; change curvature/layout or reduce track widths")
+    for (i in seq_len(nrow(band_table) - 1L)) {
+      near <- if (is.null(index)) seq.int(i + 1L, nrow(band_table)) else
+        sort(ggchord_bounds_neighbours(index, c(boxes$xmin[i], boxes$xmax[i]), c(boxes$ymin[i], boxes$ymax[i])))
+      near <- near[near > i & band_table$seq_id[near] != band_table$seq_id[i] &
+        boxes$xmin[near] < boxes$xmax[i] & boxes$xmax[near] > boxes$xmin[i] &
+        boxes$ymin[near] < boxes$ymax[i] & boxes$ymax[near] > boxes$ymin[i]]
+      for (j in near) if (ggchord_track_polygons_overlap(band_polygons[[i]], band_polygons[[j]]))
+          ggchord_stop("Tracks from different sequences intersect; change curvature/layout or reduce track widths")
     }
   }
   if (isTRUE(layout$collinear) && nrow(band_table)) {
     # A band may not spill over another backbone or another row's full band.
     bounds <- layout$sequence_layout
+    positions <- match(band_table$seq_id, bounds$seq_id)
+    lower <- bounds$y[positions] + band_table$normal_min
+    upper <- bounds$y[positions] + band_table$normal_max
     for (i in seq_len(nrow(band_table))) {
-      b <- band_table[i, ]; at <- match(b$seq_id, bounds$seq_id)
-      lo <- bounds$y[at] + b$normal_min; hi <- bounds$y[at] + b$normal_max
+      at <- positions[i]
+      lo <- lower[i]; hi <- upper[i]
       others <- which(bounds$y != bounds$y[at] & bounds$xmax >= bounds$xmin[at] & bounds$xmin <= bounds$xmax[at])
       if (any(bounds$y[others] >= lo & bounds$y[others] <= hi))
         ggchord_stop("Track band reaches another backbone; increase layout_sequences(gap) or reduce track widths")
     }
-    if (nrow(band_table) > 1L) for (i in seq_len(nrow(band_table) - 1L)) for (j in seq.int(i + 1L, nrow(band_table))) {
-      a <- band_table[i, ]; b <- band_table[j, ]
-      ai <- match(a$seq_id, bounds$seq_id); bi <- match(b$seq_id, bounds$seq_id)
-      if (bounds$y[ai] == bounds$y[bi] || bounds$xmax[ai] < bounds$xmin[bi] || bounds$xmax[bi] < bounds$xmin[ai]) next
-      if (min(bounds$y[ai] + a$normal_max, bounds$y[bi] + b$normal_max) >
-          max(bounds$y[ai] + a$normal_min, bounds$y[bi] + b$normal_min))
+    for (i in seq_len(nrow(band_table) - 1L)) {
+      rows <- seq.int(i + 1L, nrow(band_table))
+      ai <- positions[i]; bi <- positions[rows]
+      near <- bounds$y[ai] != bounds$y[bi] & bounds$xmax[ai] >= bounds$xmin[bi] &
+        bounds$xmax[bi] >= bounds$xmin[ai]
+      if (any(near & pmin(upper[i], upper[rows]) > pmax(lower[i], lower[rows])))
         ggchord_stop("Tracks on different display rows overlap; increase layout_sequences(gap) or reduce track widths")
     }
   }

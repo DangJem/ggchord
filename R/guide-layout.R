@@ -24,6 +24,59 @@ ggchord_guide_size <- function(grob) c(
   width=convertWidth(grobWidth(grob),"mm",TRUE),
   height=convertHeight(grobHeight(grob),"mm",TRUE))
 
+# Native discrete guide drawing separates prepared glyphs from their grid
+# arrangement. Reuse components within one candidate search, where its
+# trained key, decoration, theme and device are fixed. Custom guide methods
+# and custom glyph callbacks retain the ordinary drawing protocol.
+ggchord_guide_candidate_drawer <- function(guide, params, theme) {
+  native <- ggplot2::GuideLegend
+  method <- function(guide, name) environment(guide[[name]])$f
+  standard <- function(name) identical(method(guide, name), method(native, name))
+  methods <- c("draw", "setup_params", "setup_elements", "override_elements", "build_title",
+    "build_ticks", "build_labels", "arrange_layout", "assemble_drawing", "add_title", "draw_early_exit")
+  # Verified against the 4.0 GuideLegend drawing contract. Keep native
+  # drawing for future minor versions whose method dependencies may change.
+  builtin <- utils::packageVersion("ggplot2") < "4.1.0" &&
+    identical(class(guide)[1L], "GuideLegend") && all(vapply(methods, standard, logical(1)))
+  if (builtin && isTRUE(params$ggchord_composite)) {
+    keys <- params$ggchord_key_layers
+    builtin <- length(keys) > 0L && all(vapply(keys, function(x) isTRUE(x$builtin), logical(1))) &&
+      all(vapply(c("build_decor", "measure_grobs"), function(name)
+        identical(topenv(environment(method(guide, name))), asNamespace("ggchord")), logical(1)))
+  } else if (builtin) {
+    builtin <- standard("build_decor") && standard("measure_grobs") &&
+      all(vapply(params$decor, function(part) {
+        draw <- part$draw_key
+        if (!is.function(draw)) return(FALSE)
+        inner <- environment(draw)$f %||% draw
+        top <- topenv(environment(inner))
+        identical(top, asNamespace("ggplot2")) || identical(top, asNamespace("ggchord")) &&
+          !exists("draw", envir = environment(inner), inherits = FALSE)
+      }, logical(1)))
+  }
+  if (!builtin) return(function(p) guide$draw(theme = theme, position = p$position,
+    direction = p$direction, params = p))
+
+  components <- new.env(parent = emptyenv())
+  reuse <- function(name, key, draw) {
+    entries <- components[[name]]
+    for (entry in entries) if (identical(entry$key, key)) return(entry$value)
+    value <- draw()
+    components[[name]] <- c(entries, list(list(key = key, value = value)))
+    value
+  }
+  cached <- ggproto(NULL, guide,
+    build_title = function(label, elements, params)
+      reuse("title", list(label, elements$title), function() guide$build_title(label, elements, params)),
+    build_labels = function(key, elements, params)
+      reuse("labels", list(key$.label, elements$text), function() guide$build_labels(key, elements, params)),
+    build_decor = function(decor, grobs, elements, params)
+      reuse("decor", list(elements$key, elements$key_just, elements$width_cm, elements$height_cm,
+        params$theme, params$ggchord_key_expand), function() guide$build_decor(decor, grobs, elements, params)))
+  function(p) reuse("layout", p[c("direction", "nrow", "ncol", "theme", "ggchord_key_expand")],
+    function() cached$draw(theme = theme, position = p$position, direction = p$direction, params = p))
+}
+
 ggchord_guide_candidates <- function(guide, params, theme, source) {
   generated <- all(vapply(params$aesthetic, function(aes) {
     g <- source$guides$guides[[aes]] %||% source$scales$get_scales(aes)$guide
@@ -42,6 +95,7 @@ ggchord_guide_candidates <- function(guide, params, theme, source) {
     c(list(params$ncol), as.list(setdiff(unique(c(seq_len(min(8L,nrow(params$key))),
       ceiling(nrow(params$key)/seq_len(min(8L,nrow(params$key)))))), params$ncol %||% integer())))
   candidates <- list()
+  draw_candidate <- ggchord_guide_candidate_drawer(guide, params, theme)
   for (where in positions) {
     directions <- if (!known || !is.null(locks$direction)) direction else
       unique(c(if(where %in% c("top","bottom")) "horizontal" else "vertical", direction))
@@ -68,7 +122,7 @@ ggchord_guide_candidates <- function(guide, params, theme, source) {
         source$ggchord$theme_explicit)) == 0L)
       if (composite) p$ggchord_key_expand <- FALSE
       repeat {
-        grob <- guide$draw(theme=theme, position=where, direction=orientation, params=p)
+        grob <- draw_candidate(p)
         size <- ggchord_guide_size(grob)
         if (any(!is.finite(size))) break
         crowded <- composite && ggchord_legend_crowded(grob)

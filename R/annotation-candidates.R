@@ -1206,6 +1206,8 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
   permitted_conflict <- NULL
   routed_best <- NULL
   occupied_ink <- NULL
+  occupied_geometry <- NULL
+  leader_bounds <- ggchord_leader_segment_bounds(resources$leaders)
   leader_segments <- as.matrix(resources$leaders %||% matrix(numeric(), ncol = 4L))
   preference_cost <- function(candidate) {
     if (isTRUE(layout$circular) && request$kind == "feature") {
@@ -1517,9 +1519,13 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           # Label-to-label clearance is a hard envelope. A leader's soft
           # crossing cost concerns actual text or its painted frame, not
           # the extra empty margin reserved between neighbouring words.
-          if (is.null(occupied_ink)) occupied_ink <- ggchord_label_route_boxes(occupied)
-          through_text <- ggchord_inner_leader_hits(route, occupied_ink)
-          through_route <- ggchord_inner_leader_hits(resources$leaders, ggchord_label_route_boxes(box))
+          if (is.null(occupied_ink)) {
+            occupied_ink <- ggchord_label_route_boxes(occupied)
+            occupied_geometry <- ggchord_leader_box_geometry(occupied_ink)
+          }
+          through_text <- ggchord_inner_leader_hits(route, occupied_ink, box_geometry = occupied_geometry)
+          through_route <- ggchord_inner_leader_hits(resources$leaders,
+            ggchord_label_route_boxes(box), route_bounds = leader_bounds)
           candidate$route <- route
           candidate$route_conflicts <- crossings + through_text + through_route
           lateral <- if (prefer_radial) ggchord_label_leader_lateral(route, request$normal) else 0

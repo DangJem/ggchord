@@ -492,7 +492,44 @@ ggchord_grid_annotation_space <- function(params, input) {
   field
 }
 
-ggchord_grid_feature <- function(layer, plot, frame, metric) {
+# Prepare row membership once per Grid projection. Source order and display
+# slot order are distinct, so range queries return original row indices.
+ggchord_grid_annotation_rows <- function(cells, slots) {
+  list(cells = cells, slots = slots,
+    observed = split(seq_len(nrow(cells)), cells$row_id),
+    available = split(seq_len(nrow(slots)), slots$row_id),
+    cache = new.env(parent = emptyenv()))
+}
+
+ggchord_grid_range_index <- function(values) {
+  rows <- order(values, na.last = NA)
+  list(values = values[rows], rows = rows)
+}
+
+ggchord_grid_range_rows <- function(index, lower, upper) {
+  if (is.na(lower) || is.na(upper) || lower > upper) return(integer())
+  first <- findInterval(lower, index$values, left.open = TRUE) + 1L
+  last <- findInterval(upper, index$values)
+  if (first > last) return(integer())
+  sort(index$rows[seq.int(first, last)])
+}
+
+ggchord_grid_annotation_row <- function(index, id) {
+  result <- index$cache[[id]]
+  if (is.null(result)) {
+    observed <- index$cells[index$observed[[id]], , drop = FALSE]
+    available <- index$slots[index$available[[id]], , drop = FALSE]
+    blocks <- split(available, factor(available$block, levels = unique(available$block)))
+    result <- list(observed = observed, available = available, blocks = blocks,
+      source = ggchord_grid_range_index(observed$pos),
+      column = ggchord_grid_range_index(available$column))
+    index$cache[[id]] <- result
+  }
+  result
+}
+
+ggchord_grid_feature <- function(layer, plot, frame, metric,
+    row_index = ggchord_grid_annotation_rows(plot$ggchord_alignment, frame$blocks)) {
   params <- layer$ggchord_params
   site <- layer$ggchord_type == "restriction_site"
   cells <- plot$ggchord_alignment
@@ -520,14 +557,15 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
     shape_scale$train(shape)
     shape <- shape_scale$map(shape)
   }
-  slots <- frame$blocks
+  shape <- rep_len(shape, NROW(input))
   geometry <- list()
   for (index in seq_len(NROW(input))) {
     row <- input[index, , drop = FALSE]
-    available <- slots[slots$row_id == targets[index], , drop = FALSE]
-    observed <- cells[cells$row_id == targets[index], , drop = FALSE]
+    address <- ggchord_grid_annotation_row(row_index, targets[index])
+    available <- address$available
+    observed <- address$observed
     if (!nrow(available)) next
-    shape_spec <- rep_len(shape, NROW(input))[index]
+    shape_spec <- shape[index]
     profile <- ggchord_parse_feature_shape(shape_spec)
     if (site && at_cut) {
       if (any(observed$seq_unit == "aa", na.rm = TRUE))
@@ -564,8 +602,7 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
         marks <- ggchord_anchor_mark(profile, "cut", row$pos, boundaries,
           widths[[as.character(row$seq_id)]])
       }
-      for (block in unique(available$block)) {
-        part <- available[available$block == block, , drop = FALSE]
+      for (part in address$blocks) {
         for (mark in marks) {
           edges <- ggchord_grid_cut_edges(mark$pos, part, observed, available, field)
           along_dx <- (mark$along %||% numeric(length(mark$normal))) * metric[1L]
@@ -589,8 +626,7 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
         unlist(lapply(directions, function(s) ggchord_place_mark(glyph, s, params$gap %||% 0)),
           recursive = FALSE)
       } else glyph
-      for (block in unique(available$block)) {
-        part <- available[available$block == block, , drop = FALSE]
+      for (part in address$blocks) {
         for (mark in marks) {
           edges <- ggchord_grid_cut_edges(mark$pos, part, observed, available, field)
           along_dx <- (mark$along %||% numeric(length(mark$normal))) * metric[1L]
@@ -609,13 +645,12 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
     ggchord_project_integer(ends, "positions", caller)
     source_direction <- 1
     if (field == "source") {
-      positions <- observed$pos
-      interval <- which(!is.na(positions) & positions >= ends[1L] & positions <= ends[2L])
+      interval <- ggchord_grid_range_rows(address$source, ends[1L], ends[2L])
       if (!length(interval)) next
       ends <- range(observed$column[interval])
       source_direction <- if (observed$strand[1L] == "-") -1 else 1
     }
-    visible <- available[available$column >= ends[1L] & available$column <= ends[2L], , drop = FALSE]
+    visible <- available[ggchord_grid_range_rows(address$column, ends[1L], ends[2L]), , drop = FALSE]
     if (!nrow(visible)) next
     width <- widths[[as.character(row$seq_id)]] * metric[2L]
     for (block in unique(visible$block)) {
@@ -882,9 +917,9 @@ ggchord_grid_label_candidate <- function(preferred, limits, width, height, occup
 ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   params <- layer$ggchord_params
   cells <- plot$ggchord_alignment
+  row_index <- label_state$row_index %||% ggchord_grid_annotation_rows(cells, frame$blocks)
   caller <- "geom_feature_label() in coord_grid()"
   kind <- params$label_kind %||% "feature"
-  slots <- frame$blocks
   layout <- params$label_layout
   automatic <- is_waiver(layout)
   if (automatic) layout <- label_fixed(orientation = "horizontal", offset = 3)
@@ -929,10 +964,11 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   for (i in seq_len(nrow(input))) {
     if (is.na(labels[i]) || !nzchar(labels[i])) next
     before <- length(rows)
-    available <- slots[slots$row_id == targets[i], , drop = FALSE]
-    observed <- cells[cells$row_id == targets[i], , drop = FALSE]
-    for (block in unique(available$block)) {
-      part <- available[available$block == block, , drop = FALSE]
+    address <- ggchord_grid_annotation_row(row_index, targets[i])
+    available <- address$available
+    observed <- address$observed
+    for (part in address$blocks) {
+      block <- part$block[1L]
       visible <- integer()
       if (cut) {
         edges <- ggchord_grid_cut_edges(boundary[i], part, observed, available, field)
@@ -1283,11 +1319,13 @@ ggchord_grid_project <- function(plot, space, metric) {
   label_state$positions <- list()
   feature_layers <- Filter(function(layer) (layer$ggchord_type %||% "") %in%
     c("gene_poly", "restriction_site"), plot$layers)
-  label_state$features <- setNames(lapply(feature_layers, ggchord_grid_feature,
-    plot = plot, frame = frame, metric = metric),
-    vapply(feature_layers, function(layer) layer$ggchord_layer_id, character(1)))
   label_layers <- which(vapply(plot$layers, function(layer)
     identical(layer$ggchord_params$type, "domain_label"), logical(1)))
+  if (length(feature_layers) || length(label_layers))
+    label_state$row_index <- ggchord_grid_annotation_rows(plot$ggchord_alignment, frame$blocks)
+  label_state$features <- setNames(lapply(feature_layers, ggchord_grid_feature,
+    plot = plot, frame = frame, metric = metric, row_index = label_state$row_index),
+    vapply(feature_layers, function(layer) layer$ggchord_layer_id, character(1)))
   fixed <- vapply(plot$layers[label_layers], function(layer)
     !inherits(layer$ggchord_params$label_layout, "LabelLayoutRepel"), logical(1))
   labels <- list()

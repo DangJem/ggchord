@@ -200,6 +200,12 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   .ggchord_render_state$text_metrics <- ggchord_render_text_cache()
   source <- attr(built, "ggchord_source_plot")
   if (is.null(source)) source <- built$plot
+  inputs <- attr(built, "ggchord_refinement_inputs")
+  rebuild <- function(value) {
+    if (!is.null(inputs) && identical(inputs$canvas, ggchord_render_dimensions()))
+      return(ggchord_build_projected(NULL, value, inputs))
+    ggplot_build(ggchord_render_plot_copy(value))
+  }
   physical <- isTRUE(force) || !is.null(source$ggchord$layout_policy) || ggchord_physical_requested(source)
   # The native sequence coordinates size a FacetNull panel by its trained
   # ranges, aspect and table units. In addition to circular layouts, skip
@@ -294,8 +300,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
           proposed$basis <- 'Extrapolated scale candidate; actual panel must be rebuilt and measured'
           evaluations <- evaluations+1L
           trial <- tryCatch({
-            trial_plot <- ggchord_render_plot_copy(source)
-            trial_built <- ggchord_with_render_context(proposed, ggplot_build(trial_plot))
+            trial_built <- ggchord_with_render_context(proposed, rebuild(source))
             trial_result <- ggchord_with_render_context(proposed, guided(trial_built))
             trial_built <- trial_result$built
             trial_table <- trial_result$table %||% ggchord_base_gtable(trial_built)
@@ -340,7 +345,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
         input$contain_panel <- any(residual > 0) && any(residual < 0)
       }
       previous_annotations <- annotation_state(built)
-      next_plot <- ggchord_render_plot_copy(source)
+      next_plot <- source
       if (!is.null(frame)) next_plot$ggchord$measured_chord_frame <- frame$limits
       # Native expansion is added after limit selection. Do not feed it back
       # into the next pass as additional spare space on the transverse axis.
@@ -348,7 +353,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
           any(built$plot$coordinates$expand))
         input$unexpanded_limits <- built$plot$coordinates$limits
       table_context <- input
-      built <- ggchord_with_render_context(input, ggplot_build(next_plot))
+      built <- ggchord_with_render_context(input, rebuild(next_plot))
       result <- ggchord_with_render_context(input, guided(built))
       built <- result$built; table <- result$table %||% ggchord_base_gtable(built)
       context <- ggchord_panel_context(table, built)
@@ -358,8 +363,21 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
       metric <- context$facet_units_per_mm %||% context$units_per_mm
       previous <- input$facet_units_per_mm %||% input$units_per_mm
       relative <- if (identical(dim(metric), dim(previous))) max(abs(metric / previous - 1)) else Inf
-      context$refinement_residual <- relative
       stable_annotations <- identical(previous_annotations, annotation_state(built))
+      # If the first measured circular pass returns exactly its complete
+      # input context, another projection would receive the same prepared
+      # declarations, ink and device metric. The preceding estimated
+      # annotation state need not agree with that measured solution.
+      if (!stable_annotations && pass == 1L && !is.null(inputs) &&
+          isTRUE(source$coordinates$ggchord_circular) && is.null(input$facet_contexts) &&
+          is.null(source$ggchord$layout_policy) && !length(source$scales$scales) &&
+          !length(source$ggchord$scoped_scales) && !length(source$ggchord$position_scales) &&
+          all(vapply(source$layers, function(layer) {
+            layer$ggchord_type %in% c("seq", "gene_poly", "domain_label") &&
+              all(vapply(layer$ggchord_input_mapping, function(q) is_symbol(get_expr(q)), logical(1)))
+          }, logical(1))) && identical(input, ggchord_ink_context(context, ink)))
+        stable_annotations <- TRUE
+      context$refinement_residual <- relative
       context$converged <- is.finite(relative) && relative <= .005 && stable_annotations
       context$geometry_metric_status <- if (isTRUE(context$converged)) "measured" else "estimated"
       if (length(context$facet_contexts)) {
@@ -426,6 +444,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   }
   attr(table, "ggchord_render_context") <- context
   attr(table, "ggchord_render_layout") <- layout
+  attr(built, "ggchord_refinement_inputs") <- NULL
   if (keep_built) attr(table, "ggchord_render_scene") <- ggchord_scene(built, layout, context)
   # Diagnostics and Fusion consume the refined build. A drawable gtable
   # need not retain the source plot, callbacks and their environments.

@@ -263,8 +263,7 @@ ggchord_ribbon_mesh_fill <- function(edge1,edge2,outline,colours,alpha,coord,pan
   q<-colMeans(rbind(a[1,],b[1,]));s<-colMeans(rbind(tail(a,1),tail(b,1)))
   values<-outer(yy,xx,function(y,x) as.numeric((x-s[1])^2+(y-s[2])^2 < (x-q[1])^2+(y-q[2])^2))
   t<-progress %||% seq(0,1,length.out=nrow(a))
-  trace<-function(p,v) {
-    ix<-which(xx>=min(p[,1]) & xx<=max(p[,1]));iy<-which(yy>=min(p[,2]) & yy<=max(p[,2]))
+  trace<-function(p,v,ix,iy) {
     if(!length(ix)||!length(iy))return()
     det<-(p[2,2]-p[3,2])*(p[1,1]-p[3,1])+(p[3,1]-p[2,1])*(p[1,2]-p[3,2])
     if(abs(det)<1e-16)return()
@@ -275,14 +274,44 @@ ggchord_ribbon_mesh_fill <- function(edge1,edge2,outline,colours,alpha,coord,pan
     at<-cbind(rep(iy,times=length(ix)),rep(ix,each=length(iy)))
     values[at[inside,,drop=FALSE]]<<-(w1*v[1]+w2*v[2]+w3*v[3])[inside]
   }
-  for(i in seq_len(nrow(a)-1L)) {
-    trace(rbind(a[i,],a[i+1,],b[i+1,]),c(t[i],t[i+1],t[i+1]))
-    trace(rbind(a[i,],b[i+1,],b[i,]),c(t[i],t[i+1],t[i]))
+  # Find the original inclusive pixel ranges for all triangle bounds at once.
+  # The triangles still overwrite pixels in precisely their original order.
+  first <- seq_len(nrow(a)-1L)
+  from <- rbind(a[first, , drop=FALSE], a[first, , drop=FALSE])
+  middle <- rbind(a[first+1L, , drop=FALSE], b[first+1L, , drop=FALSE])
+  to <- rbind(b[first+1L, , drop=FALSE], b[first, , drop=FALSE])
+  spans <- function(axis, centres) {
+    lo <- pmin(from[,axis],middle[,axis],to[,axis])
+    hi <- pmax(from[,axis],middle[,axis],to[,axis])
+    cbind(first=findInterval(lo, centres, left.open=TRUE)+1L,last=findInterval(hi,centres))
+  }
+  xspans <- spans(1L, xx); yspans <- spans(2L, yy)
+  pixels_at <- function(span, row) {
+    if (span[row,1L] > span[row,2L]) return(integer())
+    seq.int(span[row,1L],span[row,2L])
+  }
+  for(i in first) {
+    trace(rbind(a[i,],a[i+1,],b[i+1,]),c(t[i],t[i+1],t[i+1]),
+      pixels_at(xspans,i), pixels_at(yspans,i))
+    j <- i+length(first)
+    trace(rbind(a[i,],b[i+1,],b[i,]),c(t[i],t[i+1],t[i]),
+      pixels_at(xspans,j), pixels_at(yspans,j))
   }
   mask<-matrix(FALSE,ny,nx)
   closed<-rbind(polygon,polygon[1,,drop=FALSE])
+  previous <- head(closed[,2],-1L); following <- tail(closed[,2],-1L)
+  lower <- findInterval(pmin(previous,following), yy, left.open=TRUE)+1L
+  upper <- findInterval(pmax(previous,following), yy, left.open=TRUE)
+  count <- pmax.int(0L, upper-lower+1L)
+  # Store only actual half-open scanline crossings, with a bounded scratch
+  # allocation for unusually tangled outlines.
+  active <- if (sum(as.double(count)) <= 5e5) {
+    edges <- rep(seq_along(count),count)
+    scanlines <- rep(lower,count)+sequence(count)-1L
+    split(edges,factor(scanlines,levels=seq_len(ny)))
+  }
   for(j in seq_len(ny)) {
-    y<-yy[j];cross<-which((head(closed[,2],-1)>y)!=(tail(closed[,2],-1)>y))
+    y<-yy[j];cross<-if (is.null(active)) which((previous>y)!=(following>y)) else active[[j]]
     if(!length(cross))next
     cuts<-sort(closed[cross,1]+(y-closed[cross,2])*
       (closed[cross+1,1]-closed[cross,1])/(closed[cross+1,2]-closed[cross,2]))

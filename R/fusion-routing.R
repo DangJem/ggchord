@@ -41,6 +41,32 @@ ggchord_route_segment_crossings <- function(a, b, barriers, tolerance = 1e-9) {
 ggchord_route_targets_blocked <- function(a, targets, boxes, barriers, tolerance = 1e-7) {
   n <- nrow(targets)
   if (!n) return(logical())
+  obstacles <- NROW(boxes) + NROW(barriers)
+  if (as.double(n) * obstacles > 65536) {
+    # The exact clipping test operates on bounded batches. All segments in
+    # a batch lie inside the envelope of the root and its target endpoints.
+    # Restrict the matrix columns to obstacles that can touch that envelope.
+    size <- max(1L, floor(65536 / obstacles))
+    result <- logical(n)
+    for (first in seq.int(1L, n, by = size)) {
+      rows <- seq.int(first, min(n, first + size - 1L))
+      local <- targets[rows, , drop = FALSE]
+      xr <- range(a[1L], local[, 1L]); yr <- range(a[2L], local[, 2L])
+      bx <- if (NROW(boxes)) boxes[which(boxes$xmin <= xr[2L] + tolerance &
+        boxes$xmax >= xr[1L] - tolerance & boxes$ymin <= yr[2L] + tolerance &
+        boxes$ymax >= yr[1L] - tolerance), , drop = FALSE] else boxes
+      lines <- if (NROW(barriers)) barriers[which(pmin(barriers$x1, barriers$x2) <= xr[2L] + tolerance &
+        pmax(barriers$x1, barriers$x2) >= xr[1L] - tolerance &
+        pmin(barriers$y1, barriers$y2) <= yr[2L] + tolerance &
+        pmax(barriers$y1, barriers$y2) >= yr[1L] - tolerance), , drop = FALSE] else barriers
+      # A single target never needs a large neighbour matrix: use the same
+      # scalar clipping and proper-interior barrier tests.
+      if (length(rows) == 1L) result[rows] <- any(ggchord_route_segment_hits(a, local[1L, ], bx, tolerance)) ||
+        any(ggchord_route_segment_crossings(a, local[1L, ], lines)) else
+        result[rows] <- ggchord_route_targets_blocked(a, local, bx, lines, tolerance)
+    }
+    return(result)
+  }
   result <- rep(FALSE, n)
   if (nrow(boxes)) {
     enter <- matrix(0, n, nrow(boxes)); leave <- matrix(1, n, nrow(boxes))
@@ -99,6 +125,10 @@ ggchord_route_shortest <- function(start, end, boxes, canvas, clearance = .6, ba
   corners <- corners[corners[, 1] >= clearance & corners[, 1] <= canvas[1] - clearance &
     corners[, 2] >= clearance & corners[, 2] <= canvas[2] - clearance, , drop = FALSE]
   nodes <- unique(rbind(start, end, corners))
+  remaining <- sqrt(rowSums(sweep(nodes, 2L, end, "-")^2))
+  # Any continuation is at least the straight distance to the destination.
+  # A roundoff allowance protects tied routes and the original stable order.
+  slack <- 64 * .Machine$double.eps * max(1, abs(nodes)) * nrow(nodes)
   distance <- rep(Inf, nrow(nodes)); distance[1L] <- 0
   previous <- rep(NA_integer_, nrow(nodes)); visited <- rep(FALSE, nrow(nodes))
   for (step in seq_len(nrow(nodes))) {
@@ -110,6 +140,8 @@ ggchord_route_shortest <- function(start, end, boxes, canvas, clearance = .6, ba
     to <- which(!visited)
     costs <- sqrt(rowSums(sweep(nodes[to, , drop = FALSE], 2, nodes[at, ], '-')^2))
     improved <- distance[at]+costs < distance[to]
+    if (is.finite(distance[2L]))
+      improved <- improved & distance[at] + costs + remaining[to] <= distance[2L] + slack
     to <- to[improved]; costs <- costs[improved]
     if (length(to)) {
       clear <- !ggchord_route_targets_blocked(nodes[at, ],

@@ -175,18 +175,32 @@ ggchord_inner_label_leader <- function(candidate, boxes, units_per_inch,
   route
 }
 
-ggchord_inner_leader_hits <- function(routes, boxes) {
-  if (!nrow(routes) || !nrow(boxes)) return(FALSE)
+ggchord_leader_box_geometry <- function(boxes) {
   ca <- cos(boxes$angle); sa <- sin(boxes$angle)
   hw <- (boxes$ow %||% boxes$w) / 2
   hh <- (boxes$oh %||% boxes$h) / 2
   ex <- abs(ca) * hw + abs(sa) * hh
   ey <- abs(sa) * hw + abs(ca) * hh
-  xmin <- pmin.int(routes$x0, routes$x1); xmax <- pmax.int(routes$x0, routes$x1)
-  ymin <- pmin.int(routes$y0, routes$y1); ymax <- pmax.int(routes$y0, routes$y1)
   bx0 <- boxes$cx - ex; bx1 <- boxes$cx + ex
   by0 <- boxes$cy - ey; by1 <- boxes$cy + ey
   valid <- is.finite(bx0) & is.finite(bx1) & is.finite(by0) & is.finite(by1)
+  list(ca = ca, sa = sa, hw = hw, hh = hh, bx0 = bx0, bx1 = bx1,
+    by0 = by0, by1 = by1, valid = valid)
+}
+
+ggchord_leader_segment_bounds <- function(routes) {
+  list(xmin = pmin.int(routes$x0, routes$x1), xmax = pmax.int(routes$x0, routes$x1),
+    ymin = pmin.int(routes$y0, routes$y1), ymax = pmax.int(routes$y0, routes$y1))
+}
+
+ggchord_inner_leader_hits <- function(routes, boxes, route_bounds = NULL, box_geometry = NULL) {
+  if (!nrow(routes) || !nrow(boxes)) return(FALSE)
+  geometry <- box_geometry %||% ggchord_leader_box_geometry(boxes)
+  bounds <- route_bounds %||% ggchord_leader_segment_bounds(routes)
+  ca <- geometry$ca; sa <- geometry$sa; hw <- geometry$hw; hh <- geometry$hh
+  bx0 <- geometry$bx0; bx1 <- geometry$bx1; by0 <- geometry$by0; by1 <- geometry$by1
+  valid <- geometry$valid
+  xmin <- bounds$xmin; xmax <- bounds$xmax; ymin <- bounds$ymin; ymax <- bounds$ymax
   if (!any(valid)) return(FALSE)
   if (nrow(routes) == 1L || nrow(boxes) == 1L) {
     at <- which(valid & bx0 <= xmax + 1e-9 & bx1 >= xmin - 1e-9 &

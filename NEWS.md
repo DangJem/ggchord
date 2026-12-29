@@ -374,6 +374,17 @@
   then look up the colour of each pixel.
 - Reuse the measured size of identical ordered guide combinations on the
   same side during adaptive guide layout.
+- Reuse prepared source inputs and scale declarations across physical
+  refinement passes and eligible Fusion guide probes. Avoid a repeated
+  circular projection when its complete measured context is unchanged.
+- Reuse native legend components across adaptive candidate arrangements,
+  and precompute stationary label and leader geometry within joint searches.
+- Index Grid annotation rows, displayed intervals, facet memberships and
+  Magnify residue windows. Batch track interval geometry and screen track
+  collisions using conservative bounds before exact checks.
+- Bound visibility-graph clipping matrices and prune detours that cannot
+  improve an already reachable destination. Index endpoint-gradient triangle
+  pixel spans and scanline crossings in the raster renderer.
 
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 

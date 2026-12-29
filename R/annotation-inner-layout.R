@@ -38,7 +38,8 @@ ggchord_inward_stem <- function(route, normal) {
 }
 
 ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, paint,
-    leaders, crossing_cost, uniform, score_route = FALSE, clearance = 0) {
+    leaders, crossing_cost, uniform, score_route = FALSE, clearance = 0,
+    paint_geometry = NULL, leader_bounds = NULL) {
   mm <- 1 / 25.4
   radius <- sqrt(sum(r$display^2))
   point <- c(candidate$row$x, candidate$row$y) / metrics
@@ -50,8 +51,8 @@ ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, 
   if (clearance > 0) ink <- ggchord_expand_route_ink(ink, clearance)
   lateral <- ggchord_label_leader_lateral(route, r$normal)
   length <- sum(sqrt((route$x1 - route$x0)^2 + (route$y1 - route$y0)^2))
-  crossing <- ggchord_inner_leader_hits(route, paint) +
-    ggchord_inner_leader_hits(leaders, ink)
+  crossing <- ggchord_inner_leader_hits(route, paint, box_geometry = paint_geometry) +
+    ggchord_inner_leader_hits(leaders, ink, route_bounds = leader_bounds)
   if (score_route) {
     candidate$route_conflicts <- crossing
     candidate$route_cost <- 6 * crossing + .14 * length / mm
@@ -287,10 +288,13 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
     other_indices <- setdiff(seq_along(choices), group)
     others <- choices[other_indices]
     occupied <- ggchord_label_occupied_choices(choices, requests, other_indices)
+    trial_obstacles <- ggchord_rbind_fill(list(occupied, resources$static_boxes))
     paint <- ggchord_label_route_boxes(occupied)
     clearance <- if (clear_corridor) .08 * mm else 0
     if (clear_corridor) paint <- ggchord_expand_route_ink(paint, clearance)
     leaders <- ggchord_rbind_fill(lapply(others, `[[`, "route")) %||% resources$leaders
+    paint_geometry <- ggchord_leader_box_geometry(paint)
+    leader_bounds <- ggchord_leader_segment_bounds(leaders)
     anchors <- vapply(requests[group], function(r) atan2(r$display[2L], r$display[1L]), numeric(1))
     reuse <- resources$gap_cache
     if (!is.null(reuse)) {
@@ -307,7 +311,8 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       radius <- sqrt(sum(r$display^2))
       describe <- function(candidate, score_route = FALSE)
         ggchord_inner_callout_option(candidate, r, anchors[j], shared, metrics, paint,
-          leaders, crossing_cost, same_pitch, score_route, clearance)
+          leaders, crossing_cost, same_pitch, score_route, clearance,
+          paint_geometry, leader_bounds)
       initial <- describe(original)
       offset <- r$strategy$offset * mm
       delta <- shared - radius
@@ -365,8 +370,17 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       theta <- anchors[j] + positions$shift / positions$radius
       x <- positions$radius * cos(theta)
       y <- positions$radius * sin(theta)
+      # The sides and offset of a trial are independent of its glyphs.
+      # Reject impossible directions before measuring and projecting text.
+      displacement <- (x - r$display[1L]) * r$normal[1L] +
+        (y - r$display[2L]) * r$normal[2L]
+      allowed <- abs(displacement) + 1e-8 >= offset
+      if (r$strategy$side == "positive") allowed <- allowed & displacement >= 0
+      if (r$strategy$side == "negative") allowed <- allowed & displacement <= 0
+      x <- x[allowed]
+      y <- y[allowed]
       available <- ggchord_arc_trial_slots(x, y, r, variant, frame, metrics,
-        padding[j] / 2, cache, occupied)
+        padding[j] / 2, cache, trial_obstacles)
       x <- x[available]
       y <- y[available]
       at <- seq_along(x)
@@ -396,10 +410,6 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       }
       fresh <- lapply(at, function(k) {
         slot <- list(x = x[k], y = y[k], just = .5, vjust = .5)
-        displacement <- sum((c(slot$x, slot$y) - r$display) * r$normal)
-        if (abs(displacement) + 1e-8 < offset ||
-            (r$strategy$side == "positive" && displacement < 0) ||
-            (r$strategy$side == "negative" && displacement > 0)) return(NULL)
         candidate <- ggchord_label_candidate(r, slot, "tangent", "arc", r$row$fontface,
           metrics, variant, c(0, 0), padding[j] / 2, cache)
         if (!NROW(candidate$box)) return(NULL)

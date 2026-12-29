@@ -582,8 +582,19 @@ ggchord_fusion_collect_guides <- function(x, partial = FALSE) {
         walk(plot$panels[[id]]$plot, paste(path, id, sep = "/"))
       return(plot)
     }
-    plot$ggchord_fusion_omit_guides <- if (ggchord_fusion_needs_guide_probe(plot))
-      attempt(collect(ggchord_fusion_build_leaf(plot), path)) else character()
+    plot$ggchord_fusion_omit_guides <- character()
+    if (ggchord_fusion_needs_guide_probe(plot)) {
+      # The guide probe and the allocated child have different physical
+      # frames. Share only the prepared source/scale declarations when the
+      # child has no canvas-dependent policy or native scope rewrite.
+      built <- attempt(ggchord_fusion_build_leaf(plot))
+      if (!is.null(built)) {
+        plot$ggchord_fusion_omit_guides <- attempt(collect(built, path))
+        if (ggchord_sequence_plot(plot) && is.null(plot$ggchord$layout_policy) &&
+            !length(plot$ggchord_fusion_native_scopes))
+          attr(plot, "ggchord_collected_inputs") <- attr(built, "ggchord_refinement_inputs")
+      }
+    }
     plot
   }
   for (id in names(x$panels)) x$panels[[id]]$plot <- walk(x$panels[[id]]$plot, id)

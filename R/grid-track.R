@@ -152,6 +152,27 @@ ggchord_prepare_grid_tracks <- function(plot, columns, rows) {
 
 ggchord_grid_track_space <- function(plot) plot$ggchord$grid_track_space
 
+ggchord_grid_track_runs <- function(columns, start, end) {
+  index <- ggchord_grid_range_index(columns)
+  first <- findInterval(start, index$values, left.open = TRUE) + 1L
+  last <- findInterval(end, index$values)
+  rows <- which(first <= last)
+  # Monotone display columns (including reversed or filtered domains) give
+  # a single contiguous run. An arbitrary user order can yield many runs.
+  if (!is.unsorted(columns) || !is.unsorted(rev(columns))) {
+    a <- index$rows[first[rows]]
+    b <- index$rows[last[rows]]
+    return(data.frame(row = rows, left = pmin(a, b) - 1, right = pmax(a, b)))
+  }
+  runs <- lapply(rows, function(row) {
+    cells <- sort(index$rows[seq.int(first[row], last[row])])
+    breaks <- which(c(TRUE, diff(cells) != 1))
+    ends <- c(tail(breaks, -1L) - 1L, length(cells))
+    data.frame(row = row, left = cells[breaks] - 1, right = cells[ends])
+  })
+  ggchord_rbind_fill(runs) %||% data.frame(row = integer(), left = numeric(), right = numeric())
+}
+
 ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
   domain <- plot$ggchord$grid_domain
   axes <- list()
@@ -175,6 +196,7 @@ ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
     data <- layer$ggchord_input_data
     interval <- is.null(params$native_geom) && identical(params$track_kind, "tile")
     parts <- list()
+    interval_group <- 0L
     rulers <- list()
     chosen <- if (is.null(band$axis_sequences)) head(placements$row, 1L) else
       ggchord_axis_selection(band$axis_sequences, rows, instances)
@@ -215,16 +237,15 @@ ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
         }
         if (interval) {
           columns <- domain$columns[seq.int(first, length.out = count)]
-          for (row in seq_len(nrow(data))) {
-            cells <- which(columns >= data$start[row] & columns <= data$end[row])
-            if (!length(cells)) next
-            for (run in split(cells, cumsum(c(TRUE, diff(cells) != 1)))) {
-              ends <- range(run) - c(1, 0)
-              xy <- at_value(c(ends, rev(ends)), NULL, c(0, 0, 1, 1))
-              parts[[length(parts) + 1L]] <- data.frame(x = xy[, 1L], y = xy[, 2L],
-                group = length(parts) + 1L, source_row = row, track_id = id,
-                label = NA_character_, .component = "track_poly")
-            }
+          runs <- ggchord_grid_track_runs(columns, data$start, data$end)
+          if (nrow(runs)) {
+            pos <- as.vector(rbind(runs$left, runs$right, runs$right, runs$left))
+            xy <- at_value(pos, NULL, rep(c(0, 0, 1, 1), nrow(runs)))
+            parts[[length(parts) + 1L]] <- data.frame(x = xy[, 1L], y = xy[, 2L],
+              group = rep(interval_group + seq_len(nrow(runs)), each = 4L),
+              source_row = rep(runs$row, each = 4L), track_id = id,
+              label = NA_character_, .component = "track_poly")
+            interval_group <- interval_group + nrow(runs)
           }
         } else {
           lower <- offset + .5

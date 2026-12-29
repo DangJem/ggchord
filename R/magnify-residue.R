@@ -11,13 +11,18 @@ ggchord_magnify_residue_reference <- function(plot, seqs, windows) {
     if (is.null(layer_alpha)) ggchord_require_columns(data, "alphabet", "Auto Magnify")
     data$alphabet <- rep(layer_alpha, nrow(data))
   }
+  rows_by_source <- split(seq_len(nrow(data)), data$seq_id)
+  positions <- lapply(rows_by_source, function(rows) ggchord_grid_range_index(data$pos[rows]))
+  source_lengths <- ggchord_focus_source(seqs)$length
   match_rows <- lapply(seq_len(nrow(windows)), function(i) {
     w <- windows[i, , drop = FALSE]
     low <- w$source_origin + w$start - 1
     high <- w$source_origin + w$end - 1
-    at <- data$seq_id == w$source_seq_id & data$pos >= low & data$pos <= high
-    if (!is.null(data[["instance_id"]])) at <- at & (is.na(data$instance_id) | data$instance_id == w$pred)
-    d <- data[which(at), , drop = FALSE]
+    id <- as.character(w$source_seq_id)
+    candidates <- rows_by_source[[id]]
+    at <- if (length(candidates)) candidates[ggchord_grid_range_rows(positions[[id]], low, high)] else integer()
+    if (!is.null(data[["instance_id"]])) at <- at[which(is.na(data$instance_id[at]) | data$instance_id[at] == w$pred)]
+    d <- data[at, , drop = FALSE]
     if (nrow(d) != high - low + 1 || anyDuplicated(d$pos)) return(NULL)
     # Display reversal does not change the observed letters or biological strand.
     d <- d[order(d$pos, decreasing = isTRUE(w$orientation == -1)), , drop = FALSE]
@@ -26,7 +31,7 @@ ggchord_magnify_residue_reference <- function(plot, seqs, windows) {
     d$strand <- if (isTRUE(w$orientation == -1)) "-" else "+"
     d$source_scope <- "source"
     d$seq_unit <- w$seq_unit
-    d$source_length <- ggchord_focus_source(seqs)$length[match(w$seq_id, seqs$seq_id)]
+    d$source_length <- source_lengths[match(w$seq_id, seqs$seq_id)]
     d
   })
   if (any(vapply(match_rows, is.null, logical(1)))) return(list(reason = "incomplete_residue_window"))
@@ -41,27 +46,37 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
   cells <- built$plot$ggchord_alignment
   layout <- ggchord_alignment_layout(built, cells)
   data <- layout$character_data
+  index <- ggchord_alignment_interval_index(list(layout = layout))
+  window_rows <- new.env(parent = emptyenv())
   ids <- ggchord_magnify_window_ids(spec$region, caller)
   windows <- vector("list", nrow(spec$region))
   parts <- lapply(seq_len(nrow(spec$region)), function(i) {
     region <- spec$region[i, , drop = FALSE]
     instance <- ggchord_fusion_selector(region, "from_instance")
     matches <- ggchord_alignment_interval(list(layout = layout), spec$from_key,
-      region$seq_id, region$start, region$end, instance)
+      region$seq_id, region$start, region$end, instance, index = index)
     matches <- Filter(function(match) !isTRUE(match$fragment), matches)
     if (length(matches) != 1L)
       ggchord_stop(caller, ": residue interval must match one source-backed character row; candidates: ",
         paste(unique(data$display_row[data$seq_id == region$seq_id]), collapse = ", "))
     endpoint <- matches[[1L]]
     ggchord_check_interval_unit(region, endpoint$unit, caller)
-    row <- data[data$display_row == endpoint$instance, , drop = FALSE]
-    observed <- sort(row$pos[!row$is_gap])
-    block <- split(observed, cumsum(c(TRUE, diff(observed) != 1)))
-    chosen <- Filter(function(x) min(x) <= region$start && max(x) >= region$end, block)
-    lo <- max(region$start - spec$expand, min(chosen[[1L]]))
-    hi <- min(region$end + spec$expand, max(chosen[[1L]]))
+    key <- as.character(endpoint$instance)
+    prepared <- window_rows[[key]]
+    if (is.null(prepared)) {
+      row <- data[index$rows[[key]], , drop = FALSE]
+      observed <- sort(row$pos[!row$is_gap])
+      block <- split(observed, cumsum(c(TRUE, diff(observed) != 1)))
+      prepared <- list(row = row, lower = vapply(block, min, numeric(1)),
+        upper = vapply(block, max, numeric(1)), column = ggchord_grid_range_index(row$column))
+      window_rows[[key]] <- prepared
+    }
+    row <- prepared$row
+    chosen <- which(prepared$lower <= region$start & prepared$upper >= region$end)[1L]
+    lo <- max(region$start - spec$expand, prepared$lower[chosen])
+    hi <- min(region$end + spec$expand, prepared$upper[chosen])
     boundaries <- range(row$column[!row$is_gap & row$pos %in% c(lo, hi)])
-    row <- row[row$column >= boundaries[1L] & row$column <= boundaries[2L], , drop = FALSE]
+    row <- row[ggchord_grid_range_rows(prepared$column, boundaries[1L], boundaries[2L]), , drop = FALSE]
     row$parent_alignment_row <- as.character(row$row_id)
     row$row_id <- ids[i]
     windows[[i]] <<- data.frame(instance_id = ids[i], seq_id = row$seq_id[1L],
