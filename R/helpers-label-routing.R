@@ -445,6 +445,27 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     }
     values
   }
+  # For two words the occupied-track penalty is always zero. With
+  # nonnegative pair costs, the two unary costs bound all remaining pairs.
+  # Preserve the existing 0.25 improvement tolerance.
+  if (n == 2L && crossing_cost >= 0 && beam_width > 0L) {
+    best <- c(1L, 1L)
+    best_score <- costs[[1L]][1L] + costs[[2L]][1L] + pair_cost(1L, 2L, 1L, 1L)
+    left <- order(costs[[1L]])
+    right <- order(costs[[2L]])
+    for (a in left) {
+      if (costs[[1L]][a] + costs[[2L]][right[1L]] + .25 >= best_score) break
+      bs <- right[which(costs[[1L]][a] + costs[[2L]][right] + .25 < best_score)]
+      if (!length(bs)) next
+      scores <- costs[[1L]][a] + costs[[2L]][bs] + pair_values(1L, 2L, a, bs)
+      k <- which.min(scores)
+      if (length(k) && scores[k] + .25 < best_score) {
+        best <- c(a, bs[k])
+        best_score <- scores[k]
+      }
+    }
+    return(if (any(best != 1L)) best else NULL)
+  }
   selected <- rep(1L, n)
   marginal <- function(i, others) {
     cost <- costs[[i]]

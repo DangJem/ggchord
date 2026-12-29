@@ -379,6 +379,8 @@
   circular projection when its complete measured context is unchanged.
 - Reuse native legend components across adaptive candidate arrangements,
   and precompute stationary label and leader geometry within joint searches.
+- Use bounded joint search for two circular callout labels. The selected
+  label positions and leader paths can change in crowded layouts.
 - Index Grid annotation rows, displayed intervals, facet memberships and
   Magnify residue windows. Batch track interval geometry and screen track
   collisions using conservative bounds before exact checks.
