@@ -1977,7 +1977,8 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     choices <- solve(order)
   }
   greedy <- choices
-  choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
+  coarse_inner <- isTRUE(plot$ggchord$pass0_inner_coarse) || isTRUE(plot$ggchord$probe_scales_only)
+  if (!coarse_inner) choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
   refine_again <- FALSE
   unplaced <- which(vapply(choices, function(x) is.null(x$row), logical(1)))
   # Retry blocked requests within their priority group. Perimeter reflow
@@ -2006,19 +2007,21 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
       refine_again <- TRUE
     }
   }
-  if (refine_again) choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
-  if (isTRUE(layout$circular))
+  if (refine_again && !coarse_inner) choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
+  if (isTRUE(layout$circular) && !coarse_inner)
     choices <- ggchord_label_recover_radial(choices, requests, layout, resources, order)
-  choices <- ggchord_label_recover_owner_side(choices, requests, layout, resources, order)
+  if (!coarse_inner) choices <- ggchord_label_recover_owner_side(choices, requests, layout, resources, order)
   after_outside <- which(vapply(choices, function(x) identical(x$region, "outside"), logical(1)))
   if (!identical(seeded_outside, after_outside))
     choices <- ggchord_label_reflow_outer(choices, requests, layout, resources, order)
-  if (isTRUE(layout$circular)) {
+  if (isTRUE(layout$circular) && !coarse_inner) {
     choices <- ggchord_label_clear_corridor_routes(choices, requests, layout, resources)
     choices <- ggchord_label_spread_inner_words(choices, requests, layout, resources)
     choices <- ggchord_label_clear_inner_routes(choices, requests, layout, resources, order)
     if (identical(ggchord_annotation_policy(plot)$scenario, "plasmid"))
       choices <- ggchord_label_space_inner_bodies(choices, requests, layout, resources)
+    choices <- ggchord_label_compact_outer(choices, requests, layout, resources)
+  } else if (isTRUE(layout$circular)) {
     choices <- ggchord_label_compact_outer(choices, requests, layout, resources)
   }
   # Reflow can remove an authorised overlap. Report the final pair, not
@@ -2108,7 +2111,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     layout$layer_geometry[[id]]$domain_label <- ggchord_attach_input_columns(draw, inputs[[id]]$domain_label)
   }
   layout$annotation_positions <- ggchord_rbind_fill(positions)
-  if (isTRUE(layout$circular))
+  if (isTRUE(layout$circular) && !coarse_inner)
     layout$layer_geometry <- ggchord_detour_crossing_leaders(layout$layer_geometry, layout)
   layout$layer_geometry <- ggchord_mark_leader_crossings(layout$layer_geometry, layout,
     resources$backbone_paths)

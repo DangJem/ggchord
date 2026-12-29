@@ -1,7 +1,14 @@
 # Explicit adapters keep optional interval classes outside the drawing engine.
 
+.ggchord_pkg_ok_cache <- new.env(parent = emptyenv())
+
 ggchord_conversion_require <- function(package, caller) {
-  if (!requireNamespace(package, quietly = TRUE)) ggchord_stop(
+  ok <- .ggchord_pkg_ok_cache[[package]]
+  if (is.null(ok)) {
+    ok <- requireNamespace(package, quietly = TRUE)
+    if (ok) .ggchord_pkg_ok_cache[[package]] <- TRUE
+  }
+  if (!isTRUE(ok)) ggchord_stop(
     caller, ": converting this object requires the optional package '", package,
     "'; install it in your R environment, or supply a data.frame"
   )

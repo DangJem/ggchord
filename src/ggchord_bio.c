@@ -476,3 +476,269 @@ SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
   UNPROTECT(3);
   return out;
 }
+
+/* =========================================================================
+ * 4. Fast Protein Approximate Ungapped Scan & Gapped Seed-Window Voting
+ * ========================================================================= */
+
+SEXP c_protein_ungapped_hits(SEXP s_ref, SEXP s_target, SEXP s_min_id, SEXP s_min_cov) {
+  SEXP cs_ref = STRING_ELT(s_ref, 0);
+  SEXP cs_tar = STRING_ELT(s_target, 0);
+  if (cs_ref == NA_STRING || cs_tar == NA_STRING) {
+    SEXP empty = PROTECT(allocVector(VECSXP, 5));
+    for (int k = 0; k < 5; k++) SET_VECTOR_ELT(empty, k, allocVector(REALSXP, 0));
+    UNPROTECT(1);
+    return empty;
+  }
+  const char *ref = CHAR(cs_ref);
+  const char *tar = CHAR(cs_tar);
+  int nr = (int)strlen(ref);
+  int nt = (int)strlen(tar);
+  double min_id = asReal(s_min_id);
+  double min_cov = asReal(s_min_cov);
+
+  int cap = 16, nh = 0;
+  const void *vmax = vmaxget();
+  int *h_start = (int *)R_alloc((size_t)cap, sizeof(int));
+  double *h_id = (double *)R_alloc((size_t)cap, sizeof(double));
+  double *h_cov = (double *)R_alloc((size_t)cap, sizeof(double));
+  int *h_len = (int *)R_alloc((size_t)cap, sizeof(int));
+  int *h_rlo = (int *)R_alloc((size_t)cap, sizeof(int));
+
+  /* offset matches R's 1-based starts in (2 - nr) .. nt, shifted by -1 for 0-based C */
+  for (int off = 1 - nr; off < nt; off++) {
+    int rlo = off < 0 ? -off : 0;
+    int rhi = nr < (nt - off) ? nr : (nt - off);
+    int ov = rhi - rlo;
+    if (ov <= 0) continue;
+    double cov = (double)ov / (double)nr;
+    if (cov < min_cov) continue;
+    int max_mm = (int)floor((1.0 - min_id) * (double)ov + 1e-12);
+    int mm = 0;
+    const char *rp = ref + rlo;
+    const char *tp = tar + (off + rlo);
+    for (int k = 0; k < ov; k++) {
+      if (rp[k] != tp[k]) {
+        if (++mm > max_mm) break;
+      }
+    }
+    if (mm <= max_mm) {
+      double id = (double)(ov - mm) / (double)ov;
+      if (id >= min_id) {
+        if (nh >= cap) {
+          int ncap = cap * 2;
+          int *ns = (int *)R_alloc((size_t)ncap, sizeof(int));
+          double *nid = (double *)R_alloc((size_t)ncap, sizeof(double));
+          double *ncv = (double *)R_alloc((size_t)ncap, sizeof(double));
+          int *nl = (int *)R_alloc((size_t)ncap, sizeof(int));
+          int *nrlo = (int *)R_alloc((size_t)ncap, sizeof(int));
+          memcpy(ns, h_start, (size_t)nh * sizeof(int));
+          memcpy(nid, h_id, (size_t)nh * sizeof(double));
+          memcpy(ncv, h_cov, (size_t)nh * sizeof(double));
+          memcpy(nl, h_len, (size_t)nh * sizeof(int));
+          memcpy(nrlo, h_rlo, (size_t)nh * sizeof(int));
+          h_start = ns; h_id = nid; h_cov = ncv; h_len = nl; h_rlo = nrlo;
+          cap = ncap;
+        }
+        h_start[nh] = off + rlo + 1;
+        h_id[nh] = id;
+        h_cov[nh] = cov;
+        h_len[nh] = ov;
+        h_rlo[nh] = rlo + 1;
+        nh++;
+      }
+    }
+  }
+
+  SEXP ans = PROTECT(allocVector(VECSXP, 5));
+  SEXP s_st = allocVector(INTSXP, nh);
+  SEXP s_id = allocVector(REALSXP, nh);
+  SEXP s_cv = allocVector(REALSXP, nh);
+  SEXP s_ln = allocVector(INTSXP, nh);
+  SEXP s_rl = allocVector(INTSXP, nh);
+  for (int i = 0; i < nh; i++) {
+    INTEGER(s_st)[i] = h_start[i];
+    REAL(s_id)[i] = h_id[i];
+    REAL(s_cv)[i] = h_cov[i];
+    INTEGER(s_ln)[i] = h_len[i];
+    INTEGER(s_rl)[i] = h_rlo[i];
+  }
+  SET_VECTOR_ELT(ans, 0, s_st);
+  SET_VECTOR_ELT(ans, 1, s_id);
+  SET_VECTOR_ELT(ans, 2, s_cv);
+  SET_VECTOR_ELT(ans, 3, s_ln);
+  SET_VECTOR_ELT(ans, 4, s_rl);
+  vmaxset(vmax);
+  UNPROTECT(1);
+  return ans;
+}
+
+typedef struct {
+  int pos;
+  int delta;
+} SeedEvt;
+
+static int c_cmp_seed_evt(const void *pa, const void *pb) {
+  const SeedEvt *a = (const SeedEvt *)pa;
+  const SeedEvt *b = (const SeedEvt *)pb;
+  if (a->pos < b->pos) return -1;
+  if (a->pos > b->pos) return 1;
+  return 0;
+}
+
+SEXP c_protein_gapped_windows(SEXP s_ref, SEXP s_target, SEXP s_edits) {
+  SEXP cs_ref = STRING_ELT(s_ref, 0);
+  SEXP cs_tar = STRING_ELT(s_target, 0);
+  int edits = asInteger(s_edits);
+  if (cs_ref == NA_STRING || cs_tar == NA_STRING || edits < 0) {
+    return allocMatrix(INTSXP, 0, 2);
+  }
+  const char *ref = CHAR(cs_ref);
+  const char *tar = CHAR(cs_tar);
+  int nr = (int)strlen(ref);
+  int nt = (int)strlen(tar);
+  if (nr <= 0 || nt <= 0) return allocMatrix(INTSXP, 0, 2);
+
+  int k = nr / (edits + 1);
+  if (k > 8) k = 8;
+  if (k < 1) {
+    SEXP m = PROTECT(allocMatrix(INTSXP, 1, 2));
+    INTEGER(m)[0] = 1;
+    INTEGER(m)[1] = nt;
+    UNPROTECT(1);
+    return m;
+  }
+  if (k > nt) return allocMatrix(INTSXP, 0, 2);
+
+  int n_blocks = (nr - k) / k + 1;
+  int needed = n_blocks - edits;
+  if (needed <= 0) {
+    SEXP m = PROTECT(allocMatrix(INTSXP, 1, 2));
+    INTEGER(m)[0] = 1;
+    INTEGER(m)[1] = nt;
+    UNPROTECT(1);
+    return m;
+  }
+
+  const void *vmax = vmaxget();
+  /* Build a tiny 256-bucket index of the reference blocks keyed by first byte */
+  int head[256];
+  for (int c = 0; c < 256; c++) head[c] = -1;
+  int *next_b = (int *)R_alloc((size_t)n_blocks, sizeof(int));
+  int *block_pos = (int *)R_alloc((size_t)n_blocks, sizeof(int));
+  int *block_hit = (int *)R_alloc((size_t)n_blocks, sizeof(int));
+  for (int b = 0; b < n_blocks; b++) {
+    int bp = b * k;
+    block_pos[b] = bp;
+    block_hit[b] = 0;
+    unsigned char ch = (unsigned char)ref[bp];
+    next_b[b] = head[ch];
+    head[ch] = b;
+  }
+
+  /* Single scan over target collecting merged per-block intervals */
+  int *blk_last_lo = (int *)R_alloc((size_t)n_blocks, sizeof(int));
+  int *blk_last_hi = (int *)R_alloc((size_t)n_blocks, sizeof(int));
+  int *blk_has_cur = (int *)R_alloc((size_t)n_blocks, sizeof(int));
+  for (int b = 0; b < n_blocks; b++) blk_has_cur[b] = 0;
+
+  int ev_cap = 256, n_ev = 0;
+  SeedEvt *evts = (SeedEvt *)R_alloc((size_t)ev_cap, sizeof(SeedEvt));
+
+  int limit = nt - k;
+  for (int t = 0; t <= limit; t++) {
+    unsigned char ch = (unsigned char)tar[t];
+    int b = head[ch];
+    if (b < 0) continue;
+    for (; b >= 0; b = next_b[b]) {
+      if (memcmp(ref + block_pos[b], tar + t, (size_t)k) != 0) continue;
+      block_hit[b] = 1;
+      int off = t - block_pos[b] + 1; /* 1-based */
+      int lo = off - edits; if (lo < 1) lo = 1;
+      int hi = off + edits; if (hi > nt) hi = nt;
+      if (lo > hi) continue;
+      if (!blk_has_cur[b]) {
+        blk_has_cur[b] = 1; blk_last_lo[b] = lo; blk_last_hi[b] = hi;
+      } else if (lo <= blk_last_hi[b] + 1) {
+        if (hi > blk_last_hi[b]) blk_last_hi[b] = hi;
+      } else {
+        if (n_ev + 2 > ev_cap) {
+          int ncap = ev_cap * 2;
+          SeedEvt *ne = (SeedEvt *)R_alloc((size_t)ncap, sizeof(SeedEvt));
+          memcpy(ne, evts, (size_t)n_ev * sizeof(SeedEvt));
+          evts = ne; ev_cap = ncap;
+        }
+        evts[n_ev].pos = blk_last_lo[b]; evts[n_ev].delta = 1; n_ev++;
+        evts[n_ev].pos = blk_last_hi[b] + 1; evts[n_ev].delta = -1; n_ev++;
+        blk_last_lo[b] = lo; blk_last_hi[b] = hi;
+      }
+    }
+  }
+
+  int total_hit_blocks = 0;
+  for (int b = 0; b < n_blocks; b++) {
+    total_hit_blocks += block_hit[b];
+    if (blk_has_cur[b]) {
+      if (n_ev + 2 > ev_cap) {
+        int ncap = ev_cap * 2;
+        SeedEvt *ne = (SeedEvt *)R_alloc((size_t)ncap, sizeof(SeedEvt));
+        memcpy(ne, evts, (size_t)n_ev * sizeof(SeedEvt));
+        evts = ne; ev_cap = ncap;
+      }
+      evts[n_ev].pos = blk_last_lo[b]; evts[n_ev].delta = 1; n_ev++;
+      evts[n_ev].pos = blk_last_hi[b] + 1; evts[n_ev].delta = -1; n_ev++;
+    }
+  }
+  if (total_hit_blocks < needed || n_ev == 0) {
+    vmaxset(vmax);
+    return allocMatrix(INTSXP, 0, 2);
+  }
+
+  qsort(evts, (size_t)n_ev, sizeof(SeedEvt), c_cmp_seed_evt);
+
+  /* Sweep events and merge extended [lo, hi + nr + edits - 1] windows */
+  int w_cap = 16, n_w = 0;
+  int *w_lo = (int *)R_alloc((size_t)w_cap, sizeof(int));
+  int *w_hi = (int *)R_alloc((size_t)w_cap, sizeof(int));
+  int cnt = 0, in_sup = 0, sup_lo = 0;
+  int i = 0;
+  while (i < n_ev) {
+    int p = evts[i].pos;
+    while (i < n_ev && evts[i].pos == p) {
+      cnt += evts[i].delta;
+      i++;
+    }
+    int now_sup = (cnt >= needed);
+    if (now_sup && !in_sup) {
+      in_sup = 1; sup_lo = p;
+    } else if (!now_sup && in_sup) {
+      in_sup = 0;
+      int lo = sup_lo;
+      int hi = p - 1 + nr + edits - 1;
+      if (hi > nt) hi = nt;
+      if (n_w > 0 && lo <= w_hi[n_w - 1] + 1) {
+        if (hi > w_hi[n_w - 1]) w_hi[n_w - 1] = hi;
+      } else {
+        if (n_w >= w_cap) {
+          int ncap = w_cap * 2;
+          int *nl = (int *)R_alloc((size_t)ncap, sizeof(int));
+          int *nh = (int *)R_alloc((size_t)ncap, sizeof(int));
+          memcpy(nl, w_lo, (size_t)n_w * sizeof(int));
+          memcpy(nh, w_hi, (size_t)n_w * sizeof(int));
+          w_lo = nl; w_hi = nh; w_cap = ncap;
+        }
+        w_lo[n_w] = lo; w_hi[n_w] = hi; n_w++;
+      }
+    }
+  }
+
+  SEXP ans = PROTECT(allocMatrix(INTSXP, n_w, 2));
+  int *dst = INTEGER(ans);
+  for (int r = 0; r < n_w; r++) {
+    dst[r] = w_lo[r];
+    dst[n_w + r] = w_hi[r];
+  }
+  vmaxset(vmax);
+  UNPROTECT(1);
+  return ans;
+}

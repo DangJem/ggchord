@@ -154,18 +154,36 @@ ggchord_word_windows <- function(records, k, alphabet, reverse = FALSE) {
   pieces <- lapply(seq_len(nrow(records)), function(i) {
     value <- records$sequence[i]
     n <- nchar(value)
-    pos <- seq_len(max(0L, n - k + 1L))
+    n_win <- n - k + 1L
+    if (n_win <= 0L) {
+      return(data.frame(seq_id = character(), pos = numeric(),
+        word = character(), direction = character(), stringsAsFactors = FALSE))
+    }
+    pos <- seq_len(n_win)
     index <- pos
     if (reverse) {
       value <- ggchord_alignment_complement(
         paste0(rev(strsplit(value, "", fixed = TRUE)[[1L]]), collapse = ""), alphabet)
       index <- rev(pos)
     }
-    words <- if (length(index)) substring(value, index, index + (k - 1L)) else character()
-    keep <- !grepl(paste0("[^", canonical, "]"), words)
-    data.frame(seq_id = rep.int(records$seq_id[i], sum(keep)),
-      pos = records$start[i] + (pos[keep] - 1), word = words[keep],
-      direction = rep.int(if (reverse) "-" else "+", sum(keep)), stringsAsFactors = FALSE)
+    raw_bytes <- charToRaw(value)
+    valid_bytes <- charToRaw(canonical)
+    bad <- !(raw_bytes %in% valid_bytes)
+    cs_bad <- c(0L, cumsum(bad))
+    # O(n) exact valid-window test instead of O(n*k) regex scanning
+    keep <- (cs_bad[index + k] - cs_bad[index]) == 0L
+    if (!any(keep)) {
+      return(data.frame(seq_id = character(), pos = numeric(),
+        word = character(), direction = character(), stringsAsFactors = FALSE))
+    }
+    idx_k <- index[keep]
+    pos_k <- pos[keep]
+    list2DF(list(
+      seq_id = rep.int(records$seq_id[i], length(pos_k)),
+      pos = records$start[i] + (pos_k - 1),
+      word = substring(value, idx_k, idx_k + (k - 1L)),
+      direction = rep.int(if (reverse) "-" else "+", length(pos_k))
+    ))
   })
-  do.call(rbind, pieces)
+  ggchord_rbind_fill(pieces)
 }

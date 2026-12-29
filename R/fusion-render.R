@@ -242,7 +242,11 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       on.exit(popViewport())
       plot <- ggchord_fusion_clone_layers(plot)
       ggchord_with_render_context(list(available_canvas_mm = dimensions), {
+        prev_p0 <- .ggchord_render_state$pass0_probe
+        .ggchord_render_state$pass0_probe <- TRUE
+        on.exit(.ggchord_render_state$pass0_probe <- prev_p0, add = TRUE)
         built <- ggplot_build(plot)
+        .ggchord_render_state$pass0_probe <- prev_p0
         ggchord_output_render_stage(ggchord_render_table(built), built)
       })
     }), error = panel_error)
@@ -402,7 +406,11 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         on.exit(popViewport())
         p_copy <- ggchord_fusion_clone_layers(aligned_plot)
         ggchord_with_render_context(list(available_canvas_mm = dimensions), {
+          prev_p0 <- .ggchord_render_state$pass0_probe
+          .ggchord_render_state$pass0_probe <- TRUE
+          on.exit(.ggchord_render_state$pass0_probe <- prev_p0, add = TRUE)
           b_obj <- ggplot_build(p_copy)
+          .ggchord_render_state$pass0_probe <- prev_p0
           ggchord_output_render_stage(ggchord_render_table(b_obj), b_obj)
         })
       }), error = function(e) NULL)

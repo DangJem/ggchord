@@ -329,7 +329,7 @@ ggchord_link_geometry <- function(data, params, layout) {
       gap <- 0
       if (is.null(params$link_gap) && params$link_avoid != "none") {
         gap <- vapply(positions[at], ggchord_gap_profile, numeric(1),
-          id = id, obstacles = layout$obstacles, avoid = "uniform", close_gap = gap)
+          id = id, obstacles = layout$obstacles, avoid = params$link_avoid, close_gap = gap)
       }
       type <- if (end == "query") params$route$location_type else params$route$location_type2
       xy[at, ] <- ggchord_track_point(ggchord_cell_edge(positions[at], type %||% "center"), id, gap, offsets[[end]][[id]], layout)

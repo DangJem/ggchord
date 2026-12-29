@@ -619,7 +619,7 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
   # insertions and deletions as well as applying the existing separate
   # identity and coverage thresholds to the selected minimum-edit path.
   edits <- max(1L, floor(nr * (1 - min_identity * min_coverage) + 1e-8))
-  windows <- ggchord_common_gapped_windows(reference, nt, edits, seed_hits)
+  windows <- .Call(c_protein_gapped_windows, reference, target, as.integer(edits))
   if (!nrow(windows)) return(data.frame())
   span <- nr + edits
   width <- max(2 * span, min(4096, floor(2e6 / nr)))
@@ -645,16 +645,18 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
         identity <- if (aln_cols > 0L) (aligned - ad[4L]) / aln_cols else 0
         coverage <- aligned / nr
         aa_length <- ad[6L] - ad[5L] + 1L
-        if (identity < min_identity || coverage < min_coverage || aa_length <= 0L) next
         at <- bounds[1L] + ad[5L] - 1L
+        if (aa_length > 0L) {
+          # A stronger or rejected minimum-edit hit must not conceal a disjoint
+          # repeat within the same tiled window.
+          if (at - bounds[1L] >= minimum_target)
+            pending[[length(pending) + 1L]] <- c(bounds[1L], at - 1L)
+          if (bounds[2L] - at - aa_length + 1L >= minimum_target)
+            pending[[length(pending) + 1L]] <- c(at + aa_length, bounds[2L])
+        }
+        if (identity < min_identity || coverage < min_coverage || aa_length <= 0L) next
         retained[[length(retained) + 1L]] <- data.frame(start = at,
           identity = identity, coverage = coverage, aa_length = aa_length, ref_lo = 1L)
-        # A stronger minimum-edit hit should not conceal a disjoint repeat
-        # within the same tiled window.
-        if (at - bounds[1L] >= minimum_target)
-          pending[[length(pending) + 1L]] <- c(bounds[1L], at - 1L)
-        if (bounds[2L] - at - aa_length + 1L >= minimum_target)
-          pending[[length(pending) + 1L]] <- c(at + aa_length, bounds[2L])
       }
       do.call(rbind, retained)
     })
@@ -684,79 +686,30 @@ ggchord_common_approx_hits <- function(reference, target,
     }
     index[words]
   }
-  # Enumerate all possible ungapped overlaps meeting the coverage threshold.
-  # A partition into non-overlapping k-mers guarantees a shared exact seed
-  # whenever the number of fully included blocks exceeds the mismatch
-  # allowance. Use the largest safe seed size; if none is guaranteed, score
-  # all coverage-eligible offsets directly.
-  offsets <- seq.int(2L - nr, nt)
-  overlap_lengths <- pmin(nr, nt - offsets + 1L) - pmax(1L, 2L - offsets) + 1L
-  possible <- which(overlap_lengths > 0L & overlap_lengths / nr >= min_coverage)
-  if (!length(possible)) return(data.frame())
-  sizes <- seq.int(min(overlap_lengths[possible]), max(overlap_lengths[possible]))
-  misses <- floor((1 - min_identity) * sizes) + 1L
-  safe <- Filter(function(k) all(floor((sizes - k + 1L) / k) > misses), 1:8)
-  if (length(safe)) {
-    k <- max(safe)
-    ref_positions <- seq.int(1L, nr - k + 1L, by = k)
-    seed <- substring(reference, ref_positions, ref_positions + k - 1L)
-    groups <- split(ref_positions, seed)
-    candidates <- logical(length(offsets))
-    hits <- seed_hits(names(groups))
-    for (i in seq_along(groups)) {
-      for (rp in groups[[i]]) candidates[hits[[i]] - rp + nr] <- TRUE
-    }
-    starts <- offsets[possible[candidates[possible]]]
-  } else starts <- offsets[possible]
-  ref_lo <- pmax(1L, 2L - starts)
-  ref_hi <- pmin(nr, nt - starts + 1L)
-  overlap <- ref_hi - ref_lo + 1L
-  coverage <- overlap / nr
-  tar_lo <- starts + ref_lo - 1L
-  eligible <- which(overlap > 0L & coverage >= min_coverage)
-  if (length(eligible)) {
-    # Split each protein once rather than reconstructing two strings for
-    # every seeded offset. Coverage alone can exclude short boundary hits.
-    a <- strsplit(reference, "", fixed = TRUE)[[1L]]
-    b <- strsplit(target, "", fixed = TRUE)[[1L]]
-    identity <- vapply(eligible, function(i) mean(
-      a[seq.int(ref_lo[i], ref_hi[i])] ==
-        b[seq.int(tar_lo[i], tar_lo[i] + overlap[i] - 1L)]), numeric(1))
-    keep <- which(identity >= min_identity)
-    rows <- eligible[keep]
-    out <- data.frame(start = tar_lo[rows], identity = identity[keep],
-      coverage = coverage[rows], aa_length = overlap[rows], ref_lo = ref_lo[rows])
-  } else out <- data.frame()
-  # Keep the existing gapped fallback and its original seed eligibility.
-  # The exhaustive ungapped path changes recall without changing the
-  # separate edit-distance heuristic.
-  seeded <- FALSE
-  if (!nrow(out) && nr <= 200L) {
-    k <- min(8L, max(5L, floor(nr / 12L)))
-    ref_positions <- unique(c(seq.int(1L, nr - k + 1L,
-      by = max(1L, floor((nr - k + 1L) / 12L))), nr - k + 1L))
-    seeded <- any(lengths(seed_hits(substring(reference, ref_positions,
-      ref_positions + k - 1L))) > 0L)
-  }
-  if (!nrow(out) && seeded) {
-    ad <- .Call(c_semi_global_adist, reference, target)
-    aligned_reference <- nr - ad[3L]
-    aln_cols <- nr + ad[2L]
-    identity <- if (aln_cols > 0L) {
-      (aligned_reference - ad[4L]) / aln_cols
-    } else 0
-    coverage <- aligned_reference / nr
-    if (identity >= min_identity && coverage >= min_coverage && ad[6L] >= ad[5L]) {
-      out <- data.frame(
-        start = ad[5L], identity = identity,
-        coverage = coverage,
-        aa_length = ad[6L] - ad[5L] + 1L,
-        ref_lo = 1L
-      )
+  # Exact C11 ungapped scan with early mismatch bailout (replaces R k-mer hash & offset vectors)
+  ug <- .Call(c_protein_ungapped_hits, reference, target,
+    as.double(min_identity), as.double(min_coverage))
+  out <- if (length(ug[[1L]])) {
+    data.frame(start = ug[[1L]], identity = ug[[2L]],
+      coverage = ug[[3L]], aa_length = ug[[4L]], ref_lo = ug[[5L]])
+  } else data.frame()
+  # Unified C11 gapped multi-copy search: enforces ad[1] <= edits, insertion-aware
+  # identity, and recursive window splitting (eliminates single-hit truncation & R seed hash).
+  gapped <- ggchord_common_gapped_extension(reference, target,
+    min_identity, min_coverage, NULL)
+  if (nrow(gapped)) {
+    if (nrow(out)) {
+      # Keep disjoint gapped hits that do not overlap an ungapped hit
+      keep_g <- vapply(seq_len(nrow(gapped)), function(k) {
+        gs <- gapped$start[k]; ge <- gs + gapped$aa_length[k] - 1L
+        os <- out$start; oe <- os + out$aa_length - 1L
+        !any(gs <= oe & ge >= os)
+      }, logical(1L))
+      if (any(keep_g)) out <- rbind(out, gapped[keep_g, , drop = FALSE])
+    } else {
+      out <- gapped
     }
   }
-  if (!nrow(out)) out <- ggchord_common_gapped_extension(reference, target,
-    min_identity, min_coverage, seed_hits)
   if (!nrow(out)) return(data.frame())
   out[order(-out$coverage, -out$identity, out$start), , drop = FALSE]
 }

@@ -65,8 +65,9 @@ find_ggchord_loci <- function(sequences, features, targets, upstream = 0, downst
       any(features$end > seq_data$length[sequence_rows])) ggchord_stop(caller,
     ": feature intervals must be ordered and within [1, sequence length]")
 
+  rows_by_target <- split(seq_along(ids), ids)
   windows <- lapply(targets, function(target) {
-    rows <- which(ids == target)
+    rows <- rows_by_target[[target]]
     seq_id <- unique(features$seq_id[rows])
     strand <- unique(features$strand[rows])
     if (length(seq_id) != 1L || length(strand) != 1L) ggchord_stop(caller,
@@ -98,7 +99,7 @@ find_ggchord_loci <- function(sequences, features, targets, upstream = 0, downst
     }
     out
   })
-  out <- do.call(rbind, windows)
+  out <- ggchord_rbind_fill(windows)
   rownames(out) <- NULL
   out
 }

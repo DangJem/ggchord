@@ -219,15 +219,15 @@ ggchord_space_contour_leaders <- function(registry, layout) {
   key <- paste(paths$owner, paths$source, sep = "/")
   contour <- which(paths$component == "domain_label" & key %in% members)
   rows <- split(contour, factor(key[contour], levels = members))
-  rows <- rows[lengths(rows) == 2L]
+  rows <- rows[lengths(rows) %in% c(1L, 2L)]
   if (!length(rows)) {
     return(registry)
   }
   rows <- lapply(rows, function(i) {
-    if (paths$x2[i[2L]] == paths$x1[i[1L]] && paths$y2[i[2L]] == paths$y1[i[1L]]) rev(i) else i
+    if (length(i) == 2L && paths$x2[i[2L]] == paths$x1[i[1L]] && paths$y2[i[2L]] == paths$y1[i[1L]]) rev(i) else i
   })
   first <- vapply(rows, `[[`, integer(1), 1L)
-  last <- vapply(rows, `[[`, integer(1), 2L)
+  last <- vapply(rows, function(i) i[length(i)], integer(1))
   x <- paths$x1[first] / metric[1L]
   y <- paths$y1[first] / metric[2L]
   r <- sqrt(x^2 + y^2)

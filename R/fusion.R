@@ -1159,10 +1159,24 @@ ggchord_fusion_path <- function(q, s, curvature) {
     if (facing[1]<facing[2]) nq <- -nq else ns <- -ns
   }
   distance <- distance_between * curvature
-  edge <- function(a,b) bezier_pts(a,b,a+nq*distance,b+ns*distance,n=60)
-  a <- as.matrix(q[c("x","y")]); b <- as.matrix(s[c("x","y")])
-  edge1 <- edge(a[1,],b[1,]); edge2 <- edge(a[nrow(a),],b[nrow(b),])
-  path <- rbind(a,edge2,b[nrow(b):1,,drop=FALSE],edge1[nrow(edge1):1,,drop=FALSE])
+  end_normal <- function(front, idx, ref_n) {
+    if (nrow(front) < 2L) return(ref_n)
+    i0 <- if (idx == 1L) 1L else nrow(front) - 1L
+    i1 <- if (idx == 1L) 2L else nrow(front)
+    t_vec <- unlist(front[i1, c("x", "y")], use.names = FALSE) -
+      unlist(front[i0, c("x", "y")], use.names = FALSE)
+    len <- sqrt(sum(t_vec^2))
+    if (!is.finite(len) || len == 0) return(ref_n)
+    n <- c(-t_vec[2L], t_vec[1L]) / len
+    if (sum(n * ref_n) < 0) -n else n
+  }
+  nq1 <- end_normal(q, 1L, nq); nq2 <- end_normal(q, nrow(q), nq)
+  ns1 <- end_normal(s, 1L, ns); ns2 <- end_normal(s, nrow(s), ns)
+  edge <- function(a, b, na, nb) bezier_pts(a, b, a + na * distance, b + nb * distance, n = 60)
+  a <- as.matrix(q[c("x", "y")]); b <- as.matrix(s[c("x", "y")])
+  edge1 <- edge(a[1L, ], b[1L, ], nq1, ns1)
+  edge2 <- edge(a[nrow(a), ], b[nrow(b), ], nq2, ns2)
+  path <- rbind(a, edge2, b[nrow(b):1L, , drop = FALSE], edge1[nrow(edge1):1L, , drop = FALSE])
   attr(path,"endpoint_normals") <- rbind(q=nq,s=ns)
   path
 }

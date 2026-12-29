@@ -310,25 +310,30 @@ map_alignment_position <- function(alignment, positions, from = "source",
     hits <- split(rows, groups)
     matches[query] <- hits[match(coords[query], requested)]
   }
-  out <- lapply(seq_len(nrow(positions)), function(i) {
-    at <- matches[[i]]
-    if (!length(at)) {
-      row <- data[NA_integer_, fields, drop = FALSE]
-      for (field in keys) row[[field]] <- positions[[field]][i]
-      row$status <- "unavailable"
-      row$reason <- "not_present"
-    } else {
-      row <- data[at, fields, drop = FALSE]
-      gap <- to == "source" & row$is_gap
-      row$status <- ifelse(gap, "unavailable", "available")
-      row$reason <- ifelse(gap, "gap", NA_character_)
+  n_pos <- nrow(positions)
+  if (!n_pos) {
+    empty <- data[FALSE, fields, drop = FALSE]
+    empty$status <- empty$reason <- character()
+    empty$input_row <- integer()
+    return(empty)
+  }
+  lens <- lengths(matches)
+  counts <- ifelse(lens > 0L, lens, 1L)
+  input_row <- rep.int(seq_len(n_pos), counts)
+  hit_idx <- unlist(lapply(matches, function(at) if (length(at)) at else NA_integer_), use.names = FALSE)
+  res <- data[hit_idx, fields, drop = FALSE]
+  miss <- is.na(hit_idx)
+  if (any(miss)) {
+    for (field in keys) {
+      col <- res[[field]]
+      col[miss] <- positions[[field]][input_row[miss]]
+      res[[field]] <- col
     }
-    row$input_row <- i
-    row
-  })
-  if (length(out)) return(do.call(rbind, out))
-  empty <- data[FALSE, fields, drop = FALSE]
-  empty$status <- empty$reason <- character()
-  empty$input_row <- integer()
-  empty
+  }
+  gap <- !miss & (to == "source" & res$is_gap)
+  res$status <- ifelse(miss | gap, "unavailable", "available")
+  res$reason <- ifelse(miss, "not_present", ifelse(gap, "gap", NA_character_))
+  res$input_row <- input_row
+  rownames(res) <- NULL
+  res
 }

@@ -204,8 +204,10 @@ compute_chord_geometry_prepared <- function(plot) {
     new.env(parent = emptyenv())
   layout <- ggchord_geometry_with_body_plan(plot, plan, geometry_cache, gap_cache)
   if (NROW(layout$plasmid_gap_feedback) && !isTRUE(plot$ggchord$probe_scales_only) &&
-      !isTRUE(plot$ggchord$pass0_skip_labels))
+      !isTRUE(plot$ggchord$pass0_skip_labels) && !isTRUE(plot$ggchord$pass0_inner_coarse))
     layout <- ggchord_retry_plasmid_gaps(plot, plan, layout, geometry_cache, gap_cache)
+  if (isTRUE(plot$ggchord$pass0_inner_coarse) || isTRUE(plot$ggchord$probe_scales_only))
+    return(layout)
   ggchord_finish_inner_bends(plot, layout)
 }
 

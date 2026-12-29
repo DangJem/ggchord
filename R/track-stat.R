@@ -342,7 +342,70 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     }
   }
   native_key <- NULL
-  if (nrow(start_aes$data)) {
+  cov_fast <- coverage && is.null(p$custom_stat) && !transformed_height &&
+    isTRUE(implicit_group) && identical(p$native_position, "identity") &&
+    !any(c("y", "fill", "colour", "color", "alpha", "size", "linewidth", "linetype", "shape", "group") %in% names(mapping)) &&
+    !any(c("y", "fill", "colour", "color", "alpha", "size", "linewidth", "linetype", "shape", "group") %in% names(params)) &&
+    nrow(start_aes$data)
+  if (cov_fast) {
+    # Direct vectorized coverage fast path: bypasses constructing a temporary
+    # N-panel ggplot() + facet_wrap() + ggplot_build() for every track.
+    cov_d <- start_aes$data
+    cov_d$xmin <- cov_d$.coverage_start
+    cov_d$xmax <- cov_d$.coverage_end
+    cov_d$.ggchord_source_index <- cov_d$.track_input_index
+    cov_d$.ggchord_reference <- cov_d$.track_reference
+    cov_split <- split(seq_len(nrow(cov_d)), cov_d$.track_domain)
+    cov_parts <- vector("list", length(cov_split))
+    dom_keys <- as.integer(names(cov_split))
+    for (ki in seq_along(cov_split)) {
+      rows_k <- cov_split[[ki]]
+      sub_k <- cov_d[rows_k, , drop = FALSE]
+      ref_k <- sub_k$.ggchord_reference[1L]
+      res_k <- ggchord_coverage_windows(sub_k, params$window_grid[[ref_k]],
+        empty_domain = params$empty_domain)
+      if (!nrow(res_k)) next
+      # Preserve default coverage aesthetic (y = coverage for area/line/bar, 0.5 for interval tile)
+      res_k$y <- if (isTRUE(p$interval)) rep(0.5, nrow(res_k)) else res_k$coverage
+      res_k$PANEL <- rep.int(dom_keys[ki], nrow(res_k))
+      res_k$group <- rep.int(dom_keys[ki], nrow(res_k))
+      # Preserve constant/mapped visual columns if unique per domain
+      for (vc in intersect(c("fill", "colour", "alpha", "size", "linewidth", "linetype", "shape"), names(sub_k))) {
+        vvals <- sub_k[[vc]]
+        if (length(vvals) && !all(is.na(vvals)) && length(unique(vvals[!is.na(vvals)])) == 1L) {
+          res_k[[vc]] <- rep(vvals[!is.na(vvals)][1L], nrow(res_k))
+        }
+      }
+      cov_parts[[ki]] <- res_k
+    }
+    computed <- ggchord_rbind_fill(cov_parts)
+    if (is.null(computed)) computed <- data.frame()
+    if (nrow(computed)) {
+      at <- match(computed$PANEL, domains$.track_domain)
+      computed$seq_id <- domains$seq_id[at]
+      computed$PANEL <- NULL
+      computed$pos <- computed$x %||% ((computed$xmin + computed$xmax) / 2)
+      computed$track_value <- computed$y
+      computed$start <- computed$window_start - if (isTRUE(p$interval)) 0 else 1
+      computed$end <- computed$window_end
+      computed$width <- computed$denominator
+      if (identical(p$native_geom, "col") || identical(p$native_geom, "area")) {
+        computed$ymin <- rep(0, nrow(computed))
+        computed$ymax <- computed$track_value
+      }
+      computed$track_ymin <- if (p$baseline != 0 && identical(p$native_geom, "area")) rep(p$baseline, nrow(computed)) else if (p$baseline != 0) pmin(p$baseline, computed$track_value) else (computed$ymin %||% computed$track_value)
+      computed$track_ymax <- if (p$baseline != 0 && identical(p$native_geom, "area")) computed$track_value else if (p$baseline != 0) pmax(p$baseline, computed$track_value) else (computed$ymax %||% computed$track_value)
+      members <- lapply(computed$.ggchord_group_rows, function(rows) {
+        if (is.null(rows)) return(NULL)
+        original_index[as.integer(rows)]
+      })
+      computed$source_rows <- I(members)
+      computed$source_members <- I(members)
+      computed$.ggchord_group_rows <- NULL
+    }
+    native_key <- if (isTRUE(p$interval)) ggplot2::draw_key_polygon else ggplot2::draw_key_path
+    output <- computed
+  } else if (nrow(start_aes$data)) {
     # Identity scales retain source aesthetic values; final role scales train
     # only after projection. No device geometry enters these statistics.
     native <- do.call(getExportedValue("ggplot2", paste0("geom_", p$native_geom)),

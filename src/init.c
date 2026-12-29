@@ -24,6 +24,8 @@ extern SEXP c_contour_contact(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
 extern SEXP c_choose_callout_beam(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                                   SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                                   SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_protein_ungapped_hits(SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_protein_gapped_windows(SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef CallEntries[] = {
   {"c_pack_contour_words",      (DL_FUNC) &c_pack_contour_words,      15},
@@ -38,6 +40,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"c_perimeter_line_hits_box", (DL_FUNC) &c_perimeter_line_hits_box,  8},
   {"c_contour_contact",         (DL_FUNC) &c_contour_contact,         18},
   {"c_choose_callout_beam",     (DL_FUNC) &c_choose_callout_beam,     20},
+  {"c_protein_ungapped_hits",   (DL_FUNC) &c_protein_ungapped_hits,    4},
+  {"c_protein_gapped_windows",  (DL_FUNC) &c_protein_gapped_windows,   3},
   {NULL, NULL, 0}
 };
 

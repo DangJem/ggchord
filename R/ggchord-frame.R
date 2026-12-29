@@ -423,6 +423,12 @@ print.ggchord <- function(x, newpage = is.null(vp), vp = NULL, ...) {
     on.exit(set_last_plot(original), add = TRUE)
     x$theme <- x$theme + theme(plot.background = element_rect(fill = NA))
   }
+  if (dev.cur() > 1L && ggchord_physical_requested(x)) {
+    prev_p0 <- .ggchord_render_state$pass0_probe
+    .ggchord_render_state$pass0_probe <- TRUE
+    on.exit(.ggchord_render_state$pass0_probe <- prev_p0, add = TRUE)
+    attr(x, "ggchord_internal_pass0_probe") <- TRUE
+  }
   NextMethod("print", newpage = FALSE, vp = NULL)
 }
 
@@ -526,6 +532,9 @@ ggplot_build.ggchord <- function(plot, ...) {
   if (any(vapply(plot$layers, function(l) identical(l$ggchord_character_space, "alignment") ||
       !is.null(l$grid_logo) || !is.null(l$ggchord_params$grid_arc_space), logical(1))))
     ggchord_stop("Grid layers require coord_grid()")
+  is_pass0_probe <- isTRUE(attr(plot, "ggchord_internal_pass0_probe")) ||
+    isTRUE(.ggchord_render_state$pass0_probe)
+  .ggchord_render_state$pass0_probe <- FALSE
   collected <- attr(plot, "ggchord_collected_inputs")
   attr(plot, "ggchord_collected_inputs") <- NULL
   context <- ggchord_build_context(plot)
@@ -541,12 +550,17 @@ ggplot_build.ggchord <- function(plot, ...) {
   }
   # Never skip labels during public ggplot_build(plot); only ggchord_render_table()
   # may opt into an internal chrome-only probe pass when a measured rebuild follows.
-  if (isTRUE(attr(plot, "ggchord_internal_pass0_probe")) &&
+  if (is_pass0_probe &&
       !isTRUE(plot$ggchord$probe_scales_only) &&
-      !identical(plot$coordinates$fit, "labels") &&
       !identical(plot$ggchord$layout_policy$mode, "adaptive") &&
       ggchord_physical_requested(plot)) {
-    plot$ggchord$pass0_skip_labels <- TRUE
+    if (identical(plot$coordinates$fit, "labels")) {
+      # Keep outer labels accurate for fit="labels" limits, but skip expensive
+      # interior-disk polishing (corridor/detour/gap retry) that Pass 1 reruns.
+      plot$ggchord$pass0_inner_coarse <- TRUE
+    } else {
+      plot$ggchord$pass0_skip_labels <- TRUE
+    }
   }
   ggchord_build_projected(plot, source, inputs)
 }

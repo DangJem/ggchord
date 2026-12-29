@@ -332,14 +332,17 @@ ggchord_front_outline <- function(profile, direction, along, padding, normal_mm)
   y <- if (direction > 0) profile[, "high"] else -profile[, "low"]
   slope <- diff(y) / diff(x)
   turn <- c(pi / 2, atan(slope), -pi / 2)
-  # Adaptive chord spacing; the caller compensates for the subdivision cap.
+  # Per-corner adaptive chord spacing instead of subdividing every vertex by the single sharpest turn.
   step <- 4 * asin(sqrt(.009 * normal_mm / (2 * padding)))
-  count <- max(6L, min(256L, ceiling(max(abs(diff(turn))) / step)))
-  fractions <- seq(0, 1, length.out = count + 1L)
-  angles <- outer(turn[-length(turn)], 1 - fractions) + outer(turn[-1L], fractions)
-  knots <- (x - padding * sin(angles)) / along + stations[1L]
+  t0 <- turn[-length(turn)]; t1 <- turn[-1L]
+  counts <- pmax(1L, pmin(256L, ceiling(abs(t1 - t0) / step)))
+  knots <- unlist(lapply(seq_along(counts), function(k) {
+    frac <- seq(0, 1, length.out = counts[k] + 1L)
+    ang <- t0[k] * (1 - frac) + t1[k] * frac
+    (x[k] - padding * sin(ang)) / along + stations[1L]
+  }), use.names = FALSE)
   list(stations = stations, x = x, y = y, slope = slope,
-    shift = padding * sin(turn[-c(1L, length(turn))]), knots = as.vector(knots))
+    shift = padding * sin(turn[-c(1L, length(turn))]), knots = knots)
 }
 
 ggchord_front_outline_at <- function(outline, positions, along, padding) {

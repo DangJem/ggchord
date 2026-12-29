@@ -64,8 +64,20 @@ ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, 
   # Penalise a conspicuous displacement even when it buys several small
   # improvements elsewhere in the group.
   excess_slide <- if (candidate$region == "inside" && !uniform && !bent) pmax(0, slide - 4) else 0
+  track_id <- 0L
+  if (candidate$region != "outside" && length(tracks)) {
+    diffs <- abs(tracks - radial)
+    best_t <- which.min(diffs)
+    min_step <- if (length(tracks) > 1L) min(abs(diff(sort(tracks)))) else Inf
+    if (is.finite(min_step) && min_step > 0 && diffs[best_t] > 0.25 * min_step) {
+      # Half-step/repair ring between shared rings: assign a distinct quantized track ID
+      track_id <- 10000L + as.integer(round(radial / max(1e-6, 0.25 * min_step)))
+    } else {
+      track_id <- as.integer(best_t)
+    }
+  }
   list(angle = along, radius = radial,
-    track = if (candidate$region == "outside") 0L else as.integer(which.min(abs(tracks - radial))),
+    track = track_id,
     box = candidate$box, ink = if (uniform) candidate$box else ink, line = route,
     box_bounds = c(min(candidate$box$xmin), max(candidate$box$xmax),
       min(candidate$box$ymin), max(candidate$box$ymax)),
@@ -822,6 +834,11 @@ ggchord_label_clear_corridor_routes <- function(choices, requests, layout, resou
   for (j in seq_len(NROW(hits))) {
     pair <- unname(hits[j, ])
     if (!all(pair %in% eligible)) next
+    if (!NROW(current)) break
+    # Skip pairs that were already separated by an earlier move in this loop
+    still_hit <- any((current[, 1L] == pair[1L] & current[, 2L] == pair[2L]) |
+                     (current[, 1L] == pair[2L] & current[, 2L] == pair[1L]))
+    if (!still_hit) next
     r <- requests[[pair[1L]]]
     peers <- eligible[vapply(requests[eligible], function(p)
       identical(p$record$display_instance, r$record$display_instance) &&

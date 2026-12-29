@@ -202,6 +202,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   if (is.null(source)) source <- built$plot
   inputs <- attr(built, "ggchord_refinement_inputs")
   rebuild <- function(value) {
+    attr(value, "ggchord_internal_pass0_probe") <- NULL
     if (!is.null(inputs) && identical(inputs$canvas, ggchord_render_dimensions()))
       return(ggchord_build_projected(NULL, value, inputs))
     ggplot_build(ggchord_render_plot_copy(value))
@@ -246,6 +247,8 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
     }, built$plot$layers)
     vapply(eligible, function(l) l$ggchord_layer_id, character(1))
   }
+  previous_was_skip <- isTRUE(built$plot$ggchord$pass0_skip_labels)
+  previous_was_inner_coarse <- isTRUE(built$plot$ggchord$pass0_inner_coarse)
   initial <- NULL
   fitted_rows <- NULL
   passes <- 0L
@@ -360,6 +363,12 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
       previous <- input$facet_units_per_mm %||% input$units_per_mm
       relative <- if (identical(dim(metric), dim(previous))) max(abs(metric / previous - 1)) else Inf
       stable_annotations <- identical(previous_annotations, annotation_state(built))
+      if (pass == 1L && previous_was_skip) {
+        stable_annotations <- FALSE
+      } else if (pass == 1L && previous_was_inner_coarse &&
+          is.finite(relative) && relative <= tol_rel) {
+        stable_annotations <- TRUE
+      }
       # If the first measured pass returns the exact same physical render
       # context that it received, a second pass would receive identical inputs
       # and deterministically produce the identical layout and annotations.

@@ -580,7 +580,8 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
         src_first <- (input$.window_source_.member_first %||% input$.member_first)[row]
         src_second <- (input$.window_source_.member_second %||% input$.member_second)[row]
         fb <- if (!is.null(input$.cut_fallback_pos)) input$.cut_fallback_pos[row] else NA_real_
-        if (is.na(src_first) && is.na(src_second) && !is.na(fb) && identical(profile$name, "tick")) {
+        if (is.na(src_first) && is.na(src_second) && !is.na(fb) &&
+            identical(p$unknown_cut, "site") && profile$name %in% c("tick", "cut")) {
           glyph <- ggchord_anchor_mark(profile, "site", fb, c(NA_real_, NA_real_), width)
           marks[[row]] <- glyph
         }
