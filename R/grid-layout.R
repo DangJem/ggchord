@@ -1435,6 +1435,20 @@ ggchord_build_grid <- function(plot) {
     any(vapply(plot$layers, function(l) isTRUE(l$ggchord_params$physical_layout), logical(1)))
   # Measure the same gtable that will be rendered. The Track statistics
   # have already been computed once, independently of physical spacing.
+  # Subtract known fixed mm margins so Iteration 1 starts near the true fixed point
+  if (physical && is.list(space) && length(canvas) == 2L && all(is.finite(canvas)) && all(canvas > 0)) {
+    pad_x <- (space$left %||% 0) + (space$right %||% 0)
+    pad_y <- domain$count * ((space$top %||% 0) + (space$bottom %||% 0) +
+      (space$logo %||% 0) + (space$axis %||% 0)) + max(0, domain$count - 1) * (space$block_gap %||% 0)
+    avail <- pmax(canvas * 0.25, canvas - c(pad_x, pad_y))
+    n_rows_est <- max(1, length(domain$rows))
+    c_xy <- c(max(1, domain$width), max(1, domain$count * (n_rows_est + (space$consensus %||% 0))))
+    est <- c_xy / avail
+    if (!is.null(ratio) && is.finite(ratio) && ratio > 0) {
+      est <- max(est * c(1, ratio)) / c(1, ratio)
+    }
+    if (all(is.finite(est)) && all(est > 0)) metric <- est
+  }
   budget <- if (physical && dev.cur() != 1L) 12L else 1L
   residual <- NA_real_
   status <- if (physical) "estimated" else "not_required"

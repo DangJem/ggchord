@@ -94,12 +94,23 @@ ggchord_link_stat_snapshot <- function(layer, plot, references, specification) {
     # The original source mask and its row map are retained separately.
     data$q_bin <- grid$qbin
     data$s_bin <- grid$sbin
-    data$bin_weight <- if (nrow(grid)) ave(grid$weight, grid$bin_group, FUN = sum) else numeric()
+    if (nrow(grid)) {
+      bg_f <- match(grid$bin_group, unique(grid$bin_group))
+      sums <- rowsum(grid$weight, bg_f, reorder = FALSE)[, 1L]
+      data$bin_weight <- unname(sums[bg_f])
+    } else {
+      data$bin_weight <- numeric()
+    }
     data$bin_area <- grid$area
     data$density_raw <- data$bin_weight / grid$area
     data$density <- data$density_raw
     if (normalization == "pair_max" && nrow(data)) {
-      pair_max <- ave(data$density_raw, grid$pair_group, FUN = max)
+      pg_f <- match(grid$pair_group, unique(grid$pair_group))
+      ord_p <- order(pg_f, -data$density_raw, method = "radix")
+      first_p <- !duplicated(pg_f[ord_p])
+      pmax_vals <- numeric(max(pg_f))
+      pmax_vals[pg_f[ord_p[first_p]]] <- data$density_raw[ord_p[first_p]]
+      pair_max <- pmax_vals[pg_f]
       data$density <- ifelse(pair_max > 0, data$density_raw / pair_max, 0)
     }
     data$normalization <- rep(normalization, nrow(data))

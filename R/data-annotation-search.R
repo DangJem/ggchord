@@ -26,11 +26,14 @@ ggchord_search_topology <- function(data, circular, ids, caller) {
 }
 
 ggchord_segment_search_matches <- function(start, end, length) {
-  lapply(seq_along(start), function(i) {
-    if (start[i] <= end[i]) return(NULL)
-    data.frame(start = c(start[i], 1), end = c(length[i], end[i]),
+  n <- length(start)
+  out <- vector("list", n)
+  cross <- which(start > end)
+  for (i in cross) {
+    out[[i]] <- data.frame(start = c(start[i], 1), end = c(length[i], end[i]),
       segment_index = 1:2, segment_type = "standard")
-  })
+  }
+  out
 }
 
 ggchord_feature_search_codes <- function(sequence, genetic_code, ids, caller) {

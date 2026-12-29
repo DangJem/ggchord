@@ -377,3 +377,102 @@ SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
   UNPROTECT(1);
   return ans;
 }
+
+/* =========================================================================
+ * 3. Fast 2D Link Deduplication Kernel (exact / coordinates / overlap)
+ * ========================================================================= */
+
+static inline double c_interval_recip_ov(double a1, double a2, double b1, double b2) {
+  if (!R_FINITE(a1) || !R_FINITE(a2) || !R_FINITE(b1) || !R_FINITE(b2)) return 0.0;
+  double lo1 = a1 < a2 ? a1 : a2, hi1 = a1 > a2 ? a1 : a2;
+  double lo2 = b1 < b2 ? b1 : b2, hi2 = b1 > b2 ? b1 : b2;
+  double ov = (hi1 < hi2 ? hi1 : hi2) - (lo1 > lo2 ? lo1 : lo2) + 1.0;
+  if (!R_FINITE(ov) || ov <= 0.0) return 0.0;
+  double l1 = hi1 - lo1 + 1.0;
+  double l2 = hi2 - lo2 + 1.0;
+  double r1 = ov / l1;
+  double r2 = ov / l2;
+  return r1 < r2 ? r1 : r2;
+}
+
+SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
+                         SEXP s_dir, SEXP s_ord, SEXP s_by,
+                         SEXP s_tol, SEXP s_min_ov) {
+  int m = LENGTH(s_ord);
+  int n_total = LENGTH(s_qs);
+  const double *qs = REAL(s_qs), *qe = REAL(s_qe);
+  const double *ss = REAL(s_ss), *se = REAL(s_se);
+  const int *dir = INTEGER(s_dir);
+  const int *ord = INTEGER(s_ord);
+  int by = asInteger(s_by); /* 1=exact, 2=coordinates, 3=overlap */
+  double tol = asReal(s_tol);
+  double min_ov = asReal(s_min_ov);
+
+  SEXP s_keep = PROTECT(allocVector(LGLSXP, m));
+  SEXP s_rep = PROTECT(allocVector(INTSXP, m));
+  int *keep = LOGICAL(s_keep);
+  int *rep = INTEGER(s_rep);
+
+  int *kept_idx = (int *)R_alloc((size_t)(m > 0 ? m : 1), sizeof(int));
+  double *k_qlo = (double *)R_alloc((size_t)(m > 0 ? m : 1), sizeof(double));
+  double *k_qhi = (double *)R_alloc((size_t)(m > 0 ? m : 1), sizeof(double));
+  double *k_slo = (double *)R_alloc((size_t)(m > 0 ? m : 1), sizeof(double));
+  double *k_shi = (double *)R_alloc((size_t)(m > 0 ? m : 1), sizeof(double));
+  int *k_dir = (int *)R_alloc((size_t)(m > 0 ? m : 1), sizeof(int));
+  int n_kept = 0;
+
+  for (int i = 0; i < m; i++) {
+    if ((i & 511) == 0) R_CheckUserInterrupt();
+    int cur = ord[i] - 1;
+    if (cur < 0 || cur >= n_total) Rf_error("c_dedup_links_group(): index out of bounds");
+    double a1 = qs[cur], a2 = qe[cur], b1 = ss[cur], b2 = se[cur];
+    double qlo = a1 < a2 ? a1 : a2, qhi = a1 > a2 ? a1 : a2;
+    double slo = b1 < b2 ? b1 : b2, shi = b1 > b2 ? b1 : b2;
+    int cd = dir[cur];
+    int dup_of = NA_INTEGER;
+
+    for (int j = 0; j < n_kept; j++) {
+      if (cd == NA_INTEGER || k_dir[j] == NA_INTEGER || k_dir[j] != cd) continue;
+      if (by == 3) {
+        if (!R_FINITE(qlo) || !R_FINITE(qhi) || !R_FINITE(slo) || !R_FINITE(shi)) continue;
+        if (!R_FINITE(k_qlo[j]) || !R_FINITE(k_qhi[j]) || !R_FINITE(k_slo[j]) || !R_FINITE(k_shi[j])) continue;
+        if (qhi < k_qlo[j] || qlo > k_qhi[j] || shi < k_slo[j] || slo > k_shi[j]) continue;
+        int prev = kept_idx[j];
+        double qr = c_interval_recip_ov(qs[prev], qe[prev], a1, a2);
+        if (qr < min_ov) continue;
+        double sr = c_interval_recip_ov(ss[prev], se[prev], b1, b2);
+        if (sr >= min_ov) { dup_of = prev + 1; break; }
+      } else if (by == 2) {
+        int prev = kept_idx[j];
+        if (fabs(qs[prev] - a1) <= tol && fabs(qe[prev] - a2) <= tol &&
+            fabs(ss[prev] - b1) <= tol && fabs(se[prev] - b2) <= tol) {
+          dup_of = prev + 1; break;
+        }
+      } else {
+        int prev = kept_idx[j];
+        if (qs[prev] == a1 && qe[prev] == a2 && ss[prev] == b1 && se[prev] == b2) {
+          dup_of = prev + 1; break;
+        }
+      }
+    }
+
+    if (dup_of == NA_INTEGER) {
+      keep[i] = 1;
+      rep[i] = NA_INTEGER;
+      kept_idx[n_kept] = cur;
+      k_qlo[n_kept] = qlo; k_qhi[n_kept] = qhi;
+      k_slo[n_kept] = slo; k_shi[n_kept] = shi;
+      k_dir[n_kept] = cd;
+      n_kept++;
+    } else {
+      keep[i] = 0;
+      rep[i] = dup_of;
+    }
+  }
+
+  SEXP out = PROTECT(allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, s_keep);
+  SET_VECTOR_ELT(out, 1, s_rep);
+  UNPROTECT(3);
+  return out;
+}

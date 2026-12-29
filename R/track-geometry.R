@@ -25,10 +25,24 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
   geom <- p$native_geom
   batch_polygons <- geom %in% c("bar", "col", "rect", "tile") && length(draw_rows) > 1L
   map_value <- function(x) ggchord_track_fraction(sc, suppressWarnings(sc$transform(x)))
-  x_list <- list(); y_list <- list(); grp_list <- integer(); src_list <- list()
-  seq_list <- character(); lbl_list <- list(); cmp_list <- character(); n_list <- integer()
+  cap <- max(16L, length(draw_rows))
+  x_list <- vector("list", cap); y_list <- vector("list", cap)
+  grp_list <- integer(cap); src_list <- vector("list", cap)
+  seq_list <- character(cap); lbl_list <- vector("list", cap)
+  cmp_list <- character(cap); n_list <- integer(cap)
+  count <- 0L
   group <- 0L
   is_text <- identical(geom, "text")
+  grow_if_needed <- function(k) {
+    if (k > cap) {
+      ncap <- cap * 2L
+      length(x_list) <<- ncap; length(y_list) <<- ncap
+      length(grp_list) <<- ncap; length(src_list) <<- ncap
+      length(seq_list) <<- ncap; length(lbl_list) <<- ncap
+      length(cmp_list) <<- ncap; length(n_list) <<- ncap
+      cap <<- ncap
+    }
+  }
   add <- function(pos, value, rows, component) {
     if (!length(pos)) return()
     mapped <- map_value(value)
@@ -40,8 +54,6 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       if (p$bounds == "error") ggchord_stop("Track source geometry outside sequence boundaries; set bounds='clip' or adjust width")
       pos <- pmax(0, pmin(pos, len))
     }
-    # Keep mapping and bounds validation per polygon, including user scale
-    # callbacks. Project independent polygons together on their backbone.
     if (batch_polygons) {
       px <- pos; py <- mapped
     } else {
@@ -49,7 +61,9 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       px <- xy[, 1L]; py <- xy[, 2L]
     }
     group <<- group + 1L
-    k <- length(x_list) + 1L
+    count <<- count + 1L
+    k <- count
+    grow_if_needed(k)
     n_p <- length(pos)
     x_list[[k]] <<- px; y_list[[k]] <<- py
     grp_list[k] <<- group
@@ -177,7 +191,14 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       }
     }
   }
-  if (!length(x_list)) return(ggchord_empty_track_geometry())
+  if (count == 0L) return(ggchord_empty_track_geometry())
+  if (count < cap) {
+    idx_k <- seq_len(count)
+    x_list <- x_list[idx_k]; y_list <- y_list[idx_k]
+    grp_list <- grp_list[idx_k]; src_list <- src_list[idx_k]
+    seq_list <- seq_list[idx_k]; lbl_list <- lbl_list[idx_k]
+    cmp_list <- cmp_list[idx_k]; n_list <- n_list[idx_k]
+  }
   total_n <- sum(n_list)
   result <- list2DF(list(
     x = unlist(x_list, use.names = FALSE),

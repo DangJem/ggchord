@@ -307,32 +307,54 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
       .source_row = all(is.na(value) |
         (is.finite(value) & value >= 1 & value == floor(value))))
   }
-  for (column in original) {
+  multi_g <- which(n > 1L)
+  for (idx_c in seq_along(original)) {
+    column <- original[idx_c]
     x <- data[[column]]
+    force_na <- provenance[idx_c] || per_record[idx_c]
     if (is.matrix(x)) {
       # A matrix stores one complete observation per row, not per element.
       if (extra_columns == "list") {
         result[[column]] <- I(lapply(groups, function(i) x[i, , drop = FALSE]))
-      } else {
-        for (j in which(n > 1L)) {
-          entries <- groups[[j]]
-          first <- unname(x[entries[1L], , drop = FALSE])
-          different <- !all(vapply(entries, function(i)
-            identical(unname(x[i, , drop = FALSE]), first), logical(1)))
-          if (different || column %in% original[provenance | per_record])
-            result[[column]][j, ] <- NA
+      } else if (length(multi_g)) {
+        res_col <- result[[column]]
+        if (force_na) {
+          res_col[multi_g, ] <- NA
+        } else {
+          for (j in multi_g) {
+            entries <- groups[[j]]
+            first <- unname(x[entries[1L], , drop = FALSE])
+            different <- !all(vapply(entries, function(i)
+              identical(unname(x[i, , drop = FALSE]), first), logical(1)))
+            if (different) res_col[j, ] <- NA
+          }
         }
+        result[[column]] <- res_col
       }
     } else if (extra_columns == "list" && !scalar_role(column, x)) {
-      result[[column]] <- I(lapply(groups, function(i) data[[column]][i]))
-    } else {
-      for (j in which(n > 1L)) {
-        entries <- groups[[j]]
-        different <- !all(vapply(entries, function(i)
-          identical(data[[column]][i], data[[column]][entries[1L]]), logical(1)))
-        if (different || column %in% original[provenance | per_record])
-          result[[column]][j] <- ggchord_typed_na(data[[column]])
+      result[[column]] <- I(lapply(groups, function(i) x[i]))
+    } else if (length(multi_g)) {
+      res_col <- result[[column]]
+      na_val <- ggchord_typed_na(x)
+      if (force_na) {
+        res_col[multi_g] <- na_val
+      } else if (is.atomic(x) && !is.object(x)) {
+        # Fast vectorized uniformity check across multi-member groups
+        g_rows <- unlist(groups[multi_g], use.names = FALSE)
+        g_first <- rep(vapply(groups[multi_g], `[`, integer(1L), 1L), n[multi_g])
+        g_idx <- rep(multi_g, n[multi_g])
+        xv <- x[g_rows]; xf <- x[g_first]
+        diff_mask <- (is.na(xv) != is.na(xf)) | (!is.na(xv) & !is.na(xf) & xv != xf)
+        if (any(diff_mask)) res_col[unique(g_idx[diff_mask])] <- na_val
+      } else {
+        for (j in multi_g) {
+          entries <- groups[[j]]
+          first_val <- x[entries[1L]]
+          different <- !all(vapply(entries, function(i) identical(x[i], first_val), logical(1)))
+          if (different) res_col[j] <- na_val
+        }
       }
+      result[[column]] <- res_col
     }
   }
   if (identity_summary == "weighted_mean") {

@@ -150,7 +150,12 @@ extract_ggchord_layer_data <- function(lyr, layout) {
     lyr$ggchord_type %||% ""
   ]]
   input <- input %||% ggchord_resolve_layer_input(lyr)
-  ggchord_restore_instance_data(ggchord_attach_input_columns(geometry, input), layout$display_instances)
+  if (is.null(input)) return(ggchord_restore_instance_data(geometry, layout$display_instances))
+  missing_cols <- setdiff(names(input), names(geometry))
+  if (length(missing_cols)) {
+    geometry <- ggchord_attach_input_columns(geometry, input, keep_cols = missing_cols)
+  }
+  ggchord_restore_instance_data(geometry, layout$display_instances)
 }
 
 # Circular parallel ticks use the same glyph geometry for drawing and bounds.

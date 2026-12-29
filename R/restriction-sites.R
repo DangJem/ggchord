@@ -316,6 +316,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   )
   ids <- normalized$ids
   seqs <- normalized$sequences
+  seq_lens <- nchar(seqs)
   topology <- ggchord_search_topology(sequence, circular, ids, caller)
   if (!is.null(patterns) && !is.null(database)) ggchord_stop(caller, ": supply patterns or database")
   using_builtin <- is.null(patterns) && is.null(database)
@@ -389,6 +390,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     plus_q <- motifs
     minus_q <- rcs[!is_pal]
     all_q <- unique(c(plus_q, minus_q))
+    all_q_lens <- nchar(all_q)
     plus_q_idx <- match(plus_q, all_q)
     minus_q_idx <- match(rcs, all_q)
 
@@ -399,10 +401,10 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     for (s in seq_along(seqs)) {
       target <- seqs[s]
       circ <- topology[s]
-      len <- nchar(target)
-      valid_q <- which(nchar(all_q) <= len)
+      len <- seq_lens[s]
+      valid_q <- which(all_q_lens <= len)
       if (!length(valid_q)) next
-      max_m <- max(nchar(all_q[valid_q]))
+      max_m <- max(all_q_lens[valid_q])
       search <- if (circ && max_m > 1L) paste0(target, substr(target, 1L, min(len, max_m - 1L))) else target
       scan_res <- .Call(c_iupac_scan_all, search, all_q[valid_q], as.integer(len))
       hit_q_local <- scan_res[[1L]]
@@ -415,28 +417,38 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
       hits_lookup <- vector("list", length(all_q))
       hits_lookup[q_keys] <- hits_by_q
 
+      # Extract recognition substring once per unique query instead of per isoschizomer
+      rec_by_q <- vector("list", length(all_q))
+      for (qk in q_keys) {
+        mq <- all_q_lens[qk]
+        st_q <- hits_lookup[[qk]]
+        rec_by_q[[qk]] <- substring(search, st_q, st_q + mq - 1L)
+      }
+
       # Preserve exact (d in 1..n_defs, strand in c("+", "-")) ordering!
       for (d in seq_len(n_defs)) {
         m <- mlens[d]
         if (m > len) next
-        st_plus <- hits_lookup[[plus_q_idx[d]]]
+        qp <- plus_q_idx[d]
+        st_plus <- hits_lookup[[qp]]
         if (length(st_plus)) {
           n_chunks <- n_chunks + 1L
           chunks_s[[n_chunks]] <- rep.int(s, length(st_plus))
           chunks_d[[n_chunks]] <- rep.int(d, length(st_plus))
           chunks_st[[n_chunks]] <- rep.int(1L, length(st_plus))
           chunks_pos[[n_chunks]] <- st_plus
-          chunks_rec[[n_chunks]] <- substring(search, st_plus, st_plus + m - 1L)
+          chunks_rec[[n_chunks]] <- rec_by_q[[qp]]
         }
         if (!is_pal[d]) {
-          st_minus <- hits_lookup[[minus_q_idx[d]]]
+          qm <- minus_q_idx[d]
+          st_minus <- hits_lookup[[qm]]
           if (length(st_minus)) {
             n_chunks <- n_chunks + 1L
             chunks_s[[n_chunks]] <- rep.int(s, length(st_minus))
             chunks_d[[n_chunks]] <- rep.int(d, length(st_minus))
             chunks_st[[n_chunks]] <- rep.int(2L, length(st_minus))
             chunks_pos[[n_chunks]] <- st_minus
-            chunks_rec[[n_chunks]] <- substring(search, st_minus, st_minus + m - 1L)
+            chunks_rec[[n_chunks]] <- rec_by_q[[qm]]
           }
         }
       }
@@ -452,21 +464,23 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
       rec_seq <- unlist(chunks_rec, use.names = FALSE)
       n_hits <- length(starts)
       numbers <- seq_len(n_hits)
-      strand_ch <- ifelse(hst == 1L, "+", "-")
+      strand_ch <- rep.int("+", n_hits)
       is_minus <- (hst == 2L)
+      if (any(is_minus)) strand_ch[is_minus] <- "-"
       m_hit <- mlens[hd]
-      len_hit <- nchar(seqs)[hs]
+      len_hit <- seq_lens[hs]
       circ_hit <- topology[hs]
 
-      # Vectorized boundary offsets & cuts for all 4 cut positions
-      b1 <- ifelse(is_minus, m_hit - bo2[hd], bo1[hd])
-      b2 <- ifelse(is_minus, m_hit - bo1[hd], bo2[hd])
-      b3 <- ifelse(is_minus, m_hit - bo4[hd], bo3[hd])
-      b4 <- ifelse(is_minus, m_hit - bo3[hd], bo4[hd])
-      kn1 <- ifelse(is_minus, k2[hd], k1[hd])
-      kn2 <- ifelse(is_minus, k1[hd], k2[hd])
-      kn3 <- ifelse(is_minus, k4[hd], k3[hd])
-      kn4 <- ifelse(is_minus, k3[hd], k4[hd])
+      # Vectorized boundary offsets & cuts using in-place indexed overwrite (no ifelse copies)
+      b1 <- bo1[hd]; b2 <- bo2[hd]; b3 <- bo3[hd]; b4 <- bo4[hd]
+      kn1 <- k1[hd]; kn2 <- k2[hd]; kn3 <- k3[hd]; kn4 <- k4[hd]
+      if (any(is_minus)) {
+        hm <- hd[is_minus]; mm <- m_hit[is_minus]
+        b1[is_minus] <- mm - bo2[hm]; b2[is_minus] <- mm - bo1[hm]
+        b3[is_minus] <- mm - bo4[hm]; b4[is_minus] <- mm - bo3[hm]
+        kn1[is_minus] <- k2[hm]; kn2[is_minus] <- k1[hm]
+        kn3[is_minus] <- k4[hm]; kn4[is_minus] <- k3[hm]
+      }
 
       check_exact_range <- function(b_vec, kn_vec) {
         if (any(kn_vec)) {
@@ -494,7 +508,8 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
       r3 <- calc_cut(b3, kn3); r4 <- calc_cut(b4, kn4)
 
       finish_unwrapped <- starts + m_hit - 1L
-      finish <- ifelse(circ_hit, ((finish_unwrapped - 1L) %% len_hit) + 1L, finish_unwrapped)
+      finish <- finish_unwrapped
+      if (any(circ_hit)) finish[circ_hit] <- ((finish_unwrapped[circ_hit] - 1L) %% len_hit[circ_hit]) + 1L
       pos_na <- rep(NA_real_, n_hits)
 
       out <- list2DF(list(
@@ -617,34 +632,55 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   # enzyme so pair identities remain stable even when pair 2 falls out of bounds.
   four_cut <- which(out$ncuts == 4L)
   if (length(four_cut)) {
-    out$cut_pair <- rep(1L, nrow(out))
-    out$site_id[four_cut] <- paste0(out$match_id[four_cut], ":pair1")
-    pair2 <- out[four_cut, , drop = FALSE]
-    pair2$cut_top <- pair2$cut_3
-    pair2$cut_bottom <- pair2$cut_4
-    pair2$cut_pair <- 2L
-    pair2$site_id <- paste0(pair2$match_id, ":pair2")
-    pair2$cut_out_of_bounds <- (is.na(pair2$cut_3) & !is.na(pair2$cut_3_unwrapped)) |
-      (is.na(pair2$cut_4) & !is.na(pair2$cut_4_unwrapped))
-    out <- ggchord_rbind_fill(list(out, pair2))
-    out <- out[order(out$seq_id, out$start, out$match_id, out$cut_pair), , drop = FALSE]
-    rownames(out) <- NULL
+    n0 <- nrow(out)
+    n4 <- length(four_cut)
+    cols <- unclass(out)
+    cut_pair <- c(rep.int(1L, n0), rep.int(2L, n4))
+    cols$site_id[four_cut] <- paste0(cols$match_id[four_cut], ":pair1")
+    idx_exp <- c(seq_len(n0), four_cut)
+    ord <- order(cols$seq_id[idx_exp], cols$start[idx_exp],
+                 cols$match_id[idx_exp], cut_pair, method = "radix")
+    # Single-pass gather into final sorted order (avoids double copy & rbind/make.unique)
+    final_idx <- idx_exp[ord]
+    p2_pos <- which(ord > n0)
+    cols <- lapply(cols, `[`, final_idx)
+    cols$cut_pair <- cut_pair[ord]
+    cols$cut_top[p2_pos] <- cols$cut_3[p2_pos]
+    cols$cut_bottom[p2_pos] <- cols$cut_4[p2_pos]
+    cols$site_id[p2_pos] <- paste0(cols$match_id[p2_pos], ":pair2")
+    cols$cut_out_of_bounds[p2_pos] <-
+      (is.na(cols$cut_3[p2_pos]) & !is.na(cols$cut_3_unwrapped[p2_pos])) |
+      (is.na(cols$cut_4[p2_pos]) & !is.na(cols$cut_4_unwrapped[p2_pos]))
+    out <- list2DF(cols)
   }
   # A pair with one locatable member uses that actual boundary. Count the
   # distinct representative positions once, after all events are present.
-  out$position <- as.numeric(ifelse(out$ncuts == 0L, out$start,
-    ifelse(!is.na(out$cut_top), out$cut_top, out$cut_bottom)))
+  pos <- out$cut_top
+  miss_top <- is.na(pos)
+  if (any(miss_top)) pos[miss_top] <- out$cut_bottom[miss_top]
+  is_zero_cut <- out$ncuts == 0L
+  if (any(is_zero_cut)) pos[is_zero_cut] <- out$start[is_zero_cut]
+  out$position <- as.numeric(pos)
   out$display_position <- out$position
   if (nrow(out)) {
-    enzyme_key <- paste(match(out$seq_id, unique(out$seq_id)),
-      match(out$enzyme, unique(out$enzyme)), sep = ":")
-    count_by_enzyme <- vapply(split(out$position, enzyme_key), function(x) {
-      length(unique(x[is.finite(x)]))
-    }, integer(1L))
-    out$enzyme_site_count <- unname(count_by_enzyme[enzyme_key])
+    seq_u <- unique(out$seq_id); enz_u <- unique(out$enzyme)
+    seq_i <- match(out$seq_id, seq_u); enz_i <- match(out$enzyme, enz_u)
+    n_enz <- length(enz_u)
+    ek <- (seq_i - 1L) * n_enz + enz_i
+    fin <- is.finite(out$position)
+    if (any(fin)) {
+      ek_f <- ek[fin]; pos_f <- out$position[fin]
+      ord_f <- order(ek_f, pos_f, method = "radix")
+      ek_s <- ek_f[ord_f]; pos_s <- pos_f[ord_f]
+      uniq_f <- c(TRUE, (ek_s[-1L] != ek_s[-length(ek_s)]) | (pos_s[-1L] != pos_s[-length(pos_s)]))
+      counts_ek <- tabulate(ek_s[uniq_f], nbins = length(seq_u) * n_enz)
+      out$enzyme_site_count <- counts_ek[ek]
+    } else {
+      out$enzyme_site_count <- integer(nrow(out))
+    }
   }
   out$cut_status <- ggchord_annotation_cut_status(out)
-  out$segments <- I(ggchord_segment_search_matches(out$start, out$end, nchar(seqs[match(out$seq_id, ids)])))
+  out$segments <- I(ggchord_segment_search_matches(out$start, out$end, seq_lens[match(out$seq_id, ids)]))
   out <- ggchord_search_annotation_table(out, "cut")
   attr(out, "reference_enzyme_profiles") <- reference_profiles
   out <- ggchord_mark_table(out, "cut")

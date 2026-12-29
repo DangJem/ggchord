@@ -363,6 +363,13 @@ ggchord_deduplicate_link_rows <- function(
   indexed <- (by != "overlap" || min_reciprocal_overlap > 0) &&
     all(vapply(ribbon_data[c("start", "end", "start2", "end2")], function(x)
       !is.object(x) && is.null(dim(x)), logical(1)))
+  if (indexed && by == "overlap") {
+    qs_d <- as.double(ribbon_data$start)
+    qe_d <- as.double(ribbon_data$end)
+    ss_d <- as.double(ribbon_data$start2)
+    se_d <- as.double(ribbon_data$end2)
+    dir_int <- match(relative_direction, unique(relative_direction))
+  }
 
   is_dup <- function(a, b) {
     if (relative_direction[a] != relative_direction[b]) return(FALSE)
@@ -422,6 +429,24 @@ ggchord_deduplicate_link_rows <- function(
       first <- findInterval(lower, start[order], left.open = TRUE) + 1L
       last <- findInterval(upper, start[order])
       list(order = order, first = first, last = last, count = pmax(0L, last - first + 1L))
+    }
+    if (indexed && by == "overlap" && length(ord_g) >= 2L) {
+      by_code <- 3L
+      res_c <- .Call(c_dedup_links_group,
+        qs_d, qe_d, ss_d, se_d,
+        dir_int,
+        as.integer(ord_g), by_code, as.double(tolerance), as.double(min_reciprocal_overlap))
+      k_c <- res_c[[1L]]; r_c <- res_c[[2L]]
+      keep_idx[ord_g[k_c]] <- TRUE
+      dup_at <- which(!k_c)
+      if (length(dup_at)) {
+        nd <- length(dup_at)
+        idx_rng <- seq.int(n_removed + 1L, n_removed + nd)
+        removed_rows[idx_rng] <- ord_g[dup_at]
+        representatives[idx_rng] <- r_c[dup_at]
+        n_removed <- n_removed + nd
+      }
+      next
     }
     if (indexed) {
       q <- index_axis(as.double(ribbon_data$start[ord_g]), as.double(ribbon_data$end[ord_g]))

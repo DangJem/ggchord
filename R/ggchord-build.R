@@ -294,8 +294,14 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       layer <- plot$layers[[idx[1L]]]
       ribbon_input <- ggchord_resolve_layer_input(layer, chord$data$ribbon_data)
       ribbon_inputs[id] <- list(ribbon_input)
-      sub_layout <- ggchord_ribbon_layer_geometry(layer, plot, primary, primary$obstacles,
-        ribbon_data = ribbon_input)
+      defer_avoid <- has_tracks && !identical(layer$ggchord_params$link_avoid %||% "none", "none") &&
+        is.null(layer$ggchord_params$ribbon_gap %||% layer$ggchord_params$link_gap)
+      sub_layout <- if (defer_avoid) {
+        list()
+      } else {
+        ggchord_ribbon_layer_geometry(layer, plot, primary, primary$obstacles,
+          ribbon_data = ribbon_input)
+      }
       if (!is.null(layer$ggchord_input_data) ||
           identical(chord$data$ribbon_data, ggchord_layer_fallback(layer, chord$data)))
         resolved$ribbon <- list(input = ribbon_input, layer = idx[1L])
@@ -304,8 +310,13 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       link_layer <- plot$layers[[idx[1L]]]
       link_input <- ggchord_resolve_layer_input(link_layer, ggchord_layer_fallback(link_layer, chord$data))
       resolved$link <- list(input = link_input, layer = idx[1L])
-      sub_layout$link_lines <- ggchord_attach_input_columns(
-        ggchord_link_geometry(link_input, link_layer$ggchord_params, primary), link_input)
+      defer_link <- has_tracks && !identical(link_layer$ggchord_params$link_avoid %||% "none", "none") &&
+        is.null(link_layer$ggchord_params$link_gap)
+      if (!defer_link) {
+        sub_layout$link_lines <- ggchord_attach_input_columns(
+          ggchord_link_geometry(link_input, link_layer$ggchord_params, primary), link_input,
+          keep_cols = ggchord_layer_needed_input_cols(link_layer, link_input))
+      }
     }
     if (main_type == "seq_break") {
       break_layer <- plot$layers[[idx[1L]]]
@@ -319,9 +330,11 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       scale_layer <- plot$layers[[idx[1L]]]
       scale_input <- ggchord_resolve_layer_input(scale_layer, chord$data$seq_data)
       resolved$seq_scale <- list(input = scale_input, layer = idx[1L])
-      sub_layout$sequence_scales <- ggchord_seq_scale_geometry(
-        scale_input,
-        scale_layer$ggchord_params, primary)
+      if (!has_tracks) {
+        sub_layout$sequence_scales <- ggchord_seq_scale_geometry(
+          scale_input,
+          scale_layer$ggchord_params, primary)
+      }
     }
     if (main_type == "restriction_site") {
       layer <- plot$layers[[idx[1L]]]

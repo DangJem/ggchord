@@ -327,24 +327,39 @@ ggchord_collinear_entity_obstacles <- function(layer, layout, input) {
     return(ggchord_empty_obstacles())
   }
   ref <- layout$sequence_reference
-  pieces <- lapply(split(polygons, polygons$group), function(d) {
-    stroke_mm <- ggchord_ink_half_mm(layer, d$source_row[1L])
-    row <- input[d$source_row[1L], , drop = FALSE]
-    id <- as.character(row$seq_id)
-    local_x <- (d$x - unname(ref$x_offset[id] %||% 0)) / ggchord_collinear_scale(id, ref)
-    positions <- if (ref$orientation[id] == 1) local_x else
-      unname(ref$lens[id]) - local_x
-    offsets <- d$y - unname(ref$y[id])
+  groups <- split(seq_len(nrow(polygons)), polygons$group)
+  ng <- length(groups)
+  px <- polygons$x; py <- polygons$y; psrc <- polygons$source_row
+  in_seq <- as.character(input$seq_id)
+  seq_id_v <- character(ng); start_v <- numeric(ng); end_v <- numeric(ng)
+  side_v <- character(ng); nmin_v <- numeric(ng); nmax_v <- numeric(ng)
+  stroke_v <- numeric(ng); prof_v <- vector("list", ng)
+  lid <- layer$ggchord_layer_id
+  for (gi in seq_len(ng)) {
+    idx <- groups[[gi]]
+    sr <- psrc[idx[1L]]
+    id <- in_seq[sr]
+    len_id <- unname(ref$lens[id])
+    x_off <- unname(ref$x_offset[id] %||% 0)
+    sc_id <- ggchord_collinear_scale(id, ref)
+    local_x <- (px[idx] - x_off) / sc_id
+    positions <- if (ref$orientation[id] == 1) local_x else len_id - local_x
+    offsets <- py[idx] - unname(ref$y[id])
     low <- min(offsets); high <- max(offsets)
-    data.frame(seq_id = id, start = max(0, min(positions)),
-      end = min(unname(ref$lens[id]), max(positions)),
-      side = if (low >= 0) "positive" else if (high <= 0) "negative" else "both",
-      normal_min = low, normal_max = high, priority = 1,
-      source_layer = layer$ggchord_layer_id, stroke_mm = stroke_mm,
-      profile = I(list(ggchord_obstacle_profile(positions, offsets))),
-      stringsAsFactors = FALSE)
-  })
-  do.call(rbind, pieces)
+    seq_id_v[gi] <- id
+    start_v[gi] <- max(0, min(positions))
+    end_v[gi] <- min(len_id, max(positions))
+    side_v[gi] <- if (low >= 0) "positive" else if (high <= 0) "negative" else "both"
+    nmin_v[gi] <- low; nmax_v[gi] <- high
+    stroke_v[gi] <- ggchord_ink_half_mm(layer, sr)
+    prof_v[[gi]] <- ggchord_obstacle_profile(positions, offsets)
+  }
+  list2DF(list(
+    seq_id = seq_id_v, start = start_v, end = end_v,
+    side = side_v, normal_min = nmin_v, normal_max = nmax_v,
+    priority = rep.int(1, ng), source_layer = rep.int(lid, ng),
+    stroke_mm = stroke_v, profile = I(prof_v)
+  ))
 }
 
 compute_collinear_layout <- function(...) {

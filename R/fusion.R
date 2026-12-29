@@ -496,9 +496,19 @@ ggchord_fusion_hide_guides <- function(built, sides = built$plot$ggchord_fusion_
 # layers with identity statistics and only source-role declarations.
 ggchord_fusion_needs_guide_probe <- function(plot) {
   if (identical(plot$theme$legend.position, "none")) return(FALSE)
-  if (!ggchord_sequence_plot(plot) || length(plot$scales$scales) ||
-      length(plot$guides$guides) || length(plot$ggchord$scoped_scales) ||
-      length(plot$ggchord_fusion_native_scopes)) return(TRUE)
+  if (length(plot$scales$scales) || length(plot$guides$guides) ||
+      length(plot$ggchord$scoped_scales) || length(plot$ggchord_fusion_native_scopes)) return(TRUE)
+  if (!ggchord_sequence_plot(plot)) {
+    if (!inherits(plot$coordinates, "CoordGrid")) return(TRUE)
+    # A CoordGrid panel with no visual scale mappings and no show.legend=TRUE
+    # produces no guides and does not need a full grid build during guide probing.
+    return(any(vapply(plot$layers, function(layer) {
+      if (any(layer$show.legend %in% TRUE)) return(TRUE)
+      mapping <- layer$mapping
+      drawing <- mapping[setdiff(names(mapping), c("x", "y", "xend", "yend", "xmin", "xmax", "ymin", "ymax", "group", "label"))]
+      any(vapply(drawing, ggchord_trains_visual_scale, logical(1)))
+    }, logical(1))))
+  }
   types <- c("seq", "gene_poly", "pending_label", "domain_label")
   roles <- c(ggchord_source_roles, "group", ggchord_position_controls)
   any(vapply(plot$layers, function(layer) {
