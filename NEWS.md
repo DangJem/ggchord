@@ -1,5 +1,57 @@
 # ggchord 0.49.9003 (v0.50.0-beta.3, development)
 
+## Performance & underlying architecture overhaul
+
+- **Portable zero-dependency C11 core (`src/`)**: added `NeedsCompilation: yes`
+  and registered C11 kernels (`src/ggchord_geom.c`, `src/ggchord_bio.c`,
+  `src/init.c`) for contour word packing (`c_pack_contour_words`), visibility
+  routing & Dijkstra (`c_route_targets_blocked`, `c_route_shortest_dijkstra`),
+  SAT/feature box overlap (`c_box_pairs_overlap`, `c_box_overlaps_feature`,
+  `c_perimeter_line_hits_box`, `c_contour_contact`), endpoint-gradient ribbon
+  mesh rasterization (`c_ribbon_mesh_rasterize`), 4-bitmask IUPAC scanning
+  (`c_iupac_scan_all`), and $O(nr)$-memory semi-global Levenshtein distance
+  (`c_semi_global_adist`).
+- **Bioinformatics, I/O, projection & link filtering vectorization**:
+  - `find_restriction_sites()` uses C11 IUPAC scanning, cached built-in REBASE
+    definitions, and columnar `list2DF()` assembly (pUC19 full REBASE
+    3.46s → 0.31s, 11.2×; 50 kb 33.3s → 4.36s, 7.6×).
+  - `find_common_features()` uses C11 IUPAC DNA scanning with cached built-in
+    runtime features (20 kb DNA 1.39s → 0.023s, 60.3×) and replaces
+    `utils::adist()` with C11 linear-memory semi-global DP, fixing OOM crashes
+    on 10 kb protein searches (now completes in 2.27s).
+  - `translate_ggchord_cds()` batches `Biostrings::translate()` per genetic code
+    with flat columnar assembly (500 CDS 1.73s → 0.24s, 7.3×);
+    `build_ggchord_cds()`, `project_ggchord_features()`, and
+    `project_ggchord_links()` deliver 7×–20× speedups.
+  - `read_vcf()` vectorizes `ALT` extraction (5k variants 2.48s → 0.082s, 30.5×);
+    `read_signature_matches()` eliminates $O(N^2)$ MD5 checks (2k rows
+    0.69s → 0.010s, 68.6×); `filter_ggchord_links()` vectorizes rejection
+    tracking (20k links 0.47s → 0.003s, 155.7×).
+- **Plotting geometry, tracks, Fusion & rendering pipeline**:
+  - Fixed viewport text-metrics cache bypass in `R/helpers-device.R`; added
+    exact-match fast paths in `ggchord_match_arg()` and columnar
+    `ggchord_rbind_fill()`.
+  - Eliminated $O(N^2)$ scans in `coord_sankey()` and `coord_spokes()`, stopped
+    expanding `source_members`/`source_member_locations` list-columns onto
+    ribbon polygon vertices, vectorized collinear/arc/track geometry with cached
+    circular backbone normals, and narrowed contour-slot collision predicates
+    (pETDuet-1 plasmid 123.2s → 17.4s at 0.0000% pixel difference).
+  - Skipped unused obstacle collection on track-only panels, added lightweight
+    scale/guide probes for Fusion compositions, expanded `frame_only` panel
+    measurement and Pass-1 exact fixed-point short-circuiting, cached adaptive
+    guide candidates across passes, and fixed a multi-sequence window cropping
+    error in `fusion_magnify_auto()`.
+  - Extended `label_fixed()` to support per-row vectorized `orientation`,
+    `side`, `offset`, and `offset_along` while preserving full backwards
+    compatibility.
+- **Toggleable Tier-2 visual strategy candidates (`ggchord.opt_*`, pending visual
+  review)**: added isolated switches for adaptive vertex density
+  (`opt_adaptive_vertices`), fast label search (`opt_fast_label_solver`),
+  relaxed convergence (`opt_relaxed_convergence`), native `grid::linearGradient()`
+  endpoint ribbons (`opt_native_gradient`), and adaptive guide pruning
+  (`opt_guide_pruning`), accelerating pETDuet-1 to 8.80s (14.0×) and 80-cut
+  plasmid maps to 1.77s (14.5×).
+
 ## Scientific correctness and API consistency
 
 - Isolate declared mapping roles from unmapped columns in plain data frames:
