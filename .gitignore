@@ -21,6 +21,7 @@ Rplots.pdf
 /*.Rcheck/
 
 # Local development caches and generated output
+/.workbuddy/
 /.codex-tmp/
 /.cache/
 /.site/
