@@ -86,6 +86,20 @@
     width, route budget, and contour fan search — visibly improving `map-duet`
     and `map-cambia` inner labels), fixed `geom_residue` `auto_size` shrinking
     down to 1.4 mm, and fixed top-to-bottom legend stacking in Fusion.
+  - **Phase 4 performance & audit closure (`aca73f45`)**: added C11
+    `c_protein_ungapped_hits()` and `c_protein_gapped_windows()` kernels while
+    closing `S-04` multi-copy/insertion-aware search (`find_common_features(10k, prot)`
+    3.935s → 1.69s warm); fixed `.ggchord_render_state$pass0_probe` propagation
+    so internal Pass-0 skips interior-disk polishing without affecting public
+    `ggplot_build()` (`map-duet` PNG 23.65s → 16.01s, PDF 29.04s → 22.58s;
+    `map-pet` PNG 23.06s → 16.09s, PDF 28.82s → 21.47s; `case-fusion` PNG
+    10.66s → 7.90s, PDF 9.43s → 8.69s; `case-grid` PNG 1.04s → 0.58s);
+    added bit-for-bit exact vectorized `stat_coverage()` fast path (26%–28%
+    faster, `max_diff = 0`); cached `requireNamespace()`; fixed `R/loci.R`,
+    `R/data-alignment.R`, `R/data-kmer.R`, `R/link-obstacles.R` per-corner
+    subdivision, `geom_site(unknown_cut = "site")`, Fusion per-endpoint ribbon
+    normals, quantized callout track IDs, 1-segment contour leaders, and
+    `geom_link_line()` `avoid = params$link_avoid`.
 
 ## Scientific correctness and API consistency
 
