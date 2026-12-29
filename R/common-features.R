@@ -595,7 +595,7 @@ ggchord_common_gapped_windows <- function(reference, nt, edits, seed_hits) {
   evidence <- do.call(rbind, c(list(cbind(lo[at], hi[at] + 1)), evidence))
   if (!nrow(evidence)) return(matrix(numeric(), ncol = 2L))
   events <- c(evidence[, 1L], evidence[, 2L])
-  order <- order(events)
+  order <- order(events, method = "radix")
   events <- events[order]
   counts <- cumsum(rep(c(1, -1), each = nrow(evidence))[order])
   last <- which(c(diff(events) != 0, TRUE))
@@ -641,7 +641,8 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
         ad <- .Call(c_semi_global_adist, reference, fragment)
         if (ad[1L] > edits) next
         aligned <- nr - ad[3L]
-        identity <- if (aligned > 0L) (aligned - ad[4L]) / aligned else 0
+        aln_cols <- nr + ad[2L]
+        identity <- if (aln_cols > 0L) (aligned - ad[4L]) / aln_cols else 0
         coverage <- aligned / nr
         aa_length <- ad[6L] - ad[5L] + 1L
         if (identity < min_identity || coverage < min_coverage || aa_length <= 0L) next
@@ -681,7 +682,7 @@ ggchord_common_approx_hits <- function(reference, target,
       index <- split(positions, target_words)
       seed_index[[key]] <- index
     }
-    unname(index[words])
+    index[words]
   }
   # Enumerate all possible ungapped overlaps meeting the coverage threshold.
   # A partition into non-overlapping k-mers guarantees a shared exact seed
@@ -740,8 +741,9 @@ ggchord_common_approx_hits <- function(reference, target,
   if (!nrow(out) && seeded) {
     ad <- .Call(c_semi_global_adist, reference, target)
     aligned_reference <- nr - ad[3L]
-    identity <- if (aligned_reference > 0L) {
-      (aligned_reference - ad[4L]) / aligned_reference
+    aln_cols <- nr + ad[2L]
+    identity <- if (aln_cols > 0L) {
+      (aligned_reference - ad[4L]) / aln_cols
     } else 0
     coverage <- aligned_reference / nr
     if (identity >= min_identity && coverage >= min_coverage && ad[6L] >= ad[5L]) {

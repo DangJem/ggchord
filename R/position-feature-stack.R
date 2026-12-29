@@ -436,7 +436,8 @@ ggchord_body_footprint <- function(parts, units, project = identity) {
     xy[, 1L] <- xy[, 1L] / units[1L]
     xy[, 2L] <- xy[, 2L] / units[2L]
     footprint <- list(xy = xy, closed = part$closed, stroke = part$stroke,
-      bounds = c(range(xy[, 1L]), range(xy[, 2L])) + part$stroke * c(-1, 1, -1, 1))
+      bounds = c(range(xy[, 1L]), range(xy[, 2L])) + part$stroke * c(-1, 1, -1, 1),
+      edges = ggchord_body_path_edges(xy, part$closed))
     if (part$closed)
       footprint$polygon <- list(x = xy[, 1L], y = xy[, 2L])
     footprint
@@ -482,10 +483,12 @@ ggchord_body_path_edges <- function(xy, closed) {
   x0 <- xy[start, 1L]; y0 <- xy[start, 2L]
   x1 <- xy[end, 1L]; y1 <- xy[end, 2L]
   dx <- x1 - x0; dy <- y1 - y0
+  xmin <- pmin(x0, x1); xmax <- pmax(x0, x1)
+  ymin <- pmin(y0, y1); ymax <- pmax(y0, y1)
   list(x0 = x0, y0 = y0, x1 = x1, y1 = y1, dx = dx, dy = dy,
-    xmin = pmin(x0, x1), xmax = pmax(x0, x1),
-    ymin = pmin(y0, y1), ymax = pmax(y0, y1),
-    length2 = pmax(dx^2 + dy^2, 1e-20))
+    xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax,
+    length2 = pmax(dx^2 + dy^2, 1e-20),
+    finite_x = all(is.finite(xmin)) && all(is.finite(xmax)))
 }
 
 ggchord_body_contours_overlap <- function(a, b, clearance = 0) {
@@ -495,8 +498,8 @@ ggchord_body_contours_overlap <- function(a, b, clearance = 0) {
     return(TRUE)
   if (!is.null(a$polygon) && ggchord_point_in_polygon(b$xy[1L, 1L], b$xy[1L, 2L], a$polygon))
     return(TRUE)
-  x <- ggchord_body_path_edges(a$xy, a$closed)
-  y <- ggchord_body_path_edges(b$xy, b$closed)
+  x <- a$edges %||% ggchord_body_path_edges(a$xy, a$closed)
+  y <- b$edges %||% ggchord_body_path_edges(b$xy, b$closed)
   stroke <- max(0, a$stroke + b$stroke + clearance)
   distance2 <- function(px, py, dx, dy, length2) {
     fraction <- pmax(0, pmin(1, (px * dx + py * dy) / length2))
@@ -508,8 +511,7 @@ ggchord_body_contours_overlap <- function(a, b, clearance = 0) {
   max_block <- max(1L, min(32L, floor(4096 / ny)))
   block <- min(2L, max_block)
   peers <- seq_len(ny)
-  indexed <- nx >= 32L && ny >= 96L && all(is.finite(c(y$xmin, y$xmax,
-    x$xmin, x$xmax, stroke)))
+  indexed <- nx >= 32L && ny >= 96L && isTRUE(x$finite_x) && isTRUE(y$finite_x) && is.finite(stroke)
   if (indexed) {
     order_y <- order(y$xmin)
     left <- y$xmin[order_y]

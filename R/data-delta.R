@@ -5,6 +5,7 @@ ggchord_delta_source <- function(text, caller) {
   if (length(text) < 2L || !text[2L] %in% c('NUCMER', 'PROMER'))
     ggchord_stop(caller, ': expected an existing NUCMER or PROMER delta file')
   headers <- list(); alignments <- list(); current <- NULL; active <- NULL
+  script_buf <- list(); script_len <- 0L
   for (line in if (length(text) > 2L) seq.int(3L, length(text)) else integer()) {
     value <- trimws(text[line])
     if (!nzchar(value)) next
@@ -26,12 +27,18 @@ ggchord_delta_source <- function(text, caller) {
         start = coordinates[3L], end = coordinates[4L], errors = coordinates[5L],
         similarity_errors = coordinates[6L], stops = coordinates[7L],
         alignment_line = line, delta_script = numeric()))
+      script_buf <- list(); script_len <- 0L
     } else if (length(fields) == 1L && !is.null(active) && grepl('^-?[0-9]+$', value)) {
       number <- as.numeric(value)
       if (!is.finite(number) || abs(number) > 2^53-1)
         ggchord_stop(caller, ': delta script exceeds the exact numeric range at line ', line)
-      alignments[[active]]$delta_script <- c(alignments[[active]]$delta_script, number)
-      if (number == 0) active <- NULL
+      script_len <- script_len + 1L
+      script_buf[[script_len]] <- number
+      if (number == 0) {
+        alignments[[active]]$delta_script <- unlist(script_buf, use.names = FALSE)
+        active <- NULL
+        script_buf <- list(); script_len <- 0L
+      }
     } else ggchord_stop(caller, ': malformed delta data at line ', line)
   }
   if (!is.null(active))

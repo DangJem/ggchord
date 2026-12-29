@@ -153,18 +153,26 @@ ggchord_coverage_windows <- function(data, grid, empty_domain = "zero") {
     grid$.ggchord_group_rows <- I(vector("list", nrow(grid)))
     return(grid)
   }
-  ord <- order(data$xmin)
+  ord <- order(data$xmin, method = "radix")
   left <- data$xmin[ord]
   right <- data$xmax[ord]
   pairs <- ggchord_interval_overlap_pairs(left, right, grid$window_start, grid$window_end)
-  intersections <- split(pairs$input, factor(pairs$window, levels = seq_len(nrow(grid))))
-  hits <- vector("list", nrow(grid))
-  covered <- depth_sum <- numeric(nrow(grid))
-  for (j in seq_along(intersections)) {
-    i <- sort(intersections[[j]])
+  n_win <- nrow(grid)
+  intersections <- vector("list", n_win)
+  if (length(pairs$window)) {
+    pw_ord <- order(pairs$window, pairs$input, method = "radix")
+    pw <- pairs$window[pw_ord]
+    pi <- pairs$input[pw_ord]
+    sp <- split(pi, pw)
+    intersections[as.integer(names(sp))] <- sp
+  }
+  hits <- vector("list", n_win)
+  covered <- depth_sum <- numeric(n_win)
+  for (j in seq_len(n_win)) {
+    i <- intersections[[j]]
+    if (is.null(i) || !length(i)) next
     member <- data$.ggchord_source_index[ord[i]]
     hits[[j]] <- sort(unique(member[!is.na(member)]))
-    if (!length(i)) next
     a <- pmax(left[i], grid$window_start[j])
     b <- pmin(right[i], grid$window_end[j])
     # Ordinary intervals contribute their clipped lengths directly. Only

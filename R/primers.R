@@ -210,11 +210,12 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
     out$feature_id <- paste(out$seq_id, out$primer_id, out$strand, out$start, sep = ":")[seq_len(nrow(out))]
     out$label <- out$name
     out$matched_bases <- out$annealed_length
+    seq_lens_p <- nchar(normalized$sequences)
     out$segments <- I(ggchord_segment_search_matches(out$start, out$end,
-      nchar(normalized$sequences[match(out$seq_id, normalized$ids)])))
+      seq_lens_p[match(out$seq_id, normalized$ids)]))
     across_origin <- which(out$crosses_origin)
     out$start[across_origin] <- 1
-    out$end[across_origin] <- nchar(normalized$sequences[match(out$seq_id[across_origin], normalized$ids)])
+    out$end[across_origin] <- seq_lens_p[match(out$seq_id[across_origin], normalized$ids)]
     out <- ggchord_search_annotation_table(out, "interval")
     ggchord_attach_data_report(out, "find_primer_bindings", inputs = normalized$ids,
       metadata = list(set = set, match = match, min_annealed_bases = min_annealed_bases,
@@ -249,20 +250,30 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
         seq.int(nchar(full), min_annealed_bases, by = -1L)
       lengths <- lengths[lengths <= target_length]
       primer_hits <- list()
+      seen_3p <- character()
       for (annealed_length in lengths) {
         query <- substr(full, nchar(full) - annealed_length + 1L, nchar(full))
-        found <- list()
         for (strand in c("+", "-")) {
           pattern <- if (strand == "+") query else ggchord_reverse_complement(query)
           search <- if (circular && annealed_length > 1L)
             paste0(target, substr(target, 1L, annealed_length - 1L)) else target
           starts <- ggchord_restriction_match_starts(search, pattern, target_length)
           if (length(starts)) {
-            found[[length(found) + 1L]] <- data.frame(
+            ends <- ((starts + annealed_length - 2L) %% target_length) + 1L
+            # Track the 3' binding coordinate per strand so longer matches mask
+            # their own shorter suffixes without hiding disjoint secondary hits.
+            p3 <- if (strand == "+") ends else starts
+            keys <- paste0(strand, ":", p3)
+            keep_h <- !keys %in% seen_3p
+            if (!any(keep_h)) next
+            seen_3p <- c(seen_3p, keys[keep_h])
+            starts_k <- starts[keep_h]
+            ends_k <- ends[keep_h]
+            primer_hits[[length(primer_hits) + 1L]] <- data.frame(
               seq_id = normalized$ids[s], primer_id = definitions$catalog$primer_id[d],
               name = definitions$catalog$preferred_name[d], sequence = full,
-              start = starts, end = ((starts + annealed_length - 2L) %% target_length) + 1L,
-              crosses_origin = starts + annealed_length - 1L > target_length,
+              start = starts_k, end = ends_k,
+              crosses_origin = starts_k + annealed_length - 1L > target_length,
               strand = strand, annealed_bases = query,
               annealed_length = annealed_length, mismatch_count = 0L,
               melting_temperature = ggchord_primer_tm_wallace(query),
@@ -270,10 +281,6 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
               stringsAsFactors = FALSE
             )
           }
-        }
-        if (length(found)) {
-          primer_hits <- found
-          break
         }
       }
       if (length(primer_hits)) rows <- c(rows, primer_hits)

@@ -158,6 +158,7 @@ read_vcf <- function(file, structural = FALSE,
     ranges <- GenomicRanges::granges(vcf)
     ref_ch <- as.character(VariantAnnotation::ref(vcf))
     st_num <- as.numeric(GenomicRanges::start(ranges))
+    en_num <- st_num + nchar(ref_ch) - 1
     n_vcf <- nrow(vcf)
     alt_raw <- VariantAnnotation::alt(vcf)
     alt_list <- tryCatch({
@@ -167,10 +168,20 @@ read_vcf <- function(file, structural = FALSE,
       else if (all(alt_lens == 1L)) as.list(alt_flat)
       else unname(split(alt_flat, factor(rep.int(seq_along(alt_lens), alt_lens), levels = seq_along(alt_lens))))
     }, error = function(e) lapply(as.list(alt_raw), as.character))
+    # Honor VCF INFO/END for symbolic structural variant alleles (e.g. <DEL>, <DUP>, <INV>).
+    if (n_vcf > 0L) {
+      info_df <- VariantAnnotation::info(vcf)
+      if ("END" %in% colnames(info_df)) {
+        info_end <- suppressWarnings(as.numeric(info_df[["END"]]))
+        is_sym <- vapply(alt_list, function(a) any(grepl("^<[^>]+>$", a)), logical(1L))
+        use_ie <- is_sym & is.finite(info_end) & info_end >= st_num
+        if (any(use_ie)) en_num[use_ie] <- info_end[use_ie]
+      }
+    }
     out <- list2DF(list(
       seq_id = as.character(GenomicRanges::seqnames(ranges)),
       start = st_num,
-      end = st_num + nchar(ref_ch) - 1,
+      end = en_num,
       feature_id = ids,
       strand = rep('.', n_vcf),
       directionality = rep('none', n_vcf),
@@ -198,8 +209,9 @@ read_vcf <- function(file, structural = FALSE,
       if (name == 'breakends') breakends[[i]] <- table else links[[i]] <- table
     }
     records[[i]] <- list(file = path,
-      record_text = text[rows],
-      header_text = text[startsWith(text, '#')], original_ids = ids,
+      record_text = if (keep_source_file) text[rows],
+      header_text = if (keep_source_file) text[startsWith(text, '#')],
+      original_ids = ids,
       text_origin = if (binary) 'pysam transcoded BCF, not original physical lines' else 'original decompressed VCF',
       binary_bridge = bridge, warnings = unique(c(warnings, sv$warnings)),
       structural_ranges = if (keep_source_file) sv$parsed_ranges,

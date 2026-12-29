@@ -44,14 +44,42 @@ ggchord_project_phase <- function(x, caller) {
 # Expand an explicitly ordered nested CDS, never its intronic envelope.
 ggchord_project_expand_cds <- function(input, caller) {
   pieces <- list()
+  # Track which non-nested feature_ids have already received an initial codon_start
+  # phase so subsequent exons of a multi-exon CDS stay NA and derive phase from width.
+  has_phase_col <- "phase" %in% names(input)
+  has_cs_col <- "codon_start" %in% names(input)
+  first_non_nested <- NULL
+  if (!has_phase_col && has_cs_col && nrow(input) > 0L) {
+    fid_key <- if ("feature_id" %in% names(input)) as.character(input$feature_id) else as.character(seq_len(nrow(input)))
+    is_nested_row <- if ("segments" %in% names(input)) {
+      !vapply(input$segments, is.null, logical(1L))
+    } else rep(FALSE, nrow(input))
+    nn_idx <- which(!is_nested_row)
+    if (length(nn_idx)) {
+      first_non_nested <- logical(nrow(input))
+      by_fid <- split(nn_idx, fid_key[nn_idx])
+      for (grp in by_fid) {
+        ord <- if ("segment_order" %in% names(input) && !anyNA(input$segment_order[grp])) {
+          grp[order(input$segment_order[grp])]
+        } else {
+          o <- order(input$start[grp], input$end[grp])
+          if ("strand" %in% names(input) && identical(as.character(input$strand[grp[1L]]), "-")) o <- rev(o)
+          grp[o]
+        }
+        first_non_nested[ord[1L]] <- TRUE
+      }
+    }
+  }
   for (i in seq_len(nrow(input))) {
     row <- input[i, , drop = FALSE]
-    if ("phase" %in% names(row)) row$phase <- ggchord_project_phase(row$phase, caller)
+    if (has_phase_col) row$phase <- ggchord_project_phase(row$phase, caller)
     nested <- if ("segments" %in% names(row)) row$segments[[1L]] else NULL
     if (is.null(nested)) {
-      if (!"phase" %in% names(row)) {
-        if (!"codon_start" %in% names(row)) ggchord_stop(caller, ": provide phase or codon_start explicitly")
-        row$phase <- row$codon_start - 1
+      if (!has_phase_col) {
+        if (!has_cs_col) ggchord_stop(caller, ": provide phase or codon_start explicitly")
+        cs_val <- ggchord_project_integer(row$codon_start, "codon_start", caller)
+        if (cs_val > 3) ggchord_stop(caller, ": codon_start must be 1/2/3")
+        row$phase <- if (is.null(first_non_nested) || first_non_nested[i]) cs_val - 1 else NA_real_
       }
       row$.cds_source_row <- i
       row$.cds_source_segment <- 1L

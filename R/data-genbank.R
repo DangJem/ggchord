@@ -110,7 +110,7 @@ read_genbank <- function(file, feature_types = NULL,
   messages <- result$messages
   records <- parsed$records
   if (!length(records)) ggchord_stop(caller, ": no GenBank records were parsed")
-  seqs <- list(); features <- list(); unplaced <- list(); feature_files <- character()
+  seqs <- list(); features <- list(); unplaced <- list(); feature_files <- list()
   strand_label <- function(x) if (is.null(x)) "." else if (x == 1) "+" else if (x == -1) "-" else "."
   qualifier <- function(x, key) {
     value <- x[[key]]
@@ -232,7 +232,7 @@ read_genbank <- function(file, feature_types = NULL,
       row$parent_ids <- I(list(unlist(lapply(parents, function(x)
         strsplit(as.character(x), ",", fixed = TRUE)[[1L]]), use.names = FALSE)))
       features[[length(features) + 1L]] <- ggchord_add_source_file(row, record$source_file, keep_source_file)
-      feature_files <- c(feature_files, record$source_file)
+      feature_files[[length(feature_files) + 1L]] <- record$source_file
     }
   }
   seq_data <- as_ggchord_seq(do.call(rbind, seqs), lengths = lengths)
@@ -251,6 +251,8 @@ read_genbank <- function(file, feature_types = NULL,
   sequence_provenance <- feature_provenance <- provenance
   sequence_provenance$rows_per_file <- vapply(normalizePath(paths), function(path)
     sum(record_files == path), integer(1))
+  feature_files <- unlist(feature_files, use.names = FALSE)
+  if (is.null(feature_files)) feature_files <- character()
   feature_provenance$rows_per_file <- vapply(normalizePath(paths), function(path)
     sum(feature_files == path), integer(1))
   feature_provenance$annotation_files <- normalizePath(paths)
