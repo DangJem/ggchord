@@ -54,12 +54,79 @@ ggchord_logo_frequency_table <- function(data) {
     !all(ggchord_alignment_columns %in% names(data))
 }
 
+ggchord_logo_weight_table <- function(data) {
+  is.data.frame(data) && "weight" %in% names(data) &&
+    !all(ggchord_alignment_columns %in% names(data))
+}
+
+ggchord_logo_weights <- function(x) {
+  caller <- "geom_logo()"
+  ggchord_require_columns(x, c("column", "alphabet", "letter", "weight"), caller)
+  ggchord_project_integer(x$column, "column", caller)
+  x$letter <- toupper(x$letter)
+  alphabet <- as.character(unique(x$alphabet))
+  if (nrow(x) && (length(alphabet) != 1L || !alphabet %in% c("DNA", "RNA", "AA") ||
+      any(!x$letter %in% ggchord_canonical_letters(alphabet)) ||
+      anyDuplicated(x[c("column", "letter")])))
+    ggchord_stop(caller, ": use distinct standard letters per column from one alphabet")
+  w <- x$weight
+  if (!is.numeric(w) || any(is.nan(w) | (!is.na(w) & !is.finite(w))))
+    ggchord_stop(caller, ": weights must contain finite numbers or NA")
+  x
+}
+
 ggchord_grid_logo_data <- function(alignment, method = "probability", correction = FALSE,
     alphabet = NULL, gap_chars = c("-", ".")) {
-  method <- ggchord_match_choice(method, c("count", "probability", "bits"), "method")
+  method <- ggchord_match_choice(method, c("count", "probability", "bits", "weight"), "method")
   ggchord_check_correction(correction)
   if (correction && method != "bits")
     ggchord_stop("geom_logo(): correction applies to method = 'bits'")
+  if (method == "weight") {
+    if (!ggchord_logo_weight_table(alignment))
+      ggchord_stop("geom_logo(): method = 'weight' requires a table with column, letter, and weight")
+    x <- as.data.frame(alignment)
+    if (!is.null(alphabet)) {
+      if ("alphabet" %in% names(x) && any(!is.na(x$alphabet) & x$alphabet != alphabet))
+        ggchord_stop("geom_logo(): alphabet parameter conflicts with weight table")
+      x$alphabet <- rep(alphabet, nrow(x))
+    }
+    if (!"alphabet" %in% names(x) || all(is.na(x$alphabet)))
+      ggchord_stop("geom_logo(): specify alphabet = 'DNA', 'RNA', or 'AA'")
+    x <- ggchord_logo_weights(x)
+    if (!nrow(x)) {
+      x$height <- x$ymin <- x$ymax <- numeric()
+      attr(x, "min_height") <- 0
+      attr(x, "max_height") <- 1
+      return(x)
+    }
+    w <- replace(as.numeric(x$weight), is.na(x$weight), 0)
+    x$height <- w
+    x$ymin <- rep(0, nrow(x))
+    x$ymax <- rep(0, nrow(x))
+    pos_idx <- which(w > 0)
+    if (length(pos_idx)) {
+      ord <- pos_idx[order(x$column[pos_idx], w[pos_idx], x$letter[pos_idx], method = "radix")]
+      cs <- stats::ave(w[ord], x$column[ord], FUN = cumsum)
+      x$ymax[ord] <- cs
+      x$ymin[ord] <- cs - w[ord]
+    }
+    neg_idx <- which(w < 0)
+    if (length(neg_idx)) {
+      # Stack negative weights downward from 0: smallest magnitude closest to 0.
+      ord <- neg_idx[order(x$column[neg_idx], -w[neg_idx], x$letter[neg_idx], method = "radix")]
+      cs <- stats::ave(w[ord], x$column[ord], FUN = cumsum)
+      x$ymin[ord] <- cs
+      x$ymax[ord] <- cs - w[ord]
+    }
+    x <- x[order(x$column, x$ymin, x$letter, method = "radix"), , drop = FALSE]
+    rownames(x) <- NULL
+    min_h <- min(0, x$ymin)
+    max_h <- max(0, x$ymax)
+    if (max_h - min_h <= 0) max_h <- 1
+    attr(x, "min_height") <- min_h
+    attr(x, "max_height") <- max_h
+    return(x)
+  }
   x <- if (ggchord_logo_frequency_table(alignment)) {
     freq <- as.data.frame(alignment)
     if (!is.null(alphabet)) {
@@ -83,6 +150,7 @@ ggchord_grid_logo_data <- function(alignment, method = "probability", correction
   }
   if (!nrow(x)) {
     x$height <- x$ymin <- x$ymax <- numeric()
+    attr(x, "min_height") <- 0
     attr(x, "max_height") <- 1
     return(x)
   }
@@ -106,6 +174,7 @@ ggchord_grid_logo_data <- function(alignment, method = "probability", correction
   x$ymax <- stats::ave(x$height, x$column, FUN = cumsum)
   x$ymin <- x$ymax - x$height
   rownames(x) <- NULL
+  attr(x, "min_height") <- 0
   attr(x, "max_height") <- limit
   x
 }
@@ -199,8 +268,10 @@ ggchord_grid_logo_grob <- function(letter, xmin, xmax, ymin, ymax, fill, alpha =
 #' @param mapping Visual aesthetics. Fill defaults to the letter.
 #' @param data An alignment cell table, a frequency table, or a data function. The
 #'   default derives frequencies from the full registered alignment, before any display selection.
-#' @param method Stack glyphs by `"probability"`, `"count"` or information
-#'   in `"bits"`, using a uniform background over the standard alphabet.
+#' @param method Stack glyphs by `"probability"`, `"count"`, information
+#'   in `"bits"` (uniform background), or precomputed signed `"weight"` values
+#'   supplied via a `weight` column (positive weights stack above zero and
+#'   negative weights stack below zero).
 #' @param correction For bits, subtract the small-sample term
 #'   `(K - 1) / (2 * log(2) * n_canonical)` before flooring at zero.
 #' @param alphabet Optional symbol alphabet (`"DNA"`, `"RNA"`, or `"AA"`).
@@ -220,7 +291,7 @@ geom_logo <- function(mapping = NULL, data = NULL, ..., method = "probability",
     correction = FALSE, alphabet = NULL, gap_chars = c("-", "."), na.rm = FALSE,
     show.legend = NA, inherit.aes = FALSE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function(), dots = "alpha")
-  method <- ggchord_match_choice(method, c("probability", "count", "bits"), "method")
+  method <- ggchord_match_choice(method, c("probability", "count", "bits", "weight"), "method")
   ggchord_check_correction(correction)
   if (!is.null(alphabet))
     alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
@@ -234,7 +305,7 @@ geom_logo <- function(mapping = NULL, data = NULL, ..., method = "probability",
   if ("alignment_id" %in% names(mapping))
     ggchord_stop("geom_logo(): alignment_id is not an aesthetic")
   roles <- intersect(names(mapping), c("seq_id", "pos", "letter", "instance_id", "source_pos",
-    "strand", "frequency", "count", "n_canonical"))
+    "strand", "frequency", "count", "n_canonical", "weight"))
   address <- mapping[roles]
   mapping[roles] <- NULL
   ggchord_fixed_conflict(mapping, names(list(...)), "geom_logo()")
@@ -269,9 +340,18 @@ GeomGridLogo <- ggproto("GeomGridLogo", ggplot2::Geom,
     }
     ggplot2::draw_key_rect(data, params, size)
   },
-  draw_panel = function(data, panel_params, coord, na.rm = FALSE) {
+  draw_panel = function(data, panel_params, coord, na.rm = FALSE, zero_lines = NULL) {
     if (!inherits(coord, "CoordGrid")) ggchord_stop("geom_logo(): use coord_grid()")
     projected <- coord$transform(data, panel_params)
-    ggchord_grid_logo_grob(projected$label, projected$xmin, projected$xmax,
+    glyphs <- ggchord_grid_logo_grob(projected$label, projected$xmin, projected$xmax,
       projected$ymin, projected$ymax, projected$fill, projected$alpha)
+    if (is.data.frame(zero_lines) && nrow(zero_lines)) {
+      zp <- coord$transform(zero_lines, panel_params)
+      baseline <- grid::segmentsGrob(
+        x0 = zp$x, y0 = zp$y, x1 = zp$xend, y1 = zp$yend,
+        gp = grid::gpar(col = "#64748B", lwd = 0.8)
+      )
+      return(grid::grobTree(baseline, glyphs))
+    }
+    glyphs
   })

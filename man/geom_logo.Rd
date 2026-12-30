@@ -26,8 +26,10 @@ default derives frequencies from the full registered alignment, before any displ
 
 \item{...}{Fixed visual parameters such as fill and alpha.}
 
-\item{method}{Stack glyphs by \code{"probability"}, \code{"count"} or information
-in \code{"bits"}, using a uniform background over the standard alphabet.}
+\item{method}{Stack glyphs by \code{"probability"}, \code{"count"}, information
+in \code{"bits"} (uniform background), or precomputed signed \code{"weight"} values
+supplied via a \code{weight} column (positive weights stack above zero and
+negative weights stack below zero).}
 
 \item{correction}{For bits, subtract the small-sample term
 \code{(K - 1) / (2 * log(2) * n_canonical)} before flooring at zero.}

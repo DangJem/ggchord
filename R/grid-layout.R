@@ -186,23 +186,37 @@ ggchord_grid_inputs <- function(plot) {
     data <- if (inherits(layer$data, "ggchord_alignment")) alignment_cells(layer$data) else layer$layer_data(cells)
     if (!is.data.frame(data)) ggchord_stop("Grid summaries require a prepared table")
     mapping <- ggchord_character_mapping(layer, plot)
-    frequency <- !consensus && ("frequency" %in% names(mapping) ||
+    weighted <- !consensus && identical(layer$grid_logo$method, "weight")
+    frequency <- !consensus && !weighted && ("frequency" %in% names(mapping) ||
       (is_waiver(layer$data) == FALSE && "frequency" %in% names(data) &&
         !all(c("seq_id", "row_id", "column") %in% names(data))))
     raw_source <- if (is_waiver(layer$data)) cells else data
     source <- if (is_waiver(layer$data)) domain_claim$source else data
-    raw_unaligned <- !frequency &&
+    raw_unaligned <- !frequency && !weighted &&
       identical(attr(raw_source, "ggchord_conversion", exact = TRUE)$format, "unaligned characters") &&
       !"alignment_id" %in% names(raw_source)
     if (raw_unaligned && (!consensus || !isFALSE(layer$ggchord_aligned))) {
       if (consensus) {
         ggchord_stop("geom_consensus(): input is explicitly unaligned (as_ggchord_grid()); use as_ggchord_alignment() or pass aligned = FALSE for exploratory column summaries")
       } else {
-        ggchord_stop("geom_logo(): input is explicitly unaligned (as_ggchord_grid()); use as_ggchord_alignment() or supply a precomputed frequency table")
+        ggchord_stop("geom_logo(): input is explicitly unaligned (as_ggchord_grid()); use as_ggchord_alignment() or supply a precomputed frequency or weight table")
       }
     }
-    if (!frequency && is_waiver(layer$data) && !length(layer$ggchord_address)) {
+    if (!frequency && !weighted && is_waiver(layer$data) && !length(layer$ggchord_address)) {
       data <- cells
+    } else if (weighted) {
+      if (!"pos" %in% names(mapping) && "column" %in% names(data))
+        mapping$pos <- rlang::new_quosure(rlang::sym("column"), emptyenv())
+      if (!"letter" %in% names(mapping) && "letter" %in% names(data))
+        mapping$letter <- rlang::new_quosure(rlang::sym("letter"), emptyenv())
+      if (!"weight" %in% names(mapping) && "weight" %in% names(data))
+        mapping$weight <- rlang::new_quosure(rlang::sym("weight"), emptyenv())
+      ggchord_required_mapping(mapping, c("pos", "letter", "weight"), "geom_logo()")
+      data <- ggchord_map_roles(data, mapping, c("pos", "letter", "weight"), "geom_logo()")
+      data$column <- data$pos
+      if (!is.null(lalpha) && !"alphabet" %in% names(data)) data$alphabet <- rep(lalpha, nrow(data))
+      if (any(!data$column %in% cells$column))
+        ggchord_stop("geom_logo(): weight table conflicts with the declared grid domain")
     } else if (frequency) {
       if (!"pos" %in% names(mapping) && "column" %in% names(data))
         mapping$pos <- rlang::new_quosure(rlang::sym("column"), emptyenv())
@@ -1355,15 +1369,28 @@ ggchord_grid_project <- function(plot, space, metric) {
     data <- layer$layer_data(plot$data)
     if (!is.null(layer$grid_logo)) {
       address <- ggchord_grid_addresses(domain, rep("", nrow(data)), data$column)
-      keep <- !is.na(address$x) & data$height > 0
+      keep <- !is.na(address$x) & is.finite(data$height) & data$height != 0
       data <- data[keep, , drop = FALSE]
-      base <- frame$content_top[address$block[keep]] - (logo_index + 1) * 12 * metric[2L]
+      blk <- address$block[keep]
+      base <- frame$content_top[blk] - (logo_index + 1) * 12 * metric[2L]
       logo_index <<- logo_index + 1L
-      limit <- attr(layer$data, "max_height")
+      min_h <- attr(layer$data, "min_height") %||% 0
+      max_h <- attr(layer$data, "max_height")
+      span_h <- max(max_h - min_h, 1e-9)
       data$.grid_xmin <- address$x[keep] - .45
       data$.grid_xmax <- address$x[keep] + .45
-      data$.grid_ymin <- base + data$ymin / limit * 11 * metric[2L]
-      data$.grid_ymax <- base + data$ymax / limit * 11 * metric[2L]
+      data$.grid_ymin <- base + (data$ymin - min_h) / span_h * 11 * metric[2L]
+      data$.grid_ymax <- base + (data$ymax - min_h) / span_h * 11 * metric[2L]
+      if (min_h < 0 && nrow(data)) {
+        ublk <- sort(unique(blk))
+        blk_x <- split(address$x[keep], blk)
+        layer$geom_params$zero_lines <- data.frame(
+          x = vapply(ublk, function(b) min(blk_x[[as.character(b)]]) - 0.5, numeric(1)),
+          xend = vapply(ublk, function(b) max(blk_x[[as.character(b)]]) + 0.5, numeric(1)),
+          y = frame$content_top[ublk] - logo_index * 12 * metric[2L] + (0 - min_h) / span_h * 11 * metric[2L],
+          yend = frame$content_top[ublk] - logo_index * 12 * metric[2L] + (0 - min_h) / span_h * 11 * metric[2L]
+        )
+      }
       return(list(ggchord_grid_materialized_layer(layer, data)))
     }
     if (all(c("row_id", "column") %in% names(data))) {
