@@ -416,10 +416,6 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         padding[j] / 2, cache, trial_obstacles, body)
       x <- x[available]
       y <- y[available]
-      batch <- ggchord_arc_slot_batch(x, y, r, variant, frame, metrics,
-        padding[j] / 2, cache, resources, obstacle_bounds)
-      routes <- ggchord_arc_slot_routes(batch, x, y, r, layout, resources,
-        bends, cache$lines[[variant$label]], padding[j] / 2)
       at <- seq_along(x)
       keys <- sprintf("%a/%a", x, y)
       previous_pose <- NULL
@@ -469,7 +465,13 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         reuse$inner_reused <- (reuse$inner_reused %||% 0L) + length(reused)
         reuse$inner_evaluated <- (reuse$inner_evaluated %||% 0L) + length(at)
       }
-      fresh <- lapply(at, function(k) {
+      # Previously evaluated and reusable options need no new geometry.
+      batch <- ggchord_arc_slot_batch(x[at], y[at], r, variant, frame, metrics,
+        padding[j] / 2, cache, resources, obstacle_bounds)
+      routes <- ggchord_arc_slot_routes(batch, x[at], y[at], r, layout, resources,
+        bends, cache$lines[[variant$label]], padding[j] / 2)
+      fresh <- lapply(seq_along(at), function(b) {
+        k <- at[b]
         candidate <- if (!is.na(pose_index[k])) previous_pose$candidates[[pose_index[k]]]
         same_pose <- !is.null(candidate)
         if (is.null(candidate) && !is.null(geometry_index) && !is.na(geometry_index[k]))
@@ -478,7 +480,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
           slot <- list(x = x[k], y = y[k], just = .5, vjust = .5)
           candidate <- ggchord_label_candidate(r, slot, "tangent", "arc", r$row$fontface,
             metrics, variant, c(0, 0), padding[j] / 2, cache,
-            arc_geometry = ggchord_arc_slot_geometry(batch, k))
+            arc_geometry = ggchord_arc_slot_geometry(batch, b))
         }
         if (!NROW(candidate$box)) return(NULL)
         if (!is.null(reuse)) {
@@ -486,7 +488,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
           scope[k, ] <<- c(min(candidate$box$xmin, extent$xmin), max(candidate$box$xmax, extent$xmax),
             min(candidate$box$ymin, extent$ymin), max(candidate$box$ymax, extent$ymax))
         }
-        if (!isTRUE(batch$certified[k])) {
+        if (!isTRUE(batch$certified[b])) {
           if (!same_pose &&
               !is.null(ggchord_label_hard_failure(r, candidate$box, "inside", frame, resources)))
             return(NULL)
@@ -500,7 +502,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         # A retained geometry has the same attachment and physical route:
         # its signature includes the owner polygons, request, and variant.
         # Recheck the route against the current obstacles below.
-        route <- candidate$route %||% ggchord_arc_slot_route(routes, k, metrics) %||%
+        route <- candidate$route %||% ggchord_arc_slot_route(routes, b, metrics) %||%
           ggchord_label_leader_geometry(r, candidate, layout, resources, physical = TRUE)
         if (!is.null(reuse) && NROW(route)) scope[k, ] <<- c(
           min(scope[k, 1L], route$x0, route$x1), max(scope[k, 2L], route$x0, route$x1),

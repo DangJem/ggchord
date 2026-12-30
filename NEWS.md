@@ -62,6 +62,8 @@
   clipping and native leader contact tests, and reuse the previous static pose
   pool within each physical body plan while rechecking moving obstacles.
   Evaluate the same perimeter shoulder candidates in a single numeric batch.
+  Project and clip only fresh joint candidates after the gap-retry cache
+  has identified the reusable options.
 - For circular plasmid plots with blocked inner lanes, measure the provisional
   outer label queue before the full joint label search. Rebuild at the
   resulting physical scale and retain the ordinary full-search convergence
