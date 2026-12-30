@@ -14,6 +14,8 @@
   mappings.
 - Apply the original per-row improvement tolerance in the C11 two-label solver
   and preserve the requested clearance in exterior contour contact checks.
+- Derive coding-segment phase from the initial codon start and transcription-
+  ordered exon widths for non-nested multi-exon CDS input.
 
 ## Universal plotting capabilities (G03, G04, G06)
 
