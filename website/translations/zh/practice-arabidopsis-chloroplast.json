@@ -1,0 +1,55 @@
+{
+  "source_sha256": "cf14fdf023aa10c7a13138beb33fb03bc1dafc6650a10e43ca8b5746521920bc",
+  "blocks": {
+    "0": {
+      "source_sha256": "c35159060f39853fff73575051b2541b0f92208321df0e47f768027fb030e033",
+      "status": "reviewed",
+      "translation": "如何完整绘制植物四分体叶绿体基因组（`LSC`、`IRb`、`SSC`、`IRa`），同时呈现按光合功能模块着色的正反链基因、同心 `1 kb` GC 含量与 GC 偏斜率定量轨带以及环内 `IRb`-`IRa` 反向重复连接带？本 **R1** 实战案例直接基于 NCBI RefSeq `NC_000932.1`（`154,478 bp`，公有领域）构建完整的拟南芥质体图谱。\n"
+    },
+    "2": {
+      "source_sha256": "68076009133a6d371d8878ca1b50f613c9cec58ecb09c82d02b05a3b9dd11650",
+      "status": "reviewed",
+      "translation": "## 四分体结构与 `1 kb` 序列组成 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "5a5e02494ddea0ec12d0ec00f3eb11afaf6d0bd8f81df801e5e5d91f5f6e6804",
+      "status": "reviewed",
+      "translation": "基于 `NC_000932.1` 完整序列与 GenBank 注释，该 `154,478 bp` 环状基因组精确划分为大单拷贝区（`LSC`，`1`-`84,170 bp`）、反向重复区 B（`IRb`，`84,171`-`110,434 bp`）、小单拷贝区（`SSC`，`110,435`-`128,214 bp`）与反向重复区 A（`IRa`，`128,215`-`154,478 bp`），配套 `122` 个叶绿体基因注释及 `155` 个不重叠 `1 kb` 窗口的 GC 偏差（相对全长均值 `36.3%`）和 GC 偏斜率 `(G - C) / (G + C)`。\n"
+    },
+    "5": {
+      "source_sha256": "2cc15d094b7c4af2a00b184f903065a1ad0a973dd87b3fb61b4163dd28830181",
+      "status": "reviewed",
+      "translation": "## 同心基因环、定量轨带与反向重复连接带 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "5f658f64d5c742fe3e030a870576fd67292388fc3691be998bf01bcd8d2e9893",
+      "status": "reviewed",
+      "translation": "`geom_seq_region()` 在主环上标注四个四分体区段，两组按链分离的 `geom_gene()` 图层（`position_offset(4.2)` 与 `position_offset(-4.2)`）通过 `scale_for(..., layers = c(\"cp_genes_plus\", \"cp_genes_minus\"))` 在 `+` 链与 `-` 链间共享同一功能模块色板；主环内侧由 `geom_track_area()` 凸显 `IRb` 与 `IRa` 内对称的高 GC rRNA 操纵子峰，由 `geom_track_col(bounds = \"clip\")` 呈现正负 GC 偏斜率，并由 `geom_link_ribbon(..., position = position_offset_ends(offset = -24, offset2 = -24))` 在环心连接精确的 `26,264 bp` 反向重复对。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "6f0b32dbb7f8535a7a5242cfe3e5e154ec685b3f467eb2934107ef54458a5bcf",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（基因坐标、反向重复边界与 `1 kb` GC% / GC 偏斜率均直接由 NCBI RefSeq `NC_000932.1`［公有领域］原始序列计算得到；Sato et al. 1999 *DNA Research* 6:283-290）。\n"
+    },
+    "9": {
+      "source_sha256": "c3091d28f37e20d4e7bb10af1fb0644c7ad1c0e745d3aa81db9fb8d2c4d56376",
+      "status": "reviewed",
+      "translation": "- **坐标域**：1-based 闭区间环形基因组坐标（`seq_unit = \"bp\"`，`154,478 bp`，通过 `coord_circular(start_angle = 0)` 从 12 点钟方向起算）。\n"
+    },
+    "10": {
+      "source_sha256": "b7621253f3ebb49b362f44cd08863090b6e8230f68a0ab5d03aaa0ee9bc93a5c",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[人类线粒体基因组（rCRS）](practice-human-mtdna.md)、[环形图谱](circular.md)与[标度与图例](scale-scope.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

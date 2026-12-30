@@ -7672,5 +7672,42 @@
     ],
     "translation_key": "practice-peak-to-gene",
     "aliases": []
+  },
+  {
+    "slug": "practice-arabidopsis-chloroplast",
+    "title": {
+      "zh": "拟南芥叶绿体四分体环形基因组",
+      "en": "Arabidopsis chloroplast circular genome"
+    },
+    "group": "practice",
+    "id": "practice-arabidopsis-chloroplast",
+    "kind": "case",
+    "canonical_path": "practice-arabidopsis-chloroplast.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_seq_region",
+      "geom_link_ribbon",
+      "geom_gene",
+      "geom_gene_label",
+      "geom_seq_label_circle_center",
+      "geom_track_area",
+      "geom_track_col",
+      "layout_track",
+      "scale_for",
+      "scale_seq_continuous",
+      "coord_circular"
+    ],
+    "recipe_ids": [
+      "practice-arabidopsis-chloroplast"
+    ],
+    "figure_ids": [
+      "practice-arabidopsis-chloroplast"
+    ],
+    "translation_key": "practice-arabidopsis-chloroplast",
+    "aliases": []
   }
 ]

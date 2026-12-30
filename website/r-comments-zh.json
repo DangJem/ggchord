@@ -270,5 +270,13 @@
   "Track 2 (middle): ENCODE Phase 3 SCREEN cCRE z-score peaks + anchored summit layer": "轨带 2（中部）：ENCODE Phase 3 SCREEN cCRE z-score 峰与锚定峰顶图层",
   "Bottom track: NCBI RefSeq curated beta-globin cluster genes": "下方图层：NCBI RefSeq 人工校验 β-珠蛋白基因簇",
   "G05: Enhancer-to-gene links anchored directly from cCRE peak base to gene TSS top edge": "G05：将增强子-基因连线直接锚定到 cCRE 峰基部与目标基因 TSS 上边界",
-  "G05: Intra-LCR peak-to-peak arches anchored directly to cCRE peak summits": "G05：将 LCR 内部峰-峰虚线拱直接锚定到各 cCRE 峰顶坐标"
+  "G05: Intra-LCR peak-to-peak arches anchored directly to cCRE peak summits": "G05：将 LCR 内部峰-峰虚线拱直接锚定到各 cCRE 峰顶坐标",
+  "Load real NCBI RefSeq Arabidopsis thaliana chloroplast genome (NC_000932.1, 154,478 bp)": "载入真实 NCBI RefSeq 拟南芥叶绿体基因组（NC_000932.1，154,478 bp）",
+  "Nucleotide-exact quadripartite chloroplast architecture (LSC / IRb / SSC / IRa)": "核苷酸级精确的四分体叶绿体结构（LSC / IRb / SSC / IRa）",
+  "Exact 26,264 bp inverted repeat pair connecting IRb and IRa in reverse orientation": "以反向互补方式连接 IRb 与 IRa 的精确 26,264 bp 反向重复对",
+  "Select landmark photosynthetic, ATP synthase, Rubisco, and rRNA genes for clear radial labels": "筛选光合作用、ATP 合酶、Rubisco 与 rRNA 代表性基因用于清晰径向标注",
+  "Internal inverted-repeat ribbon linking IRb and IRa across the inner hollow": "在环内中空区域连接 IRb 与 IRa 的反向重复连接带",
+  "Outer (+) and inner (-) strand chloroplast genes flanking the quadripartite ring": "分布于四分体主环外侧（+ 链）与内侧（- 链）的叶绿体基因",
+  "Inner quantitative track 1: 1 kb window GC content deviation from genome mean (36.3%)": "内侧定量轨带 1：相对基因组均值（36.3%）的 1 kb 窗口 GC 含量偏差",
+  "Inner quantitative track 2: 1 kb window GC skew (G-C)/(G+C)": "内侧定量轨带 2：1 kb 窗口 GC 偏斜率 (G-C)/(G+C)"
 }

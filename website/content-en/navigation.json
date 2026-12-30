@@ -172,7 +172,8 @@
       "practice-intron-compression",
       "practice-pangenome-pav",
       "practice-phylo-cluster-fusion",
-      "practice-peak-to-gene"
+      "practice-peak-to-gene",
+      "practice-arabidopsis-chloroplast"
     ],
     "navbar": "practice"
   },

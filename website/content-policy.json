@@ -838,6 +838,11 @@
       "source": "en/practice-peak-to-gene.md",
       "translations": "translations/zh/practice-peak-to-gene.json",
       "output": "zh/practice-peak-to-gene.md"
+    },
+    {
+      "source": "en/practice-arabidopsis-chloroplast.md",
+      "translations": "translations/zh/practice-arabidopsis-chloroplast.json",
+      "output": "zh/practice-arabidopsis-chloroplast.md"
     }
   ],
   "structured": [

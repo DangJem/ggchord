@@ -1,0 +1,123 @@
+seq_id	gene	start	end	strand	module
+Ath_cpDNA	trnH	4	76	-	tRNA
+Ath_cpDNA	psbA	383	1444	-	Photosystem II
+Ath_cpDNA	trnK	1717	4347	-	tRNA
+Ath_cpDNA	matK	2056	3570	-	Other / ORF
+Ath_cpDNA	rps16	5084	6188	-	Ribosomal proteins
+Ath_cpDNA	trnQ	6616	6687	-	tRNA
+Ath_cpDNA	psbK	7017	7202	+	Photosystem II
+Ath_cpDNA	psbI	7583	7693	+	Photosystem II
+Ath_cpDNA	trnS	7785	7872	+	tRNA
+Ath_cpDNA	trnG	8646	9431	+	tRNA
+Ath_cpDNA	trnR	9590	9661	+	tRNA
+Ath_cpDNA	atpA	9938	11461	-	ATP synthase
+Ath_cpDNA	atpF	11529	12798	-	ATP synthase
+Ath_cpDNA	atpH	13262	13507	-	ATP synthase
+Ath_cpDNA	atpI	14021	14770	-	ATP synthase
+Ath_cpDNA	rps2	15013	15723	-	Ribosomal proteins
+Ath_cpDNA	rpoC2	15938	20068	-	RNA polymerase
+Ath_cpDNA	rpoC1	20251	23084	-	RNA polymerase
+Ath_cpDNA	rpoB	23111	26329	-	RNA polymerase
+Ath_cpDNA	trnC	27373	27443	+	tRNA
+Ath_cpDNA	petN	28089	28178	+	Cytochrome b6/f
+Ath_cpDNA	psbM	28707	28811	-	Photosystem II
+Ath_cpDNA	trnD	29801	29874	-	tRNA
+Ath_cpDNA	trnY	30323	30406	-	tRNA
+Ath_cpDNA	trnE	30466	30538	-	tRNA
+Ath_cpDNA	trnT	31369	31440	+	tRNA
+Ath_cpDNA	psbD	32711	33772	+	Photosystem II
+Ath_cpDNA	psbC	33720	35141	+	Photosystem II
+Ath_cpDNA	trnS	35312	35403	-	tRNA
+Ath_cpDNA	psbZ	35751	35939	+	Photosystem II
+Ath_cpDNA	trnG	36490	36560	+	tRNA
+Ath_cpDNA	trnfM	36704	36777	-	tRNA
+Ath_cpDNA	rps14	36938	37240	-	Ribosomal proteins
+Ath_cpDNA	psaB	37375	39579	-	Photosystem I
+Ath_cpDNA	psaA	39605	41857	-	Photosystem I
+Ath_cpDNA	ycf3	42584	44591	-	Other / ORF
+Ath_cpDNA	trnS	44827	44913	+	tRNA
+Ath_cpDNA	rps4	45223	45828	-	Ribosomal proteins
+Ath_cpDNA	trnL	46894	47490	+	tRNA
+Ath_cpDNA	trnF	48175	48247	+	tRNA
+Ath_cpDNA	ndhJ	48677	49153	-	NADH dehydrogenase
+Ath_cpDNA	ndhK	49257	49934	-	NADH dehydrogenase
+Ath_cpDNA	ndhC	50001	50363	-	NADH dehydrogenase
+Ath_cpDNA	trnV	51199	51871	-	tRNA
+Ath_cpDNA	trnM	52056	52128	+	tRNA
+Ath_cpDNA	atpE	52265	52663	-	ATP synthase
+Ath_cpDNA	atpB	52660	54156	-	ATP synthase
+Ath_cpDNA	rbcL	54958	56397	+	Rubisco
+Ath_cpDNA	accD	57075	58541	+	Other / ORF
+Ath_cpDNA	psaI	59247	59360	+	Photosystem I
+Ath_cpDNA	ycf4	59772	60326	+	Other / ORF
+Ath_cpDNA	cemA	60741	61430	+	Other / ORF
+Ath_cpDNA	petA	61657	62619	+	Cytochrome b6/f
+Ath_cpDNA	psbJ	63538	63660	-	Photosystem II
+Ath_cpDNA	psbL	63804	63920	-	Photosystem II
+Ath_cpDNA	psbF	63942	64061	-	Photosystem II
+Ath_cpDNA	psbE	64071	64322	-	Photosystem II
+Ath_cpDNA	petL	65712	65807	+	Cytochrome b6/f
+Ath_cpDNA	petG	65998	66111	+	Cytochrome b6/f
+Ath_cpDNA	trnW	66229	66302	-	tRNA
+Ath_cpDNA	trnP	66490	66563	-	tRNA
+Ath_cpDNA	psaJ	66929	67063	+	Photosystem I
+Ath_cpDNA	rpl33	67488	67688	+	Ribosomal proteins
+Ath_cpDNA	rps18	67917	68222	+	Ribosomal proteins
+Ath_cpDNA	rpl20	68512	68865	-	Ribosomal proteins
+Ath_cpDNA	rps12	69611	98793	-	Ribosomal proteins
+Ath_cpDNA	clpP	69910	71882	-	Other / ORF
+Ath_cpDNA	psbB	72371	73897	+	Photosystem II
+Ath_cpDNA	psbT	74082	74183	+	Photosystem II
+Ath_cpDNA	psbN	74249	74380	-	Photosystem II
+Ath_cpDNA	psbH	74485	74706	+	Photosystem II
+Ath_cpDNA	petB	74841	76292	+	Cytochrome b6/f
+Ath_cpDNA	petD	76481	77672	+	Cytochrome b6/f
+Ath_cpDNA	rpoA	77901	78890	-	RNA polymerase
+Ath_cpDNA	rps11	78960	79376	-	Ribosomal proteins
+Ath_cpDNA	rpl36	79489	79602	-	Ribosomal proteins
+Ath_cpDNA	rps8	80068	80472	-	Ribosomal proteins
+Ath_cpDNA	rpl14	80696	81064	-	Ribosomal proteins
+Ath_cpDNA	rpl16	81189	82652	-	Ribosomal proteins
+Ath_cpDNA	rps3	82826	83482	-	Ribosomal proteins
+Ath_cpDNA	rpl22	83467	83949	-	Ribosomal proteins
+Ath_cpDNA	rps19	84005	84283	-	Ribosomal proteins
+Ath_cpDNA	rpl2	84337	85843	-	Ribosomal proteins
+Ath_cpDNA	rpl23	85862	86143	-	Ribosomal proteins
+Ath_cpDNA	trnI	86312	86385	-	tRNA
+Ath_cpDNA	ycf2	86474	93358	+	Other / ORF
+Ath_cpDNA	trnL	94276	94356	-	tRNA
+Ath_cpDNA	ndhB	94941	97164	-	NADH dehydrogenase
+Ath_cpDNA	rps7	97478	97945	-	Ribosomal proteins
+Ath_cpDNA	trnV	100709	100780	+	tRNA
+Ath_cpDNA	rrn16S	101012	102502	+	rRNA
+Ath_cpDNA	trnI	102801	103601	+	tRNA
+Ath_cpDNA	trnA	103665	104538	+	tRNA
+Ath_cpDNA	rrn23S	104691	107500	+	rRNA
+Ath_cpDNA	rrn4.5S	107599	107701	+	rRNA
+Ath_cpDNA	trnR	108302	108375	+	tRNA
+Ath_cpDNA	trnN	109013	109084	-	tRNA
+Ath_cpDNA	ycf1	109405	110436	+	Other / ORF
+Ath_cpDNA	ndhF	110398	112638	-	NADH dehydrogenase
+Ath_cpDNA	rpl32	113449	113607	+	Ribosomal proteins
+Ath_cpDNA	trnL	114270	114349	+	tRNA
+Ath_cpDNA	ccsA	114461	115447	+	Other / ORF
+Ath_cpDNA	ndhD	115665	117167	-	NADH dehydrogenase
+Ath_cpDNA	psaC	117318	117563	-	Photosystem I
+Ath_cpDNA	ndhE	117804	118109	-	NADH dehydrogenase
+Ath_cpDNA	ndhG	118377	118907	-	NADH dehydrogenase
+Ath_cpDNA	ndhI	119244	119762	-	NADH dehydrogenase
+Ath_cpDNA	ndhA	119847	122009	-	NADH dehydrogenase
+Ath_cpDNA	ndhH	122011	123192	-	NADH dehydrogenase
+Ath_cpDNA	rps15	123296	123562	-	Ribosomal proteins
+Ath_cpDNA	ycf1	123884	129244	-	Other / ORF
+Ath_cpDNA	trnN	129565	129636	+	tRNA
+Ath_cpDNA	trnR	130274	130347	-	tRNA
+Ath_cpDNA	trnA	134111	134984	-	tRNA
+Ath_cpDNA	trnI	135048	135848	-	tRNA
+Ath_cpDNA	rps7	140704	141171	+	Ribosomal proteins
+Ath_cpDNA	ndhB	141485	143708	+	NADH dehydrogenase
+Ath_cpDNA	trnL	144293	144373	+	tRNA
+Ath_cpDNA	ycf2	145291	152175	-	Other / ORF
+Ath_cpDNA	trnI	152264	152337	+	tRNA
+Ath_cpDNA	rpl23	152506	152787	+	Ribosomal proteins
+Ath_cpDNA	rpl2	152806	154312	+	Ribosomal proteins

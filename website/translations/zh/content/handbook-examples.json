@@ -1,5 +1,5 @@
 {
-  "source_sha256": "1088e7604769df69c6bf23494885d7d2ed9524595db74180cadb02dd8eb967f2",
+  "source_sha256": "11dd422a53204a52de0f9de0700d0782c616b40e32be9f05f343d6357d971a69",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1950,6 +1950,16 @@
       "source_sha256": "297c9a1143f1d9f4ae88c5879b528f1f4061542e53b940c618f74dc7dde2cabf",
       "status": "reviewed",
       "translation": "文献记录的 LCR 增强子至珠蛋白基因互作表，包含峰位点、基因 TSS 坐标与 anchor_id2 目标标识。"
+    },
+    "practice-arabidopsis-chloroplast/caption": {
+      "source_sha256": "b878dc5354278b6d9945dcf18481f8e2c35f4a0ba1dd71b5c1824ef7b97fed55",
+      "status": "reviewed",
+      "translation": "拟南芥叶绿体基因组（NCBI RefSeq NC_000932.1，154,478 bp），完整呈现 LSC/IRb/SSC/IRa 四分体结构、按功能模块着色的双链分离基因、1 kb GC 偏差与 GC 偏斜率双轨带及环内 IRb-IRa 反向重复连接带。"
+    },
+    "practice-arabidopsis-chloroplast/steps/inputs": {
+      "source_sha256": "c46eea80c50160e17302e1c2a1208cc390dc89c5ab67846f41a9824af1f87dfa",
+      "status": "reviewed",
+      "translation": "NC_000932.1 上核苷酸级精确的 LSC、IRb、SSC 与 IRa 四分体区段坐标。"
     }
   }
 }

@@ -3557,5 +3557,20 @@
         "en": "Documented LCR enhancer-to-globin-gene interaction table with peak positions, gene TSS positions, and anchor_id2 target keys."
       }
     }
+  },
+  "practice-arabidopsis-chloroplast": {
+    "kind": "plot",
+    "width": 10.6,
+    "height": 7.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Arabidopsis thaliana chloroplast genome (NCBI RefSeq NC_000932.1, 154,478 bp) showing quadripartite LSC/IRb/SSC/IRa regions, strand-separated genes by functional module, 1 kb GC deviation and GC skew tracks, and the internal IRb-IRa inverted-repeat ribbon."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Nucleotide-exact quadripartite LSC, IRb, SSC, and IRa domain coordinates on NC_000932.1."
+      }
+    }
   }
 }
