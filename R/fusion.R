@@ -531,6 +531,8 @@ ggchord_fusion_collect_guides <- function(x, partial = FALSE) {
     "legend.justification.inside"))
   legend_theme <- if (length(theme_names)) do.call(theme, as.list(root_theme)[theme_names]) else theme()
   collect <- function(built, path) {
+    params <- built$plot$guides$params
+    if (inherits(built, "ggchord_built") && !length(params)) return(character())
     # The child owns guide training. Root theme settings only style the
     # collected copy, while Guide-level overrides retain native precedence.
     changed <- built
@@ -542,10 +544,10 @@ ggchord_fusion_collect_guides <- function(x, partial = FALSE) {
     # construct their potentially large panel grobs a second time.
     if (inherits(built, "ggchord_built") && inherits(changed$plot$facet, "FacetNull") &&
         all(vapply(changed$plot$layers, function(layer)
-          !is.null(layer$ggchord_type) && is.null(layer$ggchord_params$native_geom), logical(1))))
+          !is.null(layer$ggchord_type) &&
+            (is.null(layer$ggchord_params$native_geom) || inherits(layer$geom, "GeomGgchordTrack")), logical(1))))
       changed$data <- rep(list(data.frame()), length(changed$data))
     table <- ggplot_gtable(changed)
-    params <- built$plot$guides$params
     positions <- ggchord_fusion_guide_positions(built)
     at <- which(grepl("^guide-box-", table$layout$name) &
       !vapply(table$grobs, inherits, logical(1), "zeroGrob"))

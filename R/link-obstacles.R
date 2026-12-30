@@ -198,23 +198,26 @@ ggchord_obstacle_station <- function(xy, ref, radius, path) {
       offset = 2 * ref$r0 - radius - sqrt(rowSums(xy^2))))
   }
   base <- path$base
-  nearby <- base[path$coarse, , drop = FALSE]
+  base_x <- base[, 1L]; base_y <- base[, 2L]
+  delta_x <- path$delta[, 1L]; delta_y <- path$delta[, 2L]
+  nearby_x <- base_x[path$coarse]; nearby_y <- base_y[path$coarse]
   t(vapply(seq_len(nrow(xy)), function(i) {
-    point <- xy[i, ]
-    distance <- (nearby[, 1L] - point[1L])^2 + (nearby[, 2L] - point[2L])^2
+    point_x <- xy[i, 1L]; point_y <- xy[i, 2L]
+    distance <- (nearby_x - point_x)^2 + (nearby_y - point_y)^2
     reach <- (sqrt(min(distance)) + 10 * path$step)^2
     local <- path$coarse[distance <= reach]
     at <- seq.int(max(1L, min(local) - 10L), min(nrow(base) - 1L, max(local) + 10L))
-    delta <- path$delta[at, , drop = FALSE]
-    relative <- cbind(point[1L] - base[at, 1L], point[2L] - base[at, 2L])
-    fraction <- pmin(1, pmax(0, rowSums(relative * delta) / path$length2[at]))
-    rest <- relative - fraction * delta
-    best <- which.min(rowSums(rest^2))
+    dx <- delta_x[at]; dy <- delta_y[at]
+    rx <- point_x - base_x[at]; ry <- point_y - base_y[at]
+    fraction <- pmin(1, pmax(0, (rx * dx + ry * dy) / path$length2[at]))
+    rest_x <- rx - fraction * dx
+    rest_y <- ry - fraction * dy
+    best <- which.min(rest_x^2 + rest_y^2)
     j <- at[best]
     f <- fraction[best]
     normal <- (1 - f) * path$normal[j, ] + f * path$normal[j + 1L, ]
     c(angle = (1 - f) * ref$angles[j] + f * ref$angles[j + 1L],
-      offset = sum(rest[best, ] * normal))
+      offset = sum(c(rest_x[best], rest_y[best]) * normal))
   }, numeric(2)))
 }
 

@@ -1914,9 +1914,10 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     # A priority retry changes only the suffix of the greedy order. The
     # original prefix has the same resources, leaders and occupied labels;
     # restore those choices without repeating their candidate searches.
-    # Gap retries have their own witness cache and keep its existing path.
+    # A gap trial has its own fixed resources. Within that trial the
+    # unchanged prefix is still the same greedy calculation.
     prefix <- 0L
-    if (!is.null(previous) && is.null(gap_cache)) {
+    if (!is.null(previous)) {
       changed <- which(sequence != order)
       prefix <- if (length(changed)) changed[1L] - 1L else length(sequence)
     }

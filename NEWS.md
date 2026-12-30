@@ -17,6 +17,17 @@
 - Derive coding-segment phase from the initial codon start and transcription-
   ordered exon widths for non-nested multi-exon CDS input.
 
+## Equivalent layout and projection optimizations
+
+- Batch nearby glyph–feature collision tests through the existing native
+  predicate, compact the surviving contour candidates, and reuse measured
+  geometry and the unchanged greedy prefix within a label-layout trial.
+- Reuse contour routing bounds and glyph geometry during detours. Skip
+  unnecessary panel grob assembly during eligible Fusion guide collection.
+- Project curve obstacle coordinates without repeated temporary matrices
+  and batch standard identity-scale rectangular track endpoints. Custom
+  scale methods continue to use their ordinary per-geometry mapping.
+
 ## Universal plotting capabilities (G03, G04, G06)
 
 - **Quantitative track primitives (`G03`)**: unlocked `ribbon`, `rect`,

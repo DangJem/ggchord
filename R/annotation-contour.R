@@ -448,6 +448,7 @@ ggchord_local_contour_fan <- function(placed, rows, turns, slots, radius, side, 
     previous_x <- x
     live <- which(clear)
     if (!length(live)) break
+    previous_live <- live
     point <- cbind(x = side * x[live], y = pole * y[live])
     legal <- slots(at, point)
     ok_local <- as.integer(rownames(legal)[legal$cost < 10000])
@@ -455,28 +456,33 @@ ggchord_local_contour_fan <- function(placed, rows, turns, slots, radius, side, 
     clear[live[ok_local]] <- TRUE
     live <- which(clear)
     if (!length(live)) break
-    # Keep full-length moved slot tables aligned to rule index, but only
-    # construct/contact-check the surviving live rows (exact same result, ~10x faster).
-    word <- placed[rep(at, nrow(rules)), , drop = FALSE]
-    dx <- side * x[live] - word$ex[live]
-    dy_w <- pole * y[live] - word$ey[live]
-    word$ex[live] <- word$ex[live] + dx
-    word$xmin[live] <- word$xmin[live] + dx
-    word$xmax[live] <- word$xmax[live] + dx
-    word$ey[live] <- word$ey[live] + dy_w
-    word$ymin[live] <- word$ymin[live] + dy_w
-    word$ymax[live] <- word$ymax[live] + dy_w
+    # The surviving rules remain in their original order. Compact each
+    # previously moved word once, before comparing it against other words.
+    if (length(live) != length(previous_live) && length(moved)) {
+      keep <- match(live, previous_live)
+      moved <- lapply(moved, function(word) word[keep, , drop = FALSE])
+    }
+    original <- placed[at, , drop = FALSE]
+    word <- original[rep(1L, length(live)), , drop = FALSE]
+    dx <- side * x[live] - word$ex
+    dy_w <- pole * y[live] - word$ey
+    word$ex <- word$ex + dx
+    word$xmin <- word$xmin + dx
+    word$xmax <- word$xmax + dx
+    word$ey <- word$ey + dy_w
+    word$ymin <- word$ymin + dy_w
+    word$ymax <- word$ymax + dy_w
     # The first j words move together. Release the old row before checking
     # its replacement against the same candidate from the preceding words.
     for (previous in moved) {
-      outside[live] <- outside[live] - ggchord_contour_contacts(previous[live, , drop = FALSE], placed[at, , drop = FALSE])
-      inside[live] <- inside[live] + ggchord_contour_contacts(word[live, , drop = FALSE], previous[live, , drop = FALSE])
+      outside[live] <- outside[live] - ggchord_contour_contacts(previous, original)
+      inside[live] <- inside[live] + ggchord_contour_contacts(word, previous)
     }
     local <- head(rows, j)
     for (other in setdiff(seq_len(nrow(placed)), local))
-      outside[live] <- outside[live] + ggchord_contour_contacts(word[live, , drop = FALSE], placed[other, , drop = FALSE])
+      outside[live] <- outside[live] + ggchord_contour_contacts(word, placed[other, , drop = FALSE])
     moved[[j]] <- word
-    choices <- live[inside[live] + outside[live] == 0L]
+    choices <- which(inside[live] + outside[live] == 0L)
     if (!length(choices)) next
     best <- ggchord_contour_fan_choice(placed, local, moved, choices, marks)
     if (!length(best)) next

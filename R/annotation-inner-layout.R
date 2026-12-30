@@ -39,7 +39,7 @@ ggchord_inward_stem <- function(route, normal) {
 
 ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, paint,
     leaders, crossing_cost, uniform, score_route = FALSE, clearance = 0,
-    paint_geometry = NULL, leader_bounds = NULL) {
+    paint_geometry = NULL, leader_bounds = NULL, track_step = NULL) {
   mm <- 1 / 25.4
   radius <- sqrt(sum(r$display^2))
   point <- c(candidate$row$x, candidate$row$y) / metrics
@@ -68,7 +68,7 @@ ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, 
   if (candidate$region != "outside" && length(tracks)) {
     diffs <- abs(tracks - radial)
     best_t <- which.min(diffs)
-    min_step <- if (length(tracks) > 1L) min(abs(diff(sort(tracks)))) else Inf
+    min_step <- track_step %||% if (length(tracks) > 1L) min(abs(diff(sort(tracks)))) else Inf
     if (is.finite(min_step) && min_step > 0 && diffs[best_t] > 0.25 * min_step) {
       # Half-step/repair ring between shared rings: assign a distinct quantized track ID
       track_id <- 10000L + as.integer(round(radial / max(1e-6, 0.25 * min_step)))
@@ -297,6 +297,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
     # Nearly coincident grids describe one readable text ring.
     shared <- tracks[1L]
     for (r in tracks[-1L]) if (tail(shared, 1L) - r >= .6 * pitch) shared <- c(shared, r)
+    track_step <- if (length(shared) > 1L) min(abs(diff(sort(shared)))) else Inf
     other_indices <- setdiff(seq_along(choices), group)
     others <- choices[other_indices]
     occupied <- ggchord_label_occupied_choices(choices, requests, other_indices)
@@ -324,7 +325,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       describe <- function(candidate, score_route = FALSE)
         ggchord_inner_callout_option(candidate, r, anchors[j], shared, metrics, paint,
           leaders, crossing_cost, same_pitch, score_route, clearance,
-          paint_geometry, leader_bounds)
+          paint_geometry, leader_bounds, track_step)
       initial <- describe(original)
       offset <- r$strategy$offset * mm
       delta <- shared - radius
@@ -513,7 +514,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         outer$rejected <- choices[[group[j]]]$rejected
         outer$rejected["inside"] <- "leader_conflict"
         option <- ggchord_inner_callout_option(outer, r, anchors[j], shared, metrics, paint,
-          leaders, crossing_cost, same_pitch)
+          leaders, crossing_cost, same_pitch, track_step = track_step)
         options[[j]][[length(options[[j]]) + 1L]] <- option
         added <- TRUE
       }
@@ -668,6 +669,7 @@ ggchord_label_route_contacts <- function(solution, clearance = 0) {
   ink <- lapply(solution, function(x) ggchord_label_route_boxes(x$box))
   if (clearance > 0) ink <- lapply(ink, ggchord_expand_route_ink, clearance = clearance)
   words <- which(vapply(ink, NROW, integer(1)) > 0L)
+  ink_geometry <- lapply(ink, function(box) if (NROW(box)) ggchord_leader_box_geometry(box))
   bounds <- t(vapply(ink[words], function(box) c(min(box$xmin), max(box$xmax),
     min(box$ymin), max(box$ymax)), numeric(4)))
   routes <- which(vapply(solution, function(x) NROW(x$route) > 0L, logical(1)))
@@ -677,7 +679,9 @@ ggchord_label_route_contacts <- function(solution, clearance = 0) {
     y <- range(line$y0, line$y1)
     other <- words[words != i & bounds[, 1L] <= x[2L] & bounds[, 2L] >= x[1L] &
       bounds[, 3L] <= y[2L] & bounds[, 4L] >= y[1L]]
-    pierced <- other[vapply(ink[other], ggchord_inner_leader_hits, logical(1), routes = line)]
+    route_bounds <- ggchord_leader_segment_bounds(line)
+    pierced <- other[vapply(other, function(j)
+      ggchord_inner_leader_hits(line, ink[[j]], route_bounds, ink_geometry[[j]]), logical(1))]
     if (length(pierced)) cbind(leader = i, word = pierced)
   })
   do.call(rbind, pairs)

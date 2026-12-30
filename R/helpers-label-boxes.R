@@ -661,6 +661,26 @@ ggchord_boxes_hit_features <- function(boxes, polygons, source_row = NA_integer_
         j <- rep(near, nrow(boxes))
         hit <- which(boxes$xmax[i] >= bounds$xmin[j] - tol & boxes$xmin[i] <= bounds$xmax[j] + tol &
           boxes$ymax[i] >= bounds$ymin[j] - tol & boxes$ymin[i] <= bounds$ymax[j] + tol)
+        if (length(hit) >= 4L) {
+          glyph <- i[hit]
+          feature <- j[hit]
+          if (allow_own && !is.na(source_row)) {
+            keep <- !vapply(polygons[feature], function(p)
+              isTRUE(p$source_row[1L] == source_row), logical(1))
+            glyph <- glyph[keep]
+            feature <- feature[keep]
+          }
+          if (!length(glyph)) return(FALSE)
+          selected <- unique(feature)
+          parts <- polygons[selected]
+          angles <- boxes$angle %||% rep(0, nrow(boxes))
+          packed <- as.double(cbind(boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax,
+            boxes$cx, boxes$cy, angles, boxes$ow, boxes$oh))
+          return(.Call(c_boxes_overlap_features, packed,
+            lapply(parts, function(p) as.double(p$x)),
+            lapply(parts, function(p) as.double(p$y)),
+            as.integer(glyph), match(feature, selected), as.double(tol)))
+        }
         glyph <- i[hit]
         for (k in unique(glyph)) {
           if (ggchord_label_hits_features(boxes[k, , drop = FALSE], polygons,

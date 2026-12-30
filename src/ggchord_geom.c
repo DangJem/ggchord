@@ -908,17 +908,10 @@ static inline int c_pip(double x, double y, int n, const double *px, const doubl
   return inside;
 }
 
-SEXP c_box_overlaps_feature(SEXP s_xmin, SEXP s_xmax, SEXP s_ymin, SEXP s_ymax,
-                            SEXP s_cx, SEXP s_cy, SEXP s_angle, SEXP s_ow, SEXP s_oh,
-                            SEXP s_px, SEXP s_py, SEXP s_tol, SEXP s_bounds_checked) {
-  int n = LENGTH(s_px);
-  if (n < 3) return ScalarLogical(0);
-  const double *px = REAL(s_px), *py = REAL(s_py);
-  double tol = asReal(s_tol);
-  int bounds_checked = asLogical(s_bounds_checked) == TRUE;
-  double bxmin = asReal(s_xmin), bxmax = asReal(s_xmax);
-  double bymin = asReal(s_ymin), bymax = asReal(s_ymax);
-
+static int c_box_feature_contact(int n, const double *px, const double *py,
+    double tol, int bounds_checked, double bxmin, double bxmax, double bymin, double bymax,
+    double cx, double cy, double ang, double hw, double hh) {
+  if (n < 3) return 0;
   if (!bounds_checked) {
     double pxmin = px[0], pxmax = px[0], pymin = py[0], pymax = py[0];
     for (int i = 1; i < n; i++) {
@@ -929,13 +922,10 @@ SEXP c_box_overlaps_feature(SEXP s_xmin, SEXP s_xmax, SEXP s_ymin, SEXP s_ymax,
     }
     if (bxmax < pxmin - tol || bxmin > pxmax + tol ||
         bymax < pymin - tol || bymin > pymax + tol) {
-      return ScalarLogical(0);
+      return 0;
     }
   }
 
-  double cx = asReal(s_cx), cy = asReal(s_cy);
-  double ang = asReal(s_angle);
-  double hw = asReal(s_ow) * 0.5, hh = asReal(s_oh) * 0.5;
   double ca = cos(ang), sa = sin(ang);
   double hwt = hw + tol, hht = hh + tol;
 
@@ -943,7 +933,7 @@ SEXP c_box_overlaps_feature(SEXP s_xmin, SEXP s_xmax, SEXP s_ymin, SEXP s_ymax,
     double dx = px[i] - cx, dy = py[i] - cy;
     double lx = dx * ca + dy * sa;
     double ly = -dx * sa + dy * ca;
-    if (fabs(lx) <= hwt && fabs(ly) <= hht) return ScalarLogical(1);
+    if (fabs(lx) <= hwt && fabs(ly) <= hht) return 1;
   }
 
   double cxs[5], cys[5];
@@ -952,9 +942,9 @@ SEXP c_box_overlaps_feature(SEXP s_xmin, SEXP s_xmax, SEXP s_ymin, SEXP s_ymax,
   for (int k = 0; k < 4; k++) {
     cxs[k] = cx + s1[k] * hw * ca - s2[k] * hh * sa;
     cys[k] = cy + s1[k] * hw * sa + s2[k] * hh * ca;
-    if (c_pip(cxs[k], cys[k], n, px, py)) return ScalarLogical(1);
+    if (c_pip(cxs[k], cys[k], n, px, py)) return 1;
   }
-  if (c_pip(cx, cy, n, px, py)) return ScalarLogical(1);
+  if (c_pip(cx, cy, n, px, py)) return 1;
   cxs[4] = cxs[0]; cys[4] = cys[0];
 
   for (int k = 0; k < 4; k++) {
@@ -969,9 +959,44 @@ SEXP c_box_overlaps_feature(SEXP s_xmin, SEXP s_xmax, SEXP s_ymin, SEXP s_ymax,
       double ab = (dx * ey - dy * ex) / den;
       if (ab >= -tol && ab <= 1.0 + tol) {
         double ap = (dx * sty - dy * stx) / den;
-        if (ap >= -tol && ap <= 1.0 + tol) return ScalarLogical(1);
+        if (ap >= -tol && ap <= 1.0 + tol) return 1;
       }
     }
+  }
+  return 0;
+}
+
+SEXP c_box_overlaps_feature(SEXP s_xmin, SEXP s_xmax, SEXP s_ymin, SEXP s_ymax,
+                            SEXP s_cx, SEXP s_cy, SEXP s_angle, SEXP s_ow, SEXP s_oh,
+                            SEXP s_px, SEXP s_py, SEXP s_tol, SEXP s_bounds_checked) {
+  return ScalarLogical(c_box_feature_contact(LENGTH(s_px), REAL(s_px), REAL(s_py),
+    asReal(s_tol), asLogical(s_bounds_checked) == TRUE,
+    asReal(s_xmin), asReal(s_xmax), asReal(s_ymin), asReal(s_ymax),
+    asReal(s_cx), asReal(s_cy), asReal(s_angle), asReal(s_ow) * .5, asReal(s_oh) * .5));
+}
+
+/* Each pair has passed the enclosing R bulk bounding-box filter. Use the
+ * same exact glyph/feature predicate without scalar R data-frame slicing. */
+SEXP c_boxes_overlap_features(SEXP s_boxes, SEXP s_px, SEXP s_py,
+    SEXP s_i, SEXP s_j, SEXP s_tol) {
+  const double *boxes = REAL(s_boxes);
+  int nb = LENGTH(s_boxes) / 9;
+  int np = LENGTH(s_px), n = LENGTH(s_i);
+  const int *ii = INTEGER(s_i), *jj = INTEGER(s_j);
+  double tol = asReal(s_tol);
+  if (LENGTH(s_boxes) % 9 || LENGTH(s_py) != np || LENGTH(s_j) != n)
+    error("c_boxes_overlap_features(): inconsistent pair inputs");
+  for (int k = 0; k < n; k++) {
+    if (ii[k] < 1 || ii[k] > nb || jj[k] < 1 || jj[k] > np)
+      error("c_boxes_overlap_features(): invalid pair index");
+    int i = ii[k] - 1, j = jj[k] - 1;
+    SEXP px = VECTOR_ELT(s_px, j), py = VECTOR_ELT(s_py, j);
+    if (LENGTH(px) != LENGTH(py)) error("c_boxes_overlap_features(): invalid polygon");
+    if (c_box_feature_contact(LENGTH(px), REAL(px), REAL(py), tol, 1,
+      boxes[i], boxes[i + nb], boxes[i + 2 * nb], boxes[i + 3 * nb],
+      boxes[i + 4 * nb], boxes[i + 5 * nb], boxes[i + 6 * nb],
+      boxes[i + 7 * nb] * .5, boxes[i + 8 * nb] * .5))
+      return ScalarLogical(1);
   }
   return ScalarLogical(0);
 }

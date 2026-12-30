@@ -43,9 +43,9 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       cap <<- ncap
     }
   }
-  add <- function(pos, value, rows, component) {
+  add <- function(pos, value, rows, component, mapped = NULL) {
     if (!length(pos)) return()
-    mapped <- map_value(value)
+    mapped <- mapped %||% map_value(value)
     if (any(!is.finite(pos)) || any(!is.finite(mapped))) return()
     if (any(mapped < 0 | mapped > 1)) ggchord_stop("Track values extend outside their physical band")
     acc <- d$seq_id[rows[1L]]
@@ -161,21 +161,43 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
   } else if (geom %in% c("bar", "col", "rect", "tile") && length(draw_rows) > 0L) {
     st_col <- d$start; en_col <- d$end
     ymin_col <- d$track_ymin; ymax_col <- d$track_ymax
+    # Native identity scales with their default pointwise mapping and OOB
+    # rules give the same fraction for a repeated endpoint. Transform all
+    # endpoints together; keep custom scale methods on the ordinary path.
+    standard <- ggplot2::ScaleContinuousPosition
+    standard_method <- function(name)
+      identical(environment(sc[[name]])$f, environment(standard[[name]])$f)
+    mapped_bounds <- NULL
+    if (batch_polygons && !is.function(sc$limits) &&
+        all(vapply(c("transform", "map", "rescale", "get_limits", "get_transformation"),
+          standard_method, logical(1))) &&
+        identical(sc$get_transformation()$transform, scales::transform_identity()$transform) &&
+        identical(environment(sc$oob)$f, scales::oob_censor) &&
+        identical(environment(sc$rescaler)$f, scales::rescale)) {
+      mapped_bounds <- matrix(map_value(c(ymin_col[draw_rows], ymax_col[draw_rows])), ncol = 2L)
+    }
+    polygon_values <- function(j, n) {
+      if (!is.null(mapped_bounds)) rep(mapped_bounds[j, ], each = n)
+    }
     if (adaptive_v) {
       lens_map <- layout$sequence_reference$lens
       seq_col <- d$seq_id
-      for (i in draw_rows) {
+      for (j in seq_along(draw_rows)) {
+        i <- draw_rows[j]
         span_frac <- abs(en_col[i] - st_col[i]) / max(lens_map[[seq_col[i]]], 1)
         ni <- max(2L, min(32L, as.integer(ceiling(span_frac * 180)) + 1L))
         pos <- seq(st_col[i], en_col[i], length.out = ni)
-        add(c(pos, rev(pos)), c(rep(ymin_col[i], ni), rep(ymax_col[i], ni)), i, "track_poly")
+        add(c(pos, rev(pos)), c(rep(ymin_col[i], ni), rep(ymax_col[i], ni)), i, "track_poly",
+          polygon_values(j, ni))
       }
     } else {
       n <- if (isTRUE(layout$collinear)) 2L else 32L
       t_seq <- seq(0, 1, length.out = n)
-      for (i in draw_rows) {
+      for (j in seq_along(draw_rows)) {
+        i <- draw_rows[j]
         pos <- st_col[i] + t_seq * (en_col[i] - st_col[i])
-        add(c(pos, rev(pos)), c(rep(ymin_col[i], n), rep(ymax_col[i], n)), i, "track_poly")
+        add(c(pos, rev(pos)), c(rep(ymin_col[i], n), rep(ymax_col[i], n)), i, "track_poly",
+          polygon_values(j, n))
       }
     }
   } else for (i in draw_rows) {

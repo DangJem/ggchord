@@ -221,8 +221,13 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
       leaders$x1 / metric[1L], leaders$y1 / metric[2L],
       leaders$x2 / metric[1L], leaders$y2 / metric[2L]), finite = TRUE)
     margin <- max(clearance * 4, diff(extent) * .05)
+    origin <- rep(extent[1L] - margin, 2L)
+    bounds <- boxes[c("xmin", "xmax", "ymin", "ymax")]
+    bounds$xmin <- bounds$xmin - origin[1L]; bounds$xmax <- bounds$xmax - origin[1L]
+    bounds$ymin <- bounds$ymin - origin[2L]; bounds$ymax <- bounds$ymax - origin[2L]
     list(metric = metric, units = units, boxes = boxes, clearance = clearance,
-      origin = rep(extent[1L] - margin, 2L), canvas = rep(diff(extent) + 2 * margin, 2L))
+      origin = origin, canvas = rep(diff(extent) + 2 * margin, 2L),
+      bounds = bounds, box_geometry = ggchord_leader_box_geometry(boxes))
   }
   components <- intersect(c("gene_label_repel", "restriction_site", "domain_label"),
     leaders$component)
@@ -261,7 +266,8 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
       own_text <- boxes$owner == owner & !is.na(boxes$source_row) & boxes$source_row == source
       segments <- data.frame(x0 = path$x1 / metric[1L], y0 = path$y1 / metric[2L],
         x1 = path$x2 / metric[1L], y1 = path$y2 / metric[2L])
-      text_blocked <- ggchord_inner_leader_hits(segments, boxes[!own_text, , drop = FALSE])
+      text_blocked <- ggchord_inner_leader_hits(segments, boxes[!own_text, , drop = FALSE],
+        box_geometry = lapply(context$box_geometry, `[`, !own_text))
       if (!text_blocked && !crosses(path, others)) next
       # Infer directed chain ends from adjacency, rather than guessing from
       # radius, text distance or the storage order of replacement segments.
@@ -274,9 +280,7 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
         start <- c(path$x1[starts], path$y1[starts]); end <- c(path$x2[ends], path$y2[ends])
         contour <- current && isTRUE(label$.contour_elbow[1L])
         if (contour) shoulder <- c(path$x2[starts], path$y2[starts])
-        bounds <- boxes[c('xmin', 'xmax', 'ymin', 'ymax')]
-        bounds$xmin <- bounds$xmin-origin[1]; bounds$xmax <- bounds$xmax-origin[1]
-        bounds$ymin <- bounds$ymin-origin[2]; bounds$ymax <- bounds$ymax-origin[2]
+        bounds <- context$bounds
         obstacles <- bounds[!own_text, , drop = FALSE]
         barriers <- others
         if (contour) {
@@ -327,7 +331,7 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
               all(rowSums(route^2) <= radius^2 + 1e-8)
           }
           if (inside && new_length <= old_length*3+5*units/25.4 && !crosses(trial, others) &&
-              !ggchord_inner_leader_hits(physical, boxes)) {
+              !ggchord_inner_leader_hits(physical, boxes, box_geometry = context$box_geometry)) {
             if (component %in% c('gene_label_repel', 'domain_label')) {
               at <- which(geometry$.component %in% c('segment', 'leader') & geometry$source_row == source)
               replacement <- geometry[rep(at[1], nrow(segments)), , drop = FALSE]
