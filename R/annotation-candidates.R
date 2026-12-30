@@ -1012,7 +1012,7 @@ ggchord_label_candidate_angle <- function(request, orientation, renderer, x, y) 
 }
 
 ggchord_label_candidate <- function(request, slot, orientation, renderer, fontface, metrics,
-    variant, dimensions, padding, arc_cache, rectangle = NULL) {
+    variant, dimensions, padding, arc_cache, rectangle = NULL, arc_geometry = NULL) {
   x <- slot$x
   y <- slot$y
   # Trial rows retain all user columns, but scalar assignments to an ordinary
@@ -1037,7 +1037,7 @@ ggchord_label_candidate <- function(request, slot, orientation, renderer, fontfa
     if (simple) {
       # The cache already owns this line's measured glyph advances. Avoid
       # routing a single trial row through the general text-layout loop.
-      geometry <- ggchord_arc_line_geometry(measured, unname(x), unname(y),
+      geometry <- arc_geometry %||% ggchord_arc_line_geometry(measured, unname(x), unname(y),
         row$angle, measured$along, 1, padding)
       placement <- geometry$placement
       radius <- sqrt(placement$x^2 + placement$y^2)
@@ -1069,29 +1069,33 @@ ggchord_label_candidate <- function(request, slot, orientation, renderer, fontfa
       }, logical(1))
       if (any(winding)) return(list(reason = "arc_self_overlap"))
     }
-    self_boxes <- arc$boxes
-    self_boxes$ow <- pmax(0, self_boxes$ow - 2 * padding)
-    self_boxes$oh <- pmax(0, self_boxes$oh - 2 * padding)
-    visible <- which(arc$visible)
-    # Adjacent letters may kern. For a short label the possible non-adjacent
-    # pairs are invariant across trial positions and their rotated boxes can
-    # be tested in one batch. Scan longer labels without quadratic storage.
-    if (length(visible) <= 64L) {
-      pairs <- arc_cache$pairs[[variant$label]]
-      if (is.null(pairs)) {
-        i <- rep(visible, each = length(visible))
-        j <- rep(visible, length(visible))
-        keep <- j > i + 1L
-        pairs <- list(i = i[keep], j = j[keep])
-        arc_cache$pairs[[variant$label]] <- pairs
-      }
-      if (any(ggchord_box_pairs_overlap(self_boxes, self_boxes, pairs$i, pairs$j)))
-        return(list(reason = "arc_self_overlap"))
+    if (!is.null(arc_geometry$self_hit)) {
+      if (arc_geometry$self_hit) return(list(reason = "arc_self_overlap"))
     } else {
-      for (i in head(visible, -1L)) {
-        peers <- visible[visible > i + 1L]
-        if (any(ggchord_box_pairs_overlap(self_boxes, self_boxes, i, peers)))
+      self_boxes <- arc$boxes
+      self_boxes$ow <- pmax(0, self_boxes$ow - 2 * padding)
+      self_boxes$oh <- pmax(0, self_boxes$oh - 2 * padding)
+      visible <- which(arc$visible)
+      # Adjacent letters may kern. For a short label the possible non-adjacent
+      # pairs are invariant across trial positions and their rotated boxes can
+      # be tested in one batch. Scan longer labels without quadratic storage.
+      if (length(visible) <= 64L) {
+        pairs <- arc_cache$pairs[[variant$label]]
+        if (is.null(pairs)) {
+          i <- rep(visible, each = length(visible))
+          j <- rep(visible, length(visible))
+          keep <- j > i + 1L
+          pairs <- list(i = i[keep], j = j[keep])
+          arc_cache$pairs[[variant$label]] <- pairs
+        }
+        if (any(ggchord_box_pairs_overlap(self_boxes, self_boxes, pairs$i, pairs$j)))
           return(list(reason = "arc_self_overlap"))
+      } else {
+        for (i in head(visible, -1L)) {
+          peers <- visible[visible > i + 1L]
+          if (any(ggchord_box_pairs_overlap(self_boxes, self_boxes, i, peers)))
+            return(list(reason = "arc_self_overlap"))
+        }
       }
     }
     box <- arc$boxes
@@ -1666,48 +1670,23 @@ ggchord_label_leader_route <- function(request, candidate, resources,
   text <- c(candidate$row$x, candidate$row$y) / resources$metrics
   if (request$leader == "auto" && candidate$region == "inside" && request$kind == "feature") {
     direction <- request$normal * if (sum((text - attachment) * request$normal) < 0) -1 else 1
-    boxes <- ggchord_label_route_boxes(candidate$box)
+    boxes <- candidate$box
     glyphs <- candidate$row$.label_glyphs[[1L]]
-    if (NROW(glyphs)) boxes <- boxes[nzchar(trimws(glyphs$text)), , drop = FALSE]
-    corners <- ggchord_boxes_corners(boxes)
-    if (nrow(corners)) {
-      clearance <- .25 / 25.4
-      reach <- max(sqrt((corners[, 1L] - attachment[1L])^2 +
-        (corners[, 2L] - attachment[2L])^2)) + clearance
-      end <- attachment + direction * reach
-      ray <- ggchord_coordinate_frame(list(x0 = attachment[1L], y0 = attachment[2L],
-        x1 = end[1L], y1 = end[2L]))
-      first <- ggchord_first_glyph_contact(ray, boxes)
-      if (is.finite(first)) {
-        distance <- max(0, first * reach - clearance)
-        ray$x1 <- attachment[1L] + direction[1L] * distance
-        ray$y1 <- attachment[2L] + direction[2L] * distance
-        return(ray)
-      }
-      if (isTRUE(candidate$inner_elbow)) {
-        # Keep a short normal stem at the feature. The other leg ends at
-        # the first painted glyph it meets on its way to the nearest letter.
-        depth <- sum((text - attachment) * direction)
-        stem <- min(depth / 2, request$row$size / 25.4)
-        if (stem > clearance) {
-          bend <- attachment + direction * stem
-          nearest <- which.min((boxes$cx - bend[1L])^2 + (boxes$cy - bend[2L])^2)
-          delta <- c(boxes$cx[nearest], boxes$cy[nearest]) - bend
-          reach <- sqrt(sum(delta^2))
-          if (reach > clearance && sum(delta * direction) >= -clearance) {
-            leg <- list(x0 = bend[1L], y0 = bend[2L], x1 = bend[1L] + delta[1L],
-              y1 = bend[2L] + delta[2L])
-            first <- ggchord_first_glyph_contact(leg, boxes)
-            if (is.finite(first)) {
-              edge <- bend + delta * max(0, first - clearance / reach)
-              return(data.frame(x0 = c(attachment[1L], bend[1L]),
-                y0 = c(attachment[2L], bend[2L]), x1 = c(bend[1L], edge[1L]),
-                y1 = c(bend[2L], edge[2L])))
-            }
-          }
-        }
-      }
-    }
+    painted <- if (NROW(glyphs)) nzchar(trimws(glyphs$text)) else rep(TRUE, nrow(boxes))
+    padding <- boxes$.route_padding %||% 0
+    stem <- if (isTRUE(candidate$inner_elbow))
+      min(sum((text - attachment) * direction) / 2, request$row$size / 25.4) else 0
+    end <- .Call(c_inner_glyph_route, as.double(attachment), as.double(direction),
+      as.double(stem), as.double(boxes$cx), as.double(boxes$cy),
+      cos(boxes$angle), sin(boxes$angle), pmax(0, boxes$ow - 2 * padding) / 2,
+      pmax(0, boxes$oh - 2 * padding) / 2, painted)
+    if (length(end) == 2L)
+      return(ggchord_coordinate_frame(list(x0 = attachment[1L], y0 = attachment[2L],
+        x1 = end[1L], y1 = end[2L])))
+    if (length(end) == 4L)
+      return(data.frame(x0 = c(attachment[1L], end[1L]),
+        y0 = c(attachment[2L], end[2L]), x1 = c(end[1L], end[3L]),
+        y1 = c(end[2L], end[4L])))
   }
   departure <- candidate$departure
   if (request$leader == "auto" && candidate$region == "outside" &&
@@ -1729,18 +1708,9 @@ ggchord_label_leader_route <- function(request, candidate, resources,
     request$leader == "elbow" || (request$leader == "auto" && candidate$arrangement == "columns"))
 }
 
-# Candidate scores and the final drawing use exactly the same line coordinates.
-# Materialise the wide drawable label rows only after a position is selected.
-ggchord_label_leader_geometry <- function(request, candidate, layout, resources, physical = FALSE) {
-  row <- candidate$row
-  metrics <- resources$metrics
+ggchord_label_leader_attachment <- function(request, candidate, layout, resources, text) {
   display <- request$display
   attachment <- display
-  text <- c(row$x, row$y) / metrics
-  if (request$leader == "none" || request$center || candidate$contained ||
-      (request$leader == "auto" && candidate$region == "fixed") ||
-      sum((text - display)^2) < 1e-12)
-    return(if (physical) data.frame() else list(line = NULL, attachment = rep(NA_real_, 2L)))
   if (!is.null(request$outer_cut_attachment) && candidate$region == "outside") {
     attachment <- request$outer_cut_attachment
   } else if (!is.null(request$collective)) {
@@ -1767,23 +1737,44 @@ ggchord_label_leader_geometry <- function(request, candidate, layout, resources,
       if (!is.null(cache)) cache[[side]] <- attachment
     }
   }
-  line <- ggchord_label_leader_route(request, candidate, resources, attachment)
-  if (!NROW(line)) return(if (physical) data.frame() else list(line = NULL, attachment = attachment * metrics))
+  attachment
+}
+
+# Apply exactly the same visible-leg test and device coordinate rounding
+# to a single evaluated route or one from a batch of inner trials.
+ggchord_label_route_coordinates <- function(line, metrics, physical = FALSE) {
+  if (!NROW(line)) return(data.frame())
   visible <- (line$x1 - line$x0)^2 + (line$y1 - line$y0)^2 > 1e-12
   if (!isTRUE(all(visible))) line <- line[visible, , drop = FALSE]
-  if (!nrow(line)) return(if (physical) data.frame() else list(line = NULL, attachment = attachment * metrics))
+  if (!nrow(line)) return(data.frame())
   x <- line$x0 * metrics[1L]; y <- line$y0 * metrics[2L]
   xend <- line$x1 * metrics[1L]; yend <- line$y1 * metrics[2L]
   if (physical) {
-    # Keep the same device-coordinate round trip as the final drawable
-    # geometry, without assembling and immediately unpacking that table.
     valid <- is.finite(x) & is.finite(y) & is.finite(xend) & is.finite(yend)
     return(ggchord_coordinate_frame(list(x0 = unname(x[valid]) / metrics[1L],
       y0 = unname(y[valid]) / metrics[2L], x1 = unname(xend[valid]) / metrics[1L],
       y1 = unname(yend[valid]) / metrics[2L])))
   }
-  native <- ggchord_coordinate_frame(list(x = x, y = y, xend = xend, yend = yend))
-  list(line = native, attachment = attachment * metrics)
+  ggchord_coordinate_frame(list(x = x, y = y, xend = xend, yend = yend))
+}
+
+# Candidate scores and the final drawing use exactly the same line coordinates.
+# Materialise the wide drawable label rows only after a position is selected.
+ggchord_label_leader_geometry <- function(request, candidate, layout, resources, physical = FALSE) {
+  row <- candidate$row
+  metrics <- resources$metrics
+  display <- request$display
+  attachment <- display
+  text <- c(row$x, row$y) / metrics
+  if (request$leader == "none" || request$center || candidate$contained ||
+      (request$leader == "auto" && candidate$region == "fixed") ||
+      sum((text - display)^2) < 1e-12)
+    return(if (physical) data.frame() else list(line = NULL, attachment = rep(NA_real_, 2L)))
+  attachment <- ggchord_label_leader_attachment(request, candidate, layout, resources, text)
+  line <- ggchord_label_leader_route(request, candidate, resources, attachment)
+  line <- ggchord_label_route_coordinates(line, metrics, physical)
+  if (physical) return(line)
+  list(line = if (NROW(line)) line else NULL, attachment = attachment * metrics)
 }
 
 ggchord_label_resolved_geometry <- function(request, candidate, layout, resources) {

@@ -45,6 +45,12 @@
   deduplication, retaining the first qualifying representative in rank order
   and the direct scan for dense groups with few survivors.
 
+- Batch complete arc glyph projection, self-overlap checks and conservative
+  clearance certification for joint trials. Use native normal-stem and elbow
+  clipping and native leader contact tests, and reuse the previous static pose
+  pool within each physical body plan while rechecking moving obstacles.
+  Evaluate the same perimeter shoulder candidates in a single numeric batch.
+
 ## Universal plotting capabilities (G01, G02, G03, G04, G05, G06, G08, G10)
 
 - **Layer-element geometric anchoring (`G05`)**: added `layer`, `layer2`,

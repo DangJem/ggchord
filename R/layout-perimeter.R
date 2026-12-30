@@ -910,7 +910,12 @@ ggchord_contour_clear_shoulders <- function(tasks, clearance, shoulder) {
       if (!length(eligible)) next
       trial <- row[rep(1L, length(eligible)), , drop = FALSE]
       trial$route_x <- xx[eligible]; trial$route_y <- yy[eligible]
-      costs <- vapply(seq_len(nrow(trial)), function(j) sum(score(trial[j, ], others)), numeric(1))
+      # The score for each trial is a sum over the same neighbour order.
+      # Evaluate the complete small grid together, retaining that order.
+      fields <- c("root_x", "root_y", "route_x", "route_y", "edge_x", "edge_y")
+      a <- lapply(trial[fields], rep, each = nrow(others))
+      b <- lapply(others[fields], rep, times = nrow(trial))
+      costs <- colSums(matrix(score(a, b), nrow = nrow(others)))
       for (j in order(costs)) {
         if (costs[j] >= cost - 1e-6) break
         choice <- trial[j, , drop = FALSE]

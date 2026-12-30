@@ -309,6 +309,13 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
     others <- choices[other_indices]
     occupied <- ggchord_label_occupied_choices(choices, requests, other_indices)
     trial_obstacles <- ggchord_rbind_fill(list(occupied, resources$static_boxes))
+    obstacle_fields <- c("xmin", "xmax", "ymin", "ymax")
+    fixed_bounds <- resources$polygon_bounds[obstacle_fields]
+    text_bounds <- trial_obstacles[obstacle_fields]
+    lines <- resources$backbones
+    line_bounds <- ggchord_leader_segment_bounds(lines)
+    obstacle_bounds <- as.double(as.matrix(ggchord_rbind_fill(list(
+      fixed_bounds, text_bounds, list2DF(line_bounds)))))
     paint <- ggchord_label_route_boxes(occupied)
     clearance <- if (clear_corridor) .08 * mm else 0
     if (clear_corridor) paint <- ggchord_expand_route_ink(paint, clearance)
@@ -409,7 +416,25 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         padding[j] / 2, cache, trial_obstacles, body)
       x <- x[available]
       y <- y[available]
+      batch <- ggchord_arc_slot_batch(x, y, r, variant, frame, metrics,
+        padding[j] / 2, cache, resources, obstacle_bounds)
+      routes <- ggchord_arc_slot_routes(batch, x, y, r, layout, resources,
+        bends, cache$lines[[variant$label]], padding[j] / 2)
       at <- seq_along(x)
+      keys <- sprintf("%a/%a", x, y)
+      previous_pose <- NULL
+      pose_index <- rep(NA_integer_, length(x))
+      prepared <- vector("list", length(x))
+      if (!is.null(r$attachments)) {
+        pose_request <- r
+        pose_request$attachments <- pose_request$regions <- NULL
+        pose_signature <- list(pose_request, frame, variant, bends, padding[j], metrics,
+          resources[c("polygons", "polygon_bounds", "static_boxes", "backbones",
+            "xlim", "ylim", "canvas", "center_circle")])
+        previous_pose <- r$attachments$inner_pose_pool
+        if (!is.null(previous_pose) && identical(pose_signature, previous_pose$signature))
+          pose_index <- match(keys, previous_pose$keys)
+      }
       geometry_index <- NULL
       if (!is.null(reuse)) {
         id <- r$row$request_id
@@ -419,7 +444,6 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         fixed_request$attachments <- fixed_request$inner_corridor <- NULL
         signature <- list(fixed_request, frame, variant, bends, same_pitch, crossing_cost,
           original$fit, original$region, original$rejected, resources$polygons[own])
-        keys <- sprintf("%a/%a", x, y)
         memo <- prior$words[[id]]
         if (!is.null(memo) && identical(signature, memo$signature) &&
             identical(prior$scene$fixed$metrics, scene$fixed$metrics)) {
@@ -435,31 +459,39 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         if (length(reused)) {
           scope[reused, ] <- memo$scope[index[reused], , drop = FALSE]
           proposals[reused] <- memo$options[index[reused]]
-          for (k in reused) if (!is.null(proposals[[k]]))
+          for (k in reused) if (!is.null(proposals[[k]])) {
             proposals[[k]]$track <- ggchord_inner_callout_track(
               proposals[[k]]$radius, shared, track_step)
+            prepared[k] <- list(proposals[[k]]$candidate)
+          }
         }
         at <- which(is.na(index))
         reuse$inner_reused <- (reuse$inner_reused %||% 0L) + length(reused)
         reuse$inner_evaluated <- (reuse$inner_evaluated %||% 0L) + length(at)
       }
       fresh <- lapply(at, function(k) {
-        candidate <- NULL
-        if (!is.null(geometry_index) && !is.na(geometry_index[k]))
+        candidate <- if (!is.na(pose_index[k])) previous_pose$candidates[[pose_index[k]]]
+        same_pose <- !is.null(candidate)
+        if (is.null(candidate) && !is.null(geometry_index) && !is.na(geometry_index[k]))
           candidate <- memo$options[[geometry_index[k]]]$candidate
         if (is.null(candidate)) {
           slot <- list(x = x[k], y = y[k], just = .5, vjust = .5)
           candidate <- ggchord_label_candidate(r, slot, "tangent", "arc", r$row$fontface,
-            metrics, variant, c(0, 0), padding[j] / 2, cache)
+            metrics, variant, c(0, 0), padding[j] / 2, cache,
+            arc_geometry = ggchord_arc_slot_geometry(batch, k))
         }
         if (!NROW(candidate$box)) return(NULL)
         if (!is.null(reuse)) {
-          corners <- ggchord_boxes_corners(candidate$box)
-          scope[k, ] <<- c(min(candidate$box$xmin, corners[,1L]), max(candidate$box$xmax, corners[,1L]),
-            min(candidate$box$ymin, corners[,2L]), max(candidate$box$ymax, corners[,2L]))
+          extent <- ggchord_box_corner_extents(candidate$box)
+          scope[k, ] <<- c(min(candidate$box$xmin, extent$xmin), max(candidate$box$xmax, extent$xmax),
+            min(candidate$box$ymin, extent$ymin), max(candidate$box$ymax, extent$ymax))
         }
-        if (!is.null(ggchord_label_hard_failure(r, candidate$box, "inside", frame, resources)) ||
-            ggchord_boxes_overlap_any(candidate$box, occupied)) return(NULL)
+        if (!isTRUE(batch$certified[k])) {
+          if (!same_pose &&
+              !is.null(ggchord_label_hard_failure(r, candidate$box, "inside", frame, resources)))
+            return(NULL)
+          if (ggchord_boxes_overlap_any(candidate$box, occupied)) return(NULL)
+        }
         candidate$region <- "inside"; candidate$arrangement <- "local"
         candidate$contained <- FALSE; candidate$fit <- if (original$region == "inside") original$fit else "none"
         candidate$conflicts <- character()
@@ -468,19 +500,23 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         # A retained geometry has the same attachment and physical route:
         # its signature includes the owner polygons, request, and variant.
         # Recheck the route against the current obstacles below.
-        route <- candidate$route %||%
+        route <- candidate$route %||% ggchord_arc_slot_route(routes, k, metrics) %||%
           ggchord_label_leader_geometry(r, candidate, layout, resources, physical = TRUE)
         if (!is.null(reuse) && NROW(route)) scope[k, ] <<- c(
           min(scope[k, 1L], route$x0, route$x1), max(scope[k, 2L], route$x0, route$x1),
           min(scope[k, 3L], route$y0, route$y1), max(scope[k, 4L], route$y0, route$y1))
         radial_stem <- if (NROW(route) == 2L) ggchord_inward_stem(route, r$normal) else
           NROW(route) == 1L && ggchord_label_leader_lateral(route, r$normal) <= .01 * mm
-        if (!radial_stem ||
-            ggchord_inner_leaders_cross(route, leaders) ||
-            (NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets))) return(NULL)
+        if (!radial_stem) return(NULL)
         candidate$route <- route
+        if (!is.null(r$attachments)) prepared[k] <<- list(candidate)
+        if (ggchord_inner_leaders_cross(route, leaders) ||
+            (NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets))) return(NULL)
         describe(candidate, score_route = TRUE)
       })
+      if (!is.null(r$attachments))
+        r$attachments$inner_pose_pool <- list(signature = pose_signature,
+          keys = keys, candidates = prepared)
       if (is.null(reuse)) proposals <- fresh else {
         proposals[at] <- fresh
         saved[[id]] <- list(keys = keys, signature = signature, corridor = r$inner_corridor,

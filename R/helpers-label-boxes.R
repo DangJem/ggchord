@@ -502,6 +502,134 @@ ggchord_arc_trial_slots <- function(x, y, request, variant, frame, scale,
   slots[!blocked]
 }
 
+# Project all remaining slots of a measured single-line word together.
+# The exact candidate evaluator still handles self-overlap, and any slot
+# whose hard constraints cannot be certified here.
+ggchord_arc_slot_batch <- function(x, y, request, variant, frame, metrics,
+    padding, cache, resources, obstacles) {
+  measured <- cache$lines[[variant$label]]
+  if (is.null(measured) || !length(measured$along) || length(x) < 12L ||
+      !identical(class(request$row), "data.frame") ||
+      grepl("\n", variant$label, fixed = TRUE)) return(NULL)
+  n <- length(x)
+  ng <- length(measured$along)
+  if (as.double(n) * ng > 2e5) return(NULL)
+  radius <- sqrt(x^2 + y^2)
+  angle <- atan2(y, x)
+  orientation <- request$row$angle
+  if (is.na(orientation)) orientation <- ggchord_normalize_text_orientation(
+    angle * 180 / pi + 90, rep(.5, n))$angle
+  slot <- rep(seq_len(n), each = ng)
+  letter <- rep(seq_len(ng), n)
+  placement <- ggchord_arc_glyph_positions(radius[slot], angle[slot],
+    rep_len(orientation, n)[slot], measured$along[letter])
+  box <- ggchord_project_text_boxes(placement$x, placement$y, measured$width[letter],
+    measured$height[letter], placement$angle * pi / 180, .5, .5, 1, padding)
+  extent <- ggchord_box_corner_extents(box)
+  if (any(!is.finite(unlist(extent, use.names = FALSE)))) return(NULL)
+  # A tangent glyph's closest edge and farthest corner provide bounds
+  # valid for the whole word, even with unequal device scales.
+  half_height <- max(measured$height / 2 + padding)
+  half_width <- max(measured$width / 2 + padding)
+  nearest <- pmax(0, radius - half_height)
+  farthest <- sqrt((radius + half_height)^2 + half_width^2)
+  corridor <- request$inner_corridor
+  lower <- if (length(corridor)) corridor[1L] else 0
+  upper <- if (length(corridor)) min(frame$inner, corridor[2L]) else frame$inner
+  margin <- 1e-9 * max(1, upper, max(radius) * max(metrics))
+  radial <- nearest * min(metrics) >= lower + margin &
+    farthest * max(metrics) <= upper - margin
+  if (!request$center && resources$center_circle > 0)
+    radial <- radial & nearest >= resources$center_circle / 25.4 + margin
+  # Bounding rectangles encompass both the stored footprint and the
+  # exact rotated corners, including rounding differences.
+  bounds <- cbind(pmin(box$xmin, extent$xmin), pmax(box$xmax, extent$xmax),
+    pmin(box$ymin, extent$ymin), pmax(box$ymax, extent$ymax))
+  within <- box$xmin >= resources$xlim[1L] & box$xmax <= resources$xlim[2L] &
+    box$ymin >= resources$ylim[1L] & box$ymax <= resources$ylim[2L]
+  fits <- colSums(matrix(within, nrow = ng)) == ng &
+    2 * farthest <= min(resources$canvas)
+  certified <- radial & fits
+  if (any(certified) && length(obstacles)) certified <- certified &
+    .Call(c_arc_clear_bounds, as.double(bounds), obstacles, as.integer(ng))
+  # The ordinary self-overlap test uses the same nonadjacent glyph
+  # pairs. Evaluate it once for the whole pool when its size is modest.
+  visible <- which(measured$visible)
+  self_hit <- NULL
+  if (length(visible) <= 64L) {
+    i <- rep(visible, each = length(visible)); j <- rep(visible, length(visible))
+    keep <- j > i + 1L
+    i <- i[keep]; j <- j[keep]
+    if (as.double(length(i)) * n <= 5e5) {
+      self <- box
+      self$ow <- pmax(0, self$ow - 2 * padding)
+      self$oh <- pmax(0, self$oh - 2 * padding)
+      start <- (seq_len(n) - 1L) * ng
+      self_hit <- if (!length(i)) rep(FALSE, n) else
+        colSums(matrix(ggchord_box_pairs_overlap(self, self,
+          as.vector(outer(i, start, "+")), as.vector(outer(j, start, "+"))),
+          nrow = length(i))) > 0L
+    }
+  }
+  list(placement = placement, boxes = box, count = ng, certified = certified,
+    self_hit = self_hit)
+}
+
+ggchord_arc_slot_geometry <- function(batch, k) {
+  if (is.null(batch)) return(NULL)
+  rows <- (k - 1L) * batch$count + seq_len(batch$count)
+  list(placement = lapply(batch$placement, "[", rows),
+    boxes = list2DF(lapply(batch$boxes, "[", rows)),
+    self_hit = if (!is.null(batch$self_hit)) batch$self_hit[k])
+}
+
+# The attachment is constant on each side of a feature within one body
+# plan. Evaluate all candidate normal stems at once from the measured boxes.
+ggchord_arc_slot_routes <- function(batch, x, y, request, layout, resources,
+    bends, measured, padding) {
+  if (is.null(batch) || request$center || request$leader != "auto" ||
+      request$kind != "feature") return(NULL)
+  metrics <- resources$metrics
+  text_x <- x * metrics[1L] / metrics[1L]
+  text_y <- y * metrics[2L] / metrics[2L]
+  normal <- request$normal
+  display <- request$display
+  outward <- (text_x - display[1L]) * normal[1L] +
+    (text_y - display[2L]) * normal[2L] > 0
+  attachment <- matrix(0, nrow = 2L, ncol = length(x))
+  for (side in unique(outward)) {
+    at <- which(outward == side)
+    first <- at[1L]
+    anchor <- ggchord_label_leader_attachment(request, list(region = "inside"),
+      layout, resources, c(text_x[first], text_y[first]))
+    attachment[, at] <- anchor
+  }
+  depth <- (text_x - attachment[1L, ]) * normal[1L] +
+    (text_y - attachment[2L, ]) * normal[2L]
+  sign <- ifelse(depth < 0, -1, 1)
+  direction <- rbind(normal[1L] * sign, normal[2L] * sign)
+  stem <- if (bends) pmin(abs(depth) / 2, request$row$size / 25.4) else rep(0, length(x))
+  box <- batch$boxes
+  route <- .Call(c_inner_glyph_routes, as.double(attachment), as.double(direction),
+    as.double(stem), as.double(box$cx), as.double(box$cy), cos(box$angle),
+    sin(box$angle), pmax(0, box$ow - 2 * padding) / 2,
+    pmax(0, box$oh - 2 * padding) / 2, nzchar(trimws(measured$chars)))
+  near <- (text_x - display[1L])^2 + (text_y - display[2L])^2 < 1e-12
+  route[1L, near] <- 0
+  list(attachment = attachment, route = route)
+}
+
+ggchord_arc_slot_route <- function(routes, k, metrics) {
+  if (is.null(routes) || routes$route[1L, k] == 0) return(NULL)
+  end <- routes$route[-1L, k]
+  attachment <- routes$attachment[, k]
+  line <- if (routes$route[1L, k] == 2L) list2DF(list(
+    x0 = attachment[1L], y0 = attachment[2L], x1 = end[1L], y1 = end[2L])) else
+    list2DF(list(x0 = c(attachment[1L], end[1L]), y0 = c(attachment[2L], end[2L]),
+      x1 = c(end[1L], end[3L]), y1 = c(end[2L], end[4L])))
+  ggchord_label_route_coordinates(line, metrics, physical = TRUE)
+}
+
 # Lay one or more labels out glyph by glyph on the circle selected by their
 # text anchor. This is shared by collision detection, leader clipping and the
 # renderer so all three use the same curved baseline and local tangents.

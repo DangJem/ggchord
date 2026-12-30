@@ -1421,23 +1421,239 @@ static inline int c_seg_pierces_glyph(const double *seg, const double *g) {
   return (st < en - 1e-10) && (st < 1.0 - 1e-7) && (en > 1e-7);
 }
 
-/* Return the first exact open-interior intersection of one leader and
- * many glyph envelopes. The solver needs only the entry parameter. */
-SEXP c_first_glyph_contact(SEXP s_segment, SEXP s_cx, SEXP s_cy,
-    SEXP s_ca, SEXP s_sa, SEXP s_hw, SEXP s_hh) {
-  int n = LENGTH(s_cx);
-  if (LENGTH(s_segment) != 4 || LENGTH(s_cy) != n || LENGTH(s_ca) != n ||
-      LENGTH(s_sa) != n || LENGTH(s_hw) != n || LENGTH(s_hh) != n)
-    error("c_first_glyph_contact(): inconsistent geometry inputs");
-  const double *seg = REAL(s_segment), *cx = REAL(s_cx), *cy = REAL(s_cy);
-  const double *ca = REAL(s_ca), *sa = REAL(s_sa), *hw = REAL(s_hw), *hh = REAL(s_hh);
+/* Keep each product rounded separately, as in the vector R expressions
+ * that define the physical leader coordinates. */
+static inline double c_rounded_product(double a, double b) {
+  volatile double value = a * b;
+  return value;
+}
+
+static double c_first_painted_contact(const double *seg, int n,
+    const double *cx, const double *cy, const double *ca, const double *sa,
+    const double *hw, const double *hh, const int *painted) {
   double first = R_PosInf;
-  for (int i = 0; i < n; i++) {
+  for (int i = 0; i < n; i++) if (painted[i]) {
     double g[] = {cx[i], cy[i], ca[i], sa[i], hw[i], hh[i]};
     double st, en;
     if (c_seg_glyph_interval(seg, g, &st, &en) && st < first) first = st;
   }
-  return ScalarReal(first);
+  return first;
+}
+
+/* Normal stem and optional elbow of an interior callout. Return the two
+ * or four end coordinates; an empty result uses the ordinary route fallback. */
+static int c_inner_glyph_route_one(const double *attachment, const double *direction,
+    double stem, int n, const double *cx, const double *cy, const double *ca,
+    const double *sa, const double *hw, const double *hh, const int *painted, double *out) {
+  double clearance = .25 / 25.4;
+  double far = -1.0;
+  for (int i = 0; i < n; i++) if (painted[i]) {
+    for (int k = 0; k < 4; k++) {
+      double along = k < 2 ? -hw[i] : hw[i];
+      double across = (k == 0 || k == 3) ? -hh[i] : hh[i];
+      double x = cx[i] + c_rounded_product(along, ca[i]) -
+        c_rounded_product(across, sa[i]);
+      double y = cy[i] + c_rounded_product(along, sa[i]) +
+        c_rounded_product(across, ca[i]);
+      double dx = x - attachment[0], dy = y - attachment[1];
+      double d2 = c_rounded_product(dx, dx) + c_rounded_product(dy, dy);
+      if (d2 > far) far = d2;
+    }
+  }
+  if (far < 0) return 0;
+  double reach = sqrt(far) + clearance;
+  double ray[] = {attachment[0], attachment[1],
+    attachment[0] + c_rounded_product(direction[0], reach),
+    attachment[1] + c_rounded_product(direction[1], reach)};
+  double first = c_first_painted_contact(ray, n, cx, cy, ca, sa, hw, hh, painted);
+  if (R_FINITE(first)) {
+    double distance = fmax(0, c_rounded_product(first, reach) - clearance);
+    out[0] = attachment[0] + c_rounded_product(direction[0], distance);
+    out[1] = attachment[1] + c_rounded_product(direction[1], distance);
+    return 2;
+  }
+  if (stem <= clearance) return 0;
+  double bend[] = {attachment[0] + c_rounded_product(direction[0], stem),
+    attachment[1] + c_rounded_product(direction[1], stem)};
+  int nearest = -1;
+  double best = R_PosInf;
+  for (int i = 0; i < n; i++) if (painted[i]) {
+    double dx = cx[i] - bend[0], dy = cy[i] - bend[1];
+    double d2 = c_rounded_product(dx, dx) + c_rounded_product(dy, dy);
+    if (d2 < best) { best = d2; nearest = i; }
+  }
+  if (nearest < 0) return 0;
+  double dx = cx[nearest] - bend[0], dy = cy[nearest] - bend[1];
+  reach = sqrt(c_rounded_product(dx, dx) + c_rounded_product(dy, dy));
+  double forward = c_rounded_product(dx, direction[0]) +
+    c_rounded_product(dy, direction[1]);
+  if (reach <= clearance || forward < -clearance) return 0;
+  double leg[] = {bend[0], bend[1], bend[0] + dx, bend[1] + dy};
+  first = c_first_painted_contact(leg, n, cx, cy, ca, sa, hw, hh, painted);
+  if (!R_FINITE(first)) return 0;
+  double fraction = fmax(0, first - clearance / reach);
+  out[0] = bend[0];
+  out[1] = bend[1];
+  out[2] = bend[0] + c_rounded_product(dx, fraction);
+  out[3] = bend[1] + c_rounded_product(dy, fraction);
+  return 4;
+}
+
+SEXP c_inner_glyph_route(SEXP s_attachment, SEXP s_direction, SEXP s_stem,
+    SEXP s_cx, SEXP s_cy, SEXP s_ca, SEXP s_sa, SEXP s_hw, SEXP s_hh,
+    SEXP s_painted) {
+  int n = LENGTH(s_cx);
+  if (LENGTH(s_attachment) != 2 || LENGTH(s_direction) != 2 ||
+      LENGTH(s_cy) != n || LENGTH(s_ca) != n || LENGTH(s_sa) != n ||
+      LENGTH(s_hw) != n || LENGTH(s_hh) != n || LENGTH(s_painted) != n)
+    error("c_inner_glyph_route(): inconsistent geometry inputs");
+  const double *attachment = REAL(s_attachment), *direction = REAL(s_direction);
+  const double *cx = REAL(s_cx), *cy = REAL(s_cy), *ca = REAL(s_ca), *sa = REAL(s_sa);
+  const double *hw = REAL(s_hw), *hh = REAL(s_hh);
+  const int *painted = LOGICAL(s_painted);
+  double coords[4];
+  int count = c_inner_glyph_route_one(attachment, direction, asReal(s_stem), n,
+    cx, cy, ca, sa, hw, hh, painted, coords);
+  SEXP ans = PROTECT(allocVector(REALSXP, count));
+  for (int i = 0; i < count; i++) REAL(ans)[i] = coords[i];
+  UNPROTECT(1);
+  return ans;
+}
+
+/* All trial slots have the same measured glyph sequence. Generate their
+ * normal-stem and elbow routes in that order from packed physical boxes. */
+SEXP c_inner_glyph_routes(SEXP s_attachment, SEXP s_direction, SEXP s_stem,
+    SEXP s_cx, SEXP s_cy, SEXP s_ca, SEXP s_sa, SEXP s_hw, SEXP s_hh,
+    SEXP s_painted) {
+  int n = LENGTH(s_stem), ng = LENGTH(s_painted);
+  R_xlen_t total = (R_xlen_t)n * ng;
+  if (XLENGTH(s_attachment) != (R_xlen_t)2 * n ||
+      XLENGTH(s_direction) != (R_xlen_t)2 * n || XLENGTH(s_cx) != total ||
+      XLENGTH(s_cy) != total || XLENGTH(s_ca) != total || XLENGTH(s_sa) != total ||
+      XLENGTH(s_hw) != total || XLENGTH(s_hh) != total)
+    error("c_inner_glyph_routes(): inconsistent geometry inputs");
+  const double *attachment = REAL(s_attachment), *direction = REAL(s_direction);
+  const double *stem = REAL(s_stem), *cx = REAL(s_cx), *cy = REAL(s_cy);
+  const double *ca = REAL(s_ca), *sa = REAL(s_sa), *hw = REAL(s_hw), *hh = REAL(s_hh);
+  const int *painted = LOGICAL(s_painted);
+  SEXP ans = PROTECT(allocMatrix(REALSXP, 5, n));
+  for (int i = 0; i < n; i++) {
+    if ((i & 255) == 0) R_CheckUserInterrupt();
+    R_xlen_t k = (R_xlen_t)i * ng;
+    double *route = REAL(ans) + (R_xlen_t)i * 5;
+    for (int j = 1; j < 5; j++) route[j] = NA_REAL;
+    route[0] = c_inner_glyph_route_one(attachment + (R_xlen_t)i * 2,
+      direction + (R_xlen_t)i * 2, stem[i], ng, cx + k, cy + k, ca + k,
+      sa + k, hw + k, hh + k, painted, route + 1);
+  }
+  UNPROTECT(1);
+  return ans;
+}
+
+/* The R leader-crossing rule requires opposing orientation products.
+ * Its tolerance and exclusion of collinear overlap differ from contour
+ * contact, so keep those two predicates distinct. */
+static inline double c_orient_proper(double ax, double ay, double bx, double by,
+    double cx, double cy) {
+  return c_rounded_product(bx - ax, cy - ay) - c_rounded_product(by - ay, cx - ax);
+}
+
+SEXP c_inner_leaders_cross(SEXP s_a0x, SEXP s_a0y, SEXP s_a1x, SEXP s_a1y,
+    SEXP s_b0x, SEXP s_b0y, SEXP s_b1x, SEXP s_b1y) {
+  int na = LENGTH(s_a0x), nb = LENGTH(s_b0x);
+  if (LENGTH(s_a0y) != na || LENGTH(s_a1x) != na || LENGTH(s_a1y) != na ||
+      LENGTH(s_b0y) != nb || LENGTH(s_b1x) != nb || LENGTH(s_b1y) != nb)
+    error("c_inner_leaders_cross(): inconsistent route inputs");
+  const double *ax = REAL(s_a0x), *ay = REAL(s_a0y), *bx = REAL(s_a1x), *by = REAL(s_a1y);
+  const double *cx = REAL(s_b0x), *cy = REAL(s_b0y), *dx = REAL(s_b1x), *dy = REAL(s_b1y);
+  for (int i = 0; i < na; i++) {
+    if (!R_FINITE(ax[i]) || !R_FINITE(ay[i]) || !R_FINITE(bx[i]) || !R_FINITE(by[i]))
+      return ScalarLogical(NA_LOGICAL);
+    for (int j = 0; j < nb; j++) {
+      if (!R_FINITE(cx[j]) || !R_FINITE(cy[j]) || !R_FINITE(dx[j]) || !R_FINITE(dy[j]))
+        return ScalarLogical(NA_LOGICAL);
+      if (fmax(ax[i], bx[i]) < fmin(cx[j], dx[j]) ||
+          fmax(cx[j], dx[j]) < fmin(ax[i], bx[i]) ||
+          fmax(ay[i], by[i]) < fmin(cy[j], dy[j]) ||
+          fmax(cy[j], dy[j]) < fmin(ay[i], by[i])) continue;
+      double o1 = c_orient_proper(ax[i], ay[i], bx[i], by[i], cx[j], cy[j]);
+      double o2 = c_orient_proper(ax[i], ay[i], bx[i], by[i], dx[j], dy[j]);
+      if (!(o1 * o2 < -1e-10)) continue;
+      double o3 = c_orient_proper(cx[j], cy[j], dx[j], dy[j], ax[i], ay[i]);
+      double o4 = c_orient_proper(cx[j], cy[j], dx[j], dy[j], bx[i], by[i]);
+      if (o3 * o4 < -1e-10) return ScalarLogical(TRUE);
+    }
+  }
+  return ScalarLogical(FALSE);
+}
+
+/* Test whole route and glyph pools without creating temporary R pair
+ * tables. Bounds and trig values are the same measured arrays used by R. */
+SEXP c_inner_leader_hits(SEXP s_x0, SEXP s_y0, SEXP s_x1, SEXP s_y1,
+    SEXP s_cx, SEXP s_cy, SEXP s_geom, SEXP s_bounds) {
+  int nr = LENGTH(s_x0), ng = LENGTH(s_cx);
+  if (LENGTH(s_y0) != nr || LENGTH(s_x1) != nr || LENGTH(s_y1) != nr ||
+      LENGTH(s_cy) != ng || LENGTH(s_geom) != 9 || LENGTH(s_bounds) != 4)
+    error("c_inner_leader_hits(): inconsistent geometry inputs");
+  const double *x0 = REAL(s_x0), *y0 = REAL(s_y0), *x1 = REAL(s_x1), *y1 = REAL(s_y1);
+  const double *cx = REAL(s_cx), *cy = REAL(s_cy);
+  const double *ca = REAL(VECTOR_ELT(s_geom, 0)), *sa = REAL(VECTOR_ELT(s_geom, 1));
+  const double *hw = REAL(VECTOR_ELT(s_geom, 2)), *hh = REAL(VECTOR_ELT(s_geom, 3));
+  const double *bx0 = REAL(VECTOR_ELT(s_geom, 4)), *bx1 = REAL(VECTOR_ELT(s_geom, 5));
+  const double *by0 = REAL(VECTOR_ELT(s_geom, 6)), *by1 = REAL(VECTOR_ELT(s_geom, 7));
+  const int *valid = LOGICAL(VECTOR_ELT(s_geom, 8));
+  const double *xmin = REAL(VECTOR_ELT(s_bounds, 0)), *xmax = REAL(VECTOR_ELT(s_bounds, 1));
+  const double *ymin = REAL(VECTOR_ELT(s_bounds, 2)), *ymax = REAL(VECTOR_ELT(s_bounds, 3));
+  for (int i = 0; i < nr; i++) {
+    if (!R_FINITE(x0[i]) || !R_FINITE(y0[i]) || !R_FINITE(x1[i]) || !R_FINITE(y1[i]))
+      return ScalarLogical(NA_LOGICAL);
+    double seg[] = {x0[i], y0[i], x1[i], y1[i]};
+    for (int j = 0; j < ng; j++) {
+      if (!valid[j] || bx0[j] > xmax[i] + 1e-9 || bx1[j] < xmin[i] - 1e-9 ||
+          by0[j] > ymax[i] + 1e-9 || by1[j] < ymin[i] - 1e-9) continue;
+      double g[] = {cx[j], cy[j], ca[j], sa[j], hw[j], hh[j]};
+      double st, en;
+      if (c_seg_glyph_interval(seg, g, &st, &en) && st < 1 - 1e-7 && en > 1e-7)
+        return ScalarLogical(TRUE);
+    }
+  }
+  return ScalarLogical(FALSE);
+}
+
+/* Certify only words whose complete glyph envelopes are separated from
+ * every fixed or occupied bounding rectangle. Uncertain cases retain the
+ * normal exact polygon, glyph and leader checks. */
+SEXP c_arc_clear_bounds(SEXP s_boxes, SEXP s_obstacles, SEXP s_glyph_count) {
+  int glyphs = asInteger(s_glyph_count);
+  int nb = LENGTH(s_boxes) / 4, no = LENGTH(s_obstacles) / 4;
+  if (glyphs <= 0 || LENGTH(s_boxes) % 4 || LENGTH(s_obstacles) % 4 || nb % glyphs)
+    error("c_arc_clear_bounds(): inconsistent geometry inputs");
+  int n = nb / glyphs;
+  const double *boxes = REAL(s_boxes), *obs = REAL(s_obstacles);
+  SEXP ans = PROTECT(allocVector(LGLSXP, n));
+  int *clear = LOGICAL(ans);
+  for (int i = 0; i < n; i++) {
+    if ((i & 255) == 0) R_CheckUserInterrupt();
+    int start = i * glyphs, end = start + glyphs;
+    double word[] = {R_PosInf, R_NegInf, R_PosInf, R_NegInf};
+    clear[i] = 1;
+    for (int k = start; k < end; k++) {
+      word[0] = fmin(word[0], boxes[k]);
+      word[1] = fmax(word[1], boxes[k + nb]);
+      word[2] = fmin(word[2], boxes[k + 2 * nb]);
+      word[3] = fmax(word[3], boxes[k + 3 * nb]);
+    }
+    for (int j = 0; j < no && clear[i]; j++) {
+      double obstacle[] = {obs[j], obs[j + no], obs[j + 2 * no], obs[j + 3 * no]};
+      if (!c_bounds_overlap_tol(word, obstacle, 1e-7)) continue;
+      for (int k = start; k < end; k++) {
+        double box[] = {boxes[k], boxes[k + nb], boxes[k + 2 * nb], boxes[k + 3 * nb]};
+        if (c_bounds_overlap_tol(box, obstacle, 1e-7)) { clear[i] = 0; break; }
+      }
+    }
+  }
+  UNPROTECT(1);
+  return ans;
 }
 
 

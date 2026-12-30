@@ -14,7 +14,11 @@ extern SEXP c_box_pairs_overlap(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, 
 extern SEXP c_box_overlaps_feature(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                                    SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_boxes_overlap_features(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP c_first_glyph_contact(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_arc_clear_bounds(SEXP, SEXP, SEXP);
+extern SEXP c_inner_glyph_routes(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_inner_glyph_route(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_inner_leaders_cross(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_inner_leader_hits(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_contour_order_edges(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_arc_slots_body_hits(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_ribbon_mesh_rasterize(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
@@ -38,7 +42,11 @@ static const R_CallMethodDef CallEntries[] = {
   {"c_box_pairs_overlap",       (DL_FUNC) &c_box_pairs_overlap,       21},
   {"c_box_overlaps_feature",    (DL_FUNC) &c_box_overlaps_feature,    13},
   {"c_boxes_overlap_features",  (DL_FUNC) &c_boxes_overlap_features,   6},
-  {"c_first_glyph_contact",     (DL_FUNC) &c_first_glyph_contact,    7},
+  {"c_arc_clear_bounds",        (DL_FUNC) &c_arc_clear_bounds,       3},
+  {"c_inner_glyph_routes",      (DL_FUNC) &c_inner_glyph_routes,     10},
+  {"c_inner_glyph_route",       (DL_FUNC) &c_inner_glyph_route,      10},
+  {"c_inner_leaders_cross",     (DL_FUNC) &c_inner_leaders_cross,     8},
+  {"c_inner_leader_hits",       (DL_FUNC) &c_inner_leader_hits,       8},
   {"c_contour_order_edges",     (DL_FUNC) &c_contour_order_edges,    5},
   {"c_arc_slots_body_hits",      (DL_FUNC) &c_arc_slots_body_hits,     7},
   {"c_ribbon_mesh_rasterize",   (DL_FUNC) &c_ribbon_mesh_rasterize,   13},
