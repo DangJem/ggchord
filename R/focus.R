@@ -120,8 +120,11 @@ ggchord_focus_source <- function(seq_data) {
     value <- as.numeric(value)
     ifelse(is.finite(value), value, fallback)
   }
+  default_origin <- if ("seq_unit" %in% names(seq_data)) {
+    ifelse(as.character(seq_data$seq_unit) %in% ggchord_continuous_units, 0, 1)
+  } else rep(1, nrow(seq_data))
   origin <- number("source_origin", number(".source_origin",
-    number(".source_start", number(".focus_start", rep(1, nrow(seq_data))))))
+    number(".source_start", number(".focus_start", default_origin))))
   source_seq_id <- as.character(seq_data$source_seq_id %||% seq_data[[".source_seq_id"]] %||% seq_data$seq_id)
   source_length <- number("source_length", number(".source_length", if (".focus_start" %in% names(seq_data)) {
     rep(NA_real_, nrow(seq_data))

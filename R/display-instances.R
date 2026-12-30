@@ -97,8 +97,10 @@ ggchord_window_feature_parts <- function(source, lo, hi, circular_length) {
 
 ggchord_instance_expand <- function(input, instances, reference = FALSE, location = NULL,
                                       check_window = TRUE, label_boundary = NULL,
-                                      circular_lengths = NULL, feature = FALSE) {
+                                      circular_lengths = NULL, feature = FALSE,
+                                      continuous = FALSE) {
   if (is.null(input)) return(list(data = NULL, rows = integer()))
+  origin_shift <- if (isTRUE(continuous)) 0 else 1L
   ggchord_require_columns(input, "seq_id", "display instances")
   point <- isTRUE(location %in% c("site", "cut"))
   if (point && !is.null(input$.site_edge)) label_boundary <- input$.site_edge
@@ -169,10 +171,10 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
       boundary <- field %in% c("xmin", "xmax", "cut_top", "cut_bottom")
       out[[paste0(".window_source_", field)]] <- out[[field]]
       if (field %in% c("cut_top", "cut_bottom")) {
-        observed <- out[[field]] >= from - 1 & out[[field]] <= to
-        out[[field]] <- ifelse(observed, out[[field]] - from + 1, NA_real_)
+        observed <- out[[field]] >= from - origin_shift & out[[field]] <= to
+        out[[field]] <- ifelse(observed, out[[field]] - from + origin_shift, NA_real_)
       } else {
-        out[[field]] <- pmax(from - boundary, pmin(to, out[[field]])) - from + 1
+        out[[field]] <- pmax(from - if (isTRUE(continuous)) 0 else boundary, pmin(to, out[[field]])) - from + origin_shift
       }
     }
     if (feature && interval) {
@@ -190,7 +192,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
       out$.window_source_cut_status <- out$cut_status
       out$cut_status <- ggchord_annotation_cut_status(out)
     }
-    if (reference && "length" %in% names(out)) out$length <- as.numeric(to - from + 1L)
+    if (reference && "length" %in% names(out)) out$length <- as.numeric(to - from + origin_shift)
     nested <- c("segments", ".feature_runs", ".feature_boundaries", "cleavage_arrows")
     if (check_window && !point && nrow(out) && any(nested %in% names(out))) {
       parts <- lapply(seq_len(nrow(out)), function(i) {
@@ -206,8 +208,9 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
 }
 
 ggchord_route_instances <- function(input, instances, between, layer_id, mirrored = FALSE,
-    source_rows = seq_len(nrow(input)), exact_windows = FALSE) {
+    source_rows = seq_len(nrow(input)), exact_windows = FALSE, continuous = FALSE) {
   if (is.null(input)) return(list(data = NULL, report = data.frame()))
+  origin_shift <- if (isTRUE(continuous)) 0 else 1L
   ggchord_require_columns(input, c("seq_id", "seq_id2"), "instance routing")
   parent <- instances$source_instance_id %||% instances$instance_id
   if (!is.null(between)) {
@@ -290,7 +293,7 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
             out[[source_field]] <- rep(ggchord_typed_na(input[[field]]), nrow(out))
           }
           out[[source_field]][i] <- input[[field]][i]
-          out[[field]][i] <- pmax(from, pmin(to, input[[field]][i])) - from + 1
+          out[[field]][i] <- pmax(from, pmin(to, input[[field]][i])) - from + origin_shift
         }
       }
     }
@@ -512,12 +515,14 @@ ggchord_prepare_instances <- function(plot, seqs) {
   if (isTRUE(plot$ggchord$instances_prepared)) return(plot)
   arrangement <- plot$ggchord$sequence_layout
   windows <- arrangement$windows
+  is_cont <- ggchord_is_continuous_unit(ggchord_sequence_unit(seqs, "layout_sequences(windows)"))
+  win_offset <- if (is_cont) 0 else 1L
   order <- arrangement$order %||% seqs$seq_id
   configured <- !is.null(arrangement$ring_ids) || any(vapply(plot$layers, function(l) !is.null(l$ggchord_params$between), logical(1)))
   mirrored <- isTRUE(plot$coordinates$ggchord_sankey)
   if (is.null(windows) && !mirrored && !configured) {
     plot$ggchord$instance_table <- data.frame(instance_id = order, seq_id = order,
-      declared_order = seq_along(order), window_start = 1,
+      declared_order = seq_along(order), window_start = win_offset,
       window_end = seqs$length[match(order, seqs$seq_id)])
     if (!is.null(arrangement$groups))
       plot$ggchord$instance_table$seq_group_id <- arrangement$groups$seq_group_id
@@ -551,12 +556,21 @@ ggchord_prepare_instances <- function(plot, seqs) {
   virtual$.source_origin <- provenance$origin
   virtual$.source_length <- provenance$length
   if (!is.null(windows)) {
+    if (!is_cont) {
+      for (key in c("start", "end")) {
+        x <- windows[[key]]
+        if (any(x < 1 | x != trunc(x)))
+          ggchord_stop("windows ", key, " must contain positive integer source positions")
+      }
+    } else if (any(windows$start >= windows$end)) {
+      ggchord_stop("windows start must be strictly less than end on continuous coordinates")
+    }
     at <- rep(seq_len(nrow(windows)), if (mirrored) 2L else 1L)
     instances$window_start <- windows$start[at]
     instances$window_end <- windows$end[at]
     if (!is.null(windows$ring_id)) instances$ring_id <- windows$ring_id[at]
-    virtual$.source_origin <- provenance$origin + instances$window_start - 1L
-    virtual$length <- as.numeric(instances$window_end - instances$window_start + 1L)
+    virtual$.source_origin <- provenance$origin + instances$window_start - win_offset
+    virtual$length <- as.numeric(instances$window_end - instances$window_start + win_offset)
     for (field in setdiff(names(windows), c("instance_id", "seq_id", "start", "end", "orientation", "ring_id", "row_id")))
       virtual[[field]] <- windows[[field]][at]
   }
@@ -601,7 +615,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
         }
       }
       routed <- ggchord_route_instances(input, instances, p$between, layer$ggchord_layer_id,
-        mirrored, input_rows, exact_windows = !is.null(derivation))
+        mirrored, input_rows, exact_windows = !is.null(derivation), continuous = is_cont)
       if (!is.null(derivation) && NROW(routed$omissions))
         omissions[[length(omissions) + 1L]] <- routed$omissions
       input <- routed$data
@@ -642,7 +656,8 @@ ggchord_prepare_instances <- function(plot, seqs) {
         check_window = !follow_target, label_boundary = label_boundary,
         feature = type == "gene",
         circular_lengths = if (isTRUE(plot$coordinates$ggchord_circular))
-          setNames(seqs$length, seqs$seq_id))
+          setNames(seqs$length, seqs$seq_id),
+        continuous = is_cont)
       if (type == "seq_break" && "window_start" %in% names(instances) && nrow(expanded$data)) {
         window <- instances[match(expanded$data$seq_id, instances$key), , drop = FALSE]
         flags <- ggchord_seq_break_flags(input)

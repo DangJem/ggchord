@@ -72,8 +72,8 @@ layout_sequences <- function(order = NULL, orientation = 1, length_mode = "propo
       ggchord_stop("windows must identify a source reference for every instance")
     for (key in c("start", "end")) {
       x <- windows[[key]]
-      if (!is.numeric(x) || any(!is.finite(x) | x < 1 | x != trunc(x)))
-        ggchord_stop("windows ", key, " must contain positive source positions")
+      if (!is.numeric(x) || any(!is.finite(x) | x < 0))
+        ggchord_stop("windows ", key, " must contain non-negative finite source positions")
     }
     if (any(windows$start > windows$end)) ggchord_stop("windows start must not exceed end")
     if (!is.null(windows$ring_id) && (!is.character(windows$ring_id) ||

@@ -39,6 +39,8 @@ ggchord_continuous_units <- c("cM", "continuous")
 ggchord_valid_units <- c(ggchord_discrete_units, ggchord_continuous_units)
 
 ggchord_is_continuous_unit <- function(unit) {
+  if (is.character(unit) && length(unit) == 1L)
+    return(!is.na(unit) && (unit == "cM" || unit == "continuous"))
   length(unit) > 0L && all(!is.na(unit) & as.character(unit) %in% ggchord_continuous_units)
 }
 

@@ -315,7 +315,8 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
       axis_layout <- plot$ggchord$dotplot_layout
       ids <- axis_layout[[paste0(axis, "_order")]] %||% ids
     }
-    windows <- data.frame(seq_id = ids, instance_id = ids, start = 1,
+    is_cont_ref <- ggchord_is_continuous_unit(seqs$seq_unit)
+    windows <- data.frame(seq_id = ids, instance_id = ids, start = if (is_cont_ref) 0 else 1,
       end = seqs$length[match(ids, seqs$seq_id)])
   }
   if (isTRUE(plot$coordinates$ggchord_sankey)) {
@@ -344,11 +345,12 @@ ggchord_query_match <- function(reference, space, input) {
     coordinates <- if (from_source) reference$source_position else reference$pos
     return(reference[which(id == accession & coordinates == position), , drop = FALSE])
   }
-  local <- if (from_source) position - reference$source_origin + 1 else rep(position, nrow(reference))
+  shift <- ifelse(as.character(reference$seq_unit) %in% ggchord_continuous_units, 0, 1)
+  local <- if (from_source) position - reference$source_origin + shift else rep(position, nrow(reference))
   keep <- which(id == accession & local >= reference$local_start & local <= reference$local_end)
   out <- reference[keep, , drop = FALSE]
   out$pos <- local[keep]
-  out$source_position <- out$pos + out$source_origin - 1
+  out$source_position <- out$pos + out$source_origin - shift[keep]
   out
 }
 
@@ -480,10 +482,11 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           }
           position <- ggchord_query_inverse(point, limits, samples, project, along)
           if (!is.finite(position)) return(NULL)
-          candidate$pos <- candidate$local_start + position - if (is_cont) 0 else 1
-          candidate$source_position <- candidate$source_origin + candidate$pos - 1
+          origin_shift <- if (is_cont) 0 else 1
+          candidate$pos <- candidate$local_start + position - origin_shift
+          candidate$source_position <- candidate$source_origin + candidate$pos - origin_shift
         }
-        xy <- project(candidate$pos - candidate$local_start + 1)
+        xy <- project(candidate$pos - candidate$local_start + if (is_cont) 0 else 1)
       }
       if (any(!is.finite(xy) | xy < -1e-10 | xy > 1 + 1e-10)) return(NULL)
       candidate$x <- if (identical(axis, "y")) NA_real_ else xy[1L]
