@@ -259,6 +259,7 @@ SEXP c_iupac_scan_all(SEXP s_search, SEXP s_motifs, SEXP s_max_start) {
  *    which crashes with TRE regcomp OOM on 10kb+ sequences.
  *    Returns integer vector of length 6: c(distance, ins, del, sub, first, last)
  *    with 1-based inclusive target offsets [first, last].
+ *    The endpoint variant also retains these six values for each target end.
  * ========================================================================= */
 
 typedef struct {
@@ -269,36 +270,8 @@ typedef struct {
   int start; /* 0-based target start index */
 } DpCell;
 
-SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
-  SEXP ans = PROTECT(allocVector(INTSXP, 6));
-  int *out = INTEGER(ans);
-  if (!isString(s_ref) || LENGTH(s_ref) < 1 || STRING_ELT(s_ref, 0) == NA_STRING ||
-      !isString(s_tar) || LENGTH(s_tar) < 1 || STRING_ELT(s_tar, 0) == NA_STRING) {
-    for (int k = 0; k < 6; k++) out[k] = NA_INTEGER;
-    UNPROTECT(1);
-    return ans;
-  }
-  const char *ref = CHAR(STRING_ELT(s_ref, 0));
-  const char *tar = CHAR(STRING_ELT(s_tar, 0));
-  size_t nr_sz = strlen(ref);
-  size_t nt_sz = strlen(tar);
-  if (nr_sz > (size_t)(INT_MAX - 1) || nt_sz > (size_t)(INT_MAX - 1)) {
-    Rf_error("c_semi_global_adist(): input exceeds INT_MAX length");
-  }
-  int nr = (int)nr_sz;
-  int nt = (int)nt_sz;
-
-  if (nr == 0) {
-    out[0] = 0; out[1] = 0; out[2] = 0; out[3] = 0; out[4] = 1; out[5] = 0;
-    UNPROTECT(1);
-    return ans;
-  }
-  if (nt == 0) {
-    out[0] = nr; out[1] = 0; out[2] = nr; out[3] = 0; out[4] = 1; out[5] = 0;
-    UNPROTECT(1);
-    return ans;
-  }
-
+static void c_semi_global_adist_compute(const char *ref, const char *tar,
+    int nr, int nt, int *out, int *ends) {
   DpCell *prev = (DpCell *)R_alloc((size_t)(nr + 1), sizeof(DpCell));
   DpCell *curr = (DpCell *)R_alloc((size_t)(nr + 1), sizeof(DpCell));
 
@@ -354,6 +327,16 @@ SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
       }
     }
 
+    if (ends) {
+      R_xlen_t row = j - 1;
+      ends[row] = curr[nr].cost;
+      ends[row + (R_xlen_t)nt] = curr[nr].ins;
+      ends[row + (R_xlen_t)nt * 2] = curr[nr].del;
+      ends[row + (R_xlen_t)nt * 3] = curr[nr].sub;
+      ends[row + (R_xlen_t)nt * 4] = curr[nr].start + 1;
+      ends[row + (R_xlen_t)nt * 5] = j;
+    }
+
     int cand_indel = curr[nr].ins + curr[nr].del;
     int best_indel = best.ins + best.del;
     int cand_span = j - curr[nr].start;
@@ -374,9 +357,62 @@ SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
   out[3] = best.sub;
   out[4] = best.start + 1; /* 1-based inclusive first */
   out[5] = best_end;       /* 1-based inclusive last */
+}
 
-  UNPROTECT(1);
-  return ans;
+static SEXP c_semi_global_adist_impl(SEXP s_ref, SEXP s_tar, int collect_ends) {
+  SEXP ans = PROTECT(allocVector(INTSXP, 6));
+  int *out = INTEGER(ans);
+  if (!isString(s_ref) || LENGTH(s_ref) < 1 || STRING_ELT(s_ref, 0) == NA_STRING ||
+      !isString(s_tar) || LENGTH(s_tar) < 1 || STRING_ELT(s_tar, 0) == NA_STRING) {
+    for (int k = 0; k < 6; k++) out[k] = NA_INTEGER;
+    if (collect_ends) {
+      SEXP result = PROTECT(allocVector(VECSXP, 2));
+      SEXP endpoints = PROTECT(allocMatrix(INTSXP, 0, 6));
+      SET_VECTOR_ELT(result, 0, ans);
+      SET_VECTOR_ELT(result, 1, endpoints);
+      UNPROTECT(3);
+      return result;
+    }
+    UNPROTECT(1);
+    return ans;
+  }
+  const char *ref = CHAR(STRING_ELT(s_ref, 0));
+  const char *tar = CHAR(STRING_ELT(s_tar, 0));
+  size_t nr_sz = strlen(ref);
+  size_t nt_sz = strlen(tar);
+  if (nr_sz > (size_t)(INT_MAX - 1) || nt_sz > (size_t)(INT_MAX - 1)) {
+    Rf_error("c_semi_global_adist(): input exceeds INT_MAX length");
+  }
+  int nr = (int)nr_sz;
+  int nt = (int)nt_sz;
+
+  if (!collect_ends) {
+    if (nr == 0 || nt == 0) {
+      out[0] = nr; out[1] = 0; out[2] = nr; out[3] = 0; out[4] = 1; out[5] = 0;
+      UNPROTECT(1);
+      return ans;
+    }
+    c_semi_global_adist_compute(ref, tar, nr, nt, out, NULL);
+    UNPROTECT(1);
+    return ans;
+  }
+
+  SEXP endpoints = PROTECT(allocMatrix(INTSXP, nt, 6));
+  c_semi_global_adist_compute(ref, tar, nr, nt, out, INTEGER(endpoints));
+  SEXP result = PROTECT(allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(result, 0, ans);
+  SET_VECTOR_ELT(result, 1, endpoints);
+  UNPROTECT(3);
+  return result;
+}
+
+SEXP c_semi_global_adist(SEXP s_ref, SEXP s_tar) {
+  return c_semi_global_adist_impl(s_ref, s_tar, 0);
+}
+
+/* Keep the best minimum-edit path at each target end for disjoint-copy recovery. */
+SEXP c_semi_global_adist_ends(SEXP s_ref, SEXP s_tar) {
+  return c_semi_global_adist_impl(s_ref, s_tar, 1);
 }
 
 /* =========================================================================

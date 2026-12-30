@@ -54,8 +54,12 @@ database). For restriction-site records use \code{\link[=find_restriction_sites]
 confidence label is a deterministic heuristic. Protein matches are
 reported within an individual reading frame. Exact protein hits and
 qualifying approximate copies in disjoint genomic intervals can be
-reported together. Spliced, alternative-start
-and origin-crossing protein matches are outside this search.
+reported together. When repetitive sequences produce shifted overlapping
+matches of the same feature, \code{resolve = "best"} retains a larger set of
+independent qualifying intervals when compatible with other retained
+annotations. \code{resolve = "all"} includes the overlapping candidate evidence.
+Spliced, alternative-start and origin-crossing protein matches are
+outside this search.
 }
 \examples{
 database <- data.frame(feature_id = "marker", name = "Marker",

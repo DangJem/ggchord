@@ -11,6 +11,9 @@
   thresholds.
 - Search for qualifying independent approximate protein copies in the genomic
   intervals outside exact hits, in all six reading frames.
+  Recover independently qualifying copies hidden by shifted matches of
+  repetitive proteins, and retain the larger disjoint set in best resolution
+  when compatible with other annotations.
 - Use the native statistic geometry path for coverage tiles and other
   geometries requiring calculated bounds. The direct path retains native
   grouping and legend keys for supported geometries.

@@ -48,3 +48,29 @@ test_that("link utilities each retain a basic success path", {
     c(100, 301, 199, 400, 2))
   expect_true(merged$is_summary)
 })
+
+test_that("independent approximate protein copies survive shifted repeat matches", {
+  reference <- strrep("YSREVCRQVW", 6L)
+  first <- "YSREVCRQVWYSREVCRQVWYRREPCHQVWVAYSREVCRQVWYSREVCRQVWYSREVCRQVW"
+  second <- "YSREVCRQVWYSYEVCRQVWYSREVCRQWWYSREVCRQVWYSRCRQVWYSREVCVQVW"
+  codons <- c(Y = "TAT", S = "TCT", R = "CGT", E = "GAA", V = "GTT",
+    C = "TGT", Q = "CAA", W = "TGG", P = "CCT", H = "CAT", A = "GCT")
+  encode <- function(protein) paste0(codons[strsplit(protein, "", fixed = TRUE)[[1L]]],
+    collapse = "")
+  database <- data.frame(name = "repeat-protein", type = "CDS",
+    reference_dna = encode(reference), reference_protein = reference,
+    geneticCode = 1L, translated_any = TRUE)
+  prefix <- paste0(encode(reference), strrep("TAA", 20L))
+  target <- paste0(prefix, encode(first), encode(second))
+  boundary <- nchar(prefix) + nchar(encode(first))
+  expected <- paste(c(nchar(prefix) + 1L, boundary + 1L),
+    c(boundary, nchar(target)), sep = ":")
+  for (resolve in c("all", "best")) {
+    hits <- find_common_features(c(A = target), database = database, mode = "protein",
+      genetic_code = 1L, min_protein_identity = .88, min_protein_coverage = .94,
+      resolve = resolve)
+    approx <- hits[hits$match_method == "protein_approx", , drop = FALSE]
+    expect_true(all(expected %in% paste(approx$start, approx$end, sep = ":")))
+    if (resolve == "best") expect_equal(nrow(approx), 2L)
+  }
+})

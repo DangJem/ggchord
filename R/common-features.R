@@ -560,8 +560,41 @@ ggchord_common_protein_coordinates <- function(frame, aa_start, aa_length,
     c(start = seq_length - rc_end + 1L, end = seq_length - rc_start + 1L)
 }
 
+# Maximize the number of independent qualified intervals. Resolve ties
+# with the existing priorities of span, coverage, and identity.
+ggchord_common_independent_hits <- function(hits, end = hits$start + hits$aa_length - 1) {
+  if (nrow(hits) < 2L) return(hits)
+  at <- order(end, hits$start, -hits$coverage, -hits$identity)
+  hits <- hits[at, , drop = FALSE]
+  end <- end[at]
+  span <- end - hits$start + 1
+  previous <- findInterval(hits$start - 1, end)
+  n <- nrow(hits)
+  scores <- matrix(0, nrow = n + 1L, ncol = 4L)
+  take <- logical(n)
+  for (i in seq_len(n)) {
+    offered <- scores[previous[i] + 1L, ] +
+      c(1, span[i], hits$coverage[i], hits$identity[i])
+    skipped <- scores[i, ]
+    differing <- which(offered != skipped)[1L]
+    take[i] <- !is.na(differing) && offered[differing] > skipped[differing]
+    scores[i + 1L, ] <- if (take[i]) offered else skipped
+  }
+  selected <- integer(n)
+  k <- 0L
+  i <- n
+  while (i > 0L) {
+    if (take[i]) {
+      k <- k + 1L
+      selected[k] <- i
+      i <- previous[i]
+    } else i <- i - 1L
+  }
+  hits[rev(selected[seq_len(k)]), , drop = FALSE]
+}
+
 ggchord_common_gapped_extension <- function(reference, target, min_identity,
-    min_coverage) {
+    min_coverage, existing = data.frame()) {
   nr <- nchar(reference)
   # Extend the existing heuristic conservatively. Bound total substitutions,
   # insertions and deletions as well as applying the existing separate
@@ -578,23 +611,45 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
   if (!nrow(windows)) return(data.frame())
   span <- nr + edits
   width <- max(2 * span, min(4096, floor(2e6 / nr)))
+  minimum_target <- max(1, ceiling(nr * min_coverage - 1e-8))
   output <- lapply(seq_len(nrow(windows)), function(i) {
     lo <- windows[i, 1L]
     hi <- windows[i, 2L]
     # Adjacent windows overlap by at least the maximum target span minus
     # one, so an eligible alignment is never split across window edges.
     starts <- seq(lo, max(lo, hi - span + 1), by = width - span + 1)
-    minimum_target <- max(1, ceiling(nr * min_coverage - 1e-8))
-    parts <- lapply(starts, function(start) {
+    lapply(starts, function(start) {
       pending <- list(c(start, min(hi, start + width - 1)))
       retained <- list()
+      alternatives <- list()
       while (length(pending)) {
         bounds <- pending[[length(pending)]]
         pending[[length(pending)]] <- NULL
         if (diff(bounds) + 1 < minimum_target) next
         fragment <- substr(target, bounds[1L], bounds[2L])
-        ad <- .Call(c_semi_global_adist, reference, fragment)
+        multiple <- diff(bounds) + 1L >= 2 * minimum_target
+        if (multiple) {
+          scans <- .Call(c_semi_global_adist_ends, reference, fragment)
+          ad <- scans[[1L]]
+        } else ad <- .Call(c_semi_global_adist, reference, fragment)
         if (ad[1L] > edits) next
+        if (multiple) {
+          ends <- scans[[2L]]
+          aligned <- nr - ends[, 3L]
+          identity <- (aligned - ends[, 4L]) / (nr + ends[, 2L])
+          coverage <- aligned / nr
+          aa_length <- ends[, 6L] - ends[, 5L] + 1L
+          keep <- ends[, 1L] <= edits & identity >= min_identity &
+            coverage >= min_coverage & aa_length > 0L
+          if (sum(keep) > 1L) {
+            independent <- ggchord_common_independent_hits(data.frame(
+              start = bounds[1L] + ends[keep, 5L] - 1L,
+              identity = identity[keep], coverage = coverage[keep],
+              aa_length = aa_length[keep], ref_lo = 1L))
+            if (nrow(independent) > 1L)
+              alternatives[[length(alternatives) + 1L]] <- independent
+          }
+        }
         aligned <- nr - ad[3L]
         aln_cols <- nr + ad[2L]
         identity <- if (aln_cols > 0L) (aligned - ad[4L]) / aln_cols else 0
@@ -613,11 +668,21 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
         retained[[length(retained) + 1L]] <- data.frame(start = at,
           identity = identity, coverage = coverage, aa_length = aa_length, ref_lo = 1L)
       }
-      do.call(rbind, retained)
+      list(matches = do.call(rbind, retained), alternatives = do.call(rbind, alternatives))
     })
-    do.call(rbind, parts)
   })
-  unique(do.call(rbind, output)) %||% data.frame()
+  parts <- unlist(output, recursive = FALSE)
+  matches <- unique(do.call(rbind, lapply(parts, `[[`, "matches"))) %||% data.frame()
+  alternatives <- unique(do.call(rbind, lapply(parts, `[[`, "alternatives"))) %||% data.frame()
+  if (nrow(alternatives)) {
+    baseline <- unique(rbind(existing, matches))
+    before <- ggchord_common_independent_hits(baseline)
+    after <- ggchord_common_independent_hits(unique(rbind(baseline, alternatives)))
+    # Add endpoint evidence only when the global minimum-edit hits would
+    # conceal at least one additional independent qualifying copy.
+    if (nrow(after) > nrow(before)) matches <- unique(rbind(matches, after))
+  }
+  matches
 }
 
 # The exact intervals are genomic, regardless of which reading frame or
@@ -657,7 +722,7 @@ ggchord_common_approx_hits <- function(reference, target,
       out <- out[keep, , drop = FALSE]
     }
     gapped <- ggchord_common_gapped_extension(reference, fragment,
-      min_identity, min_coverage)
+      min_identity, min_coverage, existing = out)
     # Retain distinct qualifying gapped/ungapped evidence for the resolver.
     if (nrow(gapped)) out <- unique(rbind(out, gapped))
     if (nrow(out) && lo != 1L) out$start <- out$start + lo - 1
@@ -752,6 +817,13 @@ ggchord_resolve_common_candidates <- function(candidates, lengths) {
   hi <- ifelse(wrap, size, end)
   second_hi <- ifelse(wrap, end, 0)
   overlap <- function(lo1, hi1, lo2, hi2) pmax(0, pmin(hi1, hi2) - pmax(lo1, lo2) + 1)
+  reciprocal_overlap <- function(i, rivals) {
+    shared <- overlap(start[i], hi[i], start[rivals], hi[rivals]) +
+      overlap(start[i], hi[i], 1, second_hi[rivals]) +
+      overlap(1, second_hi[i], start[rivals], hi[rivals]) +
+      overlap(1, second_hi[i], 1, second_hi[rivals])
+    pmin(shared / span[i], shared / span[rivals])
+  }
   by_reference <- split(ord, candidates$seq_id[ord], drop = TRUE)
   for (reference in by_reference) for (group in split(reference, candidates$type[reference], drop = TRUE)) {
     if (length(group) == 1L) {
@@ -773,12 +845,39 @@ ggchord_resolve_common_candidates <- function(candidates, lengths) {
       i <- group[j]
       rivals <- indexed[seq.int(first[j], last[j])]
       rivals <- unique(rivals[keep[rivals]])
-      shared <- overlap(start[i], hi[i], start[rivals], hi[rivals]) +
-        overlap(start[i], hi[i], 1, second_hi[rivals]) +
-        overlap(1, second_hi[i], start[rivals], hi[rivals]) +
-        overlap(1, second_hi[i], 1, second_hi[rivals])
-      duplicate <- any(pmin(shared / span[i], shared / span[rivals]) >= .40)
+      duplicate <- any(reciprocal_overlap(i, rivals) >= .40)
       if (!duplicate) keep[i] <- TRUE
+    }
+  }
+  # A shifted match in a repetitive protein can suppress an independent
+  # copy under reciprocal-overlap ranking. Recover the larger independent
+  # set within the same feature when it remains compatible with every
+  # settled rival belonging to other annotations.
+  approx <- which(candidates$match_method == "protein_approx" & !wrap &
+    !is.na(candidates$type) & !is.na(candidates$common_feature_id))
+  groups <- split(approx, ggchord_annotation_key(candidates$seq_id[approx],
+    candidates$common_feature_id[approx], candidates$type[approx]))
+  for (group in groups) {
+    if (length(group) < 3L) next
+    sorted <- group[order(start[group], end[group])]
+    clusters <- split(sorted, cumsum(c(TRUE, start[sorted][-1L] >
+      head(cummax(end[sorted]), -1L))))
+    for (cluster in clusters) {
+      if (length(cluster) < 3L) next
+      intervals <- data.frame(index = cluster, start = start[cluster],
+        end = end[cluster], identity = candidates$identity[cluster],
+        coverage = candidates$coverage[cluster])
+      preferred <- ggchord_common_independent_hits(intervals, intervals$end)
+      if (nrow(preferred) < 2L) next
+      retained <- intervals[keep[cluster], , drop = FALSE]
+      retained <- ggchord_common_independent_hits(retained, retained$end)
+      if (nrow(preferred) <= nrow(retained)) next
+      rivals <- setdiff(which(keep & candidates$seq_id == candidates$seq_id[cluster[1L]] &
+        candidates$type == candidates$type[cluster[1L]]), cluster)
+      if (any(vapply(preferred$index, function(i)
+        any(reciprocal_overlap(i, rivals) >= .40), logical(1)))) next
+      keep[cluster] <- FALSE
+      keep[preferred$index] <- TRUE
     }
   }
   candidates[keep, , drop = FALSE]
@@ -808,8 +907,12 @@ ggchord_empty_common_features <- function() {
 #' confidence label is a deterministic heuristic. Protein matches are
 #' reported within an individual reading frame. Exact protein hits and
 #' qualifying approximate copies in disjoint genomic intervals can be
-#' reported together. Spliced, alternative-start
-#' and origin-crossing protein matches are outside this search.
+#' reported together. When repetitive sequences produce shifted overlapping
+#' matches of the same feature, `resolve = "best"` retains a larger set of
+#' independent qualifying intervals when compatible with other retained
+#' annotations. `resolve = "all"` includes the overlapping candidate evidence.
+#' Spliced, alternative-start and origin-crossing protein matches are
+#' outside this search.
 #'
 #' @param sequence DNA text, a named character vector, or a data frame with
 #'   `seq_id` and `sequence`.
