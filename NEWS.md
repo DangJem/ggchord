@@ -33,6 +33,10 @@
   accessing their coordinate arrays. The contour constraint search uses
   R-managed scratch space, allowing interrupts without retaining allocations.
 
+- Keep public circular plot builds available before a graphics device is
+  opened. Batch clearance certification respects known canvas dimensions
+  and falls back to exact checks when obstacle bounds are uncertain.
+
 ## Equivalent layout and projection optimizations
 
 - Batch nearby glyph–feature collision tests through the existing native

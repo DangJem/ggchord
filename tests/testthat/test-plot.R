@@ -109,3 +109,18 @@ test_that("native leader geometry rejects inconsistent cached arrays safely", {
   expect_error(.Call(ggchord:::c_inner_leader_hits,
     0, 0, 1, 1, 0, 0, geometry, bounds), "inconsistent glyph geometry lengths")
 })
+
+test_that("arc candidates remain evaluable when the device canvas is unknown", {
+  cache <- new.env(parent = emptyenv())
+  cache$lines <- list(ab = list(along = c(-.05, .05), width = c(.08, .08),
+    height = c(.1, .1), visible = c(TRUE, TRUE), chars = c("a", "b")))
+  request <- list(row = data.frame(angle = NA_real_), center = FALSE)
+  resources <- list(center_circle = 0, xlim = c(-Inf, Inf),
+    ylim = c(-Inf, Inf), canvas = c(NA_real_, NA_real_))
+  candidates <- function(resources) ggchord:::ggchord_arc_slot_batch(
+    rep(1, 12), rep(0, 12), request, list(label = "ab"), list(inner = 2),
+    c(1, 1), 0, cache, resources, c(10, 11, 10, 11))
+  expect_true(all(candidates(resources)$certified))
+  resources$canvas <- c(.5, NA_real_)
+  expect_false(any(candidates(resources)$certified))
+})

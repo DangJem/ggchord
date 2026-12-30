@@ -547,11 +547,17 @@ ggchord_arc_slot_batch <- function(x, y, request, variant, frame, metrics,
     pmin(box$ymin, extent$ymin), pmax(box$ymax, extent$ymax))
   within <- box$xmin >= resources$xlim[1L] & box$xmax <= resources$xlim[2L] &
     box$ymin >= resources$ylim[1L] & box$ymax <= resources$ylim[2L]
+  # With no active device the physical canvas is unavailable. The
+  # ordinary hard check applies only known canvas dimensions; use the
+  # same rule for the batch certificate.
   fits <- colSums(matrix(within, nrow = ng)) == ng &
-    2 * farthest <= min(resources$canvas)
+    2 * farthest <= min(resources$canvas, Inf, na.rm = TRUE)
   certified <- radial & fits
-  if (any(certified) && length(obstacles)) certified <- certified &
-    .Call(c_arc_clear_bounds, as.double(bounds), obstacles, as.integer(ng))
+  certified[is.na(certified)] <- FALSE
+  if (any(certified) && length(obstacles)) {
+    if (anyNA(obstacles)) certified[] <- FALSE else certified <- certified &
+      .Call(c_arc_clear_bounds, as.double(bounds), obstacles, as.integer(ng))
+  }
   # The ordinary self-overlap test uses the same nonadjacent glyph
   # pairs. Evaluate it once for the whole pool when its size is modest.
   visible <- which(measured$visible)
