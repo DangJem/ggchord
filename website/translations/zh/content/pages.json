@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b727c9b9f32171007a198f9bd12911a32e14fa45b75b5385f703d58359c931ac",
+  "source_sha256": "d2961d88867d14541d59475b743cfc90c47bc22379e80f0a31cdbbd9998bbb14",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1145,6 +1145,11 @@
       "source_sha256": "6814bf8357927a762d5e657073df9dc3a127e698648a6448761b91c9207d66f0",
       "status": "reviewed",
       "translation": "人类 GRCh38 染色体条带模式图"
+    },
+    "229/title": {
+      "source_sha256": "9fc7a866dd53ea3b62eb514ea0491c820185cdf9012cf563255385f012aa6353",
+      "status": "reviewed",
+      "translation": "RNA 多序列比对与二级结构配对弧"
     }
   }
 }

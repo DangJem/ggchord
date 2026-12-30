@@ -1,0 +1,55 @@
+{
+  "source_sha256": "200f1ef79e1277ce1287db954856082884c16b8e08baccb63911dffe1171a05e",
+  "blocks": {
+    "0": {
+      "source_sha256": "ef131408d3c7f05dba8c0c363a0471c655f6a98c17f1e265e6edf57142e0b16c",
+      "status": "reviewed",
+      "translation": "如何在一个对齐网格内同时呈现真实 RNA 多序列比对、信息量 bits 序列 Logo、共识序列、列保守性柱状轨带以及嵌套的 Watson–Crick 二级结构碱基配对弧？本 **R1** 实战案例直接取自 Rfam `RF00005` 种子比对（CC0 公有领域），展示八条代表性 tRNA（`77` 列）及全部 `21` 对经典三叶草碱基配对。\n"
+    },
+    "2": {
+      "source_sha256": "c2542e3cf3a33d741fdb256dd992d547f731c0320446a9388d2e3af0eeb5d6ed",
+      "status": "reviewed",
+      "translation": "## Rfam `RF00005` tRNA 比对与 `SS_cons` 碱基配对 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "b04a178c8d9a2790e7540ad34e94857da109eb5bae52d61911cda14f0610cdea",
+      "status": "reviewed",
+      "translation": "`read_aligned_fasta()` 载入八条对齐后的 tRNA 序列（`AB003409.1` 至 `Z36079.1`，保留包含可变环空位在内的全部 `77` 个非空比对列）；由 Rfam `SS_cons` WUSS 记号解析出的 `21` 对平衡碱基配对自然划分为四段经典三叶草茎区：`Acceptor stem`（`7` 对）、`D-stem`（`4` 对）、`Anticodon stem`（`5` 对）与 `T-arm stem`（`5` 对）。\n"
+    },
+    "5": {
+      "source_sha256": "29fef7348a6b3b8f3d387927cbb610115d3d4bce17ef69bf1bbf07282a8f5449",
+      "status": "reviewed",
+      "translation": "## 嵌套二级结构配对弧、信息量 Logo 与保守性轨带 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "35c7ac1b20285a4c67059bac57e9a753bb4890822d1fad7981d4df660a79aba2",
+      "status": "reviewed",
+      "translation": "在 `coord_grid()` 中，`geom_grid(alphabet = \"RNA\", alpha = 0.32)` 配合 `scale_fill_residue(\"RNA\")` 使残基网格保持柔和底色，同时让 `geom_logo(method = \"bits\")` 在 tRNA 高度保守地标位点（`U8`、`A14`、`G18`-`G19`、`U33`、`G53`-`C56`）清晰凸显；`geom_link_line(route = \"arc\", coord_space = \"column\", side = \"positive\")` 在顶行上方绘制全部 `21` 对嵌套三叶草配对弧，下方衔接 `geom_consensus()` 与 `geom_track_col()` 香农保守性柱状轨带。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "0706a7e8828a1e026247932b83fe2b844f78c1154355d3f12c81289ace81c4f5",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（对齐 tRNA 序列与 `SS_cons` 二级结构均直接提取自 Rfam `RF00005` 种子比对［CC0-1.0 公有领域］；Kalvari et al. 2021 *Nucleic Acids Research* 49:D192-D200）。\n"
+    },
+    "9": {
+      "source_sha256": "11c8726f622ba6d49eba99eb4e3f5e3ce98bab859f70cb776ad35c0245638a6d",
+      "status": "reviewed",
+      "translation": "- **坐标域**：1-based 对齐列坐标（`coord_space = \"column\"`，`77` 列），并保留各序列去空位后的原始位点索引。\n"
+    },
+    "10": {
+      "source_sha256": "b0392ea233119bcca9557a00299563d744becec7b7379d2ef2a63f79d0bf518c",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[比对网格](grid-guide.md)、[网格注释](grid-annotations.md)与[人类 CTCF 结合基序与反向互补 Logo](practice-ctcf-motif.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

@@ -285,5 +285,7 @@
   "Standard ISCN / UCSC Giemsa staining grayscale + crimson centromere accent": "标准 ISCN / UCSC Giemsa 染色灰阶与深红着丝粒高亮配色",
   "Giemsa cytoband blocks forming the p and q chromosome arms": "构成染色体短臂与长臂的 Giemsa 条带矩形块",
   "Opposing p-arm (+) and q-arm (-) triangles forming the hourglass centromere pinch": "短臂（+）与长臂（-）相对三角形拼合而成的沙漏形着丝粒缢缩",
-  "Landmark clinical/genomic loci pinned above each ideogram with lollipop markers": "使用棒棒糖位点标记在各染色体模式图上方标注地标基因"
+  "Landmark clinical/genomic loci pinned above each ideogram with lollipop markers": "使用棒棒糖位点标记在各染色体模式图上方标注地标基因",
+  "Load real Rfam RF00005 tRNA seed alignment (8 tRNAs, 77 columns) and SS_cons base pairs": "载入真实 Rfam RF00005 tRNA 种子多序列比对（8 条 tRNA，77 列）及 SS_cons 碱基配对",
+  "Draw all 21 canonical Rfam SS_cons cloverleaf base-pairing arcs above the alignment": "在比对上方绘制 Rfam SS_cons 全部 21 对经典三叶草碱基配对弧线"
 }

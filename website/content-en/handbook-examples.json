@@ -3587,5 +3587,20 @@
         "en": "First 8 rows of the GRCh38 UCSC cytoBandIdeo table."
       }
     }
+  },
+  "practice-rna-msa-arcs": {
+    "kind": "plot",
+    "width": 12.2,
+    "height": 6.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Rfam RF00005 tRNA seed multiple sequence alignment (8 tRNAs, 77 columns) in coord_grid() with bits sequence logo, 21 nested SS_cons cloverleaf base-pairing arcs, consensus row, and Shannon conservation track."
+    },
+    "steps": {
+      "inputs": {
+        "en": "First 10 canonical Watson-Crick base pairs parsed from Rfam RF00005 SS_cons."
+      }
+    }
   }
 }

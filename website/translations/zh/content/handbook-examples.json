@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d19c266c152d4df3c4d853b981f9943fe52dc55954add61decc2a6604cccbf1f",
+  "source_sha256": "4cd503760967e59373953309873e415db5c25f73f631531cc27555a8f6c50ea6",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1970,6 +1970,16 @@
       "source_sha256": "0d6bf7774e0fb7f6c8a72eb3158a87352250ac40b0b14f1975542c183bc4ab78",
       "status": "reviewed",
       "translation": "GRCh38 UCSC cytoBandIdeo 条带表前 8 行。"
+    },
+    "practice-rna-msa-arcs/caption": {
+      "source_sha256": "d7168f19140659264f7e1dfad36a85270baf5578938a42221c01607671b79605",
+      "status": "reviewed",
+      "translation": "基于 coord_grid() 绘制的 Rfam RF00005 tRNA 种子多序列比对（8 条 tRNA、77 列），同步呈现信息量 Logo、21 对嵌套 SS_cons 三叶草碱基配对弧、共识行与香农保守性轨带。"
+    },
+    "practice-rna-msa-arcs/steps/inputs": {
+      "source_sha256": "69f471415817a85c58ade99f0cc432b905787fe30836af4eba05c374f92012fa",
+      "status": "reviewed",
+      "translation": "从 Rfam RF00005 SS_cons 解析的前 10 对经典 Watson-Crick 碱基配对。"
     }
   }
 }

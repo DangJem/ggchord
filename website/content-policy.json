@@ -848,6 +848,11 @@
       "source": "en/practice-human-ideogram.md",
       "translations": "translations/zh/practice-human-ideogram.json",
       "output": "zh/practice-human-ideogram.md"
+    },
+    {
+      "source": "en/practice-rna-msa-arcs.md",
+      "translations": "translations/zh/practice-rna-msa-arcs.json",
+      "output": "zh/practice-rna-msa-arcs.md"
     }
   ],
   "structured": [

@@ -7743,5 +7743,41 @@
     ],
     "translation_key": "practice-human-ideogram",
     "aliases": []
+  },
+  {
+    "slug": "practice-rna-msa-arcs",
+    "title": {
+      "zh": "RNA 多序列比对与二级结构配对弧",
+      "en": "RNA alignment and base-pairing arcs"
+    },
+    "group": "practice",
+    "id": "practice-rna-msa-arcs",
+    "kind": "case",
+    "canonical_path": "practice-rna-msa-arcs.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "read_aligned_fasta",
+      "alignment_cells",
+      "alignment_statistics",
+      "geom_grid",
+      "scale_fill_residue",
+      "geom_consensus",
+      "geom_logo",
+      "geom_link_line",
+      "layout_track",
+      "geom_track_col",
+      "scale_for",
+      "coord_grid"
+    ],
+    "recipe_ids": [
+      "practice-rna-msa-arcs"
+    ],
+    "figure_ids": [
+      "practice-rna-msa-arcs"
+    ],
+    "translation_key": "practice-rna-msa-arcs",
+    "aliases": []
   }
 ]
