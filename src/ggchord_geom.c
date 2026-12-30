@@ -48,6 +48,34 @@ static inline int c_seg_cross(double ax, double ay, double bx, double by,
   return (o3 * o4 < -prod_tol) ? 1 : 0;
 }
 
+/* Distinct callout paths must not occupy the same positive-length
+ * segment or cross each other. Endpoint-only contact is permitted.
+ * Both candidate solvers use the same physical contact predicate. */
+SEXP c_callout_path_contacts(SEXP s_left, SEXP s_right) {
+  int na = LENGTH(s_left) / 4, nb = LENGTH(s_right) / 4;
+  if (LENGTH(s_left) % 4 || LENGTH(s_right) % 4)
+    error("c_callout_path_contacts(): inconsistent path coordinates");
+  const double *left = REAL(s_left), *right = REAL(s_right);
+  SEXP ans = PROTECT(allocVector(LGLSXP, nb));
+  for (int j = 0; j < nb; j++) {
+    if ((j & 4095) == 0) R_CheckUserInterrupt();
+    const double *b = right + (R_xlen_t)j * 4;
+    int hit = 0, missing = 0;
+    for (int i = 0; i < na && !hit; i++) {
+      const double *a = left + (R_xlen_t)i * 4;
+      if (!R_FINITE(a[0]) || !R_FINITE(a[1]) || !R_FINITE(a[2]) || !R_FINITE(a[3]) ||
+          !R_FINITE(b[0]) || !R_FINITE(b[1]) || !R_FINITE(b[2]) || !R_FINITE(b[3])) {
+        missing = 1;
+        continue;
+      }
+      hit = c_seg_cross(a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], 1e-10);
+    }
+    LOGICAL(ans)[j] = hit ? TRUE : (missing ? NA_LOGICAL : FALSE);
+  }
+  UNPROTECT(1);
+  return ans;
+}
+
 static inline int c_perim_line_hits_box(double x, double y, double dx, double dy,
                                         double cx, double cy, double w, double h) {
   double hlo, hhi, vlo, vhi;

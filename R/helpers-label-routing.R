@@ -308,6 +308,17 @@ ggchord_callout_pierced <- function(lines, i, boxes, j, owner) {
   owner[near[which(hit)]]
 }
 
+# Candidate leaders of independent callouts use the same contact rule
+# in the native beam and in corridor repair. Strict crossing of a path
+# and a backbone is a separate diagnostic. A collective bracket is
+# already represented by one logical callout and is not compared to itself.
+ggchord_callout_path_contacts <- function(left, right, rows = seq_along(right$x0)) {
+  if (!length(rows)) return(logical())
+  .Call(c_callout_path_contacts,
+    as.double(rbind(left$x0, left$y0, left$x1, left$y1)),
+    as.double(rbind(right$x0[rows], right$y0[rows], right$x1[rows], right$y1[rows])))
+}
+
 ggchord_callout_batch <- function(left, right, bs, reverse, ordered, crossing_cost,
     transposed = FALSE) {
   # Only combinations overlapping on both axes need glyph/segment tests.
@@ -332,12 +343,8 @@ ggchord_callout_batch <- function(left, right, bs, reverse, ordered, crossing_co
   line <- right$line
   near <- bs[!blocked[bs] & intersects(left$line_bounds, right$line_bounds, bs)]
   rows <- ggchord_callout_rows(line, near)
-  for (i in seq_len(NROW(left$line))) {
-    if (!length(rows)) break
-    hit <- ggchord_segments_cross(left$line$x0[i], left$line$y0[i], left$line$x1[i], left$line$y1[i],
-      line$x0[rows], line$y0[rows], line$x1[rows], line$y1[rows])
-    blocked[line$owner[rows[hit]]] <- TRUE
-  }
+  hit <- ggchord_callout_path_contacts(left$line, line, rows)
+  blocked[line$owner[rows[which(hit)]]] <- TRUE
   value <- 3 * reverse
   value[blocked[bs]] <- Inf
   pierced <- rep(FALSE, length(blocked))
@@ -463,7 +470,7 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     blocked <- (overlap(left$box_bounds, right$box_bounds) &&
       ggchord_boxes_overlap_any(left$box, right$box)) ||
       (overlap(left$line_bounds, right$line_bounds) &&
-        ggchord_inner_leaders_cross(left$line, right$line))
+        any(ggchord_callout_path_contacts(left$line, right$line)))
     value <- Inf
     if (!blocked) {
       value <- crossing_cost * ((overlap(left$line_bounds, right$box_bounds) &&

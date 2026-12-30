@@ -2,6 +2,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 
+extern SEXP c_callout_path_contacts(SEXP, SEXP);
 extern SEXP c_pack_contour_words(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                                  SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_route_targets_blocked(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
@@ -36,6 +37,7 @@ extern SEXP c_protein_ungapped_hits(SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_protein_gapped_windows(SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef CallEntries[] = {
+  {"c_callout_path_contacts",   (DL_FUNC) &c_callout_path_contacts,   2},
   {"c_pack_contour_words",      (DL_FUNC) &c_pack_contour_words,      15},
   {"c_route_targets_blocked",   (DL_FUNC) &c_route_targets_blocked,   13},
   {"c_route_shortest_dijkstra", (DL_FUNC) &c_route_shortest_dijkstra, 11},

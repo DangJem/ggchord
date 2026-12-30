@@ -25,6 +25,10 @@
 - Derive coding-segment phase from the initial codon start and transcription-
   ordered exon widths for non-nested multi-exon CDS input.
 
+- Apply the native callout contact rule in corridor repair and the R joint
+  solver, including collinear overlap between independent leader routes.
+  Endpoint-only contact remains legal.
+
 ## Equivalent layout and projection optimizations
 
 - Batch nearby glyph–feature collision tests through the existing native

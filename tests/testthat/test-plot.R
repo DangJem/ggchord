@@ -73,3 +73,31 @@ test_that("Unicode measurement preserves content and the active PDF device", {
   expect_identical(annotation$text, "lacZ\u03b1")
   expect_identical(grDevices::dev.cur(), caller)
 })
+
+test_that("independent callouts cannot share a positive-length leader segment", {
+  leader <- data.frame(x0 = 0, y0 = 0, x1 = 1, y1 = 0)
+  alternatives <- data.frame(
+    x0 = c(1, .25, .75, .5, .5, .5),
+    y0 = c(0, 0, 0, -.2, 0, 0),
+    x1 = c(2, .75, .25, .5, .5, .5),
+    y1 = c(0, 0, 0, .2, .2, 1e-14))
+  expect_identical(ggchord:::ggchord_callout_path_contacts(leader, alternatives),
+    c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE))
+
+  box <- ggchord:::ggchord_text_boxes(data.frame())
+  option <- function(line, cost = 0) {
+    list(angle = 0, track = 0L, cost = cost, crossing = 0L,
+      box = box, ink = box, line = line,
+      box_bounds = c(Inf, -Inf, Inf, -Inf),
+      line_bounds = c(range(c(line$x0, line$x1)), range(c(line$y0, line$y1))),
+      candidate = list(row = list(x = line$x1, y = line$y1), region = "inside"))
+  }
+  first <- option(leader)
+  overlapping <- option(alternatives[2L, ])
+  clear <- option(data.frame(x0 = .25, y0 = .1, x1 = .75, y1 = .1), .5)
+  options <- list(list(first), list(overlapping, clear))
+  expect_identical(ggchord:::ggchord_choose_circular_callouts(
+    options, c(0, 1), beam_width = 48L, ordered = TRUE), c(1L, 2L))
+  repaired <- ggchord:::ggchord_clear_corridor_combination(options, c(0, 1))
+  expect_identical(repaired[[2L]], clear$candidate)
+})
