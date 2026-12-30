@@ -173,9 +173,9 @@ ggchord_track_polygons_overlap <- function(a, b) {
 }
 
 ggchord_track_domain_values <- function(data, params) {
-  if (!any(is.finite(data$track_value))) return(numeric())
-  c(data$track_value, data$track_ymin, data$track_ymax,
-    if (params$track_kind == "bar") params$baseline)
+  vals <- c(data$track_value, data$track_ymin, data$track_ymax, data$yend)
+  if (!any(is.finite(vals))) return(numeric())
+  c(vals, if (params$track_kind == "bar") params$baseline)
 }
 
 ggchord_train_track_scale <- function(plot, id, values) {
@@ -473,7 +473,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     # residue centres and native widths only when projecting their geometry.
     draw_data <- d
     if (!is.null(p$native_geom)) {
-      if (p$native_geom %in% c("point", "line", "path", "step", "area")) {
+      if (p$native_geom %in% c("point", "line", "path", "step", "area", "ribbon", "linerange", "errorbar", "text")) {
         sequence_length <- unname(ref$lens[d$seq_id])
         outside <- is.finite(mapped) & (d$pos < 1 | d$pos > sequence_length)
         if (any(outside)) {
@@ -481,11 +481,24 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
           draw_data$pos[outside] <- pmax(1, pmin(d$pos[outside], sequence_length[outside]))
         }
       }
-      draw_data$pos <- ggchord_cell_edge(draw_data$pos, p$location_type %||% "center")
-      if (!is.null(d$xend)) draw_data$xend <- ggchord_residue_center(d$xend)
-      if (!identical(p$native_stat, "coverage")) {
-        draw_data$start <- ggchord_residue_center(d$start)
-        draw_data$end <- ggchord_residue_center(d$end)
+      if (identical(p$native_geom, "rect")) {
+        loc <- p$location_type %||% c("start", "end")
+        draw_data$start <- ggchord_cell_edge(d$start, loc[1L])
+        draw_data$end <- ggchord_cell_edge(d$end, loc[2L])
+        draw_data$pos <- (draw_data$start + draw_data$end) / 2
+      } else if (identical(p$native_geom, "segment")) {
+        loc <- p$location_type %||% if (isTRUE(p$segment_interval_x)) c("start", "end") else c("center", "center")
+        draw_data$pos <- ggchord_cell_edge(d$pos, loc[1L])
+        if (!is.null(d$xend)) draw_data$xend <- ggchord_cell_edge(d$xend, loc[2L])
+        draw_data$start <- draw_data$pos
+        draw_data$end <- draw_data$xend %||% draw_data$pos
+      } else {
+        draw_data$pos <- ggchord_cell_edge(draw_data$pos, p$location_type %||% "center")
+        if (!is.null(d$xend)) draw_data$xend <- ggchord_residue_center(d$xend)
+        if (!identical(p$native_stat, "coverage")) {
+          draw_data$start <- ggchord_residue_center(d$start)
+          draw_data$end <- ggchord_residue_center(d$end)
+        }
       }
     }
     if (identical(p$native_geom, "point")) {

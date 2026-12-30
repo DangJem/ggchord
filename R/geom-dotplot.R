@@ -93,14 +93,57 @@ geom_dotplot_point <- function(mapping = NULL, data = NULL, stat = "identity",
   layer
 }
 
+#' Draw dual-interval rectangles on a Dotplot plane
+#'
+#' Projects pairs of one-based closed intervals `(start, end)` on `seq_id` and
+#' `(start2, end2)` on `seq_id2` as rectangles on the two reference axes of
+#' [coord_dotplot()]. Typical inputs are precomputed window similarity,
+#' containment, or sequence identity matrices.
+#' @inheritParams geom_dotplot_segment
+#' @param data A dual-interval matrix table or a function supplying one.
+#' @param stat,position Use identity to preserve exact interval boundaries.
+#' @return A ggplot2 rectangle layer for [coord_dotplot()].
+#' @export
+#' @examples
+#' library(ggplot2)
+#' seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 100))
+#' wins <- data.frame(
+#'   seq_id = "A", start = c(1, 51, 1, 51), end = c(50, 100, 50, 100),
+#'   seq_id2 = "B", start2 = c(1, 1, 51, 51), end2 = c(50, 50, 100, 100),
+#'   identity = c(96, 20, 18, 94)
+#' )
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_dotplot_rect(
+#'     aes(seq_id = seq_id, start = start, end = end,
+#'         seq_id2 = seq_id2, start2 = start2, end2 = end2, fill = identity),
+#'     data = wins
+#'   ) +
+#'   layout_dotplot(x_order = "A", y_order = "B") +
+#'   coord_dotplot(ratio = 1)
+geom_dotplot_rect <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = "identity", ..., location_type = NULL, location_type2 = NULL, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+
+  ggchord_check_argument_names(sys.call(), sys.function())
+  layer <- ggchord_dotplot_layer("rect", mapping, data, stat, position, list(...),
+    na.rm, show.legend, inherit.aes, id)
+  layer$ggchord_params$location_type <- ggchord_location_type(location_type, TRUE)
+  layer$ggchord_params$location_type2 <- ggchord_location_type(location_type2 %||% location_type, TRUE)
+  layer
+}
+
 ggchord_dotplot_layer <- function(mark, mapping, data, stat, position, dots,
     na.rm, show.legend, inherit.aes, id) {
   caller <- paste0("geom_dotplot_", mark, "()")
   if (!ggchord_identity_stat(stat)) ggchord_stop(caller, ": use an identity Stat")
   if (!ggchord_is_data_identity(position)) ggchord_stop(caller, ": use an identity Position")
-  geom <- if (mark == "point") ggplot2::GeomPoint else GeomAlignmentSegment
-  axes <- if (mark == "point") aes(x = x, y = y) else aes(x = x, y = y, xend = xend, yend = yend)
+  geom <- if (mark == "point") ggplot2::GeomPoint else
+    if (mark == "rect") ggplot2::GeomRect else GeomAlignmentSegment
+  axes <- if (mark == "point") aes(x = x, y = y) else
+    if (mark == "rect") aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax) else
+    aes(x = x, y = y, xend = xend, yend = yend)
   roles <- if (mark == "point") c("seq_id", "pos", "seq_id2", "pos2") else
+    if (mark == "rect") c("seq_id", "start", "end", "seq_id2", "start2", "end2") else
     c("seq_id", "start", "end", "seq_id2", "start2", "end2", "strand", "strand2", "direction")
   dots <- ggchord_colour_dots(dots, caller)
   ggchord_check_geom_params(dots, geom, caller)

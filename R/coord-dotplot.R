@@ -88,6 +88,10 @@ ggchord_dotplot_is_point <- function(layer) {
     identical(layer$ggchord_params$dotplot_mark, "point")
 }
 
+ggchord_dotplot_is_rect <- function(layer) {
+  identical(layer$ggchord_params$dotplot_mark, "rect")
+}
+
 ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   ggchord_validate_coord_contract(plot)
   keys <- ggchord_facet_vars(plot)
@@ -178,7 +182,8 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
     input <- inputs[[id]]$alignment
     caller <- ggchord_layer_input_context(alignment_layers[[id]])
     point <- ggchord_dotplot_is_point(alignment_layers[[id]])
-    if (!point) {
+    rect <- ggchord_dotplot_is_rect(alignment_layers[[id]])
+    if (!point && !rect) {
       aggregated <- ggchord_link_is_summary(input)
       if (any(aggregated)) ggchord_stop(caller, ": aggregated intervals are not HSPs",
         ggchord_input_rows(aggregated))
@@ -211,6 +216,13 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
       if (point) {
         d$x <- project(x[[i]], d$seq_id, d$pos, loc1)
         d$y <- project(y[[i]], d$seq_id2, d$pos2, loc2)
+      } else if (rect) {
+        x1 <- project(x[[i]], d$seq_id, d$start, loc1[1L])
+        x2 <- project(x[[i]], d$seq_id, d$end, loc1[2L])
+        y1 <- project(y[[i]], d$seq_id2, d$start2, loc2[1L])
+        y2 <- project(y[[i]], d$seq_id2, d$end2, loc2[2L])
+        d$xmin <- pmin(x1, x2); d$xmax <- pmax(x1, x2)
+        d$ymin <- pmin(y1, y2); d$ymax <- pmax(y1, y2)
       } else {
         slope <- direction[rows[keep]]
         q <- loc1; s <- loc2
@@ -222,7 +234,7 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
           ifelse(slope > 0, s[2L], s[1L]))
       }
       d$source_row <- rows[keep]; d$layer_id <- rep(id, nrow(d))
-      d$component <- rep(if (point) "point" else "alignment", nrow(d))
+      d$component <- rep(if (point) "point" else if (rect) "rect" else "alignment", nrow(d))
       d$PANEL <- rep(i, nrow(d))
       drawn[[i]] <- d
     }
@@ -283,6 +295,7 @@ ggchord_prepare_dotplot <- function(plot) {
     }
     mapping <- ggchord_effective_mapping(layer)
     is_point <- ggchord_dotplot_is_point(layer)
+    is_rect <- ggchord_dotplot_is_rect(layer)
     if (identical(layer$ggchord_type, "ribbon")) {
       layer$geom <- GeomAlignmentSegment
       layer$geom_params <- layer$geom_params[intersect(names(layer$geom_params),
@@ -303,7 +316,7 @@ ggchord_prepare_dotplot <- function(plot) {
     }
     # Keep user columns (including x, y or source_row) visible to visual
     # mappings. Only the geom's position aesthetics use projected data.
-    axes <- if (is_point) c("x", "y") else c("x", "y", "xend", "yend")
+    axes <- if (is_point) c("x", "y") else if (is_rect) c("xmin", "xmax", "ymin", "ymax") else c("x", "y", "xend", "yend")
     for (axis in axes) {
       field <- tail(make.unique(c(names(drawing), paste0(".ggchord_", axis))), 1L)
       drawing[[field]] <- geometry[[axis]]

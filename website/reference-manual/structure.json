@@ -93,6 +93,7 @@
         "dotplot_grid": [
           "geom_dotplot_segment",
           "geom_dotplot_point",
+          "geom_dotplot_rect",
           "geom_grid",
           "geom_consensus",
           "geom_logo"
@@ -117,6 +118,7 @@
         "geom_link_line",
         "geom_dotplot_segment",
         "geom_dotplot_point",
+        "geom_dotplot_rect",
         "geom_grid",
         "geom_consensus",
         "geom_logo"
@@ -146,6 +148,12 @@
         "geom_track_line",
         "geom_track_path",
         "geom_track_step",
+        "geom_track_ribbon",
+        "geom_track_rect",
+        "geom_track_segment",
+        "geom_track_linerange",
+        "geom_track_errorbar",
+        "geom_track_text",
         "geom_track_col",
         "geom_track_bar",
         "geom_track_area",
@@ -9142,6 +9150,541 @@
         "anchor": "NULL"
       },
       "example_fixtures": []
+    },
+    "geom_track_ribbon": {
+      "usage": "geom_track_ribbon(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  track = NULL,\n  bounds = \"error\",\n  measure = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "stat"
+        ],
+        [
+          "position"
+        ],
+        [
+          "..."
+        ],
+        [
+          "location_type"
+        ],
+        [
+          "track"
+        ],
+        [
+          "bounds"
+        ],
+        [
+          "measure"
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`seq_id`",
+        "`pos`",
+        "`ymin, ymax`",
+        "`group`",
+        "`colour, fill, alpha, linewidth, linetype`"
+      ],
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nband <- data.frame(\n  seq_id = \"A\", pos = c(10, 50, 90),\n  lo = c(0.2, 0.4, 0.3), hi = c(0.5, 0.8, 0.6)\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_ribbon(\n    aes(seq_id = seq_id, pos = pos, ymin = lo, ymax = hi),\n    data = band, fill = \"#0F766E\", alpha = 0.35\n  ) +\n  coord_collinear()",
+      "related": [
+        "geom_track",
+        "layout_track",
+        "track_limits",
+        "stat_coverage"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "stat": "\"identity\"",
+        "position": "\"identity\"",
+        "...": "",
+        "location_type": "NULL",
+        "track": "NULL",
+        "bounds": "\"error\"",
+        "measure": "NULL",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
+      },
+      "example_fixtures": [],
+      "example_packages": [
+        "ggplot2"
+      ]
+    },
+    "geom_track_rect": {
+      "usage": "geom_track_rect(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  track = NULL,\n  bounds = \"error\",\n  measure = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "stat"
+        ],
+        [
+          "position"
+        ],
+        [
+          "..."
+        ],
+        [
+          "location_type"
+        ],
+        [
+          "track"
+        ],
+        [
+          "bounds"
+        ],
+        [
+          "measure"
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`seq_id`",
+        "`start, end`",
+        "`ymin, ymax`",
+        "`group`",
+        "`colour, fill, alpha, linewidth, linetype`"
+      ],
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nboxes <- data.frame(\n  seq_id = \"A\", start = c(10, 55), end = c(40, 85),\n  ymin = c(0.1, 0.4), ymax = c(0.6, 0.9)\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_rect(\n    aes(seq_id = seq_id, start = start, end = end, ymin = ymin, ymax = ymax),\n    data = boxes, fill = \"#2B6CB0\", alpha = 0.5\n  ) +\n  coord_collinear()",
+      "related": [
+        "geom_track",
+        "layout_track",
+        "track_limits",
+        "stat_coverage"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "stat": "\"identity\"",
+        "position": "\"identity\"",
+        "...": "",
+        "location_type": "NULL",
+        "track": "NULL",
+        "bounds": "\"error\"",
+        "measure": "NULL",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
+      },
+      "example_fixtures": [],
+      "example_packages": [
+        "ggplot2"
+      ]
+    },
+    "geom_track_segment": {
+      "usage": "geom_track_segment(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  track = NULL,\n  bounds = \"error\",\n  measure = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "stat"
+        ],
+        [
+          "position"
+        ],
+        [
+          "..."
+        ],
+        [
+          "location_type"
+        ],
+        [
+          "track"
+        ],
+        [
+          "bounds"
+        ],
+        [
+          "measure"
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`seq_id`",
+        "`start, end` (or `pos, xend`)",
+        "`y, yend`",
+        "`group`",
+        "`colour, alpha, linewidth, linetype`"
+      ],
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nsegs <- data.frame(seq_id = \"A\", start = c(1, 51), end = c(50, 100), y = c(0.2, 0.8))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_segment(\n    aes(seq_id = seq_id, start = start, end = end, y = y),\n    data = segs, colour = \"#C53030\", linewidth = 0.8\n  ) +\n  coord_collinear()",
+      "related": [
+        "geom_track",
+        "layout_track",
+        "track_limits",
+        "stat_coverage"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "stat": "\"identity\"",
+        "position": "\"identity\"",
+        "...": "",
+        "location_type": "NULL",
+        "track": "NULL",
+        "bounds": "\"error\"",
+        "measure": "NULL",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
+      },
+      "example_fixtures": [],
+      "example_packages": [
+        "ggplot2"
+      ]
+    },
+    "geom_track_linerange": {
+      "usage": "geom_track_linerange(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  track = NULL,\n  bounds = \"error\",\n  measure = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "stat"
+        ],
+        [
+          "position"
+        ],
+        [
+          "..."
+        ],
+        [
+          "location_type"
+        ],
+        [
+          "track"
+        ],
+        [
+          "bounds"
+        ],
+        [
+          "measure"
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`seq_id`",
+        "`pos`",
+        "`ymin, ymax`",
+        "`group`",
+        "`colour, alpha, linewidth, linetype`"
+      ],
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nrng <- data.frame(seq_id = \"A\", pos = c(20, 50, 80), lo = c(0.1, 0.3, 0.2), hi = c(0.5, 0.9, 0.7))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_linerange(\n    aes(seq_id = seq_id, pos = pos, ymin = lo, ymax = hi),\n    data = rng, colour = \"#1E293B\"\n  ) +\n  coord_collinear()",
+      "related": [
+        "geom_track",
+        "layout_track",
+        "track_limits",
+        "stat_coverage"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "stat": "\"identity\"",
+        "position": "\"identity\"",
+        "...": "",
+        "location_type": "NULL",
+        "track": "NULL",
+        "bounds": "\"error\"",
+        "measure": "NULL",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
+      },
+      "example_fixtures": [],
+      "example_packages": [
+        "ggplot2"
+      ]
+    },
+    "geom_track_errorbar": {
+      "usage": "geom_track_errorbar(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  track = NULL,\n  bounds = \"error\",\n  measure = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "stat"
+        ],
+        [
+          "position"
+        ],
+        [
+          "..."
+        ],
+        [
+          "location_type"
+        ],
+        [
+          "track"
+        ],
+        [
+          "bounds"
+        ],
+        [
+          "measure"
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`seq_id`",
+        "`pos`",
+        "`ymin, ymax`",
+        "`group`",
+        "`colour, alpha, linewidth, linetype`"
+      ],
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\nerr <- data.frame(seq_id = \"A\", pos = c(20, 50, 80), lo = c(0.2, 0.4, 0.3), hi = c(0.6, 0.9, 0.7))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_errorbar(\n    aes(seq_id = seq_id, pos = pos, ymin = lo, ymax = hi),\n    data = err, width = 6, colour = \"#1E293B\"\n  ) +\n  coord_collinear()",
+      "related": [
+        "geom_track",
+        "layout_track",
+        "track_limits",
+        "stat_coverage"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "stat": "\"identity\"",
+        "position": "\"identity\"",
+        "...": "",
+        "location_type": "NULL",
+        "track": "NULL",
+        "bounds": "\"error\"",
+        "measure": "NULL",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
+      },
+      "example_fixtures": [],
+      "example_packages": [
+        "ggplot2"
+      ]
+    },
+    "geom_track_text": {
+      "usage": "geom_track_text(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  track = NULL,\n  bounds = \"error\",\n  measure = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "stat"
+        ],
+        [
+          "position"
+        ],
+        [
+          "..."
+        ],
+        [
+          "location_type"
+        ],
+        [
+          "track"
+        ],
+        [
+          "bounds"
+        ],
+        [
+          "measure"
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`seq_id`",
+        "`pos`",
+        "`y`",
+        "`label`",
+        "`colour, alpha, size, angle, hjust, vjust`"
+      ],
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 100)\npts <- data.frame(seq_id = \"A\", pos = c(25, 75), val = c(0.4, 0.85), tag = c(\"p1\", \"peak\"))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_point(aes(seq_id = seq_id, pos = pos, y = val), data = pts) +\n  geom_track_text(\n    aes(seq_id = seq_id, pos = pos, y = val, label = tag),\n    data = pts, vjust = -0.8, size = 3\n  ) +\n  scale_y_continuous(limits = c(0, 1.1)) +\n  coord_collinear()",
+      "related": [
+        "geom_track",
+        "layout_track",
+        "track_limits",
+        "stat_coverage"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "stat": "\"identity\"",
+        "position": "\"identity\"",
+        "...": "",
+        "location_type": "NULL",
+        "track": "NULL",
+        "bounds": "\"error\"",
+        "measure": "NULL",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
+      },
+      "example_fixtures": [],
+      "example_packages": [
+        "ggplot2"
+      ]
+    },
+    "geom_dotplot_rect": {
+      "usage": "geom_dotplot_rect(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  location_type2 = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "stat"
+        ],
+        [
+          "position"
+        ],
+        [
+          "..."
+        ],
+        [
+          "location_type"
+        ],
+        [
+          "location_type2"
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`seq_id, start, end, seq_id2, start2, end2`",
+        "`fill, colour, alpha, linewidth, linetype`"
+      ],
+      "examples": "seqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(100, 100))\nwins <- data.frame(\n  seq_id = \"A\", start = c(1, 51, 1, 51), end = c(50, 100, 50, 100),\n  seq_id2 = \"B\", start2 = c(1, 1, 51, 51), end2 = c(50, 50, 100, 100),\n  identity = c(96, 20, 18, 94)\n)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_dotplot_rect(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2, fill = identity),\n    data = wins\n  ) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(ratio = 1)",
+      "related": [
+        "coord_dotplot",
+        "layout_dotplot",
+        "geom_dotplot_segment",
+        "geom_dotplot_point"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "stat": "\"identity\"",
+        "position": "\"identity\"",
+        "...": "",
+        "location_type": "NULL",
+        "location_type2": "NULL",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
+      },
+      "example_fixtures": [],
+      "example_packages": [
+        "ggplot2"
+      ]
     }
   },
   "setup": "library(ggchord)\n\nseqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(100, 80))\none_seq <- data.frame(seq_id = \"A\", length = 100)\ncircle <- data.frame(seq_id = \"A\", length = 100, topology = \"circular\")\ngenes <- data.frame(\n  seq_id = \"A\", start = c(10, 55), end = c(30, 80), strand = c(\"+\", \"-\")\n)\ntypes <- data.frame(\n  seq_id = \"A\", start = c(10, 55), end = c(30, 80), type = c(\"CDS\", \"tRNA\")\n)\nnamed_genes <- data.frame(\n  seq_id = \"A\", feature_id = c(\"g1\", \"g2\"), start = c(15, 55),\n  end = c(30, 70), strand = c(\"+\", \"-\"), label = c(\"alpha\", \"beta\")\n)\noverlaps <- data.frame(\n  seq_id = \"A\", feature_id = c(\"g1\", \"g2\"), start = c(20, 35), end = c(50, 65)\n)\nlink <- data.frame(\n  seq_id = \"A\", start = 20, end = 45, seq_id2 = \"B\", start2 = 10, end2 = 35\n)\nhits <- data.frame(\n  seq_id = \"A\", start = c(10, 55), end = c(30, 75),\n  seq_id2 = \"B\", start2 = c(10, 45), end2 = c(30, 65),\n  strand = \"+\", strand2 = c(\"+\", \"-\"), identity_pct = c(98, 85)\n)\nnearby <- data.frame(\n  seq_id = \"A\", start = c(2, 4, 72), end = c(10, 12, 80),\n  seq_id2 = \"B\", start2 = c(2, 4, 52), end2 = c(10, 12, 60),\n  strand = \"+\", strand2 = \"+\", link_id = c(\"a\", \"b\", \"c\")\n)\npoints <- data.frame(seq_id = \"A\", pos = 30, seq_id2 = \"B\", pos2 = 45)\nsites <- data.frame(seq_id = \"A\", pos = 35, label = \"site 1\")\nsignal <- data.frame(seq_id = \"A\", pos = c(20, 50, 80), value = c(2, 5, 3))\nunordered <- data.frame(seq_id = \"A\", pos = c(20, 80, 50), value = c(2, 3, 5))\nintervals <- data.frame(seq_id = \"A\", start = c(1, 16), end = c(20, 30))\ncrowded <- data.frame(\n  seq_id = \"A\", start = c(45, 50, 55), end = c(48, 53, 58),\n  strand = \"+\", label = c(\"Gene alpha\", \"Gene beta\", \"Gene gamma\")\n)\nsmall_plot <- ggchord(one_seq) + geom_seq() + coord_collinear()\nzoom_region <- data.frame(seq_id = \"A\", start = 40, end = 55)\nzoom_overview <- ggchord(one_seq) +\n  geom_seq() +\n  geom_seq_region(data = zoom_region) +\n  coord_collinear()\n",

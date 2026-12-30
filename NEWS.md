@@ -1,3 +1,36 @@
+# ggchord 0.49.9004 (v0.50.0-beta.4, development)
+
+## Universal plotting capabilities (G03, G04, G06)
+
+- **Quantitative track primitives (`G03`)**: unlocked `ribbon`, `rect`,
+  `segment`, `linerange`, `errorbar`, and `text` in `geom_track()`, exported
+  matching shortcut layers (`geom_track_ribbon()`, `geom_track_rect()`,
+  `geom_track_segment()`, `geom_track_linerange()`, `geom_track_errorbar()`,
+  and `geom_track_text()`), mapped canonical interval endpoints (`start`/`end`)
+  cleanly for `rect` and `segment` (with optional `yend` defaulting to `y`),
+  and fixed tibble `.ggchord_stat_panel` warning during un-faceted track builds.
+- **Dual-interval dotplot matrix (`G04`)**: added `geom_dotplot_rect()` on
+  `coord_dotplot()` to project pairs of one-based closed intervals
+  `(start, end)` × `(start2, end2)` as seamless filled rectangles for window
+  similarity, containment, and tandem-repeat identity matrices, preserving
+  ordered bounds under axis reversals, multi-sequence gaps, and coexistence
+  with `geom_dotplot_point()` and `geom_dotplot_segment()`.
+- **Same-sequence arc controls (`G06`)**: added `side = c("positive", "negative")`
+  and `arc_scale = c("linear", "sqrt", "fixed")` route controls to
+  `geom_link_line()` for same-sequence `coord_collinear()` arcs, and added
+  `side` support to `coord_grid()` `route = "arc"`.
+
+## Website: Plotting in practice section
+
+- Added top-level **Plotting in practice / 绘图实战** section and migrated all
+  10 flagship cases and 13 plasmid map cases losslessly (byte-identical prose,
+  scripts, data, and figures; unchanged canonical URLs).
+- Added initial reproducible scientific practice cases covering three-species
+  angiosperm macrosynteny, *Liriodendron* Fst/Pi multi-track population
+  genetics, six endogenous virophage genomes, three-trait circular GWAS
+  Manhattan plots, human CTCF motif/reverse-complement logos, and human
+  BRCA2/PKA Pfam domain architectures.
+
 # ggchord 0.49.9003 (v0.50.0-beta.3, development)
 
 ## Performance & underlying architecture overhaul

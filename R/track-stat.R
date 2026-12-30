@@ -142,14 +142,47 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     if (ggchord_has_stage(mapping[[key]]))
       ggchord_stop("geom_track(): ", key, " must be available before the source statistic")
   }
+  is_rect <- identical(p$native_geom, "rect")
+  is_segment <- identical(p$native_geom, "segment")
+  is_range_geom <- p$native_geom %in% c("ribbon", "linerange", "errorbar")
   if (!inherits(plot$coordinates, "CoordGrid")) {
-    ggchord_required_mapping(mapping, if (coverage) ggchord_slots$stat_coverage else c("seq_id", "pos"), caller)
+    req_pos <- if (coverage) ggchord_slots$stat_coverage else
+      if (is_rect) c("seq_id", "start", "end") else
+      if (is_segment) c("seq_id", if ("pos" %in% names(mapping)) "pos" else "start") else
+      c("seq_id", "pos")
+    ggchord_required_mapping(mapping, req_pos, caller)
   }
-  if (!coverage && "pos" %in% names(mapping)) {
+  segment_interval_x <- FALSE
+  if (!coverage && is_rect) {
+    if (any(c("xmin", "xmax") %in% names(mapping)))
+      ggchord_stop("geom_track_rect(): map start and end rather than xmin and xmax")
+    mapping$xmin <- mapping$start
+    mapping$xmax <- mapping$end
+    mapping$start <- mapping$end <- NULL
+  } else if (!coverage && is_segment) {
+    if ("start" %in% names(mapping)) {
+      if ("pos" %in% names(mapping) || "x" %in% names(mapping))
+        ggchord_stop("geom_track_segment(): use either start/end or pos/xend")
+      ggchord_required_mapping(mapping, "end", caller)
+      mapping$x <- mapping$start
+      mapping$xend <- mapping$end
+      mapping$start <- mapping$end <- NULL
+      segment_interval_x <- TRUE
+    } else if ("pos" %in% names(mapping)) {
+      if ("x" %in% names(mapping)) ggchord_stop("geom_track_segment(): map pos rather than x")
+      mapping$x <- mapping$pos
+      mapping$pos <- NULL
+      if (!"xend" %in% names(mapping)) mapping$xend <- mapping$x
+    }
+    if ("y" %in% names(mapping) && !"yend" %in% names(mapping)) {
+      mapping$yend <- mapping$y
+    }
+  } else if (!coverage && "pos" %in% names(mapping)) {
     if ("x" %in% names(mapping)) ggchord_stop("geom_track(): map pos rather than x")
     mapping$x <- mapping$pos
     mapping$pos <- NULL
   }
+  layer$ggchord_params$segment_interval_x <- segment_interval_x
   native_roles <- setdiff(names(mapping), c("seq_id", "group", if (coverage) c("start", "end")))
   raw_orig <- raw
   reference_data <- raw
@@ -181,14 +214,22 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     mapping$xmin <- quo(.coverage_start)
     mapping$xmax <- quo(.coverage_end)
   }
-  interval_x <- FALSE
-  if (!coverage) ggchord_required_mapping(mapping, "x", caller)
-  if (!p$native_stat %in% c("coverage", "count", "bin", "density", "ecdf", "custom"))
-    ggchord_required_mapping(mapping, "y", caller)
+  interval_x <- is_rect
+  if (!coverage && !is_rect) ggchord_required_mapping(mapping, "x", caller)
+  if (!p$native_stat %in% c("coverage", "count", "bin", "density", "ecdf", "custom")) {
+    if (is_range_geom || is_rect) {
+      ggchord_required_mapping(mapping, c("ymin", "ymax"), caller)
+    } else if (identical(p$native_geom, "text")) {
+      ggchord_required_mapping(mapping, c("y", "label"), caller)
+    } else {
+      ggchord_required_mapping(mapping, "y", caller)
+    }
+  }
   if (p$native_stat == "count" && "y" %in% names(mapping) &&
       !is.null(ggchord_start_mapping(mapping$y))) ggchord_stop(
     "geom_track_bar(): count does not accept supplied heights; use geom_track_col() or explicit stat='identity'")
   layer$ggchord_params$value_label <- if (!is.null(mapping$y)) as_label(mapping$y) else
+    if (!is.null(mapping$ymax)) as_label(mapping$ymax) else
     if (p$native_stat == "count") "count"
   late <- names(mapping)[vapply(mapping, ggchord_has_stage, logical(1), stages = "after_scale")]
   late_mapping <- mapping[late]
@@ -223,7 +264,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   # Partition source statistics by accession and facet values in ONE native
   # layer. ggplot2 evaluates after_stat() after all panels have been combined.
   domain_keys <- c("seq_id", if (!is.null(facet_rows)) ".ggchord_stat_panel")
-  reference_data$.ggchord_stat_panel <- raw$.ggchord_stat_panel
+  if (!is.null(facet_rows)) reference_data$.ggchord_stat_panel <- raw$.ggchord_stat_panel
   domain_id <- do.call(interaction, c(unname(lapply(reference_data[domain_keys], function(x)
     match(x, unique(x)))), list(drop = TRUE, lex.order = TRUE)))
   raw$.track_domain <- as.integer(domain_id)
@@ -342,7 +383,8 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     }
   }
   native_key <- NULL
-  cov_fast <- coverage && is.null(p$custom_stat) && !transformed_height &&
+  cov_fast <- coverage && p$native_geom %in% c("col", "area", "line", "point") &&
+    is.null(p$custom_stat) && !transformed_height &&
     isTRUE(implicit_group) && identical(p$native_position, "identity") &&
     !any(c("y", "fill", "colour", "color", "alpha", "size", "linewidth", "linetype", "shape", "group") %in% names(mapping)) &&
     !any(c("y", "fill", "colour", "color", "alpha", "size", "linewidth", "linetype", "shape", "group") %in% names(params)) &&
@@ -368,7 +410,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       # Preserve default coverage aesthetic (y = coverage for area/line/bar, 0.5 for interval tile)
       res_k$y <- if (isTRUE(p$interval)) rep(0.5, nrow(res_k)) else res_k$coverage
       res_k$PANEL <- rep.int(dom_keys[ki], nrow(res_k))
-      res_k$group <- rep.int(dom_keys[ki], nrow(res_k))
+      res_k$group <- rep.int(1L, nrow(res_k))
       # Preserve constant/mapped visual columns if unique per domain
       for (vc in intersect(c("fill", "colour", "alpha", "size", "linewidth", "linetype", "shape"), names(sub_k))) {
         vvals <- sub_k[[vc]]
@@ -403,7 +445,9 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       computed$source_members <- I(members)
       computed$.ggchord_group_rows <- NULL
     }
-    native_key <- if (isTRUE(p$interval)) ggplot2::draw_key_polygon else ggplot2::draw_key_path
+    native_key <- switch(p$native_geom,
+      col = ggplot2::GeomCol$draw_key, area = ggplot2::GeomArea$draw_key,
+      line = ggplot2::GeomLine$draw_key, point = ggplot2::GeomPoint$draw_key)
     output <- computed
   } else if (nrow(start_aes$data)) {
     # Identity scales retain source aesthetic values; final role scales train
@@ -458,7 +502,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     if (is.null(capture) && length(failures$statistic_errors))
       ggchord_stop("Statistic failed: ", paste(failures$statistic_errors, collapse = "\n"))
     computed <- built$data[[1L]]
-    if (transformed_height) for (field in intersect(c("y", "ymin", "ymax"), names(computed)))
+    if (transformed_height) for (field in intersect(c("y", "ymin", "ymax", "yend"), names(computed)))
       computed[[field]] <- value_transform$inverse(computed[[field]])
     panel <- built$layout$layout
     domain <- if (nrow(domains) > 1L) panel$.track_domain[match(computed$PANEL, panel$PANEL)] else
@@ -467,11 +511,11 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     computed$seq_id <- domains$seq_id[at]
     computed$PANEL <- NULL
     computed$pos <- computed$x %||% ((computed$xmin + computed$xmax) / 2)
-    computed$track_value <- computed$y %||% computed$ymax
+    computed$track_value <- computed$y %||% computed$ymax %||% computed$ymin
     computed$start <- computed$xmin %||% computed$pos
-    computed$end <- computed$xmax %||% computed$pos
-    computed$track_ymin <- computed$ymin %||% computed$track_value
-    computed$track_ymax <- computed$ymax %||% computed$track_value
+    computed$end <- computed$xmax %||% computed$xend %||% computed$pos
+    computed$track_ymin <- computed$ymin %||% if (!is.null(computed$yend)) pmin(computed$track_value, computed$yend, na.rm = TRUE) else computed$track_value
+    computed$track_ymax <- computed$ymax %||% if (!is.null(computed$yend)) pmax(computed$track_value, computed$yend, na.rm = TRUE) else computed$track_value
     if (p$baseline != 0) {
       if (identical(p$native_geom, "area")) {
         computed$track_ymin <- rep(p$baseline, nrow(computed))

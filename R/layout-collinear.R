@@ -307,8 +307,15 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
     curvature <- ggchord_connection_bend(params$route)
     outside <- ggchord_outside_controls(params$route, layout$sequence_layout, c(q_id, s_id), q, s)
     controls <- if (ref$y[q_id] == ref$y[s_id]) {
-      rise <- abs(q[1L] - s[1L]) * curvature
-      list(q + c(0, rise), s + c(0, rise))
+      arc_sign <- if (identical(params$route$side, "negative")) -1 else 1
+      span <- abs(q[1L] - s[1L])
+      arc_scale <- params$route$arc_scale %||% "linear"
+      max_span <- max(abs(ref$x1 - ref$x0), 1e-6)
+      rise <- switch(arc_scale,
+        sqrt = sqrt(span / max_span) * max_span * curvature * 0.28,
+        fixed = max_span * curvature * 0.14,
+        span * curvature)
+      list(q + c(0, arc_sign * rise), s + c(0, arc_sign * rise))
     } else outside %||% list(c(q[1L], q[2L] + (s[2L] - q[2L]) * curvature),
       c(s[1L], s[2L] + (q[2L] - s[2L]) * curvature))
     xy <- if (identical(params$link_type, "straight")) rbind(q, s) else

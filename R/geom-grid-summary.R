@@ -75,8 +75,9 @@ ggchord_grid_link_arcs <- function(layer, plot, frame, metric) {
   keep <- which(visible)
   span <- to$x[keep] - from$x[keep]
   height <- 6 * metric[2L] * sqrt(abs(span) / max(1, diff(frame$x)))
+  arc_sign <- if (identical(copy$ggchord_params$route$side, "negative")) -1 else 1
   x <- if (length(keep)) sweep(outer(progress, span), 2L, from$x[keep], "+") else numeric()
-  y <- if (length(keep)) sweep(outer(sin(pi * progress), height), 2L, from$y[keep] + .5, "+") else numeric()
+  y <- if (length(keep)) sweep(outer(sin(pi * progress), arc_sign * height), 2L, from$y[keep] + 0.5 * arc_sign, "+") else numeric()
   group <- rep(keep, each = length(progress))
   geometry <- data.frame(x = as.vector(x), y = as.vector(y), group = group, source_row = group)
   copy$ggchord_input_mapping$group <- NULL

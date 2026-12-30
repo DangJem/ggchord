@@ -546,8 +546,7 @@ ggchord_common_protein_frames <- function(target, code = ggchord_genetic_code) {
     dna <- if (strand == "+") target else rc
     out[[paste0(strand, frame)]] <- list(
       strand = strand, frame = frame,
-      protein = ggchord_translate_frame(dna, frame, code),
-      seed_index = new.env(parent = emptyenv())
+      protein = ggchord_translate_frame(dna, frame, code)
     )
   }
   out
@@ -561,60 +560,9 @@ ggchord_common_protein_coordinates <- function(frame, aa_start, aa_length,
     c(start = seq_length - rc_end + 1L, end = seq_length - rc_start + 1L)
 }
 
-# An edit-bounded alignment must retain at least blocks - edits whole
-# partition blocks. Count distinct blocks that could support each start,
-# allowing the seed's displacement to vary by the entire edit budget.
-ggchord_common_gapped_windows <- function(reference, nt, edits, seed_hits) {
-  nr <- nchar(reference)
-  k <- min(8L, floor(nr / (edits + 1L)))
-  if (k < 1L) return(cbind(1L, nt))
-  positions <- seq.int(1L, nr - k + 1L, by = k)
-  needed <- length(positions) - edits
-  words <- substring(reference, positions, positions + k - 1L)
-  unique_words <- unique(words)
-  hits <- seed_hits(unique_words)[match(words, unique_words)]
-  counts <- lengths(hits)
-  if (sum(counts > 0L) < needed) return(matrix(numeric(), ncol = 2L))
-  single <- which(counts == 1L)
-  offsets <- unlist(hits[single], use.names = FALSE) - positions[single] + 1
-  lo <- pmax(1, offsets - edits)
-  hi <- pmin(nt, offsets + edits)
-  at <- which(lo <= hi)
-  evidence <- lapply(which(counts > 1L), function(i) {
-    offsets <- hits[[i]] - positions[i] + 1
-    lo <- pmax(1, offsets - edits)
-    hi <- pmin(nt, offsets + edits)
-    at <- which(lo <= hi)
-    if (!length(at)) return(NULL)
-    lo <- lo[at]
-    hi <- hi[at]
-    breaks <- which(c(TRUE, lo[-1L] > hi[-length(hi)] + 1))
-    last <- c(breaks[-1L] - 1L, length(lo))
-    cbind(lo[breaks], hi[last] + 1)
-  })
-  evidence <- do.call(rbind, c(list(cbind(lo[at], hi[at] + 1)), evidence))
-  if (!nrow(evidence)) return(matrix(numeric(), ncol = 2L))
-  events <- c(evidence[, 1L], evidence[, 2L])
-  order <- order(events, method = "radix")
-  events <- events[order]
-  counts <- cumsum(rep(c(1, -1), each = nrow(evidence))[order])
-  last <- which(c(diff(events) != 0, TRUE))
-  supported <- counts[last] >= needed
-  if (!any(supported)) return(matrix(numeric(), ncol = 2L))
-  breaks <- which(diff(c(FALSE, supported, FALSE)) != 0)
-  lo <- events[last[breaks[seq.int(1L, length(breaks), by = 2L)]]]
-  hi <- events[last[breaks[seq.int(2L, length(breaks), by = 2L)]]] - 1
-  # Every supported start can extend to at most nr + edits target residues.
-  # Merge the resulting overlapping windows before running edit distance.
-  hi <- pmin(nt, hi + nr + edits - 1)
-  first <- which(c(TRUE, tail(lo, -1L) > head(hi, -1L) + 1))
-  last <- c(tail(first, -1L) - 1L, length(lo))
-  cbind(lo[first], hi[last])
-}
-
 ggchord_common_gapped_extension <- function(reference, target, min_identity,
-    min_coverage, seed_hits) {
-  nr <- nchar(reference); nt <- nchar(target)
+    min_coverage) {
+  nr <- nchar(reference)
   # Extend the existing heuristic conservatively. Bound total substitutions,
   # insertions and deletions as well as applying the existing separate
   # identity and coverage thresholds to the selected minimum-edit path.
@@ -666,26 +614,9 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
 }
 
 ggchord_common_approx_hits <- function(reference, target,
-                                       min_identity, min_coverage, seed_index = NULL) {
+                                       min_identity, min_coverage) {
   nr <- nchar(reference); nt <- nchar(target)
   if (nr < 40L || nt < 12L) return(data.frame())
-  seed_hits <- function(words) {
-    k <- nchar(words[1L])
-    # Reuse small translated-frame word indices across the database's
-    # reference proteins. For very long frames, keep the bounded literal
-    # search instead of retaining a dictionary for every possible width.
-    if (is.null(seed_index) || nt > 50000L)
-      return(lapply(words, ggchord_protein_match_starts, target = target))
-    key <- as.character(k)
-    index <- seed_index[[key]]
-    if (is.null(index)) {
-      positions <- seq_len(max(0L, nt - k + 1L))
-      target_words <- substring(target, positions, positions + k - 1L)
-      index <- split(positions, target_words)
-      seed_index[[key]] <- index
-    }
-    index[words]
-  }
   # Exact C11 ungapped scan with early mismatch bailout (replaces R k-mer hash & offset vectors)
   ug <- .Call(c_protein_ungapped_hits, reference, target,
     as.double(min_identity), as.double(min_coverage))
@@ -696,20 +627,10 @@ ggchord_common_approx_hits <- function(reference, target,
   # Unified C11 gapped multi-copy search: enforces ad[1] <= edits, insertion-aware
   # identity, and recursive window splitting (eliminates single-hit truncation & R seed hash).
   gapped <- ggchord_common_gapped_extension(reference, target,
-    min_identity, min_coverage, NULL)
-  if (nrow(gapped)) {
-    if (nrow(out)) {
-      # Keep disjoint gapped hits that do not overlap an ungapped hit
-      keep_g <- vapply(seq_len(nrow(gapped)), function(k) {
-        gs <- gapped$start[k]; ge <- gs + gapped$aa_length[k] - 1L
-        os <- out$start; oe <- os + out$aa_length - 1L
-        !any(gs <= oe & ge >= os)
-      }, logical(1L))
-      if (any(keep_g)) out <- rbind(out, gapped[keep_g, , drop = FALSE])
-    } else {
-      out <- gapped
-    }
-  }
+    min_identity, min_coverage)
+  # An overlapping ungapped candidate can describe an inferior or truncated
+  # match. Retain distinct qualifying evidence for the public resolver.
+  if (nrow(gapped)) out <- unique(rbind(out, gapped))
   if (!nrow(out)) return(data.frame())
   out[order(-out$coverage, -out$identity, out$start), , drop = FALSE]
 }
@@ -734,7 +655,7 @@ ggchord_match_common_protein <- function(target, seq_id, feature, frames,
       method <- "protein_exact"
     } else {
       matches <- ggchord_common_approx_hits(
-        reference, frame$protein, min_identity, min_coverage, frame$seed_index
+        reference, frame$protein, min_identity, min_coverage
       )
       method <- "protein_approx"
     }

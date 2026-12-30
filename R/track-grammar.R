@@ -149,7 +149,8 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
-  geoms <- c("point", "line", "path", "step", "col", "bar", "area", "tile", "interval")
+  geoms <- c("point", "line", "path", "step", "col", "bar", "area", "tile", "interval",
+    "ribbon", "rect", "segment", "linerange", "errorbar", "text")
   if (!is.character(geom) || length(geom) != 1L || !geom %in% geoms)
     ggchord_stop("geom_track(): unsupported geometry")
   dots <- ggchord_colour_dots(list(...), "geom_track()")
@@ -158,7 +159,8 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
   if (geom == "point" && !is.null(shape)) dots$shape <- shape
   if (!is.null(shape) && !geom %in% c("point", "interval")) ggchord_stop("shape requires point or interval geometry")
   bounds <- ggchord_match_arg(bounds, c("error", "clip"))
-  if (!is.null(location_type)) location_type <- ggchord_location_type(location_type, geom == "interval")
+  if (!is.null(location_type))
+    location_type <- ggchord_location_type(location_type, geom %in% c("interval", "rect", "segment"))
   if (!is.logical(closed) || length(closed) != 1L || is.na(closed))
     ggchord_stop("geom_track(): closed must be TRUE or FALSE")
   if (!missing(closed) && !geom %in% c("line", "path"))
@@ -247,7 +249,15 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
   if (!is.null(dots[["outline.type"]]) && !identical(dots[["outline.type"]],"full"))
     ggchord_stop("geom_track(): only full polygon outlines are supported")
   slots <- if (interval || identical(stat, "coverage")) ggchord_slots$geom_track_interval else
-    if (geom == "bar") c("seq_id", "pos") else c("seq_id", "pos", "y")
+    switch(geom,
+      bar = c("seq_id", "pos"),
+      ribbon = ggchord_slots$geom_track_ribbon,
+      rect = ggchord_slots$geom_track_rect,
+      segment = ggchord_slots$geom_track_segment,
+      linerange = ggchord_slots$geom_track_linerange,
+      errorbar = ggchord_slots$geom_track_errorbar,
+      text = ggchord_slots$geom_track_text,
+      c("seq_id", "pos", "y"))
   mapping <- ggchord_local_mapping(mapping, slots, "geom_track()", axes = TRUE) %||% aes()
   ggchord_fixed_conflict(mapping, fixed, "geom_track()")
   ggchord_validate_track_mapping(mapping)
@@ -276,10 +286,10 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
   l$ggchord_params$native_params <- dots
   l$ggchord_params$fixed_aesthetics <- fixed
   l$geom$default_aes$fill <- "grey60"
-  l$geom$default_aes$colour <- if (geom %in% c("point", "line", "path", "step")) "black" else NA
-  l$geom$default_aes$linewidth <- if (geom %in% c("line", "path", "step")) .5 else
+  l$geom$default_aes$colour <- if (geom %in% c("point", "line", "path", "step", "segment", "linerange", "errorbar", "text")) "black" else NA
+  l$geom$default_aes$linewidth <- if (geom %in% c("line", "path", "step", "segment", "linerange", "errorbar")) .5 else
     if (geom == "tile") .2 else .3
-  l$geom$default_aes$size <- 1.5
+  l$geom$default_aes$size <- if (geom == "text") 3 else 1.5
   l$ggchord_params$native_inherit <- inherit.aes
   l$ggchord_params$baseline <- baseline
   l
@@ -727,6 +737,198 @@ geom_track_interval <- function(mapping = NULL, data = NULL, stat = "identity",
   geom_track(mapping, data, geom = "interval", stat = stat, position = position,
     track = track, ...,
     location_type = location_type, shape = shape, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
+    inherit.aes = inherit.aes, id = id)
+}
+
+#' Draw a quantitative track ribbon layer
+#'
+#' Maps a continuous lower (`ymin`) and upper (`ymax`) envelope along `pos`
+#' inside a quantitative track band, such as confidence or dispersion intervals.
+#' @inheritParams geom_track_line
+#' @return A ggplot2 layer for addition to a plot.
+#' @export
+#' @examples
+#' library(ggplot2)
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' band <- data.frame(
+#'   seq_id = "A", pos = c(10, 50, 90),
+#'   lo = c(0.2, 0.4, 0.3), hi = c(0.5, 0.8, 0.6)
+#' )
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_track_ribbon(
+#'     aes(seq_id = seq_id, pos = pos, ymin = lo, ymax = hi),
+#'     data = band, fill = "#0F766E", alpha = 0.35
+#'   ) +
+#'   coord_collinear()
+geom_track_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
+  geom_track(mapping, data, geom = "ribbon", stat = stat, position = position,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
+    inherit.aes = inherit.aes, id = id)
+}
+
+#' Draw a quantitative track rectangle layer
+#'
+#' Maps explicit sequence interval endpoints (`start`, `end`) and quantitative
+#' vertical bounds (`ymin`, `ymax`) inside a track band.
+#' @inheritParams geom_track_line
+#' @return A ggplot2 layer for addition to a plot.
+#' @export
+#' @examples
+#' library(ggplot2)
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' boxes <- data.frame(
+#'   seq_id = "A", start = c(10, 55), end = c(40, 85),
+#'   ymin = c(0.1, 0.4), ymax = c(0.6, 0.9)
+#' )
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_track_rect(
+#'     aes(seq_id = seq_id, start = start, end = end, ymin = ymin, ymax = ymax),
+#'     data = boxes, fill = "#2B6CB0", alpha = 0.5
+#'   ) +
+#'   coord_collinear()
+geom_track_rect <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
+  geom_track(mapping, data, geom = "rect", stat = stat, position = position,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
+    inherit.aes = inherit.aes, id = id)
+}
+
+#' Draw a quantitative track segment layer
+#'
+#' Maps sequence endpoints (`start`, `end` or `pos`, `xend`) and numeric values
+#' (`y`, optional `yend` defaulting to `y`) for piecewise segments, threshold
+#' lines, or quantitative lollipop stems inside a track band.
+#' @inheritParams geom_track_line
+#' @return A ggplot2 layer for addition to a plot.
+#' @export
+#' @examples
+#' library(ggplot2)
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' segs <- data.frame(seq_id = "A", start = c(1, 51), end = c(50, 100), y = c(0.2, 0.8))
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_track_segment(
+#'     aes(seq_id = seq_id, start = start, end = end, y = y),
+#'     data = segs, colour = "#C53030", linewidth = 0.8
+#'   ) +
+#'   coord_collinear()
+geom_track_segment <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
+  geom_track(mapping, data, geom = "segment", stat = stat, position = position,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
+    inherit.aes = inherit.aes, id = id)
+}
+
+#' Draw a quantitative track linerange layer
+#'
+#' Draws vertical numeric intervals from `ymin` to `ymax` at each `pos`.
+#' @inheritParams geom_track_line
+#' @return A ggplot2 layer for addition to a plot.
+#' @export
+#' @examples
+#' library(ggplot2)
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' rng <- data.frame(seq_id = "A", pos = c(20, 50, 80), lo = c(0.1, 0.3, 0.2), hi = c(0.5, 0.9, 0.7))
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_track_linerange(
+#'     aes(seq_id = seq_id, pos = pos, ymin = lo, ymax = hi),
+#'     data = rng, colour = "#1E293B"
+#'   ) +
+#'   coord_collinear()
+geom_track_linerange <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
+  geom_track(mapping, data, geom = "linerange", stat = stat, position = position,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
+    inherit.aes = inherit.aes, id = id)
+}
+
+#' Draw a quantitative track errorbar layer
+#'
+#' Draws vertical error bars with horizontal end caps from `ymin` to `ymax` at each `pos`.
+#' @inheritParams geom_track_line
+#' @return A ggplot2 layer for addition to a plot.
+#' @export
+#' @examples
+#' library(ggplot2)
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' err <- data.frame(seq_id = "A", pos = c(20, 50, 80), lo = c(0.2, 0.4, 0.3), hi = c(0.6, 0.9, 0.7))
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_track_errorbar(
+#'     aes(seq_id = seq_id, pos = pos, ymin = lo, ymax = hi),
+#'     data = err, width = 6, colour = "#1E293B"
+#'   ) +
+#'   coord_collinear()
+geom_track_errorbar <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
+  geom_track(mapping, data, geom = "errorbar", stat = stat, position = position,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
+    inherit.aes = inherit.aes, id = id)
+}
+
+#' Draw numeric text annotations inside a track band
+#'
+#' Places text labels directly at `(pos, y)` coordinates inside a quantitative track band.
+#' @inheritParams geom_track_line
+#' @return A ggplot2 layer for addition to a plot.
+#' @export
+#' @examples
+#' library(ggplot2)
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' pts <- data.frame(seq_id = "A", pos = c(25, 75), val = c(0.4, 0.85), tag = c("p1", "peak"))
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_track_point(aes(seq_id = seq_id, pos = pos, y = val), data = pts) +
+#'   geom_track_text(
+#'     aes(seq_id = seq_id, pos = pos, y = val, label = tag),
+#'     data = pts, vjust = -0.8, size = 3
+#'   ) +
+#'   scale_y_continuous(limits = c(0, 1.1)) +
+#'   coord_collinear()
+geom_track_text <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
+  geom_track(mapping, data, geom = "text", stat = stat, position = position,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds,
     na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }

@@ -7,18 +7,23 @@ ggchord_link_route <- function(route, dots, caller) {
     ggchord_stop(caller, " received duplicate parameter '", keys[anyDuplicated(keys)], "'")
   curvature <- dots[["curvature"]] %||% 0.5
   bulge <- dots[["bulge"]] %||% 0.2
+  side <- dots[["side"]] %||% "positive"
+  arc_scale <- dots[["arc_scale"]] %||% "linear"
   corridor <- ggchord_physical_mm(dots[["corridor_width"]] %||% 2, "corridor_width", TRUE)
+  side <- ggchord_match_choice(side, c("positive", "negative"), "side")
+  arc_scale <- ggchord_match_choice(arc_scale, c("linear", "sqrt", "fixed"), "arc_scale")
   if (!is.numeric(curvature) || length(curvature) != 1L || !is.finite(curvature) ||
       curvature < 0 || curvature > 1 || !is.numeric(bulge) || length(bulge) != 1L ||
       !is.finite(bulge) || bulge < 0 || length(corridor) != 1L || corridor <= 0)
     ggchord_stop(caller, ": invalid route curvature, bulge, or corridor width")
-  if (route == "straight" && any(c("curvature", "bulge") %in% keys))
-    ggchord_stop(caller, ": straight links do not use curvature or bulge")
+  if (route == "straight" && any(c("curvature", "bulge", "side", "arc_scale") %in% keys))
+    ggchord_stop(caller, ": straight links do not use curvature, bulge, side, or arc_scale")
   if (route != "shared" && "corridor_width" %in% keys)
     ggchord_stop(caller, ": corridor_width requires route = 'shared'")
-  args <- dots[!keys %in% c("curvature", "bulge", "corridor_width")]
+  args <- dots[!keys %in% c("curvature", "bulge", "corridor_width", "side", "arc_scale")]
   structure(list(route = route, curvature = curvature, bulge = bulge,
-    explicit_bulge = "bulge" %in% keys, corridor_width = corridor, dots = args),
+    explicit_bulge = "bulge" %in% keys, corridor_width = corridor,
+    side = side, arc_scale = arc_scale, dots = args),
     class = "ggchord_link_route")
 }
 
@@ -202,9 +207,11 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     if (is.null(space)) ggchord_stop(caller, ": an arc requires coord_space = 'source' or 'column'")
     if (!ggchord_identity_stat(stat) || !ggchord_is_data_identity(position))
       ggchord_stop(caller, ": grid arcs require identity Stat and Position")
-    unused <- intersect(names(dots), c("curvature", "bulge", "corridor_width"))
+    unused <- intersect(names(dots), c("curvature", "bulge", "corridor_width", "arc_scale"))
     if (length(unused)) ggchord_stop(caller, ": the arc route does not use ", unused[[1L]])
-    controls <- list(route = route, dots = dots)
+    side <- ggchord_match_choice(dots[["side"]] %||% "positive", c("positive", "negative"), "side")
+    dots$side <- NULL
+    controls <- list(route = route, side = side, dots = dots)
   } else {
     controls <- ggchord_link_route(route, dots, caller)
   }

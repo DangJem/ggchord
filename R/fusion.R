@@ -500,13 +500,11 @@ ggchord_fusion_needs_guide_probe <- function(plot) {
       length(plot$ggchord$scoped_scales) || length(plot$ggchord_fusion_native_scopes)) return(TRUE)
   if (!ggchord_sequence_plot(plot)) {
     if (!inherits(plot$coordinates, "CoordGrid")) return(TRUE)
-    # A CoordGrid panel with no visual scale mappings and no show.legend=TRUE
-    # produces no guides and does not need a full grid build during guide probing.
+    # Grid preparation can introduce default or inherited visual mappings.
+    # Skip the probe only if every layer explicitly suppresses its guides.
     return(any(vapply(plot$layers, function(layer) {
-      if (any(layer$show.legend %in% TRUE)) return(TRUE)
-      mapping <- layer$mapping
-      drawing <- mapping[setdiff(names(mapping), c("x", "y", "xend", "yend", "xmin", "xmax", "ymin", "ymax", "group", "label"))]
-      any(vapply(drawing, ggchord_trains_visual_scale, logical(1)))
+      legend <- layer$show.legend
+      !length(legend) || !all(legend %in% FALSE)
     }, logical(1))))
   }
   types <- c("seq", "gene_poly", "pending_label", "domain_label")

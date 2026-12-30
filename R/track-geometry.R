@@ -182,8 +182,9 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
     if (geom == "text") {
       add(d$pos[i], d$track_value[i], i, "track_text")
     } else if (geom == "segment") {
-      v <- path(c(d$pos[i], d$xend[i]), c(d$track_value[i], d$yend[i]), c(i,i))
-      add(v$x,v$y,v$rows,"track_line")
+      y2 <- if (!is.null(d$yend)) d$yend[i] else d$track_value[i]
+      v <- path(c(d$pos[i], d$xend[i]), c(d$track_value[i], y2), c(i, i))
+      add(v$x, v$y, v$rows, "track_line")
     } else {
       add(rep(d$pos[i],2), c(d$track_ymin[i],d$track_ymax[i]), i, "track_line")
       if (geom == "errorbar") for (y in c(d$track_ymin[i],d$track_ymax[i])) {

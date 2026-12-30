@@ -9429,6 +9429,591 @@
         "seq_groups": "Define which sequences share each concentric ring.",
         "layout_track": "Attach quantitative tracks scoped to specific rings."
       }
+    },
+    "geom_track_ribbon": {
+      "title": "Draw a quantitative track ribbon band",
+      "intro": "Maps continuous lower (`ymin`) and upper (`ymax`) bounds along `pos` inside a track band.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Local aesthetic mapping created with `aes()`. Named roles work everywhere; positional shorthand follows `(seq_id, pos, y)` (or `(seq_id, pos)` for `bar` and `(seq_id, start, end)` for `interval`).",
+          "in_prose": []
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "Layer data frame, a function transforming the plot data, or `NULL` to inherit from `ggchord()`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "Statistical transformation (default `\"identity\"`, or `\"count\"` for `geom_track_bar()`). Supports ggplot2 stats such as `\"bin\"`, `\"summary\"`, `\"smooth\"`, `\"density\"`, `\"ecdf\"`, and ggchord's `\"coverage\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "Position adjustment. Defaults to `\"stack\"` for `col`/`bar`/`area` (except `stat = \"coverage\"`) and `\"identity\"` otherwise.",
+          "in_prose": []
+        },
+        {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Address convention for `pos` or `start`/`end` (e.g., `\"cell\"` or `\"boundary\"`).",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional track band ID. Omit to create a standalone band, or use `add_track()` to share one band across several layers.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "Handling for values outside the plotted y limits: `\"error\"` (default) or `\"clip\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional measurement unit or label metadata carried alongside numeric tracks (not supported on `geom_track_interval()`).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `FALSE` (default), warn when rows with missing values are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Whether this layer adds legend keys (`NA` includes mapped aesthetics; `FALSE` hides legend keys; named logical toggles individual aesthetics).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `TRUE` (default), inherit compatible global mappings from `ggchord()`; set to `FALSE` to use only this layer's mapping.",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Optional unique layer ID for referencing this layer in `scale_for()` or exports.",
+          "in_prose": []
+        }
+      ],
+      "value": "A ggplot2 layer for addition to a plot.",
+      "details": "Plot each value at a valid source position and numeric height. The point geometry supports mappings such as shape and size on its normal visual scales.",
+      "errors": "Use a declared band ID when it is not the default. Source bounds and scale constraints still apply.",
+      "roles": [
+        "Reference identity.",
+        "Source position or interval endpoints.",
+        "Lower and upper quantitative bounds inside the track band.",
+        "Text label or observation grouping within the reference and panel.",
+        "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "Draws a shaded quantitative band between `ymin` and `ymax`."
+      ]
+    },
+    "geom_track_rect": {
+      "title": "Draw quantitative track rectangles",
+      "intro": "Maps explicit sequence interval endpoints (`start`, `end`) and quantitative vertical bounds (`ymin`, `ymax`).",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Local aesthetic mapping created with `aes()`. Named roles work everywhere; positional shorthand follows `(seq_id, pos, y)` (or `(seq_id, pos)` for `bar` and `(seq_id, start, end)` for `interval`).",
+          "in_prose": []
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "Layer data frame, a function transforming the plot data, or `NULL` to inherit from `ggchord()`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "Statistical transformation (default `\"identity\"`, or `\"count\"` for `geom_track_bar()`). Supports ggplot2 stats such as `\"bin\"`, `\"summary\"`, `\"smooth\"`, `\"density\"`, `\"ecdf\"`, and ggchord's `\"coverage\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "Position adjustment. Defaults to `\"stack\"` for `col`/`bar`/`area` (except `stat = \"coverage\"`) and `\"identity\"` otherwise.",
+          "in_prose": []
+        },
+        {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Address convention for `pos` or `start`/`end` (e.g., `\"cell\"` or `\"boundary\"`).",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional track band ID. Omit to create a standalone band, or use `add_track()` to share one band across several layers.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "Handling for values outside the plotted y limits: `\"error\"` (default) or `\"clip\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional measurement unit or label metadata carried alongside numeric tracks (not supported on `geom_track_interval()`).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `FALSE` (default), warn when rows with missing values are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Whether this layer adds legend keys (`NA` includes mapped aesthetics; `FALSE` hides legend keys; named logical toggles individual aesthetics).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `TRUE` (default), inherit compatible global mappings from `ggchord()`; set to `FALSE` to use only this layer's mapping.",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Optional unique layer ID for referencing this layer in `scale_for()` or exports.",
+          "in_prose": []
+        }
+      ],
+      "value": "A ggplot2 layer for addition to a plot.",
+      "details": "Plot each value at a valid source position and numeric height. The point geometry supports mappings such as shape and size on its normal visual scales.",
+      "errors": "Use a declared band ID when it is not the default. Source bounds and scale constraints still apply.",
+      "roles": [
+        "Reference identity.",
+        "Source position or interval endpoints.",
+        "Lower and upper quantitative bounds inside the track band.",
+        "Text label or observation grouping within the reference and panel.",
+        "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "Draws interval-bounded quantitative rectangles on the track y-scale."
+      ]
+    },
+    "geom_track_segment": {
+      "title": "Draw quantitative track segments",
+      "intro": "Maps sequence endpoints (`start`, `end` or `pos`, `xend`) and numeric values (`y`, optional `yend` defaulting to `y`) for piecewise CNV segments, reference thresholds, or numeric stems.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Local aesthetic mapping created with `aes()`. Named roles work everywhere; positional shorthand follows `(seq_id, pos, y)` (or `(seq_id, pos)` for `bar` and `(seq_id, start, end)` for `interval`).",
+          "in_prose": []
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "Layer data frame, a function transforming the plot data, or `NULL` to inherit from `ggchord()`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "Statistical transformation (default `\"identity\"`, or `\"count\"` for `geom_track_bar()`). Supports ggplot2 stats such as `\"bin\"`, `\"summary\"`, `\"smooth\"`, `\"density\"`, `\"ecdf\"`, and ggchord's `\"coverage\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "Position adjustment. Defaults to `\"stack\"` for `col`/`bar`/`area` (except `stat = \"coverage\"`) and `\"identity\"` otherwise.",
+          "in_prose": []
+        },
+        {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Address convention for `pos` or `start`/`end` (e.g., `\"cell\"` or `\"boundary\"`).",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional track band ID. Omit to create a standalone band, or use `add_track()` to share one band across several layers.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "Handling for values outside the plotted y limits: `\"error\"` (default) or `\"clip\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional measurement unit or label metadata carried alongside numeric tracks (not supported on `geom_track_interval()`).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `FALSE` (default), warn when rows with missing values are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Whether this layer adds legend keys (`NA` includes mapped aesthetics; `FALSE` hides legend keys; named logical toggles individual aesthetics).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `TRUE` (default), inherit compatible global mappings from `ggchord()`; set to `FALSE` to use only this layer's mapping.",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Optional unique layer ID for referencing this layer in `scale_for()` or exports.",
+          "in_prose": []
+        }
+      ],
+      "value": "A ggplot2 layer for addition to a plot.",
+      "details": "Plot each value at a valid source position and numeric height. The point geometry supports mappings such as shape and size on its normal visual scales.",
+      "errors": "Use a declared band ID when it is not the default. Source bounds and scale constraints still apply.",
+      "roles": [
+        "Reference identity.",
+        "Source position or interval endpoints.",
+        "Start and end numeric heights on the track y-scale (`yend` defaults to `y`).",
+        "Text label or observation grouping within the reference and panel.",
+        "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "Draws horizontal piecewise segments across explicit sequence intervals."
+      ]
+    },
+    "geom_track_linerange": {
+      "title": "Draw quantitative track lineranges",
+      "intro": "Draws vertical numeric intervals from `ymin` to `ymax` at each `pos`.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Local aesthetic mapping created with `aes()`. Named roles work everywhere; positional shorthand follows `(seq_id, pos, y)` (or `(seq_id, pos)` for `bar` and `(seq_id, start, end)` for `interval`).",
+          "in_prose": []
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "Layer data frame, a function transforming the plot data, or `NULL` to inherit from `ggchord()`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "Statistical transformation (default `\"identity\"`, or `\"count\"` for `geom_track_bar()`). Supports ggplot2 stats such as `\"bin\"`, `\"summary\"`, `\"smooth\"`, `\"density\"`, `\"ecdf\"`, and ggchord's `\"coverage\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "Position adjustment. Defaults to `\"stack\"` for `col`/`bar`/`area` (except `stat = \"coverage\"`) and `\"identity\"` otherwise.",
+          "in_prose": []
+        },
+        {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Address convention for `pos` or `start`/`end` (e.g., `\"cell\"` or `\"boundary\"`).",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional track band ID. Omit to create a standalone band, or use `add_track()` to share one band across several layers.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "Handling for values outside the plotted y limits: `\"error\"` (default) or `\"clip\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional measurement unit or label metadata carried alongside numeric tracks (not supported on `geom_track_interval()`).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `FALSE` (default), warn when rows with missing values are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Whether this layer adds legend keys (`NA` includes mapped aesthetics; `FALSE` hides legend keys; named logical toggles individual aesthetics).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `TRUE` (default), inherit compatible global mappings from `ggchord()`; set to `FALSE` to use only this layer's mapping.",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Optional unique layer ID for referencing this layer in `scale_for()` or exports.",
+          "in_prose": []
+        }
+      ],
+      "value": "A ggplot2 layer for addition to a plot.",
+      "details": "Plot each value at a valid source position and numeric height. The point geometry supports mappings such as shape and size on its normal visual scales.",
+      "errors": "Use a declared band ID when it is not the default. Source bounds and scale constraints still apply.",
+      "roles": [
+        "Reference identity.",
+        "Source position or interval endpoints.",
+        "Lower and upper quantitative bounds inside the track band.",
+        "Text label or observation grouping within the reference and panel.",
+        "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "Draws vertical numeric ranges along the sequence backbone."
+      ]
+    },
+    "geom_track_errorbar": {
+      "title": "Draw quantitative track error bars",
+      "intro": "Draws vertical error bars with horizontal end caps from `ymin` to `ymax` at each `pos`.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Local aesthetic mapping created with `aes()`. Named roles work everywhere; positional shorthand follows `(seq_id, pos, y)` (or `(seq_id, pos)` for `bar` and `(seq_id, start, end)` for `interval`).",
+          "in_prose": []
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "Layer data frame, a function transforming the plot data, or `NULL` to inherit from `ggchord()`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "Statistical transformation (default `\"identity\"`, or `\"count\"` for `geom_track_bar()`). Supports ggplot2 stats such as `\"bin\"`, `\"summary\"`, `\"smooth\"`, `\"density\"`, `\"ecdf\"`, and ggchord's `\"coverage\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "Position adjustment. Defaults to `\"stack\"` for `col`/`bar`/`area` (except `stat = \"coverage\"`) and `\"identity\"` otherwise.",
+          "in_prose": []
+        },
+        {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Address convention for `pos` or `start`/`end` (e.g., `\"cell\"` or `\"boundary\"`).",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional track band ID. Omit to create a standalone band, or use `add_track()` to share one band across several layers.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "Handling for values outside the plotted y limits: `\"error\"` (default) or `\"clip\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional measurement unit or label metadata carried alongside numeric tracks (not supported on `geom_track_interval()`).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `FALSE` (default), warn when rows with missing values are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Whether this layer adds legend keys (`NA` includes mapped aesthetics; `FALSE` hides legend keys; named logical toggles individual aesthetics).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `TRUE` (default), inherit compatible global mappings from `ggchord()`; set to `FALSE` to use only this layer's mapping.",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Optional unique layer ID for referencing this layer in `scale_for()` or exports.",
+          "in_prose": []
+        }
+      ],
+      "value": "A ggplot2 layer for addition to a plot.",
+      "details": "Plot each value at a valid source position and numeric height. The point geometry supports mappings such as shape and size on its normal visual scales.",
+      "errors": "Use a declared band ID when it is not the default. Source bounds and scale constraints still apply.",
+      "roles": [
+        "Reference identity.",
+        "Source position or interval endpoints.",
+        "Lower and upper quantitative bounds inside the track band.",
+        "Text label or observation grouping within the reference and panel.",
+        "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "Draws capped vertical error bars along the sequence track."
+      ]
+    },
+    "geom_track_text": {
+      "title": "Draw numeric text labels inside a track",
+      "intro": "Places text labels directly at `(pos, y)` coordinates inside a quantitative track band.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Local aesthetic mapping created with `aes()`. Named roles work everywhere; positional shorthand follows `(seq_id, pos, y)` (or `(seq_id, pos)` for `bar` and `(seq_id, start, end)` for `interval`).",
+          "in_prose": []
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "Layer data frame, a function transforming the plot data, or `NULL` to inherit from `ggchord()`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "Statistical transformation (default `\"identity\"`, or `\"count\"` for `geom_track_bar()`). Supports ggplot2 stats such as `\"bin\"`, `\"summary\"`, `\"smooth\"`, `\"density\"`, `\"ecdf\"`, and ggchord's `\"coverage\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "Position adjustment. Defaults to `\"stack\"` for `col`/`bar`/`area` (except `stat = \"coverage\"`) and `\"identity\"` otherwise.",
+          "in_prose": []
+        },
+        {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Address convention for `pos` or `start`/`end` (e.g., `\"cell\"` or `\"boundary\"`).",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional track band ID. Omit to create a standalone band, or use `add_track()` to share one band across several layers.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "Handling for values outside the plotted y limits: `\"error\"` (default) or `\"clip\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Optional measurement unit or label metadata carried alongside numeric tracks (not supported on `geom_track_interval()`).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `FALSE` (default), warn when rows with missing values are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Whether this layer adds legend keys (`NA` includes mapped aesthetics; `FALSE` hides legend keys; named logical toggles individual aesthetics).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `TRUE` (default), inherit compatible global mappings from `ggchord()`; set to `FALSE` to use only this layer's mapping.",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Optional unique layer ID for referencing this layer in `scale_for()` or exports.",
+          "in_prose": []
+        }
+      ],
+      "value": "A ggplot2 layer for addition to a plot.",
+      "details": "Plot each value at a valid source position and numeric height. The point geometry supports mappings such as shape and size on its normal visual scales.",
+      "errors": "Use a declared band ID when it is not the default. Source bounds and scale constraints still apply.",
+      "roles": [
+        "Reference identity.",
+        "Source position or interval endpoints.",
+        "Track numeric height on the band y-scale.",
+        "Text label or observation grouping within the reference and panel.",
+        "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "Places text annotations directly at quantitative `(pos, y)` track coordinates."
+      ]
+    },
+    "geom_dotplot_rect": {
+      "title": "Draw dual-interval rectangles on a Dotplot",
+      "intro": "Project pairs of one-based closed intervals `(start, end)` on `seq_id` and `(start2, end2)` on `seq_id2` as filled rectangles on `coord_dotplot()`.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Local aesthetic mapping created with `aes()`. `NULL` uses the layer's default role mapping; local values override matching global mappings.",
+          "in_prose": []
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "A dual-interval matrix table with query and subject interval endpoints and numeric or categorical scores."
+        },
+        {
+          "format": "identity",
+          "description": "Use the identity Stat to preserve exact interval boundaries."
+        },
+        {
+          "format": "character / Position",
+          "description": "Position adjustment (default `\"identity\"`); pass a `position_*()` helper where supported to offset or stack marks.",
+          "in_prose": []
+        },
+        {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer."
+        },
+        {
+          "format": "character / NULL",
+          "description": "Cell anchor semantics (`\"start\"`, `\"center\"`, `\"end\"`, or two-element interval pair) without altering source coordinates.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Cell anchor semantics for the second endpoint of a link or alignment.",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `FALSE` (default), warn when rows with missing values are dropped; if `TRUE`, drop them silently.",
+          "in_prose": []
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Whether this layer adds legend keys (`NA` includes mapped aesthetics; `FALSE` suppresses legend keys; a named logical toggles individual aesthetics).",
+          "in_prose": []
+        },
+        {
+          "format": "logical",
+          "description": "If `TRUE` (default), inherit compatible global mappings from `ggchord()`; set to `FALSE` to use only this layer's mapping.",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Optional unique layer ID for referencing this layer in `scale_for()`, labels, or exports.",
+          "in_prose": []
+        }
+      ],
+      "value": "A ggplot2 layer for addition to a plot.",
+      "details": "Each row represents one window-by-window cell spanning `[start, end]` on `seq_id` and `[start2, end2]` on `seq_id2`, such as precomputed k-mer containment or tandem-repeat window identity matrices. Unlike `geom_dotplot_segment()`, rectangles do not require strand or alignment direction. Reversing an axis with `layout_dotplot()` preserves valid ordered rectangle bounds.",
+      "errors": "Use a Dotplot with valid references on each axis. Source bounds and units must be compatible.",
+      "roles": [
+        "Query and subject reference IDs with one-based closed interval endpoints.",
+        "Visual attributes supported by rectangles (`fill`, `colour`, `alpha`, `linewidth`, `linetype`)."
+      ],
+      "example_setup": "Each row maps one query window against one subject window with a continuous `identity` fill.",
+      "example_steps": [
+        "Projects four 50-bp window pairs onto `coord_dotplot(ratio = 1)` as seamless filled rectangles."
+      ],
+      "related_notes": {
+        "coord_dotplot": "Orthogonal two-axis coordinate system.",
+        "layout_dotplot": "Reorder, flip, or group references along x and y axes.",
+        "geom_dotplot_segment": "Draw directional local alignment segments on the same plane.",
+        "geom_dotplot_point": "Draw exact single-position match pairs on the same plane."
+      }
     }
   },
   "families": {
@@ -9520,7 +10105,8 @@
     "export_ggchord_layout": "Layout export, measurement & diagnostics",
     "map_ggchord_position": "Source & alignment position queries",
     "track_limits": "Numerical track ranges",
-    "view_ggchord": "Sized static preview"
+    "view_ggchord": "Sized static preview",
+    "geom_dotplot_rect": "Draw dual-interval rectangles on a Dotplot"
   },
   "articles": {
     "annotation_seq_ends": {

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cee2b55215ee3fa60704b94eee0955d183afb0c56561aa779e8e78157ff94ff7",
+  "source_sha256": "8a7e683f8b09b90143022719bfeb3f1199a355d95dde54441f7672980f8980cb",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -183,7 +183,14 @@
     "annotation_seq_end_line": "be0e26668003890cffccbbb61cf27aa0bb9785f944843d9f81a63e4f0e4ff55e",
     "annotation_seq_end_label": "a1fb1532ea9e46a23dce34afc7358744094ee849f465adf5aa9f67206d38fa73",
     "layout_pair": "6d06f0f60309240eef33febb3a3ac96a2228c0b3d4b493655d144dadf92046d4",
-    "layout_ring": "532ae4c7923403c03d9d66779d651a31573e98b7b766d10aaa549730f0240342"
+    "layout_ring": "532ae4c7923403c03d9d66779d651a31573e98b7b766d10aaa549730f0240342",
+    "geom_track_ribbon": "95878b32a611d2650a14f2f3954cbfaf367af84755b3ec682cba6d42f2bedaa4",
+    "geom_track_rect": "d7a7b27466c68720f4c516927bb9d0d38b6d013d7cad9851125904cfdd2a0bf5",
+    "geom_track_segment": "0c4ce211ddd26d954c25b5d54c5c75224f171d3bc0b88562887b603b83c80f29",
+    "geom_track_linerange": "80b3e1b35f6bdd78b863af57d91f0442563011e804a9317527c4193733b38b75",
+    "geom_track_errorbar": "c7ccbb252fce412ac5f593bf779214c68962bf573fdbf505eea100d4c9ba4742",
+    "geom_track_text": "b831ff24344d970d73a4e40201f2f256542664df793aa0495a7baa2c77db8eb2",
+    "geom_dotplot_rect": "e5b4ade2149fbafc20b85fd9109805efc10e0399e9978cf27fcc1e3d5a165861"
   },
   "description": "面向熟练用户的 ggchord 工具书，按 10 个功能章节共 89 页收录全部 180 个导出函数与 3 个原生 ggplot2 分面辅助函数，便于快速查检函数签名、参数、数据角色、返回值与示例讲解。初次接触 ggchord 的读者请先阅读「绘图指南」与「数据与操作」。",
   "groups": {
@@ -9650,6 +9657,594 @@
         "seq_groups": "定义哪些序列共享同一条同心环。",
         "layout_track": "为特定圆环挂载独立的定量轨带。"
       }
+    },
+    "geom_track_ribbon": {
+      "title": "绘制连续定量轨带包络（ribbon）",
+      "intro": "在定量轨带中沿 `pos` 映射连续上下界（`ymin`、`ymax`），常用于置信区间或离散度包络。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定的局部映射。支持全部具名角色；位置简写顺序为 `(seq_id, pos, y)`（`bar` 为 `(seq_id, pos)`，`interval` 为 `(seq_id, start, end)`）。",
+          "in_prose": []
+        },
+        {
+          "format": "数据框 / 函数 / NULL",
+          "description": "图层数据框、变换主图数据的函数，或设为 `NULL` 以继承 `ggchord()` 数据。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "统计变换（默认 `\"identity\"`，`geom_track_bar()` 默认 `\"count\"`）。支持 `\"bin\"`、`\"summary\"`、`\"smooth\"`、`\"density\"`、`\"ecdf\"` 及 ggchord 的 `\"coverage\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "位置调整。`col`/`bar`/`area`（非 `coverage`）默认 `\"stack\"`，其余默认 `\"identity\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "具名参数",
+          "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "位置或区间端点的地址约定（如 `\"cell\"` 或 `\"boundary\"`）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "可选的轨带 ID。省略时新建独立轨带；需要多层共用同一轨带时建议使用 `add_track()`。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "纵轴数值超出范围时的处理策略：`\"error\"`（报错，默认）或 `\"clip\"`（裁切）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "数值轨带附带的度量单位/语义元数据（`geom_track_interval()` 不支持）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃含缺失值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目（`NA` 按映射决定，`FALSE` 隐藏，具名逻辑向量可逐美学控制）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 全局映射；设为 `FALSE` 时仅使用本层映射。",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "可选的唯一图层 ID，便于在 `scale_for()` 或导出中引用。",
+          "in_prose": []
+        }
+      ],
+      "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"point\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. `pos` 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。",
+      "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
+      "roles": [
+        "参考序列标识。",
+        "来源位置或区间端点。",
+        "轨带内的定量下界与上界。",
+        "文本标签或参考序列与分面内的观测分组。",
+        "所选图元支持的视觉属性；可通过标度映射或固定设置。"
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "在 `ymin` 与 `ymax` 之间绘制填充定量包络带。"
+      ]
+    },
+    "geom_track_rect": {
+      "title": "绘制双端区间定量轨矩形（rect）",
+      "intro": "在定量轨带中同时映射显式序列区间端点（`start`、`end`）与数值上下界（`ymin`、`ymax`）。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定的局部映射。支持全部具名角色；位置简写顺序为 `(seq_id, pos, y)`（`bar` 为 `(seq_id, pos)`，`interval` 为 `(seq_id, start, end)`）。",
+          "in_prose": []
+        },
+        {
+          "format": "数据框 / 函数 / NULL",
+          "description": "图层数据框、变换主图数据的函数，或设为 `NULL` 以继承 `ggchord()` 数据。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "统计变换（默认 `\"identity\"`，`geom_track_bar()` 默认 `\"count\"`）。支持 `\"bin\"`、`\"summary\"`、`\"smooth\"`、`\"density\"`、`\"ecdf\"` 及 ggchord 的 `\"coverage\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "位置调整。`col`/`bar`/`area`（非 `coverage`）默认 `\"stack\"`，其余默认 `\"identity\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "具名参数",
+          "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "位置或区间端点的地址约定（如 `\"cell\"` 或 `\"boundary\"`）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "可选的轨带 ID。省略时新建独立轨带；需要多层共用同一轨带时建议使用 `add_track()`。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "纵轴数值超出范围时的处理策略：`\"error\"`（报错，默认）或 `\"clip\"`（裁切）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "数值轨带附带的度量单位/语义元数据（`geom_track_interval()` 不支持）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃含缺失值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目（`NA` 按映射决定，`FALSE` 隐藏，具名逻辑向量可逐美学控制）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 全局映射；设为 `FALSE` 时仅使用本层映射。",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "可选的唯一图层 ID，便于在 `scale_for()` 或导出中引用。",
+          "in_prose": []
+        }
+      ],
+      "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"point\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. `pos` 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。",
+      "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
+      "roles": [
+        "参考序列标识。",
+        "来源位置或区间端点。",
+        "轨带内的定量下界与上界。",
+        "文本标签或参考序列与分面内的观测分组。",
+        "所选图元支持的视觉属性；可通过标度映射或固定设置。"
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "按区间端点与定量纵轴范围绘制矩形色块。"
+      ]
+    },
+    "geom_track_segment": {
+      "title": "绘制定量轨线段（segment）",
+      "intro": "映射序列端点（`start`/`end` 或 `pos`/`xend`）与数值（`y` 及可选默认等于 `y` 的 `yend`），适合拷贝数分段线、阈值参考线或数值棒棒糖茎线。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定的局部映射。支持全部具名角色；位置简写顺序为 `(seq_id, pos, y)`（`bar` 为 `(seq_id, pos)`，`interval` 为 `(seq_id, start, end)`）。",
+          "in_prose": []
+        },
+        {
+          "format": "数据框 / 函数 / NULL",
+          "description": "图层数据框、变换主图数据的函数，或设为 `NULL` 以继承 `ggchord()` 数据。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "统计变换（默认 `\"identity\"`，`geom_track_bar()` 默认 `\"count\"`）。支持 `\"bin\"`、`\"summary\"`、`\"smooth\"`、`\"density\"`、`\"ecdf\"` 及 ggchord 的 `\"coverage\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "位置调整。`col`/`bar`/`area`（非 `coverage`）默认 `\"stack\"`，其余默认 `\"identity\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "具名参数",
+          "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "位置或区间端点的地址约定（如 `\"cell\"` 或 `\"boundary\"`）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "可选的轨带 ID。省略时新建独立轨带；需要多层共用同一轨带时建议使用 `add_track()`。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "纵轴数值超出范围时的处理策略：`\"error\"`（报错，默认）或 `\"clip\"`（裁切）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "数值轨带附带的度量单位/语义元数据（`geom_track_interval()` 不支持）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃含缺失值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目（`NA` 按映射决定，`FALSE` 隐藏，具名逻辑向量可逐美学控制）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 全局映射；设为 `FALSE` 时仅使用本层映射。",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "可选的唯一图层 ID，便于在 `scale_for()` 或导出中引用。",
+          "in_prose": []
+        }
+      ],
+      "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"point\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. `pos` 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。",
+      "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
+      "roles": [
+        "参考序列标识。",
+        "来源位置或区间端点。",
+        "轨带纵轴上的起止数值高度（`yend` 默认等于 `y`）。",
+        "文本标签或参考序列与分面内的观测分组。",
+        "所选图元支持的视觉属性；可通过标度映射或固定设置。"
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "在显式序列区间上绘制分段水平定量线段。"
+      ]
+    },
+    "geom_track_linerange": {
+      "title": "绘制定量轨垂直区间线（linerange）",
+      "intro": "在每个 `pos` 处绘制从 `ymin` 到 `ymax` 的垂直定量区间线。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定的局部映射。支持全部具名角色；位置简写顺序为 `(seq_id, pos, y)`（`bar` 为 `(seq_id, pos)`，`interval` 为 `(seq_id, start, end)`）。",
+          "in_prose": []
+        },
+        {
+          "format": "数据框 / 函数 / NULL",
+          "description": "图层数据框、变换主图数据的函数，或设为 `NULL` 以继承 `ggchord()` 数据。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "统计变换（默认 `\"identity\"`，`geom_track_bar()` 默认 `\"count\"`）。支持 `\"bin\"`、`\"summary\"`、`\"smooth\"`、`\"density\"`、`\"ecdf\"` 及 ggchord 的 `\"coverage\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "位置调整。`col`/`bar`/`area`（非 `coverage`）默认 `\"stack\"`，其余默认 `\"identity\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "具名参数",
+          "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "位置或区间端点的地址约定（如 `\"cell\"` 或 `\"boundary\"`）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "可选的轨带 ID。省略时新建独立轨带；需要多层共用同一轨带时建议使用 `add_track()`。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "纵轴数值超出范围时的处理策略：`\"error\"`（报错，默认）或 `\"clip\"`（裁切）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "数值轨带附带的度量单位/语义元数据（`geom_track_interval()` 不支持）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃含缺失值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目（`NA` 按映射决定，`FALSE` 隐藏，具名逻辑向量可逐美学控制）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 全局映射；设为 `FALSE` 时仅使用本层映射。",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "可选的唯一图层 ID，便于在 `scale_for()` 或导出中引用。",
+          "in_prose": []
+        }
+      ],
+      "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"point\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. `pos` 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。",
+      "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
+      "roles": [
+        "参考序列标识。",
+        "来源位置或区间端点。",
+        "轨带内的定量下界与上界。",
+        "文本标签或参考序列与分面内的观测分组。",
+        "所选图元支持的视觉属性；可通过标度映射或固定设置。"
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "沿序列骨架绘制垂直数值区间线。"
+      ]
+    },
+    "geom_track_errorbar": {
+      "title": "绘制定量轨误差线（errorbar）",
+      "intro": "在每个 `pos` 处绘制带水平端帽的垂直定量误差线（`ymin` 至 `ymax`）。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定的局部映射。支持全部具名角色；位置简写顺序为 `(seq_id, pos, y)`（`bar` 为 `(seq_id, pos)`，`interval` 为 `(seq_id, start, end)`）。",
+          "in_prose": []
+        },
+        {
+          "format": "数据框 / 函数 / NULL",
+          "description": "图层数据框、变换主图数据的函数，或设为 `NULL` 以继承 `ggchord()` 数据。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "统计变换（默认 `\"identity\"`，`geom_track_bar()` 默认 `\"count\"`）。支持 `\"bin\"`、`\"summary\"`、`\"smooth\"`、`\"density\"`、`\"ecdf\"` 及 ggchord 的 `\"coverage\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "位置调整。`col`/`bar`/`area`（非 `coverage`）默认 `\"stack\"`，其余默认 `\"identity\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "具名参数",
+          "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "位置或区间端点的地址约定（如 `\"cell\"` 或 `\"boundary\"`）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "可选的轨带 ID。省略时新建独立轨带；需要多层共用同一轨带时建议使用 `add_track()`。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "纵轴数值超出范围时的处理策略：`\"error\"`（报错，默认）或 `\"clip\"`（裁切）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "数值轨带附带的度量单位/语义元数据（`geom_track_interval()` 不支持）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃含缺失值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目（`NA` 按映射决定，`FALSE` 隐藏，具名逻辑向量可逐美学控制）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 全局映射；设为 `FALSE` 时仅使用本层映射。",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "可选的唯一图层 ID，便于在 `scale_for()` 或导出中引用。",
+          "in_prose": []
+        }
+      ],
+      "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"point\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. `pos` 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。",
+      "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
+      "roles": [
+        "参考序列标识。",
+        "来源位置或区间端点。",
+        "轨带内的定量下界与上界。",
+        "文本标签或参考序列与分面内的观测分组。",
+        "所选图元支持的视觉属性；可通过标度映射或固定设置。"
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "沿定量轨绘制带端帽的垂直误差线。"
+      ]
+    },
+    "geom_track_text": {
+      "title": "在定量轨内绘制数值坐标文本标注（text）",
+      "intro": "直接在定量轨带的 `(pos, y)` 数值坐标位置放置文本标注。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定的局部映射。支持全部具名角色；位置简写顺序为 `(seq_id, pos, y)`（`bar` 为 `(seq_id, pos)`，`interval` 为 `(seq_id, start, end)`）。",
+          "in_prose": []
+        },
+        {
+          "format": "数据框 / 函数 / NULL",
+          "description": "图层数据框、变换主图数据的函数，或设为 `NULL` 以继承 `ggchord()` 数据。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Stat",
+          "description": "统计变换（默认 `\"identity\"`，`geom_track_bar()` 默认 `\"count\"`）。支持 `\"bin\"`、`\"summary\"`、`\"smooth\"`、`\"density\"`、`\"ecdf\"` 及 ggchord 的 `\"coverage\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "character / Position / NULL",
+          "description": "位置调整。`col`/`bar`/`area`（非 `coverage`）默认 `\"stack\"`，其余默认 `\"identity\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "具名参数",
+          "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "位置或区间端点的地址约定（如 `\"cell\"` 或 `\"boundary\"`）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "可选的轨带 ID。省略时新建独立轨带；需要多层共用同一轨带时建议使用 `add_track()`。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1)",
+          "description": "纵轴数值超出范围时的处理策略：`\"error\"`（报错，默认）或 `\"clip\"`（裁切）。",
+          "in_prose": []
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "数值轨带附带的度量单位/语义元数据（`geom_track_interval()` 不支持）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃含缺失值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目（`NA` 按映射决定，`FALSE` 隐藏，具名逻辑向量可逐美学控制）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 全局映射；设为 `FALSE` 时仅使用本层映射。",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "可选的唯一图层 ID，便于在 `scale_for()` 或导出中引用。",
+          "in_prose": []
+        }
+      ],
+      "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"point\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. `pos` 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。",
+      "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
+      "roles": [
+        "参考序列标识。",
+        "来源位置或区间端点。",
+        "轨带纵轴上的数值高度。",
+        "文本标签或参考序列与分面内的观测分组。",
+        "所选图元支持的视觉属性；可通过标度映射或固定设置。"
+      ],
+      "example_setup": "",
+      "example_steps": [
+        "在定量轨带 `(pos, y)` 坐标处直接放置文本标注。"
+      ]
+    },
+    "geom_dotplot_rect": {
+      "title": "在点阵图上绘制双区间矩形矩阵",
+      "intro": "将 `seq_id` 上的一基闭区间 `(start, end)` 与 `seq_id2` 上的 `(start2, end2)` 投影为 `coord_dotplot()` 平面上的填充矩形。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "双区间矩阵表，包含查询端与目标端区间端点以及数值或分类得分。"
+        },
+        {
+          "format": "identity",
+          "description": "使用恒等 Stat 以保留精确区间边界。"
+        },
+        {
+          "format": "character / Position",
+          "description": "位置调整（默认 `\"identity\"`）；在支持的图层上可传入 `position_*()` 实现偏移或分道。",
+          "in_prose": []
+        },
+        {
+          "format": "具名参数",
+          "description": "可设置 colour、alpha、linewidth 和 linetype 等固定线条样式。"
+        },
+        {
+          "format": "字符 / NULL",
+          "description": "残基单元锚点语义（`\"start\"`、`\"center\"`、`\"end\"` 或双元素区间对），不改写来源坐标。",
+          "in_prose": []
+        },
+        {
+          "format": "字符 / NULL",
+          "description": "连接或比对第二端的残基单元锚点语义。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `FALSE`（默认）时，丢弃含缺失值的行会给出提示；为 `TRUE` 时静默跳过。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值 / 具名逻辑向量",
+          "description": "是否向图例添加条目（`NA` 按映射决定，`FALSE` 隐藏，具名逻辑向量可逐美学控制）。",
+          "in_prose": []
+        },
+        {
+          "format": "逻辑值",
+          "description": "为 `TRUE`（默认）时继承 `ggchord()` 的全局映射；设为 `FALSE` 时仅使用本层映射。",
+          "in_prose": []
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "可选的唯一图层 ID，便于在 `scale_for()`、标签绑定或导出结果中引用。",
+          "in_prose": []
+        }
+      ],
+      "value": "一个 Dotplot HSP 线段层；保留 q/s 原始身份、四端点、方向证据和显示轴位置。",
+      "details": "每行对应一个窗口对窗口单元（覆盖 `seq_id` 的 `[start, end]` 与 `seq_id2` 的 `[start2, end2]`），适用于预先计算的 k-mer 包含度或串联重复窗口相似度矩阵。与 `geom_dotplot_segment()` 不同，矩形不要求提供链向或比对方向；使用 `layout_dotplot()` 翻转坐标轴时自动保持合法有序的矩形边界。",
+      "errors": "- 在非 Dotplot 坐标使用；显式 Position 非 identity。\n\n- 缺失斜率方向证据，或把聚合包围区间冒充真实 HSP。",
+      "roles": [
+        "查询端与目标端参考序列标识及一基闭区间端点。",
+        "矩形支持的视觉属性（`fill`、`colour`、`alpha`、`linewidth`、`linetype`）。"
+      ],
+      "example_setup": "每行将一个查询窗口与一个目标窗口配对，并映射连续 `identity` 填充色。",
+      "example_steps": [
+        "在 `coord_dotplot(ratio = 1)` 上将四个 50 bp 窗口对投影为无缝拼接的填充矩形。"
+      ],
+      "related_notes": {
+        "coord_dotplot": "正交双轴点阵坐标系。",
+        "layout_dotplot": "调整 x、y 轴序列顺序、方向与分组。",
+        "geom_dotplot_segment": "在同一平面绘制有向局部比对线段。",
+        "geom_dotplot_point": "在同一平面绘制精确单点匹配对。"
+      }
     }
   },
   "families": {
@@ -9741,7 +10336,8 @@
     "export_ggchord_layout": "布局导出、测量与诊断",
     "map_ggchord_position": "来源与比对位置反查",
     "track_limits": "定量轨带数值范围",
-    "view_ggchord": "目标尺寸静态预览"
+    "view_ggchord": "目标尺寸静态预览",
+    "geom_dotplot_rect": "在点阵图上绘制双区间矩形矩阵"
   },
   "articles": {
     "annotation_seq_ends": {

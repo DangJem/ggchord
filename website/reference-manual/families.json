@@ -167,7 +167,13 @@
     "geom_track_point",
     "geom_track_line",
     "geom_track_path",
-    "geom_track_step"
+    "geom_track_step",
+    "geom_track_ribbon",
+    "geom_track_rect",
+    "geom_track_segment",
+    "geom_track_linerange",
+    "geom_track_errorbar",
+    "geom_track_text"
   ],
   "geom_track_col": [
     "geom_track_col",
@@ -359,5 +365,8 @@
   ],
   "view_ggchord": [
     "view_ggchord"
+  ],
+  "geom_dotplot_rect": [
+    "geom_dotplot_rect"
   ]
 }

@@ -72,7 +72,8 @@ ggchord_capture_layer_input <- function(lyr, data, mapping, roles) {
   slots <- switch(lyr$ggchord_type,
     link = ggchord_slots$geom_link_line, ribbon = ggchord_slots$geom_link_ribbon,
     alignment = if (lyr$ggchord_params$dotplot_mark == "point")
-      ggchord_slots$geom_dotplot_point else ggchord_slots$geom_dotplot_segment,
+      ggchord_slots$geom_dotplot_point else if (identical(lyr$ggchord_params$dotplot_mark, "rect"))
+      ggchord_slots$geom_dotplot_rect else ggchord_slots$geom_dotplot_segment,
     domain_label = "label", seq_break = "seq_id", character())
   mapping <- ggchord_local_mapping(mapping, slots, lyr$ggchord_type,
     axes = lyr$ggchord_type %in% c("track", "seq_scale"))
@@ -579,7 +580,8 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     domain_label = "label", link = ggchord_slots$geom_link_line,
     ribbon = ggchord_slots$geom_link_ribbon,
     alignment = if (identical(lyr$ggchord_params$dotplot_mark, "point"))
-      ggchord_slots$geom_dotplot_point else ggchord_slots$geom_dotplot_segment,
+      ggchord_slots$geom_dotplot_point else if (identical(lyr$ggchord_params$dotplot_mark, "rect"))
+      ggchord_slots$geom_dotplot_rect else ggchord_slots$geom_dotplot_segment,
     character())
   if (length(required)) ggchord_required_mapping(mapping, required, ggchord_layer_input_context(lyr))
   fixed_group <- lyr$aes_params[["group"]]

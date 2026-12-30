@@ -361,16 +361,9 @@ ggchord_space_contour_leaders <- function(registry, layout) {
 # through a narrow opening. Keep its legal turn and pack the adjacent words
 # along one gently curved part of the contour. All distances here are mm.
 ggchord_contour_contacts <- function(a, b) {
-  near <- pmin(a$bx, a$xmin, a$ex) <= pmax(b$bx, b$xmax, b$ex) &
-    pmin(b$bx, b$xmin, b$ex) <= pmax(a$bx, a$xmax, a$ex) &
-    pmin(a$by, a$ymin, a$ey) <= pmax(b$by, b$ymax, b$ey) &
-    pmin(b$by, b$ymin, b$ey) <= pmax(a$by, a$ymax, a$ey)
-  hit <- logical(length(near))
-  if (any(near)) {
-    if (nrow(b) > 1L) b <- b[near, , drop = FALSE]
-    hit[near] <- ggchord_contour_contact(a[near, , drop = FALSE], b, .15, .05) > 0
-  }
-  hit
+  # The native contact kernel already filters bounding boxes conservatively
+  # using the requested word padding and leader clearance.
+  ggchord_contour_contact(a, b, .15, .05) > 0
 }
 
 ggchord_blocked_contour_words <- function(words) {
@@ -379,7 +372,7 @@ ggchord_blocked_contour_words <- function(words) {
   rows <- order(xmin)
   active <- blocked <- integer()
   for (i in rows) {
-    active <- active[xmax[active] >= xmin[i]]
+    active <- active[xmax[active] + .15 + 1e-6 >= xmin[i]]
     if (length(active)) {
       hit <- active[ggchord_contour_contacts(words[active, , drop = FALSE], words[i, , drop = FALSE])]
       if (length(hit)) blocked <- c(blocked, i, hit)

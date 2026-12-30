@@ -119,7 +119,8 @@ ggchord_register_layers <- function(plot) {
         domain_label = "label", link = ggchord_slots$geom_link_line,
         ribbon = ggchord_slots$geom_link_ribbon,
         alignment = if (copy$ggchord_params$dotplot_mark == "point")
-          ggchord_slots$geom_dotplot_point else ggchord_slots$geom_dotplot_segment,
+          ggchord_slots$geom_dotplot_point else if (identical(copy$ggchord_params$dotplot_mark, "rect"))
+          ggchord_slots$geom_dotplot_rect else ggchord_slots$geom_dotplot_segment,
         character())
       if (!is.function(input))
         ggchord_required_mapping(local, required, ggchord_layer_input_context(copy))
