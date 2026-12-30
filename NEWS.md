@@ -28,6 +28,8 @@
 - Apply the native callout contact rule in corridor repair and the R joint
   solver, including collinear overlap between independent leader routes.
   Endpoint-only contact remains legal.
+  Use the same independent-path rule when refining or repairing a word
+  against already settled callouts.
 
 - Validate packed native geometry lengths and index ranges before
   accessing their coordinate arrays. The contour constraint search uses

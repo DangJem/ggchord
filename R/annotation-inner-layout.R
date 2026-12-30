@@ -512,7 +512,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         if (!radial_stem) return(NULL)
         candidate$route <- route
         if (!is.null(r$attachments)) prepared[k] <<- list(candidate)
-        if (ggchord_inner_leaders_cross(route, leaders) ||
+        if (any(ggchord_callout_path_contacts(route, leaders)) ||
             (NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets))) return(NULL)
         describe(candidate, score_route = TRUE)
       })
@@ -633,7 +633,7 @@ ggchord_label_recover_radial <- function(choices, requests, layout, resources, s
     if (is.null(trial$row) || length(trial$conflicts) ||
         (!slanted && hits_text(trial)) ||
         !identical(trial$row$label, current$row$label) ||
-        (NROW(trial$route) && ggchord_inner_leaders_cross(trial$route, resources$leaders))) next
+        (NROW(trial$route) && any(ggchord_callout_path_contacts(trial$route, resources$leaders)))) next
     if (trial$region == "inside") {
       if (!identical(trial$row$size, current$row$size) ||
           (request$strategy$side == "both" &&
@@ -788,7 +788,8 @@ ggchord_label_space_inner_bodies <- function(choices, requests, layout, resource
     if (!near_body(x$box, gap)) next
     others <- choices[-i]
     boxes <- ggchord_rbind_fill(lapply(others, `[[`, "box")) %||% x$box[0, ]
-    lines <- ggchord_rbind_fill(c(lapply(others, `[[`, "route"), list(resources$brackets))) %||% x$route[0, ]
+    leaders <- ggchord_rbind_fill(lapply(others, `[[`, "route")) %||% x$route[0, ]
+    lines <- ggchord_rbind_fill(list(leaders, resources$brackets))
     ink <- ggchord_label_route_boxes(boxes)
     point <- c(x$row$x, x$row$y) / metrics
     radius <- sqrt(sum(point^2))
@@ -812,7 +813,9 @@ ggchord_label_space_inner_bodies <- function(choices, requests, layout, resource
       candidate$row <- trial$row
       candidate$box <- trial$box
       route <- ggchord_label_leader_geometry(r, candidate, layout, resources, physical = TRUE)
-      if (!ggchord_inward_stem(route, r$normal) || ggchord_inner_leaders_cross(route, lines) ||
+      if (!ggchord_inward_stem(route, r$normal) ||
+          any(ggchord_callout_path_contacts(route, leaders)) ||
+          (NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets)) ||
           ggchord_inner_leader_hits(route, ink) ||
           ggchord_inner_leader_hits(lines, ggchord_label_route_boxes(trial$box))) next
       candidate$route <- route
@@ -964,7 +967,7 @@ ggchord_label_clear_inner_routes <- function(choices, requests, layout, resource
     routes <- Filter(function(line) NROW(line) > 0L, lapply(solution, `[[`, "route"))
     any(vapply(seq_along(routes), function(j) {
       rest <- do.call(rbind, head(routes, j - 1L))
-      NROW(rest) && ggchord_inner_leaders_cross(routes[[j]], rest)
+      NROW(rest) && any(ggchord_callout_path_contacts(routes[[j]], rest))
     }, logical(1)))
   }
   slanted <- function(solution, i) {
@@ -1090,7 +1093,7 @@ ggchord_label_compact_outer <- function(choices, requests, layout, resources) {
       trial$text_edge <- current$text_edge + shift
       trial$route <- ggchord_label_leader_route(r, trial, resources, root)
       if (route_length(trial$route) >= lengths[i] - .1 * mm ||
-          ggchord_inner_leaders_cross(trial$route, leaders) ||
+          any(ggchord_callout_path_contacts(trial$route, leaders)) ||
           ggchord_inner_leader_hits(trial$route, ink) ||
           ggchord_inner_leader_hits(leaders, ggchord_label_route_boxes(trial$box))) next
       choices[[i]] <- trial
