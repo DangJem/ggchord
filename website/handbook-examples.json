@@ -3828,5 +3828,56 @@
         "en": "All eleven 1-based closed PAF alignment blocks imported directly via read_paf()."
       }
     }
+  },
+  "practice-genetic-linkage-map": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 5.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "连续 cM 坐标下的向日葵 Helianthus annuus 与 H. petiolaris 遗传连锁图谱比较（syntR / Ostevik et al. 2020）：6 × 6 连锁点阵图与三染色体易位三联体。",
+      "en": "Sunflower Helianthus annuus vs H. petiolaris genetic linkage map comparison in continuous cM coordinates (syntR / Ostevik et al. 2020): 6 x 6 linkage dot plot and three-chromosome translocation triad."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "前六个共享遗传标记在两张向日葵连锁图谱上的连续 cM 位置。",
+        "en": "First six shared genetic markers with continuous cM positions on both sunflower linkage maps."
+      }
+    }
+  },
+  "practice-transcript-isoforms": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 5.4,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "人类 chr21 上 SOD1 多转录本结构（细 UTR/非编码外显子、粗 CDS、起始/终止密码子）与实测 GTEx 剪接连接（ggtranscript / Zhang et al. 2022）。",
+      "en": "Human SOD1 multi-isoform transcript structure (thin UTR/non-coding exons, thick CDS, start/stop codons) and observed GTEx splice junctions on chr21 (ggtranscript / Zhang et al. 2022)."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "四条 Ensembl 人类 SOD1 转录本的前六个基因座相对外显子区间。",
+        "en": "First six locus-relative exon intervals across the four Ensembl human SOD1 isoforms."
+      }
+    }
+  },
+  "practice-bgc-clusters": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 6.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "曲霉属与青霉属五个真菌 burnettramic acid（bua）生物合成基因簇比较（clinker MIT 数据集）：基因箭头按同源蛋白家族着色，连接带按氨基酸一致性渐变着色。",
+      "en": "Five fungal burnettramic acid (bua) biosynthetic gene clusters across Aspergillus and Penicillium (clinker MIT dataset), with gene arrows coloured by homologous protein family and ribbons shaded by amino-acid identity."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "前六条相邻基因簇同源蛋白连接及其氨基酸序列一致性。",
+        "en": "First six adjacent-cluster protein homology links with amino-acid sequence identities."
+      }
+    }
   }
 }

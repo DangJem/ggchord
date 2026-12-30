@@ -1,0 +1,55 @@
+{
+  "source_sha256": "2d81214d733120a9138cfd02dea82cf3c2dc4d784e8e652d722a9b65c98efa4f",
+  "blocks": {
+    "0": {
+      "source_sha256": "911d71b4666a11540d917f7bd7e0e932bb297ad2af28f4f8f4ef461b30a02bbd",
+      "status": "reviewed",
+      "translation": "如何在同一共享基因组座标上展示多条真核转录本异构体——区分较细的 UTR 外显子、较粗的编码序列（`CDS`）块、起始/终止密码子位点以及真实 RNA-seq 剪接连接？本 **R1** 实战案例基于 `ggtranscript`（MIT；Zhang et al., *Bioinformatics* 2022，`38:4844–4845`）的 Ensembl 人类 `SOD1` 四条转录本与实测 GTEx 剪接连接，使用分层 `geom_feature()`、`geom_site()` 与 `geom_link_line()` 完成绘制。\n"
+    },
+    "2": {
+      "source_sha256": "9ead0b5ca6cd70adf80f7f38d9d2faa5e164d5edf4b38d9c5f2b561a5105500d",
+      "status": "reviewed",
+      "translation": "## 基因座相对坐标与元件拆分 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "ede977fc5b7bbd65ca63f5cb46138a6df6c4ead24ee79a28b12a682bf010661f",
+      "status": "reviewed",
+      "translation": "随包表格 `inst/extdata/practice/ggtranscript_sod1_annotation.tsv`（`43` 行）与 `inst/extdata/practice/ggtranscript_sod1_junctions.tsv`（`5` 条 GTEx 剪接连接）跨越 `chr21:31,659,666–31,668,931`（`9,266 bp`，`+` 链）。将坐标平移至 `1..9266` 并通过 `scale_seq_continuous()` 还原为基因组 Mb 刻度，使四条转录本行（`SOD1-201` 至 `SOD1-204`）的外显子、`CDS`、密码子与剪接连接保持严格对齐。\n"
+    },
+    "5": {
+      "source_sha256": "16b89bcc18898473286ccce1bc34d656bbb8605f005e5cbe6baeae1946d5ea32",
+      "status": "reviewed",
+      "translation": "## 分层 UTR/CDS 厚度与剪接弧线 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "786eb64f78c34713b00d94094312ca90497809c9d5e2a8d3c2f02c19209dc01b",
+      "status": "reviewed",
+      "translation": "每条转录本行以 `geom_seq(shape = \"line\")` 表示内含子骨架。两层叠加的 `geom_feature()` 分别绘制较细的 UTR/非编码外显子（`thickness = 2.6`）与较粗的编码 `CDS` 块（`thickness = 5.2`），`geom_site(shape = \"lollipop\")` 标注起始与终止密码子，`geom_link_line(side = \"positive\", arc_scale = \"sqrt\")` 则按 `mean_count` 映射 GTEx 剪接弧线粗细。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "ad7dc5a70af6d611fead9365bdc13b434da6b83d96484bfd4c9e8828f468d5ba",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（原始 `ggtranscript` v1.0.0 MIT `sod1_annotation` 与 `sod1_junctions`；Zhang et al. 2022）。\n"
+    },
+    "9": {
+      "source_sha256": "9431b9b4e6d779d54e3188fd358d1acede323f6a9deee9fe33a57ce392b9530b",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基闭区间基因组坐标（`seq_unit = \"bp\"`，人类 `chr21` 上 `9,266 bp` 区段）。\n"
+    },
+    "10": {
+      "source_sha256": "9b27520a887106ff8ba9fcc2058f74e3760e44fd43645c93ad74f0362f70987c",
+      "status": "reviewed",
+      "translation": "- **关联指南**：[直线共线性](collinear.md)、[可变外显子跳跃双向剪接弧线图](practice-splice-sashimi.md) 与 [人类 BRCA2 与 PKA 的 Pfam 结构域架构](practice-protein-domains.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与图形 {#complete}\n"
+    }
+  }
+}

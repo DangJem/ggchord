@@ -1,0 +1,43 @@
+seq_id	gene_id	start	end	strand	label	family	aa_len
+A. burnettii	A_burnettii_01	120	920	-	BDH2	Flanking / unique	266
+A. burnettii	A_burnettii_02	1516	3392	+	ETB97_008320	Flanking / unique	553
+A. burnettii	A_burnettii_03	3634	5600	-	ATG22_3	Flanking / unique	609
+A. burnettii	A_burnettii_04	6577	6863	+	ETB97_008322	Flanking / unique	71
+A. burnettii	A_burnettii_05	7572	20085	-	ETB97_008323	Homolog group 9 (buaA PKS-NRPS)	3995
+A. burnettii	A_burnettii_06	20786	21383	+	ETB97_008324	Homolog group 8 (buaF)	179
+A. burnettii	A_burnettii_07	21968	23612	-	ETB97_008325	Homolog group 7 (P450-2)	503
+A. burnettii	A_burnettii_08	24243	25771	-	ETB97_008326	Homolog group 6 (buaE)	412
+A. burnettii	A_burnettii_09	26468	27567	+	ETB97_008327	Homolog group 5 (buaB)	319
+A. alliaceus	A_alliaceus_01	1	1612	-	BDW43DRAFT_77391	Homolog group 1 (buaR/TF)	490
+A. alliaceus	A_alliaceus_02	1982	3133	+	BDW43DRAFT_319470	Homolog group 2 (buaC ER)	357
+A. alliaceus	A_alliaceus_03	3633	5417	+	BDW43DRAFT_319471	Homolog group 3 (P450-1)	539
+A. alliaceus	A_alliaceus_04	5620	6808	-	BDW43DRAFT_310750	Homolog group 4 (Ankyrin)	371
+A. alliaceus	A_alliaceus_05	7588	8687	-	BDW43DRAFT_274973	Homolog group 5 (buaB)	319
+A. alliaceus	A_alliaceus_06	9365	10920	+	BDW43DRAFT_274975	Homolog group 6 (buaE)	421
+A. alliaceus	A_alliaceus_07	11551	13196	+	BDW43DRAFT_319472	Homolog group 7 (P450-2)	503
+A. alliaceus	A_alliaceus_08	13774	14371	-	BDW43DRAFT_310754	Homolog group 8 (buaF)	179
+A. alliaceus	A_alliaceus_09	15074	27584	+	BDW43DRAFT_310755	Homolog group 9 (buaA PKS-NRPS)	3995
+A. mulundensis	A_mulundensis_01	1	1529	-	DSM5745_02080	Homolog group 1 (buaR/TF)	493
+A. mulundensis	A_mulundensis_02	1770	2917	+	DSM5745_02081	Homolog group 2 (buaC ER)	357
+A. mulundensis	A_mulundensis_03	3614	5054	+	DSM5745_02082	Homolog group 3 (P450-1)	464
+A. mulundensis	A_mulundensis_04	5372	6587	-	DSM5745_02083	Homolog group 4 (Ankyrin)	384
+A. mulundensis	A_mulundensis_05	7233	8397	-	DSM5745_02084	Homolog group 5 (buaB)	293
+A. mulundensis	A_mulundensis_06	9012	10422	+	DSM5745_02085	Homolog group 6 (buaE)	416
+A. mulundensis	A_mulundensis_07	11855	13458	+	DSM5745_02086	Homolog group 7 (P450-2)	517
+A. mulundensis	A_mulundensis_08	13821	14522	-	DSM5745_02087	Homolog group 8 (buaF)	209
+A. mulundensis	A_mulundensis_09	14940	27409	+	DSM5745_02088	Homolog group 9 (buaA PKS-NRPS)	4003
+A. versicolor	A_versicolor_01	1	1355	-	ASPVEDRAFT_97195	Homolog group 1 (buaR/TF)	435
+A. versicolor	A_versicolor_02	1600	2742	+	ASPVEDRAFT_126247	Homolog group 2 (buaC ER)	358
+A. versicolor	A_versicolor_03	3116	4883	+	ASPVEDRAFT_50570	Homolog group 3 (P450-1)	548
+A. versicolor	A_versicolor_04	6582	7683	-	ASPVEDRAFT_80633	Homolog group 5 (buaB)	316
+A. versicolor	A_versicolor_05	8074	9467	+	ASPVEDRAFT_25846	Homolog group 6 (buaE)	420
+A. versicolor	A_versicolor_06	9735	11362	+	ASPVEDRAFT_80635	Homolog group 7 (P450-2)	500
+A. versicolor	A_versicolor_07	11386	11979	-	ASPVEDRAFT_495831	Homolog group 8 (buaF)	180
+A. versicolor	A_versicolor_08	12635	24996	+	ASPVEDRAFT_162657	Homolog group 9 (buaA PKS-NRPS)	4008
+P. vexata	P_vexata_01	1	9394	-	BCR38DRAFT_510284	Homolog group 9 (buaA PKS-NRPS)	2940
+P. vexata	P_vexata_02	10602	11191	+	BCR38DRAFT_426986	Homolog group 8 (buaF)	179
+P. vexata	P_vexata_03	11824	13450	-	BCR38DRAFT_426988	Homolog group 7 (P450-2)	503
+P. vexata	P_vexata_04	13687	15120	-	BCR38DRAFT_426990	Homolog group 6 (buaE)	404
+P. vexata	P_vexata_05	15838	17440	-	BCR38DRAFT_157791	Homolog group 1 (buaR/TF)	512
+P. vexata	P_vexata_06	17927	19268	+	BCR38DRAFT_336585	Homolog group 2 (buaC ER)	358
+P. vexata	P_vexata_07	20133	22128	+	BCR38DRAFT_426995	Homolog group 3 (P450-1)	560

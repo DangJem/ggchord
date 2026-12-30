@@ -803,6 +803,21 @@
       "source": "en/practice-paf-multiview.md",
       "translations": "translations/zh/practice-paf-multiview.json",
       "output": "zh/practice-paf-multiview.md"
+    },
+    {
+      "source": "en/practice-genetic-linkage-map.md",
+      "translations": "translations/zh/practice-genetic-linkage-map.json",
+      "output": "zh/practice-genetic-linkage-map.md"
+    },
+    {
+      "source": "en/practice-transcript-isoforms.md",
+      "translations": "translations/zh/practice-transcript-isoforms.json",
+      "output": "zh/practice-transcript-isoforms.md"
+    },
+    {
+      "source": "en/practice-bgc-clusters.md",
+      "translations": "translations/zh/practice-bgc-clusters.json",
+      "output": "zh/practice-bgc-clusters.md"
     }
   ],
   "structured": [

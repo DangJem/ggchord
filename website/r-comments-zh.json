@@ -220,5 +220,21 @@
   "Identify the most favourable base and total energetic span (kcal/mol) at each position": "提取每个位点最有利的碱基及总能量跨度（kcal/mol）",
   "Separate origin-crossing D-loop control region from coding, rRNA, and tRNA genes": "将跨起点 D-loop 控制区与蛋白编码基因、rRNA 及 tRNA 注释拆分",
   "Extract exact reference lengths recorded in the PAF header/import report": "从 PAF 导入元数据中提取精确的参考序列长度",
-  "Separate query and subject aligned spans so coverage tracks sit cleanly outside the ribbon channel": "拆分查询端与目标端比对区间，使覆盖度轨清晰排列在共线性带通道外侧"
+  "Separate query and subject aligned spans so coverage tracks sit cleanly outside the ribbon channel": "拆分查询端与目标端比对区间，使覆盖度轨清晰排列在共线性带通道外侧",
+  "Load sunflower Helianthus annuus vs H. petiolaris genetic linkage maps (cM)": "读取向日葵 Helianthus annuus 与 H. petiolaris 遗传连锁图谱数据（cM）",
+  "Build continuous cM reference sequences (0-based real coordinates)": "构建连续 cM 参考序列（零起点实数坐标）",
+  "Panel A: 6 x 6 genetic linkage dotplot in native cM": "面板 A：原生 cM 坐标下的 6 × 6 遗传连锁点阵图",
+  "Panel B: Collinear comparison of the three-chromosome translocation triad": "面板 B：三条染色体易位三联体的共线性对照",
+  "Marker site ticks along both maps": "在两条图谱骨架上绘制共享标记刻度位点",
+  "Load Ensembl human SOD1 isoform annotations and GTEx splice junctions": "读取 Ensembl 人类 SOD1 转录本注释与 GTEx 剪接连接数据",
+  "Shift genomic coordinates on chr21 to locus-relative 1-based bp": "将 chr21 基因组坐标平移为基因座相对一基 bp 坐标",
+  "Separate exons (thin UTR/non-coding blocks) and CDS (thick coding blocks)": "分离外显子（细 UTR/非编码块）与编码区 CDS（粗编码块）",
+  "Project observed GTEx splice junctions onto the canonical SOD1-201 row": "将实测 GTEx 剪接连接投影至主转录本 SOD1-201 所在行",
+  "Backbone represents the intronic span of each transcript isoform": "骨架线条表示每条转录本的内含子跨度",
+  "Exon footprints (UTR and non-coding exons)": "外显子区间（UTR 与非编码外显子）",
+  "Thicker coding sequence (CDS) blocks overlaid on the same isoform backbone": "在同一转录本骨架上叠加更粗的编码序列（CDS）块",
+  "Start and stop codon markers": "起始密码子与终止密码子位点标记",
+  "Real GTEx splice junction arcs above canonical SOD1-201": "在主转录本 SOD1-201 上方绘制真实 GTEx 剪接弧线",
+  "Load five fungal burnettramic acid (bua) biosynthetic gene clusters (clinker)": "读取五个真菌 burnettramic acid（bua）生物合成基因簇数据（clinker）",
+  "Flip A. burnettii and P. vexata for collinear synteny display around buaA": "翻转 A. burnettii 与 P. vexata 的展示方向，使五个基因簇围绕 buaA 保持共线阅读顺序"
 }

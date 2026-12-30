@@ -7210,5 +7210,106 @@
     ],
     "translation_key": "practice-paf-multiview",
     "aliases": []
+  },
+  {
+    "slug": "practice-genetic-linkage-map",
+    "title": {
+      "en": "Sunflower genetic linkage map comparison"
+    },
+    "group": "practice",
+    "id": "practice-genetic-linkage-map",
+    "kind": "case",
+    "canonical_path": "practice-genetic-linkage-map.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_dotplot_point",
+      "layout_dotplot",
+      "coord_dotplot",
+      "geom_seq",
+      "geom_site",
+      "geom_link_line",
+      "geom_seq_label",
+      "seq_groups",
+      "layout_sequences",
+      "coord_collinear",
+      "ggchord_fusion"
+    ],
+    "recipe_ids": [
+      "practice-genetic-linkage-map"
+    ],
+    "figure_ids": [
+      "practice-genetic-linkage-map"
+    ],
+    "translation_key": "practice-genetic-linkage-map",
+    "aliases": []
+  },
+  {
+    "slug": "practice-transcript-isoforms",
+    "title": {
+      "en": "Human SOD1 transcript isoforms and splice junctions"
+    },
+    "group": "practice",
+    "id": "practice-transcript-isoforms",
+    "kind": "case",
+    "canonical_path": "practice-transcript-isoforms.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_feature",
+      "geom_site",
+      "geom_link_line",
+      "geom_seq_label",
+      "scale_for",
+      "annotation_seq_scalebar",
+      "layout_sequences",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-transcript-isoforms"
+    ],
+    "figure_ids": [
+      "practice-transcript-isoforms"
+    ],
+    "translation_key": "practice-transcript-isoforms",
+    "aliases": []
+  },
+  {
+    "slug": "practice-bgc-clusters",
+    "title": {
+      "en": "Fungal burnettramic acid BGC comparison"
+    },
+    "group": "practice",
+    "id": "practice-bgc-clusters",
+    "kind": "case",
+    "canonical_path": "practice-bgc-clusters.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_gene",
+      "geom_link_ribbon",
+      "geom_seq_label",
+      "position_offset",
+      "scale_for",
+      "annotation_seq_scalebar",
+      "layout_sequences",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-bgc-clusters"
+    ],
+    "figure_ids": [
+      "practice-bgc-clusters"
+    ],
+    "translation_key": "practice-bgc-clusters",
+    "aliases": []
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "21a29b6a56da0c2c922675687bc11c0aba79fa0be0425459c1dc6c4db982b81f",
+  "source_sha256": "6c5b616033f5de5ff6bec98bfc1b2eb87ee2a842b83c0c5ef4e4f1ae8d16bacc",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1100,6 +1100,21 @@
       "source_sha256": "a040c67b1e5cf5c1d524a1ddca31a0449e1712b459b20ab1e58bc55fc37a8616",
       "status": "reviewed",
       "translation": "成对 PAF 点阵、共线性与覆盖度多视图"
+    },
+    "220/title": {
+      "source_sha256": "551c9345e6eb74d90f7835eb64c6518ee4af6b0b93f7b391152612140fc8b5e4",
+      "status": "reviewed",
+      "translation": "向日葵遗传连锁图谱比较（连续 cM）"
+    },
+    "221/title": {
+      "source_sha256": "d2ffa5101cf327af8ddcee353421362c34f59043600a6934352792c8c3e6d202",
+      "status": "reviewed",
+      "translation": "人类 SOD1 多转录本结构与剪接连接"
+    },
+    "222/title": {
+      "source_sha256": "8c83efe4d2daf9af2eca8183a586e948f2aa70e71b8ac50688429f758e408046",
+      "status": "reviewed",
+      "translation": "真菌 burnettramic acid 生物合成基因簇比较"
     }
   }
 }

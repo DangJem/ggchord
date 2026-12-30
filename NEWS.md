@@ -77,11 +77,14 @@
 - Added top-level **Plotting in practice / 绘图实战** section and migrated all
   10 flagship cases and 13 plasmid map cases losslessly (byte-identical prose,
   scripts, data, and figures; unchanged canonical URLs).
-- Added twelve reproducible scientific practice cases covering three-species
-  angiosperm macrosynteny, *Liriodendron* Fst/Pi multi-track population
-  genetics, six endogenous virophage genomes, three-trait circular GWAS
-  Manhattan plots, human CTCF motif/reverse-complement logos, human BRCA2/PKA
-  Pfam domain architectures, CNV log2-ratio/BAF multi-track segments (`G03`),
+- Added fifteen reproducible scientific practice cases covering three-species
+  angiosperm macrosynteny, sunflower continuous `cM` genetic linkage maps
+  (`G01`, `syntR`), *Liriodendron* Fst/Pi multi-track population genetics, six
+  endogenous virophage genomes, five fungal burnettramic acid biosynthetic gene
+  clusters (`clinker`), three-trait circular GWAS Manhattan plots, human `SOD1`
+  multi-isoform transcript architecture and GTEx splice junctions (`ggtranscript`),
+  human CTCF motif/reverse-complement logos, human BRCA2/PKA Pfam domain
+  architectures, CNV log2-ratio/BAF multi-track segments (`G03`),
   tandem/inverted repeat 7-mer similarity matrices (`G04`), directional
   alternative-splicing Sashimi arcs (`G06`), *E. coli* CRP signed binding-energy
   logos (`G10`), the human rCRS mitochondrial genome (`NC_012920.1`), and a

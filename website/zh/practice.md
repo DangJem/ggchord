@@ -4,8 +4,8 @@
 
 以下可复现工作流将开源基因组学公开数据集与经典科研图形范式转换为分层 ggchord 语法：
 
-- **宏共线性、PAF 比对与群体遗传**：[三物种被子植物宏共线性](practice-ternary-synteny.md)（无油樟–葡萄–鹅掌楸，`RIdeogram` / *Nature Plants* 2019）、[鹅掌楸 Fst 与 Pi 群体遗传多轨图](practice-liriodendron-popgen.md)、[三性状环形 GWAS 曼哈顿图](practice-gwas-manhattan.md)（Pig 60K，`rMVP`），以及[成对 PAF 点阵、共线性与覆盖度多视图](practice-paf-multiview.md)（`pafr` / `D-GENIES` 风格）。
-- **微共线性、环形细胞器、Motif 与蛋白架构**：[六个内源病毒基因组微共线性与 GC 轨](practice-virophage-microsynteny.md)（`gggenomes` / *eLife* 2021）、[人线粒体参考基因组（rCRS）环图](practice-human-mtdna.md)（`NC_012920.1`）、[人 CTCF 转录因子结合 Motif 与反向互补 Logo](practice-ctcf-motif.md)（`JASPAR MA0139.1`）、[大肠杆菌 CRP 有符号结合能序列 Logo](practice-signed-logo.md)（`Logomaker` / *PNAS* 2010），以及[人 BRCA2 与 PKA 蛋白 Pfam 结构域架构](practice-protein-domains.md)（`InterPro` / `Pfam`）。
+- **宏共线性、遗传图谱、PAF 比对与群体遗传**：[三物种被子植物宏共线性](practice-ternary-synteny.md)（*Amborella*–葡萄–*Liriodendron*，`RIdeogram` / *Nature Plants* 2019）、[向日葵遗传连锁图谱比较](practice-genetic-linkage-map.md)（连续 `cM`，`syntR` / *Mol Ecol Resour* 2020）、[鹅掌楸 Fst 与 Pi 多轨群体遗传景观](practice-liriodendron-popgen.md)、[三性状环形 GWAS 曼哈顿图](practice-gwas-manhattan.md)（Pig 60K，`rMVP`）与 [双基因组 PAF 点阵、共线性与覆盖度多视图](practice-paf-multiview.md)（`pafr` / `D-GENIES` 风格）。
+- **微共线性、基因簇、细胞器、Motif 与转录本/蛋白架构**：[六个内源病毒基因组微共线性与多轨比较](practice-virophage-microsynteny.md)（`gggenomes` / *eLife* 2021）、[真菌 burnettramic acid 生物合成基因簇比较](practice-bgc-clusters.md)（`clinker` / *Bioinformatics* 2021）、[人类线粒体基因组（rCRS）](practice-human-mtdna.md)（`NC_012920.1`）、[人类 SOD1 多转录本结构与剪接连接](practice-transcript-isoforms.md)（`ggtranscript` / *Bioinformatics* 2022）、[人类 CTCF 结合位点与反向互补序列 Logo](practice-ctcf-motif.md)（`JASPAR MA0139.1`）、[大肠杆菌 CRP 有符号结合能序列 Logo](practice-signed-logo.md)（`Logomaker` / *PNAS* 2010）与 [人类 BRCA2 与 PKA 的 Pfam 结构域架构](practice-protein-domains.md)（`InterPro` / `Pfam`）。
 - **拷贝数、重复矩阵与剪接弧**：[拷贝数分段与 BAF 多轨图](practice-cnv-segments.md)（`CNVkit` / `CNVpytor` 风格，`R3`）、[串联与倒位重复窗口相似度矩阵](practice-repeat-dotmatrix.md)（`ModDotPlot` / `StainedGlass` 风格，`R2`），以及[可变剪接外显子跳跃与双向剪接弧](practice-splice-sashimi.md)（`ggsashimi` 风格，`R3`）。
 
 ## 旗舰图 {#flagships}

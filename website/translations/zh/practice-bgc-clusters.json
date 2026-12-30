@@ -1,0 +1,55 @@
+{
+  "source_sha256": "36683524c81f6d36a3fcb73c3d461954d58124f6ce46aecddb3d4ca052be4cf7",
+  "blocks": {
+    "0": {
+      "source_sha256": "a358b491e4f98c41529e78059830806edddb33a0cce3db1588255f373fd8503e",
+      "status": "reviewed",
+      "translation": "如何跨多物种比较同源生物合成基因簇（`BGCs`）——按保守蛋白家族为基因箭头着色，同时按氨基酸序列一致性为跨簇连接带渐变着色？本 **R2** 实战案例基于 `clinker`（MIT；Gilchrist & Chooi, *Bioinformatics* 2021，`37:2473–2475`；Li et al., *Organic Letters* 2019）五个真菌 burnettramic acid（`bua`）基因簇，使用 `geom_gene()`、`geom_link_ribbon()` 与独立 `scale_for()` 标度完成绘制。\n"
+    },
+    "2": {
+      "source_sha256": "75c413479a53762a6dcc1ab562268cefbd7d3752423b1bcf4cc9c4f69b245dfd",
+      "status": "reviewed",
+      "translation": "## 单重叠群真菌 BGC 记录与蛋白同源关系 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "b995258de627b253bd99a6cf262c695b0b587c73933e36c486c5e6798b9ecbe8",
+      "status": "reviewed",
+      "translation": "随包表格 `inst/extdata/practice/clinker_bua_clusters.tsv`、`clinker_bua_genes.tsv`（`42` 个 CDS）与 `clinker_bua_links.tsv`（`29` 条相邻基因簇同源连接）直接解析自 `clinker/examples/` 的五个 MIT GenBank 记录（*Aspergillus burnettii* `scaffold_377`、*A. alliaceus*、*A. mulundensis*、*A. versicolor* 与 *Penicillium vexata*）。两两蛋白序列一致性将核心 `buaA` PKS-NRPS 与修饰酶聚类为九个同源家族。\n"
+    },
+    "5": {
+      "source_sha256": "f37248af51a8351d4d50a61d390277413ef3017f846c079354dfe1cf62b53410",
+      "status": "reviewed",
+      "translation": "## 方向对齐的基因箭头与一致性连接带 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "fbc5cd6cd41d077ec71bbeab9221a7e14e65dc88a42eb5421fc75293895c3deb",
+      "status": "reviewed",
+      "translation": "`layout_sequences(orientation = c(\"A. burnettii\" = -1, \"P. vexata\" = -1))` 仅在展示层翻转两条反向重叠群，使五个基因簇围绕 `buaA` 保持共线阅读顺序而不改动原始坐标。`geom_link_ribbon()` 将连续氨基酸 `identity_pct` 映射到灰蓝渐变，`geom_gene(position = position_offset(0), shape = \"arrow_flush\")` 按同源蛋白家族着色，两者各自通过 `scale_for()` 独立控制标度。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "7b44582f395c53ee230be6b292ea0177ea620eadf99acb5dccb9df52e8f3f801",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R2`（原始 `clinker` MIT 真菌 GenBank 记录并重算两两氨基酸序列一致性；*A. burnettii* 使用其主 `buaA` 重叠群 `scaffold_377`）。\n"
+    },
+    "9": {
+      "source_sha256": "91a93d0927a879d19391cc496645e35ec767fec7f22ddaed398efdbc77ebb4e6",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基闭区间基因组坐标（`seq_unit = \"bp\"`，`22.1–27.6 kb` 单重叠群基因座）。\n"
+    },
+    "10": {
+      "source_sha256": "3a6becc2be5ce23ed6eb506a7f3bffe9112a04d0f06b9bf5cf1afa0e1cb92a16",
+      "status": "reviewed",
+      "translation": "- **关联指南**：[直线共线性](collinear.md)、[六个内源病毒基因组微共线性与多轨比较](practice-virophage-microsynteny.md) 与 [标度与图例](scale-scope.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与图形 {#complete}\n"
+    }
+  }
+}

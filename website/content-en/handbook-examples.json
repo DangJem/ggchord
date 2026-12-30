@@ -3452,5 +3452,50 @@
         "en": "All eleven 1-based closed PAF alignment blocks imported directly via read_paf()."
       }
     }
+  },
+  "practice-genetic-linkage-map": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 5.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Sunflower Helianthus annuus vs H. petiolaris genetic linkage map comparison in continuous cM coordinates (syntR / Ostevik et al. 2020): 6 x 6 linkage dot plot and three-chromosome translocation triad."
+    },
+    "steps": {
+      "inputs": {
+        "en": "First six shared genetic markers with continuous cM positions on both sunflower linkage maps."
+      }
+    }
+  },
+  "practice-transcript-isoforms": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 5.4,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Human SOD1 multi-isoform transcript structure (thin UTR/non-coding exons, thick CDS, start/stop codons) and observed GTEx splice junctions on chr21 (ggtranscript / Zhang et al. 2022)."
+    },
+    "steps": {
+      "inputs": {
+        "en": "First six locus-relative exon intervals across the four Ensembl human SOD1 isoforms."
+      }
+    }
+  },
+  "practice-bgc-clusters": {
+    "kind": "plot",
+    "width": 10.8,
+    "height": 6.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Five fungal burnettramic acid (bua) biosynthetic gene clusters across Aspergillus and Penicillium (clinker MIT dataset), with gene arrows coloured by homologous protein family and ribbons shaded by amino-acid identity."
+    },
+    "steps": {
+      "inputs": {
+        "en": "First six adjacent-cluster protein homology links with amino-acid sequence identities."
+      }
+    }
   }
 }

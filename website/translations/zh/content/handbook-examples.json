@@ -1,5 +1,5 @@
 {
-  "source_sha256": "037582c84fa70de78b9e658c842647a4f9f5a752d258def18945bd0d3e0c380b",
+  "source_sha256": "b57ac1d1eab8f37366b9b0420a4d48c5a86dc006e2c22bf24c3769dd040af209",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1880,6 +1880,36 @@
       "source_sha256": "6bd023e504cc44974a2dbdfee812a90298d8ff2b7bd5e9c1d038712eedc9efda",
       "status": "reviewed",
       "translation": "通过 read_paf() 直接导入的全部十一条一基闭区间 PAF 比对块。"
+    },
+    "practice-genetic-linkage-map/caption": {
+      "source_sha256": "baeddc6fe60a70d111944ce54c935c36bbc749422c32bd93ee724a0d3b8ced60",
+      "status": "reviewed",
+      "translation": "连续 cM 坐标下的向日葵 Helianthus annuus 与 H. petiolaris 遗传连锁图谱比较（syntR / Ostevik et al. 2020）：6 × 6 连锁点阵图与三染色体易位三联体。"
+    },
+    "practice-genetic-linkage-map/steps/inputs": {
+      "source_sha256": "50b3112d63fa1a2737f97ae454bb41c933dfd53a7c321cf6c8a0934b12e29444",
+      "status": "reviewed",
+      "translation": "前六个共享遗传标记在两张向日葵连锁图谱上的连续 cM 位置。"
+    },
+    "practice-transcript-isoforms/caption": {
+      "source_sha256": "08d28b31d168a7d3fed236c7fe19b40a2bcbf21ca48266f94fa9cb3f70a5d65c",
+      "status": "reviewed",
+      "translation": "人类 chr21 上 SOD1 多转录本结构（细 UTR/非编码外显子、粗 CDS、起始/终止密码子）与实测 GTEx 剪接连接（ggtranscript / Zhang et al. 2022）。"
+    },
+    "practice-transcript-isoforms/steps/inputs": {
+      "source_sha256": "c5d0a731d3532dcd64639444273dee55de45a194183136c3ceb82f975e286684",
+      "status": "reviewed",
+      "translation": "四条 Ensembl 人类 SOD1 转录本的前六个基因座相对外显子区间。"
+    },
+    "practice-bgc-clusters/caption": {
+      "source_sha256": "280654476c5505f376b34232ff37d40570846cca0af297285109b37a5aebc581",
+      "status": "reviewed",
+      "translation": "曲霉属与青霉属五个真菌 burnettramic acid（bua）生物合成基因簇比较（clinker MIT 数据集）：基因箭头按同源蛋白家族着色，连接带按氨基酸一致性渐变着色。"
+    },
+    "practice-bgc-clusters/steps/inputs": {
+      "source_sha256": "0ec440ab0f2d9256b78e93850caab5ac8a71c6640544c54ecbff892ed4a5cfe7",
+      "status": "reviewed",
+      "translation": "前六条相邻基因簇同源蛋白连接及其氨基酸序列一致性。"
     }
   }
 }
