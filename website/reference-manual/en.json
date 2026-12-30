@@ -8748,9 +8748,9 @@
     },
     "geom_logo": {
       "title": "Draw a sequence logo in each grid block",
-      "intro": "Use an existing alignment or supply one row per column and standard\nletter with col, letter, alphabet and frequency. Columns with\nobservations sum to one. Counts and correction require count or\nn_canonical. Gaps, ambiguous letters and stops are excluded.",
+      "intro": "Use an existing alignment, a column frequency table (col, letter, alphabet, frequency), or a precomputed signed weight table (column, letter, alphabet, weight) when method = \"weight\". Counts and small-sample correction require count or n_canonical. Gaps, ambiguous letters and stops are excluded.",
       "value": "A glyph layer for coord_grid().",
-      "details": "Use an existing alignment or supply one row per column and standard\nletter with col, letter, alphabet and frequency. Columns with\nobservations sum to one. Counts and correction require count or\nn_canonical. Gaps, ambiguous letters and stops are excluded.",
+      "details": "Use an existing alignment, a column frequency table (col, letter, alphabet, frequency), or a precomputed signed weight table (column, letter, alphabet, weight) when method = \"weight\". With method = \"weight\", positive weights stack upward from zero, negative weights stack downward from zero, and a zero baseline is drawn across each block. Counts and correction require count or n_canonical. Gaps, ambiguous letters and stops are excluded.",
       "roles": [],
       "errors": "",
       "arguments": [
@@ -8760,7 +8760,7 @@
         },
         {
           "format": "R argument",
-          "description": "An alignment, a frequency table, or a data function. The default derives frequencies from the displayed alignment."
+          "description": "An alignment, a frequency table, a signed weight table (for method = \"weight\"), or a data function. The default derives frequencies from the displayed alignment."
         },
         {
           "format": "R argument",
@@ -8768,7 +8768,7 @@
         },
         {
           "format": "R argument",
-          "description": "Stack glyphs by \"probability\", \"count\" or information in \"bits\", using a uniform background over the standard alphabet."
+          "description": "Stack glyphs by \"probability\", \"count\", information in \"bits\" (uniform background over the standard alphabet), or precomputed signed \"weight\" values supplied in a weight column (positive above zero, negative below zero)."
         },
         {
           "format": "R argument",

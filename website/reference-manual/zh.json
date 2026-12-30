@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8a7e683f8b09b90143022719bfeb3f1199a355d95dde54441f7672980f8980cb",
+  "source_sha256": "46a86d7163a34977e426efe1d294b314dafc169a519ac6375262c85aa318a472",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -170,7 +170,7 @@
     "geom_consensus": "9f3b1388ae9395e998627c74caf7a3d335dca31617c72a5466734232d2a44d8a",
     "aes": "95dfba096cf7f9fd1e5d9d694bd291686be9aba30f82d1a87a49a304b6fe4c15",
     "layout_grid": "f0f77e2f4901c948ef68832184dc08d14e50ae31817dcbc09c696546aff1fc94",
-    "geom_logo": "3611a9cf062b1d785d1987e61946c2905e35419b500873a16cd187c6862ec273",
+    "geom_logo": "bfc5176303a0080db86009b7d5719077ec5d4e9c6f5288963ea46f15cce8c66b",
     "as_ggchord_grid": "65674d90a6c5d40f73d09822ab780ec025134d4d9da0db13191415ba77679cb5",
     "alignment_frequencies": "82c84743802b335b9ca9e40423788f5576c0bfb51389ac4116bcfb8ec15d6821",
     "alignment_statistics": "367e95e5ef8e01b7d05a9bfee13a4c6b4f72fc63cc5a6ecdf1bee1f7a84c7ddd",
@@ -8976,9 +8976,9 @@
     },
     "geom_logo": {
       "title": "在每个网格区块绘制序列 Logo",
-      "intro": "按频率、计数或信息量堆叠字形。信息量模式可启用小样本校正。",
+      "intro": "按频率、计数、信息量或有符号权重（method = \"weight\"）堆叠字形。信息量模式可启用小样本校正；权重模式将正值向上堆叠、负值向下堆叠并绘制零基线。",
       "value": "可加到绘图中的图层或声明。",
-      "details": "按频率、计数或信息量堆叠字形。信息量模式可启用小样本校正。",
+      "details": "可直接基于比对计算，或提供逐列频率表（col、letter、alphabet、frequency），在 method = \"weight\" 时提供含 weight 列的有符号权重表（正权重自零向上堆叠、负权重自零向下堆叠并自动绘制零基线）。计数与信息量小样本校正需要 count 或 n_canonical，缺口、简并字母与终止符会自动排除。",
       "roles": [],
       "errors": "",
       "arguments": [
@@ -8988,7 +8988,7 @@
         },
         {
           "format": "R 参数",
-          "description": "图层的输入表或数据函数。"
+          "description": "比对对象、频率表、有符号权重表（method = \"weight\" 时使用）或数据函数；默认从已登记的比对推导频率。"
         },
         {
           "format": "R 参数",
@@ -8996,7 +8996,7 @@
         },
         {
           "format": "R 参数",
-          "description": "使用计数、概率或信息量。"
+          "description": "字形堆叠方式：\"probability\"（概率）、\"count\"（计数）、\"bits\"（均匀背景信息量）或 \"weight\"（预计算有符号权重，正值向上、负值向下）。"
         },
         {
           "format": "R 参数",

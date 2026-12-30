@@ -33,7 +33,7 @@
   deduplication, retaining the first qualifying representative in rank order
   and the direct scan for dense groups with few survivors.
 
-## Universal plotting capabilities (G03, G04, G06)
+## Universal plotting capabilities (G03, G04, G06, G10)
 
 - **Quantitative track primitives (`G03`)**: unlocked `ribbon`, `rect`,
   `segment`, `linerange`, `errorbar`, and `text` in `geom_track()`, exported
@@ -52,19 +52,26 @@
   and `arc_scale = c("linear", "sqrt", "fixed")` route controls to
   `geom_link_line()` for same-sequence `coord_collinear()` arcs, and added
   `side` support to `coord_grid()` `route = "arc"`.
+- **Signed/weighted sequence logo (`G10`)**: added `method = "weight"` to
+  `geom_logo()` so precomputed signed residue matrices (such as binding energy
+  `-ΔΔG`, enrichment log-odds, or deep mutational scanning effects) stack
+  positive weights upward from zero and negative weights downward from zero
+  across an explicit zero baseline.
 
 ## Website: Plotting in practice section
 
 - Added top-level **Plotting in practice / 绘图实战** section and migrated all
   10 flagship cases and 13 plasmid map cases losslessly (byte-identical prose,
   scripts, data, and figures; unchanged canonical URLs).
-- Added nine reproducible scientific practice cases covering three-species
+- Added twelve reproducible scientific practice cases covering three-species
   angiosperm macrosynteny, *Liriodendron* Fst/Pi multi-track population
   genetics, six endogenous virophage genomes, three-trait circular GWAS
   Manhattan plots, human CTCF motif/reverse-complement logos, human BRCA2/PKA
   Pfam domain architectures, CNV log2-ratio/BAF multi-track segments (`G03`),
-  tandem/inverted repeat 7-mer similarity matrices (`G04`), and directional
-  alternative-splicing Sashimi arcs (`G06`).
+  tandem/inverted repeat 7-mer similarity matrices (`G04`), directional
+  alternative-splicing Sashimi arcs (`G06`), *E. coli* CRP signed binding-energy
+  logos (`G10`), the human rCRS mitochondrial genome (`NC_012920.1`), and a
+  pairwise PAF dotplot/synteny/coverage Fusion view.
 
 # ggchord 0.49.9003 (v0.50.0-beta.3, development)
 
