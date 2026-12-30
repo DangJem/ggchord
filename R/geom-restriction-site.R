@@ -484,7 +484,8 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   visual <- layer$ggchord_input_mapping
   ids <- as.character(input$seq_id)
   lens <- unname(layout$sequence_reference$lens[ids])
-  residue <- input$.site_edge %||% ggchord_residue_center(input$pos)
+  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
+  residue <- input$.site_edge %||% ggchord_residue_center(input$pos, continuous = is_cont)
   if (anyNA(lens) || length(residue) != nrow(input) ||
       any(!is.na(residue) & (!is.finite(residue) | residue < 0 | residue > lens)))
     ggchord_stop("geom_site(): invalid point on the source reference")

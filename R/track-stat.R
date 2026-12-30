@@ -476,7 +476,8 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     if (p$native_stat %in% c("count", "summary"))
       native$stat <- ggchord_track_x_stat(native$stat)
     failures <- capture %||% new.env(parent = emptyenv())
-    native <- ggchord_track_source_layer(native, failures, implicit_group, interval_x, p$bounds)
+    is_cont <- ggchord_is_continuous_unit(ggchord_sequence_unit(sequences, "geom_track()"))
+    native <- ggchord_track_source_layer(native, failures, implicit_group, interval_x, p$bounds, continuous = is_cont)
     # Preserve source types through the temporary ggplot build. Only the
     # final plot trains these data-driven visual scales.
     visual <- ggplot2::scale_discrete_identity(
@@ -651,7 +652,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
 
 # Inspect the native mapping result before scales and statistics. Catch Stat
 # errors at their source, including failures ggplot2 turns into panel warnings.
-ggchord_track_source_layer <- function(layer, capture, implicit_group, interval_x, bounds) {
+ggchord_track_source_layer <- function(layer, capture, implicit_group, interval_x, bounds, continuous = FALSE) {
   record <- function(error) {
     capture$statistic_errors <- union(capture$statistic_errors, conditionMessage(error))
   }
@@ -673,8 +674,12 @@ ggchord_track_source_layer <- function(layer, capture, implicit_group, interval_
       if (!is.null(x)) {
         if (!is.numeric(x)) ggchord_stop("geom_track(): x must contain numeric source positions; convert factor labels explicitly")
         if (any(is.infinite(x))) ggchord_stop("geom_track(): source positions must be finite")
-        if (!interval_x && identical(bounds, "error") && any(x < 1, na.rm = TRUE))
-          ggchord_stop("geom_track(): source positions are one-based; x/pos must be at least 1")
+        if (!interval_x && identical(bounds, "error")) {
+          if (isTRUE(continuous) && any(x < 0, na.rm = TRUE))
+            ggchord_stop("geom_track(): continuous source positions must be at least 0")
+          if (!isTRUE(continuous) && any(x < 1, na.rm = TRUE))
+            ggchord_stop("geom_track(): source positions are one-based; x/pos must be at least 1")
+        }
       }
       if (implicit_group) {
         styles <- mapped[intersect(c("fill", "colour", "linetype", "shape"), names(mapped))]

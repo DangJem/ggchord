@@ -428,15 +428,17 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
         if (is.null(axis) && !key %in% projected$seqs) return(NULL)
         if (!is.null(axis) && !key %in% frame$seq_id) return(NULL)
         path <- if (is.null(axis)) ggchord_reference_path(projected, key)
+        is_cont <- ggchord_is_continuous_unit(projected$seq_unit %||% layout$seq_unit)
         project <- function(pos) {
-          xy <- if (is.null(axis)) path$point(ggchord_residue_center(pos)) else {
+          xy <- if (is.null(axis)) path$point(ggchord_residue_center(pos, continuous = is_cont)) else {
             value <- ggchord_dotplot_project(frame, rep(key, length(pos)), pos)
             if (axis == "x") cbind(value, 0) else cbind(0, value)
           }
           ggchord_query_transform(leaf, xy, panel, axis)
         }
         if (inverse) {
-          limits <- c(1, candidate$local_end - candidate$local_start + 1)
+          limits <- if (is_cont) c(0, candidate$local_end - candidate$local_start) else
+            c(1, candidate$local_end - candidate$local_start + 1)
           point <- if (is.null(axis)) c(input$x, input$y) else input[[axis]]
           samples <- if (!is.null(axis)) 2L else if (isTRUE(projected$collinear)) {
             if (isTRUE(projected$sequence_reference$curvature[[key]] != 0)) 33L else 2L
@@ -466,7 +468,7 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
               # Transform the actual frame normal into this panel. Its
               # perpendicular removes the bend even on a non-square panel.
               backbone <- ggchord_panel_backbone_frame(projected, key,
-                ggchord_residue_center(mean(limits)))
+                ggchord_residue_center(mean(limits), continuous = is_cont))
               pair <- ggchord_query_transform(leaf,
                 rbind(backbone$xy, backbone$xy + backbone$normal), panel)
               delta <- pair[2L, ] - pair[1L, ]
@@ -477,7 +479,7 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           }
           position <- ggchord_query_inverse(point, limits, samples, project, along)
           if (!is.finite(position)) return(NULL)
-          candidate$pos <- candidate$local_start + position - 1
+          candidate$pos <- candidate$local_start + position - if (is_cont) 0 else 1
           candidate$source_position <- candidate$source_origin + candidate$pos - 1
         }
         xy <- project(candidate$pos - candidate$local_start + 1)

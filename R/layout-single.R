@@ -85,6 +85,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
   # --- Process sequences ---
   seq_data <- data_list$seq_data
   seq_unit <- ggchord_sequence_unit(seq_data, "ggchord layout")
+  is_continuous_unit <- ggchord_is_continuous_unit(seq_unit)
   if (identical(seq_unit, "aa")) {
     if (any(seq_data$length != floor(seq_data$length))) ggchord_stop(
       "ggchord(): protein lengths must be whole amino-acid counts")
@@ -97,6 +98,21 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
       if (gene || gene_label || isTRUE(params$is_primer) ||
           isTRUE(params$is_primer_label) || identical(params$type, "restriction_site")) {
         ggchord_stop("ggchord(): gene, primer and restriction layers require bp coordinates; use generic feature layers for protein domains")
+      }
+    }
+  } else if (is_continuous_unit) {
+    for (layer in plot$layers) {
+      params <- layer$ggchord_params
+      if (is.null(params)) next
+      gene <- identical(params$feature_role, "gene") ||
+        (identical(params$type, "gene") && !isTRUE(params$is_feature))
+      gene_label <- identical(params$anchor_role, "gene") ||
+        (params$type %in% c("gene_label", "gene_label_repel") && !isTRUE(params$is_feature_label))
+      if (gene || gene_label || isTRUE(params$is_primer) ||
+          isTRUE(params$is_primer_label) ||
+          (identical(params$type, "restriction_site") && identical(params$annotation_location, "cut")) ||
+          identical(params$type, "residue")) {
+        ggchord_stop("ggchord(): gene, primer, residue and restriction-cut layers require bp coordinates; use generic feature, site, region, link and track layers for continuous coordinates")
       }
     }
   }
@@ -585,8 +601,9 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
       at <- match(id, seq_data$seq_id)
       instance <- if (is.null(instances)) NA_integer_ else match(id, instances$key)
       source_axis <- identical(position_scale$ggchord_position_coordinates, "source")
+      default_origin <- if (is_continuous_unit) 0 else 1
       origin <- if (source_axis) provenance$origin[at] else
-        if (!is.na(instance) && !is.null(instances$window_start)) instances$window_start[instance] else 1
+        if (!is.na(instance) && !is.null(instances$window_start)) instances$window_start[instance] else default_origin
       if (!is.null(shared_axis)) {
         axis_origins[id] <- origin
         if (id != axis_selection) next
@@ -611,7 +628,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
         }
         sc[[field]] <- values
       }
-      domain <- c(origin, origin + lens[[id]] - 1)
+      domain <- if (is_continuous_unit) c(origin, origin + lens[[id]]) else c(origin, origin + lens[[id]] - 1)
       domain <- suppressWarnings(sc$transform(domain))
       sc$train(domain[is.finite(domain)])
       get_labels <- function(breaks) {
@@ -622,17 +639,18 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
           ggchord_stop("scale_seq_continuous(): labels must match the number of breaks")
         labels
       }
+      origin_shift <- if (is_continuous_unit) 0 else 1
       br <- sc$get_breaks()
       raw_br <- sc$get_transformation()$inverse(br) %||% numeric()
-      raw_br <- raw_br - origin + 1
+      raw_br <- raw_br - origin + origin_shift
       automatic_breaks <- inherits(sc$breaks, "waiver")
       if (automatic_breaks) {
         domain_limits <- range(sc$get_transformation()$inverse(sc$get_limits()))
-        endpoints <- c(1,lens[[id]])
-        source_endpoints <- endpoints + origin - 1
+        endpoints <- c(origin_shift, lens[[id]])
+        source_endpoints <- endpoints + origin - origin_shift
         endpoints <- endpoints[source_endpoints>=domain_limits[1] & source_endpoints<=domain_limits[2]]
-        raw_br <- sort(unique(c(raw_br[is.finite(raw_br) & raw_br>=1 & raw_br<=lens[[id]]],endpoints)))
-        source_breaks <- raw_br + origin - 1
+        raw_br <- sort(unique(c(raw_br[is.finite(raw_br) & raw_br>=origin_shift & raw_br<=lens[[id]]],endpoints)))
+        source_breaks <- raw_br + origin - origin_shift
         br <- sc$transform(source_breaks)
       }
       break_labels <- get_labels(br) %||% rep(NA_character_, length(raw_br))
@@ -643,7 +661,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
       axis_breaks[id] <- list(values)
       minor <- sc$get_breaks_minor()
       minor <- sc$get_transformation()$inverse(minor) %||% numeric()
-      minor <- minor - origin + 1
+      minor <- minor - origin + origin_shift
       axis_minor_breaks[id] <- list(minor[
         is.finite(minor) & minor >= 0 & minor <= lens[[id]]
       ])
@@ -844,7 +862,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
     axis_label_hide_overlaps = axisLabelHide,
     show_axis = show_axis,
     rotation = coord_rotation, debug = global$debug,
-    geometry_cache = geometry_cache
+    geometry_cache = geometry_cache, seq_unit = seq_unit
   )
 
   layout$seq_ring <- seq_ring
@@ -855,13 +873,14 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
   layout$ribbon_selection <- ribbon_selection$report
   if (collinear) {
     source_rows <- match(seqs, as.character(seq_data$seq_id))
+    default_orig <- if (is_continuous_unit) 0 else 1
     layout$sequence_layout$source_origin <- if (".source_origin" %in% names(seq_data)) {
       seq_data$.source_origin[source_rows]
-    } else if (".focus_start" %in% names(seq_data)) seq_data$.focus_start[source_rows] else 1
+    } else if (".focus_start" %in% names(seq_data)) seq_data$.focus_start[source_rows] else default_orig
     layout$sequence_layout$source_seq_id <- if (".source_seq_id" %in% names(seq_data)) {
       seq_data$.source_seq_id[source_rows]
     } else seqs
-    layout$sequence_layout$source_end <- layout$sequence_layout$source_origin + unname(lens[seqs]) - 1
+    layout$sequence_layout$source_end <- layout$sequence_layout$source_origin + unname(lens[seqs]) - default_orig
     layout$sequence_layout$source_length <- if (".source_length" %in% names(seq_data))
       seq_data$.source_length[source_rows] else unname(lens[seqs])
     for (side in c("left", "right")) {

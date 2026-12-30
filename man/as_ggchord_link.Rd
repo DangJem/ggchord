@@ -21,7 +21,7 @@ as_ggchord_link(
 \item{kind}{\code{"interval"} consumes start/end and start2/end2.
 \code{"point"} consumes pos and pos2. Both require seq_id and seq_id2.}
 
-\item{seq_unit}{Optional declaration of native \code{"bp"} or \code{"aa"}.
+\item{seq_unit}{Optional declaration of native \code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"}.
 This operation preserves the scientific meaning of existing units.}
 
 \item{location_type, location_type2}{Optional cell anchors for the two endpoints.}

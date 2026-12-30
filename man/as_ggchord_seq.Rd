@@ -27,7 +27,9 @@ dictionary values and must agree with known lengths.}
 \item{ids}{Explicit reference IDs for unnamed input. Established source
 IDs retain their original identity.}
 
-\item{seq_unit}{Native \code{"bp"} or \code{"aa"}. The input declaration takes
+\item{seq_unit}{Native \code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"}. Discrete \code{"bp"}
+and \code{"aa"} use one-based inclusive coordinates; continuous \code{"cM"} and \code{"continuous"}
+project zero-based real coordinates directly. The input declaration takes
 precedence over the documented default of \code{"bp"}. Explicit declarations
 must agree.}
 

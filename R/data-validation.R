@@ -194,13 +194,25 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     }
     if (!length(columns) || !enabled("coordinates")) next
     limits <- NULL
+    is_cont_row <- rep(FALSE, nrow(data))
+    unit_col <- if (key == "seq_id2" && "seq_unit2" %in% names(data)) "seq_unit2" else "seq_unit"
+    if (!is.null(ref_match) && "seq_unit" %in% names(references)) {
+      ref_u <- as.character(references[["seq_unit"]][ref_match])
+      is_cont_row <- !is.na(ref_u) & ref_u %in% ggchord_continuous_units
+    } else if (unit_col %in% names(data)) {
+      dat_u <- as.character(data[[unit_col]])
+      is_cont_row <- !is.na(dat_u) & dat_u %in% ggchord_continuous_units
+    }
     if (!is.null(ref_match)) {
       sizes <- references[["length"]]
       limits <- if (is.numeric(sizes) && is.null(dim(sizes))) sizes[ref_match] else
         rep(NA_real_, length(ref_match))
-      invalid <- !is.na(ref_match) & (!is.finite(limits) | limits < 1 |
-        limits > 2^53 - 1 | limits != floor(limits))
-      add("invalid_reference_length", "Matched reference requires a positive integer length",
+      invalid <- !is.na(ref_match) & ifelse(
+        is_cont_row,
+        !is.finite(limits) | limits <= 0,
+        !is.finite(limits) | limits < 1 | limits > 2^53 - 1 | limits != floor(limits)
+      )
+      add("invalid_reference_length", "Matched reference requires a valid positive length",
         which(invalid), key)
       limits[invalid] <- NA_real_
     }
@@ -212,16 +224,25 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         add("invalid_coordinate_type", paste(column, "must be a numeric vector"), column = column)
         next
       }
-      bad <- !is.finite(values) | values < 1 | values > 2^53 - 1 | values != floor(values)
+      bad <- ifelse(
+        is_cont_row,
+        !is.finite(values) | values < 0,
+        !is.finite(values) | values < 1 | values > 2^53 - 1 | values != floor(values)
+      )
       if (cells && column == "pos" && length(gaps) == length(values)) {
         bad <- (bad & !gaps) | (gaps & (!is.na(values) | is.nan(values)))
       }
-      add("invalid_coordinate", paste(column, "must contain valid one-based coordinates"),
+      add("invalid_coordinate",
+        if (any(is_cont_row)) paste(column, "must contain valid coordinates for its sequence unit") else
+          paste(column, "must contain valid one-based coordinates"),
         which(bad), column)
       if (!is.null(ref_match)) {
-        local <- values - position_offset
+        local <- ifelse(is_cont_row, values, values - position_offset)
+        out_bound <- ifelse(is_cont_row,
+          local > limits | local < 0,
+          local > limits | (values >= 1 & local < 1 & !is.na(limits)))
         add("out_of_range", paste(column, "is outside its reference"),
-          which(local > limits | (values >= 1 & local < 1 & !is.na(limits))), column)
+          which(out_bound), column)
       }
     }
     if (length(columns) == 2L && all(vapply(data[columns], function(x)
@@ -358,11 +379,11 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       if (field %in% names(data)) {
         units <- data[[field]]
         bad_unit <- if (identical(role, "reference")) {
-          which(is.na(units) | !units %in% c("bp", "aa"))
+          which(is.na(units) | !units %in% ggchord_valid_units)
         } else {
-          which(!is.na(units) & !units %in% c("bp", "aa"))
+          which(!is.na(units) & !units %in% ggchord_valid_units)
         }
-        add("invalid_unit", "Sequence units must be bp or aa", bad_unit, field)
+        add("invalid_unit", "Sequence units must be bp, aa, cM, or continuous", bad_unit, field)
         if ("alphabet" %in% names(data) && key == "seq_id") {
           alpha <- as.character(data$alphabet)
           exp_u <- ifelse(alpha == "AA", "aa", ifelse(alpha %in% c("DNA", "RNA"), "bp", NA_character_))

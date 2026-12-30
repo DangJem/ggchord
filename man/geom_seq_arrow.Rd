@@ -47,7 +47,7 @@ omit the arrow.}
 
 \item{topology}{Optional sequence topology (\code{"linear"} or \code{"circular"}), scalar or named by \code{seq_id}.}
 
-\item{seq_unit}{Optional sequence coordinate unit (\code{"bp"} or \code{"aa"}), scalar or named by \code{seq_id}.}
+\item{seq_unit}{Optional sequence coordinate unit (\code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"}), scalar or named by \code{seq_id}.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 

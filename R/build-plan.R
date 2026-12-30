@@ -203,6 +203,7 @@ ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = prim
       ribbonGap = ribbon_gap,
       seq_refs = ref$refs,
       seqRadius = ref$radius,
+      seq_unit = primary$seq_unit %||% "bp",
       seqs = seqs,
       starts = ref$starts,
       ring = primary$seq_ring

@@ -11,7 +11,7 @@ as_ggchord_feature(x, columns = NULL, seq_unit = NULL, location_type = NULL)
 
 \item{columns}{Named mapping from canonical roles to input column names.}
 
-\item{seq_unit}{Optional native \code{"bp"} or \code{"aa"} declaration. An
+\item{seq_unit}{Optional native \code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"} declaration. An
 existing declaration must agree. Undeclared observation units can be
 resolved against a reference later.}
 

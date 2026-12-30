@@ -70,6 +70,7 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
   genes <- ggchord_expand_feature_render_runs(input)
   if (!isTRUE(p$draw_gene_geometry)) return(data.frame())
   ref <- layout$sequence_reference
+  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
   out <- list()
   for (i in seq_len(nrow(genes))) {
     row <- genes[i, , drop = FALSE]
@@ -84,8 +85,8 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
     shape <- as.character(row$.feature_shape %||% "arrow_block")
     biological <- as.character(row$.feature_biological_strand %||% strand)
     full_cells <- isTRUE(row$.feature_full_cells)
-    source_span <- if (full_cells) ggchord_interval_front(row$start, row$end) else
-      ggchord_residue_center(c(row$start, row$end))
+    source_span <- if (full_cells) ggchord_interval_front(row$start, row$end, continuous = is_cont) else
+      ggchord_residue_center(c(row$start, row$end), continuous = is_cont)
     biological_x <- range(ggchord_collinear_x(source_span, id, ref))
     cut <- ggchord_feature_cut_ends(row)
     head_cut <- cut$head
@@ -119,13 +120,14 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
         .component = component
       )
     }
-    if (!full_cells && row$start == row$end && !shape %in% ggchord_midpoint_shapes) {
-      x <- ggchord_collinear_x(ggchord_residue_center(row$start), id, ref)
+    if ((!full_cells || is_cont) && row$start == row$end && !shape %in% ggchord_midpoint_shapes) {
+      x <- ggchord_collinear_x(ggchord_residue_center(row$start, continuous = is_cont), id, ref)
       half <- width / 2
       add_part(cbind(rep(x, 2L), center + c(-half, half)), "point")
       next
     }
-    pieces <- ggchord_feature_intervals(row$start, row$end, ref$lens[id], strand, full_cells = full_cells, row = row)
+    pieces <- ggchord_feature_intervals(row$start, row$end, ref$lens[id], strand,
+      full_cells = full_cells, row = row, continuous_domain = is_cont)
     for (piece in pieces) {
       x <- ggchord_collinear_x(c(piece$start, piece$end), id, ref)
       parts <- ggchord_collinear_feature_parts(
@@ -189,7 +191,8 @@ ggchord_collinear_region_geometry <- function(p, layout) {
     if (!id %in% p$seqs) return(NULL)
     positions <- as.numeric(c(row$start, row$end))
     if (any(!is.finite(positions))) return(NULL)
-    positions <- c(max(0, min(positions) - 1), min(ref$lens[id], max(positions)))
+    is_cont_reg <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+    positions <- c(max(0, min(positions) - if (is_cont_reg) 0 else 1), min(ref$lens[id], max(positions)))
     if (positions[2L] <= positions[1L]) return(NULL)
     x <- sort(ggchord_collinear_x(positions, id, ref))
     center <- unname(ref$y[id]) +
@@ -233,7 +236,8 @@ ggchord_collinear_axis <- function(p, layout) {
     )
     available <- if (length(along_units) == 1L && is.finite(along_units) && along_units > 0)
       unname(ref$lens[id]) * ggchord_collinear_scale(id, ref) / along_units else NULL
-    majors <- p$axis_breaks[[id]] %||% breakPointsFunc(ref$lens[id], p$axisMaj[id],available_mm=available)
+    is_cont_ax <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+    majors <- p$axis_breaks[[id]] %||% breakPointsFunc(ref$lens[id], p$axisMaj[id], available_mm = available, continuous = is_cont_ax)
     major_labels <- p$axis_labels[[id]] %||% as.character(majors)
     minors <- p$axis_minor_breaks[[id]]
     if (is.null(minors)) {
@@ -259,8 +263,8 @@ ggchord_collinear_axis <- function(p, layout) {
     if (vertical && (is.numeric(p$axisLabelOrientation[[id]]) ||
         identical(tolower(p$axisLabelOrientation[[id]]), "horizontal"))) angle <- angle - 90
     label_y <- y + direction * (len + p$labelOffset[id] * axis_units)
-    # Zero denotes the leading boundary. Named residues use their cell centres.
-    tick_x <- ggchord_collinear_x(pmax(0, ggchord_residue_center(pos)), id, ref)
+    # Zero denotes the leading boundary. Named residues use their cell centres; continuous domains project directly.
+    tick_x <- ggchord_collinear_x(pmax(0, ggchord_residue_center(pos, continuous = is_cont_ax)), id, ref)
     ticks[[id]] <- data.frame(
       x0 = tick_x, y0 = y, x1 = tick_x, y1 = y + direction * len,
       label = labels, label_x = tick_x,
@@ -278,7 +282,7 @@ ggchord_collinear_axis <- function(p, layout) {
       .axis_allow_clearance = isTRUE(p$axis_text_style$allow_clearance),
       .axis_inward = FALSE,
       is_major = major, is_origin = pos == 0,
-      is_endpoint = major & pos %in% c(1, ref$lens[id]), seq_id = id,
+      is_endpoint = major & pos %in% c(if (is_cont_ax) 0 else 1, ref$lens[id]), seq_id = id,
       stringsAsFactors = FALSE
     )
   }
@@ -330,7 +334,8 @@ ggchord_collinear_gene_labels <- function(p, layout) {
       limit <- abs(row$end - row$start) / ref$lens[id] / 2
       circum <- max(-limit, min(limit, circum))
     }
-    pos <- max(0, min(ref$lens[id], ggchord_residue_center(anchor_pos) + circum * ref$lens[id]))
+    is_cont_lbl <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+    pos <- max(0, min(ref$lens[id], ggchord_residue_center(anchor_pos, continuous = is_cont_lbl) + circum * ref$lens[id]))
     side <- if (identical(p$gene_label_side, "auto")) {
       if (fields$normal_offset != 0) sign(fields$normal_offset) else
         if (strand == "-") -1 else 1

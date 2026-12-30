@@ -37,8 +37,18 @@
   deduplication, retaining the first qualifying representative in rank order
   and the direct scan for dense groups with few survivors.
 
-## Universal plotting capabilities (G03, G04, G06, G10)
+## Universal plotting capabilities (G01, G03, G04, G06, G10)
 
+- **Continuous reference coordinate domain (`G01`)**: added `"cM"` (genetic
+  linkage maps) and `"continuous"` (dimensionless continuous axes) to
+  `seq_unit`, cleanly isolated from one-based discrete `"bp"` and `"aa"`.
+  Continuous coordinates accept zero-based fractional values in `[0, length]`
+  without discrete cell-edge offsets across collinear, chord, spokes, sankey,
+  dotplot, and track layers, format scale bars and axes from `0`, reject
+  discrete-only layers (`geom_gene()`, `geom_cuts()`, `geom_primer()`,
+  `geom_residue()`) and `location_type` overrides, and support cross-domain
+  `ggchord_fusion()` links (such as physical `bp` ↔ genetic `cM` Marey maps)
+  when `seq_unit` and `seq_unit2` are declared explicitly.
 - **Quantitative track primitives (`G03`)**: unlocked `ribbon`, `rect`,
   `segment`, `linerange`, `errorbar`, and `text` in `geom_track()`, exported
   matching shortcut layers (`geom_track_ribbon()`, `geom_track_rect()`,

@@ -34,15 +34,24 @@
 #' @name ggchord_data_contract
 NULL
 
+ggchord_discrete_units <- c("bp", "aa")
+ggchord_continuous_units <- c("cM", "continuous")
+ggchord_valid_units <- c(ggchord_discrete_units, ggchord_continuous_units)
+
+ggchord_is_continuous_unit <- function(unit) {
+  length(unit) > 0L && all(!is.na(unit) & as.character(unit) %in% ggchord_continuous_units)
+}
+
 # Resolve the native coordinate domain without inferring it from alphabet or IDs.
 ggchord_sequence_unit <- function(seq_data, caller = "ggchord") {
   if (!is.data.frame(seq_data) || !"seq_unit" %in% names(seq_data)) return("bp")
   units <- as.character(seq_data$seq_unit)
-  if (!length(units) || anyNA(units) || any(!units %in% c("bp", "aa"))) {
-    ggchord_stop(caller, ": seq_unit must be 'bp' or 'aa'")
+  if (!length(units) || anyNA(units) || any(!units %in% ggchord_valid_units)) {
+    ggchord_stop(caller, ": seq_unit must be 'bp', 'aa', 'cM', or 'continuous'")
   }
   if (length(unique(units)) != 1L) ggchord_stop(caller,
-    ": bp and aa cannot share one native coordinate domain; project protein intervals to CDS coordinates or use separate plots")
+    ": mixed coordinate units (", paste(unique(units), collapse = ", "),
+    ") cannot share one native coordinate domain; project coordinates explicitly or use separate panels")
   units[1L]
 }
 
@@ -93,10 +102,13 @@ ggchord_annotation_coordinates <- function(location) {
   if (location == "interval") c("start", "end") else "pos"
 }
 
-# A reference of length L is drawn between interbase boundaries 0 and L.
+# A discrete reference of length L is drawn between interbase boundaries 0 and L.
+# Continuous references (e.g. cM) project real coordinates directly in [0, L].
 # Project residue coordinates only at the geometry boundary; source tables
-# and exported positions retain their one-based numbering.
-ggchord_residue_center <- function(pos) pos - 0.5
+# and exported positions retain their original numbering.
+ggchord_residue_center <- function(pos, continuous = FALSE) {
+  if (isTRUE(continuous)) pos else pos - 0.5
+}
 
 ggchord_annotation_cut_columns <- c("cut_top", "cut_bottom")
 
@@ -306,8 +318,8 @@ ggchord_annotation_segment_index <- function(data, identity) {
 # A missing declaration leaves the domain to the calling operation.
 ggchord_check_declared_unit <- function(units, expected, caller, column = "seq_unit") {
   units <- as.character(units)
-  invalid <- which(!is.na(units) & !units %in% c("bp", "aa"))
-  if (length(invalid)) ggchord_stop(caller, ": ", column, " must be 'bp' or 'aa' at row ", invalid[1L])
+  invalid <- which(!is.na(units) & !units %in% ggchord_valid_units)
+  if (length(invalid)) ggchord_stop(caller, ": ", column, " must be 'bp', 'aa', 'cM', or 'continuous' at row ", invalid[1L])
   if (length(units) && !is.null(expected)) {
     expected <- rep_len(expected, length(units))
     mismatch <- which(!is.na(units) & !is.na(expected) & units != expected)

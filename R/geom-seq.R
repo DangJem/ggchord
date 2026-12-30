@@ -204,7 +204,7 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' @param data Optional reference table or function selecting from the registered reference.
 #' @param arrow Optional grid arrow on a line or simple arrow backbone.
 #' @param topology Optional sequence topology (`"linear"` or `"circular"`), scalar or named by `seq_id`.
-#' @param seq_unit Optional sequence coordinate unit (`"bp"` or `"aa"`), scalar or named by `seq_id`.
+#' @param seq_unit Optional sequence coordinate unit (`"bp"`, `"aa"`, `"cM"`, or `"continuous"`), scalar or named by `seq_id`.
 #' @param pair_member Select first, second or both members of a paired reference.
 #' @param shape Backbone style. Use `"none"` to register a reference without drawing it.
 #'   On a grid, `"auto"` selects `"none"`. `"auto"` draws a double path with
@@ -260,8 +260,8 @@ geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = 
   }
   if (!is.null(seq_unit)) {
     if (!is.character(seq_unit) || !length(seq_unit) || anyNA(seq_unit) ||
-        any(!seq_unit %in% c("bp", "aa")))
-      ggchord_stop("geom_seq(): seq_unit must be 'bp' or 'aa'")
+        any(!seq_unit %in% ggchord_valid_units))
+      ggchord_stop("geom_seq(): seq_unit must be 'bp', 'aa', 'cM', or 'continuous'")
     if (length(seq_unit) > 1L && (is.null(names(seq_unit)) || anyNA(names(seq_unit)) ||
         any(!nzchar(names(seq_unit))) || anyDuplicated(names(seq_unit))))
       ggchord_stop("geom_seq(): per-sequence seq_unit must be named by seq_id")

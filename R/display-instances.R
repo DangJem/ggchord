@@ -322,12 +322,21 @@ ggchord_reference_table <- function(data, caller) {
       anyDuplicated(ids) || anyNA(ids) || any(!nzchar(trimws(ids))))
     ggchord_stop(caller, ": seq_id must contain unique nonempty reference identifiers")
   out$seq_id <- as.character(ids)
-  n <- out[["length"]]
-  if (!is.numeric(n) || !is.null(dim(n)) || any(!is.finite(n) | n < 1 | n > 2^53 - 1 | n != trunc(n)))
-    ggchord_stop(caller, ": length must contain complete positive exact integer sequence lengths")
   if (is.null(out[["seq_unit"]])) out$seq_unit <- rep("bp", nrow(out))
-  if (!is.character(out$seq_unit) || any(!out$seq_unit %in% c("bp", "aa")))
-    ggchord_stop(caller, ": seq_unit must be 'bp' or 'aa'")
+  if (!is.character(out$seq_unit) || any(!out$seq_unit %in% ggchord_valid_units))
+    ggchord_stop(caller, ": seq_unit must be 'bp', 'aa', 'cM', or 'continuous'")
+  if (length(unique(out$seq_unit)) != 1L)
+    ggchord_stop(caller, ": mixed coordinate units (", paste(unique(out$seq_unit), collapse = ", "),
+      ") cannot share one native coordinate domain; project coordinates explicitly or use separate panels")
+  n <- out[["length"]]
+  is_cont <- ggchord_is_continuous_unit(out$seq_unit)
+  if (is_cont) {
+    if (!is.numeric(n) || !is.null(dim(n)) || any(!is.finite(n) | n <= 0))
+      ggchord_stop(caller, ": length must contain complete positive finite sequence lengths")
+  } else {
+    if (!is.numeric(n) || !is.null(dim(n)) || any(!is.finite(n) | n < 1 | n > 2^53 - 1 | n != trunc(n)))
+      ggchord_stop(caller, ": length must contain complete positive exact integer sequence lengths")
+  }
   if (is.null(out[["topology"]])) out$topology <- rep(NA_character_, nrow(out))
   if (!is.character(out$topology) || any(!is.na(out$topology) & !out$topology %in% c("linear", "circular")))
     ggchord_stop(caller, ": topology must be 'linear' or 'circular' when supplied")
@@ -391,9 +400,11 @@ ggchord_reference_claim <- function(data, mapping, caller, topology = NULL, seq_
   claim[names(resolved)] <- resolved
   claim[setdiff(ggchord_reference_roles, names(mapping))] <- NULL
   explicit_unit <- "seq_unit" %in% names(mapping)
+  if (!is.null(seq_unit)) {
+    claim <- ggchord_apply_seq_metadata(claim, seq_unit, "seq_unit", caller, declared = explicit_unit)
+  }
   out <- ggchord_reference_table(claim, caller)
   out <- ggchord_apply_seq_metadata(out, topology, "topology", caller)
-  out <- ggchord_apply_seq_metadata(out, seq_unit, "seq_unit", caller, declared = explicit_unit)
   out
 }
 

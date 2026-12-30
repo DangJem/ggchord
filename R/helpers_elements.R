@@ -102,9 +102,10 @@ bezier_pts_fixed <- function(p0, p3, c1, c2, n = 50L) {
 #' @return Numeric vector of major tick positions. The maximum/seam is omitted.
 #' @keywords internal
 #' @noRd
-breakPointsFunc <- function(max_value, n = 5, tol = 0.5, available_mm = NULL) {
-  if (max_value <= 1) return(max_value)
-  # Endpoints are scientific positions, not a relabelled zero.
+breakPointsFunc <- function(max_value, n = 5, tol = 0.5, available_mm = NULL, continuous = FALSE) {
+  origin <- if (isTRUE(continuous)) 0 else 1
+  if (max_value <= origin) return(max_value)
+  # Endpoints are scientific positions, not a relabelled zero (discrete starts at 1, continuous at 0).
   context <- ggchord_render_context()
   panel <- context$panel_mm
   if (is.null(panel) || any(!is.finite(panel))) panel <- ggchord_render_dimensions() * .7
@@ -113,10 +114,10 @@ breakPointsFunc <- function(max_value, n = 5, tol = 0.5, available_mm = NULL) {
     as.character(max_value), gp=gpar(fontsize=8))), "mm", valueOnly=TRUE),
     error=function(e) 10)
   count <- max(2L, min(as.integer(n) + 2L, floor(budget / max(label_mm + 5, 10))))
-  middle <- pretty(c(1,max_value), n=max(1,count-2))
-  middle <- middle[middle > 1 & middle < max_value]
+  middle <- pretty(c(origin, max_value), n=max(1,count-2))
+  middle <- middle[middle > origin & middle < max_value]
   if (length(middle) > count-2) middle <- middle[unique(round(seq(1,length(middle),length.out=count-2)))]
-  sort(unique(c(1,middle,max_value)))
+  sort(unique(c(origin, middle, max_value)))
 }
 
 

@@ -15,7 +15,8 @@ ggchord_location_type <- function(value, interval = FALSE, cuts = FALSE) {
   if (interval) rep_len(value, 2L) else value
 }
 
-ggchord_cell_edge <- function(cell, type) {
+ggchord_cell_edge <- function(cell, type, continuous = FALSE) {
+  if (isTRUE(continuous)) return(cell)
   cell - unname(c(start = 1, center = .5, end = 0)[type])
 }
 
@@ -28,17 +29,30 @@ ggchord_address <- function(data, reference, location_type = NULL, second = FALS
   at <- match(ids, reference$seq_id)
   if (is.null(ids) || anyNA(at)) ggchord_stop("Address requires a known seq_id", suffix)
   limit <- reference$length[at]
+  ref_unit <- ggchord_sequence_unit(reference, "Address")
+  is_cont <- ggchord_is_continuous_unit(ref_unit)
   interval <- !is.null(field("start")) || !is.null(field("end"))
   point <- !is.null(field("pos"))
   boundary <- !is.null(field("boundary"))
   if (sum(interval, point, boundary) != 1L)
     ggchord_stop("Map one address per endpoint: pos, start and end, or boundary")
+  if (is_cont && isTRUE(cuts))
+    ggchord_stop("Cut boundaries require discrete bp coordinates")
+  if (is_cont && !is.null(location_type))
+    ggchord_stop("location_type applies only to discrete residue coordinates (bp or aa)")
   if (boundary && !is.null(location_type))
     ggchord_stop("A true boundary cannot have a location_type")
   lo <- if (interval) field("start") else if (point) field("pos") else field("boundary")
   hi <- if (interval) field("end") else lo
   check <- function(x) {
     if (boundary && is.logical(x) && all(is.na(x))) x <- as.numeric(x)
+    if (is_cont) {
+      if (!is.numeric(x) || !is.null(dim(x)) || length(x) != length(limit) ||
+          any(is.nan(x)) || (!boundary && anyNA(x)) ||
+          any(!is.na(x) & (!is.finite(x) | x < 0 | x > limit)))
+        ggchord_stop("Continuous source address must contain finite numbers in 0..length")
+      return(x)
+    }
     if (!is.numeric(x) || !is.null(dim(x)) || length(x) != length(limit) ||
         any(is.nan(x)) || (!boundary && anyNA(x)) ||
         any(!is.na(x) & (!is.finite(x) | x != trunc(x) | x < as.integer(!boundary) | x > limit)))
@@ -49,9 +63,9 @@ ggchord_address <- function(data, reference, location_type = NULL, second = FALS
   lo <- check(lo)
   hi <- check(hi)
   if (interval && any(hi < lo)) ggchord_stop("Source interval must be ascending")
-  type <- ggchord_location_type(location_type, interval, cuts)
-  left <- if (boundary) lo else ggchord_cell_edge(lo, type[1L])
-  right <- if (boundary) hi else ggchord_cell_edge(hi, type[length(type)])
+  type <- if (is_cont) NULL else ggchord_location_type(location_type, interval, cuts)
+  left <- if (boundary || is_cont) lo else ggchord_cell_edge(lo, type[1L])
+  right <- if (boundary || is_cont) hi else ggchord_cell_edge(hi, type[length(type)])
   if (interval && any(right < left | (area & right == left)))
     ggchord_stop("Invalid projected span. Use a point for zero-width areas")
   result <- data.frame(seq_id = as.character(ids), source_start = lo, source_end = hi,

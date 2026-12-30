@@ -164,7 +164,8 @@ ggchord_collinear_ribbons <- function(p, layout) {
     if (same_row) direction_q <- 1
     src_i <- if (!is.null(src_col)) src_col[i] else i
     make_front <- function(id, start, end, direction, end_role, loc_type, y_id) {
-      bounds <- ggchord_interval_front(start, end, loc_type)
+      is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+      bounds <- ggchord_interval_front(start, end, loc_type, continuous = is_cont)
       front <- if (gap_auto) {
         gap_mm <- ggchord_endpoint_gap(p$ribbon_gap_mm, id, src_i)
         base <- ggchord_ribbon_base_gap(p$ribbon_clearance, id, direction, normal_mm, gap_mm)
@@ -296,7 +297,8 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
       if (is.null(params$link_gap)) gap <- ggchord_collinear_gap_profile(
         pos, id, direction, layout$obstacles, params$link_avoid %||% "none", gap)
       type <- if (end_role == "query") params$route$location_type else params$route$location_type2
-      x <- ggchord_collinear_x(ggchord_cell_edge(pos, type %||% "center"), id, ref)
+      is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+      x <- ggchord_collinear_x(ggchord_cell_edge(pos, type %||% "center", continuous = is_cont), id, ref)
       y <- unname(ref$y[id]) + direction * gap
       if (isTRUE(layout$defer_connection_bend)) c(x, y) else
         ggchord_bend_front(id, x, y, ref, offsets[[end_role]][[id]], units,
@@ -390,6 +392,7 @@ compute_collinear_layout <- function(...) {
   }
   if (isTRUE(p$collinear_right_normal)) y <- -y
   ref <- list(mode = "collinear", lens = lens, orientation = p$orientation,
+    seq_unit = p$seq_unit %||% "bp",
     normal_axis = p$feature_normal_axis,
     x_scale = if (identical(p$length_mode, "equal")) setNames(
       p$collinear_transform$table$units_per_bp, seqs) else p$collinear_transform$table$units_per_bp[1L], y = y,
@@ -402,6 +405,7 @@ compute_collinear_layout <- function(...) {
   empty <- data.frame()
   layout <- list(
     sequence_reference = ref,
+    seq_unit = p$seq_unit %||% "bp",
     defer_connection_bend = p$defer_connection_bend,
     curved_backbone = any(ref$curvature != 0),
     sequence_layout = cbind(p$collinear_transform$table,

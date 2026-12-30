@@ -307,7 +307,9 @@ ggchord_connection_offsets <- function(params, sequences, instances = NULL,
   list(query = resolve("query_offset"), subject = resolve("subject_offset"))
 }
 
-ggchord_interval_front <- function(start, end, location_type = c("start", "end")) {
+ggchord_interval_front <- function(start, end, location_type = c("start", "end"),
+                                   continuous = FALSE) {
+  if (isTRUE(continuous)) return(c(start, end))
   if (start <= end) ggchord_cell_edge(c(start, end), location_type) else
     rev(ggchord_cell_edge(c(end, start), location_type))
 }
@@ -317,10 +319,12 @@ ggchord_link_geometry <- function(data, params, layout) {
   ggchord_require_columns(data, c("seq_id", "seq_id2", "pos", "pos2"), "geom_link_line()")
   ggchord_validate_position_controls(data, character(), "geom_link_line()")
   ref <- layout$sequence_reference
+  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+  min_pos <- if (is_cont) 0 else 1
   rows <- which(data$seq_id %in% names(ref$lens) & data$seq_id2 %in% names(ref$lens))
   for (pair in list(c("seq_id", "pos"), c("seq_id2", "pos2"))) {
     ids <- as.character(data[[pair[1]]][rows]); pos <- data[[pair[2]]][rows]
-    if (!is.numeric(pos) || any(!is.finite(pos)) || any(pos < 1 | pos > ref$lens[ids]))
+    if (!is.numeric(pos) || any(!is.finite(pos)) || any(pos < min_pos | pos > ref$lens[ids]))
       ggchord_stop("geom_link_line(): positions must be finite and within sequence length")
   }
   if (isTRUE(layout$collinear)) {
@@ -339,7 +343,7 @@ ggchord_link_geometry <- function(data, params, layout) {
           id = id, obstacles = layout$obstacles, avoid = params$link_avoid, close_gap = gap)
       }
       type <- if (end == "query") params$route$location_type else params$route$location_type2
-      xy[at, ] <- ggchord_track_point(ggchord_cell_edge(positions[at], type %||% "center"), id, gap, offsets[[end]][[id]], layout)
+      xy[at, ] <- ggchord_track_point(ggchord_cell_edge(positions[at], type %||% "center", continuous = is_cont), id, gap, offsets[[end]][[id]], layout)
     }
     xy
   }

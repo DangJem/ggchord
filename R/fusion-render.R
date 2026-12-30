@@ -507,9 +507,21 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         s <- ggchord_fusion_endpoint(panels, record, "s", layer$id, source_row, layer$kind,
           layer$location_type2, lookup = endpoint_lookup)
         if (q$panel == s$panel) ggchord_stop("Fusion: links require distinct panels")
-        if (q$unit != s$unit) ggchord_stop("Fusion: bp/aa links require an explicit source projection")
+        if (q$unit != s$unit) {
+          explicit_units <- !is.null(record$seq_unit) && !is.null(record$seq_unit2) &&
+            identical(as.character(record$seq_unit), q$unit) &&
+            identical(as.character(record$seq_unit2), s$unit)
+          if (setequal(c(q$unit, s$unit), c("bp", "aa"))) {
+            ggchord_stop("Fusion: bp/aa links require an explicit source projection")
+          }
+          if (!explicit_units) {
+            ggchord_stop("Fusion: cross-unit ", q$unit, "/", s$unit,
+              " links require explicit seq_unit and seq_unit2 matching both panels")
+          }
+        } else {
+          ggchord_check_interval_unit(record, q$unit, "Fusion link")
+        }
         ggchord_check_character_origin(q, s, "Fusion link")
-        ggchord_check_interval_unit(record, q$unit, "Fusion link")
         if (identical(q$entity, s$entity))
           ggchord_fusion_reference_match(q, s, "Fusion link")
         if (layer$kind == "ribbon") {

@@ -152,7 +152,8 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
     ggchord_stop(caller, ": each bar requires one positive source length")
   labels <- if (is.function(params$label)) params$label(supplied) else params$label %||% data$label
   unit <- layout$seq_unit %||% "bp"
-  automatic_labels <- paste(format(supplied, big.mark = ",", scientific = FALSE, trim = TRUE), unit)
+  formatted_len <- format(supplied, big.mark = ",", scientific = FALSE, trim = TRUE)
+  automatic_labels <- if (identical(unit, "continuous")) formatted_len else paste(formatted_len, unit)
   if (is.null(labels)) labels <- automatic_labels
   if (length(labels) == 1L) labels <- rep(labels, nrow(data))
   if (!is.character(labels) || length(labels) != nrow(data)) ggchord_stop(caller, ": labels must return one character string per bar")

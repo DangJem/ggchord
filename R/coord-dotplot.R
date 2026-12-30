@@ -49,14 +49,15 @@ ggchord_dotplot_axis <- function(seqs, ids, orientation, gap, axis) {
   idx <- match(ids, seqs$seq_id)
   lens <- seqs$length[idx]
   unit <- ggchord_sequence_unit(seqs[idx, , drop = FALSE], paste("Dotplot", axis, "axis"))
-  # Position 1 is a point, not the left boundary of a one-base interval.
+  is_cont <- ggchord_is_continuous_unit(unit)
+  # Position 1 is a point for discrete sequences; continuous domains start at 0.
   # Offsets use length + gap, preserving one source unit between positions.
   offset <- c(0, head(cumsum(lens + gap), -1L))
   data.frame(axis = axis, seq_id = ids, length = lens,
     offset = offset, orientation = orientation,
-    min = offset + 1, max = offset + lens, seq_unit = unit,
+    min = offset + if (is_cont) 0 else 1, max = offset + lens, seq_unit = unit,
     source_seq_id = if (".source_seq_id" %in% names(seqs)) seqs$.source_seq_id[idx] else ids,
-    source_origin = if (".source_origin" %in% names(seqs)) seqs$.source_origin[idx] else 1,
+    source_origin = if (".source_origin" %in% names(seqs)) seqs$.source_origin[idx] else if (is_cont) 0 else 1,
     stringsAsFactors = FALSE)
 }
 
@@ -64,15 +65,27 @@ ggchord_dotplot_project <- function(frame, seq_id, position, inverse = FALSE, ed
   idx <- match(seq_id, frame$seq_id)
   if (anyNA(idx)) ggchord_stop("Dotplot projection: accession is not on this axis")
   offset <- frame$offset[idx]; len <- frame$length[idx]; dir <- frame$orientation[idx]
+  is_cont <- ggchord_is_continuous_unit(frame$seq_unit[idx])
   if (inverse) {
     local <- position - offset
-    result <- ifelse(dir == 1, local, len + 1 - local)
-    result[local < 1 | local > len] <- NA_real_
+    if (is_cont) {
+      result <- ifelse(dir == 1, local, len - local)
+      result[local < 0 | local > len] <- NA_real_
+    } else {
+      result <- ifelse(dir == 1, local, len + 1 - local)
+      result[local < 1 | local > len] <- NA_real_
+    }
   } else {
-    margin <- if (edge) .5 else 0
-    if (any(!is.finite(position)) || any(position < 1-margin | position > len+margin))
-      ggchord_stop("Dotplot projection: positions must be within sequence length")
-    result <- offset + ifelse(dir == 1, position, len + 1 - position)
+    if (is_cont) {
+      if (any(!is.finite(position)) || any(position < 0 | position > len))
+        ggchord_stop("Dotplot projection: positions must be within sequence length")
+      result <- offset + ifelse(dir == 1, position, len - position)
+    } else {
+      margin <- if (edge) .5 else 0
+      if (any(!is.finite(position)) || any(position < 1-margin | position > len+margin))
+        ggchord_stop("Dotplot projection: positions must be within sequence length")
+      result <- offset + ifelse(dir == 1, position, len + 1 - position)
+    }
   }
   unname(result)
 }
@@ -96,8 +109,10 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   ggchord_validate_coord_contract(plot)
   keys <- ggchord_facet_vars(plot)
   seqs <- plot$ggchord$data$seq_data
+  seq_is_cont <- !is.null(seqs$seq_unit) & as.character(seqs$seq_unit %||% "bp") %in% ggchord_continuous_units
+  bad_len <- ifelse(seq_is_cont, seqs$length <= 0, seqs$length < 1)
   if (anyNA(seqs$seq_id) || anyDuplicated(seqs$seq_id) || !is.numeric(seqs$length) ||
-      any(!is.finite(seqs$length)) || any(seqs$length < 1))
+      any(!is.finite(seqs$length)) || any(bad_len))
     ggchord_stop("coord_dotplot(): sequence accessions must be unique with positive finite lengths")
   units <- setNames(seqs$seq_unit, seqs$seq_id)
   inputs <- list()
@@ -211,8 +226,13 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
       p <- alignment_layers[[id]]$ggchord_params
       loc1 <- p$location_type %||% p$route$location_type
       loc2 <- p$location_type2 %||% p$route$location_type2
-      project <- function(axis, ids, cell, type) ggchord_dotplot_project(axis, ids,
-        ggchord_cell_edge(cell, type) + .5, edge = TRUE)
+      project <- function(axis, ids, cell, type) {
+        if (ggchord_is_continuous_unit(axis$seq_unit)) {
+          ggchord_dotplot_project(axis, ids, cell, edge = FALSE)
+        } else {
+          ggchord_dotplot_project(axis, ids, ggchord_cell_edge(cell, type) + .5, edge = TRUE)
+        }
+      }
       if (point) {
         d$x <- project(x[[i]], d$seq_id, d$pos, loc1)
         d$y <- project(y[[i]], d$seq_id2, d$pos2, loc2)

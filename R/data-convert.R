@@ -93,22 +93,28 @@ ggchord_conversion_ids <- function(ids, caller) {
   ids
 }
 
-ggchord_conversion_coordinates <- function(out, columns, caller) {
+ggchord_conversion_coordinates <- function(out, columns, caller, continuous = FALSE) {
   for (column in columns) {
     value <- out[[column]]
-    if (!is.numeric(value) || !is.null(dim(value)) || any(!is.finite(value)) ||
-        any(value < 1 | value > 2^53 - 1 | value != floor(value))) {
-      ggchord_stop(caller, ": ", column, " must contain positive integer ",
-        "1-based inclusive coordinates; convert zero-based inputs explicitly")
+    if (isTRUE(continuous)) {
+      if (!is.numeric(value) || !is.null(dim(value)) || any(!is.finite(value)) || any(value < 0)) {
+        ggchord_stop(caller, ": ", column, " must contain nonnegative finite continuous coordinates")
+      }
+    } else {
+      if (!is.numeric(value) || !is.null(dim(value)) || any(!is.finite(value)) ||
+          any(value < 1 | value > 2^53 - 1 | value != floor(value))) {
+        ggchord_stop(caller, ": ", column, " must contain positive integer ",
+          "1-based inclusive coordinates; convert zero-based inputs explicitly")
+      }
     }
   }
   invisible(out)
 }
 
 ggchord_declare_sequence_unit <- function(data, unit, caller, default = NULL) {
-  allowed <- c("bp", "aa")
+  allowed <- ggchord_valid_units
   if (!is.null(unit) && (!is.character(unit) || length(unit) != 1L || !unit %in% allowed))
-    ggchord_stop(caller, ": seq_unit must be 'bp' or 'aa'")
+    ggchord_stop(caller, ": seq_unit must be 'bp', 'aa', 'cM', or 'continuous'")
   existing <- data[["seq_unit"]]
   if (!is.null(existing)) {
     existing <- as.character(existing)
@@ -238,7 +244,9 @@ ggchord_conversion_seqinfo <- function(x, caller) {
 #'   (`DNA`, `RNA` or `AA`). Validate letters and count complete ungapped sequences.
 #' @param ids Explicit reference IDs for unnamed input. Established source
 #'   IDs retain their original identity.
-#' @param seq_unit Native `"bp"` or `"aa"`. The input declaration takes
+#' @param seq_unit Native `"bp"`, `"aa"`, `"cM"`, or `"continuous"`. Discrete `"bp"`
+#'   and `"aa"` use one-based inclusive coordinates; continuous `"cM"` and `"continuous"`
+#'   project zero-based real coordinates directly. The input declaration takes
 #'   precedence over the documented default of `"bp"`. Explicit declarations
 #'   must agree.
 #' @param topology `"linear"`, `"circular"`, or a named configuration by
@@ -358,12 +366,19 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
   if (anyDuplicated(out$seq_id)) ggchord_stop(caller, ": every sequence ID must occur once")
   if (!is.numeric(out$length) || !is.null(dim(out$length)))
     ggchord_stop(caller, ": sequence lengths must be a numeric vector")
+  default_unit <- if (is.null(seq_unit)) {
+    if (is.null(out$seq_unit)) out$seq_id else out$seq_id[is.na(out$seq_unit)]
+  } else character()
+  out <- ggchord_declare_sequence_unit(out, seq_unit, caller, default = "bp")
+  is_cont <- ggchord_is_continuous_unit(out$seq_unit)
   if (!is.null(lengths)) {
+    bad_len <- if (is_cont) any(!is.finite(lengths) | lengths <= 0) else
+      any(!is.finite(lengths) | lengths < 1 | lengths != floor(lengths))
     if (!is.numeric(lengths) || is.null(names(lengths)) || anyNA(names(lengths)) ||
         any(!nzchar(names(lengths))) || anyDuplicated(names(lengths)) ||
-        any(!is.finite(lengths)) || any(lengths < 1 | lengths != floor(lengths)) ||
-        any(!names(lengths) %in% out$seq_id)) {
-      ggchord_stop(caller, ": lengths must be a named vector of positive integer lengths")
+        bad_len || any(!names(lengths) %in% out$seq_id)) {
+      ggchord_stop(caller, ": lengths must be a named vector of positive ",
+        if (is_cont) "finite" else "integer", " lengths")
     }
     supplied <- lengths[match(out$seq_id, names(lengths))]
     conflict <- is.finite(out$length) & !is.na(supplied) & out$length != supplied
@@ -372,17 +387,17 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
     fill <- is.na(out$length) & !is.na(supplied)
     out$length[fill] <- supplied[fill]
   }
-  bad <- !is.finite(out$length) | out$length < 1 | out$length > 2^53 - 1 | out$length != floor(out$length)
+  bad <- if (is_cont) {
+    !is.finite(out$length) | out$length <= 0
+  } else {
+    !is.finite(out$length) | out$length < 1 | out$length > 2^53 - 1 | out$length != floor(out$length)
+  }
   if (any(bad)) {
     ggchord_stop(caller, ": unknown or invalid full sequence lengths for: ",
       paste(out$seq_id[bad], collapse = ", "),
       "; set source seqlengths or supply lengths = c(seq_id = ...); ",
       "feature endpoints are not full sequence lengths")
   }
-  default_unit <- if (is.null(seq_unit)) {
-    if (is.null(out$seq_unit)) out$seq_id else out$seq_id[is.na(out$seq_unit)]
-  } else character()
-  out <- ggchord_declare_sequence_unit(out, seq_unit, caller, default = "bp")
   known_topology <- out$topology
   if (is.null(known_topology)) known_topology <- rep(NA_character_, nrow(out))
   if (!is.null(out$circular)) {
@@ -434,7 +449,7 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
 #'
 #' @param x A data frame or `GRanges` object.
 #' @param columns Named mapping from canonical roles to input column names.
-#' @param seq_unit Optional native `"bp"` or `"aa"` declaration. An
+#' @param seq_unit Optional native `"bp"`, `"aa"`, `"cM"`, or `"continuous"` declaration. An
 #'   existing declaration must agree. Undeclared observation units can be
 #'   resolved against a reference later.
 #' @param location_type Optional source cell position, `"start"`, `"center"` or
@@ -474,6 +489,10 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type
   out <- converted$data
   attr(out, "ggchord_annotation_location") <- attr(x, "ggchord_annotation_location", exact = TRUE)
   location <- ggchord_annotation_location(out, "auto", caller)
+  out <- ggchord_declare_sequence_unit(out, seq_unit, caller, default = if (location == "cut") "bp")
+  is_cont <- ggchord_is_continuous_unit(out$seq_unit)
+  if (is_cont && !is.null(location_type))
+    ggchord_stop(caller, ": location_type applies only to discrete residue coordinates (bp or aa)")
   if (!is.null(location_type)) {
     declared <- ggchord_location_type(location_type, location == "interval")
     attr(out, "ggchord_location_type") <- declared
@@ -481,7 +500,7 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type
   fields <- ggchord_annotation_coordinates(location)
   ggchord_require_columns(out, c("seq_id", fields), caller)
   out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
-  ggchord_conversion_coordinates(out, fields, caller)
+  ggchord_conversion_coordinates(out, fields, caller, continuous = is_cont)
   if (location == "interval") {
     if (any(out$start > out$end)) ggchord_stop(caller,
       ": start must not exceed end; use segments for discontinuous or circular-origin intervals")
@@ -521,11 +540,12 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type
     stringsAsFactors = FALSE))
   out$location_kind <- rep(location, nrow(out))
   attr(out, "ggchord_annotation_location") <- location
-  out <- ggchord_declare_sequence_unit(out, seq_unit, caller, default = if (location == "cut") "bp")
   if (location == "cut") ggchord_check_declared_unit(out$seq_unit, "bp", caller)
   out <- ggchord_conversion_finish(out, x, map, metadata)
   conversion <- attr(out, "ggchord_conversion")
-  conversion$coordinate_system <- switch(location, interval = "1-based-inclusive",
+  conversion$coordinate_system <- if (is_cont) {
+    switch(location, interval = "0-based-continuous-interval", site = "0-based-continuous-point")
+  } else switch(location, interval = "1-based-inclusive",
     site = "1-based-residue", cut = c(pos = "1-based-residue", cut_top = "0-based-interbase",
       cut_bottom = "0-based-interbase"))
   conversion$source_row_declared <- is.data.frame(x) && !is.null(x[[".source_row"]]) &&
@@ -553,7 +573,7 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type
 #' @param columns Named mapping from canonical roles to input fields.
 #' @param kind `"interval"` consumes start/end and start2/end2.
 #'   `"point"` consumes pos and pos2. Both require seq_id and seq_id2.
-#' @param seq_unit Optional declaration of native `"bp"` or `"aa"`.
+#' @param seq_unit Optional declaration of native `"bp"`, `"aa"`, `"cM"`, or `"continuous"`.
 #'   This operation preserves the scientific meaning of existing units.
 #' @return A point or interval relationship table and conversion provenance.
 #' @param location_type,location_type2 Optional cell anchors for the two endpoints.
@@ -638,10 +658,13 @@ as_ggchord_link <- function(x, columns = NULL, kind = "interval", seq_unit = NUL
   ggchord_require_columns(out, required, caller)
   out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
   out$seq_id2 <- ggchord_conversion_ids(out$seq_id2, caller)
-  ggchord_conversion_coordinates(out, endpoints, caller)
+  out <- ggchord_declare_sequence_unit(out, seq_unit, caller)
+  is_cont <- ggchord_is_continuous_unit(out$seq_unit)
+  if (is_cont && (!is.null(location_type) || !is.null(location_type2)))
+    ggchord_stop(caller, ": location_type applies only to discrete residue coordinates (bp or aa)")
+  ggchord_conversion_coordinates(out, endpoints, caller, continuous = is_cont)
   if (kind == "interval") out <- ggchord_order_link_endpoints(out, caller)
   ggchord_link_orientation(out, caller)
-  out <- ggchord_declare_sequence_unit(out, seq_unit, caller)
   out <- ggchord_conversion_finish(out, x, map, metadata)
   if (!is.null(location_type) || !is.null(location_type2)) {
     attr(out, "ggchord_link_address_type") <- list(

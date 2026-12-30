@@ -7,7 +7,7 @@ feature_polygon_geom <- GeomChordFeatureBase
 
 ggchord_check_feature_bounds <- function(data, lengths) {
   limit <- unname(lengths[as.character(data$seq_id)])
-  if (any(data$start > limit | data$end > limit, na.rm = TRUE))
+  if (any(data$start < 0 | data$end < 0 | data$start > limit | data$end > limit, na.rm = TRUE))
     ggchord_stop("geom_feature(): intervals extend outside their reference")
 }
 
@@ -117,10 +117,19 @@ ggchord_feature_data <- function(data, fixed_shape = "block",
       data[[coordinate]] <- as.character(data[[coordinate]])
     data[[coordinate]] <- suppressWarnings(as.numeric(data[[coordinate]]))
   }
-  if (any(!is.finite(data$start) | !is.finite(data$end) |
-      data$start < 1 | data$end < data$start |
-      data$start != trunc(data$start) | data$end != trunc(data$end))) {
-    ggchord_stop("geom_feature(): start and end must be ordered, positive integers")
+  is_cont <- isTRUE(attr(data, "ggchord_continuous_domain")) ||
+    (!is.null(data[["seq_unit"]]) && ggchord_is_continuous_unit(data[["seq_unit"]]))
+  if (is_cont) {
+    if (any(!is.finite(data$start) | !is.finite(data$end) |
+        data$start < 0 | data$end < data$start)) {
+      ggchord_stop("geom_feature(): start and end must be ordered, nonnegative finite coordinates")
+    }
+  } else {
+    if (any(!is.finite(data$start) | !is.finite(data$end) |
+        data$start < 1 | data$end < data$start |
+        data$start != trunc(data$start) | data$end != trunc(data$end))) {
+      ggchord_stop("geom_feature(): start and end must be ordered, positive integers")
+    }
   }
   if (isTRUE(expand_segments)) data <- ggchord_expand_feature_segments(data)
   out <- as.data.frame(data, stringsAsFactors = FALSE)

@@ -11,7 +11,8 @@ ggchord_axis_label_text <- function(labels) {
 ggchord_layout_axis_step <- function(
     axis_breaks, axis_labels, axis_minor_breaks, axisGap, axisLabelOrientation, axisMaj, axisMajLen,
     axisMin, axisMinLen, circular, ends, labelOffset, labelSize, lens, nSeg, orientation, seq_refs,
-    seqBackboneOuter, seqs, show_axis, starts, axis_text_style) {
+    seqBackboneOuter, seqs, show_axis, starts, axis_text_style, seq_unit = "bp") {
+  is_cont <- ggchord_is_continuous_unit(seq_unit)
   # Step 5: generate axes (lines, ticks, labels)
   # ====================================================================
   axis_lines <- data.frame(x = numeric(0), y = numeric(0),
@@ -62,7 +63,7 @@ ggchord_layout_axis_step <- function(
       curve_length <- sum(sqrt(diff(path$x)^2 + diff(path$y)^2))
       metric <- ggchord_render_context()$units_per_mm
       available <- if (!is.null(metric) && all(is.finite(metric))) curve_length/max(metric) else NULL
-      majors <- axis_breaks[[id]] %||% breakPointsFunc(lens[id], axisMaj[id], available_mm=available)
+      majors <- axis_breaks[[id]] %||% breakPointsFunc(lens[id], axisMaj[id], available_mm=available, continuous = is_cont)
       major_labels <- axis_labels[[id]] %||% as.character(majors)
       plotmath <- is.expression(major_labels)
       major_labels <- ggchord_axis_label_text(major_labels)
@@ -114,7 +115,7 @@ ggchord_layout_axis_step <- function(
       along_axis <- is.character(orient_val) &&
         tolower(orient_val) == "parallel"
 
-      along <- pmax(0, ggchord_residue_center(pts$pos))
+      along <- pmax(0, ggchord_residue_center(pts$pos, continuous = is_cont))
       along[pts$is_major & pts$pos %in% seam_position] <- 0
       frac <- if (orientation[id] == 1) along / lens[id] else 1 - along / lens[id]
       angle <- starts[id] + frac * (ends[id] - starts[id])

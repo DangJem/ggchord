@@ -298,7 +298,9 @@ ggchord_check_reference_ids <- function(data, fields, ids, caller) {
 
 ggchord_validate_layer_link <- function(data, type, reference, caller, allow_missing = FALSE) {
   if (is.null(reference) || !type %in% c("link", "ribbon")) return(invisible(NULL))
-  ggchord_check_interval_unit(data, ggchord_sequence_unit(reference), caller)
+  ref_unit <- ggchord_sequence_unit(reference)
+  is_cont <- ggchord_is_continuous_unit(ref_unit)
+  ggchord_check_interval_unit(data, ref_unit, caller)
   if (type == "ribbon") for (side in c("q", "s")) {
     a <- ggchord_endpoint_field(side, "start")
     b <- ggchord_endpoint_field(side, "end")
@@ -317,10 +319,15 @@ ggchord_validate_layer_link <- function(data, type, reference, caller, allow_mis
       value <- data[[field]]
       if (allow_missing && is.logical(value) && all(is.na(value))) next
       if (!is.numeric(value)) ggchord_stop(caller, ": ", field, " must be numeric")
-      invalid <- !is.finite(value) | value != trunc(value) | value < 1 | value > limit
+      invalid <- if (is_cont) {
+        !is.finite(value) | value < 0 | value > limit
+      } else {
+        !is.finite(value) | value != trunc(value) | value < 1 | value > limit
+      }
       if (allow_missing) invalid[is.na(value) & !is.nan(value)] <- FALSE
       if (any(invalid)) ggchord_stop(caller, ": ", field,
-        " must be an integer within its reference", ggchord_input_rows(invalid))
+        if (is_cont) " must be a finite number within its reference" else
+          " must be an integer within its reference", ggchord_input_rows(invalid))
     }
   }
   invisible(NULL)
@@ -742,6 +749,12 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     }
   }
   if (!is.null(transform)) {
+    ref_tbl <- lyr$ggchord_params$reference
+    if (is.data.frame(ref_tbl) && "seq_unit" %in% names(ref_tbl)) {
+      attr(data, "ggchord_continuous_domain") <- ggchord_is_continuous_unit(
+        ggchord_sequence_unit(ref_tbl, ggchord_layer_input_context(lyr))
+      )
+    }
     data <- transform(data)
     if (capture_visual) {
       visual$rows <- data[[row_key]]
@@ -859,7 +872,8 @@ ggchord_layer_needed_input_cols <- function(layer, input) {
 #' Add original input columns to expanded geometry
 #' @noRd
 ggchord_attach_input_columns <- function(geometry, input, keep_cols = NULL) {
-  if (is.null(input) || !is.data.frame(input) || nrow(geometry) == 0) {
+  if (is.null(geometry) || !is.data.frame(geometry) || nrow(geometry) == 0 ||
+      is.null(input) || !is.data.frame(input)) {
     return(geometry)
   }
   protected <- c(
