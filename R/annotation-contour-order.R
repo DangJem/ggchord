@@ -23,11 +23,11 @@ ggchord_contour_order_path <- function(choices, group, placed) {
     clearance <- if (left) outer(a$ymin, b$ymax, "-") else
       outer(a$ymax, b$ymin, function(x, y) y - x)
     possible <- arc >= -.15 * pi / 180 & clearance >= .01
-    pairs <- which(possible, arr.ind = TRUE)
-    if (!nrow(pairs)) return(NULL)
-    hit <- touches(a[pairs[, 1L], ], b[pairs[, 2L], ])
-    possible[pairs[hit, , drop = FALSE]] <- FALSE
-    edges[[j]] <- possible
+    if (!any(possible, na.rm = TRUE)) return(NULL)
+    fields <- c("bx", "by", "ex", "ey", "xmin", "xmax", "ymin", "ymax")
+    edges[[j]] <- .Call(c_contour_order_edges,
+      as.double(as.matrix(a[fields])), as.double(as.matrix(b[fields])),
+      possible, .16, .02)
   }
   costs <- lapply(choices, "[[", "distance")
   neighbours <- utils::combn(seq_along(group), 2L)

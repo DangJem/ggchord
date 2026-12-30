@@ -20,6 +20,8 @@
   and preserve the requested clearance in exterior contour contact checks.
   Invalidate cached inner-corridor checks when a moved obstacle reaches the
   expanded glyph clearance.
+- Preserve the separate track identity of midpoint and repair-ring label
+  candidates when reusing a joint-layout trial.
 - Derive coding-segment phase from the initial codon start and transcription-
   ordered exon widths for non-nested multi-exon CDS input.
 
@@ -30,6 +32,10 @@
   geometry and the unchanged greedy prefix within a label-layout trial.
   Retain unchanged glyph geometry when a gap retry must recheck its
   collision and leader constraints.
+- Reject arc trials with proven glyph–feature contact before materialising
+  complete candidates. Filter contour-order edges directly through the same
+  native contact predicate, clip prospective leaders to their first glyph
+  contact, and reuse unchanged physical routes across affected gap trials.
 - Reuse contour routing bounds and glyph geometry during detours. Skip
   unnecessary panel grob assembly during eligible Fusion guide collection.
 - Project curve obstacle coordinates without repeated temporary matrices

@@ -14,6 +14,9 @@ extern SEXP c_box_pairs_overlap(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, 
 extern SEXP c_box_overlaps_feature(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                                    SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_boxes_overlap_features(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_first_glyph_contact(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_contour_order_edges(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_arc_slots_body_hits(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_ribbon_mesh_rasterize(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                                     SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_iupac_scan_all(SEXP, SEXP, SEXP);
@@ -35,6 +38,9 @@ static const R_CallMethodDef CallEntries[] = {
   {"c_box_pairs_overlap",       (DL_FUNC) &c_box_pairs_overlap,       21},
   {"c_box_overlaps_feature",    (DL_FUNC) &c_box_overlaps_feature,    13},
   {"c_boxes_overlap_features",  (DL_FUNC) &c_boxes_overlap_features,   6},
+  {"c_first_glyph_contact",     (DL_FUNC) &c_first_glyph_contact,    7},
+  {"c_contour_order_edges",     (DL_FUNC) &c_contour_order_edges,    5},
+  {"c_arc_slots_body_hits",      (DL_FUNC) &c_arc_slots_body_hits,     7},
   {"c_ribbon_mesh_rasterize",   (DL_FUNC) &c_ribbon_mesh_rasterize,   13},
   {"c_iupac_scan_all",          (DL_FUNC) &c_iupac_scan_all,           3},
   {"c_semi_global_adist",       (DL_FUNC) &c_semi_global_adist,        2},

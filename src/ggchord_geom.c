@@ -1001,6 +1001,44 @@ SEXP c_boxes_overlap_features(SEXP s_boxes, SEXP s_px, SEXP s_py,
   return ScalarLogical(0);
 }
 
+/* Test the inexpensive representative glyphs of each arc trial against
+ * fixed body polygons before materialising its complete label geometry.
+ * Both broad and narrow phases use the ordinary feature-contact predicate. */
+SEXP c_arc_slots_body_hits(SEXP s_boxes, SEXP s_slot, SEXP s_blocked,
+    SEXP s_bounds, SEXP s_px, SEXP s_py, SEXP s_tol) {
+  int nb = LENGTH(s_boxes) / 9, np = LENGTH(s_px), ns = LENGTH(s_blocked);
+  if (LENGTH(s_boxes) % 9 || LENGTH(s_slot) != nb ||
+      LENGTH(s_py) != np || LENGTH(s_bounds) != (R_xlen_t)np * 4)
+    error("c_arc_slots_body_hits(): inconsistent geometry inputs");
+  const double *boxes = REAL(s_boxes), *bounds = REAL(s_bounds);
+  const int *slot = INTEGER(s_slot);
+  double tol = asReal(s_tol);
+  SEXP answer = PROTECT(duplicate(s_blocked));
+  int *blocked = LOGICAL(answer);
+  for (int i = 0; i < nb; i++) {
+    if ((i & 511) == 0) R_CheckUserInterrupt();
+    if (slot[i] < 1 || slot[i] > ns) error("c_arc_slots_body_hits(): invalid slot");
+    int k = slot[i] - 1;
+    if (blocked[k]) continue;
+    double xmin = boxes[i], xmax = boxes[i + nb];
+    double ymin = boxes[i + 2 * nb], ymax = boxes[i + 3 * nb];
+    for (int j = 0; j < np; j++) {
+      if (!(xmax >= bounds[j] - tol && xmin <= bounds[j + np] + tol &&
+          ymax >= bounds[j + 2 * np] - tol && ymin <= bounds[j + 3 * np] + tol)) continue;
+      SEXP px = VECTOR_ELT(s_px, j), py = VECTOR_ELT(s_py, j);
+      if (LENGTH(px) != LENGTH(py)) error("c_arc_slots_body_hits(): invalid polygon");
+      if (c_box_feature_contact(LENGTH(px), REAL(px), REAL(py), tol, 1,
+          xmin, xmax, ymin, ymax, boxes[i + 4 * nb], boxes[i + 5 * nb],
+          boxes[i + 6 * nb], boxes[i + 7 * nb] * .5, boxes[i + 8 * nb] * .5)) {
+        blocked[k] = 1;
+        break;
+      }
+    }
+  }
+  UNPROTECT(1);
+  return answer;
+}
+
 /* =========================================================================
  * 4. Ribbon Endpoint Gradient Mesh Rasterizer (ggchord_ribbon_mesh_fill)
  * ========================================================================= */
@@ -1208,6 +1246,14 @@ SEXP c_perimeter_line_hits_box(SEXP s_x, SEXP s_y, SEXP s_dx, SEXP s_dy,
   return ans;
 }
 
+static inline void c_contour_envelope(ContourCand *a) {
+  double xlo = a->bx < a->ex ? a->bx : a->ex; if (a->xmin < xlo) xlo = a->xmin;
+  double xhi = a->bx > a->ex ? a->bx : a->ex; if (a->xmax > xhi) xhi = a->xmax;
+  double ylo = a->by < a->ey ? a->by : a->ey; if (a->ymin < ylo) ylo = a->ymin;
+  double yhi = a->by > a->ey ? a->by : a->ey; if (a->ymax > yhi) yhi = a->ymax;
+  a->exmin = xlo; a->exmax = xhi; a->eymin = ylo; a->eymax = yhi;
+}
+
 SEXP c_contour_contact(SEXP s_abx, SEXP s_aby, SEXP s_aex, SEXP s_aey,
                        SEXP s_axmin, SEXP s_axmax, SEXP s_aymin, SEXP s_aymax,
                        SEXP s_bbx, SEXP s_bby, SEXP s_bex, SEXP s_bey,
@@ -1232,21 +1278,53 @@ SEXP c_contour_contact(SEXP s_abx, SEXP s_aby, SEXP s_aex, SEXP s_aey,
     ContourCand a, b;
     a.bx = abx[ia]; a.by = aby[ia]; a.ex = aex[ia]; a.ey = aey[ia];
     a.xmin = axmin[ia]; a.xmax = axmax[ia]; a.ymin = aymin[ia]; a.ymax = aymax[ia];
-    double xlo = a.bx < a.ex ? a.bx : a.ex; if (a.xmin < xlo) xlo = a.xmin;
-    double xhi = a.bx > a.ex ? a.bx : a.ex; if (a.xmax > xhi) xhi = a.xmax;
-    double ylo = a.by < a.ey ? a.by : a.ey; if (a.ymin < ylo) ylo = a.ymin;
-    double yhi = a.by > a.ey ? a.by : a.ey; if (a.ymax > yhi) yhi = a.ymax;
-    a.exmin = xlo; a.exmax = xhi; a.eymin = ylo; a.eymax = yhi;
+    c_contour_envelope(&a);
 
     b.bx = bbx[ib]; b.by = bby[ib]; b.ex = bex[ib]; b.ey = bey[ib];
     b.xmin = bxmin[ib]; b.xmax = bxmax[ib]; b.ymin = bymin[ib]; b.ymax = bymax[ib];
-    xlo = b.bx < b.ex ? b.bx : b.ex; if (b.xmin < xlo) xlo = b.xmin;
-    xhi = b.bx > b.ex ? b.bx : b.ex; if (b.xmax > xhi) xhi = b.xmax;
-    ylo = b.by < b.ey ? b.by : b.ey; if (b.ymin < ylo) ylo = b.ymin;
-    yhi = b.by > b.ey ? b.by : b.ey; if (b.ymax > yhi) yhi = b.ymax;
-    b.exmin = xlo; b.exmax = xhi; b.eymin = ylo; b.eymax = yhi;
+    c_contour_envelope(&b);
 
     out[i] = c_contour_contact_one(&a, &b, padding, clearance, env_pad);
+  }
+  UNPROTECT(1);
+  return ans;
+}
+
+/* Filter the existing ordered-row feasibility matrix without copying one
+ * complete candidate row per pair. The contact predicate and margins are
+ * identical to c_contour_contact(). */
+SEXP c_contour_order_edges(SEXP s_a, SEXP s_b, SEXP s_possible,
+    SEXP s_padding, SEXP s_clearance) {
+  int na = LENGTH(s_a) / 8, nb = LENGTH(s_b) / 8;
+  if (LENGTH(s_a) % 8 || LENGTH(s_b) % 8 ||
+      XLENGTH(s_possible) != (R_xlen_t)na * nb)
+    error("c_contour_order_edges(): inconsistent dimensions");
+  double padding = asReal(s_padding), clearance = asReal(s_clearance);
+  double env_pad = (padding > clearance ? padding : clearance) + 1e-6;
+  ContourCand *a = (ContourCand *)R_alloc(na, sizeof(ContourCand));
+  ContourCand *b = (ContourCand *)R_alloc(nb, sizeof(ContourCand));
+  for (int side = 0; side < 2; side++) {
+    const double *p = REAL(side ? s_b : s_a);
+    int n = side ? nb : na;
+    ContourCand *pool = side ? b : a;
+    for (int i = 0; i < n; i++) {
+      ContourCand *c = pool + i;
+      c->bx = p[i]; c->by = p[i + n];
+      c->ex = p[i + 2 * n]; c->ey = p[i + 3 * n];
+      c->xmin = p[i + 4 * n]; c->xmax = p[i + 5 * n];
+      c->ymin = p[i + 6 * n]; c->ymax = p[i + 7 * n];
+      c_contour_envelope(c);
+    }
+  }
+  SEXP ans = PROTECT(duplicate(s_possible));
+  int *possible = LOGICAL(ans);
+  for (int j = 0; j < nb; j++) {
+    if ((j & 127) == 0) R_CheckUserInterrupt();
+    for (int i = 0; i < na; i++) {
+      R_xlen_t k = i + (R_xlen_t)j * na;
+      if (possible[k] == 1 && c_contour_contact_one(a + i, b + j,
+          padding, clearance, env_pad) > 0) possible[k] = 0;
+    }
   }
   UNPROTECT(1);
   return ans;
@@ -1274,6 +1352,40 @@ static inline int c_sat_box_overlap(const double *a, const double *b, double tol
          (fabs(-x * sa + y * ca) < ah * ac + bw * perp + bh * par - tol) &&
          (fabs(x * cb + y * sb) < aw * par + ah * perp + bw * bc - tol) &&
          (fabs(-x * sb + y * cb) < aw * perp + ah * par + bh * bc - tol);
+}
+
+/* Use the open-interior slab rule of the solver. Unlike a boolean
+ * piercing test, the first entry coordinate must retain R's separate
+ * multiplication and addition rounding. */
+static inline int c_seg_glyph_interval(const double *seg, const double *g,
+    double *start, double *end) {
+  double x0 = seg[0], y0 = seg[1], x1 = seg[2], y1 = seg[3];
+  double cx = g[0], cy = g[1], ca = g[2], sa = g[3], hw = g[4], hh = g[5];
+  double rx = x0 - cx, ry = y0 - cy;
+  double dx = x1 - x0, dy = y1 - y0;
+  volatile double ox_a = rx * ca, ox_b = ry * sa;
+  volatile double oy_a = -rx * sa, oy_b = ry * ca;
+  volatile double vx_a = dx * ca, vx_b = dy * sa;
+  volatile double vy_a = -dx * sa, vy_b = dy * ca;
+  double ox = ox_a + ox_b, oy = oy_a + oy_b;
+  double vx = vx_a + vx_b, vy = vy_a + vy_b;
+  int px = fabs(vx) < 1e-10;
+  int py = fabs(vy) < 1e-10;
+  if ((px && fabs(ox) >= hw) || (py && fabs(oy) >= hh)) return 0;
+  double tx0 = 0.0, tx1 = 1.0, ty0 = 0.0, ty1 = 1.0;
+  if (!px) {
+    double a = (-hw - ox) / vx, b = (hw - ox) / vx;
+    tx0 = a < b ? a : b; tx1 = a > b ? a : b;
+  }
+  if (!py) {
+    double a = (-hh - oy) / vy, b = (hh - oy) / vy;
+    ty0 = a < b ? a : b; ty1 = a > b ? a : b;
+  }
+  double st = tx0 > ty0 ? tx0 : ty0; if (st < 0.0) st = 0.0;
+  double en = tx1 < ty1 ? tx1 : ty1; if (en > 1.0) en = 1.0;
+  *start = st;
+  *end = en;
+  return st < en - 1e-10;
 }
 
 static inline int c_seg_pierces_glyph(const double *seg, const double *g) {
@@ -1308,6 +1420,26 @@ static inline int c_seg_pierces_glyph(const double *seg, const double *g) {
   double en = tx1 < ty1 ? tx1 : ty1; if (en > 1.0) en = 1.0;
   return (st < en - 1e-10) && (st < 1.0 - 1e-7) && (en > 1e-7);
 }
+
+/* Return the first exact open-interior intersection of one leader and
+ * many glyph envelopes. The solver needs only the entry parameter. */
+SEXP c_first_glyph_contact(SEXP s_segment, SEXP s_cx, SEXP s_cy,
+    SEXP s_ca, SEXP s_sa, SEXP s_hw, SEXP s_hh) {
+  int n = LENGTH(s_cx);
+  if (LENGTH(s_segment) != 4 || LENGTH(s_cy) != n || LENGTH(s_ca) != n ||
+      LENGTH(s_sa) != n || LENGTH(s_hw) != n || LENGTH(s_hh) != n)
+    error("c_first_glyph_contact(): inconsistent geometry inputs");
+  const double *seg = REAL(s_segment), *cx = REAL(s_cx), *cy = REAL(s_cy);
+  const double *ca = REAL(s_ca), *sa = REAL(s_sa), *hw = REAL(s_hw), *hh = REAL(s_hh);
+  double first = R_PosInf;
+  for (int i = 0; i < n; i++) {
+    double g[] = {cx[i], cy[i], ca[i], sa[i], hw[i], hh[i]};
+    double st, en;
+    if (c_seg_glyph_interval(seg, g, &st, &en) && st < first) first = st;
+  }
+  return ScalarReal(first);
+}
+
 
 typedef struct {
   int n;

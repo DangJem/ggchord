@@ -77,6 +77,15 @@ ggchord_inner_leader_intervals <- function(route, boxes, shrink = 0) {
   list2DF(spans)
 }
 
+# A prospective leader only needs the first entry into its own glyphs.
+ggchord_first_glyph_contact <- function(route, boxes) {
+  .Call(c_first_glyph_contact,
+    as.double(c(route$x0, route$y0, route$x1, route$y1)),
+    as.double(boxes$cx), as.double(boxes$cy), cos(boxes$angle), sin(boxes$angle),
+    pmax(0, (boxes$ow %||% boxes$w) / 2),
+    pmax(0, (boxes$oh %||% boxes$h) / 2))
+}
+
 # Index fixed bounding rectangles in physical coordinates. Each cell stores
 # every rectangle that touches it. Oversized or degenerate grids retain the
 # ordinary scan. Point/line and polygon footprints share the same broad phase.

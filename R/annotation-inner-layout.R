@@ -37,6 +37,16 @@ ggchord_inward_stem <- function(route, normal) {
   sum(delta * normal) < 0 && abs(delta[1L] * normal[2L] - delta[2L] * normal[1L]) <= .01 / 25.4
 }
 
+# Midpoint and repair rings have independent track identities. The same
+# classification applies when a previously evaluated option is reused.
+ggchord_inner_callout_track <- function(radial, tracks, min_step) {
+  diffs <- abs(tracks - radial)
+  best <- which.min(diffs)
+  if (is.finite(min_step) && min_step > 0 && diffs[best] > .25 * min_step)
+    return(10000L + as.integer(round(radial / max(1e-6, .25 * min_step))))
+  as.integer(best)
+}
+
 ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, paint,
     leaders, crossing_cost, uniform, score_route = FALSE, clearance = 0,
     paint_geometry = NULL, leader_bounds = NULL, track_step = NULL) {
@@ -66,15 +76,8 @@ ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, 
   excess_slide <- if (candidate$region == "inside" && !uniform && !bent) pmax(0, slide - 4) else 0
   track_id <- 0L
   if (candidate$region != "outside" && length(tracks)) {
-    diffs <- abs(tracks - radial)
-    best_t <- which.min(diffs)
     min_step <- track_step %||% if (length(tracks) > 1L) min(abs(diff(sort(tracks)))) else Inf
-    if (is.finite(min_step) && min_step > 0 && diffs[best_t] > 0.25 * min_step) {
-      # Half-step/repair ring between shared rings: assign a distinct quantized track ID
-      track_id <- 10000L + as.integer(round(radial / max(1e-6, 0.25 * min_step)))
-    } else {
-      track_id <- as.integer(best_t)
-    }
+    track_id <- ggchord_inner_callout_track(radial, tracks, min_step)
   }
   list(angle = along, radius = radial,
     track = track_id,
@@ -235,6 +238,10 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
   metrics <- resources$metrics
   resources$static_boxes <- ggchord_rbind_fill(list(resources$static_boxes,
     resources$center_boxes)) %||% ggchord_text_boxes(data.frame())
+  body <- if (length(resources$polygons)) list(
+    bounds = as.double(as.matrix(resources$polygon_bounds)),
+    x = lapply(resources$polygons, function(p) as.double(p$x)),
+    y = lapply(resources$polygons, function(p) as.double(p$y)))
   samples <- lapply(requests[linked], function(r) {
     row <- r$row
     row$text <- row$label; row$text_x <- row$text_y <- row$text_angle <- 0
@@ -399,7 +406,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       x <- x[allowed]
       y <- y[allowed]
       available <- ggchord_arc_trial_slots(x, y, r, variant, frame, metrics,
-        padding[j] / 2, cache, trial_obstacles)
+        padding[j] / 2, cache, trial_obstacles, body)
       x <- x[available]
       y <- y[available]
       at <- seq_along(x)
@@ -429,7 +436,8 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
           scope[reused, ] <- memo$scope[index[reused], , drop = FALSE]
           proposals[reused] <- memo$options[index[reused]]
           for (k in reused) if (!is.null(proposals[[k]]))
-            proposals[[k]]$track <- as.integer(which.min(abs(shared - proposals[[k]]$radius)))
+            proposals[[k]]$track <- ggchord_inner_callout_track(
+              proposals[[k]]$radius, shared, track_step)
         }
         at <- which(is.na(index))
         reuse$inner_reused <- (reuse$inner_reused %||% 0L) + length(reused)
@@ -457,8 +465,11 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         candidate$conflicts <- character()
         candidate$rejected <- original$rejected[names(original$rejected) != "inside"]
         candidate$inner_elbow <- bends
-        path <- ggchord_label_leader_geometry(r, candidate, layout, resources)
-        route <- ggchord_annotation_segments(path$line, metrics)
+        # A retained geometry has the same attachment and physical route:
+        # its signature includes the owner polygons, request, and variant.
+        # Recheck the route against the current obstacles below.
+        route <- candidate$route %||%
+          ggchord_label_leader_geometry(r, candidate, layout, resources, physical = TRUE)
         if (!is.null(reuse) && NROW(route)) scope[k, ] <<- c(
           min(scope[k, 1L], route$x0, route$x1), max(scope[k, 2L], route$x0, route$x1),
           min(scope[k, 3L], route$y0, route$y1), max(scope[k, 4L], route$y0, route$y1))
@@ -762,8 +773,7 @@ ggchord_label_space_inner_bodies <- function(choices, requests, layout, resource
       candidate <- x
       candidate$row <- trial$row
       candidate$box <- trial$box
-      path <- ggchord_label_leader_geometry(r, candidate, layout, resources)
-      route <- ggchord_annotation_segments(path$line, metrics)
+      route <- ggchord_label_leader_geometry(r, candidate, layout, resources, physical = TRUE)
       if (!ggchord_inward_stem(route, r$normal) || ggchord_inner_leaders_cross(route, lines) ||
           ggchord_inner_leader_hits(route, ink) ||
           ggchord_inner_leader_hits(lines, ggchord_label_route_boxes(trial$box))) next

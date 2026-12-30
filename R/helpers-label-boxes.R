@@ -434,7 +434,7 @@ ggchord_arc_line_geometry <- function(metrics, x, y, orientation, along,
 # leave its annulus or touch occupied text. Unresolved slots proceed in
 # their original order through the complete polygon and route checks.
 ggchord_arc_trial_slots <- function(x, y, request, variant, frame, scale,
-                                    padding, cache, occupied) {
+                                    padding, cache, occupied, body = NULL) {
   slots <- seq_along(x)
   label <- variant$label
   if (length(slots) < 12L || !nzchar(label) || grepl("\n", label, fixed = TRUE) ||
@@ -466,7 +466,7 @@ ggchord_arc_trial_slots <- function(x, y, request, variant, frame, scale,
   outer <- sqrt((radius + half_height[tallest])^2 +
     (glyph$width[tallest] / 2 + padding)^2) * min(scale)
   slots <- slots[inner >= lower - margin & outer <= upper + margin]
-  if (!length(slots) || !NROW(occupied)) return(slots)
+  if (!length(slots) || (!NROW(occupied) && is.null(body))) return(slots)
 
   # A handful of letters can prove a collision without building a row
   # of rendering metadata for every rejected slot. Bound the work even
@@ -492,6 +492,12 @@ ggchord_arc_trial_slots <- function(x, y, request, variant, frame, scale,
       hit <- ggchord_box_pairs_overlap(box, occupied, i, rep.int(j, length(i)))
       blocked[slot[i[hit]]] <- TRUE
     }
+  }
+  if (!is.null(body) && !all(blocked)) {
+    packed <- as.double(cbind(box$xmin, box$xmax, box$ymin, box$ymax,
+      box$cx, box$cy, box$angle, box$ow, box$oh))
+    blocked <- .Call(c_arc_slots_body_hits, packed, as.integer(slot),
+      blocked, body$bounds, body$x, body$y, 1e-7)
   }
   slots[!blocked]
 }
