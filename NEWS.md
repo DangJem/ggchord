@@ -60,6 +60,8 @@
   complete candidates. Filter contour-order edges directly through the same
   native contact predicate, clip prospective leaders to their first glyph
   contact, and reuse unchanged physical routes across affected gap trials.
+- Evaluate paired two-leg contour contacts and whole-fan clearance in
+  native code using the existing strict geometry predicates.
 - Reuse contour routing bounds and glyph geometry during detours. Skip
   unnecessary panel grob assembly during eligible Fusion guide collection.
 - Project curve obstacle coordinates without repeated temporary matrices

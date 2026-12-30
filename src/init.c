@@ -29,6 +29,8 @@ extern SEXP c_semi_global_adist(SEXP, SEXP);
 extern SEXP c_semi_global_adist_ends(SEXP, SEXP);
 extern SEXP c_dedup_links_group(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_perimeter_line_hits_box(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_contour_legs_blocked(SEXP, SEXP);
+extern SEXP c_contour_fans_clear(SEXP);
 extern SEXP c_contour_contact(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                               SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_choose_callout_beam(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
@@ -58,6 +60,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"c_semi_global_adist_ends",  (DL_FUNC) &c_semi_global_adist_ends,   2},
   {"c_dedup_links_group",       (DL_FUNC) &c_dedup_links_group,        9},
   {"c_perimeter_line_hits_box", (DL_FUNC) &c_perimeter_line_hits_box,  8},
+  {"c_contour_legs_blocked",     (DL_FUNC) &c_contour_legs_blocked,     2},
+  {"c_contour_fans_clear",       (DL_FUNC) &c_contour_fans_clear,       1},
   {"c_contour_contact",         (DL_FUNC) &c_contour_contact,         18},
   {"c_choose_callout_beam",     (DL_FUNC) &c_choose_callout_beam,     20},
   {"c_protein_ungapped_hits",   (DL_FUNC) &c_protein_ungapped_hits,    4},

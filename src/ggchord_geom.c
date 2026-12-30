@@ -1603,6 +1603,114 @@ static inline double c_orient_proper(double ax, double ay, double bx, double by,
   return c_rounded_product(bx - ax, cy - ay) - c_rounded_product(by - ay, cx - ax);
 }
 
+/* Use precisely the existing contour two-leg predicates. Their strict
+ * intersections and open-box clipping are distinct from the independent
+ * callout contact policy used by the joint solver. */
+static inline int c_contour_strict_cross(double ax, double ay, double bx, double by,
+    double cx, double cy, double dx, double dy) {
+  double o1 = c_orient_proper(ax, ay, bx, by, cx, cy);
+  double o2 = c_orient_proper(ax, ay, bx, by, dx, dy);
+  double o3 = c_orient_proper(cx, cy, dx, dy, ax, ay);
+  double o4 = c_orient_proper(cx, cy, dx, dy, bx, by);
+  return o1 * o2 < 0 && o3 * o4 < 0;
+}
+
+/* Columns are root, shoulder, endpoint and text centre x/y, then width
+ * and height. Protect all ten coerced columns until the caller returns. */
+static int c_contour_columns(SEXP geometry, const double *columns[10]) {
+  if (TYPEOF(geometry) != VECSXP || LENGTH(geometry) != 10)
+    error("inconsistent contour geometry fields");
+  int n = LENGTH(VECTOR_ELT(geometry, 0));
+  for (int k = 0; k < 10; k++) {
+    SEXP column = VECTOR_ELT(geometry, k);
+    if (LENGTH(column) != n) error("inconsistent contour coordinate lengths");
+    columns[k] = REAL(PROTECT(coerceVector(column, REALSXP)));
+  }
+  return n;
+}
+
+static inline int c_contour_row_finite(const double *columns[10], int i) {
+  for (int k = 0; k < 10; k++)
+    if (!R_FINITE(columns[k][i])) return 0;
+  return 1;
+}
+
+static inline int c_contour_legs_pair(const double *a[10], int i, const double *b[10], int j) {
+  double ax = a[2][i], ay = a[3][i], bx = b[2][j], by = b[3][j];
+  double rx = a[4][i] - ax, ry = a[5][i] - ay;
+  double sx = b[4][j] - bx, sy = b[5][j] - by;
+  double acx = a[6][i], acy = a[7][i], aw = a[8][i], ah = a[9][i];
+  double bcx = b[6][j], bcy = b[7][j], bw = b[8][j], bh = b[9][j];
+  if (fabs(acx - bcx) < (aw + bw) * .5 && fabs(acy - bcy) < (ah + bh) * .5) {
+    return 1;
+  }
+  double den = c_rounded_product(rx, sy) - c_rounded_product(ry, sx);
+  int cross = 0;
+  if (R_FINITE(den) && fabs(den) > 1e-9) {
+    double t = (c_rounded_product(bx - ax, sy) - c_rounded_product(by - ay, sx)) / den;
+    double u = (c_rounded_product(bx - ax, ry) - c_rounded_product(by - ay, rx)) / den;
+    cross = t > 1e-9 && t < 1 - 1e-9 && u > 1e-9 && u < 1 - 1e-9;
+  }
+  double arx = a[0][i], ary = a[1][i], brx = b[0][j], bry = b[1][j];
+  return cross ||
+    c_perim_line_hits_box(ax, ay, rx, ry, bcx, bcy, bw, bh) ||
+    c_perim_line_hits_box(bx, by, sx, sy, acx, acy, aw, ah) ||
+    c_contour_strict_cross(arx, ary, ax, ay, bx, by, b[4][j], b[5][j]) ||
+    c_contour_strict_cross(brx, bry, bx, by, ax, ay, a[4][i], a[5][i]) ||
+    c_perim_line_hits_box(arx, ary, ax - arx, ay - ary, bcx, bcy, bw, bh) ||
+    c_perim_line_hits_box(brx, bry, bx - brx, by - bry, acx, acy, aw, ah);
+}
+
+SEXP c_contour_legs_blocked(SEXP s_a, SEXP s_b) {
+  const double *a[10], *b[10];
+  int na = c_contour_columns(s_a, a), nb = c_contour_columns(s_b, b);
+  if (na && nb && na != nb && na != 1 && nb != 1)
+    error("c_contour_legs_blocked(): inconsistent pair lengths");
+  int n = na && nb ? (na > nb ? na : nb) : 0;
+  SEXP ans = PROTECT(allocVector(LGLSXP, n));
+  int *out = LOGICAL(ans);
+  for (int k = 0; k < n; k++) {
+    if ((k & 4095) == 0) R_CheckUserInterrupt();
+    int i = na == 1 ? 0 : k, j = nb == 1 ? 0 : k;
+    out[k] = c_contour_row_finite(a, i) && c_contour_row_finite(b, j) ?
+      c_contour_legs_pair(a, i, b, j) : NA_LOGICAL;
+  }
+  UNPROTECT(21);
+  return ans;
+}
+
+SEXP c_contour_fans_clear(SEXP s_geometry) {
+  const double *a[10];
+  int n = c_contour_columns(s_geometry, a);
+  double *xmin = (double *)R_alloc((size_t)n, sizeof(double));
+  double *xmax = (double *)R_alloc((size_t)n, sizeof(double));
+  double *ymin = (double *)R_alloc((size_t)n, sizeof(double));
+  double *ymax = (double *)R_alloc((size_t)n, sizeof(double));
+  for (int i = 0; i < n; i++) {
+    if (!c_contour_row_finite(a, i)) {
+      UNPROTECT(10);
+      return ScalarLogical(NA_LOGICAL);
+    }
+    xmin[i] = fmin(fmin(a[0][i], a[2][i]), a[6][i] - a[8][i] * .5);
+    xmax[i] = fmax(fmax(a[0][i], a[2][i]), a[6][i] + a[8][i] * .5);
+    ymin[i] = fmin(fmin(a[1][i], a[3][i]), a[7][i] - a[9][i] * .5);
+    ymax[i] = fmax(fmax(a[1][i], a[3][i]), a[7][i] + a[9][i] * .5);
+  }
+  for (int i = 0; i < n; i++) {
+    if ((i & 255) == 0) R_CheckUserInterrupt();
+    for (int j = 0; j < i; j++) {
+      if (xmin[i] < xmax[j] && xmax[i] > xmin[j] &&
+          ymin[i] < ymax[j] && ymax[i] > ymin[j] &&
+          c_contour_legs_pair(a, i, a, j)) {
+        UNPROTECT(10);
+        return ScalarLogical(FALSE);
+      }
+    }
+  }
+  UNPROTECT(10);
+  return ScalarLogical(TRUE);
+}
+
 SEXP c_inner_leaders_cross(SEXP s_a0x, SEXP s_a0y, SEXP s_a1x, SEXP s_a1y,
     SEXP s_b0x, SEXP s_b0y, SEXP s_b1x, SEXP s_b1y) {
   int na = LENGTH(s_a0x), nb = LENGTH(s_b0x);

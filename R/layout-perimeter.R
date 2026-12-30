@@ -632,12 +632,14 @@ ggchord_contour_fans_clear <- function(tasks, natural) {
   along <- tasks$direction_x * (tasks$edge_x - tasks$root_x) +
     tasks$direction_y * (tasks$edge_y - tasks$root_y)
   if (any(across & along < 0)) return(FALSE)
+  geometry <- ggchord_perimeter_obstacles(tasks, seq_len(nrow(tasks)))
+  clear <- .Call(c_contour_fans_clear, geometry)
+  if (!is.na(clear)) return(clear)
   # A split across a pole must clear both legs and the text on either side.
   xmin <- pmin(tasks$root_x, tasks$route_x, tasks$target_x - tasks$w / 2)
   xmax <- pmax(tasks$root_x, tasks$route_x, tasks$target_x + tasks$w / 2)
   ymin <- pmin(tasks$root_y, tasks$route_y, tasks$target_y - tasks$h / 2)
   ymax <- pmax(tasks$root_y, tasks$route_y, tasks$target_y + tasks$h / 2)
-  geometry <- ggchord_perimeter_obstacles(tasks, seq_len(nrow(tasks)))
   for (i in seq_len(nrow(tasks))) {
     prior <- seq_len(i - 1L)
     near <- prior[xmin[i] < xmax[prior] & xmax[i] > xmin[prior] &
@@ -651,6 +653,10 @@ ggchord_contour_fans_clear <- function(tasks, natural) {
 }
 
 ggchord_contour_legs_blocked <- function(a, b) {
+  fields <- c("root_x", "root_y", "route_x", "route_y", "edge_x", "edge_y",
+    "target_x", "target_y", "w", "h")
+  hit <- .Call(c_contour_legs_blocked, a[fields], b[fields])
+  if (!anyNA(hit)) return(hit)
   ggchord_perimeter_pair_blocked(a, b, 0) |
     ggchord_segments_cross(a$root_x, a$root_y, a$route_x, a$route_y,
       b$route_x, b$route_y, b$edge_x, b$edge_y, tol = 0) |
