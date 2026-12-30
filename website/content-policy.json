@@ -833,6 +833,11 @@
       "source": "en/practice-phylo-cluster-fusion.md",
       "translations": "translations/zh/practice-phylo-cluster-fusion.json",
       "output": "zh/practice-phylo-cluster-fusion.md"
+    },
+    {
+      "source": "en/practice-peak-to-gene.md",
+      "translations": "translations/zh/practice-peak-to-gene.json",
+      "output": "zh/practice-peak-to-gene.md"
     }
   ],
   "structured": [

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "082738e79c5ddff95402bfc3e3c7f514ea11fd5db86a065140ed32d15548991e",
+  "source_sha256": "1088e7604769df69c6bf23494885d7d2ed9524595db74180cadb02dd8eb967f2",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1940,6 +1940,16 @@
       "source_sha256": "08c2176a59696707a3d893131dc724efaaed863860abb23b0a402e7cb6547a66",
       "status": "reviewed",
       "translation": "跨越五个真菌 bua 位点汇总的核心蛋白长度热图数据表（前 8 行）。"
+    },
+    "practice-peak-to-gene/caption": {
+      "source_sha256": "109a31a28ce41518d9fcf371675851a630730a24df982899935db75e5d53f809",
+      "status": "reviewed",
+      "translation": "人类 β-珠蛋白（HBB）位点控制区（GRCh38 chr11:5.224-5.303 Mb），整合 ENCODE DNase 信号簇、SCREEN cCRE 峰与 RefSeq 基因，通过 geom_link_line(layer, layer2) 将增强子-基因连线与峰-峰接触拱直接锚定到图层要素几何。"
+    },
+    "practice-peak-to-gene/steps/inputs": {
+      "source_sha256": "297c9a1143f1d9f4ae88c5879b528f1f4061542e53b940c618f74dc7dde2cabf",
+      "status": "reviewed",
+      "translation": "文献记录的 LCR 增强子至珠蛋白基因互作表，包含峰位点、基因 TSS 坐标与 anchor_id2 目标标识。"
     }
   }
 }

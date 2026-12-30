@@ -175,7 +175,8 @@
       "practice-bgc-clusters",
       "practice-intron-compression",
       "practice-pangenome-pav",
-      "practice-phylo-cluster-fusion"
+      "practice-phylo-cluster-fusion",
+      "practice-peak-to-gene"
     ],
     "navbar": "practice"
   },

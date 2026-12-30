@@ -22,3 +22,6 @@ ggtranscript_pknox1_annotation.tsv	ggtranscript	1.0.0	MIT	https://github.com/dzh
 clinker_bua_clusters.tsv	clinker	0.0.29	MIT	https://github.com/gamcil/clinker	Gilchrist & Chooi (2021) Bioinformatics 37:2473-2475; Li et al. (2019) Org Lett 21:1506-1510
 clinker_bua_genes.tsv	clinker	0.0.29	MIT	https://github.com/gamcil/clinker	Gilchrist & Chooi (2021) Bioinformatics 37:2473-2475; Li et al. (2019) Org Lett 21:1506-1510
 clinker_bua_links.tsv	clinker	0.0.29	MIT	https://github.com/gamcil/clinker	Gilchrist & Chooi (2021) Bioinformatics 37:2473-2475; Li et al. (2019) Org Lett 21:1506-1510
+encode_hbb_genes.tsv	NCBI RefSeq (UCSC GRCh38 ncbiRefSeqCurated)	GRCh38/hg38	Public Domain (US Gov)	https://api.genome.ucsc.edu/getData/track?genome=hg38;track=ncbiRefSeqCurated	Human chr11:5,224,000-5,303,000 beta-globin locus curated RefSeq transcripts
+encode_hbb_ccres.tsv	ENCODE Phase 3 SCREEN (UCSC encodeCcreCombined)	GRCh38/hg38	CC-BY-4.0	https://api.genome.ucsc.edu/getData/track?genome=hg38;track=encodeCcreCombined	Moore et al. (2020) Nature 583:699-710 (DOI:10.1038/s41586-020-2493-4)
+encode_hbb_dnase.tsv	ENCODE DNase Clusters (UCSC wgEncodeRegDnaseClustered)	GRCh38/hg38	CC-BY-4.0	https://api.genome.ucsc.edu/getData/track?genome=hg38;track=wgEncodeRegDnaseClustered	ENCODE Project Consortium (2012) Nature 489:57-74 (DOI:10.1038/nature11247)

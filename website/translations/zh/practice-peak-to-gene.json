@@ -1,0 +1,65 @@
+{
+  "source_sha256": "cdf4d38679fc89ae671fc28410251bc18453bc42784b7c9c4f2e7ba3ca57c338",
+  "blocks": {
+    "0": {
+      "source_sha256": "9539803d4ef4b46c23fc19d5d1ce18c8d34ff4c828944df1c91c9b1d80cb93b3",
+      "status": "reviewed",
+      "translation": "如何将上方表观信号轨带中的远端增强子峰直接连接到下方对应的靶基因启动子，并在高度不等的增强子峰之间绘制峰顶至峰顶的染色质接触拱，同时不依赖脆弱的手工像素偏移？本 **R2** 实战案例基于真实 GRCh38 人类 β-珠蛋白（`HBB`）位点控制区（`chr11:5.224-5.303 Mb`），结合 NCBI RefSeq 基因与 ENCODE Phase 3 cCRE 及 DNase-seq 数据，演示 `geom_link_line(layer = ..., layer2 = ..., anchor = ..., anchor2 = ...)` 的图层要素几何锚定能力。\n"
+    },
+    "2": {
+      "source_sha256": "b3a28b6b87847390e744fd144e4deb669755f35a8770ea01388e01c6a433fd44",
+      "status": "reviewed",
+      "translation": "## 真实 GRCh38 β-珠蛋白位点与 ENCODE 调控峰 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "011b780e13a9b4c905bcb92daac110f8b6d62a5af86157cfef4a93831782017f",
+      "status": "reviewed",
+      "translation": "该 `79 kb` 基因组窗口（`chr11:5,224,001-5,303,000`）汇集了 `8` 个 RefSeq 人工校验基因（`HBB`、`HBD`、`HBBP1`、`BGLT3`、`HBG1`、`HBG2`、`HBE1`、`OR51B4`）、`30` 个 ENCODE Phase 3 SCREEN 候选顺式调控元件（`cCREs`，涵盖五个经典位点控制区高敏位点 `HS1`-`HS5`，`z_score = 5.95-7.80`）以及 `70` 个 ENCODE DNase-seq 高敏簇。\n"
+    },
+    "5": {
+      "source_sha256": "bf88a85330b49ff42cb026feb39df9c953af038f9469e561696a819b2685db59",
+      "status": "reviewed",
+      "translation": "## 图层要素几何锚定（`layer` / `layer2`） {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "f7f0ab5f3969bda57d717417b1f8150c5628eb98cd4880595dadb7163a23c6d2",
+      "status": "reviewed",
+      "translation": "无需手工猜测会随轨带厚度、间距或基因分层变化而错位的固定偏移量，`geom_link_line()` 可直接绑定到目标图层的最终排版几何边界：\n"
+    },
+    "7": {
+      "source_sha256": "6ea2d55f547e8abc59d4269c3d2f11d7daa51337882d2a41b8282e0c544ef705",
+      "status": "reviewed",
+      "translation": "- **增强子至靶基因调控环**：设置 `layer = \"ccre_stems\", layer2 = \"hbb_genes\", anchor = \"negative\", anchor2 = \"positive\"`，每条带箭头曲线均从对应 ENCODE cCRE 峰柱底端精准出发，落至靶珠蛋白基因转录起始位点的上边界（配合 `anchor_id2` 唯一锁定靶基因身份）。\n"
+    },
+    "8": {
+      "source_sha256": "58af36f3a89844cc87c59cbb1adc013dbbc270d29cb1b639c604c202986d6088",
+      "status": "reviewed",
+      "translation": "- **LCR 内部峰-峰接触拱**：设置 `layer = \"ccre_peaks\", layer2 = \"ccre_peaks\", anchor = \"positive\"`，虚线拱直接从排布完成的 `HS1`-`HS5` 峰顶圆点起跳，并自动跨越高低不等的相邻峰顶。\n"
+    },
+    "9": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "10": {
+      "source_sha256": "0c98594be6f2c48efc940b9f9ac3728859958561c3aacbef926348b14c190bb6",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R2`（真实 GRCh38 坐标与信号得分来自 NCBI RefSeq `ncbiRefSeqCurated`［公有领域］与 ENCODE Phase 3 `encodeCcreCombined` / `wgEncodeRegDnaseClustered`［CC-BY-4.0］，配合 Carter et al. 2002 与 Palstra et al. 2003 报道的经典 3C/Capture-C 活性染色质枢纽互作）。\n"
+    },
+    "11": {
+      "source_sha256": "8a0512d0232cf83926865eeb9a7932f5024197a9b69a0019138644129b622395",
+      "status": "reviewed",
+      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = \"bp\"`，起自 GRCh38 `chr11:5,224,001` 的 `79,000 bp` 窗口）。\n"
+    },
+    "12": {
+      "source_sha256": "11de922c74fedc818ed01c72cf210ef9a455651178b20efd07fbc5d07eeebcfa",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[共线定量轨带](collinear-tracks.md)、[转录本异构体与剪接连接](practice-transcript-isoforms.md)与[标度与图例](scale-scope.md)。\n"
+    },
+    "13": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

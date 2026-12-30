@@ -3542,5 +3542,20 @@
         "en": "Core protein-length heatmap table (first 8 rows) summarized across five fungal bua loci."
       }
     }
+  },
+  "practice-peak-to-gene": {
+    "kind": "plot",
+    "width": 11.2,
+    "height": 6.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Human beta-globin (HBB) Locus Control Region (GRCh38 chr11:5.224-5.303 Mb) with ENCODE DNase clusters, SCREEN cCRE peaks, RefSeq genes, and layer-anchored enhancer-to-gene and peak-to-peak links via geom_link_line(layer, layer2)."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Documented LCR enhancer-to-globin-gene interaction table with peak positions, gene TSS positions, and anchor_id2 target keys."
+      }
+    }
   }
 }

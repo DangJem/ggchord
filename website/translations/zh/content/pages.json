@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3dcd6033ea1e7314a13c366fc6ac19e129276cb6fe2078ee131150c6e9fc1407",
+  "source_sha256": "d898e2802a269c41b3ec089a7404e3c550c2ab452a47296b5d5e9f5c60e858f9",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1130,6 +1130,11 @@
       "source_sha256": "f4f43f7849e12e0c69ce2b4f31413534205e4b95a9f66c5314489654d11802c4",
       "status": "reviewed",
       "translation": "系统发育树、基因簇共线性与热图三联拼接"
+    },
+    "226/title": {
+      "source_sha256": "8fd5afd8a509fa3fbcbcf3b67c9e8e96b00c5dd47685fae221dd06c5a887087f",
+      "status": "reviewed",
+      "translation": "增强子峰至靶基因的图层要素几何锚定"
     }
   }
 }

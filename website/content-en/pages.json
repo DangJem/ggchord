@@ -7408,5 +7408,42 @@
     ],
     "translation_key": "practice-phylo-cluster-fusion",
     "aliases": []
+  },
+  {
+    "slug": "practice-peak-to-gene",
+    "title": {
+      "en": "Enhancer peak-to-gene regulatory anchoring"
+    },
+    "group": "practice",
+    "id": "practice-peak-to-gene",
+    "kind": "case",
+    "canonical_path": "practice-peak-to-gene.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_track_col",
+      "geom_track_linerange",
+      "geom_track_point",
+      "geom_track_text",
+      "geom_gene",
+      "geom_gene_label",
+      "geom_link_line",
+      "layout_track",
+      "scale_for",
+      "scale_seq_continuous",
+      "annotation_seq_scalebar",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-peak-to-gene"
+    ],
+    "figure_ids": [
+      "practice-peak-to-gene"
+    ],
+    "translation_key": "practice-peak-to-gene",
+    "aliases": []
   }
 ]

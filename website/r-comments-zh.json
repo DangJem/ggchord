@@ -261,5 +261,14 @@
   "A. burnettii + A. alliaceus": "A. burnettii + A. alliaceus 分支",
   "+ A. mulundensis": "并入 A. mulundensis",
   "+ A. versicolor": "并入 A. versicolor",
-  "+ P. vexata (outgroup)": "并入外群 P. vexata"
+  "+ P. vexata (outgroup)": "并入外群 P. vexata",
+  "Load real GRCh38 human beta-globin locus (chr11:5,224,000-5,303,000) tables": "载入真实 GRCh38 人类 β-珠蛋白位点（chr11:5,224,000-5,303,000）数据表",
+  "Highlight canonical Locus Control Region (LCR) DNase hypersensitive sites HS1-HS5": "突出标注经典位点控制区（LCR）DNase 高敏位点 HS1-HS5",
+  "Documented 3C / Capture-C active chromatin hub interactions (Carter et al. 2002; Palstra et al. 2003)": "文献报道的 3C / Capture-C 活性染色质枢纽互作（Carter et al. 2002；Palstra et al. 2003）",
+  "Intra-LCR chromatin hub contacts between adjacent hypersensitive sites": "LCR 内部相邻高敏位点之间的染色质接触环",
+  "Track 1 (upper): ENCODE DNase-seq clusters (0-1000 score)": "轨带 1（上方）：ENCODE DNase-seq 信号簇（0-1000 得分）",
+  "Track 2 (middle): ENCODE Phase 3 SCREEN cCRE z-score peaks + anchored summit layer": "轨带 2（中部）：ENCODE Phase 3 SCREEN cCRE z-score 峰与锚定峰顶图层",
+  "Bottom track: NCBI RefSeq curated beta-globin cluster genes": "下方图层：NCBI RefSeq 人工校验 β-珠蛋白基因簇",
+  "G05: Enhancer-to-gene links anchored directly from cCRE peak base to gene TSS top edge": "G05：将增强子-基因连线直接锚定到 cCRE 峰基部与目标基因 TSS 上边界",
+  "G05: Intra-LCR peak-to-peak arches anchored directly to cCRE peak summits": "G05：将 LCR 内部峰-峰虚线拱直接锚定到各 cCRE 峰顶坐标"
 }
