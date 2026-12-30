@@ -620,31 +620,66 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
   unique(do.call(rbind, output)) %||% data.frame()
 }
 
+# The exact intervals are genomic, regardless of which reading frame or
+# strand reported the hit. A codon is eligible only if all three of its
+# nucleotides lie in the same unoccupied interval.
+ggchord_common_protein_windows <- function(frame, gaps, target_length) {
+  if (frame$strand == "-") {
+    start <- target_length - gaps$end + 1
+    end <- target_length - gaps$start + 1
+  } else {
+    start <- gaps$start
+    end <- gaps$end
+  }
+  first <- pmax(1, ceiling((start - frame$frame) / 3) + 1)
+  last <- pmin(nchar(frame$protein), floor((end - frame$frame - 2) / 3) + 1)
+  keep <- first <= last
+  windows <- data.frame(start = first[keep], end = last[keep])
+  windows[order(windows$start), , drop = FALSE]
+}
+
 ggchord_common_approx_hits <- function(reference, target,
-                                       min_identity, min_coverage) {
+                                       min_identity, min_coverage, windows = NULL) {
   nr <- nchar(reference); nt <- nchar(target)
   if (nr < 40L || nt < 12L) return(data.frame())
-  # Exact C11 ungapped scan with early mismatch bailout (replaces R k-mer hash & offset vectors)
-  ug <- .Call(c_protein_ungapped_hits, reference, target,
-    as.double(min_identity), as.double(min_coverage))
-  out <- if (length(ug[[1L]])) {
-    data.frame(start = ug[[1L]], identity = ug[[2L]],
-      coverage = ug[[3L]], aa_length = ug[[4L]], ref_lo = ug[[5L]])
-  } else data.frame()
-  # Unified C11 gapped multi-copy search: enforces ad[1] <= edits, insertion-aware
-  # identity, and recursive window splitting (eliminates single-hit truncation & R seed hash).
-  gapped <- ggchord_common_gapped_extension(reference, target,
-    min_identity, min_coverage)
-  # An overlapping ungapped candidate can describe an inferior or truncated
-  # match. Retain distinct qualifying evidence for the public resolver.
-  if (nrow(gapped)) out <- unique(rbind(out, gapped))
+  search <- function(lo, hi) {
+    fragment <- if (lo == 1L && hi == nt) target else substr(target, lo, hi)
+    ug <- .Call(c_protein_ungapped_hits, reference, fragment,
+      as.double(min_identity), as.double(min_coverage))
+    out <- if (length(ug[[1L]])) {
+      data.frame(start = ug[[1L]], identity = ug[[2L]],
+        coverage = ug[[3L]], aa_length = ug[[4L]], ref_lo = ug[[5L]])
+    } else data.frame()
+    if (nrow(out) && (lo != 1L || hi != nt)) {
+      # An internal exclusion boundary is not a sequence end.
+      keep <- (lo == 1L | out$ref_lo == 1L) &
+        (hi == nt | out$ref_lo + out$aa_length - 1 == nr)
+      out <- out[keep, , drop = FALSE]
+    }
+    gapped <- ggchord_common_gapped_extension(reference, fragment,
+      min_identity, min_coverage)
+    # Retain distinct qualifying gapped/ungapped evidence for the resolver.
+    if (nrow(gapped)) out <- unique(rbind(out, gapped))
+    if (nrow(out) && lo != 1L) out$start <- out$start + lo - 1
+    out
+  }
+  if (is.null(windows)) {
+    out <- search(1L, nt)
+  } else {
+    minimum_target <- max(1, ceiling(nr * min_coverage - 1e-8))
+    windows <- windows[windows$end - windows$start + 1 >= minimum_target, , drop = FALSE]
+    if (!nrow(windows)) return(data.frame())
+    parts <- lapply(seq_len(nrow(windows)), function(i)
+      search(windows$start[i], windows$end[i]))
+    out <- do.call(rbind, parts)
+  }
   if (!nrow(out)) return(data.frame())
   out[order(-out$coverage, -out$identity, out$start), , drop = FALSE]
 }
 
 ggchord_match_common_protein <- function(target, seq_id, feature, frames,
                                          approximate, min_identity,
-                                         min_coverage, metadata) {
+                                         min_coverage, metadata, gaps = NULL) {
   reference_with_stop <- ggchord_normalize_protein(feature$reference_protein)
   if (!nzchar(reference_with_stop)) return(list())
   reference <- reference_with_stop
@@ -661,8 +696,10 @@ ggchord_match_common_protein <- function(target, seq_id, feature, frames,
       )
       method <- "protein_exact"
     } else {
+      windows <- if (!is.null(gaps))
+        ggchord_common_protein_windows(frame, gaps, target_length)
       matches <- ggchord_common_approx_hits(
-        reference, frame$protein, min_identity, min_coverage
+        reference, frame$protein, min_identity, min_coverage, windows
       )
       method <- "protein_approx"
     }
@@ -769,7 +806,9 @@ ggchord_empty_common_features <- function() {
 #' database). For restriction-site records use [find_restriction_sites()].
 #' `confidence`, `identity` and `coverage` describe the reported match. The
 #' confidence label is a deterministic heuristic. Protein matches are
-#' reported within an individual reading frame. Spliced, alternative-start
+#' reported within an individual reading frame. Exact protein hits and
+#' qualifying approximate copies in disjoint genomic intervals can be
+#' reported together. Spliced, alternative-start
 #' and origin-crossing protein matches are outside this search.
 #'
 #' @param sequence DNA text, a named character vector, or a data frame with
@@ -912,7 +951,6 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
       candidates <- c(candidates, reference_hits)
       next
     }
-    protein_exact_matched <- character()
     if (mode == "dna") {
       dna_index <- ggchord_common_dna_index(feature_table, split_segments, source_sequences,
                                             use_cache = is.null(database),
@@ -971,26 +1009,33 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
           error = function(e) ggchord_stop(caller, ": unsupported genetic_code ", codes[s]))
       }
       frames <- ggchord_common_protein_frames(target, genetic_table)
+      exact <- vector("list", nrow(feature_table))
       for (i in seq_len(nrow(feature_table))) {
         feature <- feature_table[i, , drop = FALSE]
-        id <- as.character(feature$common_feature_id)
         hit <- ggchord_match_common_protein(
           target, seq_id, feature, frames, FALSE,
           min_protein_identity, min_protein_coverage, db$metadata
         )
         if (length(hit)) {
           candidates <- c(candidates, hit)
-          protein_exact_matched <- c(protein_exact_matched, id)
+          exact[[i]] <- hit
         }
       }
       translated <- !is.na(feature_table$translated_any) & feature_table$translated_any
       approximate_rows <- which(translated)
       for (i in approximate_rows) {
         feature <- feature_table[i, , drop = FALSE]
-        id <- as.character(feature$common_feature_id)
-        if (id %in% protein_exact_matched) next
+        gaps <- NULL
+        if (length(exact[[i]])) {
+          starts <- vapply(exact[[i]], function(hit) as.double(hit$start), numeric(1))
+          ends <- vapply(exact[[i]], function(hit) as.double(hit$end), numeric(1))
+          at <- order(starts)
+          gaps <- data.frame(start = c(1, cummax(ends[at]) + 1),
+            end = c(starts[at] - 1, nchar(target)))
+          gaps <- gaps[gaps$start <= gaps$end, , drop = FALSE]
+        }
         hit <- ggchord_match_common_protein(target, seq_id, feature, frames, TRUE,
-          min_protein_identity, min_protein_coverage, db$metadata)
+          min_protein_identity, min_protein_coverage, db$metadata, gaps)
         if (length(hit)) candidates <- c(candidates, hit)
       }
     }

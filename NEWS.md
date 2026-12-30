@@ -9,6 +9,8 @@
   insertion-containing annotation.
   Keep the edit search budget consistent with insertion-aware identity
   thresholds.
+- Search for qualifying independent approximate protein copies in the genomic
+  intervals outside exact hits, in all six reading frames.
 - Use the native statistic geometry path for coverage tiles and other
   geometries requiring calculated bounds. The direct path retains native
   grouping and legend keys for supported geometries.
