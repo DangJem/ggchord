@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3bc49bd8cc380b694b6328ff61010bc26dd707854a9bd051cf9946a583d6be61",
+  "source_sha256": "79e810918b8a6e29ea2ae0bc6402a3de9b4a031651e7112798d94cb7cb681c78",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1820,6 +1820,36 @@
       "source_sha256": "8ffdc6c9007a6c483c183f9b035861d010f7f2f060a114e66a345c886867b16a",
       "status": "reviewed",
       "translation": "导入的原生氨基酸坐标 InterPro/Pfam 结构域边界与 E-value。"
+    },
+    "practice-cnv-segments/caption": {
+      "source_sha256": "a0d4eeff24e8da9f13899191fffc30a3e31506eaebdbabe1c4f9394dd38323b9",
+      "status": "reviewed",
+      "translation": "三条染色体上的拷贝数 log2 比值分段线、二倍体包络带、数值坐标标注与 BAF 杂合性缺失矩形轨（R3 设计示例）。"
+    },
+    "practice-cnv-segments/steps/inputs": {
+      "source_sha256": "cc0589aa645fd20ec8eea1527cb7e030f76a9302fca23c3432b7a0d5e3bc8f86",
+      "status": "reviewed",
+      "translation": "Chr1、Chr7 与 Chr17 上标注的非中性模拟拷贝数分段。"
+    },
+    "practice-repeat-dotmatrix/caption": {
+      "source_sha256": "1068763e41b53f8bf6251cf39e5a3bc47d92ef3aee3c157cd9e1bcc49b55edfc",
+      "status": "reviewed",
+      "translation": "使用 geom_dotplot_rect() 投影的 2,400 bp 串联与倒位重复位点 100 bp 窗口 7-mer 相似度矩阵。"
+    },
+    "practice-repeat-dotmatrix/steps/inputs": {
+      "source_sha256": "6b67a476a1017edbd95d5764925151c923a7698a23c380cfd6aa8b81f35e5d88",
+      "status": "reviewed",
+      "translation": "规范 7-mer Jaccard 相似度高于 25% 的代表性非对角窗口对。"
+    },
+    "practice-splice-sashimi/caption": {
+      "source_sha256": "ac07b033499c95efd40f786bab57e691ce2707d02527b29960f34cd79b6fcc21",
+      "status": "reviewed",
+      "translation": "RNA-seq 外显子覆盖度与上方经典包含弧（side = 'positive'）、下方外显子跳跃弧（side = 'negative'）及 arc_scale = 'sqrt' 缩放（R3 设计示例）。"
+    },
+    "practice-splice-sashimi/steps/inputs": {
+      "source_sha256": "e1951438ff5b9986d74e9f00e06cc12ed7caafc1e2bcf35de7fc9a426a0ec701",
+      "status": "reviewed",
+      "translation": "Control 与 SRSF1_KD 条件下的外显子包含与跳跃剪接连接读段数。"
     }
   }
 }

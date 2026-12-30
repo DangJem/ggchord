@@ -40,11 +40,13 @@
 - Added top-level **Plotting in practice / 绘图实战** section and migrated all
   10 flagship cases and 13 plasmid map cases losslessly (byte-identical prose,
   scripts, data, and figures; unchanged canonical URLs).
-- Added initial reproducible scientific practice cases covering three-species
+- Added nine reproducible scientific practice cases covering three-species
   angiosperm macrosynteny, *Liriodendron* Fst/Pi multi-track population
   genetics, six endogenous virophage genomes, three-trait circular GWAS
-  Manhattan plots, human CTCF motif/reverse-complement logos, and human
-  BRCA2/PKA Pfam domain architectures.
+  Manhattan plots, human CTCF motif/reverse-complement logos, human BRCA2/PKA
+  Pfam domain architectures, CNV log2-ratio/BAF multi-track segments (`G03`),
+  tandem/inverted repeat 7-mer similarity matrices (`G04`), and directional
+  alternative-splicing Sashimi arcs (`G06`).
 
 # ggchord 0.49.9003 (v0.50.0-beta.3, development)
 

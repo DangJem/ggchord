@@ -310,7 +310,8 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
       arc_sign <- if (identical(params$route$side, "negative")) -1 else 1
       span <- abs(q[1L] - s[1L])
       arc_scale <- params$route$arc_scale %||% "linear"
-      max_span <- max(abs(ref$x1 - ref$x0), 1e-6)
+      seq_spans <- unname(ref$lens) * vapply(names(ref$lens), ggchord_collinear_scale, numeric(1), ref = ref)
+      max_span <- max(seq_spans, 1e-6)
       rise <- switch(arc_scale,
         sqrt = sqrt(span / max_span) * max_span * curvature * 0.28,
         fixed = max_span * curvature * 0.14,

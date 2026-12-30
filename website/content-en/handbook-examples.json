@@ -3362,5 +3362,50 @@
         "en": "Imported InterPro/Pfam domain boundaries and E-values in native amino-acid coordinates."
       }
     }
+  },
+  "practice-cnv-segments": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 7.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Copy-number log2 ratio segments, diploid ribbon bands, direct numeric callouts, and BAF loss-of-heterozygosity rectangles across three chromosomes (R3 design study)."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Non-neutral simulated copy-number segments annotated across Chr1, Chr7, and Chr17."
+      }
+    }
+  },
+  "practice-repeat-dotmatrix": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.5,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "100-bp non-overlapping window 7-mer Jaccard similarity matrix across a 2,400-bp locus with direct tandem and inverted repeats projected via geom_dotplot_rect()."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Representative off-diagonal window pairs exceeding 25% canonical 7-mer Jaccard similarity."
+      }
+    }
+  },
+  "practice-splice-sashimi": {
+    "kind": "plot",
+    "width": 11.0,
+    "height": 6.8,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "RNA-seq exon coverage paired with upper canonical inclusion arcs (side = 'positive') and lower exon-skipping arcs (side = 'negative') scaled via arc_scale = 'sqrt' (R3 design study)."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Inclusion and exon-skipping junction read counts in Control versus SRSF1_KD."
+      }
+    }
   }
 }

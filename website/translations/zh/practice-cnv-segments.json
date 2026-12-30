@@ -1,0 +1,55 @@
+{
+  "source_sha256": "afca0228c10d6061ab502f02d3386ebc2538f60b285638130c431215afa7adb9",
+  "blocks": {
+    "0": {
+      "source_sha256": "7adce10f74237bac864ef9a539e628beb6e1969f53964d7f09ed6270bf5893a3",
+      "status": "reviewed",
+      "translation": "如何在对齐的染色体上同时叠加窗口级 log2 拷贝比散点、分段拷贝数水平线、二倍体参考包络带、数值坐标文本标注以及 B 等位基因频率（BAF）杂合性缺失区块？本 **R3** 设计示例参考 `CNVkit` 与 `CNVpytor` 风格，集中展示 ggchord 的定量轨图元（`geom_track_ribbon()`、`geom_track_segment()`、`geom_track_rect()`、`geom_track_point()` 与 `geom_track_text()`）。\n"
+    },
+    "2": {
+      "source_sha256": "e6e7b5e4f1dbc837c0ed5b22759c7d8ed8f762e9aeecc18120845cb281d214be",
+      "status": "reviewed",
+      "translation": "## 受控模拟 CNV 与 BAF 输入 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "2d75aba282baed4b4721507407e6c4506efab5011f08f61e1951189133f6b5ef",
+      "status": "reviewed",
+      "translation": "为清晰演示多层定量轨语法且不将模拟数据伪装为真实患者临床结果，脚本固定随机种子（`set.seed(2026)`），在三条染色体（`Chr1`、`Chr7`、`Chr17`）上生成 1 Mb 分箱数据并设置三处明确事件：`Chr1` 单拷贝扩增（`+0.56`）、`Chr7` 局部高倍扩增（`+1.18`）以及 `Chr17` 半合子缺失（`-0.94`，伴随杂合 BAF 分裂）。\n"
+    },
+    "5": {
+      "source_sha256": "8595591c0afdd5b106e53b1863de5c0ab596a382f9db999752bc34b4ce131e06",
+      "status": "reviewed",
+      "translation": "## 在两条轨带上组合五种定量图元 {#tracks}\n"
+    },
+    "6": {
+      "source_sha256": "e4da6106f784f1f74d36a79d94d8b3f9f7b81ada429f761e9074c34f6dc60e2d",
+      "status": "reviewed",
+      "translation": "上方轨带（`cn`，`side = \"positive\"`）依次叠加 `±0.25` 二倍体 `geom_track_ribbon()` 包络、虚线零基线与粗黑分段水平线 `geom_track_segment()`、分箱散点 `geom_track_point()` 以及直接定位在 `(pos, y)` 的 `geom_track_text()` 事件标注。下方轨带（`baf`，`side = \"negative\"`）则将 `geom_track_rect()` 杂合性缺失高亮区块与分箱 BAF 散点配对。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "5d344f55651798fe4cd68739e475dc3cca384fa42062464c82836d25006bf8cc",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R3`（固定 `set.seed(2026)` 的受控模拟教学数据集，借鉴 `CNVkit` 散点+分段线与 `CNVpytor` CN/BAF 工作流；非真实临床患者数据）。\n"
+    },
+    "9": {
+      "source_sha256": "4cd8bc3facc6c20e6dc3bd700797b174c61d88d49d8cdb2bc7f685641f97eda0",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基闭区间 `bp` 染色体坐标与 1 Mb 窗口。\n"
+    },
+    "10": {
+      "source_sha256": "37c6810109b0fdb535263f446842b622f37ac5f571fd1e77af6ae2788cab57f2",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[定量轨带](tracks.md)、[共线性轨带](collinear-tracks.md)与[标度作用域](scale-scope.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

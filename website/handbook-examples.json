@@ -3726,5 +3726,56 @@
         "en": "Imported InterPro/Pfam domain boundaries and E-values in native amino-acid coordinates."
       }
     }
+  },
+  "practice-cnv-segments": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 7.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "三条染色体上的拷贝数 log2 比值分段线、二倍体包络带、数值坐标标注与 BAF 杂合性缺失矩形轨（R3 设计示例）。",
+      "en": "Copy-number log2 ratio segments, diploid ribbon bands, direct numeric callouts, and BAF loss-of-heterozygosity rectangles across three chromosomes (R3 design study)."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "Chr1、Chr7 与 Chr17 上标注的非中性模拟拷贝数分段。",
+        "en": "Non-neutral simulated copy-number segments annotated across Chr1, Chr7, and Chr17."
+      }
+    }
+  },
+  "practice-repeat-dotmatrix": {
+    "kind": "plot",
+    "width": 8.0,
+    "height": 7.5,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "使用 geom_dotplot_rect() 投影的 2,400 bp 串联与倒位重复位点 100 bp 窗口 7-mer 相似度矩阵。",
+      "en": "100-bp non-overlapping window 7-mer Jaccard similarity matrix across a 2,400-bp locus with direct tandem and inverted repeats projected via geom_dotplot_rect()."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "规范 7-mer Jaccard 相似度高于 25% 的代表性非对角窗口对。",
+        "en": "Representative off-diagonal window pairs exceeding 25% canonical 7-mer Jaccard similarity."
+      }
+    }
+  },
+  "practice-splice-sashimi": {
+    "kind": "plot",
+    "width": 11.0,
+    "height": 6.8,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "RNA-seq 外显子覆盖度与上方经典包含弧（side = 'positive'）、下方外显子跳跃弧（side = 'negative'）及 arc_scale = 'sqrt' 缩放（R3 设计示例）。",
+      "en": "RNA-seq exon coverage paired with upper canonical inclusion arcs (side = 'positive') and lower exon-skipping arcs (side = 'negative') scaled via arc_scale = 'sqrt' (R3 design study)."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "Control 与 SRSF1_KD 条件下的外显子包含与跳跃剪接连接读段数。",
+        "en": "Inclusion and exon-skipping junction read counts in Control versus SRSF1_KD."
+      }
+    }
   }
 }

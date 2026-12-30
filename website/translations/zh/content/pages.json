@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5998179958f72df3844d4ce87c364b0cff86c39dc89b573116be8aeda7f29a8f",
+  "source_sha256": "c700b28522341555a7e096768e9e294ec371aaa8bcaff40b988fa38f72a35c3f",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1070,6 +1070,21 @@
       "source_sha256": "596f2c80be96bace240da0743817fb8449cb9d369e6e9776eab44bfcbe21e756",
       "status": "reviewed",
       "translation": "人 BRCA2 与 PKA 蛋白 Pfam 结构域架构"
+    },
+    "214/title": {
+      "source_sha256": "ff0fc35ee25d69c24c50983b4a56a46071ab8f2f00d09400b4af50cd83754eb4",
+      "status": "reviewed",
+      "translation": "拷贝数分段与 BAF 多轨图"
+    },
+    "215/title": {
+      "source_sha256": "ff8ed712cc793b853a4e92f52e0c81196037ea1eae3096fd419ec4364b4aeec1",
+      "status": "reviewed",
+      "translation": "串联与倒位重复窗口相似度矩阵"
+    },
+    "216/title": {
+      "source_sha256": "a4c199819a015e47253d8caf52fbaaa58c855414a9b9037d26ceb7b8653ae067",
+      "status": "reviewed",
+      "translation": "可变剪接外显子跳跃与双向剪接弧"
     }
   }
 }

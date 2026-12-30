@@ -1,0 +1,55 @@
+{
+  "source_sha256": "83203d9692d01e20d12e1510287990e37eecdf92a389450dfe435f899bbc8768",
+  "blocks": {
+    "0": {
+      "source_sha256": "f25cde83b3802ded473fde409fa0449743147f0ec1bf4c640916c920e8b40b0b",
+      "status": "reviewed",
+      "translation": "如何在同一基因模型上将经典外显子包含剪接与可变外显子跳跃剪接分侧对比，并配套展示 RNA-seq 读段覆盖深度？本 **R3** 设计示例参考 `ggsashimi` 风格，展示双向同序列弧线（`geom_link_line()` 配合 `side = \"positive\"` / `\"negative\"` 与 `arc_scale = \"sqrt\"`）、`geom_feature()` 外显子模型与 `geom_track_area()` 覆盖轨。\n"
+    },
+    "2": {
+      "source_sha256": "14443f2703f04244694357759e3c214ef128d31df57ea15f82a8e426eb1584db",
+      "status": "reviewed",
+      "translation": "## 外显子模型、覆盖度与双向剪接弧 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "5bdcffa921f3f32c0d5a625a767085771e6733c07b719cd53eef21b1082e4672",
+      "status": "reviewed",
+      "translation": "`Control` 与 `SRSF1_KD` 两种条件共享同一个五外显子 `12-kb` 位点（琥珀色 `Exon 3` 为盒式外显子）。相邻外显子的经典包含连接（`Exon 1–2`、`2–3`、`3–4`、`4–5`）路由于基因上方（`side = \"positive\"`），而 `Exon 2–4` 外显子跳跃连接路由于下方（`side = \"negative\"`），线宽直接映射支持的剪接读段数。\n"
+    },
+    "5": {
+      "source_sha256": "fb3969ad03e6ed27a9656e5c94e4cfa24aef71fc71e5ddbee4411487f0637e8f",
+      "status": "reviewed",
+      "translation": "## 用 `arc_scale = \"sqrt\"` 平衡不同跨度的弧高 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "339e34a1ab0a6eac4cd79a963d73a0f2b6feb2cfdd8a1477e1902097ecce0cbe",
+      "status": "reviewed",
+      "translation": "设置 `arc_scale = \"sqrt\"` 可平滑压缩长跨度外显子跳跃弧与短相邻内含子弧之间的高度比（跨度扩大 `4×` 时弧高仅增至 `2×` 而非 `4×`），在紧凑的发表版面中同时兼顾长短剪接事件的可读性。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "75c4c120f8e9fbfe2786ee341f40ae442423a2d6016ed7708a7bd3c411679e7f",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R3`（受控教学 RNA-seq 覆盖与剪接读段数数据集，演示可变盒式外显子跳跃，借鉴 `ggsashimi` Garrido-Martín et al. 2018）。\n"
+    },
+    "9": {
+      "source_sha256": "56ff384d1d457adc2b5b7797205b4ba7e3afd54aefba70c83bf3a3ace2c988a5",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基闭区间 `bp`（`1..12,000 bp`）。\n"
+    },
+    "10": {
+      "source_sha256": "d11db8d76d095e2ef786a38b90e26490e23743454987a563f14c9c70230f1995",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[共线性图](collinear.md)、[共线性特征](collinear-features.md)与[共线性轨带](collinear-tracks.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

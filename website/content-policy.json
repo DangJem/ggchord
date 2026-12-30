@@ -773,6 +773,21 @@
       "source": "en/practice-protein-domains.md",
       "translations": "translations/zh/practice-protein-domains.json",
       "output": "zh/practice-protein-domains.md"
+    },
+    {
+      "source": "en/practice-cnv-segments.md",
+      "translations": "translations/zh/practice-cnv-segments.json",
+      "output": "zh/practice-cnv-segments.md"
+    },
+    {
+      "source": "en/practice-repeat-dotmatrix.md",
+      "translations": "translations/zh/practice-repeat-dotmatrix.json",
+      "output": "zh/practice-repeat-dotmatrix.md"
+    },
+    {
+      "source": "en/practice-splice-sashimi.md",
+      "translations": "translations/zh/practice-splice-sashimi.json",
+      "output": "zh/practice-splice-sashimi.md"
     }
   ],
   "structured": [

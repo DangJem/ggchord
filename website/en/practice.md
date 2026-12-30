@@ -2,10 +2,11 @@
 
 ## Real-world scientific cases {#scientific-cases}
 
-These reproducible workflows translate real public datasets from open-source genomics ecosystems into layered ggchord grammar:
+These reproducible workflows translate real public datasets and canonical genomics figure designs into layered ggchord grammar:
 
 - **Macrosynteny and population genetics**: [Three-species angiosperm macrosynteny](practice-ternary-synteny.md) (*Amborella*–grape–*Liriodendron*, `RIdeogram` / *Nature Plants* 2019), [Liriodendron Fst and Pi multi-track landscape](practice-liriodendron-popgen.md), and [Three-trait circular GWAS Manhattan plot](practice-gwas-manhattan.md) (Pig 60K, `rMVP`).
 - **Microsynteny, motifs, and protein architecture**: [Six endogenous virophage genomes](practice-virophage-microsynteny.md) (`gggenomes` / *eLife* 2021), [Human CTCF binding motif and reverse-complement logo](practice-ctcf-motif.md) (`JASPAR MA0139.1`), and [Human BRCA2 and PKA Pfam domain architectures](practice-protein-domains.md) (`InterPro` / `Pfam`).
+- **Copy number, repeat matrices, and splicing arcs**: [Copy-number segments and BAF tracks](practice-cnv-segments.md) (`CNVkit` / `CNVpytor` style, `R3`), [Tandem and inverted repeat similarity matrix](practice-repeat-dotmatrix.md) (`ModDotPlot` / `StainedGlass` style, `R2`), and [Alternative exon skipping with directional splice arcs](practice-splice-sashimi.md) (`ggsashimi` style, `R3`).
 
 ## Flagship figures {#flagships}
 

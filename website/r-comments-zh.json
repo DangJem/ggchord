@@ -204,5 +204,16 @@
   "Construct exact reverse-complement PFM (reverse columns 19..1 and swap A<->T, C<->G)": "构建精确反向互补矩阵（列号 19..1 反转并互换 A<->T、C<->G）",
   "Compute per-column Shannon information content in bits (max 2.0 bits for DNA)": "计算每列香农信息量（单位 bits，DNA 上限 2.0 bits）",
   "Build one-row consensus grids so coord_grid() pairs the logo with exact column rulers": "构建单行共识网格，使 coord_grid() 将序列 Logo 与精确列标尺对齐",
-  "Read real UniProt/InterPro Pfam domain signatures in native amino-acid (aa) coordinates": "以原生氨基酸（aa）坐标读取真实 UniProt/InterPro Pfam 结构域注释"
+  "Read real UniProt/InterPro Pfam domain signatures in native amino-acid (aa) coordinates": "以原生氨基酸（aa）坐标读取真实 UniProt/InterPro Pfam 结构域注释",
+  "Controlled simulated CNV + BAF teaching dataset (R3 design study; CNVkit / CNVpytor style)": "受控模拟 CNV 与 BAF 教学数据集（R3 设计示例；CNVkit / CNVpytor 风格）",
+  "Generate 1 Mb bin-level log2 copy ratios and heterozygous B-allele frequencies": "生成 1 Mb 分箱级别的 log2 拷贝比与杂合 B 等位基因频率",
+  "Neutral diploid reference envelope (+/- 0.25 log2) and zero-baseline segments": "构建二倍体中性参考包络（+/- 0.25 log2）与零基线参考线段",
+  "Build a real window-by-window k-mer similarity matrix on pUC19 + synthetic tandem array": "基于真实 pUC19 序列片段构建串联重复阵列的逐窗口 k-mer 相似度矩阵",
+  "pUC19 sequence is read verbatim from inst/extdata/tutorial/pUC19.fna (R2 real sequence + repeat probe)": "pUC19 序列原样读取自 inst/extdata/tutorial/pUC19.fna（R2 真实序列 + 重复探针）",
+  "Extract a 400-bp core repeat unit from pUC19 (1..400 bp) and assemble a 4-copy tandem + inverted array": "从 pUC19（1..400 bp）提取 400 bp 核心重复单元并组装 4 拷贝串联与倒位阵列",
+  "Construct a 2,400-bp locus: flank + 3 direct tandem copies (0%, 4%, 10% divergence) + 1 inverted copy + flank": "构建 2,400 bp 位点：侧翼 + 3 个正向串联拷贝（0%、4%、10% 分歧）+ 1 个倒位拷贝 + 侧翼",
+  "Compute exact 100-bp non-overlapping window 7-mer Jaccard similarity (canonical strand-agnostic k-mers)": "计算 100 bp 非重叠窗口的精确规范 7-mer Jaccard 相似度（链无关）",
+  "Controlled RNA-seq alternative exon-skipping teaching dataset (R3 design study; ggsashimi style)": "受控 RNA-seq 可变外显子跳跃教学数据集（R3 设计示例；ggsashimi 风格）",
+  "Build smooth exon-enriched read coverage profiles (cassette exon 3 drops sharply in SRSF1_KD)": "构建平滑的外显子富集读段覆盖曲线（SRSF1_KD 中盒式外显子 3 显著下降）",
+  "Splice junction arcs: canonical inclusions above (side = \"positive\"), exon-skipping below (\"negative\")": "剪接连接弧：经典包含弧绘于上方（side = \"positive\"），外显子跳跃弧绘于下方（\"negative\"）"
 }

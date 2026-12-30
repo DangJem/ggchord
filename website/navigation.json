@@ -163,7 +163,10 @@
       "practice-virophage-microsynteny",
       "practice-gwas-manhattan",
       "practice-ctcf-motif",
-      "practice-protein-domains"
+      "practice-protein-domains",
+      "practice-cnv-segments",
+      "practice-repeat-dotmatrix",
+      "practice-splice-sashimi"
     ],
     "navbar": "practice"
   },

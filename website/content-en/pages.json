@@ -7030,5 +7030,92 @@
     ],
     "translation_key": "practice-protein-domains",
     "aliases": []
+  },
+  {
+    "slug": "practice-cnv-segments",
+    "title": {
+      "en": "Copy-number segments and BAF tracks"
+    },
+    "group": "practice",
+    "id": "practice-cnv-segments",
+    "kind": "case",
+    "canonical_path": "practice-cnv-segments.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "layout_track",
+      "geom_track_ribbon",
+      "geom_track_segment",
+      "geom_track_rect",
+      "geom_track_point",
+      "geom_track_text",
+      "scale_for",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-cnv-segments"
+    ],
+    "figure_ids": [
+      "practice-cnv-segments"
+    ],
+    "translation_key": "practice-cnv-segments",
+    "aliases": []
+  },
+  {
+    "slug": "practice-repeat-dotmatrix",
+    "title": {
+      "en": "Tandem and inverted repeat similarity matrix"
+    },
+    "group": "practice",
+    "id": "practice-repeat-dotmatrix",
+    "kind": "case",
+    "canonical_path": "practice-repeat-dotmatrix.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "geom_dotplot_rect",
+      "layout_dotplot",
+      "coord_dotplot"
+    ],
+    "recipe_ids": [
+      "practice-repeat-dotmatrix"
+    ],
+    "figure_ids": [
+      "practice-repeat-dotmatrix"
+    ],
+    "translation_key": "practice-repeat-dotmatrix",
+    "aliases": []
+  },
+  {
+    "slug": "practice-splice-sashimi",
+    "title": {
+      "en": "Alternative exon skipping with directional splice arcs"
+    },
+    "group": "practice",
+    "id": "practice-splice-sashimi",
+    "kind": "case",
+    "canonical_path": "practice-splice-sashimi.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "geom_feature",
+      "geom_link_line",
+      "layout_track",
+      "geom_track_area",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-splice-sashimi"
+    ],
+    "figure_ids": [
+      "practice-splice-sashimi"
+    ],
+    "translation_key": "practice-splice-sashimi",
+    "aliases": []
   }
 ]
