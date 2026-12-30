@@ -44,12 +44,12 @@
     "tab_labels/homefusion": {
       "source_sha256": "1266b775b9b582b0e13c5e9c98441d996815a976650718637c1712ce2bdc55d9",
       "status": "reviewed",
-      "translation": "多尺度联动"
+      "translation": "多尺度"
     },
     "tab_labels/homefusion-tracks": {
       "source_sha256": "9065d2ad2d469bd389e39b35e84f21597aca3c3d895d7eed29b8421f3cb8d821",
       "status": "reviewed",
-      "translation": "多轨带汇聚"
+      "translation": "多轨道"
     },
     "figure_titles/homechord": {
       "source_sha256": "456bb0100878d4840d9afc2a296736fdb8e6eddb7641902a990da60ebe248977",
