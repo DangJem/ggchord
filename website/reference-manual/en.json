@@ -7591,6 +7591,10 @@
         {
           "format": "absolute distance",
           "description": "Inter-cell gap in millimetres or a single absolute grid unit."
+        },
+        {
+          "format": "named character / list / NULL",
+          "description": "Optional cross-panel row-center alignment specification (`c(target = \"reference\", ...)` or `list(c(\"reference\", \"target1\", \"target2\"))`). Matches target ggplot2 panel vertical row centers in physical millimetres to a horizontal `coord_collinear()` reference panel."
         }
       ],
       "value": "A Fusion layout declaration.",

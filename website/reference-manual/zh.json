@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7a39dd71df02170d8a022f515fe6599fd219fee23a533b128303953c781f4c17",
+  "source_sha256": "2670eef4349ce84fd99890d3e8f17f0e984d3cdbbdc428a73d7e80fec3f12572",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -135,7 +135,7 @@
     "read_vcf": "4416682a39f5f0d517206cec530acdb8cf976ba77fcb2211f895431fc7f6e5c5",
     "ggchord_fusion": "991e63695d3afd0ec123d81eae58a167290c62027a5adfc69995ea0744991fbf",
     "layout_fusion": "4ba82578deafe0d283ec461fe9c8f07443ba92c14665d7f711cb7ed9f5ac81da",
-    "layout_fusion_grid": "1077f43407174d7e919dbb44299cb02db743d401c6cac2d2f89a7a615476b5d9",
+    "layout_fusion_grid": "8901182bb763d81cdfab6641af6ebc91f17ed46c036d6bbd19e67ea50156fc21",
     "register_ggchord_alignment": "698275bb228cd461cd393bc6126cad22ab7e43df23bf8ddafe01320853f2fe3d",
     "map_alignment_position": "0f6c762f72cf1522f584f3f6e00ce9457dddb8774e13c839c28d534a25e50df2",
     "view_ggchord": "239248d1c37acbc0f3cf8b5ee4ea9d706f9e514d858bc30e8d591af356067567",
@@ -7819,6 +7819,10 @@
         {
           "format": "绝对距离",
           "description": "单元间距，数值按毫米，也可用单个绝对 grid 单位。"
+        },
+        {
+          "format": "命名字符向量 / 列表 / NULL",
+          "description": "可选跨面板行中心对齐声明（`c(target = \"reference\", ...)` 或 `list(c(\"reference\", \"target1\", \"target2\"))`），按实测物理毫米将目标 ggplot2 面板的行中心对齐至水平 `coord_collinear()` 参考面板。"
         }
       ],
       "value": "解析后等价于 layout_fusion(areas, units=\"relative\") 的网格布局声明。",

@@ -154,6 +154,12 @@ layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
 #' @param widths,heights Positive column and row weights.
 #' @param nrow,ncol Optional positive integer grid dimensions.
 #' @param gap Absolute space between cells, in millimetres or as an absolute grid unit.
+#' @param align_rows Optional cross-panel row-center alignment specification for
+#'   horizontal [coord_collinear()] reference panels: either a named character
+#'   vector `c(target = "reference", ...)` or a list of character vectors
+#'   `list(c("reference", "target1", "target2"))`. Each target ggplot2 panel's
+#'   vertical row centers are matched in physical millimetres to the reference
+#'   panel's sequence backbones.
 #' @return A Fusion layout declaration.
 #' @export
 #' @examples
@@ -178,7 +184,7 @@ layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
 #'   layout = layout_fusion_grid(matrix(c("a", "b"), nrow = 1),
 #'                              widths = c(2, 1)))
 layout_fusion_grid <- function(design = NULL, widths = 1, heights = 1,
-    nrow = NULL, ncol = NULL, gap = 0) {
+    nrow = NULL, ncol = NULL, gap = 0, align_rows = NULL) {
 
   if (!is.null(design) && (!is.matrix(design) || !is.character(design) ||
       !length(design) || all(is.na(design)) || any(!is.na(design) & !nzchar(design))))
@@ -198,11 +204,57 @@ layout_fusion_grid <- function(design = NULL, widths = 1, heights = 1,
   if (!is.null(design) && (!is.null(nrow) && nrow != base::nrow(design) ||
       !is.null(ncol) && ncol != base::ncol(design)))
     ggchord_stop("layout_fusion_grid(): dimensions must agree with design")
+  align_rows <- ggchord_normalize_fusion_align_rows(align_rows)
   spec <- structure(list(design = design, widths = widths, heights = heights,
-    nrow = nrow, ncol = ncol, gap = gap), class = "ggchord_fusion_grid")
-  if (!is.null(design))
-    ggchord_fusion_grid_areas(spec, unique(design[!is.na(design)]), c(1, 1), gap = 0)
+    nrow = nrow, ncol = ncol, gap = gap, align_rows = align_rows),
+    class = "ggchord_fusion_grid")
+  if (!is.null(design)) {
+    known <- unique(design[!is.na(design)])
+    ggchord_fusion_grid_areas(spec, known, c(1, 1), gap = 0)
+    ggchord_check_fusion_align_rows(align_rows, known)
+  }
   spec
+}
+
+ggchord_normalize_fusion_align_rows <- function(align_rows) {
+  if (is.null(align_rows)) return(NULL)
+  caller <- "layout_fusion_grid(align_rows)"
+  if (is.character(align_rows)) {
+    if (!length(align_rows) || is.null(names(align_rows)) || anyNA(align_rows) ||
+        anyNA(names(align_rows)) || any(!nzchar(trimws(align_rows))) ||
+        any(!nzchar(trimws(names(align_rows))))) {
+      ggchord_stop(caller, ": character align_rows must be named as c(target = 'reference', ...)")
+    }
+    if (anyDuplicated(names(align_rows)))
+      ggchord_stop(caller, ": each target panel may be aligned to at most one reference")
+    if (any(names(align_rows) == unname(align_rows)))
+      ggchord_stop(caller, ": a panel cannot align to itself")
+    return(align_rows)
+  }
+  if (is.list(align_rows)) {
+    if (!length(align_rows)) ggchord_stop(caller, ": supply at least one alignment group")
+    out <- character()
+    for (grp in align_rows) {
+      if (!is.character(grp) || length(grp) < 2L || anyNA(grp) || any(!nzchar(trimws(grp))) ||
+          anyDuplicated(grp))
+        ggchord_stop(caller, ": each group must list c('reference', 'target', ...) with distinct IDs")
+      ref <- grp[1L]; targets <- grp[-1L]
+      if (any(targets %in% names(out)))
+        ggchord_stop(caller, ": each target panel may be aligned to at most one reference")
+      out <- c(out, setNames(rep(ref, length(targets)), targets))
+    }
+    return(out)
+  }
+  ggchord_stop(caller, ": supply a named character vector or a list of panel ID groups")
+}
+
+ggchord_check_fusion_align_rows <- function(align_rows, known_ids) {
+  if (is.null(align_rows)) return(invisible(NULL))
+  unknown <- setdiff(unique(c(names(align_rows), unname(align_rows))), known_ids)
+  if (length(unknown))
+    ggchord_stop("layout_fusion_grid(align_rows): unknown panel ID(s): ",
+      paste(unknown, collapse = ", "))
+  invisible(NULL)
 }
 
 ggchord_fusion_grid_areas <- function(spec, ids, canvas, gap = spec$gap) {

@@ -37,7 +37,7 @@
   deduplication, retaining the first qualifying representative in rank order
   and the direct scan for dense groups with few survivors.
 
-## Universal plotting capabilities (G01, G02, G03, G04, G06, G10)
+## Universal plotting capabilities (G01, G02, G03, G04, G06, G08, G10)
 
 - **Continuous reference coordinate domain (`G01`)**: added `"cM"` (genetic
   linkage maps) and `"continuous"` (dimensionless continuous axes) to
@@ -73,6 +73,13 @@
   and `arc_scale = c("linear", "sqrt", "fixed")` route controls to
   `geom_link_line()` for same-sequence `coord_collinear()` arcs, and added
   `side` support to `coord_grid()` `route = "arc"`.
+- **Fusion cross-panel row alignment (`G08`)**: added `align_rows` to
+  `layout_fusion_grid()` (`c(target = "reference")` or `list(c("reference", ...))`)
+  so external Cartesian `ggplot2` panels (phylogenetic trees, heatmaps, bar
+  plots, summary tables) align their vertical row centers in measured physical
+  millimetres directly to horizontal `coord_collinear()` sequence backbones,
+  automatically matching discrete `seq_id` order and reporting explicit
+  diagnostics if row spacing or panel bounds prevent exact alignment.
 - **Signed/weighted sequence logo (`G10`)**: added `method = "weight"` to
   `geom_logo()` so precomputed signed residue matrices (such as binding energy
   `-ΔΔG`, enrichment log-odds, or deep mutational scanning effects) stack

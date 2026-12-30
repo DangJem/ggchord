@@ -7433,7 +7433,7 @@
       "example_fixtures": []
     },
     "layout_fusion_grid": {
-      "usage": "layout_fusion_grid(\n  design = NULL,\n  widths = 1,\n  heights = 1,\n  nrow = NULL,\n  ncol = NULL,\n  gap = 0\n)",
+      "usage": "layout_fusion_grid(\n  design = NULL,\n  widths = 1,\n  heights = 1,\n  nrow = NULL,\n  ncol = NULL,\n  gap = 0,\n  align_rows = NULL\n)",
       "arguments": [
         [
           "design"
@@ -7452,6 +7452,9 @@
         ],
         [
           "gap"
+        ],
+        [
+          "align_rows"
         ]
       ],
       "roles": [],
@@ -7466,7 +7469,8 @@
         "heights": "1",
         "nrow": "NULL",
         "ncol": "NULL",
-        "gap": "0"
+        "gap": "0",
+        "align_rows": "NULL"
       },
       "example_fixtures": []
     },

@@ -10,7 +10,8 @@ layout_fusion_grid(
   heights = 1,
   nrow = NULL,
   ncol = NULL,
-  gap = 0
+  gap = 0,
+  align_rows = NULL
 )
 }
 \arguments{
@@ -21,6 +22,13 @@ layout_fusion_grid(
 \item{nrow, ncol}{Optional positive integer grid dimensions.}
 
 \item{gap}{Absolute space between cells, in millimetres or as an absolute grid unit.}
+
+\item{align_rows}{Optional cross-panel row-center alignment specification for
+horizontal \code{\link[=coord_collinear]{coord_collinear()}} reference panels: either a named character
+vector \code{c(target = "reference", ...)} or a list of character vectors
+\code{list(c("reference", "target1", "target2"))}. Each target ggplot2 panel's
+vertical row centers are matched in physical millimetres to the reference
+panel's sequence backbones.}
 }
 \value{
 A Fusion layout declaration.
