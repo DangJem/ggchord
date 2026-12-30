@@ -7,6 +7,8 @@
 - Preserve distinct qualifying gapped protein matches even when an ungapped
   candidate overlaps them. The public resolver can select the complete
   insertion-containing annotation.
+  Keep the edit search budget consistent with insertion-aware identity
+  thresholds.
 - Use the native statistic geometry path for coverage tiles and other
   geometries requiring calculated bounds. The direct path retains native
   grouping and legend keys for supported geometries.

@@ -567,6 +567,13 @@ ggchord_common_gapped_extension <- function(reference, target, min_identity,
   # insertions and deletions as well as applying the existing separate
   # identity and coverage thresholds to the selected minimum-edit path.
   edits <- max(1L, floor(nr * (1 - min_identity * min_coverage) + 1e-8))
+  # Identity includes inserted columns in its denominator. A fully matched
+  # reference can therefore still meet the threshold with more insertions
+  # than the mismatch-only bound permits. A minimum-edit path costs at most
+  # nr deletions, so the extension does not need a larger budget.
+  insertion_budget <- if (min_identity > 0)
+    min(nr, floor(nr * (1 - min_identity) / min_identity + 1e-8)) else nr
+  edits <- max(edits, insertion_budget)
   windows <- .Call(c_protein_gapped_windows, reference, target, as.integer(edits))
   if (!nrow(windows)) return(data.frame())
   span <- nr + edits
