@@ -124,7 +124,7 @@ ggchord_layout_annotation_step <- function(
 
     gene_polys <- ggchord_arc_gene_polygons(geometry_genes, draw_gene_geometry,
       geneWidth, lens, seq_refs, circular, orientation, starts, ends, seqRadius,
-      gene_track_radius, arrow_head_length, short_feature)
+      gene_track_radius, arrow_head_length, short_feature, is_cont = is_cont)
 
     # Generate gene labels
     if (gene_label_show && nrow(valid_genes) > 0) {
@@ -468,7 +468,7 @@ ggchord_layout_annotation_step <- function(
 # Draw positioned intervals using the shared arc reference.
 ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWidth,
     lens, seq_refs, circular, orientation, starts, ends, seqRadius,
-    gene_track_radius, arrow_head_length, short_feature) {
+    gene_track_radius, arrow_head_length, short_feature, is_cont = FALSE) {
   gene_rows_to_draw <- if (isTRUE(draw_gene_geometry)) {
     seq_len(nrow(geometry_genes))
   } else {

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2670eef4349ce84fd99890d3e8f17f0e984d3cdbbdc428a73d7e80fec3f12572",
+  "source_sha256": "69804d4b226fd264d33653c1e6a60b881ab20a492c5533e91e8fa45fda0afeb1",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -40,7 +40,7 @@
     "geom_site_label": "bfa4330c45c205dcd8efe9b6af49268151ca75bb737ea79b05110cd86dca9008",
     "geom_cuts_label": "3218fce290a59b302727a5352a21f32dbe417f47f2dc7143f1b41e7fee9a9bac",
     "geom_labels": "f455ecffb350f797f7f439377dddc890cd69487421fd79b24b7d7c85f9d92787",
-    "geom_link_line": "4982b651bb920237349b8d5080169fe17f20829fbadaf2c82c07a024d35ce77a",
+    "geom_link_line": "5a2c992359b09c5d36ef5d677d7fc7e9f7f2f673df753ed963ae724385f34d03",
     "geom_link_ribbon": "3a5487570566a055671d04eaebca1899c2171943c9ac33697a563f0941de90e2",
     "stat_link_bundle": "911779f0b02607b6a120b4b1e1aceee565753ae568e125555e5084c74dfce906",
     "stat_link_density": "a73c7ceb7ba222f62fcf4378398073a2f1f28018c301a3123c9505833017f111",
@@ -3155,6 +3155,26 @@
         {
           "format": "字符 / NULL",
           "description": "连接或比对第二端的残基单元锚点语义。",
+          "in_prose": []
+        },
+        {
+          "format": "字符 / NULL",
+          "description": "可选图层标识（来自特征、基因、位点或轨带图层的 `id = \"...\"`），用于将第一端点（`seq_id`、`pos`）直接锚定到该层最终排版后的要素几何边界；留 `NULL` 时锚定到序列主干。",
+          "in_prose": []
+        },
+        {
+          "format": "字符 / NULL",
+          "description": "可选图层标识，用于将第二端点（`seq_id2`、`pos2`）直接锚定到指定图层的最终要素几何；留 `NULL` 时锚定到序列主干。",
+          "in_prose": []
+        },
+        {
+          "format": "字符",
+          "description": "指定 `layer` 时第一端点在目标要素上的几何锚点：`\"center\"`、`\"positive\"`、`\"negative\"`、`\"start\"` 或 `\"end\"`。",
+          "in_prose": []
+        },
+        {
+          "format": "字符 / NULL",
+          "description": "指定 `layer2` 时第二端点在目标要素上的几何锚点；默认与 `anchor` 相同。",
           "in_prose": []
         },
         {

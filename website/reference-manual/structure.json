@@ -3012,7 +3012,7 @@
       "example_fixtures": []
     },
     "geom_link_line": {
-      "usage": "geom_link_line(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  location_type2 = NULL,\n  route = \"curve\",\n  crossing = \"auto\",\n  shape = \"line\",\n  arrow = NULL,\n  coord_space = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_link_line(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  location_type = NULL,\n  location_type2 = NULL,\n  layer = NULL,\n  layer2 = NULL,\n  anchor = \"center\",\n  anchor2 = NULL,\n  route = \"curve\",\n  crossing = \"auto\",\n  shape = \"line\",\n  arrow = NULL,\n  coord_space = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3034,6 +3034,18 @@
         ],
         [
           "location_type2"
+        ],
+        [
+          "layer"
+        ],
+        [
+          "layer2"
+        ],
+        [
+          "anchor"
+        ],
+        [
+          "anchor2"
         ],
         [
           "route"
@@ -3093,7 +3105,11 @@
         "na.rm": "FALSE",
         "show.legend": "NA",
         "inherit.aes": "TRUE",
-        "id": "auto_id()"
+        "id": "auto_id()",
+        "layer": "NULL",
+        "layer2": "NULL",
+        "anchor": "\"center\"",
+        "anchor2": "NULL"
       },
       "example_fixtures": []
     },

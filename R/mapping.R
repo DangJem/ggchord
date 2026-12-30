@@ -249,6 +249,8 @@ ggchord_layer_spec <- function(layer) {
   }
   position <- p$feature_position %||% p$annotation_args$position
   depends <- c(if (is.character(p$anchor_layer)) p$anchor_layer,
+    if (is.character(p$link_anchor_layer)) p$link_anchor_layer,
+    if (is.character(p$link_anchor_layer2)) p$link_anchor_layer2,
     if (ggchord_local_position(position) && identical(position$strategy, "feature_follow")) position$settings$layer)
   list(id = layer$ggchord_layer_id, type = layer$ggchord_type %||% "native",
     mapping = ggchord_mapping_spec(mapping, roles), depends = unique(depends),

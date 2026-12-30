@@ -2939,6 +2939,26 @@
           "in_prose": []
         },
         {
+          "format": "character / NULL",
+          "description": "Optional layer ID (from `id = \"...\"` on a feature, gene, site, or track layer) whose final laid-out element geometry anchors endpoint 1 (`seq_id`, `pos`). Leave `NULL` to anchor on the sequence backbone.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Optional layer ID anchoring endpoint 2 (`seq_id2`, `pos2`). Leave `NULL` to anchor on the sequence backbone.",
+          "in_prose": []
+        },
+        {
+          "format": "character",
+          "description": "Geometric anchor point on the resolved element when `layer` is supplied: `\"center\"`, `\"positive\"`, `\"negative\"`, `\"start\"`, or `\"end\"`.",
+          "in_prose": []
+        },
+        {
+          "format": "character / NULL",
+          "description": "Geometric anchor point on the resolved element for endpoint 2 when `layer2` is supplied; defaults to `anchor`.",
+          "in_prose": []
+        },
+        {
           "format": "character(1)",
           "description": "Path routing mode: `\"curve\"` (default), `\"straight\"`, `\"shared\"` (merged trunk via `corridor_width`), `\"radial\"`, or `\"arc\"` (same-row arc inside `coord_grid()`, requires `coord_space = \"source\"` or `\"column\"`).",
           "in_prose": []

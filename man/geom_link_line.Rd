@@ -12,6 +12,10 @@ geom_link_line(
   ...,
   location_type = NULL,
   location_type2 = NULL,
+  layer = NULL,
+  layer2 = NULL,
+  anchor = "center",
+  anchor2 = NULL,
   route = "curve",
   crossing = "auto",
   shape = "line",
@@ -37,6 +41,15 @@ offsets along each endpoint's local reference normal.}
 \code{curvature} for curves, or \code{corridor_width} in mm for a shared route.}
 
 \item{location_type, location_type2}{Cell anchor conventions for the two endpoints.}
+
+\item{layer, layer2}{Optional layer IDs (from \code{id = "..."} on a feature, gene,
+site, or track layer) whose final laid-out element geometry anchors
+endpoint 1 (\code{seq_id}, \code{pos}) and/or endpoint 2 (\code{seq_id2}, \code{pos2}). Leave
+\code{NULL} to anchor directly on the sequence backbone.}
+
+\item{anchor, anchor2}{Geometric anchor point on the resolved element when
+\code{layer} or \code{layer2} is supplied: \code{"center"}, \code{"positive"}, \code{"negative"},
+\code{"start"}, or \code{"end"}. \code{anchor2} defaults to \code{anchor}.}
 
 \item{route}{Choose curved or straight routes, a shared corridor where
 supported, or \code{"arc"} for pairs within a grid row. In a grid, curved
@@ -203,4 +216,31 @@ ggchord_fusion(list(overview = overview, detail = detail)) +
         panel_path = panel_path, panel_path2 = panel_path2),
     data = match, route = "curve", colour = "#187B77", linewidth = .9
   )
+
+# Anchor endpoints to laid-out track and feature layers (layer / layer2)
+chr <- as_ggchord_seq(data.frame(seq_id = "chr1", length = 1000))
+peaks <- data.frame(seq_id = "chr1", pos = c(200, 500), score = c(14, 26))
+genes <- data.frame(
+  seq_id = "chr1", start = c(120, 660), end = c(320, 880),
+  strand = c("+", "-")
+)
+e2g <- data.frame(seq_id = "chr1", pos = 500, seq_id2 = "chr1", pos2 = 680)
+
+ggchord(chr) +
+  geom_seq() +
+  geom_track_point(
+    aes(seq_id = seq_id, pos = pos, y = score),
+    data = peaks, track = "sig", id = "peaks"
+  ) +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand),
+    data = genes, id = "genes", position = position_offset(-4)
+  ) +
+  geom_link_line(
+    aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
+    data = e2g, layer = "peaks", layer2 = "genes",
+    anchor = "center", anchor2 = "positive"
+  ) +
+  layout_track("sig", side = "positive", thickness = 8, gap = 4) +
+  coord_collinear()
 }

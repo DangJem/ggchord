@@ -282,7 +282,9 @@ ggchord_collinear_ribbons <- function(p, layout) {
   list2DF(cols)
 }
 
-ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
+ggchord_collinear_link_geometry <- function(data, params, layout, rows,
+                                            anchor_registry = NULL,
+                                            anchor_inputs = NULL) {
   ref <- layout$sequence_reference
   gaps <- process_sequence_param(params$link_gap %||% .035,
     layout$seqs, "link_gap", .035)
@@ -294,16 +296,32 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
   if (!is.numeric(gaps) || any(!is.finite(gaps))) {
     ggchord_stop("link_gap must contain finite numbers")
   }
+  has_anchor1 <- !is.null(params$link_anchor_layer)
+  has_anchor2 <- !is.null(params$link_anchor_layer2)
+  same_anchor_layer <- identical(params$link_anchor_layer, params$link_anchor_layer2)
   pieces <- lapply(rows, function(i) {
     q_id <- as.character(data$seq_id[i]); s_id <- as.character(data$seq_id2[i])
     endpoint <- function(id, pos, destination, end_role) {
+      target_layer <- if (end_role == "query") params$link_anchor_layer else params$link_anchor_layer2
+      type <- if (end_role == "query") params$route$location_type else params$route$location_type2
+      if (!is.null(target_layer)) {
+        anchor_mode <- if (end_role == "query") params$link_anchor else params$link_anchor2
+        key_col <- if (end_role == "query") "anchor_id" else "anchor_id2"
+        key_val <- if (key_col %in% names(data)) data[[key_col]][i] else NULL
+        return(ggchord_resolve_layer_anchor(
+          target_id = target_layer, sid = id, pos = pos,
+          anchor = anchor_mode %||% "center", loc_type = type,
+          anchor_key = key_val, layout = layout,
+          anchor_registry = anchor_registry, anchor_inputs = anchor_inputs,
+          offset_mm = offsets[[end_role]][[id]]
+        ))
+      }
       direction <- sign(ref$y[destination] - ref$y[id])
       gap <- unname(gaps[[id]])
       if (is.null(params$link_gap)) gap <- min(gap,
         abs(unname(ref$y[destination] - ref$y[id])) * .2)
       if (is.null(params$link_gap)) gap <- ggchord_collinear_gap_profile(
         pos, id, direction, layout$obstacles, params$link_avoid %||% "none", gap)
-      type <- if (end_role == "query") params$route$location_type else params$route$location_type2
       is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
       x <- ggchord_collinear_x(ggchord_cell_edge(pos, type %||% "center", continuous = is_cont), id, ref)
       y <- unname(ref$y[id]) + direction * gap
@@ -315,7 +333,11 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
     s <- endpoint(s_id, data$pos2[i], q_id, "subject")
     curvature <- ggchord_connection_bend(params$route)
     outside <- ggchord_outside_controls(params$route, layout$sequence_layout, c(q_id, s_id), q, s)
-    controls <- if (ref$y[q_id] == ref$y[s_id]) {
+    same_row <- ref$y[q_id] == ref$y[s_id]
+    cross_level_same_row <- same_row && (has_anchor1 || has_anchor2) &&
+      !same_anchor_layer && !isTRUE(params$route$explicit_side) &&
+      abs(q[2L] - s[2L]) > 1e-5
+    controls <- if (same_row && !cross_level_same_row) {
       arc_sign <- if (identical(params$route$side, "negative")) -1 else 1
       span <- abs(q[1L] - s[1L])
       arc_scale <- params$route$arc_scale %||% "linear"
@@ -326,7 +348,12 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
         sqrt = sqrt(span / max_span) * max_span * curvature * 0.28,
         fixed = max_span * curvature * 0.14,
         span * curvature)
-      list(q + c(0, arc_sign * rise), s + c(0, arc_sign * rise))
+      if ((has_anchor1 || has_anchor2) && abs(q[2L] - s[2L]) > 1e-5) {
+        apex_y <- if (arc_sign > 0) max(q[2L], s[2L]) + rise else min(q[2L], s[2L]) - rise
+        list(c(q[1L], apex_y), c(s[1L], apex_y))
+      } else {
+        list(q + c(0, arc_sign * rise), s + c(0, arc_sign * rise))
+      }
     } else outside %||% list(c(q[1L], q[2L] + (s[2L] - q[2L]) * curvature),
       c(s[1L], s[2L] + (q[2L] - s[2L]) * curvature))
     xy <- if (identical(params$link_type, "straight")) rbind(q, s) else

@@ -312,8 +312,10 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       link_layer <- plot$layers[[idx[1L]]]
       link_input <- ggchord_resolve_layer_input(link_layer, ggchord_layer_fallback(link_layer, chord$data))
       resolved$link <- list(input = link_input, layer = idx[1L])
-      defer_link <- has_tracks && !identical(link_layer$ggchord_params$link_avoid %||% "none", "none") &&
-        is.null(link_layer$ggchord_params$link_gap)
+      has_anchor <- !is.null(link_layer$ggchord_params$link_anchor_layer) ||
+        !is.null(link_layer$ggchord_params$link_anchor_layer2)
+      defer_link <- has_anchor || (has_tracks && !identical(link_layer$ggchord_params$link_avoid %||% "none", "none") &&
+        is.null(link_layer$ggchord_params$link_gap))
       if (!defer_link) {
         sub_layout$link_lines <- ggchord_attach_input_columns(
           ggchord_link_geometry(link_input, link_layer$ggchord_params, primary), link_input,
@@ -444,10 +446,25 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
         registry[[id]]$ribbon <- ggchord_attach_input_columns(
           updated$ribbon_polys, inputs[[id]]$ribbon,
           keep_cols = ggchord_layer_needed_input_cols(layer, inputs[[id]]$ribbon))
-      } else registry[[id]]$link <- ggchord_attach_input_columns(
-        ggchord_link_geometry(inputs[[id]]$link, params, primary), inputs[[id]]$link,
-        keep_cols = ggchord_layer_needed_input_cols(layer, inputs[[id]]$link))
+      } else if (is.null(params$link_anchor_layer) && is.null(params$link_anchor_layer2)) {
+        registry[[id]]$link <- ggchord_attach_input_columns(
+          ggchord_link_geometry(inputs[[id]]$link, params, primary), inputs[[id]]$link,
+          keep_cols = ggchord_layer_needed_input_cols(layer, inputs[[id]]$link))
+      }
     }
+  }
+  # Resolve layer-anchored point links (G05) after all feature, site, and track
+  # layers have final laid-out geometry, respecting topological group_order.
+  for (id in group_order) {
+    idx <- groups[[id]]; layer <- plot$layers[[idx[1L]]]
+    params <- layer$ggchord_params
+    if (!identical(params$type, "link")) next
+    if (is.null(params$link_anchor_layer) && is.null(params$link_anchor_layer2)) next
+    registry[[id]]$link <- ggchord_attach_input_columns(
+      ggchord_link_geometry(inputs[[id]]$link, params, primary,
+        anchor_registry = registry, anchor_inputs = inputs),
+      inputs[[id]]$link,
+      keep_cols = ggchord_layer_needed_input_cols(layer, inputs[[id]]$link))
   }
   if (isTRUE(plot$coordinates$ggchord_circular) &&
       is.function(plot$coordinates$resolve_annotation_registry) && !circular_resolved) {

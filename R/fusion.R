@@ -327,6 +327,8 @@ ggchord_fusion_link_spec <- function(layer) {
     ggchord_stop(caller, ": space applies to a link inside a coord_grid() panel")
   if (!is.null(p$grid_ribbon_space))
     ggchord_stop(caller, ": space applies to a ribbon inside a coord_grid() panel")
+  if (!is.null(p$link_anchor_layer) || !is.null(p$link_anchor_layer2))
+    ggchord_stop(caller, ": layer/layer2 element anchoring applies to panel links, not Fusion root links")
   data <- layer$ggchord_input_data
   mapping <- ggchord_apply_canonical_mapping(
     layer$ggchord_input_mapping,

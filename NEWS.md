@@ -37,8 +37,16 @@
   deduplication, retaining the first qualifying representative in rank order
   and the direct scan for dense groups with few survivors.
 
-## Universal plotting capabilities (G01, G02, G03, G04, G06, G08, G10)
+## Universal plotting capabilities (G01, G02, G03, G04, G05, G06, G08, G10)
 
+- **Layer-element geometric anchoring (`G05`)**: added `layer`, `layer2`,
+  `anchor`, and `anchor2` to `geom_link_line()` (plus optional `anchor_id` /
+  `anchor_id2` roles for disambiguating overlapping elements) so point-link
+  endpoints bind directly to the final laid-out geometry of named feature,
+  gene, site, or track layers (`"center"`, `"positive"`, `"negative"`,
+  `"start"`, or `"end"`) across both collinear and circular layouts. Layer
+  dependencies are registered in `ggchord_build_plan()` to detect unknown
+  layers, dependency cycles, missing elements, and ambiguous overlaps.
 - **Continuous reference coordinate domain (`G01`)**: added `"cM"` (genetic
   linkage maps) and `"continuous"` (dimensionless continuous axes) to
   `seq_unit`, cleanly isolated from one-based discrete `"bp"` and `"aa"`.
