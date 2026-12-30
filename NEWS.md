@@ -1,5 +1,20 @@
 # ggchord 0.49.9004 (v0.50.0-beta.4, development)
 
+## Algorithm correctness
+
+- Protect native protein-search result vectors against R garbage collection.
+  The protein scan also checks for user interrupts.
+- Preserve distinct qualifying gapped protein matches even when an ungapped
+  candidate overlaps them. The public resolver can select the complete
+  insertion-containing annotation.
+- Use the native statistic geometry path for coverage tiles and other
+  geometries requiring calculated bounds. The direct path retains native
+  grouping and legend keys for supported geometries.
+- Collect Grid guides in Fusion when layers use inherited or implicit visual
+  mappings.
+- Apply the original per-row improvement tolerance in the C11 two-label solver
+  and preserve the requested clearance in exterior contour contact checks.
+
 ## Universal plotting capabilities (G03, G04, G06)
 
 - **Quantitative track primitives (`G03`)**: unlocked `ribbon`, `rect`,

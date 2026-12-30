@@ -1472,13 +1472,20 @@ SEXP c_choose_callout_beam(SEXP s_opt_start, SEXP s_opt_count, SEXP s_angles,
     for (int ia = 0; ia < m0; ia++) {
       int a = ord0[ia];
       if (m1 == 0 || c0[a] + c1[ord1[0]] + 0.25 >= best_score) break;
+      int row_best = -1;
+      double row_score = R_PosInf;
       for (int ib = 0; ib < m1; ib++) {
         int b = ord1[ib];
         if (c0[a] + c1[b] + 0.25 >= best_score) break;
         double sc = c0[a] + c1[b] + c_callout_pair(&ctx, 0, 1, a, b);
-        if (sc + 0.25 < best_score) {
-          best0 = a; best1 = b; best_score = sc;
+        if (sc < row_score) {
+          row_best = b;
+          row_score = sc;
         }
+      }
+      /* Apply the improvement tolerance to the best candidate in the row. */
+      if (row_best >= 0 && row_score + 0.25 < best_score) {
+        best0 = a; best1 = row_best; best_score = row_score;
       }
     }
     out[0] = best0 + 1;

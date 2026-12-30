@@ -507,6 +507,7 @@ SEXP c_protein_ungapped_hits(SEXP s_ref, SEXP s_target, SEXP s_min_id, SEXP s_mi
 
   /* offset matches R's 1-based starts in (2 - nr) .. nt, shifted by -1 for 0-based C */
   for (int off = 1 - nr; off < nt; off++) {
+    if (off % 4096 == 0) R_CheckUserInterrupt();
     int rlo = off < 0 ? -off : 0;
     int rhi = nr < (nt - off) ? nr : (nt - off);
     int ov = rhi - rlo;
@@ -551,11 +552,11 @@ SEXP c_protein_ungapped_hits(SEXP s_ref, SEXP s_target, SEXP s_min_id, SEXP s_mi
   }
 
   SEXP ans = PROTECT(allocVector(VECSXP, 5));
-  SEXP s_st = allocVector(INTSXP, nh);
-  SEXP s_id = allocVector(REALSXP, nh);
-  SEXP s_cv = allocVector(REALSXP, nh);
-  SEXP s_ln = allocVector(INTSXP, nh);
-  SEXP s_rl = allocVector(INTSXP, nh);
+  SEXP s_st = PROTECT(allocVector(INTSXP, nh));
+  SEXP s_id = PROTECT(allocVector(REALSXP, nh));
+  SEXP s_cv = PROTECT(allocVector(REALSXP, nh));
+  SEXP s_ln = PROTECT(allocVector(INTSXP, nh));
+  SEXP s_rl = PROTECT(allocVector(INTSXP, nh));
   for (int i = 0; i < nh; i++) {
     INTEGER(s_st)[i] = h_start[i];
     REAL(s_id)[i] = h_id[i];
@@ -569,7 +570,7 @@ SEXP c_protein_ungapped_hits(SEXP s_ref, SEXP s_target, SEXP s_min_id, SEXP s_mi
   SET_VECTOR_ELT(ans, 3, s_ln);
   SET_VECTOR_ELT(ans, 4, s_rl);
   vmaxset(vmax);
-  UNPROTECT(1);
+  UNPROTECT(6);
   return ans;
 }
 
@@ -647,6 +648,7 @@ SEXP c_protein_gapped_windows(SEXP s_ref, SEXP s_target, SEXP s_edits) {
 
   int limit = nt - k;
   for (int t = 0; t <= limit; t++) {
+    if ((t & 4095) == 0) R_CheckUserInterrupt();
     unsigned char ch = (unsigned char)tar[t];
     int b = head[ch];
     if (b < 0) continue;
