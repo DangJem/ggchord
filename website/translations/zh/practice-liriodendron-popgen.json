@@ -1,0 +1,55 @@
+{
+  "source_sha256": "ce293c1a6db813cc8dbfbb51b683429f601b496b80d325612d0ee1925d69dca6",
+  "blocks": {
+    "0": {
+      "source_sha256": "65510d627f7f8e250dbf2ca2183ae37c068c857067263199e8f4678018c8c32d",
+      "status": "reviewed",
+      "translation": "如何在独立的定量标度上，同时展示一棵木本植物全部十九条染色体的全基因组遗传分化（$F_{\\mathrm{ST}}$）与双群体核苷酸多样性（$\\pi$）？本 **R1** 实战案例复现源自 `RIdeogram`（Artistic-2.0）的鹅掌楸（*Liriodendron chinense*）华东（`CE`）与华西（`CW`）群体遗传景观，生物学出处为 Chen 等人（*Nature Plants* 2019，DOI `10.1038/s41477-018-0323-6`）。\n"
+    },
+    "2": {
+      "source_sha256": "602dcf7530c9a73051cd762c2b17f68ef01089c5b04b49964982f6ce256a7101",
+      "status": "reviewed",
+      "translation": "## 源数据与窗口坐标 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "749ce1bc6aab9e8f3837e12692522292145bb7e93ec136f3df0c05e0c347625f",
+      "status": "reviewed",
+      "translation": "输入文件 `inst/extdata/practice/liriodendron_karyotype.tsv.gz`、`liriodendron_fst_ce_cw.tsv.gz` 与 `liriodendron_pi_ce_cw.tsv.gz` 包含全部 `19` 条染色体（总长 `1.75 Gb`）及 `1,196` 个滑动窗口（宽 `2 Mb`、步长 `1 Mb`，一基闭区间 `bp`，零越界窗口）。每个窗口锚定在其一基整数中点 `pos = (Start + End) %/% 2L`，并将 `CE` 与 `CW` 两群体整理为长表，以便在同一轨带上叠加两条曲线。\n"
+    },
+    "5": {
+      "source_sha256": "e31612129a9e1b9fce1c71642599cc7fd397c984c9e80b65c5f6e137fd98b6f2",
+      "status": "reviewed",
+      "translation": "## 独立标度的同心定量轨 {#tracks}\n"
+    },
+    "6": {
+      "source_sha256": "ada5b5871be52bfe96f01ae9f08404ee56067478e29411a01f30d945a700e321",
+      "status": "reviewed",
+      "translation": "通过 `layout_track(side = \"positive\")` 叠加两条外侧轨带：内侧青绿轨使用 `geom_track_area()` 绘制 $F_{\\mathrm{ST}}$（`0` 至 `0.16`），外侧轨带使用 `geom_track_line()` 叠加华东（`#D95F02`）与华西（`#2B6CB0`）两群体的 $\\pi$ 曲线（`0` 至 `0.0052`）。独立的 `scale_for(..., tracks = ...)` 调用分别管理两条轨带的纵轴范围与图例。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "f613df57dda0eda60e0fc872da8ef712a734e74fa16c889569559cef312d6318",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（`RIdeogram` v0.2.2 原始群体遗传滑窗表，Artistic-2.0；Chen et al., *Nature Plants* 2019）。\n"
+    },
+    "9": {
+      "source_sha256": "c767b6a587a5a935c304aacbb8c327d56f2dcb29c2b564bc70f5bede1d7cab82",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基闭区间 `bp` 染色体长度与 `2 Mb` 滑动窗口。\n"
+    },
+    "10": {
+      "source_sha256": "fdb96550510790900edfab89560958cb96612718f05f2578eed2000d8164ce14",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[弦图轨带](chord-tracks.md)、[定量轨带](tracks.md)与[标度作用域](scale-scope.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

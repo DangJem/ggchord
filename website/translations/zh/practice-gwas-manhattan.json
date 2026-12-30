@@ -1,0 +1,55 @@
+{
+  "source_sha256": "b6abd036fc2e98d7c1785040c57ee0f737c25e67b63e2da63a2714661122d96c",
+  "blocks": {
+    "0": {
+      "source_sha256": "338109a05b64e0bfb958a4e107340655c49d37a746bfb768d6871362366517e7",
+      "status": "reviewed",
+      "translation": "如何在紧凑的环形染色体图谱上同时比较多个性状的全基因组关联信号（`-log10(P)`），且不丢弃任何背景标记？本 **R1** 实战案例完整绘制 `rMVP` v1.4.6（Apache-2.0；Yin et al., *Genomics, Proteomics & Bioinformatics* 2021）随包 `pig60K` 三性状 GWAS 数据集中的全部 `44,579` 个常染色体与 X 染色体 SNP。\n"
+    },
+    "2": {
+      "source_sha256": "6de07512aa77c495e90baa366ee8114bd22993840bfdafa0ecf629e502b9c8b4",
+      "status": "reviewed",
+      "translation": "## 源数据与 SNP 坐标 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "826a7122b59d1acc83f2030be61e76867227cf5800d2c00583418cec0b627fe3",
+      "status": "reviewed",
+      "translation": "文件 `inst/extdata/practice/rmvp_pig60k.rds` 包含完整的 `pig60K` 三性状汇总表（`44,580` 个位点）。因 `pig60K` 中 `Y` 染色体仅含单个标记，脚本显式予以剔除；`1`–`18` 号及 `X` 染色体保留观测到的最大标记位置（`max(Position)`，单位 `bp`）。所有位点均计算 `-log10(P)`，并将全基因组显著峰（`P < 5e-8`）单独拆分叠加为红色高亮，背景位点不做抽样或删除。\n"
+    },
+    "5": {
+      "source_sha256": "c3f079168de0b274ab03ddaf6cdd5659162ea115fc346ca2c15a8aaf188d10c4",
+      "status": "reviewed",
+      "translation": "## 三层同心曼哈顿轨 {#tracks}\n"
+    },
+    "6": {
+      "source_sha256": "920ce5533923f34368090849ac7c15835c06b951adc7816c5c582eb4b98335c3",
+      "status": "reviewed",
+      "translation": "在 `coord_chord()` 外围通过 `layout_track(side = \"positive\")` 叠加三条同心轨（`t1`、`t2`、`t3`）。每个性状借助 `scale_for()` 独立持有各自的 `scale_y_continuous()` 与奇偶染色体交替配色，叠加的红色散点标出性状 `1`、`2` 与 `3` 中 `P < 5e-8` 的显著峰。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "b5d8051f71fd63a7ded07124aa6e1dd5f7ffa870c70f0032a716ee951c9a2f03",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（`rMVP` v1.4.6 原始 `pig60K` Apache-2.0 汇总表；Yin et al. 2021）。\n"
+    },
+    "9": {
+      "source_sha256": "b6efeaf19d07843af689aec8ac86e1c984c06bc066b6bcfc3fbd75051789b224",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基基因组 SNP `Position`（`bp`）；未对背景点下采样或修改 P 值。\n"
+    },
+    "10": {
+      "source_sha256": "fdb96550510790900edfab89560958cb96612718f05f2578eed2000d8164ce14",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[弦图轨带](chord-tracks.md)、[定量轨带](tracks.md)与[标度作用域](scale-scope.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

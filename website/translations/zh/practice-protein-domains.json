@@ -1,0 +1,55 @@
+{
+  "source_sha256": "0367f69232a6465bdd38f5338429e15145fbe631efba13c51f431d1c0a6948bf",
+  "blocks": {
+    "0": {
+      "source_sha256": "7ca059c69f1ba320e5f9b40eedeb5b6f94cd10f3b2e77aa09e35acef698004fc",
+      "status": "reviewed",
+      "translation": "如何在原生氨基酸（`aa`）坐标下直接比较不同蛋白的多结构域架构，并配套展示成员数据库的匹配显著性？本 **R1** 实战案例直接读取 `inst/extdata/` 中以 CC0-1.0 许可保存的真实 UniProt / InterPro Pfam 注释，绘制人源 **BRCA2**（`P51587`，`3,418 aa`）与 **PKA 催化亚基 alpha**（`P00517`，`351 aa`）。\n"
+    },
+    "2": {
+      "source_sha256": "c04d0ddb45b9dfa89ae18806a3d859afe37d331d77b6efd0ef8b10a4f667d856",
+      "status": "reviewed",
+      "translation": "## 原生 `aa` 坐标下的源注释 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "1f12f5e7ebcadfc2dccbddf7f12b1c154c88d95ebc15e32f88b4419ec599e0e8",
+      "status": "reviewed",
+      "translation": "`read_signature_matches()` 将 `P51587-signatures.tsv`（`13` 个 Pfam 命中：七个 `PF00634` BRC 重复单元、螺旋区、`OB1`、Tower、`OB2`、`OB3` 与 `TR2`）与 `P00517-signatures.tsv`（蛋白激酶结构域）直接读入 `seq_unit = \"aa\"` 区间表，无需转换为核苷酸坐标。各结构域的 Pfam E-value（`source_score`）转换为 `-log10(E)` 用于上方置信度轨带。\n"
+    },
+    "5": {
+      "source_sha256": "d6127d6d81cbbc0b66ca918faff53b6f224fa8e31f0ac746d2d00d1d390a345c",
+      "status": "reviewed",
+      "translation": "## 结构域区块与置信度轨 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "2989d55d6732abbb0e05b174a98f7f94319d07b902d69b29ffee2d466cef8285",
+      "status": "reviewed",
+      "translation": "在 `coord_collinear(axis = \"x\", fit = \"labels\")` 上，`geom_feature(shape = \"block\", position = position_offset(0))` 沿多肽骨架直接绘制结构域色块，配合自动避让的 `geom_feature_label()` 标注以及上方的 `geom_track_col()` `-log10(E)` 柱状轨。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "9a50f45a77939e373c4018eff9d133321c9b9dd902375bf1e73be34d2fdff26b",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（UniProt `P51587` 与 `P00517` 原始缓存 InterPro/Pfam 注释，CC0-1.0；详见 `inst/extdata/signature-sources.json`）。\n"
+    },
+    "9": {
+      "source_sha256": "b3978223844e79bddb13a34f0cf84247152c4392aeaf8590d581b4ffeb48c8d2",
+      "status": "reviewed",
+      "translation": "- **坐标域**：原生一基闭区间氨基酸（`aa`）坐标。\n"
+    },
+    "10": {
+      "source_sha256": "0ecd958be6bbcacfe084211315c22aad721b5b6c1b5c30609993707ab3f035df",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[共线性特征](collinear-features.md)、[特征形状](feature-shapes.md)与[序列生物学](sequence-biology.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

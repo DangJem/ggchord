@@ -743,6 +743,36 @@
       "source": "en/fusion-workflow.md",
       "translations": "translations/zh/fusion-workflow.json",
       "output": "zh/fusion-workflow.md"
+    },
+    {
+      "source": "en/practice-ternary-synteny.md",
+      "translations": "translations/zh/practice-ternary-synteny.json",
+      "output": "zh/practice-ternary-synteny.md"
+    },
+    {
+      "source": "en/practice-liriodendron-popgen.md",
+      "translations": "translations/zh/practice-liriodendron-popgen.json",
+      "output": "zh/practice-liriodendron-popgen.md"
+    },
+    {
+      "source": "en/practice-virophage-microsynteny.md",
+      "translations": "translations/zh/practice-virophage-microsynteny.json",
+      "output": "zh/practice-virophage-microsynteny.md"
+    },
+    {
+      "source": "en/practice-gwas-manhattan.md",
+      "translations": "translations/zh/practice-gwas-manhattan.json",
+      "output": "zh/practice-gwas-manhattan.md"
+    },
+    {
+      "source": "en/practice-ctcf-motif.md",
+      "translations": "translations/zh/practice-ctcf-motif.json",
+      "output": "zh/practice-ctcf-motif.md"
+    },
+    {
+      "source": "en/practice-protein-domains.md",
+      "translations": "translations/zh/practice-protein-domains.json",
+      "output": "zh/practice-protein-domains.md"
     }
   ],
   "structured": [

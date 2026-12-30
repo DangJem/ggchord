@@ -1,0 +1,65 @@
+{
+  "source_sha256": "a8800e19d772a3c10be065daee600972253dd65e8240ef8b83eb546061121fd3",
+  "blocks": {
+    "0": {
+      "source_sha256": "e2fc86d5de6aa480137a7a3ee9491fd3bbece9fd0bd33ba21926decbb6c0d51d",
+      "status": "reviewed",
+      "translation": "如何在无油樟（*Amborella trichopoda*）、葡萄（*Vitis vinifera*）与鹅掌楸（*Liriodendron chinense*）三个被子植物谱系之间追踪古老的全基因组三倍化事件，同时保真倒位区段方向并在直线与环形视图之间共享同一份数据？本 **R1** 实战案例复现源自 `RIdeogram`（Artistic-2.0）的三物种宏共线性比较，其生物学来源为 Chen 等人（*Nature Plants* 2019，DOI `10.1038/s41477-018-0323-6`）。\n"
+    },
+    "2": {
+      "source_sha256": "1a92284541db17a566816f5470a9b595794f1550eed18f10b803360fb3ef18b7",
+      "status": "reviewed",
+      "translation": "## 源数据与坐标契约 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "69e0db5d0109e3eba2171f92581923824a718fa3ca98deeed68c159b840ee8b8",
+      "status": "reviewed",
+      "translation": "随包文件 `inst/extdata/practice/rideogram_ternary_karyotype.tsv.gz` 与 `rideogram_ternary_synteny.tsv.gz` 原样保留了全部 138 条染色体/骨架（`100` 条无油樟骨架、`19` 条葡萄染色体、`19` 条鹅掌楸染色体）以及 `bp` 坐标下的全部 `590` 个共线块。数据整理时须完成两项关键核验：\n"
+    },
+    "4": {
+      "source_sha256": "aee3e0eee30c240e296808414da4b87955d0f213de4cb436bdf95456a36a10bf",
+      "status": "reviewed",
+      "translation": "- **核对互换的坐标列**：`RIdeogram` 的 `synteny_ternary_comparison` 表将 `Species_1` 的区间存于 `Start_2`/`End_2`，将 `Species_2` 的区间存于 `Start_1`/`End_1`；若反向映射，区间端点会超出参考染色体长度。\n"
+    },
+    "5": {
+      "source_sha256": "f6bc522820638a4f9fd5ca970ffd70a3fbf47e0cf73dbde464a40de91fbcb28f",
+      "status": "reviewed",
+      "translation": "- **保真倒位方向**：`Start > End` 的区段（查询端 `225` 条、目标端 `101` 条）按一基闭区间升序 `[start, end]` 规范化，同时将真实方向完整保留在 `strand` 与 `strand2` 中。\n"
+    },
+    "7": {
+      "source_sha256": "afd885e7b47d8c31bb80fbfc881a2eced9b1fbc33402f6bd63311bf24df45b4d",
+      "status": "reviewed",
+      "translation": "## 直线三行与环形弦图双视图 {#views}\n"
+    },
+    "8": {
+      "source_sha256": "142f8b1310372bb5dd3f4a3e5abd6a0b4e9c4ab1af99285470e47f9a79dd99e4",
+      "status": "reviewed",
+      "translation": "左图使用 `seq_groups(\"species\")` 在 `coord_collinear(axis = \"x\", align = \"center\")` 上按物种分组排列，将柔和灰色背景共线带置于底层，突出显示追踪保守祖先区段（`Amb_scf7` 对应葡萄 `6`/`8`/`13` 号染色体及鹅掌楸 `10`/`14` 号染色体）的 `11` 条红色高亮带。右图直接将同一份规范表投影到 `coord_chord()`，同时展现全部三对物种之间的共线联系。\n"
+    },
+    "10": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "11": {
+      "source_sha256": "ff81ada659c5e20e1a1803966c29d28371438b18ae579987c01238811afab4d6",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（`RIdeogram` v0.2.2 原始可重跑示例表，Artistic-2.0；生物学出处 Chen et al., *Nature Plants* 2019）。\n"
+    },
+    "12": {
+      "source_sha256": "2acdd507cfed7120038b088ff13417b846d5089e5a874bfb0fafe5ad256cb782",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基闭区间 `bp`；仅展示参与 `590` 个共线块的参考序列，并保持各自完整参考长度。\n"
+    },
+    "13": {
+      "source_sha256": "f22bc80f0b508ac8d834659216f9dd1af301ec8bef819d9fd48b693354c6f211",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[共线性图](collinear.md)、[弦图](chord.md)与 [Fusion 多视图组合](fusion.md)。\n"
+    },
+    "14": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

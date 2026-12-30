@@ -1,5 +1,5 @@
 {
-  "source_sha256": "57664208f2b797f03874def302f21a2b3f6d6b06c1751b2f506ffac039dd4edf",
+  "source_sha256": "3bc49bd8cc380b694b6328ff61010bc26dd707854a9bd051cf9946a583d6be61",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -709,523 +709,436 @@
     "chord-multi-span/caption": {
       "source_sha256": "3d449ce98fc879acd1eac715f324acaa1641a8c5a5aba4727e616f68fdff9071",
       "status": "reviewed",
-      "source_for_review": "Three alignments of different widths connecting A, B, and C, demonstrating proportional arc lengths.",
       "translation": "连接 A、B、C 三条序列的三条不同宽度比对连带，展示按长度比例分配的弧长。"
     },
     "chord-start-direction/caption": {
       "source_sha256": "d4c45639a3ce8883ba50539a5a9c4dd3e96e1c6c20c118675165d70fa368ce4a",
       "status": "reviewed",
-      "source_for_review": "Side-by-side comparison of start_angle = 0 (12 o'clock), 90 (3 o'clock), and counter-clockwise direction = -1.",
       "translation": "并排对比 start_angle = 0（12 点方向）、90（3 点方向）以及逆时针 direction = -1。"
     },
     "chord-order-flip/caption": {
       "source_sha256": "cc5417d56a3ebc090b11a0553f4b6cd78dc5c3c2698fb742daaef2e12a10b4d0",
       "status": "reviewed",
-      "source_for_review": "Reordering sequences and reversing orientation = -1 to untangle crossing ribbons.",
       "translation": "通过重排序列顺序并设置 orientation = -1 翻转链向以解开交叉连带。"
     },
     "chord-named-gaps/caption": {
       "source_sha256": "89fa1da9292700d983003ea0432918392f3e56909cff0e61fccac2a6cd189a2e",
       "status": "reviewed",
-      "source_for_review": "Uniform angular gaps versus per-gap named spacing between adjacent sequence pairs.",
       "translation": "均匀角距与按相邻序列对命名的定制间隙对比。"
     },
     "chord-length-mode/caption": {
       "source_sha256": "765950861cda14b1e12738dba46a52cc6b2b0d91e470ceaa9345a396dc3b5350",
       "status": "reviewed",
-      "source_for_review": "Proportional arc scaling versus equal arc lengths on sequences spanning a 10:1 length ratio.",
       "translation": "长度比 10:1 的序列上，按真实比例缩放弧长与等弧长模式对比。"
     },
     "chord-radius-named/caption": {
       "source_sha256": "f14e48a0439c11e75ef67b859e65af06ae9c77b8ae14c6f3c3be9e56fbf4836e",
       "status": "reviewed",
-      "source_for_review": "Uniform ring radius versus per-sequence named radius pulling one focal sequence outward or inward.",
       "translation": "统一圆环半径与按 seq_id 逐序列调整焦点半径对比。"
     },
     "chord-curvature-spectrum/caption": {
       "source_sha256": "d0af3a84af9109bd2e521b675eb3d64937039bb5cbaf1f3bb26f7dc4cf018b4a",
       "status": "reviewed",
-      "source_for_review": "Visual progression from concave curvature = -0.7 through flat 0 to convex 1.0.",
       "translation": "曲率从内凹 curvature = -0.7、平直 0 到外凸 1.0 的连续演变。"
     },
     "chord-mixed-geometry/caption": {
       "source_sha256": "bb73cde793cd9576ef561cce2cf8f02d88972a2084c05964d9f3dc92b47da5d7",
       "status": "reviewed",
-      "source_for_review": "Mixed per-sequence radius and signed curvature opening interior space for crossing ribbons.",
       "translation": "逐序列混合半径与带符号曲率，为圆内交叉连带留出呼吸空间。"
     },
     "chord-focal-thickness/caption": {
       "source_sha256": "5981e11b905044f54cac118f816a20f6578d2d71aca3b704862e99aa9af22997",
       "status": "reviewed",
-      "source_for_review": "Visual hierarchy emphasizing a focal genome with a wider band backbone and thinner partners.",
       "translation": "用更宽的实心带状骨架突出焦点基因组，搭配较细的伙伴序列。"
     },
     "chord-backbone-shapes/caption": {
       "source_sha256": "82658c08bbf2fb5584ac2ebd23ed5c48451641a052ba932154c4ce9627772a61",
       "status": "reviewed",
-      "source_for_review": "Four backbone geometries: single line, filled band, double rail, and arrow with repeated direction markers.",
       "translation": "四种骨架形态对比：单线、实心带、双线轨以及带均匀方向标记的箭头。"
     },
     "chord-axis-sides/caption": {
       "source_sha256": "2d6412c56c746d7d4cd75690af290c01405d176a2702dd237e910b1272b5cdcd",
       "status": "reviewed",
-      "source_for_review": "Coordinate rulers placed outside (positive), inside (negative), or hidden via guide = \"none\".",
       "translation": "坐标标尺置于外侧（positive）、内侧（negative）或通过 guide = \"none\" 隐藏。"
     },
     "chord-axis-orientation/caption": {
       "source_sha256": "f67cea40b30de299c3c9e8e0fed273a44754c7acbc13eb65d4dbe1ca20cf5244",
       "status": "reviewed",
-      "source_for_review": "Tick text oriented horizontally, tangentially (parallel), or radially (perpendicular) with comma formatting.",
       "translation": "带千分位格式的刻度文字水平、切线平行（parallel）与径向垂直（perpendicular）方向对比。"
     },
     "chord-axis-subset/caption": {
       "source_sha256": "6ba877e9ebe68c60704f5ddbfc05b490cd32cb9eeb95c1c6f4bc9713d80e30fe",
       "status": "reviewed",
-      "source_for_review": "Showing a styled local coordinate axis exclusively on the focal sequence.",
       "translation": "仅在焦点序列上显示并单独定制样式的局部坐标轴。"
     },
     "chord-window-crop/caption": {
       "source_sha256": "c68446455d49bdf10214bb896b18ed47ca0d938fe5a700f4f1619c014d3d47b7",
       "status": "reviewed",
-      "source_for_review": "Full reference lengths versus a cropped focus window preserving original source coordinates and adding break marks.",
       "translation": "完整参考全长与保留原始源坐标并标注断口的焦点显示窗口对比。"
     },
     "chord-break-shapes/caption": {
       "source_sha256": "33fa8152dc87a0dc2db0cdde07ce1b3f0e40031203420661e4a24dc798dc9ae9",
       "status": "reviewed",
-      "source_for_review": "Three break mark styles (slash, double_slash, zigzag) placed automatically at genuine omitted window junctions.",
       "translation": "自动出现在真实省略接缝处的三种断口样式：slash、double_slash 与 zigzag。"
     },
     "chord-repeated-instances/caption": {
       "source_sha256": "d7e11e44c3b16ad326465bfd5dd9966b1315afd2ee15527825582bdbdbeaa12a",
       "status": "reviewed",
-      "source_for_review": "Two displayed copies of reference A resolved unambiguously through instance_id and instance_id2.",
       "translation": "通过 instance_id 与 instance_id2 无歧义区分参考序列 A 的两份展示副本。"
     },
     "chord-real-locus-window/caption": {
       "source_sha256": "0d32d5741a8f1558e709323515a5af101af76fbd7337872f4ee7f9fc4ef0f990",
       "status": "reviewed",
-      "source_for_review": "Windowed comparison of homologous loci between real bacteriophages MT108731.1 and MT118296.1.",
       "translation": "真实噬菌体基因组 MT108731.1 与 MT118296.1 同源热区的显示窗口比较图。"
     },
     "chord-ribbon-inversion/caption": {
       "source_sha256": "98631bc86414fc920a00a25df60f5ffc3470500df01d08ae8bcbca83946a94fc",
       "status": "reviewed",
-      "source_for_review": "Ascending coordinates producing a flat forward ribbon (left) versus a twisted reverse-strand inversion (right).",
       "translation": "升序端点绘制正向平带（左）与反链倒位扭转连带（右）对比。"
     },
     "chord-ribbon-routes/caption": {
       "source_sha256": "8ab11141e340a2706b24d3b5e89ba787dbc19f778f93fac4bb21de563f76131c",
       "status": "reviewed",
-      "source_for_review": "Three ribbon routing modes: curve, straight, and shared.",
       "translation": "三种连带走线路径对比：curve、straight 与 shared。"
     },
     "chord-ribbon-avoid/caption": {
       "source_sha256": "996339fda1dbd4a16aa76d26aa67b56fd89731f86ff34d803552f85642fba379",
       "status": "reviewed",
-      "source_for_review": "Tight zero-gap ribbons compared with smooth avoidance and radial endpoint insets.",
       "translation": "紧贴零间距连带与平滑避让加径向端点内退效果对比。"
     },
     "chord-ribbon-gradient-tips/caption": {
       "source_sha256": "d81210de34933d63fcf329896148beaec7cbaa5370cee5a3250451be5f9bdfd1",
       "status": "reviewed",
-      "source_for_review": "Endpoint colour gradients using fill_mode = \"endpoint\" with directional chevron tips.",
       "translation": "使用 fill_mode = \"endpoint\" 的双端渐变色带及方向箭头尖端。"
     },
     "chord-point-links/caption": {
       "source_sha256": "9e9ed97432db94ab1e2ee361e46baff502a326855d7237c2a2eda976123d247c",
       "status": "reviewed",
-      "source_for_review": "Single-base paired positions connected with geom_link_line() and directional arrows.",
       "translation": "使用 geom_link_line() 与方向箭头连接的单碱基配对位点。"
     },
     "chord-lane-strategies/caption": {
       "source_sha256": "f144760b066d02db2e8d1d331e41eed334fd1dc83703a4bbb5a3a67a8805db27",
       "status": "reviewed",
-      "source_for_review": "Automatic compact lane packing compared against category-grouped lanes.",
       "translation": "自动紧密分道与按功能分类分组分道对比。"
     },
     "chord-regions-sites/caption": {
       "source_sha256": "c1e287ae122460e777f7a7d80f1135a35a07837bca81e233cad8659062816227",
       "status": "reviewed",
-      "source_for_review": "Translucent seq_region background highlights paired with radially spread point sites.",
       "translation": "半透明 seq_region 背景高亮带与径向散开的拥挤点位标记。"
     },
     "chord-custom-shapes/caption": {
       "source_sha256": "7dbf96326599b8574cd21c39b24ccd482ec1d3d2b0c0dbbe9679a128ad5ccea6",
       "status": "reviewed",
-      "source_for_review": "Two-tone curved gene arrows defined with shape_spec().",
       "translation": "用 shape_spec() 定制的双色弯曲基因箭头。"
     },
     "chord-seq-label-orient/caption": {
       "source_sha256": "d5fc431c97e72f4f15bd8a655788ae0cbbff4e673f3b7b6c924bbe34fe49382d",
       "status": "reviewed",
-      "source_for_review": "Sequence label orientations: tangent, normal, and horizontal around identical arcs.",
       "translation": "相同圆弧上的三种序列名排布方向：tangent、normal 与 horizontal。"
     },
     "chord-label-subset/caption": {
       "source_sha256": "429b51752f664373782a51a5d48c47f9cfb45adc053ed2a45013294d618b03a3",
       "status": "reviewed",
-      "source_for_review": "Labeling a curated gene subset via feature_id while keeping unlabelled CDS arrows intact.",
       "translation": "通过 feature_id 仅标注精选基因子集，同时完整保留其余编码箭头。"
     },
     "chord-label-repel-elbow/caption": {
       "source_sha256": "f30c9d70dbd793912f60291f1f7e6ad33e2c583a9563967da307927467cb427e",
       "status": "reviewed",
-      "source_for_review": "Overlapping fixed offsets versus clean elbow-leader repulsion with text wrapping.",
       "translation": "固定偏移重叠撞字与带自动换行的肘形引线避让对比。"
     },
     "chord-label-auto-linetype/caption": {
       "source_sha256": "db78baf668cef32da44982e83445f5e32d4a27acebc03390580b22155eca92b8",
       "status": "reviewed",
-      "source_for_review": "Real phage CDS callouts with elbow leaders and automatic dashed crossing segments.",
       "translation": "真实噬菌体 CDS 的肘形引线标签及跨骨架自动虚线切换效果。"
     },
     "chord-track-area-line/caption": {
       "source_sha256": "a51ae4fdaa84696f5cba443d2fa36ce2d02a28f3a3cf9646ec586d38e22af46d",
       "status": "reviewed",
-      "source_for_review": "Area and line geometries sharing one outer quantitative track and local Y axis.",
       "translation": "面积与折线几何共享同一外圈定量轨带与局部 Y 轴。"
     },
     "chord-track-bar-tile/caption": {
       "source_sha256": "25abc8d0a2d81936fc9b2a467a8092e39c1109330bda037e5409b63c48687e38",
       "status": "reviewed",
-      "source_for_review": "Outer GC% bar track around a 50% baseline paired with an inner categorical tile ring.",
       "translation": "围绕 50% 基线的外圈 GC% 柱形轨与内圈离散分类热图色环。"
     },
     "chord-track-coverage/caption": {
       "source_sha256": "d31bc0ff5ce7c84ab0e4f723f51fd2cdd37a5e942bca10b5f9e3749f7cf2909a",
       "status": "reviewed",
-      "source_for_review": "Binned mean interval depth computed directly from raw intervals by stat_coverage().",
       "translation": "由 stat_coverage() 从原始区间直接计算的分箱平均重叠深度。"
     },
     "chord-real-multitrack/caption": {
       "source_sha256": "a7b4a945e1c25e4e387fa83f8b9e2f0230ec050e419eb470a483b8d93b3853cf",
       "status": "reviewed",
-      "source_for_review": "Three real phage genomes combining homology ribbons with an outer 5,000 bp CDS coverage ring.",
       "translation": "三条真实噬菌体基因组融合同源连带与外圈 5,000 bp CDS 覆盖度环。"
     },
     "chord-scoped-scales/caption": {
       "source_sha256": "8bf90ab34148dedf85e2119fcef4334fdecbb7cfc3aa755b4ad216560eda3fb8",
       "status": "reviewed",
-      "source_for_review": "Continuous ribbon identity fill, discrete gene strand fill, and track Y scale isolated via scale_for().",
       "translation": "通过 scale_for() 彻底隔离连续一致性填色、离散链向填色与轨带 Y 标度。"
     },
     "chord-identity-guides/caption": {
       "source_sha256": "9b1b6525a6dff79b3a6d4d06ddfc5f6b0aa29688be85cd501271ba6c5acb79c1",
       "status": "reviewed",
-      "source_for_review": "Stepped (binned = TRUE) versus continuous (binned = FALSE) identity_pct colourbars.",
       "translation": "阶梯式（binned = TRUE）与连续式（binned = FALSE）identity_pct 色条对比。"
     },
     "chord-legend-clean/caption": {
       "source_sha256": "8be49654981f4e484dc59bf00878172ecb0e942a630ae6838c145b22ccb5e4cf",
       "status": "reviewed",
-      "source_for_review": "Removing duplicate ribbon keys from the Sequence colour legend with a named show.legend vector.",
       "translation": "用命名逻辑向量 show.legend 清除 Sequence 图例中的重复连带图符。"
     },
     "chord-themes-compare/caption": {
       "source_sha256": "80604412fd46f5b7b211164535207a2bcfcc1cc6f101636686d5cdb1ae6c8de5",
       "status": "reviewed",
-      "source_for_review": "Side-by-side comparison of theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark().",
       "translation": "并排对比 theme_ggchord_minimal()、theme_ggchord_publication() 与 theme_ggchord_dark()。"
     },
     "chord-auto-order-compare/caption": {
       "source_sha256": "dc71309e12fbae2cf607640d5c203e3e97344cd3d093d67ac615200d480cecb6",
       "status": "reviewed",
-      "source_for_review": "Scrambled four-phage layout compared with crossings reduced automatically by suggest_sequence_layout().",
       "translation": "打乱布局与 suggest_sequence_layout() 自动减交叉后的四噬菌体弦图对比。"
     },
     "chord-filter-dedup/caption": {
       "source_sha256": "df0713e307b2981e34519c94e608b27997ffe1b366d632ae512cf2da9729b3d1",
       "status": "reviewed",
-      "source_for_review": "Explicit link filtering and deduplication comparing raw and retained hit counts.",
       "translation": "显式筛选与去重前后的比对条数直观对比。"
     },
     "chord-groups-brackets/caption": {
       "source_sha256": "0c2a7b373f3d3e1a1c175ee1e573c5ad8720f7141a6f848fadc529547d4e2981",
       "status": "reviewed",
-      "source_for_review": "Clade grouping via seq_groups(), wider group_gap, and bracketed outer group labels.",
       "translation": "使用 seq_groups()、更宽的 group_gap 与外围弧形括号标示进化支系。"
     },
     "chord-from-files/caption": {
       "source_sha256": "d1c309a1824eb66d3296d2959ee6cebac1de0544e97e1c2cb81a6846cbf765ce",
       "status": "reviewed",
-      "source_for_review": "Chord diagram constructed directly from bundled GFF3 and BLAST files.",
       "translation": "直接从随包 GFF3 与 BLAST 文件读取并构建的弦图。"
     },
     "chord-protein-aa/caption": {
       "source_sha256": "53a9aebc8fa8679b51d9d2df26ef52c3e826d60dd3245a6653e83eba789fd36c",
       "status": "reviewed",
-      "source_for_review": "Native protein chord diagram using amino-acid residue coordinates (seq_unit = \"aa\").",
       "translation": "使用氨基酸残基坐标（seq_unit = \"aa\"）的原生蛋白质弦图。"
     },
     "chord-facets/caption": {
       "source_sha256": "606c4cee72449b97c18c1fe67407f1c347b92faea0a0440ddcccfa7954403f42",
       "status": "reviewed",
-      "source_for_review": "Alignments faceted into high-identity (>= 90%) and lower-identity (< 90%) panels.",
       "translation": "按高一致性（>= 90%）与较低一致性（< 90%）分面展示的比对弦图。"
     },
     "chord-diagnose-query/caption": {
       "source_sha256": "addbab655e1f77d78b72eae484eb01c1085b8dbe3034ebe7f25862f4497df7d8",
       "status": "reviewed",
-      "source_for_review": "Measured layout diagnostic summary and exact coordinate lookup output for A 30 bp and B 40 bp.",
       "translation": "实测物理布局诊断摘要以及 A 30 bp 与 B 40 bp 的精确坐标反查输出。"
     },
     "collinear-multi-span/caption": {
       "source_sha256": "708938c95dff0a09564a13749309d6076ea5ee4572ba2c7c8bb88dfd78d15f24",
       "status": "reviewed",
-      "source_for_review": "Three unequal alignments across three parallel rows (A, B, and C).",
       "translation": "三条平行行（A、B、C）之间的三条不等宽同源比对连带。"
     },
     "collinear-order-flip/caption": {
       "source_sha256": "857164b6d941f06e9531963b974a43f0e07d4e40a257e4ec02957185a2e177a6",
       "status": "reviewed",
-      "source_for_review": "Original row order compared against flipping middle row B (orientation = -1) to untangle crossings.",
       "translation": "原始行序与翻转中间行 B（orientation = -1）以解开交叉连带的对比。"
     },
     "collinear-named-gaps/caption": {
       "source_sha256": "d98fb1cfe95fc5d8a8fcce7094539bd6c9756d22a33767376aaae8dd993f53c1",
       "status": "reviewed",
-      "source_for_review": "Uniform physical mm row gaps versus per-row named spacing.",
       "translation": "均匀物理毫米行距与逐行命名间距对比。"
     },
     "collinear-length-mode/caption": {
       "source_sha256": "4826de471cf4aba4254979acb801faf6d69bd1d95971f1fc0e955df0e9b8f56e",
       "status": "reviewed",
-      "source_for_review": "Proportional row widths versus equal row widths on a 4:1 length ratio.",
       "translation": "长度比 4:1 的序列上，按真实比例行宽与等宽行模式对比。"
     },
     "collinear-align-modes/caption": {
       "source_sha256": "5499097232d46f421008d3f125a0d5b562ded41405fd1822bc9fd7e808e41219",
       "status": "reviewed",
-      "source_for_review": "Side-by-side comparison of align = \"start\", \"center\", and \"end\".",
       "translation": "并排对比 align = \"start\"、\"center\" 与 \"end\"。"
     },
     "collinear-shared-ruler/caption": {
       "source_sha256": "7c2edd5addf79e4040d24a1e343acfd0e4342e9a9d8d1acd14e199a82e1ca20a",
       "status": "reviewed",
-      "source_for_review": "Single shared coordinate ruler (placement = \"shared\") paired with a 200 bp physical scalebar.",
       "translation": "单一共享坐标标尺（placement = \"shared\"）配合 200 bp 物理比例尺。"
     },
     "collinear-end-annotations/caption": {
       "source_sha256": "080c360994370ba58fc97a0871477ea58f972a604cfef1519937c735cbbe0bf1",
       "status": "reviewed",
-      "source_for_review": "Terminal end-caps and automatic 5'/3' polarity labels tracking row orientation.",
       "translation": "末端封口线与随行方向自动翻转的 5'/3' 极性标签。"
     },
     "collinear-window-crop/caption": {
       "source_sha256": "e6e9c9716018fb37c70d89d92393d2beb7f18088aabcb57f4d48529e9d716956",
       "status": "reviewed",
-      "source_for_review": "Full reference lengths versus a cropped window preserving original coordinates with double-slash breaks.",
       "translation": "完整参考全长与保留原始坐标并标注双斜线断口的显示窗口对比。"
     },
     "collinear-segment-gap/caption": {
       "source_sha256": "3544cca72674187926f6a16ebb0110a240163e1ba9ba3be02e2e341b020e7d9a",
       "status": "reviewed",
-      "source_for_review": "Two non-contiguous windows of sequence A sharing one row via row_id and segment_gap with zigzag breaks.",
       "translation": "序列 A 的两个不连续窗口通过 row_id 与 segment_gap 共享同一行并标注锯齿断口。"
     },
     "collinear-repeated-instances/caption": {
       "source_sha256": "cced355f2046ada21e5ce443bb045a41dd598a3b70ee6497bc4c1354c04f995f",
       "status": "reviewed",
-      "source_for_review": "Forward and reversed display copies of reference A resolved through instance_id and instance_id2.",
       "translation": "通过 instance_id 与 instance_id2 无歧义区分参考 A 的正反两份副本。"
     },
     "collinear-real-locus-window/caption": {
       "source_sha256": "0d32d5741a8f1558e709323515a5af101af76fbd7337872f4ee7f9fc4ef0f990",
       "status": "reviewed",
-      "source_for_review": "Windowed comparison of homologous loci between real bacteriophages MT108731.1 and MT118296.1.",
       "translation": "真实噬菌体基因组 MT108731.1 与 MT118296.1 同源热区的显示窗口比较图。"
     },
     "collinear-pair-order/caption": {
       "source_sha256": "d548911e3e74dfb34a99a012222309f6124e62c4e84def4de5e48b1fc711c9cc",
       "status": "reviewed",
-      "source_for_review": "Swapping top and bottom duplex strands via layout_pair(order = ...).",
       "translation": "使用 layout_pair(order = ...) 交换双链上下显示顺序。"
     },
     "collinear-pair-features/caption": {
       "source_sha256": "f0db3fd9fcd50fd7ce01f7cf5962c69ae8db0c6e0d53029064c7febe5ea417e8",
       "status": "reviewed",
-      "source_for_review": "Forward and reverse PCR primers explicitly assigned to duplex strands via pair_member.",
       "translation": "通过 pair_member 显式挂载到双链不同成员的正反向 PCR 引物。"
     },
     "collinear-pair-mismatch/caption": {
       "source_sha256": "30c819f0cddb7e909f887e5b58ad821262b887f9a1c29e1c7e91a692fcfad9c9",
       "status": "reviewed",
-      "source_for_review": "Explicit mismatched DNA duplex with a flagged G:A mismatch site at position 6.",
       "translation": "实测错配 DNA 双链并在第 6 位标出 G:A 错配位点。"
     },
     "collinear-ribbon-inversion/caption": {
       "source_sha256": "754e889039b62eb44160c073005564b56c5146b1d02f8b1ac535f7469b38b73c",
       "status": "reviewed",
-      "source_for_review": "Flat forward ribbon (left) versus twisted reverse-strand inversion (right) with ascending coordinates.",
       "translation": "升序端点绘制正向平带（左）与反链倒位扭转连带（右）对比。"
     },
     "collinear-ribbon-routes/caption": {
       "source_sha256": "3d46561e49d36faf2172542642594fa7341d20d93a751d5b4f355a584a786cdf",
       "status": "reviewed",
-      "source_for_review": "Three linear ribbon routing modes: curve, straight, and shared.",
       "translation": "三种线性连带路径对比：curve、straight 与 shared。"
     },
     "collinear-cross-row/caption": {
       "source_sha256": "e5f4a14f368a38df5c993dc116941e725056df825e7d24618aa139130f057186",
       "status": "reviewed",
-      "source_for_review": "Solid adjacent-row ribbons paired with a dashed cross-row curved match spanning Row2.",
       "translation": "实线相邻行连带与跨越中间行 Row2 的虚线外弧连带组合。"
     },
     "collinear-ribbon-gradient-tips/caption": {
       "source_sha256": "81eb621acf1502925ef6fa632404427d093020de632fbd2c5d70da8c97be133c",
       "status": "reviewed",
-      "source_for_review": "Dual-endpoint colour gradients (fill_mode = \"endpoint\") with directional chevron tips.",
       "translation": "使用 fill_mode = \"endpoint\" 的双端渐变色带及方向箭头尖端。"
     },
     "collinear-point-links/caption": {
       "source_sha256": "9e9ed97432db94ab1e2ee361e46baff502a326855d7237c2a2eda976123d247c",
       "status": "reviewed",
-      "source_for_review": "Single-base paired positions connected with geom_link_line() and directional arrows.",
       "translation": "使用 geom_link_line() 与方向箭头连接的单碱基配对位点。"
     },
     "collinear-lane-transcripts/caption": {
       "source_sha256": "69c5eb6fa5f88f0d1074f519ef24d5f2957ac4a5c6d3af98b23a1af9bc8e16fe",
       "status": "reviewed",
-      "source_for_review": "Alternative transcript isoforms locked on separate horizontal lanes via position_lanes_transcript().",
       "translation": "通过 position_lanes_transcript() 将不同转录本异构体锁定在独立水平轨道。"
     },
     "collinear-lane-frames/caption": {
       "source_sha256": "2918e78330a5e7bef6cd141bade0ac6099e6c2622ca4cfb4f4b5905db2411252",
       "status": "reviewed",
-      "source_for_review": "Six reading frames separated deterministically with position_lanes_frame().",
       "translation": "通过 position_lanes_frame() 确定性分离六个阅读框。"
     },
     "collinear-follow-domains/caption": {
       "source_sha256": "3f617b576e59e8c77e3aba9cb7484a7b3cc2e6530d3373bbd180b61ab60c5022",
       "status": "reviewed",
-      "source_for_review": "Nested protein domains riding directly on solved parent gene arrows via position_follow().",
       "translation": "通过 position_follow() 紧贴母基因箭头移动的嵌套蛋白结构域。"
     },
     "collinear-primers-regions-sites/caption": {
       "source_sha256": "f417b6cc02199e9754758074e1c86e5221536de7cc744633b9e96d6946f83c46",
       "status": "reviewed",
-      "source_for_review": "Combined translucent region highlight, directional primers, and spread SNP site markers.",
       "translation": "半透明背景区段高亮、正反向引物与径向散开 SNP 位点协同叠加。"
     },
     "collinear-seq-label-anchors/caption": {
       "source_sha256": "126698d8ec9cf74329a0a9e790fbaa44578b3eb19d32ba4d1717edd84b1eda33",
       "status": "reviewed",
-      "source_for_review": "Row labels anchored at \"start\", \"center\", and \"end\".",
       "translation": "分别锚定在 \"start\"、\"center\" 与 \"end\" 的行名标签。"
     },
     "collinear-label-subset/caption": {
       "source_sha256": "4e59266a48c396cc9969e639cdaf08a2ca701df6225d2d583b46f1f6ee25b58a",
       "status": "reviewed",
-      "source_for_review": "Curated gene label subset bound via feature_id while preserving unlabelled CDS arrows.",
       "translation": "通过 feature_id 仅标注精选基因子集，同时完整保留其余 CDS 箭头。"
     },
     "collinear-label-repel-elbow/caption": {
       "source_sha256": "ac49467b705a468e458643cefbb07a056db4ce8136c0cd3ccfc33225a63d0397",
       "status": "reviewed",
-      "source_for_review": "Colliding fixed offsets compared against orthogonal elbow-leader repulsion with text wrapping.",
       "translation": "固定偏移重叠撞字与带折行的直角肘形引线避让对比。"
     },
     "collinear-label-auto-linetype/caption": {
       "source_sha256": "db78baf668cef32da44982e83445f5e32d4a27acebc03390580b22155eca92b8",
       "status": "reviewed",
-      "source_for_review": "Real phage CDS callouts with elbow leaders and automatic dashed crossing segments.",
       "translation": "真实噬菌体 CDS 的肘形引线标签及跨骨架自动虚线切换效果。"
     },
     "collinear-track-area-line/caption": {
       "source_sha256": "aef1250d19684a0b1b4bfad373d2f94867a068f220e273ecaf59032837761515",
       "status": "reviewed",
-      "source_for_review": "Area and line geometries sharing one quantitative linear track and local Y axis.",
       "translation": "面积与折线几何共享同一线性定量轨带与局部 Y 轴。"
     },
     "collinear-track-bar-tile/caption": {
       "source_sha256": "325e328ba9d7e48059e6ebb7e48ec273e4b453b379ebf8b5ed398973db0721d0",
       "status": "reviewed",
-      "source_for_review": "Upper GC% baseline bars (50% midpoint) paired with a lower discrete categorical tile strip.",
       "translation": "围绕 50% 基线的上方 GC% 柱形轨与下方离散分类热图色带。"
     },
     "collinear-track-coverage/caption": {
       "source_sha256": "e69ce0743686dead257510413ad79bb68f718e0c492a39fc1bb6e4eae06d0d77",
       "status": "reviewed",
-      "source_for_review": "Binned mean interval depth computed directly from raw spans by stat_coverage().",
       "translation": "由 stat_coverage() 从原始区间直接计算的分箱平均重叠深度。"
     },
     "collinear-real-multitrack/caption": {
       "source_sha256": "3aae600c42a67e8bfc5b92e981ba2a89b8b9dba7f207bd81504f07d028faba93",
       "status": "reviewed",
-      "source_for_review": "Three real phage genomes combining homology ribbons with a 5,000 bp CDS coverage track.",
       "translation": "三条真实噬菌体基因组结合同源连带与 5,000 bp CDS 覆盖度曲线。"
     },
     "collinear-scoped-scales/caption": {
       "source_sha256": "6ce6ee7858c55579866179f34976862ee498de60322f7840a7f60436a1abb3c6",
       "status": "reviewed",
-      "source_for_review": "Continuous ribbon identity fill, discrete gene strand fill, and track Y axis isolated via scale_for().",
       "translation": "通过 scale_for() 彻底隔离连续一致性填色、离散链向填色与轨带 Y 轴。"
     },
     "collinear-identity-guides/caption": {
       "source_sha256": "a6e5ed0590010acc5e47847a050d3539df19a8bcaff99bcc0c2490b39706c950",
       "status": "reviewed",
-      "source_for_review": "Stepped (binned = TRUE) versus smooth continuous (binned = FALSE) identity_pct colourbars.",
       "translation": "阶梯式（binned = TRUE）与连续式（binned = FALSE）identity_pct 色条对比。"
     },
     "collinear-legend-clean/caption": {
       "source_sha256": "668dbc8ee5c3a20eabc1ab9e7286e2813e4e99bb72327af35a2eaf5f41e26dab",
       "status": "reviewed",
-      "source_for_review": "Removing duplicate ribbon keys from the Sequence legend via a named show.legend vector.",
       "translation": "用命名逻辑向量 show.legend 清除 Sequence 图例中的重复连带图符。"
     },
     "collinear-themes-compare/caption": {
       "source_sha256": "80604412fd46f5b7b211164535207a2bcfcc1cc6f101636686d5cdb1ae6c8de5",
       "status": "reviewed",
-      "source_for_review": "Side-by-side comparison of theme_ggchord_minimal(), theme_ggchord_publication(), and theme_ggchord_dark().",
       "translation": "并排对比 theme_ggchord_minimal()、theme_ggchord_publication() 与 theme_ggchord_dark()。"
     },
     "collinear-auto-order-compare/caption": {
       "source_sha256": "ce62d5b8e55442ebb72b4a62832900898091af376ebfeca3c7035a79b325daca",
       "status": "reviewed",
-      "source_for_review": "Scrambled four-phage rows compared against crossings reduced by suggest_sequence_layout().",
       "translation": "打乱四噬菌体行序与 suggest_sequence_layout() 自动减交叉后的对比。"
     },
     "collinear-filter-dedup/caption": {
       "source_sha256": "281fd6dacef6440c8ab40e9e9de3cd4d0ae093e00df3c1f892bfd4c22d5e638a",
       "status": "reviewed",
-      "source_for_review": "Explicit link filtering and deduplication displaying raw versus retained counts.",
       "translation": "显式筛选与去重前后比对条数的直观对比。"
     },
     "collinear-bundle-density/caption": {
       "source_sha256": "f24f6af2c269faf3e6543a90016a7189527e6b64eab093a8d507c7d58d2b3c03",
       "status": "reviewed",
-      "source_for_review": "Four-phage alignment density and bundled collinear corridors computed from raw hits.",
       "translation": "直接从原始命中计算的四噬菌体匹配密度与汇总共线走廊。"
     },
     "collinear-groups-brackets/caption": {
       "source_sha256": "7811a2ed0cf63992b0c29c4100d8b6c5260f8a1e1eda26a3f7926f50ae8025e3",
       "status": "reviewed",
-      "source_for_review": "Clade grouping via seq_groups() arranging members side by side per row with right-hand bracket labels.",
       "translation": "使用 seq_groups() 将同支系成员同行并列并加右侧括号标签。"
     },
     "collinear-from-files/caption": {
       "source_sha256": "043db1d5fa63194a153406601bd399defafb27d735fce4f5aec208711df6c6c6",
       "status": "reviewed",
-      "source_for_review": "Linear synteny plot constructed directly from bundled GFF3 and BLAST files.",
       "translation": "直接从随包 GFF3 与 BLAST 文件构建的线性共线性图。"
     },
     "collinear-protein-aa/caption": {
       "source_sha256": "f3aa02a755dd206b6c6d65ffc8691c8ad1d0b64db76abcc9ef6535d8a7a34b96",
       "status": "reviewed",
-      "source_for_review": "Native protein domain synteny using amino-acid residue coordinates (seq_unit = \"aa\").",
       "translation": "使用氨基酸残基坐标（seq_unit = \"aa\"）的原生蛋白质结构域共线性图。"
     },
     "collinear-facets/caption": {
       "source_sha256": "606c4cee72449b97c18c1fe67407f1c347b92faea0a0440ddcccfa7954403f42",
       "status": "reviewed",
-      "source_for_review": "Alignments faceted into high-identity (>= 90%) and lower-identity (< 90%) panels.",
       "translation": "按高一致性（>= 90%）与较低一致性（< 90%）分面展示的比对图。"
     },
     "collinear-diagnose-query/caption": {
       "source_sha256": "7af413ea2ee9a9e7329601f40e9cd285b7a3b5f3a9a295efbdf9dadaf23e56c9",
       "status": "reviewed",
-      "source_for_review": "Measured layout diagnostic summary and exact coordinate lookup for A 30 bp and B 40 bp.",
       "translation": "实测物理布局诊断摘要以及 A 30 bp 与 B 40 bp 的精确坐标反查输出。"
     },
     "spokes-intermediate/caption": {
@@ -1795,58 +1708,118 @@
     },
     "fusion-same-seq-zoom/caption": {
       "source_sha256": "2234e16d6b179ea7f47f6c887cbb4e20a5b6e951bcfa6d889dfb8719c8a664f3",
-      "translation": "将反向排列圆环骨架上的 200-420 bp 无扭转地直连到同一序列的共线性局部窗口。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "将反向排列圆环骨架上的 200-420 bp 无扭转地直连到同一序列的共线性局部窗口。"
     },
     "fusion-grid-design/caption": {
       "source_sha256": "5af01992d7c286f4c78789d4f587e658ac64315b9ef6e43c4501d80b8d14e79e",
-      "translation": "使用 layout_fusion_grid() 字符矩阵让弦图总览跨越右侧两行叠放的共线性轨带。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "使用 layout_fusion_grid() 字符矩阵让弦图总览跨越右侧两行叠放的共线性轨带。"
     },
     "fusion-grid-weights-gap/caption": {
       "source_sha256": "3b13843d63ad260ea1926b03e0ca9527b4e8f5c4bca6d0ba869958c99988e645",
-      "translation": "不等权重 widths = c(2, 1)、heights = c(1, 1.4)、6 mm 绝对间距与显式 NA_character_ 留白槽位。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "不等权重 widths = c(2, 1)、heights = c(1, 1.4)、6 mm 绝对间距与显式 NA_character_ 留白槽位。"
     },
     "fusion-guides-modes/caption": {
       "source_sha256": "e83a51743cdfaa10b2e1fc5b3bf4fe4bc4b676577462f453e3953a92ec9ef2f3",
-      "translation": "标题均为 Kind 但定义域不相容的两个离散图例，即使在 guides = collect 下也自动保持局部独立。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "标题均为 Kind 但定义域不相容的两个离散图例，即使在 guides = collect 下也自动保持局部独立。"
     },
     "fusion-instance-links/caption": {
       "source_sha256": "256beda9257ed337d6b55036324c9926f3d1b2786a123e2ec374bc268770c483",
-      "translation": "使用 instance_id2 = right:B 在横向桑基图中精确消歧并锚定目标端副本 B。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "使用 instance_id2 = right:B 在横向桑基图中精确消歧并锚定目标端副本 B。"
     },
     "fusion-nested-tree/caption": {
       "source_sha256": "9980039f7293bdfcbac42f70580838e57e99ac6c8f554d2b327b23c55e829ba2",
-      "translation": "嵌套子组合 upper（guides = keep）通过列表列 panel_path 与下方共线性面板实现跨层级连带桥接。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "嵌套子组合 upper（guides = keep）通过列表列 panel_path 与下方共线性面板实现跨层级连带桥接。"
     },
     "fusion-magnify-padding/caption": {
       "source_sha256": "960c3b3882b3fb8fb56ab5e1be4f91c48a1dcce7924b8b577cadb8e3831b2ca1",
-      "translation": "expand = 120 bp 将派生细节窗口外扩至 220-610 bp，同时保持虚线高亮精确锁定在 340-490 bp。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "expand = 120 bp 将派生细节窗口外扩至 220-610 bp，同时保持虚线高亮精确锁定在 340-490 bp。"
     },
     "fusion-magnify-coords/caption": {
       "source_sha256": "e2d7476fb1982854b0c7bdfd13418f50605d1f8fd4324d53d703298da7ef0a80",
-      "translation": "将弦图总览中的两个区间直接放大至旋转后的水平辐条窗口，两条放大锥体互不交叉。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "将弦图总览中的两个区间直接放大至旋转后的水平辐条窗口，两条放大锥体互不交叉。"
     },
     "fusion-character-alignment/caption": {
       "source_sha256": "e8afe9f41b42e9993ee468f57a08173ecb032086b9c68f882bb8cc4f520c3978",
-      "translation": "从携带来源元数据的带缺口比对中放大 RefA 3-12 bp，完整保留内部缺口列并将刻度映射回真实源位置。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "从携带来源元数据的带缺口比对中放大 RefA 3-12 bp，完整保留内部缺口列并将刻度映射回真实源位置。"
     },
     "fusion-inset-overlay/caption": {
       "source_sha256": "13eb0de96f95e42499d09bea8066f03f0e750bf27b3845025d0cd5c10195a17a",
-      "translation": "使用 layout_fusion(..., allow_overlap = TRUE) 与 z 层序构建叠置画中画放大插图。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "使用 layout_fusion(..., allow_overlap = TRUE) 与 z 层序构建叠置画中画放大插图。"
     },
     "fusion-diagnose-query/caption": {
       "source_sha256": "e8dfdeb9a407725ca2ec47a3fc947896b0d20bd75ce31e1a18ae769247687d7b",
-      "translation": "实测 Fusion 放大诊断、zoom_regions 边界与 Feature 级别判定元数据。",
-      "status": "reviewed"
+      "status": "reviewed",
+      "translation": "实测 Fusion 放大诊断、zoom_regions 边界与 Feature 级别判定元数据。"
+    },
+    "practice-ternary-synteny/caption": {
+      "source_sha256": "b12842784afcfc0ba56bf77ba84b933c6b9e602fc647026a9a219bcb81716a92",
+      "status": "reviewed",
+      "translation": "无油樟、葡萄与鹅掌楸三物种被子植物宏共线性：直线三行与环形弦图双视图对照。"
+    },
+    "practice-ternary-synteny/steps/inputs": {
+      "source_sha256": "fb98186888cd319d67f482a669c906cd5987535f2a66e200c35f8eb1c6c6b53f",
+      "status": "reviewed",
+      "translation": "三对物种组合中的背景共线块与高亮祖先区段数量统计。"
+    },
+    "practice-liriodendron-popgen/caption": {
+      "source_sha256": "25c6753eb662696584d9667290f553101d3784bcb8da8389624fd6da7b74b731",
+      "status": "reviewed",
+      "translation": "鹅掌楸 19 条染色体全基因组 Fst 分化（内侧青绿轨）与华东、华西两群体核苷酸多样性 Pi（外侧双线轨）。"
+    },
+    "practice-liriodendron-popgen/steps/inputs": {
+      "source_sha256": "a09e11b6f45e0669cbecce43b8dff4ff5d6129370a6c37166f8378ae93de7989",
+      "status": "reviewed",
+      "translation": "鹅掌楸 19 条染色体及 1,196 个滑窗 Fst 与 Pi 观测汇总。"
+    },
+    "practice-virophage-microsynteny/caption": {
+      "source_sha256": "b92e2d96671ac477ab24b08c53acfb150fe6c5fe4a18b6914e61bbb6b7afc31b",
+      "status": "reviewed",
+      "translation": "六个内源病毒基因组的微共线性比较：同源相似带、功能 CDS 箭头、末端反向重复、Ngaro 逆转座子与 50 bp GC% 曲线轨。"
+    },
+    "practice-virophage-microsynteny/steps/inputs": {
+      "source_sha256": "7c2c5cb67889e75503211fa094c9c10d8bf489a0a54768afacee758a40f4c0e5",
+      "status": "reviewed",
+      "translation": "基因组数、蛋白编码基因数、相邻比对连接数与 50 bp GC 窗口数统计。"
+    },
+    "practice-gwas-manhattan/caption": {
+      "source_sha256": "57afd837904d409c4ceef583444852184a0ba88c5276797a9864316c498a689d",
+      "status": "reviewed",
+      "translation": "Pig 60K 数据集 44,579 个 SNP 在 1-18 号及 X 染色体上的三性状环形 GWAS 曼哈顿图，红色标出 P < 5e-8 显著位点。"
+    },
+    "practice-gwas-manhattan/steps/inputs": {
+      "source_sha256": "0c30aef0903f149617de2b79b7f2354121657721400be7c99999382eb9247551",
+      "status": "reviewed",
+      "translation": "三个性状的染色体数、SNP 总数与全基因组显著位点数统计。"
+    },
+    "practice-ctcf-motif/caption": {
+      "source_sha256": "75501b31b0da623331d589d1c40beb22e2d30aee1e243d396d40eee52b57e295",
+      "status": "reviewed",
+      "translation": "JASPAR MA0139.1 人 CTCF 19 bp 结合位点正向与精确反向互补序列 Logo 及逐列香农信息量柱状轨对照。"
+    },
+    "practice-ctcf-motif/steps/inputs": {
+      "source_sha256": "e8e538a2e16e282695fd07ed7acf8176115d3b90adabc732c5b69d02d4e465a8",
+      "status": "reviewed",
+      "translation": "前六列 Motif 的香农信息量（bits）及最高频共识碱基。"
+    },
+    "practice-protein-domains/caption": {
+      "source_sha256": "4b3ca11f523f39de6715f09f70ccca61e621007a6f294fb6b6de05bb5ca33901",
+      "status": "reviewed",
+      "translation": "原生氨基酸（aa）坐标下的人 BRCA2（P51587，3,418 aa）与 PKA 催化亚基（P00517，351 aa）Pfam 结构域及 -log10(E-value) 置信度轨。"
+    },
+    "practice-protein-domains/steps/inputs": {
+      "source_sha256": "8ffdc6c9007a6c483c183f9b035861d010f7f2f060a114e66a345c886867b16a",
+      "status": "reviewed",
+      "translation": "导入的原生氨基酸坐标 InterPro/Pfam 结构域边界与 E-value。"
     }
   }
 }

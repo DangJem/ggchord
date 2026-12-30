@@ -190,5 +190,19 @@
   "Select the four orthologous RNR-L CDS blocks (~1.7 kb)": "筛选四株直系同源 RNR-L 编码区（约 1.7 kb）",
   "Exact 54-bp (18 in-frame codons, ungapped) four-way RNR-L locus": "四株精确 54 bp（18 个同框密码子、无缺口）RNR-L 共线性位点",
   "Build the source-backed four-sequence DNA alignment": "构建带真实来源坐标的四序列 DNA 比对对象",
-  "Order rows top-to-bottom by anchor height on Panel A so trajectories never cross": "按图 A 锚点的纵向高度由上而下排列图 B 行序，避免四条虚线交叉"
+  "Order rows top-to-bottom by anchor height on Panel A so trajectories never cross": "按图 A 锚点的纵向高度由上而下排列图 B 行序，避免四条虚线交叉",
+  "Map species-local indices to unique reference IDs across all three angiosperms": "将各物种内部序号映射为三物种全局唯一的参考序列标识",
+  "RIdeogram stores Species_1 coordinates in Start_2/End_2 and Species_2 in Start_1/End_1": "RIdeogram 将 Species_1 的坐标存于 Start_2/End_2，将 Species_2 的坐标存于 Start_1/End_1",
+  "Keep chromosomes and scaffolds that participate in displayed synteny blocks": "保留参与展示共线块的染色体与骨架序列",
+  "Split adjacent-row pairs for the three-tier linear comparison": "拆分相邻物种对用于三行直线共线性比较",
+  "Compute integer 1-based window midpoints for sliding-window population statistics": "计算滑窗群体遗传统计量的一基整数窗口中点",
+  "Keep adjacent-genome pairwise links along the display order with identity percentage": "按展示顺序保留相邻基因组间的成对连接并计算相似度百分比",
+  "Convert 0-based half-open 50-bp GC windows [start, end) to 1-based midpoints": "将零基半开 50 bp GC 窗口 [start, end) 显式转换为一基整数中点",
+  "Retain chromosomes 1-18 and X (chromosome Y holds a single marker in pig60K)": "保留 1-18 号与 X 染色体（pig60K 中 Y 染色体仅含单个位点）",
+  "Split background points from genome-wide significant peaks (P < 5e-8)": "拆分背景位点与全基因组显著峰位点（P < 5e-8）",
+  "Parse the JASPAR 4 x 19 nucleotide count matrix into a canonical frequency table": "将 JASPAR 4 x 19 碱基计数矩阵解析为规范频率表",
+  "Construct exact reverse-complement PFM (reverse columns 19..1 and swap A<->T, C<->G)": "构建精确反向互补矩阵（列号 19..1 反转并互换 A<->T、C<->G）",
+  "Compute per-column Shannon information content in bits (max 2.0 bits for DNA)": "计算每列香农信息量（单位 bits，DNA 上限 2.0 bits）",
+  "Build one-row consensus grids so coord_grid() pairs the logo with exact column rulers": "构建单行共识网格，使 coord_grid() 将序列 Logo 与精确列标尺对齐",
+  "Read real UniProt/InterPro Pfam domain signatures in native amino-acid (aa) coordinates": "以原生氨基酸（aa）坐标读取真实 UniProt/InterPro Pfam 结构域注释"
 }

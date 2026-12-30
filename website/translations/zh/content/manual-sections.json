@@ -1,5 +1,5 @@
 {
-  "source_sha256": "309a00eedc548dbc1bfb8e689164bc0c3df34e037a3ad8ed37aca5027a1f2229",
+  "source_sha256": "5235f75145ba2270ee46b28e79e8a5d3c98923b0ed1cc48046f10771a2174970",
   "strings": {
     "plots/0/title": {
       "source_sha256": "7082654643eaeedc7bb77296bfa1b1ea33239aa9cf8fadd8545761758a175a26",
@@ -42,11 +42,16 @@
       "translation": "Fusion 多视图组合"
     },
     "practice/0/title": {
+      "source_sha256": "eb0b8ebde1e7bea43fa89b50c158adb10c6918d54c0d49cd3a1a4d7e4909118b",
+      "status": "reviewed",
+      "translation": "科研实战案例"
+    },
+    "practice/1/title": {
       "source_sha256": "3c1cf7b4fc476cc74602f3395e567f9cd486f062cd85321e46ae0ca443e35140",
       "status": "reviewed",
       "translation": "旗舰图"
     },
-    "practice/1/title": {
+    "practice/2/title": {
       "source_sha256": "9e1f1ad93347dc654f2f28e3701751f8dda91ff8b321db1ea9a268833824aac9",
       "status": "reviewed",
       "translation": "质粒图案例"

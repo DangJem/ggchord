@@ -1,0 +1,55 @@
+{
+  "source_sha256": "62b5be258ed663878ff1bf2f63e6fa813b58e78fb2154666f2eaa1d3cb98ffee",
+  "blocks": {
+    "0": {
+      "source_sha256": "04bbdb4795c954a84e23b9ba9cd96c21e91ac59b525f50d93f78f738176a4643",
+      "status": "reviewed",
+      "translation": "如何将全基因组核苷酸相似带、分链蛋白编码基因、末端反向重复（TIR）、整合型逆转座子以及逐基因组 GC 含量整合到同一幅微共线性图中？本 **R1** 实战案例复现 `gggenomes` v1.2.0（MIT）中的六个内源病毒基因组（`EMALE01`）研究，原载于 Hackl 等人（*eLife* 2021，DOI `10.7554/eLife.62622`）。\n"
+    },
+    "2": {
+      "source_sha256": "131e9027c682b1ade9f0bea60e7d517e1bf3426fa484772c01aaeecec26150ef",
+      "status": "reviewed",
+      "translation": "## 源数据与零基到一基坐标转换 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "9ca7fef3eea52d6d27aab18fd69e5795fcddb889f5f0905888fcfcc386b1b235",
+      "status": "reviewed",
+      "translation": "全部六份表（`gggenomes_emale_seqs.tsv.gz`、`genes`、`ava`、`tirs`、`ngaros` 与 `gc`）原样取自 `gggenomes`（MIT）。由于 50 bp GC 窗口文件（`gggenomes_emale_gc.tsv.gz`）采用零基半开区间 `[start, end)`，脚本显式将其转换为一基整数中点 `(start + 1L + end) %/% 2L`。成对全比对保留真实的 `map_match / map_length` 核苷酸相似度百分比与倒位方向。\n"
+    },
+    "5": {
+      "source_sha256": "f60f58d1bb412f1d786068198388a6d26312a911fb5dd8ac2b940fda73472f9d",
+      "status": "reviewed",
+      "translation": "## 分层基因、移动元件、相似带与 GC 轨 {#layers}\n"
+    },
+    "6": {
+      "source_sha256": "0144cbebc6d4cddd83ee17c16ca770eaadd6cad4bc1a4228c3f6b3c41c9ac794",
+      "status": "reviewed",
+      "translation": "在 `coord_collinear(axis = \"x\")` 上，`geom_link_ribbon()` 配合 `scale_fill_identity_pct()` 连接相邻基因组；金色 `geom_feature()` 区块标出整合的 Ngaro 逆转座子，黑色 `geom_feature()` 区块标出末端反向重复，分链 `geom_gene()` 箭头区分主要衣壳蛋白、包装 ATP 酶、整合酶、蛋白酶与复制相关基因。每条基因组上方的 `50-bp` `geom_track_line()` 清晰呈现 Ngaro 插入区的特征性 GC 偏移。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "7b9bf116e84a7ad6f4969bea3e0d694c6eb4884b1d8faf55700d0f6fcfd4a614",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（`gggenomes` v1.2.0 MIT 原始数据集；Hackl et al., *eLife* 2021）。\n"
+    },
+    "9": {
+      "source_sha256": "6fdca5e936bfb17847a0c70f48f951aaf8902b6d372235b425c2b5026b44f250",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基闭区间 `bp`（对 GC 窗口显式执行零基半开转换）。\n"
+    },
+    "10": {
+      "source_sha256": "d9126dd3ee3e777bfb806805e34bc3a771a581a9b139c4cb798766c5a1894869",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[共线性特征](collinear-features.md)、[共线性轨带](collinear-tracks.md)与[标度作用域](scale-scope.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

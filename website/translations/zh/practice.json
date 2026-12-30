@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8633d393aa64f9482ec9a62e681699576a6ea9708e7a16f3de725f7fcb6b85d2",
+  "source_sha256": "17ff9da501a2f0fe8f87641c2911173647cc485fb954d138688db4e49e3a44b6",
   "blocks": {
     "0": {
       "source_sha256": "efec903eabbdecd82510cd9cd25367748e875f097b0c95b2ef9d02a2a90ad5bf",
@@ -7,51 +7,71 @@
       "translation": "**绘图实战**汇集使用 ggchord 绘制的完整、可复现科研图形案例，数据来自公开序列记录、开源软件包示例数据集以及已发表研究工作。每个案例都明确记录原始出处、坐标单位与区间约定、数据整理步骤、可独立运行的 R 脚本以及复现等级（`R1` 原始可重跑输入、`R2` 同一研究对象采用重算或更新后的公开记录，或 `R3` 参考设计或明确标注的模拟数据）。\n"
     },
     "1": {
+      "source_sha256": "5fde28a3c0bb64d55fb3fa86b61cbb87d81dbc7004fcf83fb0e520231788ebb9",
+      "status": "reviewed",
+      "translation": "## 科研实战案例 {#scientific-cases}\n"
+    },
+    "2": {
+      "source_sha256": "a46a25ff3fb7a5c007ae268039156e9cf4fba8a055c26c3ab2445c771e994281",
+      "status": "reviewed",
+      "translation": "以下可复现工作流将开源基因组学生态中的真实公开数据集转换为分层 ggchord 语法：\n"
+    },
+    "3": {
+      "source_sha256": "9f0e4a3d02a74bb5221dab90d741dcd87fb3d5ee3217effb5b741a3aa7069d9a",
+      "status": "reviewed",
+      "translation": "- **宏共线性与群体遗传**：[三物种被子植物宏共线性](practice-ternary-synteny.md)（无油樟–葡萄–鹅掌楸，`RIdeogram` / *Nature Plants* 2019）、[鹅掌楸 Fst 与 Pi 群体遗传多轨图](practice-liriodendron-popgen.md)，以及[三性状环形 GWAS 曼哈顿图](practice-gwas-manhattan.md)（Pig 60K，`rMVP`）。\n"
+    },
+    "4": {
+      "source_sha256": "33a48cca0ea5f0395ab30c3693bcd5002a083e0cd8945d9f09debf8628c871cd",
+      "status": "reviewed",
+      "translation": "- **微共线性、Motif 与蛋白架构**：[六个内源病毒基因组微共线性与 GC 轨](practice-virophage-microsynteny.md)（`gggenomes` / *eLife* 2021）、[人 CTCF 转录因子结合 Motif 与反向互补 Logo](practice-ctcf-motif.md)（`JASPAR MA0139.1`），以及[人 BRCA2 与 PKA 蛋白 Pfam 结构域架构](practice-protein-domains.md)（`InterPro` / `Pfam`）。\n"
+    },
+    "5": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "2": {
+    "6": {
       "source_sha256": "83cc4c9871ea4f2709d730e5b86e426a8b33071bd9b2f8d164016f92330c4122",
       "status": "reviewed",
       "translation": "以下十幅原样迁入的旗舰图完整展示了 ggchord 的七套坐标系（`coord_chord()`、`coord_collinear()`、`coord_spokes()`、`coord_sankey()`、`coord_circular()`、`coord_dotplot()`、`coord_grid()`）及多面板 `ggchord_fusion()` 组合。每页均包含完整数据集说明、分步图层构建过程与可独立运行的完整代码。\n"
     },
-    "4": {
+    "8": {
       "source_sha256": "41941fd22bc9c8f997e6a37b543e3f0b7de2c1780ac11b34ab98909c2436ddb1",
       "status": "reviewed",
       "translation": "## 质粒图案例 {#plasmid-maps}\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "75d898336b80691b4df13803decc830af5fa889aa6c77848b93066c146342b46",
       "status": "reviewed",
       "translation": "环形质粒图谱涵盖十三张常用细菌、哺乳动物、植物与 CRISPR 载体——既包括 `pSB1C3`、`pUC19`、`pBR322` 等紧凑克隆骨架，也包括 `pETDuet-1`、`pTRIPZ`、`pSpCas9(BB)-2A-GFP (PX458)` 等密集多表达盒载体。前往[质粒图案例目录](plasmid-catalog.md)可横向浏览全部十三条参考载体。\n"
     },
-    "6": {
+    "10": {
       "source_sha256": "b9e1cf4e87e849c4cf0f7690fac48402900c14ad627a2905d158f40c383fe174",
       "status": "reviewed",
       "translation": "## 科研工作流规范 {#workflow-standards}\n"
     },
-    "7": {
+    "11": {
       "source_sha256": "aba850c7c30db1872decbb5dd98c2fbbe56dda76afef6d7292b40d561cd7e4e6",
       "status": "reviewed",
       "translation": "所有纳入**绘图实战**的新案例均遵循四项准则：\n"
     },
-    "8": {
+    "12": {
       "source_sha256": "19f64ef8dfd80ad1077b62555deb364fb7ce928166ec208d8e8a9bd80d9830c9",
       "status": "reviewed",
       "translation": "- **公开可追溯输入**：明确标注公开登录号、软件包数据集或论文表格来源，以及对应的坐标体系（`bp`、`aa`、比对列或窗口坐标）与许可条款。\n"
     },
-    "9": {
+    "13": {
       "source_sha256": "e67ecec548e587f7a8850931c70719cbee9ce7c05825232cee4361d66453102a",
       "status": "reviewed",
       "translation": "- **分析与绘图分离**：ggchord 消费预先计算好的比对、区间、信号与注释表，不在绘图图层内隐式运行序列比对或统计推断。\n"
     },
-    "10": {
+    "14": {
       "source_sha256": "1a74650d78cf8db3f42b8d43751c3d3cf6df17ae0d7848b3e9c2943d46c5943f",
       "status": "reviewed",
       "translation": "- **明确复现等级**：清晰标明案例属于原始输入重绘（`R1`）、同一真实对象采用更新或重算公开记录（`R2`），还是基于模拟教学数据的版式示例（`R3`）。\n"
     },
-    "11": {
+    "15": {
       "source_sha256": "879104a3dd2a541eb0b0d94c7524226950a56c4071f5672d717e13cf2f8e10fc",
       "status": "reviewed",
       "translation": "- **独立可执行**：每幅图形均可由对应独立 R 脚本直接重建，无需手工后期修图。\n"

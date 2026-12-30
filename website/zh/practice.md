@@ -1,5 +1,12 @@
 **绘图实战**汇集使用 ggchord 绘制的完整、可复现科研图形案例，数据来自公开序列记录、开源软件包示例数据集以及已发表研究工作。每个案例都明确记录原始出处、坐标单位与区间约定、数据整理步骤、可独立运行的 R 脚本以及复现等级（`R1` 原始可重跑输入、`R2` 同一研究对象采用重算或更新后的公开记录，或 `R3` 参考设计或明确标注的模拟数据）。
 
+## 科研实战案例 {#scientific-cases}
+
+以下可复现工作流将开源基因组学生态中的真实公开数据集转换为分层 ggchord 语法：
+
+- **宏共线性与群体遗传**：[三物种被子植物宏共线性](practice-ternary-synteny.md)（无油樟–葡萄–鹅掌楸，`RIdeogram` / *Nature Plants* 2019）、[鹅掌楸 Fst 与 Pi 群体遗传多轨图](practice-liriodendron-popgen.md)，以及[三性状环形 GWAS 曼哈顿图](practice-gwas-manhattan.md)（Pig 60K，`rMVP`）。
+- **微共线性、Motif 与蛋白架构**：[六个内源病毒基因组微共线性与 GC 轨](practice-virophage-microsynteny.md)（`gggenomes` / *eLife* 2021）、[人 CTCF 转录因子结合 Motif 与反向互补 Logo](practice-ctcf-motif.md)（`JASPAR MA0139.1`），以及[人 BRCA2 与 PKA 蛋白 Pfam 结构域架构](practice-protein-domains.md)（`InterPro` / `Pfam`）。
+
 ## 旗舰图 {#flagships}
 
 以下十幅原样迁入的旗舰图完整展示了 ggchord 的七套坐标系（`coord_chord()`、`coord_collinear()`、`coord_spokes()`、`coord_sankey()`、`coord_circular()`、`coord_dotplot()`、`coord_grid()`）及多面板 `ggchord_fusion()` 组合。每页均包含完整数据集说明、分步图层构建过程与可独立运行的完整代码。

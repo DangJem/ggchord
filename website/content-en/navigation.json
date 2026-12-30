@@ -153,7 +153,13 @@
       "plasmid-tripz",
       "plasmid-cambia",
       "plasmid-earley",
-      "plasmid-cas"
+      "plasmid-cas",
+      "practice-ternary-synteny",
+      "practice-liriodendron-popgen",
+      "practice-virophage-microsynteny",
+      "practice-gwas-manhattan",
+      "practice-ctcf-motif",
+      "practice-protein-domains"
     ],
     "navbar": "practice"
   },

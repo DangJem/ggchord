@@ -1,5 +1,12 @@
 **Plotting in practice** collects complete, reproducible scientific figures drawn with ggchord from public sequence records, open-source package datasets, and published research studies. Each case documents its original source, coordinate unit and interval convention, data preparation steps, runnable R code, and reproduction level (`R1` original runnable input, `R2` same biological target with recomputed or updated public records, or `R3` design study or explicitly labelled simulated data).
 
+## Real-world scientific cases {#scientific-cases}
+
+These reproducible workflows translate real public datasets from open-source genomics ecosystems into layered ggchord grammar:
+
+- **Macrosynteny and population genetics**: [Three-species angiosperm macrosynteny](practice-ternary-synteny.md) (*Amborella*–grape–*Liriodendron*, `RIdeogram` / *Nature Plants* 2019), [Liriodendron Fst and Pi multi-track landscape](practice-liriodendron-popgen.md), and [Three-trait circular GWAS Manhattan plot](practice-gwas-manhattan.md) (Pig 60K, `rMVP`).
+- **Microsynteny, motifs, and protein architecture**: [Six endogenous virophage genomes](practice-virophage-microsynteny.md) (`gggenomes` / *eLife* 2021), [Human CTCF binding motif and reverse-complement logo](practice-ctcf-motif.md) (`JASPAR MA0139.1`), and [Human BRCA2 and PKA Pfam domain architectures](practice-protein-domains.md) (`InterPro` / `Pfam`).
+
 ## Flagship figures {#flagships}
 
 These ten migrated flagship figures demonstrate ggchord across all seven coordinate systems (`coord_chord()`, `coord_collinear()`, `coord_spokes()`, `coord_sankey()`, `coord_circular()`, `coord_dotplot()`, and `coord_grid()`) and multi-panel `ggchord_fusion()` compositions. Each page carries the complete dataset summary, step-by-step layer construction, and standalone code.

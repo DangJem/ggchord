@@ -1,0 +1,55 @@
+{
+  "source_sha256": "c1a444bb9d8ded1037da7d20073e55d30c8080712bebd25432e3f3ac1a110140",
+  "blocks": {
+    "0": {
+      "source_sha256": "68412763d2b17a4c1e6e8ef1991a7a2183e7f92eee2a3b58d89cc5895528cd05",
+      "status": "reviewed",
+      "translation": "如何将转录因子结合位点频率矩阵与其精确反向互补谱进行对照，并把经典序列 Logo 字符堆叠与逐列定量信息量柱状轨结合起来？本 **R1** 实战案例基于开放数据库 `JASPAR`（CC-BY 4.0）绘制 `19-bp` 人源 CTCF 结合矩阵（`MA0139.1`）。\n"
+    },
+    "2": {
+      "source_sha256": "6ccfe48034500247d07363234f74cad10b186cdb8868cd24f49abd1f01124dd7",
+      "status": "reviewed",
+      "translation": "## 源矩阵与反向互补推导 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "9841d258bc11f7278d4d04b10bacf6c14f6039e528f449f38acc03536e28eedb",
+      "status": "reviewed",
+      "translation": "文件 `inst/extdata/practice/jaspar_MA0139.1_CTCF.jaspar` 保存了原始四行碱基计数矩阵（`19` 列上的 `A`、`C`、`G`、`T` 计数）。按列归一化后得到规范频率表（`frequency`）、以 bits 为单位的精确香农信息量（`2 + sum(p * log2(p))`），以及通过反转列号 `19..1` 并互换 `A <-> T`、`C <-> G` 构造的精确反向互补矩阵。\n"
+    },
+    "5": {
+      "source_sha256": "c0227d1aa0f42dc823105cdd2410ee903580f2918d0ced99de81c4f0d31e0d7d",
+      "status": "reviewed",
+      "translation": "## 正向与反向互补双面板 Logo {#panels}\n"
+    },
+    "6": {
+      "source_sha256": "fef25e0a74815709fa5f230d6eba8df6d41dd6bd7aab3a65e87170df11dba1ec",
+      "status": "reviewed",
+      "translation": "每个面板组合 `geom_grid()`（共识碱基行）、`geom_logo(method = \"bits\")` 以及顶部的 `geom_track_col()` 逐列信息量柱状轨（`0–2 bits`）。`ggchord_fusion()` 将正向（`5'->3'`）与反向互补（`3'->5'`）面板纵向堆叠并汇聚共享信息量色条。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "2d7aee02b239fe3dd97472386b16bfeec09b024fec07431b8a1e1f76467c0fcb",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（`JASPAR` `MA0139.1` 原始 PFM，CC-BY 4.0；均匀 0.25 DNA 背景、无小样本校正）。\n"
+    },
+    "9": {
+      "source_sha256": "e6d92b73ea6da5861b82d8dec1fcc59d96e02dc4662a5544b005a241f5f485c2",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基 Motif 列号 `1..19`。\n"
+    },
+    "10": {
+      "source_sha256": "d909af053b8661a80b64907795239e5776515c690e66a1f511ab5674f69b60ea",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[序列网格图](grid-guide.md)、[网格 Logo 与统计](grid-logo-stats.md)与 [Fusion 多视图组合](fusion.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

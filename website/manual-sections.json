@@ -156,6 +156,20 @@
   "practice": [
     {
       "title": {
+        "zh": "科研实战案例",
+        "en": "Scientific workflow cases"
+      },
+      "pages": [
+        "practice-ternary-synteny",
+        "practice-liriodendron-popgen",
+        "practice-virophage-microsynteny",
+        "practice-gwas-manhattan",
+        "practice-ctcf-motif",
+        "practice-protein-domains"
+      ]
+    },
+    {
+      "title": {
         "zh": "旗舰图",
         "en": "Flagship figures"
       },

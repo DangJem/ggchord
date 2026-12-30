@@ -6850,5 +6850,185 @@
     ],
     "translation_key": "practice",
     "aliases": []
+  },
+  {
+    "slug": "practice-ternary-synteny",
+    "title": {
+      "en": "Three-species angiosperm macrosynteny"
+    },
+    "group": "practice",
+    "id": "practice-ternary-synteny",
+    "kind": "case",
+    "canonical_path": "practice-ternary-synteny.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "geom_link_ribbon",
+      "geom_seq",
+      "geom_seq_group_label",
+      "layout_sequences",
+      "seq_groups",
+      "coord_collinear",
+      "coord_chord",
+      "ggchord_fusion"
+    ],
+    "recipe_ids": [
+      "practice-ternary-synteny"
+    ],
+    "figure_ids": [
+      "practice-ternary-synteny"
+    ],
+    "translation_key": "practice-ternary-synteny",
+    "aliases": []
+  },
+  {
+    "slug": "practice-liriodendron-popgen",
+    "title": {
+      "en": "Liriodendron Fst and Pi multi-track landscape"
+    },
+    "group": "practice",
+    "id": "practice-liriodendron-popgen",
+    "kind": "case",
+    "canonical_path": "practice-liriodendron-popgen.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "geom_seq_label",
+      "layout_track",
+      "geom_track_area",
+      "geom_track_line",
+      "scale_for",
+      "coord_chord"
+    ],
+    "recipe_ids": [
+      "practice-liriodendron-popgen"
+    ],
+    "figure_ids": [
+      "practice-liriodendron-popgen"
+    ],
+    "translation_key": "practice-liriodendron-popgen",
+    "aliases": []
+  },
+  {
+    "slug": "practice-virophage-microsynteny",
+    "title": {
+      "en": "Six endogenous virophage genomes"
+    },
+    "group": "practice",
+    "id": "practice-virophage-microsynteny",
+    "kind": "case",
+    "canonical_path": "practice-virophage-microsynteny.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "geom_link_ribbon",
+      "geom_gene",
+      "geom_feature",
+      "layout_track",
+      "geom_track_line",
+      "scale_for",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-virophage-microsynteny"
+    ],
+    "figure_ids": [
+      "practice-virophage-microsynteny"
+    ],
+    "translation_key": "practice-virophage-microsynteny",
+    "aliases": []
+  },
+  {
+    "slug": "practice-gwas-manhattan",
+    "title": {
+      "en": "Three-trait circular GWAS Manhattan plot"
+    },
+    "group": "practice",
+    "id": "practice-gwas-manhattan",
+    "kind": "case",
+    "canonical_path": "practice-gwas-manhattan.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "geom_seq_label",
+      "layout_track",
+      "geom_track_point",
+      "scale_for",
+      "coord_chord"
+    ],
+    "recipe_ids": [
+      "practice-gwas-manhattan"
+    ],
+    "figure_ids": [
+      "practice-gwas-manhattan"
+    ],
+    "translation_key": "practice-gwas-manhattan",
+    "aliases": []
+  },
+  {
+    "slug": "practice-ctcf-motif",
+    "title": {
+      "en": "Human CTCF motif and reverse-complement logo"
+    },
+    "group": "practice",
+    "id": "practice-ctcf-motif",
+    "kind": "case",
+    "canonical_path": "practice-ctcf-motif.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_alignment",
+      "geom_grid",
+      "geom_logo",
+      "layout_track",
+      "geom_track_col",
+      "layout_grid",
+      "coord_grid",
+      "ggchord_fusion"
+    ],
+    "recipe_ids": [
+      "practice-ctcf-motif"
+    ],
+    "figure_ids": [
+      "practice-ctcf-motif"
+    ],
+    "translation_key": "practice-ctcf-motif",
+    "aliases": []
+  },
+  {
+    "slug": "practice-protein-domains",
+    "title": {
+      "en": "Human BRCA2 and PKA Pfam domain architectures"
+    },
+    "group": "practice",
+    "id": "practice-protein-domains",
+    "kind": "case",
+    "canonical_path": "practice-protein-domains.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "read_signature_matches",
+      "geom_feature",
+      "geom_feature_label",
+      "layout_track",
+      "geom_track_col",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-protein-domains"
+    ],
+    "figure_ids": [
+      "practice-protein-domains"
+    ],
+    "translation_key": "practice-protein-domains",
+    "aliases": []
   }
 ]

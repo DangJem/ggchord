@@ -3272,5 +3272,95 @@
     "caption": {
       "en": "Measured Fusion magnification diagnostics, zoom_regions bounds, and feature-level decision metadata."
     }
+  },
+  "practice-ternary-synteny": {
+    "kind": "plot",
+    "width": 12.5,
+    "height": 6.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Three-species angiosperm macrosynteny (Amborella, Grape, and Liriodendron) shown in aligned linear and circular chord views."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Counts of background and highlighted ancestral-cluster blocks across all three species pairs."
+      }
+    }
+  },
+  "practice-liriodendron-popgen": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 8.8,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Genome-wide Fst divergence (inner teal ring) and Eastern versus Western China nucleotide diversity Pi (outer ring) across all 19 Liriodendron chromosomes."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Summary of the 19 Liriodendron chromosomes and 1,196 sliding-window Fst and Pi observations."
+      }
+    }
+  },
+  "practice-virophage-microsynteny": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 8.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Six endogenous virophage genomes combining all-vs-all similarity ribbons, functional CDS arrows, terminal inverted repeats, Ngaro retrotransposons, and 50-bp GC% tracks."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Counts of genomes, protein-coding genes, adjacent pairwise alignments, and 50-bp GC windows."
+      }
+    }
+  },
+  "practice-gwas-manhattan": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 9.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Three-trait circular GWAS Manhattan plot of 44,579 Pig 60K SNPs across chromosomes 1-18 and X, highlighting P < 5e-8 peaks in red."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Chromosome, SNP, and genome-wide significant hit counts across the three traits."
+      }
+    }
+  },
+  "practice-ctcf-motif": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 6.5,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "JASPAR MA0139.1 human CTCF 19-bp binding motif compared against its exact reverse-complement sequence logo and per-column Shannon information content."
+    },
+    "steps": {
+      "inputs": {
+        "en": "First six motif columns showing Shannon information content in bits and top consensus base."
+      }
+    }
+  },
+  "practice-protein-domains": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 5.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Human BRCA2 (P51587, 3,418 aa) and PKA catalytic subunit alpha (P00517, 351 aa) Pfam domains plotted in native amino-acid coordinates with -log10(E-value) tracks."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Imported InterPro/Pfam domain boundaries and E-values in native amino-acid coordinates."
+      }
+    }
   }
 }

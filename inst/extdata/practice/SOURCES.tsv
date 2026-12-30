@@ -1,0 +1,14 @@
+file	source_package_or_db	version	license	upstream_url	reference
+rideogram_ternary_karyotype.tsv.gz	RIdeogram	0.2.2	Artistic-2.0	https://cran.r-project.org/package=RIdeogram	Chen et al. (2019) Nature Plants 5:18-25 (DOI:10.1038/s41477-018-0323-6)
+rideogram_ternary_synteny.tsv.gz	RIdeogram	0.2.2	Artistic-2.0	https://cran.r-project.org/package=RIdeogram	Chen et al. (2019) Nature Plants 5:18-25 (DOI:10.1038/s41477-018-0323-6)
+liriodendron_karyotype.tsv.gz	RIdeogram	0.2.2	Artistic-2.0	https://cran.r-project.org/package=RIdeogram	Chen et al. (2019) Nature Plants 5:18-25 (DOI:10.1038/s41477-018-0323-6)
+liriodendron_fst_ce_cw.tsv.gz	RIdeogram	0.2.2	Artistic-2.0	https://cran.r-project.org/package=RIdeogram	Chen et al. (2019) Nature Plants 5:18-25 (DOI:10.1038/s41477-018-0323-6)
+liriodendron_pi_ce_cw.tsv.gz	RIdeogram	0.2.2	Artistic-2.0	https://cran.r-project.org/package=RIdeogram	Chen et al. (2019) Nature Plants 5:18-25 (DOI:10.1038/s41477-018-0323-6)
+gggenomes_emale_seqs.tsv.gz	gggenomes	1.2.0	MIT	https://cran.r-project.org/package=gggenomes	Hackl et al. (2021) eLife 10:e62622 (DOI:10.7554/eLife.62622)
+gggenomes_emale_genes.tsv.gz	gggenomes	1.2.0	MIT	https://cran.r-project.org/package=gggenomes	Hackl et al. (2021) eLife 10:e62622 (DOI:10.7554/eLife.62622)
+gggenomes_emale_ava.tsv.gz	gggenomes	1.2.0	MIT	https://cran.r-project.org/package=gggenomes	Hackl et al. (2021) eLife 10:e62622 (DOI:10.7554/eLife.62622)
+gggenomes_emale_tirs.tsv.gz	gggenomes	1.2.0	MIT	https://cran.r-project.org/package=gggenomes	Hackl et al. (2021) eLife 10:e62622 (DOI:10.7554/eLife.62622)
+gggenomes_emale_ngaros.tsv.gz	gggenomes	1.2.0	MIT	https://cran.r-project.org/package=gggenomes	Hackl et al. (2021) eLife 10:e62622 (DOI:10.7554/eLife.62622)
+gggenomes_emale_gc.tsv.gz	gggenomes	1.2.0	MIT	https://cran.r-project.org/package=gggenomes	Hackl et al. (2021) eLife 10:e62622 (DOI:10.7554/eLife.62622)
+rmvp_pig60k.rds	rMVP	1.4.6	Apache-2.0	https://github.com/xiaolei-lab/rMVP	Yin et al. (2021) Genomics Proteomics Bioinformatics 19:619-628
+jaspar_MA0139.1_CTCF.jaspar	JASPAR	MA0139.1	CC-BY-4.0	https://jaspar.elixir.no/matrix/MA0139.1/	JASPAR open-access database of transcription factor binding profiles

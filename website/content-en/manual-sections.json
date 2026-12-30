@@ -148,6 +148,19 @@
   "practice": [
     {
       "title": {
+        "en": "Scientific workflow cases"
+      },
+      "pages": [
+        "practice-ternary-synteny",
+        "practice-liriodendron-popgen",
+        "practice-virophage-microsynteny",
+        "practice-gwas-manhattan",
+        "practice-ctcf-motif",
+        "practice-protein-domains"
+      ]
+    },
+    {
+      "title": {
         "en": "Flagship figures"
       },
       "pages": [

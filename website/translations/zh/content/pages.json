@@ -1,5 +1,5 @@
 {
-  "source_sha256": "fa897ea0a67df8c8b99413cc76454ecd1b883ca1a3b826bd8867f103c5149883",
+  "source_sha256": "5998179958f72df3844d4ce87c364b0cff86c39dc89b573116be8aeda7f29a8f",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1040,6 +1040,36 @@
       "source_sha256": "ed1b8d4f333f7cc538a683865b7ce301a679732dc462c342072e77dc8d323adc",
       "status": "reviewed",
       "translation": "绘图实战"
+    },
+    "208/title": {
+      "source_sha256": "0e28639ab84003da5bab908a18f4bb13e5ae6780027d5c74ae7aac2eaf9c98f4",
+      "status": "reviewed",
+      "translation": "三物种被子植物宏共线性"
+    },
+    "209/title": {
+      "source_sha256": "bf9b6000d4e32d26667d7897513de74adc2812d5d9043f362f8f41ec5aa29ddf",
+      "status": "reviewed",
+      "translation": "鹅掌楸 Fst 与 Pi 群体遗传多轨图"
+    },
+    "210/title": {
+      "source_sha256": "5684ce9d221862d47d637148a0807965c1e94cf29969c00491adc1777c840f43",
+      "status": "reviewed",
+      "translation": "六个内源病毒基因组微共线性与 GC 轨"
+    },
+    "211/title": {
+      "source_sha256": "c2695e4b0b0ac7cccc1141a79a9396c1415986dd6414972ee53f0e768bb79b27",
+      "status": "reviewed",
+      "translation": "三性状环形 GWAS 曼哈顿图"
+    },
+    "212/title": {
+      "source_sha256": "4c591614194f2ac3cd0d9e7769a68cc89533a265c0c7307f0bce0be3e8c584e1",
+      "status": "reviewed",
+      "translation": "人 CTCF 转录因子结合 Motif 与反向互补 Logo"
+    },
+    "213/title": {
+      "source_sha256": "596f2c80be96bace240da0743817fb8449cb9d369e6e9776eab44bfcbe21e756",
+      "status": "reviewed",
+      "translation": "人 BRCA2 与 PKA 蛋白 Pfam 结构域架构"
     }
   }
 }

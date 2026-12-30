@@ -3624,5 +3624,107 @@
       "zh": "实测 Fusion 放大诊断、zoom_regions 边界与 Feature 级别判定元数据。",
       "en": "Measured Fusion magnification diagnostics, zoom_regions bounds, and feature-level decision metadata."
     }
+  },
+  "practice-ternary-synteny": {
+    "kind": "plot",
+    "width": 12.5,
+    "height": 6.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "无油樟、葡萄与鹅掌楸三物种被子植物宏共线性：直线三行与环形弦图双视图对照。",
+      "en": "Three-species angiosperm macrosynteny (Amborella, Grape, and Liriodendron) shown in aligned linear and circular chord views."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "三对物种组合中的背景共线块与高亮祖先区段数量统计。",
+        "en": "Counts of background and highlighted ancestral-cluster blocks across all three species pairs."
+      }
+    }
+  },
+  "practice-liriodendron-popgen": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 8.8,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "鹅掌楸 19 条染色体全基因组 Fst 分化（内侧青绿轨）与华东、华西两群体核苷酸多样性 Pi（外侧双线轨）。",
+      "en": "Genome-wide Fst divergence (inner teal ring) and Eastern versus Western China nucleotide diversity Pi (outer ring) across all 19 Liriodendron chromosomes."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "鹅掌楸 19 条染色体及 1,196 个滑窗 Fst 与 Pi 观测汇总。",
+        "en": "Summary of the 19 Liriodendron chromosomes and 1,196 sliding-window Fst and Pi observations."
+      }
+    }
+  },
+  "practice-virophage-microsynteny": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 8.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "六个内源病毒基因组的微共线性比较：同源相似带、功能 CDS 箭头、末端反向重复、Ngaro 逆转座子与 50 bp GC% 曲线轨。",
+      "en": "Six endogenous virophage genomes combining all-vs-all similarity ribbons, functional CDS arrows, terminal inverted repeats, Ngaro retrotransposons, and 50-bp GC% tracks."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "基因组数、蛋白编码基因数、相邻比对连接数与 50 bp GC 窗口数统计。",
+        "en": "Counts of genomes, protein-coding genes, adjacent pairwise alignments, and 50-bp GC windows."
+      }
+    }
+  },
+  "practice-gwas-manhattan": {
+    "kind": "plot",
+    "width": 9.5,
+    "height": 9.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "Pig 60K 数据集 44,579 个 SNP 在 1-18 号及 X 染色体上的三性状环形 GWAS 曼哈顿图，红色标出 P < 5e-8 显著位点。",
+      "en": "Three-trait circular GWAS Manhattan plot of 44,579 Pig 60K SNPs across chromosomes 1-18 and X, highlighting P < 5e-8 peaks in red."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "三个性状的染色体数、SNP 总数与全基因组显著位点数统计。",
+        "en": "Chromosome, SNP, and genome-wide significant hit counts across the three traits."
+      }
+    }
+  },
+  "practice-ctcf-motif": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 6.5,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "JASPAR MA0139.1 人 CTCF 19 bp 结合位点正向与精确反向互补序列 Logo 及逐列香农信息量柱状轨对照。",
+      "en": "JASPAR MA0139.1 human CTCF 19-bp binding motif compared against its exact reverse-complement sequence logo and per-column Shannon information content."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "前六列 Motif 的香农信息量（bits）及最高频共识碱基。",
+        "en": "First six motif columns showing Shannon information content in bits and top consensus base."
+      }
+    }
+  },
+  "practice-protein-domains": {
+    "kind": "plot",
+    "width": 10.5,
+    "height": 5.2,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "原生氨基酸（aa）坐标下的人 BRCA2（P51587，3,418 aa）与 PKA 催化亚基（P00517，351 aa）Pfam 结构域及 -log10(E-value) 置信度轨。",
+      "en": "Human BRCA2 (P51587, 3,418 aa) and PKA catalytic subunit alpha (P00517, 351 aa) Pfam domains plotted in native amino-acid coordinates with -log10(E-value) tracks."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "导入的原生氨基酸坐标 InterPro/Pfam 结构域边界与 E-value。",
+        "en": "Imported InterPro/Pfam domain boundaries and E-values in native amino-acid coordinates."
+      }
+    }
   }
 }
