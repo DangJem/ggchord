@@ -101,3 +101,11 @@ test_that("independent callouts cannot share a positive-length leader segment", 
   repaired <- ggchord:::ggchord_clear_corridor_combination(options, c(0, 1))
   expect_identical(repaired[[2L]], clear$candidate)
 })
+
+test_that("native leader geometry rejects inconsistent cached arrays safely", {
+  geometry <- list(ca = 1, sa = 0, hw = 1, hh = 1,
+    bx0 = -1, bx1 = 1, by0 = -1, by1 = numeric(), valid = TRUE)
+  bounds <- list(xmin = 0, xmax = 1, ymin = 0, ymax = 1)
+  expect_error(.Call(ggchord:::c_inner_leader_hits,
+    0, 0, 1, 1, 0, 0, geometry, bounds), "inconsistent glyph geometry lengths")
+})

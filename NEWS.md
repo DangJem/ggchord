@@ -29,6 +29,10 @@
   solver, including collinear overlap between independent leader routes.
   Endpoint-only contact remains legal.
 
+- Validate packed native geometry lengths and index ranges before
+  accessing their coordinate arrays. The contour constraint search uses
+  R-managed scratch space, allowing interrupts without retaining allocations.
+
 ## Equivalent layout and projection optimizations
 
 - Batch nearby glyph–feature collision tests through the existing native

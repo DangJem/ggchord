@@ -197,24 +197,26 @@ typedef struct {
   /* Pairwise cache: for each pair (a, b) with a < b, byte matrix of open_len[a] * open_len[b]
    * 0 = unknown, 1 = compatible (contact == 0), 2 = incompatible (contact > 0) */
   unsigned char **pair_mat;
+  /* Reused filtered lists for each search depth, owned by the group arena. */
+  int **scratch_open;
+  int *scratch_len;
   int tried;
   int *picks;              /* output local indices in 0..open_len[j]-1 */
 } CspCtx;
 
 static inline int csp_compatible(CspCtx *csp, int a, int ia, int b, int ib) {
-  int swapped = 0;
   if (a > b) {
     int t = a; a = b; b = t;
     t = ia; ia = ib; ib = t;
-    swapped = 1;
   }
-  (void)swapped;
-  int pair_idx = a * csp->gsize + b;
+  size_t pair_idx = (size_t)a * csp->gsize + b;
   int na = csp->open_len[a];
   int nb = csp->open_len[b];
   unsigned char *mat = csp->pair_mat[pair_idx];
   if (!mat) {
-    mat = (unsigned char *)R_Calloc((size_t)na * (size_t)nb, unsigned char);
+    size_t count = (size_t)na * (size_t)nb;
+    mat = (unsigned char *)R_alloc(count, sizeof(unsigned char));
+    memset(mat, 0, count);
     csp->pair_mat[pair_idx] = mat;
   }
   size_t pos = (size_t)ia * (size_t)nb + (size_t)ib;
@@ -251,15 +253,15 @@ static int csp_fit(CspCtx *csp, int depth, int **cur_open, int *cur_len, unsigne
   int j = best_j;
   avail[j] = 0;
 
-  /* Allocate next-level filtered lists using R_Calloc/R_Free (safe across interrupts; pair_mat uses R_Calloc too) */
-  int **next_open = (int **)R_Calloc((size_t)csp->gsize, int *);
-  int *next_len = (int *)R_Calloc((size_t)csp->gsize, int);
+  /* Sibling branches reuse the same arrays. The original open list
+   * bounds every filtered list for that word, regardless of the branch.
+   * All scratch and pair matrices belong to the group's R allocation
+   * arena and are reclaimed on an error or interrupt as well. */
+  int **next_open = csp->scratch_open + (size_t)depth * csp->gsize;
+  int *next_len = csp->scratch_len + (size_t)depth * csp->gsize;
   for (int k = 0; k < csp->gsize; k++) {
-    if (avail[k]) {
-      next_open[k] = (int *)R_Calloc((size_t)(cur_len[k] > 0 ? cur_len[k] : 1), int);
-    } else {
-      next_open[k] = NULL;
-    }
+    if (avail[k] && next_open[k] == NULL)
+      next_open[k] = (int *)R_alloc((size_t)csp->open_len[k], sizeof(int));
     next_len[k] = cur_len[k];
   }
 
@@ -269,6 +271,7 @@ static int csp_fit(CspCtx *csp, int depth, int **cur_open, int *cur_len, unsigne
   for (int iv = 0; iv < n_j; iv++) {
     int v_local = list_j[iv];
     csp->tried++;
+    if ((csp->tried & 63) == 0) R_CheckUserInterrupt();
     int all_ok = 1;
     for (int k = 0; k < csp->gsize; k++) {
       if (!avail[k]) continue;
@@ -298,11 +301,6 @@ static int csp_fit(CspCtx *csp, int depth, int **cur_open, int *cur_len, unsigne
     if (csp->tried >= 1500) break;
   }
 
-  for (int k = 0; k < csp->gsize; k++) {
-    if (next_open[k]) R_Free(next_open[k]);
-  }
-  R_Free(next_open);
-  R_Free(next_len);
   avail[j] = 1;
   return solved;
 }
@@ -484,7 +482,14 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
         csp.open_pool = open_pool;
         csp.open_off = open_off;
         csp.open_len = open_len;
-        csp.pair_mat = (unsigned char **)R_Calloc((size_t)gsize * (size_t)gsize, unsigned char *);
+        size_t slots = (size_t)gsize * gsize;
+        csp.pair_mat = (unsigned char **)R_alloc(slots, sizeof(unsigned char *));
+        csp.scratch_open = (int **)R_alloc(slots, sizeof(int *));
+        csp.scratch_len = (int *)R_alloc(slots, sizeof(int));
+        for (size_t k = 0; k < slots; k++) {
+          csp.pair_mat[k] = NULL;
+          csp.scratch_open[k] = NULL;
+        }
         csp.tried = 0;
         csp.picks = (int *)R_alloc((size_t)gsize, sizeof(int));
 
@@ -504,10 +509,6 @@ static void run_pack_core(const PackCtx *ctx, int *chosen) {
           }
         }
 
-        for (int p = 0; p < gsize * gsize; p++) {
-          if (csp.pair_mat[p]) R_Free(csp.pair_mat[p]);
-        }
-        R_Free(csp.pair_mat);
       }
 
       vmaxset(vmax_g);
@@ -535,6 +536,11 @@ SEXP c_pack_contour_words(SEXP s_offsets, SEXP s_bx, SEXP s_by, SEXP s_ex, SEXP 
   int compact = asLogical(s_compact) == TRUE;
   if (n <= 0) return allocVector(INTSXP, 0);
   if (LENGTH(s_offsets) != n + 1) Rf_error("c_pack_contour_words(): invalid offsets length");
+  if (LENGTH(s_by) != total || LENGTH(s_ex) != total || LENGTH(s_ey) != total ||
+      LENGTH(s_xmin) != total || LENGTH(s_xmax) != total ||
+      LENGTH(s_ymin) != total || LENGTH(s_ymax) != total || LENGTH(s_cost) != total ||
+      LENGTH(s_mey) != n || LENGTH(s_mux) != n || LENGTH(s_muy) != n)
+    error("c_pack_contour_words(): inconsistent candidate geometry lengths");
   const int *offsets = INTEGER(s_offsets);
   for (int i = 0; i < n; i++) {
     if (offsets[i] == NA_INTEGER || offsets[i + 1] == NA_INTEGER ||
@@ -838,6 +844,13 @@ SEXP c_box_pairs_overlap(SEXP s_cxmin, SEXP s_cxmax, SEXP s_cymin, SEXP s_cymax,
   int nc = LENGTH(s_cxmin);
   int no = LENGTH(s_oxmin);
   int scalar_i = (ni == 1);
+  if (LENGTH(s_cxmax) != nc || LENGTH(s_cymin) != nc || LENGTH(s_cymax) != nc ||
+      LENGTH(s_ccx) != nc || LENGTH(s_ccy) != nc || LENGTH(s_cang) != nc ||
+      LENGTH(s_cow) != nc || LENGTH(s_coh) != nc ||
+      LENGTH(s_oxmax) != no || LENGTH(s_oymin) != no || LENGTH(s_oymax) != no ||
+      LENGTH(s_ocx) != no || LENGTH(s_ocy) != no || LENGTH(s_oang) != no ||
+      LENGTH(s_oow) != no || LENGTH(s_ooh) != no)
+    error("c_box_pairs_overlap(): inconsistent box geometry lengths");
   double tol = asReal(s_tol);
   const int *ii = INTEGER(s_i);
   const int *jj = INTEGER(s_j);
@@ -855,9 +868,11 @@ SEXP c_box_pairs_overlap(SEXP s_cxmin, SEXP s_cxmax, SEXP s_cymin, SEXP s_cymax,
   SEXP ans = PROTECT(allocVector(LGLSXP, nj));
   int *out = LOGICAL(ans);
 
-  int sidx = scalar_i ? (ii[0] - 1) : 0;
-  if (scalar_i && nj > 0 && (ii[0] == NA_INTEGER || sidx < 0 || sidx >= nc)) {
-    Rf_error("c_box_pairs_overlap(): index i out of bounds");
+  int sidx = 0;
+  if (scalar_i && nj > 0) {
+    if (ii[0] < 1 || ii[0] > nc)
+      error("c_box_pairs_overlap(): index i out of bounds");
+    sidx = ii[0] - 1;
   }
   double s_ca = 0.0, s_sa = 0.0, s_ac = 0.0, s_aw = 0.0, s_ah = 0.0;
   double s_x0 = 0.0, s_x1 = 0.0, s_y0 = 0.0, s_y1 = 0.0, s_cx = 0.0, s_cy = 0.0;
@@ -997,6 +1012,8 @@ static int c_box_feature_contact(int n, const double *px, const double *py,
 SEXP c_box_overlaps_feature(SEXP s_xmin, SEXP s_xmax, SEXP s_ymin, SEXP s_ymax,
                             SEXP s_cx, SEXP s_cy, SEXP s_angle, SEXP s_ow, SEXP s_oh,
                             SEXP s_px, SEXP s_py, SEXP s_tol, SEXP s_bounds_checked) {
+  if (LENGTH(s_px) != LENGTH(s_py))
+    error("c_box_overlaps_feature(): inconsistent polygon lengths");
   return ScalarLogical(c_box_feature_contact(LENGTH(s_px), REAL(s_px), REAL(s_py),
     asReal(s_tol), asLogical(s_bounds_checked) == TRUE,
     asReal(s_xmin), asReal(s_xmax), asReal(s_ymin), asReal(s_ymax),
@@ -1623,6 +1640,12 @@ SEXP c_inner_leader_hits(SEXP s_x0, SEXP s_y0, SEXP s_x1, SEXP s_y1,
   if (LENGTH(s_y0) != nr || LENGTH(s_x1) != nr || LENGTH(s_y1) != nr ||
       LENGTH(s_cy) != ng || LENGTH(s_geom) != 9 || LENGTH(s_bounds) != 4)
     error("c_inner_leader_hits(): inconsistent geometry inputs");
+  for (int i = 0; i < 9; i++)
+    if (LENGTH(VECTOR_ELT(s_geom, i)) != ng)
+      error("c_inner_leader_hits(): inconsistent glyph geometry lengths");
+  for (int i = 0; i < 4; i++)
+    if (LENGTH(VECTOR_ELT(s_bounds, i)) != nr)
+      error("c_inner_leader_hits(): inconsistent route bounds lengths");
   const double *x0 = REAL(s_x0), *y0 = REAL(s_y0), *x1 = REAL(s_x1), *y1 = REAL(s_y1);
   const double *cx = REAL(s_cx), *cy = REAL(s_cy);
   const double *ca = REAL(VECTOR_ELT(s_geom, 0)), *sa = REAL(VECTOR_ELT(s_geom, 1));
@@ -1814,6 +1837,18 @@ static void c_sort_indices_by_cost(int *idx, int m, const double *costs) {
   }
 }
 
+static void c_validate_packed_ranges(SEXP starts, SEXP counts, int n, R_xlen_t pool,
+    const char *what, int allow_empty) {
+  if (LENGTH(starts) != n || LENGTH(counts) != n)
+    error("c_choose_callout_beam(): inconsistent %s range lengths", what);
+  const int *start = INTEGER(starts), *count = INTEGER(counts);
+  for (int i = 0; i < n; i++) {
+    if (start[i] < 0 || count[i] < (allow_empty ? 0 : 1) ||
+        (R_xlen_t)start[i] > pool || (R_xlen_t)count[i] > pool - start[i])
+      error("c_choose_callout_beam(): invalid %s range", what);
+  }
+}
+
 SEXP c_choose_callout_beam(SEXP s_opt_start, SEXP s_opt_count, SEXP s_angles,
                            SEXP s_opt_cost, SEXP s_opt_track, SEXP s_opt_angle,
                            SEXP s_box_bounds, SEXP s_line_bounds,
@@ -1826,6 +1861,17 @@ SEXP c_choose_callout_beam(SEXP s_opt_start, SEXP s_opt_count, SEXP s_angles,
   SEXP ans = PROTECT(allocVector(INTSXP, n));
   int *out = INTEGER(ans);
   if (n <= 0) { UNPROTECT(1); return ans; }
+
+  int options = LENGTH(s_opt_cost);
+  if (LENGTH(s_angles) != n || LENGTH(s_opt_track) != options ||
+      LENGTH(s_opt_angle) != options || XLENGTH(s_box_bounds) != (R_xlen_t)4 * options ||
+      XLENGTH(s_line_bounds) != (R_xlen_t)4 * options ||
+      XLENGTH(s_boxes) % 10 || XLENGTH(s_inks) % 6 || XLENGTH(s_lines) % 4)
+    error("c_choose_callout_beam(): inconsistent packed geometry lengths");
+  c_validate_packed_ranges(s_opt_start, s_opt_count, n, options, "option", 0);
+  c_validate_packed_ranges(s_box_start, s_box_count, options, XLENGTH(s_boxes) / 10, "box", 1);
+  c_validate_packed_ranges(s_ink_start, s_ink_count, options, XLENGTH(s_inks) / 6, "ink", 1);
+  c_validate_packed_ranges(s_line_start, s_line_count, options, XLENGTH(s_lines) / 4, "line", 1);
 
   CalloutCtx ctx;
   ctx.n = n;
