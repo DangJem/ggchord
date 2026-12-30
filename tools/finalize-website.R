@@ -97,8 +97,9 @@ page_record <- function(key) page_index[[key]]
 cases <- Filter(function(page) identical(page$kind, 'case'), page_index)
 cases_by_parent <- split(names(cases), vapply(cases, function(page) page$parent, ''))
 manual_sections <- jsonlite::fromJSON('website/manual-sections.json', simplifyVector=FALSE)
-flagship_catalogs <- unlist(lapply(manual_sections$plots, `[[`, 'flagship_catalog'), use.names=FALSE)
-flagship_pages <- unique(c(unlist(lapply(manual_sections$plots, `[[`, 'flagships'), use.names=FALSE),
+all_manual_sections <- unlist(manual_sections, recursive=FALSE, use.names=FALSE)
+flagship_catalogs <- unlist(lapply(all_manual_sections, `[[`, 'flagship_catalog'), use.names=FALSE)
+flagship_pages <- unique(c(unlist(lapply(all_manual_sections, `[[`, 'flagships'), use.names=FALSE),
                            flagship_catalogs, unlist(cases_by_parent[flagship_catalogs], use.names=FALSE)))
 navigation <- setNames(navigation, vapply(navigation, function(group) group$id, ''))
 primary_groups <- Filter(function(group) !is.null(group$navbar), navigation)
@@ -196,7 +197,7 @@ for(lang in c('en','zh')) {
  solo <- Filter(function(g) length(g$pages)==1L &&
    !any(vapply(navigation, function(child) identical(child$parent,g$id), logical(1))), primary_groups)
  menu_outlines <- lapply(solo, landing_outline, lang=lang)
- flagship_sections <- Filter(function(section) length(section$flagships) > 0L || !is.null(section$flagship_catalog), manual_sections$plots)
+ flagship_sections <- Filter(function(section) length(section$flagships) > 0L || !is.null(section$flagship_catalog), all_manual_sections)
  flagship_modules <- vapply(flagship_sections, function(section) section$pages[[1L]], '')
  flagship_headings <- lapply(setNames(flagship_modules, flagship_modules), function(module) {
    data.frame(id = 'flagships', number = '', title = nav_text$flagships, level = 'h2', stringsAsFactors = FALSE)
@@ -298,6 +299,7 @@ for(lang in c('en','zh')) {
     catalog_cases <- intersect(keys, unlist(cases_by_parent[catalog]))
     case_keys <- c(setdiff(flagship, catalog_cases), catalog, catalog_cases)
     lesson_keys <- setdiff(keys, case_keys)
+    if (!length(lesson_keys)) return(paste0('<ul>', section_links(case_keys), '</ul>'))
     heading_html <- paste0('<span class="flagship-nav-title">', escape(nav_text$flagships), '</span>')
     paste0('<ul>', section_links(lesson_keys), '</ul>',
       '<div class="flagship-links" role="group" aria-label="', escape(nav_text$flagships, attribute=TRUE),

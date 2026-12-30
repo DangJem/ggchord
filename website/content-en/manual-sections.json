@@ -16,11 +16,7 @@
         "chord-tracks",
         "chord-scales-themes",
         "chord-density",
-        "chord-workflow",
-        "case-chord"
-      ],
-      "flagships": [
-        "case-chord"
+        "chord-workflow"
       ]
     },
     {
@@ -39,11 +35,7 @@
         "collinear-tracks",
         "collinear-scales-themes",
         "collinear-density",
-        "collinear-workflow",
-        "case-collinear"
-      ],
-      "flagships": [
-        "case-collinear"
+        "collinear-workflow"
       ]
     },
     {
@@ -61,11 +53,7 @@
         "spokes-labels",
         "spokes-layout",
         "spokes-scales-themes",
-        "spokes-density-workflow",
-        "case-radial"
-      ],
-      "flagships": [
-        "case-radial"
+        "spokes-density-workflow"
       ]
     },
     {
@@ -83,11 +71,7 @@
         "sankey-features",
         "sankey-labels",
         "sankey-tracks",
-        "sankey-workflow",
-        "case-sankey"
-      ],
-      "flagships": [
-        "case-sankey"
+        "sankey-workflow"
       ]
     },
     {
@@ -105,28 +89,8 @@
         "circular-density",
         "circular-rings",
         "circular-ring-tracks",
-        "circular-workflow",
-        "case-circular-rings",
-        "plasmid-catalog",
-        "plasmid-psb",
-        "case-circular",
-        "plasmid-pbr",
-        "plasmid-blue",
-        "plasmid-pet",
-        "plasmid-duet",
-        "plasmid-donr",
-        "plasmid-pcdna",
-        "plasmid-tre",
-        "plasmid-tripz",
-        "plasmid-cambia",
-        "plasmid-earley",
-        "plasmid-cas"
-      ],
-      "flagships": [
-        "plasmid-duet",
-        "case-circular-rings"
-      ],
-      "flagship_catalog": "plasmid-catalog"
+        "circular-workflow"
+      ]
     },
     {
       "title": {
@@ -143,11 +107,7 @@
         "dotplot-groups",
         "dotplot-tracks",
         "dotplot-density",
-        "dotplot-workflow",
-        "case-dotplot"
-      ],
-      "flagships": [
-        "case-dotplot"
+        "dotplot-workflow"
       ]
     },
     {
@@ -164,11 +124,7 @@
         "grid-annotations",
         "grid-tracks",
         "grid-zoom-themes",
-        "grid-workflow",
-        "case-grid"
-      ],
-      "flagships": [
-        "case-grid"
+        "grid-workflow"
       ]
     },
     {
@@ -185,14 +141,62 @@
         "fusion-magnify-coords",
         "fusion-characters",
         "fusion-custom-layout",
-        "fusion-workflow",
+        "fusion-workflow"
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "title": {
+        "en": "Flagship figures"
+      },
+      "pages": [
+        "case-chord",
+        "case-collinear",
+        "case-radial",
+        "case-sankey",
+        "case-circular-rings",
+        "case-dotplot",
+        "case-grid",
         "case-fusion",
         "case-fusion-tracks"
       ],
       "flagships": [
+        "case-chord",
+        "case-collinear",
+        "case-radial",
+        "case-sankey",
+        "case-circular-rings",
+        "case-dotplot",
+        "case-grid",
         "case-fusion",
         "case-fusion-tracks"
       ]
+    },
+    {
+      "title": {
+        "en": "Plasmid map cases"
+      },
+      "pages": [
+        "plasmid-catalog",
+        "plasmid-psb",
+        "case-circular",
+        "plasmid-pbr",
+        "plasmid-blue",
+        "plasmid-pet",
+        "plasmid-duet",
+        "plasmid-donr",
+        "plasmid-pcdna",
+        "plasmid-tre",
+        "plasmid-tripz",
+        "plasmid-cambia",
+        "plasmid-earley",
+        "plasmid-cas"
+      ],
+      "flagships": [
+        "plasmid-duet"
+      ],
+      "flagship_catalog": "plasmid-catalog"
     }
   ],
   "data": [

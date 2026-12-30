@@ -418,10 +418,10 @@
   {
     "slug": "case-chord",
     "id": "case-chord",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "case-chord.html",
-    "parent": "installation",
+    "parent": "practice",
     "translation_key": "case-chord",
     "aliases": [],
     "title": {
@@ -455,10 +455,10 @@
   {
     "slug": "case-collinear",
     "id": "case-collinear",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "case-collinear.html",
-    "parent": "installation",
+    "parent": "practice",
     "translation_key": "case-collinear",
     "aliases": [],
     "title": {
@@ -759,10 +759,10 @@
   {
     "slug": "case-radial",
     "id": "case-radial",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "case-radial.html",
-    "parent": "installation",
+    "parent": "practice",
     "translation_key": "case-radial",
     "aliases": [],
     "title": {
@@ -1062,10 +1062,10 @@
   {
     "slug": "case-sankey",
     "id": "case-sankey",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "case-sankey.html",
-    "parent": "installation",
+    "parent": "practice",
     "translation_key": "case-sankey",
     "aliases": [],
     "title": {
@@ -1443,12 +1443,12 @@
     "title": {
       "en": "Plasmid map cases"
     },
-    "group": "plots",
+    "group": "practice",
     "id": "plasmid-catalog",
     "kind": "tutorial",
     "canonical_path": "plasmid-catalog.html",
-    "parent": "installation",
-    "module": "plots",
+    "parent": "practice",
+    "module": "practice",
     "apis": [],
     "recipe_ids": [],
     "figure_ids": [],
@@ -1458,8 +1458,8 @@
   {
     "slug": "plasmid-psb",
     "id": "plasmid-psb",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-psb.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-psb",
@@ -1498,8 +1498,8 @@
   {
     "slug": "case-circular",
     "id": "case-circular",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "case-circular.html",
     "parent": "plasmid-catalog",
     "translation_key": "case-circular",
@@ -1535,8 +1535,8 @@
   {
     "slug": "plasmid-pbr",
     "id": "plasmid-pbr",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-pbr.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-pbr",
@@ -1572,8 +1572,8 @@
   {
     "slug": "plasmid-blue",
     "id": "plasmid-blue",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-blue.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-blue",
@@ -1609,8 +1609,8 @@
   {
     "slug": "plasmid-pet",
     "id": "plasmid-pet",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-pet.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-pet",
@@ -1646,8 +1646,8 @@
   {
     "slug": "plasmid-duet",
     "id": "plasmid-duet",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-duet.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-duet",
@@ -1686,8 +1686,8 @@
   {
     "slug": "plasmid-donr",
     "id": "plasmid-donr",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-donr.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-donr",
@@ -1723,8 +1723,8 @@
   {
     "slug": "plasmid-pcdna",
     "id": "plasmid-pcdna",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-pcdna.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-pcdna",
@@ -1760,8 +1760,8 @@
   {
     "slug": "plasmid-tre",
     "id": "plasmid-tre",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-tre.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-tre",
@@ -1797,8 +1797,8 @@
   {
     "slug": "plasmid-tripz",
     "id": "plasmid-tripz",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-tripz.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-tripz",
@@ -1834,8 +1834,8 @@
   {
     "slug": "plasmid-cambia",
     "id": "plasmid-cambia",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-cambia.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-cambia",
@@ -1871,8 +1871,8 @@
   {
     "slug": "plasmid-earley",
     "id": "plasmid-earley",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-earley.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-earley",
@@ -1908,8 +1908,8 @@
   {
     "slug": "plasmid-cas",
     "id": "plasmid-cas",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "plasmid-cas.html",
     "parent": "plasmid-catalog",
     "translation_key": "plasmid-cas",
@@ -2176,10 +2176,10 @@
   {
     "slug": "case-dotplot",
     "id": "case-dotplot",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "case-dotplot.html",
-    "parent": "installation",
+    "parent": "practice",
     "translation_key": "case-dotplot",
     "aliases": [],
     "title": {
@@ -2371,10 +2371,10 @@
   {
     "slug": "case-fusion",
     "id": "case-fusion",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "case-fusion.html",
-    "parent": "installation",
+    "parent": "practice",
     "translation_key": "case-fusion",
     "aliases": [],
     "title": {
@@ -2418,10 +2418,10 @@
   {
     "slug": "case-fusion-tracks",
     "id": "case-fusion-tracks",
-    "group": "plots",
-    "module": "plots",
+    "group": "practice",
+    "module": "practice",
     "canonical_path": "case-fusion-tracks.html",
-    "parent": "installation",
+    "parent": "practice",
     "translation_key": "case-fusion-tracks",
     "aliases": [],
     "title": {
@@ -5655,9 +5655,9 @@
     "canonical_path": "case-circular-rings.html",
     "translation_key": "case-circular-rings",
     "aliases": [],
-    "group": "plots",
-    "module": "plots",
-    "parent": "installation",
+    "group": "practice",
+    "module": "practice",
+    "parent": "practice",
     "title": {
       "en": "Three-ring plasmid lineage comparison"
     },
@@ -5800,9 +5800,9 @@
     "canonical_path": "case-grid.html",
     "translation_key": "case-grid",
     "aliases": [],
-    "group": "plots",
-    "module": "plots",
-    "parent": "installation",
+    "group": "practice",
+    "module": "practice",
+    "parent": "practice",
     "title": {
       "en": "Chalcone synthase catalytic alignment grid"
     },
@@ -6822,5 +6822,33 @@
       "fusion-diagnose-query"
     ],
     "figure_ids": []
+  },
+  {
+    "slug": "practice",
+    "title": {
+      "en": "Plotting in practice"
+    },
+    "group": "practice",
+    "id": "practice",
+    "kind": "index",
+    "canonical_path": "practice.html",
+    "parent": "index",
+    "module": "practice",
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": [
+      "case-chord",
+      "case-collinear",
+      "case-radial",
+      "case-sankey",
+      "map-duet",
+      "case-circular-rings",
+      "case-dotplot",
+      "case-grid",
+      "case-fusion",
+      "case-fusion-tracks"
+    ],
+    "translation_key": "practice",
+    "aliases": []
   }
 ]

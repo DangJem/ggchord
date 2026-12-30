@@ -1,5 +1,5 @@
 {
-  "source_sha256": "abb7aa6f4729895c101e2f36b2a6738a8b8dae35abf83fb4bf01a5f02eb4207d",
+  "source_sha256": "8661def0a6197ba9d32ae0139b177cc35b91e3014c52b00b59ca8804ae6bce84",
   "strings": {
     "language": {
       "source_sha256": "c32944490008f275aff7c23daca5a531a58c48ad795bf1246870b29b2150c0cb",
@@ -75,6 +75,11 @@
       "source_sha256": "3c1cf7b4fc476cc74602f3395e567f9cd486f062cd85321e46ae0ca443e35140",
       "status": "reviewed",
       "translation": "旗舰图"
+    },
+    "compact_practice": {
+      "source_sha256": "d3857b12b4cea2bc5d8ea0b8c2ce9cc3d5dc426e0bf3ea06394ddb906e6d60a0",
+      "status": "reviewed",
+      "translation": "绘图实战"
     }
   }
 }

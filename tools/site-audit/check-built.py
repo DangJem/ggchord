@@ -381,8 +381,16 @@ def main():
     navigation = read(WEB/'navigation.json')
     menu_sections = read(WEB/'manual-sections.json')
     nav_ui = read(WEB/'navigation-ui.json')
-    plot_sections = menu_sections['plots']
-    flagship_plot_sections = [s for s in plot_sections if s.get('flagships') or s.get('flagship_catalog')]
+    all_menu_sections = [s for group_sections in menu_sections.values() for s in group_sections]
+    flagship_plot_sections = [s for s in all_menu_sections if s.get('flagships') or s.get('flagship_catalog')]
+    mixed_flagship_sections = [
+        s for s in flagship_plot_sections
+        if set(s['pages']) - set(
+            list(s.get('flagships', []))
+            + ([s['flagship_catalog']] if s.get('flagship_catalog') else [])
+            + [k for k in s['pages'] if s.get('flagship_catalog') and pages[k].get('parent') == s['flagship_catalog']]
+        )
+    ]
     def flagship_listing(section):
         keys = list(section.get('flagships', []))
         catalog = section.get('flagship_catalog')
@@ -586,8 +594,8 @@ def main():
             if child.get('parent')==group['id']:
                 keys.extend([child['landing'],*child['pages']])
         keys = list(dict.fromkeys(keys))
-        if group['id']=='plots':
-            ordered = [k for section in plot_sections for k in section_menu_keys(section)]
+        if group['id'] in menu_sections:
+            ordered = [k for section in menu_sections[group['id']] for k in section_menu_keys(section)]
             keys = [landing, *[k for k in ordered if k!=landing]]
         for lang in LANGUAGES:
             path = lang+'/'+pages[landing]['canonical_path']
@@ -659,8 +667,8 @@ def main():
         trees = styled(doc, 'chapter-nav') + styled(doc, 'site-primary-nav')
         for tree in trees:
             groups_here = styled(tree, 'flagship-links')
-            require(len(groups_here)==len(flagship_plot_sections), rel+': missing flagship navigation group')
-            for node, section in zip(groups_here, flagship_plot_sections):
+            require(len(groups_here)==len(mixed_flagship_sections), rel+': missing flagship navigation group')
+            for node, section in zip(groups_here, mixed_flagship_sections):
                 expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in flagship_menu_keys(section)]
                 dest = section_destination(section['pages'][0]+'#flagships',lang)
                 heading = node.find('./span[@class="flagship-nav-title"]')
@@ -671,11 +679,14 @@ def main():
                         all(not numbered_link(a)[0] for a in node.findall('./ul//a')) and
                         [destination(rel,a.get('href','')) for a in node.findall('./ul//a')]==expected,
                         rel+': incorrect flagship navigation for '+section['pages'][0])
+            for section in flagship_plot_sections:
                 catalog = section.get('flagship_catalog')
                 if catalog:
-                    wrappers = styled(node,'nav-directory','li')
+                    wrappers = [
+                        w for w in styled(tree, 'nav-directory', 'li')
+                        if destination(rel, w.find('a').get('href', '')) == (lang+'/'+pages[catalog]['canonical_path'], '')
+                    ]
                     require(len(wrappers)==1 and
-                            destination(rel,wrappers[0].find('a').get('href',''))==(lang+'/'+pages[catalog]['canonical_path'],'') and
                             [destination(rel,a.get('href','')) for a in wrappers[0].findall('./details/ul/li/a')]==
                             [(lang+'/'+path,'') for path in plasmid_cases],
                             rel+': the plasmid directory must own all thirteen cases once')
@@ -1176,8 +1187,9 @@ def main():
                     primary = case_plots[0] if len(case_plots)==1 else case.removesuffix('.html')
                     require(primary in case_plots and images==[('assets/handbook/'+primary+'.png','')],
                             rel+': gallery thumbnail differs from the complete example '+case)
-            require(previews_here==['case-circular'] and
-                    len(linked_cases)==len(set(linked_cases))==10 and set(linked_cases)==set(example_cases),
+            if local == 'gallery.html':
+                require(previews_here==['case-circular'], rel+': gallery page must retain case-circular preview')
+            require(len(linked_cases)==len(set(linked_cases))==10 and set(linked_cases)==set(example_cases),
                     rel+': missing one of the ten public flagship cases')
         require(not re.search(r'\{\{(?:example:|figure:|snippet:|step:|preview:|case-gallery|manualhome|flagships:)',text(main_content)),
                 rel+': unresolved handbook directive')

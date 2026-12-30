@@ -187,6 +187,7 @@ body:not([data-page=index]) > .container {max-width:var(--desktop-width);margin-
 .chapter-group[data-chapter=home] {--chapter-edge:var(--nav-home-edge);--chapter-tint:var(--nav-home-tint)}
 .chapter-group[data-chapter=start] {--chapter-edge:var(--nav-start-edge);--chapter-tint:var(--nav-start-tint)}
 .chapter-group[data-chapter=plots] {--chapter-edge:var(--nav-plots-edge);--chapter-tint:var(--nav-plots-tint)}
+.chapter-group[data-chapter=practice] {--chapter-edge:var(--nav-gallery-edge);--chapter-tint:var(--nav-gallery-tint)}
 .chapter-group[data-chapter=data] {--chapter-edge:var(--nav-data-edge);--chapter-tint:var(--nav-data-tint)}
 .chapter-group[data-chapter=reference] {--chapter-edge:var(--nav-reference-edge);--chapter-tint:var(--nav-reference-tint)}
 .chapter-group[data-chapter=information] {--chapter-edge:var(--nav-gallery-edge);--chapter-tint:var(--nav-gallery-tint)}
@@ -756,6 +757,7 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
 .site-nav-home {--nav-tint:var(--nav-home-tint);--nav-hover:var(--nav-home-hover);--nav-edge:var(--nav-home-edge)}
 .site-nav-start {--nav-tint:var(--nav-start-tint);--nav-hover:var(--nav-start-hover);--nav-edge:var(--nav-start-edge)}
 .site-nav-plots {--nav-tint:var(--nav-plots-tint);--nav-hover:var(--nav-plots-hover);--nav-edge:var(--nav-plots-edge)}
+.site-nav-practice {--nav-tint:var(--nav-gallery-tint);--nav-hover:var(--nav-gallery-hover);--nav-edge:var(--nav-gallery-edge)}
 .site-nav-data {--nav-tint:var(--nav-data-tint);--nav-hover:var(--nav-data-hover);--nav-edge:var(--nav-data-edge)}
 .site-nav-gallery {--nav-tint:var(--nav-gallery-tint);--nav-hover:var(--nav-gallery-hover);--nav-edge:var(--nav-gallery-edge)}
 .site-nav-reference {--nav-tint:var(--nav-reference-tint);--nav-hover:var(--nav-reference-hover);--nav-edge:var(--nav-reference-edge)}

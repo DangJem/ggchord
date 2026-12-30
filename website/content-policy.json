@@ -15,6 +15,11 @@
       "output": "zh/installation.md"
     },
     {
+      "source": "en/practice.md",
+      "translations": "translations/zh/practice.json",
+      "output": "zh/practice.md"
+    },
+    {
       "source": "en/chord.md",
       "translations": "translations/zh/chord.json",
       "output": "zh/chord.md"

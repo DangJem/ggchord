@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6320ba7f1627a8e1e914984043031cb62f71422aa769d6a1c5bf959b420d9b65",
+  "source_sha256": "309a00eedc548dbc1bfb8e689164bc0c3df34e037a3ad8ed37aca5027a1f2229",
   "strings": {
     "plots/0/title": {
       "source_sha256": "7082654643eaeedc7bb77296bfa1b1ea33239aa9cf8fadd8545761758a175a26",
@@ -40,6 +40,16 @@
       "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",
       "status": "reviewed",
       "translation": "Fusion 多视图组合"
+    },
+    "practice/0/title": {
+      "source_sha256": "3c1cf7b4fc476cc74602f3395e567f9cd486f062cd85321e46ae0ca443e35140",
+      "status": "reviewed",
+      "translation": "旗舰图"
+    },
+    "practice/1/title": {
+      "source_sha256": "9e1f1ad93347dc654f2f28e3701751f8dda91ff8b321db1ea9a268833824aac9",
+      "status": "reviewed",
+      "translation": "质粒图案例"
     },
     "data/0/title": {
       "source_sha256": "91aa0ed049926a9405aa52aeb650dec7763cb251bf767ed499c14b02384140ad",

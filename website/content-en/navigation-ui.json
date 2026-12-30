@@ -43,5 +43,8 @@
   },
   "flagships": {
     "en": "Flagship figures"
+  },
+  "compact_practice": {
+    "en": "Practice"
   }
 }

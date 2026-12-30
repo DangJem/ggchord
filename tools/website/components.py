@@ -11,7 +11,8 @@ def manual_figures():
 
 
 def flagship_links(module, lang):
-    sections = json.loads((ROOT / 'website/manual-sections.json').read_text())['plots']
+    section_map = json.loads((ROOT / 'website/manual-sections.json').read_text())
+    sections = [s for group in section_map.values() for s in group if s.get('flagships') or s.get('flagship_catalog')]
     pages = {p['slug']: p for p in json.loads((ROOT / 'website/pages.json').read_text())}
     selected = [s for s in sections if module == 'all' or module == s['pages'][0]]
     if not selected:
