@@ -982,7 +982,7 @@ ggchord_contour_clear_shoulders <- function(tasks, clearance, shoulder) {
 # Shared perimeter geometry proposes one placement per logical request.
 # Callers validate these proposals against their own final resource protocol.
 ggchord_perimeter_candidates <- function(tasks, backbone_outer, units_per_inch,
-    canvas = ggchord_render_dimensions(), allow_top_fan = TRUE) {
+    canvas = ggchord_render_dimensions(), allow_top_fan = TRUE, preserve_sides = FALSE) {
   root_radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
   # Every annotation joins the fan from the same physical circle. Mixing
   # inner feature shoulders, backbone primers and outer restriction tips
@@ -991,7 +991,10 @@ ggchord_perimeter_candidates <- function(tasks, backbone_outer, units_per_inch,
   tasks$route_x <- tasks$direction_x * route_radius
   tasks$route_y <- tasks$direction_y * route_radius
   compact_fan <- isTRUE(tasks$compact_fan[1L])
-  if (compact_fan) {
+  # Keep the explicitly reassigned queues during a failed upper-fan retry.
+  if (preserve_sides) {
+    crowded_top <- sum(tasks$side == "top" & tasks$kind == "restriction") >= 8L
+  } else if (compact_fan) {
     tasks$side <- ifelse(tasks$direction_y < -.75 & abs(tasks$direction_x) < .7,
       "bottom", ifelse(tasks$direction_x > .215, "right",
         ifelse(tasks$direction_x < -.05, "left",
@@ -1160,7 +1163,7 @@ ggchord_perimeter_candidates <- function(tasks, backbone_outer, units_per_inch,
         if (any(move)) {
           retry$side[move] <- "right"
           return(ggchord_perimeter_candidates(retry, backbone_outer, units_per_inch,
-            canvas, allow_top_fan = FALSE))
+            canvas, allow_top_fan = FALSE, preserve_sides = TRUE))
         }
       }
       if (length(side_rows)) {

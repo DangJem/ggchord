@@ -43,6 +43,9 @@
   measurement leads to an infeasible body layout. Reuse the collected source
   inputs and report the ordinary convergence status.
 
+- Preserve the perimeter queue assignments when an infeasible top fan
+  redirects upper-right callouts to the adjacent side.
+
 ## Equivalent layout and projection optimizations
 
 - Batch nearby glyph–feature collision tests through the existing native
