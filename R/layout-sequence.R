@@ -264,7 +264,8 @@ ggchord_configure_layout <- function(plot) {
     }
     if (mode == "linear") {
       if (is.null(windows)) windows <- data.frame(instance_id = order, seq_id = ids,
-        start = 1, end = source$length[match(ids, source$seq_id)])
+        start = if (ggchord_is_continuous_unit(ggchord_sequence_unit(source))) 0 else 1,
+        end = source$length[match(ids, source$seq_id)])
       windows$row_id <- groups$seq_group_id
     }
   }

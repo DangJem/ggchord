@@ -49,6 +49,11 @@
 - Preserve the perimeter queue assignments when an infeasible top fan
   redirects upper-right callouts to the adjacent side.
 
+- Keep continuous source coordinates in label anchors, feature-lane
+  footprints, and displayed windows. Site labels accept zero and fractional
+  positions; continuous anchor exports report their original coordinates
+  without a discrete residue offset.
+
 ## Equivalent layout and projection optimizations
 
 - Batch nearby glyph–feature collision tests through the existing native

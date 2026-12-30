@@ -131,7 +131,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
           at <- integer()
         }
       } else if (!is.null(low)) at <- at[is.finite(low) & is.finite(high) &
-        high >= instances$window_start[at] - as.integer(!is.null(label_boundary)) &
+        high >= instances$window_start[at] - origin_shift * as.integer(!is.null(label_boundary)) &
         low <= instances$window_end[at]]
     }
     rows <- c(rows, rep(i, length(at))); targets <- c(targets, at)
@@ -144,7 +144,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
     to <- instances$window_end[targets]
     for (key in intersect(c(".site_edge", ".edge_start", ".edge_end"), names(out))) {
       out[[paste0(".window_source_", key)]] <- out[[key]]
-      out[[key]] <- pmax(from - 1, pmin(to, out[[key]])) - from + 1
+      out[[key]] <- pmax(from - origin_shift, pmin(to, out[[key]])) - from + origin_shift
     }
     if (!is.null(out$.member_first)) {
       for (key in c(".member_first", ".member_second")) {
@@ -662,7 +662,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
         window <- instances[match(expanded$data$seq_id, instances$key), , drop = FALSE]
         flags <- ggchord_seq_break_flags(input)
         full_length <- seqs$length[match(window$seq_id, seqs$seq_id)]
-        expanded$data$.truncated_left <- flags$left[expanded$rows] | window$window_start > 1
+        expanded$data$.truncated_left <- flags$left[expanded$rows] | window$window_start > win_offset
         expanded$data$.truncated_right <- flags$right[expanded$rows] | window$window_end < full_length
       }
       # A separate label table follows its target's visibility in each window.
@@ -670,7 +670,8 @@ ggchord_prepare_instances <- function(plot, seqs) {
         matching <- ggchord_label_match(input, p$anchor_data, p$label_kind,
           isTRUE(p$anchor_same_source), p$anchor_location, cache = p$role_map_cache)
         members <- attr(matching, "entity_rows") %||% as.list(matching)
-        targets <- ggchord_instance_expand(p$anchor_data, instances, location = p$anchor_location)
+        targets <- ggchord_instance_expand(p$anchor_data, instances, location = p$anchor_location,
+          continuous = is_cont)
         visible <- split(targets$rows, targets$data$seq_id)
         keep <- vapply(seq_along(expanded$rows), function(row) {
           any(members[[expanded$rows[row]]] %in% visible[[expanded$data$seq_id[row]]])

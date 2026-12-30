@@ -218,6 +218,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   ids <- as.character(input$seq_id)
   if (any(!ids %in% layout$seqs)) ggchord_stop("Label data contains an unknown reference")
   lens <- unname(layout$sequence_reference$lens[ids])
+  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
   matched <- seq_len(nrow(input))
   rows <- matched
   identity <- NULL
@@ -248,7 +249,8 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     location <- p$anchor_location %||% ggchord_annotation_location(source, caller = "Site label")
     cut_anchor <- identical(location, "cut") || !is.null(source$.site_edge)
     if (cut_anchor) {
-      if (location == "cut" && identical(layout$seq_unit, "aa")) ggchord_stop("Site label: cleavage boundaries require bp coordinates")
+      if (location == "cut" && (is_cont || identical(layout$seq_unit, "aa")))
+        ggchord_stop("Site label: cleavage boundaries require bp coordinates")
       pos <- if (!is.null(source$.event_key)) source$.site_edge else ggchord_site_label_boundary(source, lens)
     } else {
       ggchord_require_columns(source, c("seq_id", "pos"), "Site label")
@@ -269,7 +271,8 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
         source$segments[[i]] <- ggchord_rbind_fill(parts)
       }
     }
-    feature_position <- ggchord_feature_label_position(source, lens, anchor, strand)
+    feature_position <- ggchord_feature_label_position(source, lens, anchor, strand,
+      continuous = is_cont)
     pos <- feature_position$pos
     if (!is.null(entity_rows)) for (i in rows[lengths(entity_rows)[rows] > 1L]) {
       members <- entity_rows[[i]]
@@ -277,9 +280,9 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       if (length(covers)) matched[i] <- covers[1L]
     }
   }
-  minimum <- if (kind == "sequence" || (kind == "site" && isTRUE(cut_anchor))) 0 else 1
+  minimum <- if (is_cont || kind == "sequence" || (kind == "site" && isTRUE(cut_anchor))) 0 else 1
   if (!is.numeric(pos) || any(!is.finite(pos[rows]) | pos[rows] < minimum | pos[rows] > lens[rows]) ||
-      (kind == "site" && !cut_anchor && any(pos != trunc(pos))))
+      (!is_cont && kind == "site" && !cut_anchor && any(pos != trunc(pos))))
     ggchord_stop("Label anchor positions are outside their reference")
   if (kind != "sequence" && is.null(input$label))
     ggchord_stop("Provide a label column or map aes(label = ...)")
@@ -350,7 +353,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     identity <- ggchord_annotation_identity(input, location, caller = "Label data")
   }
   draw_pos <- if (kind == "feature") feature_position$along else if (kind == "site" && !isTRUE(cut_anchor))
-    ggchord_residue_center(pos) else pos
+    ggchord_residue_center(pos, continuous = is_cont) else pos
   row_settings <- ggchord_label_row_settings(p$label_layout, kind, source, plot, layout)
   lapply(rows, function(i) {
     id <- ids[i]
@@ -423,12 +426,12 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
         (target$source_members %||% as.list(target$.source_row %||% seq_len(nrow(target))))[original]
     }
     reference <- as.character(source_ids[i])
-    source_pos <- pos[i] + origins[i] - 1
+    source_pos <- pos[i] + origins[i] - if (is_cont) 0 else 1
     boundary <- (kind == "site" && isTRUE(cut_anchor)) ||
       (kind == "sequence" && anchor %in% c("start", "end"))
     # Sequence paths run from boundary 0 to L. A middle anchor is
     # reported in the one-based residue space used by position queries.
-    if (kind == "sequence" && !boundary) source_pos <- source_pos + .5
+    if (!is_cont && kind == "sequence" && !boundary) source_pos <- source_pos + .5
     if (center) source_pos <- NA_real_
     request_id <- paste(identifier, id, stable, format(pos[i]), label[i], sep = "/")
     row <- data.frame(x = display[1L] * metrics[1L], y = display[2L] * metrics[2L],
@@ -463,7 +466,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     record$source_members <- list(unique(unlist(members, use.names = FALSE)))
     record$source_anchor <- list(list(seq_id = reference, pos = source_pos,
       anchor = anchor, kind = kind,
-      coordinate_type = if (boundary) "interbase" else "residue"))
+      coordinate_type = if (is_cont) "continuous" else if (boundary) "interbase" else "residue"))
     record$display_anchor <- list(list(x = row$x, y = row$y, angle = NA_real_))
     record$resolved_label_layout <- list(strategy)
     record$candidate_regions <- list(regions)

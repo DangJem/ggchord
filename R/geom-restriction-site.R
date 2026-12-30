@@ -301,8 +301,12 @@ geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details An ordinary site label points to the centre of residue `pos`
-#' (numbered from one). For a cut, supply `seq_id`, the label, and
+#' @details On a discrete reference, an ordinary site label points to the
+#' centre of residue `pos` (numbered from one). On a continuous reference,
+#' `pos` is the actual coordinate from zero through the reference length.
+#' The position export marks continuous anchors with
+#' `source_anchor$coordinate_type = "continuous"`.
+#' For a cut, supply `seq_id`, the label, and
 #' `cut_top` or `cut_bottom`. Both fields number the boundaries between
 #' residues from zero through the sequence length. A label uses `cut_top`
 #' when available and otherwise uses `cut_bottom`. The same rule applies

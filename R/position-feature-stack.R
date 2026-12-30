@@ -167,6 +167,7 @@ ggchord_body_parts <- function(unit, ref, collision, offset, padding, metric) {
   n <- nrow(data)
   len <- ref$length
   period <- ref$periodic
+  is_cont <- ggchord_is_continuous_unit(ref$layout$seq_unit %||% ref$layout$sequence_reference$seq_unit)
   runs <- lapply(seq_len(n), function(i) {
     parts <- data$.feature_runs[[i]]
     if (!NROW(parts)) parts <- data[i, c("start", "end"), drop = FALSE]
@@ -185,8 +186,10 @@ ggchord_body_parts <- function(unit, ref, collision, offset, padding, metric) {
         xy[old, ] <- xy[old, , drop = FALSE] + len
       }
     }
-    if (isTRUE(data$.feature_full_cells[i])) xy[, 1L] <- xy[, 1L] - 1 else
-      xy <- ggchord_residue_center(xy)
+    if (!is_cont) {
+      if (isTRUE(data$.feature_full_cells[i])) xy[, 1L] <- xy[, 1L] - 1 else
+        xy <- ggchord_residue_center(xy)
+    }
     shape <- data$.feature_shape[i] %||% "block"
     if (collision == "geometry" && shape %in% ggchord_midpoint_shapes) {
       mid <- rowMeans(xy)
@@ -330,6 +333,7 @@ ggchord_body_native_contours <- function(unit, center, ref, cache_trial = TRUE) 
   curve <- sequence$refs[[id]]
   circular <- isTRUE(layout$circular)
   continuous <- circular && ggchord_closed_reference(curve)
+  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% sequence$seq_unit)
   if (!is.null(curve)) curve$periodic <- continuous
   rows <- ggchord_body_display_runs(unit, ref)
   stroke <- max(unit$data$.position_outline_mm %||% 0)
@@ -346,13 +350,15 @@ ggchord_body_native_contours <- function(unit, center, ref, cache_trial = TRUE) 
     shape <- as.character(gene$.feature_shape %||% "arrow_block")
     width <- gene$.feature_width
     pieces <- ggchord_feature_intervals(gene$start, gene$end, lens[id], strand,
-      circular = circular, continuous = continuous, full_cells = isTRUE(gene$.feature_full_cells), row = gene)
+      circular = circular, continuous = continuous, full_cells = isTRUE(gene$.feature_full_cells),
+      row = gene, continuous_domain = is_cont)
     cut <- ggchord_feature_cut_ends(gene)
     for (j in seq_along(pieces)) {
       piece <- pieces[[j]]
       start_head <- !cut$tail && j == 1L && isTRUE(gene$.feature_draw_start_head %||% both)
       head <- !cut$head && piece$draw_head && isTRUE(gene$.feature_draw_head %||% TRUE)
-      point <- !isTRUE(gene$.feature_full_cells) && gene$start == gene$end && !shape %in% ggchord_midpoint_shapes
+      point <- (!isTRUE(gene$.feature_full_cells) || is_cont) && gene$start == gene$end &&
+        !shape %in% ggchord_midpoint_shapes
       if (isTRUE(layout$collinear)) {
         x <- ggchord_collinear_x(c(piece$start, piece$end), id, sequence)
         backbone <- unname(sequence$y[id])
@@ -974,7 +980,8 @@ ggchord_body_label_demands <- function(plot, inputs, frame, policy) {
     anchor <- p$anchor
     if (anchor == "auto") anchor <- if (identical(p$anchor_role, "primer")) "head" else "middle"
     positions <- ggchord_feature_label_position(chosen, lens, anchor,
-      chosen$.feature_biological_strand %||% chosen$strand)
+      chosen$.feature_biological_strand %||% chosen$strand,
+      continuous = ggchord_is_continuous_unit(frame$seq_unit %||% frame$sequence_reference$seq_unit))
     candidates <- c(layout$region, layout$fallback)
     earlier <- head(candidates, match("inside", candidates) - 1L)
     data.frame(owner = owner, row = rows[keep], pos = positions$along,
@@ -1769,11 +1776,12 @@ ggchord_body_position_records <- function(plan, layout) {
   sids <- vapply(units, `[[`, character(1L), "sid")
   centers <- vapply(units, `[[`, numeric(1L), "center")
   anchors <- numeric(n)
+  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
   for (i in seq_len(n)) {
     unit <- units[[i]]
     coords <- unit$data
     anchors[i] <- ggchord_feature_label_position(coords[1L, , drop = FALSE],
-      unname(lens_map[sids[i]]), "middle", coords$strand[1L])$along
+      unname(lens_map[sids[i]]), "middle", coords$strand[1L], continuous = is_cont)$along
   }
   # Batch backbone frame queries per display instance/reference within this
   # layout snapshot rather than querying once per placement unit.

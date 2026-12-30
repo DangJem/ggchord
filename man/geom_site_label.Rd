@@ -65,8 +65,12 @@ A ggplot2 layer for addition to a plot.
 Label source point annotations
 }
 \details{
-An ordinary site label points to the centre of residue \code{pos}
-(numbered from one). For a cut, supply \code{seq_id}, the label, and
+On a discrete reference, an ordinary site label points to the
+centre of residue \code{pos} (numbered from one). On a continuous reference,
+\code{pos} is the actual coordinate from zero through the reference length.
+The position export marks continuous anchors with
+\code{source_anchor$coordinate_type = "continuous"}.
+For a cut, supply \code{seq_id}, the label, and
 \code{cut_top} or \code{cut_bottom}. Both fields number the boundaries between
 residues from zero through the sequence length. A label uses \code{cut_top}
 when available and otherwise uses \code{cut_bottom}. The same rule applies
