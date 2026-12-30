@@ -412,11 +412,8 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       if (r$strategy$side == "negative") allowed <- allowed & displacement <= 0
       x <- x[allowed]
       y <- y[allowed]
-      available <- ggchord_arc_trial_slots(x, y, r, variant, frame, metrics,
-        padding[j] / 2, cache, trial_obstacles, body)
-      x <- x[available]
-      y <- y[available]
       at <- seq_along(x)
+      reused <- integer()
       keys <- sprintf("%a/%a", x, y)
       previous_pose <- NULL
       pose_index <- rep(NA_integer_, length(x))
@@ -463,8 +460,13 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         }
         at <- which(is.na(index))
         reuse$inner_reused <- (reuse$inner_reused %||% 0L) + length(reused)
-        reuse$inner_evaluated <- (reuse$inner_evaluated %||% 0L) + length(at)
       }
+      # An unchanged evaluated option already cleared its representative
+      # glyph screen; moving obstacles still invalidate its full scope.
+      at <- at[ggchord_arc_trial_slots(x[at], y[at], r, variant, frame, metrics,
+        padding[j] / 2, cache, trial_obstacles, body)]
+      if (!is.null(reuse))
+        reuse$inner_evaluated <- (reuse$inner_evaluated %||% 0L) + length(at)
       # Previously evaluated and reusable options need no new geometry.
       batch <- ggchord_arc_slot_batch(x[at], y[at], r, variant, frame, metrics,
         padding[j] / 2, cache, resources, obstacle_bounds)
@@ -516,13 +518,16 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
             (NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets))) return(NULL)
         describe(candidate, score_route = TRUE)
       })
+      # An early prefilter rejection has no measured scope. Do not retain
+      # it across a change of obstacles.
+      keep <- sort(c(reused, at))
       if (!is.null(r$attachments))
         r$attachments$inner_pose_pool <- list(signature = pose_signature,
-          keys = keys, candidates = prepared)
+          keys = keys[keep], candidates = prepared[keep])
       if (is.null(reuse)) proposals <- fresh else {
         proposals[at] <- fresh
-        saved[[id]] <- list(keys = keys, signature = signature, corridor = r$inner_corridor,
-          scope = scope, options = proposals)
+        saved[[id]] <- list(keys = keys[keep], signature = signature, corridor = r$inner_corridor,
+          scope = scope[keep, , drop = FALSE], options = proposals[keep])
       }
       c(list(initial), Filter(Negate(is.null), proposals))
     })

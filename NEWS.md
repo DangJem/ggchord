@@ -76,6 +76,7 @@
   Evaluate the same perimeter shoulder candidates in a single numeric batch.
   Project and clip only fresh joint candidates after the gap-retry cache
   has identified the reusable options.
+  Reuse the representative-glyph screen for those unchanged options as well.
   The greedy inner-label picker batches later trials and reuses conservative
   clearance certificates while retaining its ordered exact fallback.
 - For circular plasmid plots with blocked inner lanes, measure the provisional
