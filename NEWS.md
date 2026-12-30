@@ -50,6 +50,11 @@
   clipping and native leader contact tests, and reuse the previous static pose
   pool within each physical body plan while rechecking moving obstacles.
   Evaluate the same perimeter shoulder candidates in a single numeric batch.
+- For circular plasmid plots with blocked inner lanes, measure the provisional
+  outer label queue before the full joint label search. Rebuild at the
+  resulting physical scale and retain the ordinary full-search convergence
+  checks. This can adjust final label coordinates while preserving source
+  annotations and the complete final candidate budget.
 
 ## Universal plotting capabilities (G01, G02, G03, G04, G05, G06, G08, G10)
 

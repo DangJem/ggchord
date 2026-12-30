@@ -204,7 +204,8 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   rebuild <- function(value) {
     attr(value, "ggchord_internal_pass0_probe") <- NULL
     if (!is.null(inputs) && identical(inputs$canvas, ggchord_render_dimensions()))
-      return(ggchord_build_projected(NULL, value, inputs))
+      return(ggchord_build_projected(
+        if (isTRUE(value$ggchord$pass0_inner_coarse)) value else NULL, value, inputs))
     ggplot_build(ggchord_render_plot_copy(value))
   }
   physical <- isTRUE(force) || !is.null(source$ggchord$layout_policy) || ggchord_physical_requested(source)
@@ -268,6 +269,51 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
     relaxed_conv <- ggchord_opt("opt_relaxed_convergence", TRUE)
     tol_rel <- if (relaxed_conv) 0.01 else 0.005
     passes_allowed <- if (relaxed_conv) 5L else 10L
+    # A coarse interior pass already supplies the complete outer queue
+    # for sizing a plasmid panel. When it reports blocked inner lanes,
+    # measure that queue before the expensive final joint search. The
+    # full search below still runs at the resulting physical scale and
+    # retains the ordinary measured-convergence and fallback budget.
+    if (previous_was_inner_coarse && !is.null(inputs) && !adaptive_guides &&
+        identical(inputs$canvas, ggchord_render_dimensions()) &&
+        isTRUE(source$coordinates$ggchord_circular) && is.null(context$facet_contexts) &&
+        identical(ggchord_annotation_policy(source)$scenario, "plasmid") &&
+        NROW(built$plot$ggchord$ref$layout$plasmid_gap_feedback)) {
+      for (prepass in seq_len(2L)) {
+        proposed <- ggchord_ink_context(context, ink)
+        coarse <- source
+        coarse$ggchord$pass0_inner_coarse <- TRUE
+        evaluations <- evaluations + 1L
+        probe <- tryCatch({
+          probe_built <- ggchord_with_render_context(proposed, rebuild(coarse))
+          probe_result <- ggchord_with_render_context(proposed, guided(probe_built))
+          probe_built <- probe_result$built
+          probe_table <- probe_result$table %||% ggchord_base_gtable(probe_built)
+          list(built = probe_built, result = probe_result, table = probe_table,
+            context = ggchord_panel_context(probe_table, probe_built))
+        }, error = function(e) NULL)
+        if (is.null(probe) || !identical(probe$context$status, "measured")) break
+        probe_context <- probe$context
+        relative <- max(abs(probe_context$units_per_mm / proposed$units_per_mm - 1))
+        built <- probe$built; result <- probe$result; table <- probe$table
+        table_context <- proposed
+        context <- probe_context
+        # For a small measured correction, use the first corrected scale.
+        # If the provisional queue is still contracting substantially,
+        # test a second measurement and start the full search between the
+        # last two scales. The subsequent ordinary measured pass accepts
+        # the candidate only when its own physical residual converges.
+        if (prepass == 1L && is.finite(relative) && relative <= 3 * tol_rel) break
+        if (prepass == 2L && is.finite(relative) && relative > tol_rel &&
+            all(is.finite(proposed$units_per_mm)) && all(proposed$units_per_mm > 0)) {
+          context$units_per_mm <- (context$units_per_mm + proposed$units_per_mm) / 2
+          context$axis_units_per_inch <- context$units_per_mm * 25.4
+          context$units_per_inch <- max(context$axis_units_per_inch)
+          context$geometry_metric_status <- "estimated"
+          context$basis <- "Intermediate scale between two measured provisional queues"
+        }
+      }
+    }
     for (pass in seq_len(passes_allowed)) {
       # Try one scalar extrapolation only for an observed circular contraction.
       if (isTRUE(source$coordinates$ggchord_circular) && is.null(context$facet_contexts) && !acceleration$attempted &&
