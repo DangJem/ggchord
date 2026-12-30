@@ -278,5 +278,12 @@
   "Internal inverted-repeat ribbon linking IRb and IRa across the inner hollow": "在环内中空区域连接 IRb 与 IRa 的反向重复连接带",
   "Outer (+) and inner (-) strand chloroplast genes flanking the quadripartite ring": "分布于四分体主环外侧（+ 链）与内侧（- 链）的叶绿体基因",
   "Inner quantitative track 1: 1 kb window GC content deviation from genome mean (36.3%)": "内侧定量轨带 1：相对基因组均值（36.3%）的 1 kb 窗口 GC 含量偏差",
-  "Inner quantitative track 2: 1 kb window GC skew (G-C)/(G+C)": "内侧定量轨带 2：1 kb 窗口 GC 偏斜率 (G-C)/(G+C)"
+  "Inner quantitative track 2: 1 kb window GC skew (G-C)/(G+C)": "内侧定量轨带 2：1 kb 窗口 GC 偏斜率 (G-C)/(G+C)",
+  "Load real UCSC GRCh38 cytogenetic ideogram bands (chr1, chr6, chr7, chr11, chr17, chrX)": "载入真实 UCSC GRCh38 细胞遗传学条带数据（chr1、chr6、chr7、chr11、chr17、chrX）",
+  "Separate ordinary Giemsa bands from opposing p/q-arm centromere triangles (acen)": "分离普通 Giemsa 条带与相对拼合的短臂/长臂着丝粒三角形（acen）",
+  "Canonical GRCh38 landmark loci (RefSeq midpoints in bp)": "经典 GRCh38 地标临床基因位点（RefSeq 中点坐标，单位 bp）",
+  "Standard ISCN / UCSC Giemsa staining grayscale + crimson centromere accent": "标准 ISCN / UCSC Giemsa 染色灰阶与深红着丝粒高亮配色",
+  "Giemsa cytoband blocks forming the p and q chromosome arms": "构成染色体短臂与长臂的 Giemsa 条带矩形块",
+  "Opposing p-arm (+) and q-arm (-) triangles forming the hourglass centromere pinch": "短臂（+）与长臂（-）相对三角形拼合而成的沙漏形着丝粒缢缩",
+  "Landmark clinical/genomic loci pinned above each ideogram with lollipop markers": "使用棒棒糖位点标记在各染色体模式图上方标注地标基因"
 }

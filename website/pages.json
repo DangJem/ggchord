@@ -7709,5 +7709,39 @@
     ],
     "translation_key": "practice-arabidopsis-chloroplast",
     "aliases": []
+  },
+  {
+    "slug": "practice-human-ideogram",
+    "title": {
+      "zh": "人类 GRCh38 染色体条带模式图",
+      "en": "Human GRCh38 chromosome ideograms"
+    },
+    "group": "practice",
+    "id": "practice-human-ideogram",
+    "kind": "case",
+    "canonical_path": "practice-human-ideogram.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_feature",
+      "geom_site",
+      "geom_site_label",
+      "geom_seq_label",
+      "layout_sequences",
+      "scale_for",
+      "annotation_seq_scalebar",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-human-ideogram"
+    ],
+    "figure_ids": [
+      "practice-human-ideogram"
+    ],
+    "translation_key": "practice-human-ideogram",
+    "aliases": []
   }
 ]

@@ -1,0 +1,55 @@
+{
+  "source_sha256": "d04b0c03eb97064f59b8051436e9d2ef3ad4a3f0301c73c049a6d07ed60f91dd",
+  "blocks": {
+    "0": {
+      "source_sha256": "25f36762c045695b1a5cc1f821f3fdbbed630c89f3c451155e4760d80db0bc70",
+      "status": "reviewed",
+      "translation": "如何在不引入染色体专用几何母函数的前提下，仅用通用形状预设绘制标准 ISCN Giemsa 染色条带、沙漏形着丝粒缢缩（`acen`）与地标临床基因位点？本 **R1** 实战案例直接基于 UCSC `cytoBandIdeo`（公有领域）绘制六条人类 GRCh38 染色体（`chr1`、`chr6`、`chr7`、`chr11`、`chr17`、`chrX`），实证 ggchord 现有通用形状预设（`block`、对顶 `triangle` 与 `lollipop`）即可干净表达细胞遗传学模式图语法。\n"
+    },
+    "2": {
+      "source_sha256": "44017d534b348a8b99889dab5900e9c9de3f708fe26709a8052482e3298bf38a",
+      "status": "reviewed",
+      "translation": "## GRCh38 Giemsa 条带与地标临床基因位点 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "40486d7fe6febe29bc6fb6d842faaa41620c7fed6d8373dd71a659617632ea5a",
+      "status": "reviewed",
+      "translation": "`255` 条 GRCh38 细胞遗传学条带（`gneg`、`gpos25`、`gpos50`、`gpos75`、`gpos100`、`gvar` 与 `acen`）定义了六条染色体的真实物理长度（`57`-`249 Mb`）；十二个经典 RefSeq 位点（`MTHFR`、`PCSK9`、`HLA-A`、`ESR1`、`EGFR`、`CFTR`、`HBB`、`ATM`、`TP53`、`BRCA1`、`DMD`、`F8`）按七类功能分组标注其上。\n"
+    },
+    "5": {
+      "source_sha256": "037dfe62cbb3d4742a4fc4b4a6d837f687cccebeba41f5b55770b98ed2bc54ae",
+      "status": "reviewed",
+      "translation": "## 用通用形状组合沙漏形着丝粒与棒棒糖位点 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "b673685c1e822f8e7d20971223b012d0d3c88dc5785ec242e8b45e687981c560",
+      "status": "reviewed",
+      "translation": "普通 Giemsa 条带采用 `geom_feature(shape = \"block\", position = position_offset(0))`，而每条 `acen` 着丝粒的 `p` 臂（`+`）与 `q` 臂（`-`）半区采用 `geom_feature(shape = \"triangle\", position = position_offset(0))`，使两尖端在着丝粒中点精准相对形成沙漏形缢缩，并通过 `scale_for(..., layers = c(\"cytobands\", \"centromeres\"))` 共享同一 Giemsa 图例。染色体上方以 `geom_site(shape = \"lollipop\")` 与 `geom_site_label()` 标注地标基因，右下角辅以 `50 Mb` 的 `annotation_seq_scalebar()`。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "610413741cffebfffaefd5f2726879356d77384f21e613d168fe82b50ed1b5f6",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（精确 GRCh38 条带坐标与 Giemsa 染色类别源自 UCSC `cytoBandIdeo`［公有领域］，搭配 GRCh38 RefSeq 地标基因中点坐标）。\n"
+    },
+    "9": {
+      "source_sha256": "54622dc3c261c38f98f677b4758d6baf73a979c6479dafb21ec81801fd00e42c",
+      "status": "reviewed",
+      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = \"bp\"`，覆盖六条人类染色体 `83.3`-`248.96 Mb`）。\n"
+    },
+    "10": {
+      "source_sha256": "c8244000229bd9eda1daf79b64e0cf4ff7bc4a1d62704c882e82687e6be85ae9",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[共线布局](collinear.md)、[特征与形状](feature-shapes.md)与[标度与图例](scale-scope.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

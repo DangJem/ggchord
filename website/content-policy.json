@@ -843,6 +843,11 @@
       "source": "en/practice-arabidopsis-chloroplast.md",
       "translations": "translations/zh/practice-arabidopsis-chloroplast.json",
       "output": "zh/practice-arabidopsis-chloroplast.md"
+    },
+    {
+      "source": "en/practice-human-ideogram.md",
+      "translations": "translations/zh/practice-human-ideogram.json",
+      "output": "zh/practice-human-ideogram.md"
     }
   ],
   "structured": [

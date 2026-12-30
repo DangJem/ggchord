@@ -1,5 +1,5 @@
 {
-  "source_sha256": "11dd422a53204a52de0f9de0700d0782c616b40e32be9f05f343d6357d971a69",
+  "source_sha256": "d19c266c152d4df3c4d853b981f9943fe52dc55954add61decc2a6604cccbf1f",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1960,6 +1960,16 @@
       "source_sha256": "c46eea80c50160e17302e1c2a1208cc390dc89c5ab67846f41a9824af1f87dfa",
       "status": "reviewed",
       "translation": "NC_000932.1 上核苷酸级精确的 LSC、IRb、SSC 与 IRa 四分体区段坐标。"
+    },
+    "practice-human-ideogram/caption": {
+      "source_sha256": "d8d0dff5fa81b861253655b49e957c74fc08e377e5c793f6b2b43e656bc29d10",
+      "status": "reviewed",
+      "translation": "六条人类 GRCh38 染色体细胞遗传学模式图（UCSC cytoBandIdeo），由矩形 Giemsa 条带、相对三角形着丝粒缢缩（acen）与 RefSeq 棒棒糖地标位点组合而成。"
+    },
+    "practice-human-ideogram/steps/inputs": {
+      "source_sha256": "0d6bf7774e0fb7f6c8a72eb3158a87352250ac40b0b14f1975542c183bc4ab78",
+      "status": "reviewed",
+      "translation": "GRCh38 UCSC cytoBandIdeo 条带表前 8 行。"
     }
   }
 }

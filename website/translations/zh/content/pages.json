@@ -1,5 +1,5 @@
 {
-  "source_sha256": "03c16ddc07bf742eb2489494d3c88823f74735983d51b83ebab3ce082e8e664b",
+  "source_sha256": "b727c9b9f32171007a198f9bd12911a32e14fa45b75b5385f703d58359c931ac",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1140,6 +1140,11 @@
       "source_sha256": "111f9f054321947481c7b81dc6021ca098d28d2cced250783643a5a947c5e05c",
       "status": "reviewed",
       "translation": "拟南芥叶绿体四分体环形基因组"
+    },
+    "228/title": {
+      "source_sha256": "6814bf8357927a762d5e657073df9dc3a127e698648a6448761b91c9207d66f0",
+      "status": "reviewed",
+      "translation": "人类 GRCh38 染色体条带模式图"
     }
   }
 }

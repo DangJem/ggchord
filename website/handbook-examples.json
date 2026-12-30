@@ -3964,5 +3964,22 @@
         "en": "Nucleotide-exact quadripartite LSC, IRb, SSC, and IRa domain coordinates on NC_000932.1."
       }
     }
+  },
+  "practice-human-ideogram": {
+    "kind": "plot",
+    "width": 11.2,
+    "height": 6.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "六条人类 GRCh38 染色体细胞遗传学模式图（UCSC cytoBandIdeo），由矩形 Giemsa 条带、相对三角形着丝粒缢缩（acen）与 RefSeq 棒棒糖地标位点组合而成。",
+      "en": "Human GRCh38 cytogenetic ideograms for six chromosomes (UCSC cytoBandIdeo) composed from block Giemsa bands, opposing triangle centromere pinches (acen), and lollipop RefSeq landmark loci."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "GRCh38 UCSC cytoBandIdeo 条带表前 8 行。",
+        "en": "First 8 rows of the GRCh38 UCSC cytoBandIdeo table."
+      }
+    }
   }
 }
