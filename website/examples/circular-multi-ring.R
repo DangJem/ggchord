@@ -20,8 +20,8 @@ signal <- data.frame(
 
 ggchord(refs, aes(seq_id = seq_id, length = length)) +
   layout_sequences(group_by = seq_groups(by = "ring_group", order = c("Outer", "Inner"))) +
-  layout_ring(id = "Outer", radius = 1.0, gap = 4) +
-  layout_ring(id = "Inner", radius = 0.56) +
+  layout_ring(id = "Outer", radius = 1.0, angular_gap = 10) +
+  layout_ring(id = "Inner", radius = 0.56, angular_gap = 18) +
   geom_link_ribbon(
     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2, strand = strand, strand2 = strand2),
     data = cross_links, route = "radial", crossing = "allow", alpha = 0.5
