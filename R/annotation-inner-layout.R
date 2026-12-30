@@ -315,6 +315,10 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       scene <- ggchord_inner_trial_scene(resources, others)
       prior <- reuse$sectors[[key]]
       dirty <- ggchord_inner_trial_changes(prior$scene, scene)
+      # Corridor repairs test expanded painted glyphs. Their rotated
+      # envelope can extend beyond the unexpanded word by sqrt(2) * clearance.
+      if (!is.null(dirty) && clearance > 0)
+        dirty <- sweep(dirty, 2L, sqrt(2) * clearance * c(-1, 1, -1, 1), "+")
       saved <- new.env(parent = emptyenv())
     }
     options <- lapply(seq_along(group), function(j) {
@@ -399,6 +403,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       x <- x[available]
       y <- y[available]
       at <- seq_along(x)
+      geometry_index <- NULL
       if (!is.null(reuse)) {
         id <- r$row$request_id
         own <- which(resources$polygon_owners %in% r$record$anchor_owner &
@@ -409,6 +414,13 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
           original$fit, original$region, original$rejected, resources$polygons[own])
         keys <- sprintf("%a/%a", x, y)
         memo <- prior$words[[id]]
+        if (!is.null(memo) && identical(signature, memo$signature) &&
+            identical(prior$scene$fixed$metrics, scene$fixed$metrics)) {
+          # A moved neighbour can invalidate a previous route or footprint
+          # test without changing this word's glyphs. Reuse only its measured
+          # geometry; re-evaluate every hard constraint and route below.
+          geometry_index <- match(keys, memo$keys)
+        }
         index <- ggchord_inner_trial_matches(memo, signature, keys, dirty, r$inner_corridor, metrics)
         reused <- which(!is.na(index))
         proposals <- vector("list", length(at))
@@ -424,9 +436,14 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         reuse$inner_evaluated <- (reuse$inner_evaluated %||% 0L) + length(at)
       }
       fresh <- lapply(at, function(k) {
-        slot <- list(x = x[k], y = y[k], just = .5, vjust = .5)
-        candidate <- ggchord_label_candidate(r, slot, "tangent", "arc", r$row$fontface,
-          metrics, variant, c(0, 0), padding[j] / 2, cache)
+        candidate <- NULL
+        if (!is.null(geometry_index) && !is.na(geometry_index[k]))
+          candidate <- memo$options[[geometry_index[k]]]$candidate
+        if (is.null(candidate)) {
+          slot <- list(x = x[k], y = y[k], just = .5, vjust = .5)
+          candidate <- ggchord_label_candidate(r, slot, "tangent", "arc", r$row$fontface,
+            metrics, variant, c(0, 0), padding[j] / 2, cache)
+        }
         if (!NROW(candidate$box)) return(NULL)
         if (!is.null(reuse)) {
           corners <- ggchord_boxes_corners(candidate$box)

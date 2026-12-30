@@ -16,6 +16,8 @@
   mappings.
 - Apply the original per-row improvement tolerance in the C11 two-label solver
   and preserve the requested clearance in exterior contour contact checks.
+  Invalidate cached inner-corridor checks when a moved obstacle reaches the
+  expanded glyph clearance.
 - Derive coding-segment phase from the initial codon start and transcription-
   ordered exon widths for non-nested multi-exon CDS input.
 
@@ -24,6 +26,8 @@
 - Batch nearby glyph–feature collision tests through the existing native
   predicate, compact the surviving contour candidates, and reuse measured
   geometry and the unchanged greedy prefix within a label-layout trial.
+  Retain unchanged glyph geometry when a gap retry must recheck its
+  collision and leader constraints.
 - Reuse contour routing bounds and glyph geometry during detours. Skip
   unnecessary panel grob assembly during eligible Fusion guide collection.
 - Project curve obstacle coordinates without repeated temporary matrices
