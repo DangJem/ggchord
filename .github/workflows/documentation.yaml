@@ -70,7 +70,17 @@ jobs:
         with:
           use-public-rspm: true
       - name: Install the reference inventory dependency
-        run: Rscript --vanilla -e 'install.packages("jsonlite", repos = "https://cloud.r-project.org")'
+        run: |
+          Rscript --vanilla -e '
+            repos <- c(Sys.getenv("RSPM"), "https://cloud.r-project.org")
+            repos <- unique(repos[nzchar(repos)])
+            for (repo in repos) {
+              if (requireNamespace("jsonlite", quietly = TRUE)) break
+              try(install.packages("jsonlite", repos = repo), silent = FALSE)
+            }
+            if (!requireNamespace("jsonlite", quietly = TRUE))
+              stop("Failed to install jsonlite from: ", paste(repos, collapse = ", "))
+          '
       - run: python3 tools/check-documentation.py --source-only
 
   preview:
