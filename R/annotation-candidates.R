@@ -1243,6 +1243,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
   occupied_geometry <- NULL
   leader_bounds <- ggchord_leader_segment_bounds(resources$leaders)
   leader_segments <- as.matrix(resources$leaders %||% matrix(numeric(), ncol = 4L))
+  arc_obstacles <- NULL
   preference_cost <- function(candidate) {
     if (isTRUE(layout$circular) && request$kind == "feature") {
       route <- candidate$route
@@ -1421,6 +1422,8 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           }
         }
       }
+      arc_batch <- NULL
+      arc_start <- arc_end <- 0L
       for (step in seq_len(length(indices) + 1L)) {
         skipped <- skipped_canvas[[as.character(step)]]
         if (length(skipped)) {
@@ -1455,9 +1458,34 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           reason <- "canvas_boundary"
           next
         }
+        certified <- FALSE
         if (is.null(rectangles)) {
+          # The greedy picker often succeeds on its first few trials.
+          # After those, project bounded groups of upcoming arc slots.
+          if (region == "inside" && !is.null(frame) && step >= 5L && step > arc_end &&
+              length(indices) - step >= 11L && !is.null(arc_cache$lines[[variant$label]])) {
+            arc_start <- step
+            arc_end <- min(length(indices), step + 23L)
+            trial <- indices[seq.int(arc_start, arc_end)]
+            # Include every fixed and occupied obstacle in the same
+            # conservative clearance certificate used by the joint solver.
+            if (is.null(arc_obstacles)) {
+              fields <- c("xmin", "xmax", "ymin", "ymax")
+              arc_obstacles <- as.double(as.matrix(ggchord_rbind_fill(list(
+                resources$polygon_bounds[fields], resources$static_boxes[fields],
+                occupied[fields], list2DF(ggchord_leader_segment_bounds(resources$backbones))))))
+            }
+            arc_batch <- ggchord_arc_slot_batch(slots$x[trial], slots$y[trial],
+              request, variant, frame, resources$metrics, padding, arc_cache,
+              resources, arc_obstacles)
+          }
+          geometry <- if (step <= arc_end) {
+            k <- step - arc_start + 1L
+            certified <- isTRUE(arc_batch$certified[k])
+            ggchord_arc_slot_geometry(arc_batch, k)
+          }
           candidate <- ggchord_label_candidate(request, slot, orientation, renderer, fontface,
-            resources$metrics, variant, dimensions, padding, arc_cache)
+            resources$metrics, variant, dimensions, padding, arc_cache, arc_geometry = geometry)
           if (identical(candidate$reason, "arc_self_overlap")) {
             reason <- candidate$reason
             if (region == "inside" && any(vapply(arc_cache$lines,
@@ -1478,7 +1506,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           reason <- "owner_footprint"
           next
         }
-        hard <- ggchord_label_hard_failure(request, box, region, frame, resources,
+        hard <- if (!certified) ggchord_label_hard_failure(request, box, region, frame, resources,
           exempt = if (contained) own else integer())
         fixed_resource_conflict <- NULL
         if (!is.null(hard)) {
@@ -1495,7 +1523,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
             next
           }
         }
-        conflicts <- if (nrow(occupied)) {
+        conflicts <- if (!certified && nrow(occupied)) {
           bounds <- c(min(box$xmin), max(box$xmax), min(box$ymin), max(box$ymax))
           possible <- occupied$xmin < bounds[2L] & occupied$xmax > bounds[1L] &
             occupied$ymin < bounds[4L] & occupied$ymax > bounds[3L]
