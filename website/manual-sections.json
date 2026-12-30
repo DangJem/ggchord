@@ -194,10 +194,12 @@
         "fusion-characters",
         "fusion-custom-layout",
         "fusion-workflow",
-        "case-fusion"
+        "case-fusion",
+        "case-fusion-tracks"
       ],
       "flagships": [
-        "case-fusion"
+        "case-fusion",
+        "case-fusion-tracks"
       ]
     }
   ],

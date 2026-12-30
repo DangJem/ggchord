@@ -1,5 +1,5 @@
 {
-  "source_sha256": "284ea9a9d3f4bcb656c740d359efbc5d0969f7aeb8ee751802c411b645469f9a",
+  "source_sha256": "b2b96f7fb22e1cc735ee6b00b5b07b0e549c24256a9a9e87af231c0d460a1dc5",
   "strings": {
     "0/caption": {
       "source_sha256": "004468b8087ea2f1c09af8a3d3377b66fcb093ae223cc3abf25808428b8b903f",
@@ -110,6 +110,11 @@
       "source_sha256": "afa3bd80ba8d7eb220d0734fa015b17620b873e34ad4473767cd8159a1b677dc",
       "status": "reviewed",
       "translation": "植物查尔酮合酶（CHS）蛋白比对，整合真实缺口、4.3-bit 标识、香农保守度与催化基序"
+    },
+    "22/caption": {
+      "source_sha256": "2c705550ded541bf8e94732918b0987d1eeca9f2142d8cbebb592a04ad18c9a1",
+      "status": "reviewed",
+      "translation": "五轨噬菌体弦图（含五角色组合图例）经虚线汇聚至无框 54 bp RNR-L 密码子比对"
     }
   }
 }

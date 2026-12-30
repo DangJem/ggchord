@@ -43,6 +43,14 @@
     "homecircular-rings": {
       "zh": "多环比较",
       "en": "Multi-ring"
+    },
+    "homefusion": {
+      "zh": "多尺度联动",
+      "en": "Multi-scale"
+    },
+    "homefusion-tracks": {
+      "zh": "多轨带汇聚",
+      "en": "Multi-track"
     }
   },
   "figure_titles": {
@@ -81,6 +89,10 @@
     "homefusion": {
       "zh": "多视图组合 Fusion",
       "en": "Fusion"
+    },
+    "homefusion-tracks": {
+      "zh": "多视图组合（五轨弦图与 RNR-L 网格汇聚）",
+      "en": "Fusion (five-track chord & RNR-L grid)"
     }
   },
   "modules": [
@@ -166,12 +178,14 @@
     {
       "slug": "fusion",
       "coord": "ggchord_fusion()",
+      "mode": "tabs",
       "title": {
         "zh": "多视图组合",
         "en": "Fusion"
       },
       "figures": [
-        "homefusion"
+        "homefusion",
+        "homefusion-tracks"
       ]
     }
   ]

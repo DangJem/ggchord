@@ -185,6 +185,11 @@
       "output": "zh/case-fusion.md"
     },
     {
+      "source": "en/case-fusion-tracks.md",
+      "translations": "translations/zh/case-fusion-tracks.json",
+      "output": "zh/case-fusion-tracks.md"
+    },
+    {
       "source": "en/spokes-orientation.md",
       "translations": "translations/zh/spokes-orientation.json",
       "output": "zh/spokes-orientation.md"

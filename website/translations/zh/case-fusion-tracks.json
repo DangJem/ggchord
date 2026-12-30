@@ -1,0 +1,140 @@
+{
+  "source_sha256": "50a1ce019b1532a3b485281aa720e860a2556fffa7869fbf3cada8003bc63744",
+  "blocks": {
+    "1": {
+      "source_sha256": "50138f56e72d1cffc729637906069cbc8ad1525fc2c43f1ac8b1b877f1e12338",
+      "status": "reviewed",
+      "translation": "这一双面板 Fusion 组合图将**五轨弦图总览**（**A**）与**无框多轨密码子比对**（**B**）并排串联，横跨四株完整噬菌体基因组（`MT108731.1`、`MT118296.1`、`OQ646790.1` 与 `OR222515.1`）。与只放大单条序列不同，四条彩色虚线同时从四株基因组的直系同源**核糖核苷酸还原酶大亚基（`RNR-L`）**位点引出，以零交叉的方式汇聚为同一组 54 bp（18 个 `+0` 阅读框密码子）序列比对。\n"
+    },
+    "2": {
+      "source_sha256": "e76c08be549634713f6cf106a1f9b529118ad9cfe5e0942fcce22943c05d28fb",
+      "status": "reviewed",
+      "translation": "## 构建五组正交全基因组轨带与四株 RNR-L 共线性位点 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "1853dfc016f8739f8ec9b5bffa42432e779baaf5a3a2adf33756c630a2b50b1a",
+      "status": "reviewed",
+      "translation": "全部输入直接取自 `genome_comparison_example` 与 `flagship_fusion_example`。在图 **A** 中，弦图骨架展示主要 CDS（`>= 850 bp` 或具名产物），以 `geom_feature()` 高亮四株直系同源 `RNR-L` 编码区，以 `geom_site()` 标记精确的 54 bp 汇聚中点，并用柔和的 `geom_link_line()` 连接这四个锚点。\n"
+    },
+    "5": {
+      "source_sha256": "10d9f6302a665d02df368b3c55d7ee773a782b6871b185edbaa952ad6ca3b90c",
+      "status": "reviewed",
+      "translation": "图 **A** 的五圈外轨各自表达完全不同的真实生物学指标，均直接由随包 FASTA 序列与 BLASTn 比对计算而来，没有任何重复信号：\n"
+    },
+    "6": {
+      "source_sha256": "e6017f465c30e0b5f7c9dc72b5e2ac027e10ee776200bc48d942d1556f840b9c",
+      "status": "reviewed",
+      "translation": "1. **Ring 1（`geom_track_tile()`）** — 滑动窗口 GC 含量（`54–68%`，暖沙至陶土色）。\n"
+    },
+    "7": {
+      "source_sha256": "d0feba28f60af303f6b45f06203696aff9bc78dc0973ea6e2aebbd4795e9ee05",
+      "status": "reviewed",
+      "translation": "2. **Ring 2（`stat_coverage()`）** — 多基因组 BLASTn HSP 同源深度（`0–3.2×`，柔梅紫）。\n"
+    },
+    "8": {
+      "source_sha256": "cd4d5688bbfce42abab27a29a465bc23318fbd86a7ec858c7e93a553f0417791",
+      "status": "reviewed",
+      "translation": "3. **Ring 3（`geom_track_area()` + `geom_track_line()`）** — GC 偏斜 `(G-C)/(G+C)`（`-0.11` 至 `+0.11`，钢岩蓝）。\n"
+    },
+    "9": {
+      "source_sha256": "fb12ebac20a03099ba97cd37ded0bf90e4219b0ddec1427b873fa067fdaf2b7c",
+      "status": "reviewed",
+      "translation": "4. **Ring 4（`geom_track_step()` + `geom_track_point()`）** — 跨株共有 11-mer 匹配率（`0–100%`，松苔绿并标出前 10% 峰值点）。\n"
+    },
+    "10": {
+      "source_sha256": "aa4e567acc23af0f3cd676170186422c6686958a8a4839ec849f0dc50804e016",
+      "status": "reviewed",
+      "translation": "5. **Ring 5（`geom_track_bar(baseline = 0)`）** — 嘌呤偏斜 `(R-Y)/(R+Y)`（`-0.09` 至 `+0.09`，暖赭与冷岩灰）。\n"
+    },
+    "12": {
+      "source_sha256": "48ec66d7456813e44d9cc3f8e51efff6f4772fb3fff65d32a9fb9e67f09feec2",
+      "status": "reviewed",
+      "translation": "## 在弦图外周排布五圈互不冗余的轨带 {#chord}\n"
+    },
+    "13": {
+      "source_sha256": "4568c291cc9bdcc628b87c072d50412709c05c6c337cba926f18eb30695fdce6",
+      "status": "reviewed",
+      "translation": "三项布局细节让五圈弦图保持清爽易读：第一，`position_offset_ends(offset = -4.5, offset2 = -4.5)` 将内部 Ribbon 与点连接向圆心回缩，避免压住箭头与特征块；第二，精选主要 CDS 统一置于骨架外侧（`position_offset(1.9)`），并在 Ring 1 前留出 `4.6 mm` 呼吸带；第三，`layout_sequences(gap = c(8, 8, 8, 38))` 搭配 `coord_chord(start_angle = 19)` 在 12 点钟开辟走廊，让五枚同色轨道标题水平对齐排布在五圈弧尖之间。\n"
+    },
+    "14": {
+      "source_sha256": "608b6f72f98b08a61c6bd569c095789017b35bf615a85f9f688af63f54d850e1",
+      "status": "reviewed",
+      "translation": "由于骨架、CDS 箭头、`RNR-L` 编码块、锚点菱形与锚点连线共享同一个离散标度 `scale_colour_manual(aesthetics = c(\"colour\", \"fill\"))`，`ggchord` 会自动为四株基因组生成紧凑的**五角色组合图例**。\n"
+    },
+    "16": {
+      "source_sha256": "54aa6e31589e52923de302bac185ed27f03945ab77f545d849b654f60c0114aa",
+      "status": "reviewed",
+      "translation": "## 将四个位点汇聚为无框 18 × 3 密码子比对 {#grid}\n"
+    },
+    "17": {
+      "source_sha256": "a74c0eb5f46c78daf65db5314756631bb5c4dabd010790d71cc799674edd3146",
+      "status": "reviewed",
+      "translation": "图 **B** 将 54 bp 比对折排为三段 6 密码子区块（`columns_per_line = 18L`），使长宽比自然匹配左侧弦图。设置 `panel.border = element_blank()` 与 `axis.line = element_blank()` 可彻底移除发表主题自带的 L 形轴线外框；将行序由上至下设定为 `MT108731.1`、`OR222515.1`、`MT118296.1`、`OQ646790.1`，刚好对应它们在图 **A** 上的锚点高度。\n"
+    },
+    "18": {
+      "source_sha256": "6e4815f69deab9206327cdbccd343fcbc4aa4407326a22904575cffcb5f3f42b",
+      "status": "reviewed",
+      "translation": "每个区块上方将 `geom_logo()` 与共享的香农保守度轨带（`geom_track_col()` + `geom_track_step()`）叠加；下方用 `geom_track_tile()` 将 `+0` 阅读框中的每一列划分为**不变位点（Invariant）**、**同义替换（Synonymous SNP）**或**非同义替换（Nonsynonymous SNP）**。\n"
+    },
+    "20": {
+      "source_sha256": "d5c1b6a4166423b6b4784dc63f0dbb04c2e50ed09ca3e38d6734fdf5e122a88d",
+      "status": "reviewed",
+      "translation": "## 以零交叉轨迹连接弦图锚点与比对行 {#assembly}\n"
+    },
+    "21": {
+      "source_sha256": "3ffe618f25fd746b44df61d5c0dbd6d228b11b2efe1cb895e911ac304d5467c2",
+      "status": "reviewed",
+      "translation": "`ggchord_fusion(..., guides = \"collect\")` 将图例统一收拢到跨全幅的均衡两行底栏中，使五档比例 `Identity (%)` 色条（`96 mm`）与 `Ring 1: GC (%)` 渐变色条（`58 mm`）都能舒展阅读。四条 `geom_link_line()` 虚线将每株基因组在图 **A** 上的 `RNR-L` 中点精准连入图 **B** 对应行的第 1 列。\n"
+    },
+    "23": {
+      "source_sha256": "b70171c9545b1b81a264873ce87c5d228a10575f92cbfa925bc1dfad0f31607d",
+      "status": "reviewed",
+      "translation": "## 值得复用的设计要点 {#design-notes}\n"
+    },
+    "24": {
+      "source_sha256": "9bb3b5838824bcdaf25427d052034ab164a70a46972083656b1c635338338c05",
+      "status": "reviewed",
+      "translation": "| 设计要素 | `case-fusion-tracks.R` 实现方式 | 为何有效及如何改写 |\n"
+    },
+    "25": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "26": {
+      "source_sha256": "ef03f2aad2f5f41395d4db06fc41c170912dabdfec1cd06aed6a03b6d5406eb3",
+      "status": "reviewed",
+      "translation": "| 五圈正交轨带 | GC%、BLASTn 深度、GC 偏斜、11-mer 共有率、嘌呤偏斜 | 完整演示 `tile`、`stat_coverage`、`area + line`、`step + point` 与基线 `bar`，零信号重复 |\n"
+    },
+    "27": {
+      "source_sha256": "4891291368495bc24e6b7dbcf2574515e06ea69e2719705361ee2c3b972aa8fd",
+      "status": "reviewed",
+      "translation": "| 12 点钟标题走廊 | `gap = c(8, 8, 8, 38)` 与 `start_angle = 19` | 在五圈弧尖之间留出无遮挡的水平标题槽位，视觉一一对应 |\n"
+    },
+    "28": {
+      "source_sha256": "cbe0abddf2a3312cbe57101ff01a221e0223efe088198b7e767db4dec397abf2",
+      "status": "reviewed",
+      "translation": "| 非冲突分色方案 | 每圈独立低饱和色系（陶土 / 梅紫 / 钢蓝 / 松苔 / 赭石） | 避免轨带配色与四株骨架色或密码子替换色块撞车 |\n"
+    },
+    "29": {
+      "source_sha256": "518949688e07fd8ce75ad8778d6180f6cb61dadbd3536cea173cb6635d5d6b45",
+      "status": "reviewed",
+      "translation": "| 零交叉平行汇聚 | 让 `layout_grid(order = ...)` 匹配图 A 锚点高度 | 将四条跨面板虚线整理为清晰平行的视觉桥梁 |\n"
+    },
+    "30": {
+      "source_sha256": "9d1d68dc4984164b1af2df04e5528c2e68440699a50253fd8e49e8d760573ebd",
+      "status": "reviewed",
+      "translation": "| 五角色组合图例 | 共享 `aesthetics = c(\"colour\", \"fill\")` 离散标度 | 单个图例项同时概括骨架、CDS、特征块、锚点菱形与连线 |\n"
+    },
+    "31": {
+      "source_sha256": "0aad9b21aa90dec672af49868fc27fb4afa685775a3e229be28c72947d7b0a4b",
+      "status": "reviewed",
+      "translation": "## 完整可复现脚本 {#map}\n"
+    },
+    "32": {
+      "source_sha256": "a93846e6f7727592d48b4fa54e5422bcb5efb6315ea57d433b358f8b8879b04d",
+      "status": "reviewed",
+      "translation": "在全新的 R 会话中运行下方完整脚本，即可在 `14.4 × 9.2 in` 画布、`120 dpi` 下复现整幅成图。\n"
+    }
+  }
+}

@@ -22,7 +22,8 @@
       "homecircular-rings",
       "homedotplot",
       "homegrid",
-      "homefusion"
+      "homefusion",
+      "homefusion-tracks"
     ],
     "translation_key": "index",
     "aliases": []
@@ -2489,6 +2490,64 @@
     ],
     "figure_ids": [
       "case-fusion"
+    ]
+  },
+  {
+    "slug": "case-fusion-tracks",
+    "id": "case-fusion-tracks",
+    "group": "plots",
+    "module": "plots",
+    "canonical_path": "case-fusion-tracks.html",
+    "parent": "installation",
+    "translation_key": "case-fusion-tracks",
+    "aliases": [],
+    "title": {
+      "zh": "五轨弦图与 RNR-L 共线性汇聚比对",
+      "en": "Five-track chord and converged RNR-L alignment"
+    },
+    "kind": "case",
+    "apis": [
+      "ggchord",
+      "ggchord_fusion",
+      "layout_fusion",
+      "layout_sequences",
+      "layout_track",
+      "layout_grid",
+      "coord_chord",
+      "coord_grid",
+      "geom_seq_arrow",
+      "geom_gene",
+      "geom_feature",
+      "geom_site",
+      "geom_link_ribbon",
+      "geom_link_line",
+      "geom_track_tile",
+      "geom_track_area",
+      "geom_track_line",
+      "geom_track_step",
+      "geom_track_point",
+      "geom_track_bar",
+      "geom_track_col",
+      "stat_coverage",
+      "geom_grid",
+      "geom_consensus",
+      "geom_logo",
+      "geom_seq_label",
+      "scale_for",
+      "scale_fill_identity_pct",
+      "scale_fill_residue",
+      "render_policy",
+      "theme_ggchord_publication",
+      "find_kmer_matches",
+      "as_ggchord_alignment",
+      "alignment_cells",
+      "alignment_statistics"
+    ],
+    "recipe_ids": [
+      "case-fusion-tracks"
+    ],
+    "figure_ids": [
+      "case-fusion-tracks"
     ]
   },
   {

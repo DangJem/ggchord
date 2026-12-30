@@ -160,5 +160,23 @@
       1592
     ],
     "sha256": "dfc01c2bb51333e57ff369748f7917b2af87f86b9761ad00cb9c91f75a88e210"
+  },
+  {
+    "id": "homefusion-tracks",
+    "object": "home_fusion_tracks",
+    "name": "Fusion (Multi-track)",
+    "width": 14.4,
+    "height": 8.9,
+    "dpi": 115,
+    "file": "man/figures/homefusion-tracks.png",
+    "full": "flagfusion-tracks",
+    "source": "Four complete bacteriophage genomes with five orthogonal outer tracks (GC%, BLASTn HSP depth, GC skew, shared 11-mer %, purine skew) and a five-role composite legend converging via zero-crossing dashed rays into the 54-bp RNR-L codon alignment in website/examples/case-fusion-tracks.R.",
+    "preview_box": [
+      38,
+      4,
+      1562,
+      1023
+    ],
+    "sha256": "5d6bcbb8b6360f8a3d8c1cba14a9387d33aa5cba76a571180ec5c68d57bff41e"
   }
 ]

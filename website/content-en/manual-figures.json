@@ -373,5 +373,22 @@
     "height": 6.4,
     "dpi": 140,
     "sha256": "139c4f8875daa1e396d0c25f6c501bfc2020d2704dec901deda78f5140d8b6fb"
+  },
+  {
+    "id": "flagfusion-tracks",
+    "file": "man/figures/homefusion-tracks.png",
+    "object": "fusion_tracks_overview",
+    "caption": {
+      "en": "Five-track bacteriophage chord with a five-role composite legend converging into a borderless 54 bp RNR-L codon alignment"
+    },
+    "snippets": [
+      "case-fusion-tracks"
+    ],
+    "source": "website/examples/case-fusion-tracks.R",
+    "page": "case-fusion-tracks.html",
+    "width": 14.4,
+    "height": 8.9,
+    "dpi": 115,
+    "sha256": "5d6bcbb8b6360f8a3d8c1cba14a9387d33aa5cba76a571180ec5c68d57bff41e"
   }
 ]

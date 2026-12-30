@@ -74,3 +74,6 @@ home_fusion <- with(flagship_cases$fusion, {
     zoom_gap = 18, zoom_top = 0.48, zoom_axis_offset = 0.8, residue_size = 4.15,
     legend_title = "Links")
 })
+home_fusion_tracks <- flagship_cases[["fusion-tracks"]]$fusion_tracks_overview +
+  labs(title = NULL, subtitle = NULL, caption = NULL) +
+  theme(plot.margin = margin(4, 6, 4, 6))

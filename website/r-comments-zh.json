@@ -185,5 +185,10 @@
   "Select source bases 4-11 on RefA; Fusion retains the internal gap columns": "在 RefA 上选取来源碱基 4–11；Fusion 保留其中的内部缺口列",
   "Exact 180 × 110 mm double-column figure with a 10 mm horizontal gutter": "精确 180 × 110 mm 双栏图，横向间距为 10 mm",
   "Preview at final two-column journal dimensions (180 × 120 mm)": "按期刊最终双栏尺寸（180 × 120 mm）预览",
-  "Export vector PDF and high-resolution raster PNG from the same object": "从同一对象导出矢量 PDF 与高分辨率栅格 PNG"
+  "Export vector PDF and high-resolution raster PNG from the same object": "从同一对象导出矢量 PDF 与高分辨率栅格 PNG",
+  "Curate major CDS for a clean chord backbone": "筛选主要 CDS 以保持弦图骨架清爽",
+  "Select the four orthologous RNR-L CDS blocks (~1.7 kb)": "筛选四株直系同源 RNR-L 编码区（约 1.7 kb）",
+  "Exact 54-bp (18 in-frame codons, ungapped) four-way RNR-L locus": "四株精确 54 bp（18 个同框密码子、无缺口）RNR-L 共线性位点",
+  "Build the source-backed four-sequence DNA alignment": "构建带真实来源坐标的四序列 DNA 比对对象",
+  "Order rows top-to-bottom by anchor height on Panel A so trajectories never cross": "按图 A 锚点的纵向高度由上而下排列图 B 行序，避免四条虚线交叉"
 }

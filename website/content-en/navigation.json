@@ -141,7 +141,8 @@
       "fusion-characters",
       "fusion-custom-layout",
       "fusion-workflow",
-      "case-fusion"
+      "case-fusion",
+      "case-fusion-tracks"
     ],
     "navbar": "plots"
   },

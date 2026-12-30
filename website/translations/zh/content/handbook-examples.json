@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7304bd53c2eed627fda8ed5becf07b1beb3bfa15f05275bb256586adae14a7fd",
+  "source_sha256": "57664208f2b797f03874def302f21a2b3f6d6b06c1751b2f506ffac039dd4edf",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -160,6 +160,11 @@
       "source_sha256": "7c8045e602b427dbf047f848a9e5d87033aa22618e57ec3bf62646f89edb5b39",
       "status": "reviewed",
       "translation": "全局关系、共线性与局部放大"
+    },
+    "case-fusion-tracks/caption": {
+      "source_sha256": "d1d2ce3f7c0caa14fa880d5c752db1b40b6a66b06176648e963e1edaefae19a8",
+      "status": "reviewed",
+      "translation": "五轨噬菌体弦图（含五角色组合图例）经四条虚线轨迹汇聚至无框 54 bp RNR-L 密码子比对。"
     },
     "map-psb/caption": {
       "source_sha256": "dd90c244412d9fc82fd82c68358c7305f62c80b27a2570c2d213bccfc72ea3fb",

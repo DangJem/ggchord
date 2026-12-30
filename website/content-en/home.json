@@ -35,6 +35,12 @@
     },
     "homecircular-rings": {
       "en": "Multi-ring"
+    },
+    "homefusion": {
+      "en": "Multi-scale"
+    },
+    "homefusion-tracks": {
+      "en": "Multi-track"
     }
   },
   "figure_titles": {
@@ -64,6 +70,9 @@
     },
     "homefusion": {
       "en": "Fusion"
+    },
+    "homefusion-tracks": {
+      "en": "Fusion (five-track chord & RNR-L grid)"
     }
   },
   "modules": [
@@ -142,11 +151,13 @@
     {
       "slug": "fusion",
       "coord": "ggchord_fusion()",
+      "mode": "tabs",
       "title": {
         "en": "Fusion"
       },
       "figures": [
-        "homefusion"
+        "homefusion",
+        "homefusion-tracks"
       ]
     }
   ]

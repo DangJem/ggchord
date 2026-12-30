@@ -1,5 +1,5 @@
 {
-  "source_sha256": "87f9d271cc9b0aa403bb50ab826bdbb70018a94cde872a9c8f5a1ae235f63e9a",
+  "source_sha256": "4bd75808146c65d4df4d0fd8764249551acece33a9c60c521231342c0683c4c9",
   "strings": {
     "hero/title": {
       "source_sha256": "e967d359239c12487165330246a7fcc99bfa8616774f3fa202223b683daad38d",
@@ -40,6 +40,16 @@
       "source_sha256": "c6c5ab7761ec76570d24212a434430663dd1cc20292a81ea2641e8fdd638abdb",
       "status": "reviewed",
       "translation": "多环比较"
+    },
+    "tab_labels/homefusion": {
+      "source_sha256": "1266b775b9b582b0e13c5e9c98441d996815a976650718637c1712ce2bdc55d9",
+      "status": "reviewed",
+      "translation": "多尺度联动"
+    },
+    "tab_labels/homefusion-tracks": {
+      "source_sha256": "9065d2ad2d469bd389e39b35e84f21597aca3c3d895d7eed29b8421f3cb8d821",
+      "status": "reviewed",
+      "translation": "多轨带汇聚"
     },
     "figure_titles/homechord": {
       "source_sha256": "456bb0100878d4840d9afc2a296736fdb8e6eddb7641902a990da60ebe248977",
@@ -85,6 +95,11 @@
       "source_sha256": "09d7515ed4bf73b21d8708e6638abd1f1747e60bc831fbc51beb9952853560b0",
       "status": "reviewed",
       "translation": "多视图组合 Fusion"
+    },
+    "figure_titles/homefusion-tracks": {
+      "source_sha256": "5bb4d5bfb79ae9b9b676a9ec35db26fea245297a4ad89acb9e917505356a7822",
+      "status": "reviewed",
+      "translation": "多视图组合（五轨弦图与 RNR-L 网格汇聚）"
     },
     "modules/0/title": {
       "source_sha256": "456bb0100878d4840d9afc2a296736fdb8e6eddb7641902a990da60ebe248977",

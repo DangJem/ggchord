@@ -330,6 +330,17 @@
     },
     "background": "#FFFCF5"
   },
+  "case-fusion-tracks": {
+    "kind": "plot",
+    "width": 14.4,
+    "height": 9.2,
+    "dpi": 120,
+    "caption": {
+      "zh": "五轨噬菌体弦图（含五角色组合图例）经四条虚线轨迹汇聚至无框 54 bp RNR-L 密码子比对。",
+      "en": "Five-track bacteriophage chord with a five-role composite legend converging via dashed trajectories into a borderless 54 bp RNR-L codon alignment."
+    },
+    "background": "#FFFCF5"
+  },
   "map-psb": {
     "kind": "plot",
     "width": 10,
