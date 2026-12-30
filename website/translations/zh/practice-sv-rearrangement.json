@@ -1,0 +1,55 @@
+{
+  "source_sha256": "e9735473b7faffc08ebc9737f2b3f3e0ec65bda70b2e82756bd1fee3e284226b",
+  "blocks": {
+    "0": {
+      "source_sha256": "8c66a616f9f59244ef10457f703cf6c845bea727c18325349ea6585ede0ba8ba",
+      "status": "reviewed",
+      "translation": "如何将全基因组结构变异总览（按共线区块、倒位易位、易位与末端重复着色，并叠加可移动元件与断点刻度）同局部基因断点放大面板（呈现单个基因箭头方向翻转）无缝衔接？本 **R1** 实战案例基于三个真实内源病毒组装（`BVI_069`、`BVI_008A` 与 `E4-10_112`，`gggenomes` MIT；Hackl et al. 2021），演示 `ggchord_fusion()` 与 `fusion_magnify_manual()` 的多尺度结构变异工作流。\n"
+    },
+    "2": {
+      "source_sha256": "fea7bc4f5614561ac7de0e786092061357ecd9d1c79242e607fff15b6e55de2e",
+      "status": "reviewed",
+      "translation": "## 结构重排分类与断点位点 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "31958aa84b850ef418530c017a31718e78820d269cc1f63408329b3bfcf70684",
+      "status": "reviewed",
+      "translation": "将 `E4-10_112` 以反向展示（`orientation = c(\"E4-10_112\" = -1)`）后，三个 `26.8 kb` 组装的病毒核心区恢复共线排列，同时清晰暴露两段可移动 `6 kb` Ngaro 逆转座子插入（`BVI_069` `7.9`-`14.3 kb` 与 `BVI_008A` `11.0`-`17.1 kb`）——其中 `BVI_008A` 的 Ngaro 元件以倒位易位形式跨越至 `E4-10_112`（`2.9`-`8.9 kb`），两侧由四个精确比对断点界定。\n"
+    },
+    "5": {
+      "source_sha256": "0ff3469b21759a564e4dff9864c63f3c29b28c928d50ef5829906e9244599b9e",
+      "status": "reviewed",
+      "translation": "## 从全基因组总览到基因断点的多尺度融合放大 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "9ca685b823e2e5ce3b7f07cb63f0dbbb1c6601bf0d66942c673d1547154f4cf7",
+      "status": "reviewed",
+      "translation": "面板 A 结合 `geom_seq_region()` 高亮 Ngaro 插入区、`geom_link_ribbon()` 按显式结构变异事件着色（`Syntenic block`、`Inverted translocation (Ngaro)`、`Translocated block`、`Terminal repeat (TIR)`）与 `geom_site(shape = \"tick\")` 断点刻度；面板 B 通过 `layout_sequences(windows = ...)` 放大 `BVI_008A`（`7.5`-`22.5 kb`）与 `E4-10_112`（`2.5`-`19.5 kb`）的 `ATPase`、`MCP`、`MV12` 与 `pri-hel` 基因箭头，并由 `fusion_magnify_manual()` 将两幅面板连为一体、统一收集底部图例。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "8b26589690f6b2d92e03449116b0890a527efb68054d224433c02efabcef1ec7",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（原始成对比对、基因注释与 Ngaro 逆转座子区间均源自 `gggenomes` `emale` MIT 数据集；Hackl et al. 2021 *eLife* 10:e62622）。\n"
+    },
+    "9": {
+      "source_sha256": "248c128b657a26169d5f53ce10c0821c1a2711b03b56feeae7b6b2bcf3775e57",
+      "status": "reviewed",
+      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = \"bp\"`，`26.8 kb` 病毒全长及 `15`-`17 kb` 窗口放大）。\n"
+    },
+    "10": {
+      "source_sha256": "c92c3bdb63f6c744c7cdd2cf16f16a2df94d19cf9d9adfd88635c7d7af01466e",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[六个内源病毒基因组微共线性](practice-virophage-microsynteny.md)、[融合多面板布局](fusion.md)与[共线布局](collinear.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

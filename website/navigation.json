@@ -179,7 +179,8 @@
       "practice-peak-to-gene",
       "practice-arabidopsis-chloroplast",
       "practice-human-ideogram",
-      "practice-rna-msa-arcs"
+      "practice-rna-msa-arcs",
+      "practice-sv-rearrangement"
     ],
     "navbar": "practice"
   },

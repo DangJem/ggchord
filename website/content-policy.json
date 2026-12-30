@@ -853,6 +853,11 @@
       "source": "en/practice-rna-msa-arcs.md",
       "translations": "translations/zh/practice-rna-msa-arcs.json",
       "output": "zh/practice-rna-msa-arcs.md"
+    },
+    {
+      "source": "en/practice-sv-rearrangement.md",
+      "translations": "translations/zh/practice-sv-rearrangement.json",
+      "output": "zh/practice-sv-rearrangement.md"
     }
   ],
   "structured": [

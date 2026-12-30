@@ -287,5 +287,11 @@
   "Opposing p-arm (+) and q-arm (-) triangles forming the hourglass centromere pinch": "短臂（+）与长臂（-）相对三角形拼合而成的沙漏形着丝粒缢缩",
   "Landmark clinical/genomic loci pinned above each ideogram with lollipop markers": "使用棒棒糖位点标记在各染色体模式图上方标注地标基因",
   "Load real Rfam RF00005 tRNA seed alignment (8 tRNAs, 77 columns) and SS_cons base pairs": "载入真实 Rfam RF00005 tRNA 种子多序列比对（8 条 tRNA，77 列）及 SS_cons 碱基配对",
-  "Draw all 21 canonical Rfam SS_cons cloverleaf base-pairing arcs above the alignment": "在比对上方绘制 Rfam SS_cons 全部 21 对经典三叶草碱基配对弧线"
+  "Draw all 21 canonical Rfam SS_cons cloverleaf base-pairing arcs above the alignment": "在比对上方绘制 Rfam SS_cons 全部 21 对经典三叶草碱基配对弧线",
+  "Load real MIT gggenomes virophage (emale) genomes, genes, Ngaro transposons, and alignments": "载入 MIT 许可的 gggenomes 内源病毒（emale）基因组、基因、Ngaro 转座子与比对数据",
+  "Classify pairwise structural rearrangements (aligning E4-10_112 in reverse display orientation)": "将成对结构重排分类（并将 E4-10_112 反向展示以对齐共线核心）",
+  "Identify exact rearrangement breakpoint sites on BVI_008A": "标注 BVI_008A 上精确的结构重排断点位点",
+  "Panel A: Genome-wide structural variation overview across the 3 viral assemblies": "面板 A：三个病毒组装的全基因组结构变异总览",
+  "Panel B: Local breakpoint zoom across BVI_008A (7.5-22.5 kb) and E4-10_112": "面板 B：BVI_008A（7.5-22.5 kb）与 E4-10_112 局部断点放大视图",
+  "Fuse overview and local breakpoint detail with explicit magnification connector": "使用显式放大连接带融合总览面板与局部断点细节面板"
 }

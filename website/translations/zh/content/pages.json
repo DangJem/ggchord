@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d2961d88867d14541d59475b743cfc90c47bc22379e80f0a31cdbbd9998bbb14",
+  "source_sha256": "91c5e2d9adbe36a801f8b33be20bcc064eec9e7b1559a95fb17810f1062df5c0",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1150,6 +1150,11 @@
       "source_sha256": "9fc7a866dd53ea3b62eb514ea0491c820185cdf9012cf563255385f012aa6353",
       "status": "reviewed",
       "translation": "RNA 多序列比对与二级结构配对弧"
+    },
+    "230/title": {
+      "source_sha256": "a1a69b3be76c16e4890795eadd0d0b38186d1506dfe7888c9517d0d304b4f474",
+      "status": "reviewed",
+      "translation": "多尺度结构变异与断点放大融合图"
     }
   }
 }

@@ -7549,5 +7549,43 @@
     ],
     "translation_key": "practice-rna-msa-arcs",
     "aliases": []
+  },
+  {
+    "slug": "practice-sv-rearrangement",
+    "title": {
+      "en": "Multi-scale structural variation Fusion"
+    },
+    "group": "practice",
+    "id": "practice-sv-rearrangement",
+    "kind": "case",
+    "canonical_path": "practice-sv-rearrangement.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_seq_region",
+      "geom_link_ribbon",
+      "geom_site",
+      "geom_gene",
+      "geom_gene_label",
+      "geom_seq_label",
+      "layout_sequences",
+      "scale_for",
+      "scale_seq_continuous",
+      "coord_collinear",
+      "ggchord_fusion",
+      "layout_fusion_grid",
+      "fusion_magnify_manual"
+    ],
+    "recipe_ids": [
+      "practice-sv-rearrangement"
+    ],
+    "figure_ids": [
+      "practice-sv-rearrangement"
+    ],
+    "translation_key": "practice-sv-rearrangement",
+    "aliases": []
   }
 ]

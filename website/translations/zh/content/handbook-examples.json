@@ -1,5 +1,5 @@
 {
-  "source_sha256": "4cd503760967e59373953309873e415db5c25f73f631531cc27555a8f6c50ea6",
+  "source_sha256": "cd9a9abb1afd2dffc101a0811a5fc49c2a728b5332a6936c647106ea7a0233c0",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1980,6 +1980,16 @@
       "source_sha256": "69f471415817a85c58ade99f0cc432b905787fe30836af4eba05c374f92012fa",
       "status": "reviewed",
       "translation": "从 Rfam RF00005 SS_cons 解析的前 10 对经典 Watson-Crick 碱基配对。"
+    },
+    "practice-sv-rearrangement/caption": {
+      "source_sha256": "38765bb1e0dd1dd0eee03c16deb33308e2a9a75dc7435ab52b3280444ec2b27c",
+      "status": "reviewed",
+      "translation": "三个真实内源病毒基因组（BVI_069、BVI_008A、E4-10_112；gggenomes MIT）的多尺度结构变异 Fusion 图形，借助 fusion_magnify_manual() 将全基因组共线与倒位易位连接带直接衔接至局部基因断点放大图。"
+    },
+    "practice-sv-rearrangement/steps/inputs": {
+      "source_sha256": "b180e1ef52069a84d92a0d6bf16b4e7467f96886f4e7a986c7a7a9cc70f4e47c",
+      "status": "reviewed",
+      "translation": "BVI_008A、BVI_069 与 E4-10_112 之间按事件类型分类的成对结构重排区块表。"
     }
   }
 }

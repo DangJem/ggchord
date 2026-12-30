@@ -3602,5 +3602,20 @@
         "en": "First 10 canonical Watson-Crick base pairs parsed from Rfam RF00005 SS_cons."
       }
     }
+  },
+  "practice-sv-rearrangement": {
+    "kind": "plot",
+    "width": 11.4,
+    "height": 7.4,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Multi-scale structural variation Fusion across three real virophage genomes (BVI_069, BVI_008A, E4-10_112; gggenomes MIT), connecting genome-wide syntenic/inverted-translocation ribbons to a magnified local gene breakpoint view via fusion_magnify_manual()."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Classified pairwise structural rearrangement blocks between BVI_008A, BVI_069, and E4-10_112."
+      }
+    }
   }
 }
