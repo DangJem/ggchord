@@ -232,6 +232,7 @@ def case_gallery(lang, base):
         ('dotplot', 'dotplot', 'case-dotplot'),
         ('grid', 'grid-guide', 'case-grid'),
         ('fusion', 'fusion', 'case-fusion'),
+        ('fusion-tracks', 'fusion', 'case-fusion-tracks'),
     ):
         if case not in pages:
             continue

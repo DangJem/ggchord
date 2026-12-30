@@ -1114,8 +1114,8 @@ def main():
             cards = styled(main_content,'home-module','section')
             modules = home['modules']
             require([card.get('data-module') for card in cards]==[item['slug'] for item in modules] and
-                    len(modules)==8 and [len(item['figures']) for item in modules]==[1,1,1,1,2,1,1,1],
-                    rel+': expected eight dashboard modules and nine previews')
+                    len(modules)==8 and [len(item['figures']) for item in modules]==[1,1,1,1,2,1,1,2],
+                    rel+': expected eight dashboard modules and ten previews')
             for card,item in zip(cards,modules):
                 pictures = styled(card,'home-preview','figure')
                 keys = [Path(img.get('src','')).stem for preview in pictures for img in preview.iter('img')]
@@ -1177,8 +1177,8 @@ def main():
                     require(primary in case_plots and images==[('assets/handbook/'+primary+'.png','')],
                             rel+': gallery thumbnail differs from the complete example '+case)
             require(previews_here==['case-circular'] and
-                    len(linked_cases)==len(set(linked_cases))==9 and set(linked_cases)==set(example_cases),
-                    rel+': missing one of the nine public flagship cases')
+                    len(linked_cases)==len(set(linked_cases))==10 and set(linked_cases)==set(example_cases),
+                    rel+': missing one of the ten public flagship cases')
         require(not re.search(r'\{\{(?:example:|figure:|snippet:|step:|preview:|case-gallery|manualhome|flagships:)',text(main_content)),
                 rel+': unresolved handbook directive')
     all_html = set(identifiers)
