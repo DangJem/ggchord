@@ -12,3 +12,5 @@ gggenomes_emale_ngaros.tsv.gz	gggenomes	1.2.0	MIT	https://cran.r-project.org/pac
 gggenomes_emale_gc.tsv.gz	gggenomes	1.2.0	MIT	https://cran.r-project.org/package=gggenomes	Hackl et al. (2021) eLife 10:e62622 (DOI:10.7554/eLife.62622)
 rmvp_pig60k.rds	rMVP	1.4.6	Apache-2.0	https://github.com/xiaolei-lab/rMVP	Yin et al. (2021) Genomics Proteomics Bioinformatics 19:619-628
 jaspar_MA0139.1_CTCF.jaspar	JASPAR	MA0139.1	CC-BY-4.0	https://jaspar.elixir.no/matrix/MA0139.1/	JASPAR open-access database of transcription factor binding profiles
+logomaker_crp_energy.txt	Logomaker	0.8	MIT	https://github.com/jbkinney/logomaker	Kinney et al. (2010) PNAS 107(20):9158-9163
+human_rcrs_mtdna.tsv	NCBI RefSeq	NC_012920.1	Public Domain (US Gov)	https://www.ncbi.nlm.nih.gov/nuccore/NC_012920.1	Andrews et al. (1999) Nature Genetics 23:147 (rCRS)

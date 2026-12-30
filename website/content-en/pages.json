@@ -7117,5 +7117,98 @@
     ],
     "translation_key": "practice-splice-sashimi",
     "aliases": []
+  },
+  {
+    "slug": "practice-signed-logo",
+    "title": {
+      "en": "E. coli CRP signed binding energy logo"
+    },
+    "group": "practice",
+    "id": "practice-signed-logo",
+    "kind": "case",
+    "canonical_path": "practice-signed-logo.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_alignment",
+      "geom_grid",
+      "geom_logo",
+      "layout_track",
+      "geom_track_col",
+      "layout_grid",
+      "coord_grid"
+    ],
+    "recipe_ids": [
+      "practice-signed-logo"
+    ],
+    "figure_ids": [
+      "practice-signed-logo"
+    ],
+    "translation_key": "practice-signed-logo",
+    "aliases": []
+  },
+  {
+    "slug": "practice-human-mtdna",
+    "title": {
+      "en": "Human mitochondrial genome (rCRS)"
+    },
+    "group": "practice",
+    "id": "practice-human-mtdna",
+    "kind": "case",
+    "canonical_path": "practice-human-mtdna.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "geom_seq_region",
+      "geom_gene",
+      "geom_feature",
+      "geom_feature_label",
+      "geom_seq_label_circle_center",
+      "position_lanes_strand",
+      "coord_circular"
+    ],
+    "recipe_ids": [
+      "practice-human-mtdna"
+    ],
+    "figure_ids": [
+      "practice-human-mtdna"
+    ],
+    "translation_key": "practice-human-mtdna",
+    "aliases": []
+  },
+  {
+    "slug": "practice-paf-multiview",
+    "title": {
+      "en": "Pairwise PAF dot plot, synteny, and coverage"
+    },
+    "group": "practice",
+    "id": "practice-paf-multiview",
+    "kind": "case",
+    "canonical_path": "practice-paf-multiview.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "read_paf",
+      "geom_dotplot_segment",
+      "layout_dotplot",
+      "coord_dotplot",
+      "geom_link_ribbon",
+      "stat_coverage",
+      "geom_track_col",
+      "coord_collinear",
+      "ggchord_fusion"
+    ],
+    "recipe_ids": [
+      "practice-paf-multiview"
+    ],
+    "figure_ids": [
+      "practice-paf-multiview"
+    ],
+    "translation_key": "practice-paf-multiview",
+    "aliases": []
   }
 ]

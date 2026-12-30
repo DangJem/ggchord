@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c700b28522341555a7e096768e9e294ec371aaa8bcaff40b988fa38f72a35c3f",
+  "source_sha256": "21a29b6a56da0c2c922675687bc11c0aba79fa0be0425459c1dc6c4db982b81f",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1085,6 +1085,21 @@
       "source_sha256": "a4c199819a015e47253d8caf52fbaaa58c855414a9b9037d26ceb7b8653ae067",
       "status": "reviewed",
       "translation": "可变剪接外显子跳跃与双向剪接弧"
+    },
+    "217/title": {
+      "source_sha256": "b907429f2674fea43c3fa47cbcefb213963717e8dc13d0ee468c78fdc83ae442",
+      "status": "reviewed",
+      "translation": "大肠杆菌 CRP 有符号结合能序列 Logo"
+    },
+    "218/title": {
+      "source_sha256": "44cf563383fcd26262634851b89bb389d408c13db56b68d4f8129d535b01c73a",
+      "status": "reviewed",
+      "translation": "人线粒体参考基因组（rCRS）环图"
+    },
+    "219/title": {
+      "source_sha256": "a040c67b1e5cf5c1d524a1ddca31a0449e1712b459b20ab1e58bc55fc37a8616",
+      "status": "reviewed",
+      "translation": "成对 PAF 点阵、共线性与覆盖度多视图"
     }
   }
 }

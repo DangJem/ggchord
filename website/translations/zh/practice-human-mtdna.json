@@ -1,0 +1,55 @@
+{
+  "source_sha256": "910a105db3a180e2523cbb688fe0640d3a9ccc1a3853530a92a43042c9a3cad8",
+  "blocks": {
+    "0": {
+      "source_sha256": "cba4ebd1060654514396dc5982b4df350110a05b121e81d5f20fe8de64f9156e",
+      "status": "reviewed",
+      "translation": "如何绘制紧凑的环形细胞器基因组图谱，同时保真重链（`+`）与轻链（`-`）基因排布、密集转运 RNA 以及跨起点控制区（`D-loop`），且不破坏环形坐标拓扑？本 **R1** 实战案例绘制官方人线粒体修订剑桥参考序列（**rCRS**，`NC_012920.1`，`16,569 bp`，NCBI RefSeq 公有领域）。\n"
+    },
+    "2": {
+      "source_sha256": "1adba6be561930a4e29056cf94a522d9e9b6138b5727851089792bb781c470a5",
+      "status": "reviewed",
+      "translation": "## NCBI RefSeq 源坐标与跨起点 D-loop {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "e375bcb73dc5d5f829d007dd9c17468bd9349d5e39441d98e9e506ef5c55a413",
+      "status": "reviewed",
+      "translation": "随包表 `inst/extdata/practice/human_rcrs_mtdna.tsv` 直接解析自 NCBI RefSeq `NC_012920.1` 特征表，在一基闭区间 `bp` 下完整保留全部 `37` 个人线粒体经典基因（`13` 个蛋白编码 CDS、`2` 个 rRNA、`22` 个 tRNA）以及跨起点 `D-loop` 的两段边界（`16,024–16,569 bp` 与 `1–576 bp`）。\n"
+    },
+    "5": {
+      "source_sha256": "eb26d0a2b29d953137e23ece61dbc2a4e2823858c1612885cdf4e108b0353e5d",
+      "status": "reviewed",
+      "translation": "## 分链呼吸链复合物箭头与 tRNA 环 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "ae9d59c083005e60a47d30721d7179f127c06e37cbff1c74f1486d12f13f4762",
+      "status": "reviewed",
+      "translation": "在 `coord_circular(start_angle = 0, direction = \"clockwise\", fit = \"labels\")` 上，`geom_seq_region()` 在 12 点钟方向以金色标出跨起点 `D-loop`，`geom_gene()` 配合 `position_lanes_strand()` 将重链（`+`）基因置于外侧、轻链（`-`，`ND6`）置于内侧并按呼吸链复合物着色，`geom_feature()` 沿骨架绘制全部 `22` 个 `tRNA` 区块。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "7b6605fe9b184ed7723198347952ea189037d2f6a3a0bb38b58db4f309ccfd89",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（NCBI RefSeq `NC_012920.1` 原始特征坐标，美国政府公有领域；Andrews et al., *Nature Genetics* 1999）。\n"
+    },
+    "9": {
+      "source_sha256": "df09085275e9bfe1f9d41a9087708ba91ee3cef4d31fd745f396c0d51eac0ac7",
+      "status": "reviewed",
+      "translation": "- **坐标域**：环形一基闭区间 `bp`（`1..16,569 bp`）。\n"
+    },
+    "10": {
+      "source_sha256": "f73432d666c50ece4e07c4f5c75cdef3b945970bd7815b02fb49de550374ffb1",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[环形与多环图](circular.md)、[环形区间](circular-intervals.md)与[质粒图案例](plasmid-catalog.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

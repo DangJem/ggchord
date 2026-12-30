@@ -1,5 +1,5 @@
 {
-  "source_sha256": "79e810918b8a6e29ea2ae0bc6402a3de9b4a031651e7112798d94cb7cb681c78",
+  "source_sha256": "037582c84fa70de78b9e658c842647a4f9f5a752d258def18945bd0d3e0c380b",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1850,6 +1850,36 @@
       "source_sha256": "e1951438ff5b9986d74e9f00e06cc12ed7caafc1e2bcf35de7fc9a426a0ec701",
       "status": "reviewed",
       "translation": "Control 与 SRSF1_KD 条件下的外显子包含与跳跃剪接连接读段数。"
+    },
+    "practice-signed-logo/caption": {
+      "source_sha256": "fd6ca970a4cb201463c198448749976ce9122b5306e78fbe0e5347b2dbf14915",
+      "status": "reviewed",
+      "translation": "使用 geom_logo(method = 'weight') 绘制的 Kinney et al. (2010) / Logomaker 大肠杆菌 CRP 有符号结合能（-ddG，kcal/mol）Logo、零基线与逐列能量跨度柱状轨。"
+    },
+    "practice-signed-logo/steps/inputs": {
+      "source_sha256": "cba165043891f1eee6a51cc81092ea545d303084317a33ef42567a880c9249bc",
+      "status": "reviewed",
+      "translation": "CRP 前六个位点的偏好碱基、峰值亲和力与总能量跨度（kcal/mol）。"
+    },
+    "practice-human-mtdna/caption": {
+      "source_sha256": "5a6c34df75d7d71f215bbfb6d868712f42245364b1dc839d374fca4fd5be293e",
+      "status": "reviewed",
+      "translation": "人线粒体参考基因组（NC_012920.1，16,569 bp）：外侧重链与内侧轻链 CDS/rRNA 箭头、22 个 tRNA 区块以及跨起点 D-loop 控制区。"
+    },
+    "practice-human-mtdna/steps/inputs": {
+      "source_sha256": "7057e7bbc39c2ac836dd69ba47cbe0fa14d0535dd397587ba42370ccb51be77a",
+      "status": "reviewed",
+      "translation": "NCBI RefSeq NC_012920.1 按注释类别与链向汇总的特征计数。"
+    },
+    "practice-paf-multiview/caption": {
+      "source_sha256": "851ec309252f5f91a6d7e2d101c3b72030a209d1990df4f0e8f3b655204f8e87",
+      "status": "reviewed",
+      "translation": "同一份 PAF 比对输入（emales-pair.paf）同步呈现为点阵对角线、直线共线性带与外侧 500 bp stat_coverage() 覆盖度轨。"
+    },
+    "practice-paf-multiview/steps/inputs": {
+      "source_sha256": "6bd023e504cc44974a2dbdfee812a90298d8ff2b7bd5e9c1d038712eedc9efda",
+      "status": "reviewed",
+      "translation": "通过 read_paf() 直接导入的全部十一条一基闭区间 PAF 比对块。"
     }
   }
 }

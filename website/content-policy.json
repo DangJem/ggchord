@@ -788,6 +788,21 @@
       "source": "en/practice-splice-sashimi.md",
       "translations": "translations/zh/practice-splice-sashimi.json",
       "output": "zh/practice-splice-sashimi.md"
+    },
+    {
+      "source": "en/practice-signed-logo.md",
+      "translations": "translations/zh/practice-signed-logo.json",
+      "output": "zh/practice-signed-logo.md"
+    },
+    {
+      "source": "en/practice-human-mtdna.md",
+      "translations": "translations/zh/practice-human-mtdna.json",
+      "output": "zh/practice-human-mtdna.md"
+    },
+    {
+      "source": "en/practice-paf-multiview.md",
+      "translations": "translations/zh/practice-paf-multiview.json",
+      "output": "zh/practice-paf-multiview.md"
     }
   ],
   "structured": [

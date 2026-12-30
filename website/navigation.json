@@ -166,7 +166,10 @@
       "practice-protein-domains",
       "practice-cnv-segments",
       "practice-repeat-dotmatrix",
-      "practice-splice-sashimi"
+      "practice-splice-sashimi",
+      "practice-signed-logo",
+      "practice-human-mtdna",
+      "practice-paf-multiview"
     ],
     "navbar": "practice"
   },

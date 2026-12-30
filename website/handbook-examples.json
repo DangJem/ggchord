@@ -3777,5 +3777,56 @@
         "en": "Inclusion and exon-skipping junction read counts in Control versus SRSF1_KD."
       }
     }
+  },
+  "practice-signed-logo": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 4.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "使用 geom_logo(method = 'weight') 绘制的 Kinney et al. (2010) / Logomaker 大肠杆菌 CRP 有符号结合能（-ddG，kcal/mol）Logo、零基线与逐列能量跨度柱状轨。",
+      "en": "Signed E. coli CRP binding affinity (-ddG, kcal/mol) logo from Kinney et al. (2010) / Logomaker via geom_logo(method = 'weight') with a zero baseline and per-column energy span track."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "CRP 前六个位点的偏好碱基、峰值亲和力与总能量跨度（kcal/mol）。",
+        "en": "First six CRP positions showing preferred base, peak affinity, and total energetic span (kcal/mol)."
+      }
+    }
+  },
+  "practice-human-mtdna": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 8.8,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "人线粒体参考基因组（NC_012920.1，16,569 bp）：外侧重链与内侧轻链 CDS/rRNA 箭头、22 个 tRNA 区块以及跨起点 D-loop 控制区。",
+      "en": "Human mitochondrial reference sequence (NC_012920.1, 16,569 bp) showing heavy-strand outer and light-strand inner CDS/rRNA arrows, 22 tRNA blocks, and the origin-crossing D-loop."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "NCBI RefSeq NC_012920.1 按注释类别与链向汇总的特征计数。",
+        "en": "Feature counts by annotation class and strand from NCBI RefSeq NC_012920.1."
+      }
+    }
+  },
+  "practice-paf-multiview": {
+    "kind": "plot",
+    "width": 11.8,
+    "height": 5.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "同一份 PAF 比对输入（emales-pair.paf）同步呈现为点阵对角线、直线共线性带与外侧 500 bp stat_coverage() 覆盖度轨。",
+      "en": "Pairwise PAF alignment (emales-pair.paf) projected simultaneously as a dot plot, collinear synteny ribbons, and external 500-bp stat_coverage() tracks."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "通过 read_paf() 直接导入的全部十一条一基闭区间 PAF 比对块。",
+        "en": "All eleven 1-based closed PAF alignment blocks imported directly via read_paf()."
+      }
+    }
   }
 }

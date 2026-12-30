@@ -1,0 +1,55 @@
+{
+  "source_sha256": "7d41b2e83b710f112449ec960380c96f13c01443cb820200dfc0d76cc9626fa6",
+  "blocks": {
+    "0": {
+      "source_sha256": "211f4e0924ddc6ed6f4e4647211d9bc74bfe917e6b2dd7e8e8cd21d2d95eecf9",
+      "status": "reviewed",
+      "translation": "如何绘制有符号生物物理结合能（`-ΔΔG`，单位 `kcal/mol`），让有利碱基在零基线上方堆叠、不利碱基在零基线下方堆叠，而无需将能量矩阵强行转换为概率单纯形？本 **R1** 实战案例借助 `geom_logo(method = \"weight\")` 复现 `Logomaker`（MIT；Kinney et al., *PNAS* 2010，`107(20):9158–9163`）经典的大肠杆菌（*Escherichia coli*）CRP 结合能序列 Logo。\n"
+    },
+    "2": {
+      "source_sha256": "81f64e71d229901a3c4c3a3a96e502ec05260a4cff35c036921d7dff2a9c3004",
+      "status": "reviewed",
+      "translation": "## 源能量矩阵与有符号权重约定 {#inputs}\n"
+    },
+    "3": {
+      "source_sha256": "65263a6f7eabc69d24f01bd8fd07184b2e79cc112230a2e25ac107e38f8bbe88",
+      "status": "reviewed",
+      "translation": "文件 `inst/extdata/practice/logomaker_crp_energy.txt` 保存了原始 `26` 位点大肠杆菌 CRP 结合能矩阵（`kcal/mol`）。对每项取负即得结合亲和力（`-ΔΔG`）：正权重表示稳定 CRP 结合的有利碱基并从零基线向上堆叠，负权重表示降低结合的替换并从零基线向下堆叠。\n"
+    },
+    "5": {
+      "source_sha256": "fe0a609c188099ee32f89d0c11bba0c1afe14634b1d6c3e7021e8011e094bd6e",
+      "status": "reviewed",
+      "translation": "## 有符号字符堆叠与逐列能量跨度 {#plot}\n"
+    },
+    "6": {
+      "source_sha256": "49843a1b1e1203291a6a93ac726c2771e3771cb082489a90aa2e782b3b2405dc",
+      "status": "reviewed",
+      "translation": "`geom_logo(data = crp_long, method = \"weight\", alphabet = \"DNA\")` 在自动绘制的 `y = 0` 基线两侧分别堆叠正负字符，清晰展现 `TGTGA ... TCACA` 回文 CRP 半位点。配套的 `geom_track_col()` 汇总每个位点的总能量特异性跨度（`max - min`，`kcal/mol`）。\n"
+    },
+    "7": {
+      "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",
+      "status": "reviewed",
+      "translation": "## 复现声明 {#reproduction}\n"
+    },
+    "8": {
+      "source_sha256": "aea9467f7f95c50bc6dac5ec35cd683a2f0ef120cc29ad6169f24e3e9baa05e6",
+      "status": "reviewed",
+      "translation": "- **复现等级**：`R1`（`Logomaker` v0.8 MIT 原始 `crp_energy_matrix.txt`；Kinney et al., *PNAS* 2010）。\n"
+    },
+    "9": {
+      "source_sha256": "f624c3a5b95bca692b11129d5ede39fcdd110828fcb1d4a9a370a18398299ea9",
+      "status": "reviewed",
+      "translation": "- **坐标域**：一基 Motif 列号 `1..26`（由零基 `pos` `0..25` 显式转换）。\n"
+    },
+    "10": {
+      "source_sha256": "e735a0c0448431ec4cbf176f7d767d75d76aec4422b0594452f88d41014aebf3",
+      "status": "reviewed",
+      "translation": "- **相关指南**：[序列网格图](grid-guide.md)、[网格 Logo 与统计](grid-logo-stats.md)与[人 CTCF 结合 Motif Logo](practice-ctcf-motif.md)。\n"
+    },
+    "11": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    }
+  }
+}

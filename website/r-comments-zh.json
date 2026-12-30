@@ -215,5 +215,10 @@
   "Compute exact 100-bp non-overlapping window 7-mer Jaccard similarity (canonical strand-agnostic k-mers)": "计算 100 bp 非重叠窗口的精确规范 7-mer Jaccard 相似度（链无关）",
   "Controlled RNA-seq alternative exon-skipping teaching dataset (R3 design study; ggsashimi style)": "受控 RNA-seq 可变外显子跳跃教学数据集（R3 设计示例；ggsashimi 风格）",
   "Build smooth exon-enriched read coverage profiles (cassette exon 3 drops sharply in SRSF1_KD)": "构建平滑的外显子富集读段覆盖曲线（SRSF1_KD 中盒式外显子 3 显著下降）",
-  "Splice junction arcs: canonical inclusions above (side = \"positive\"), exon-skipping below (\"negative\")": "剪接连接弧：经典包含弧绘于上方（side = \"positive\"），外显子跳跃弧绘于下方（\"negative\"）"
+  "Splice junction arcs: canonical inclusions above (side = \"positive\"), exon-skipping below (\"negative\")": "剪接连接弧：经典包含弧绘于上方（side = \"positive\"），外显子跳跃弧绘于下方（\"negative\"）",
+  "Negate delta-G (kcal/mol) so positive heights indicate favourable CRP binding affinity (-ddG)": "对 delta-G（kcal/mol）取反，使正值高度表示有利的 CRP 结合亲和力（-ddG）",
+  "Identify the most favourable base and total energetic span (kcal/mol) at each position": "提取每个位点最有利的碱基及总能量跨度（kcal/mol）",
+  "Separate origin-crossing D-loop control region from coding, rRNA, and tRNA genes": "将跨起点 D-loop 控制区与蛋白编码基因、rRNA 及 tRNA 注释拆分",
+  "Extract exact reference lengths recorded in the PAF header/import report": "从 PAF 导入元数据中提取精确的参考序列长度",
+  "Separate query and subject aligned spans so coverage tracks sit cleanly outside the ribbon channel": "拆分查询端与目标端比对区间，使覆盖度轨清晰排列在共线性带通道外侧"
 }

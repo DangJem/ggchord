@@ -3407,5 +3407,50 @@
         "en": "Inclusion and exon-skipping junction read counts in Control versus SRSF1_KD."
       }
     }
+  },
+  "practice-signed-logo": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 4.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Signed E. coli CRP binding affinity (-ddG, kcal/mol) logo from Kinney et al. (2010) / Logomaker via geom_logo(method = 'weight') with a zero baseline and per-column energy span track."
+    },
+    "steps": {
+      "inputs": {
+        "en": "First six CRP positions showing preferred base, peak affinity, and total energetic span (kcal/mol)."
+      }
+    }
+  },
+  "practice-human-mtdna": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 8.8,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Human mitochondrial reference sequence (NC_012920.1, 16,569 bp) showing heavy-strand outer and light-strand inner CDS/rRNA arrows, 22 tRNA blocks, and the origin-crossing D-loop."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Feature counts by annotation class and strand from NCBI RefSeq NC_012920.1."
+      }
+    }
+  },
+  "practice-paf-multiview": {
+    "kind": "plot",
+    "width": 11.8,
+    "height": 5.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Pairwise PAF alignment (emales-pair.paf) projected simultaneously as a dot plot, collinear synteny ribbons, and external 500-bp stat_coverage() tracks."
+    },
+    "steps": {
+      "inputs": {
+        "en": "All eleven 1-based closed PAF alignment blocks imported directly via read_paf()."
+      }
+    }
   }
 }
