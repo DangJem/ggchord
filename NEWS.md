@@ -67,6 +67,8 @@
   contact, and reuse unchanged physical routes across affected gap trials.
 - Evaluate paired two-leg contour contacts and whole-fan clearance in
   native code using the existing strict geometry predicates.
+- Reuse unchanged contour shoulder pair scores during local route
+  adjustment, with a bounded-memory fallback for large queues.
 - Reuse contour routing bounds and glyph geometry during detours. Skip
   unnecessary panel grob assembly during eligible Fusion guide collection.
 - Project curve obstacle coordinates without repeated temporary matrices

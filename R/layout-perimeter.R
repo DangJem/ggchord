@@ -891,13 +891,22 @@ ggchord_contour_clear_shoulders <- function(tasks, clearance, shoulder) {
       penalty(a$route_x, a$route_y, b$route_x, b$route_y, b$edge_x, b$edge_y))
     from(a, b) + from(b, a)
   }
+  # Pair scores depend only on the two current paths. Recompute the row
+  # and column of a changed shoulder, retaining the original sum order.
+  fields <- c("root_x", "root_y", "route_x", "route_y", "edge_x", "edge_y")
+  n <- nrow(geometry)
+  # Bound the pair table and its temporary vectors for large queues.
+  pair_scores <- if (n <= 256L) matrix(score(lapply(geometry[fields], rep, each = n),
+    lapply(geometry[fields], rep, times = n)), nrow = n)
   root <- sqrt(tasks$root_x^2 + tasks$root_y^2)
   for (pass in seq_len(2L)) {
     moved <- FALSE
     for (i in which(auto)) {
+      cost <- if (is.null(pair_scores)) Inf else sum(pair_scores[-i, i])
+      if (cost < 1e-6) next
       row <- geometry[i, , drop = FALSE]
       others <- geometry[-i, , drop = FALSE]
-      cost <- sum(score(row, others))
+      if (is.null(pair_scores)) cost <- sum(score(row, others))
       if (cost < 1e-6) next
       ux <- tasks$direction_x[i]; uy <- tasks$direction_y[i]
       depth <- sqrt((row$route_x - row$root_x)^2 + (row$route_y - row$root_y)^2)
@@ -918,7 +927,6 @@ ggchord_contour_clear_shoulders <- function(tasks, clearance, shoulder) {
       trial$route_x <- xx[eligible]; trial$route_y <- yy[eligible]
       # The score for each trial is a sum over the same neighbour order.
       # Evaluate the complete small grid together, retaining that order.
-      fields <- c("root_x", "root_y", "route_x", "route_y", "edge_x", "edge_y")
       a <- lapply(trial[fields], rep, each = nrow(others))
       b <- lapply(others[fields], rep, times = nrow(trial))
       costs <- colSums(matrix(score(a, b), nrow = nrow(others)))
@@ -929,6 +937,8 @@ ggchord_contour_clear_shoulders <- function(tasks, clearance, shoulder) {
             ggchord_perimeter_line_hits_box(row$root_x, row$root_y,
               choice$route_x - row$root_x, choice$route_y - row$root_y, row)) next
         geometry[i, c("route_x", "route_y")] <- choice[c("route_x", "route_y")]
+        if (!is.null(pair_scores))
+          pair_scores[-i, i] <- pair_scores[i, -i] <- score(choice, others)
         moved <- TRUE
         break
       }
@@ -950,7 +960,7 @@ ggchord_contour_clear_shoulders <- function(tasks, clearance, shoulder) {
     a <- rep(rows, each = nrow(tasks)); b <- rep(seq_len(nrow(tasks)), length(rows))
     distinct <- !b %in% rows | a < b
     a <- a[distinct]; b <- b[distinct]
-    group_cost <- function(d) sum(score(d[a, ], d[b, ]))
+    group_cost <- function(d) sum(score(lapply(d[fields], `[`, a), lapply(d[fields], `[`, b)))
     best <- geometry
     cost <- group_cost(best)
     if (cost < .001) next
