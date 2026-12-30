@@ -449,6 +449,85 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
   if (inherits(x$fusion_areas, "ggchord_fusion_grid") && !is.null(x$fusion_areas$align_rows)) {
     align_map <- x$fusion_areas$align_rows
     ggchord_check_fusion_align_rows(align_map, names(x$panels))
+    # First harmonize reference panel top/bottom margins when a target panel has
+    # taller x-axis labels or headers, so reference rows always fit inside every
+    # target panel's inner plot region.
+    ref_groups <- split(names(align_map), unname(align_map))
+    for (ref_id in names(ref_groups)) {
+      ref_panel <- panels[[ref_id]]
+      if (is.null(ref_panel) || !ref_id %in% names(rectangles) ||
+          !isTRUE(ref_panel$layout$collinear) || isTRUE(ref_panel$layout$curved_backbone) ||
+          !is.null(ref_panel$layout$facet_layout)) next
+      tgt_ids <- intersect(ref_groups[[ref_id]], names(panels))
+      if (!length(tgt_ids)) next
+      ref_pb <- ref_panel$context$panel_bounds_mm[3:4]
+      tgt_pbs <- do.call(rbind, lapply(tgt_ids, function(tid) panels[[tid]]$context$panel_bounds_mm[3:4]))
+      common_bot <- max(c(ref_pb[1L], tgt_pbs[, 1L]), na.rm = TRUE)
+      common_top <- min(c(ref_pb[2L], tgt_pbs[, 2L]), na.rm = TRUE)
+      extra_b <- max(0, common_bot - ref_pb[1L])
+      extra_t <- max(0, ref_pb[2L] - common_top)
+      if ((extra_b > 0.3 || extra_t > 0.3) && (common_top - common_bot) > 10) {
+        ref_spec <- x$panels[[ref_id]]$plot
+        ref_copy <- ggchord_render_plot_copy(ref_spec)
+        attr(ref_copy, "ggchord_collected_inputs") <- NULL
+        cur_m <- ggchord_theme_element(ref_copy, "plot.margin")
+        m_mm <- if (inherits(cur_m, "unit") && length(cur_m) == 4L) {
+          vapply(seq_len(4L), function(k) grid::convertUnit(cur_m[k], "mm", valueOnly = TRUE), numeric(1))
+        } else c(2, 2, 2, 2)
+        ref_copy <- ref_copy + ggplot2::theme(
+          plot.margin = ggplot2::margin(m_mm[1L] + extra_t, m_mm[2L], m_mm[3L] + extra_b, m_mm[4L], unit = "mm")
+        )
+        ref_rect <- rectangles[[ref_id]]
+        ref_dims <- c(diff(ref_rect[1:2]), diff(ref_rect[3:4])) * area
+        ref_ctr  <- c(mean(ref_rect[1:2]), mean(ref_rect[3:4])) * area + shift
+        ref_vp   <- grid::viewport(x = ref_ctr[1L], y = ref_ctr[2L], width = ref_dims[1L],
+          height = ref_dims[2L], default.units = "mm", clip = "off",
+          name = paste0("fusion-", ref_id))
+        rebuilt_ref <- tryCatch(local({
+          pushViewport(ref_vp)
+          on.exit(popViewport())
+          p_copy <- ggchord_fusion_clone_layers(ref_copy)
+          ggchord_with_render_context(list(available_canvas_mm = ref_dims), {
+            prev_p0 <- .ggchord_render_state$pass0_probe
+            .ggchord_render_state$pass0_probe <- TRUE
+            on.exit(.ggchord_render_state$pass0_probe <- prev_p0, add = TRUE)
+            b_obj <- ggplot_build(p_copy)
+            .ggchord_render_state$pass0_probe <- prev_p0
+            ggchord_output_render_stage(ggchord_render_table(b_obj), b_obj)
+          })
+        }), error = function(e) NULL)
+        if (!is.null(rebuilt_ref)) {
+          rc <- attr(rebuilt_ref, "ggchord_render_context")
+          if (identical(rc$status, "measured")) {
+            rc$device_panel_bounds_mm <- rc$panel_bounds_mm
+            rc$panel_bounds_mm <- rc$panel_bounds_mm - rep(origin, each = 2L)
+            rl <- attr(rebuilt_ref, "ggchord_render_layout")
+            rb <- attr(rebuilt_ref, "ggchord_render_built")
+            attr(rebuilt_ref, "ggchord_render_built") <- NULL
+            panels[[ref_id]] <- ggchord_scene(rb, rl, rc)
+            panels[[ref_id]]$seq_data <- panels[[ref_id]]$seq_data %||% ref_spec$ggchord$data$seq_data
+            panels[[ref_id]]$guides <- ggchord_diagnostic_guides(rebuilt_ref, ref_dims)
+            measured_leaves[[ref_id]] <- panels[[ref_id]]
+            obstacle_parts[[paste0(ref_id, "/text")]] <- ggchord_fusion_text_obstacles(panels[[ref_id]], ref_id)
+            backgrounds[[ref_id]] <- grobTree(ggchord_canvas_background(ref_copy),
+              ggchord_fusion_partition(ggchord_clear_table_paper(rebuilt_ref), TRUE), vp = ref_vp)
+            foregrounds[[ref_id]] <- grobTree(ggchord_fusion_partition(rebuilt_ref, FALSE), vp = ref_vp)
+            nb <- rc$panel_bounds_mm
+            ev_idx <- which(vapply(render_events, function(e) identical(e$panel_id, ref_id), logical(1)))
+            if (length(ev_idx) == 1L) {
+              render_events[[ev_idx]]$background <- backgrounds[[ref_id]]
+              render_events[[ev_idx]]$foreground <- foregrounds[[ref_id]]
+              render_events[[ev_idx]]$bounds <- nb
+            }
+            panel_rows[[ref_id]]$panel_xmin <- nb[1L]
+            panel_rows[[ref_id]]$panel_xmax <- nb[2L]
+            panel_rows[[ref_id]]$panel_ymin <- nb[3L]
+            panel_rows[[ref_id]]$panel_ymax <- nb[4L]
+            diagnostics[[ref_id]]$render_context <- rc
+          }
+        }
+      }
+    }
     for (target_id in names(align_map)) {
       ref_id <- unname(align_map[[target_id]])
       ref_panel <- panels[[ref_id]]
