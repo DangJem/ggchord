@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9374a21b1e9d084e5ca8ca66fe9473fb68df2843eeb1dee6f47833337f56710c",
+  "source_sha256": "082738e79c5ddff95402bfc3e3c7f514ea11fd5db86a065140ed32d15548991e",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1930,6 +1930,16 @@
       "source_sha256": "9ddb102c3c8f73f876a0e049bad96dd8540b0ecbb0343ff6f3a25b0200f73623",
       "status": "reviewed",
       "translation": "展示基因缺失（A. versicolor）与重叠群终止未覆盖（A. burnettii NA）的典型位置 PAV 记录。"
+    },
+    "practice-phylo-cluster-fusion/caption": {
+      "source_sha256": "839f81006d6c2b5c24ab32e36f0ba98318567f553a243c811dc9c0cbf8bf7ec7",
+      "status": "reviewed",
+      "translation": "使用 layout_fusion_grid(align_rows = ...) 按精确物理行中心将系统发育树、真菌 bua 基因簇共线性与核心蛋白长度热图融合拼接。"
+    },
+    "practice-phylo-cluster-fusion/steps/inputs": {
+      "source_sha256": "08c2176a59696707a3d893131dc724efaaed863860abb23b0a402e7cb6547a66",
+      "status": "reviewed",
+      "translation": "跨越五个真菌 bua 位点汇总的核心蛋白长度热图数据表（前 8 行）。"
     }
   }
 }

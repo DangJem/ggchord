@@ -828,6 +828,11 @@
       "source": "en/practice-pangenome-pav.md",
       "translations": "translations/zh/practice-pangenome-pav.json",
       "output": "zh/practice-pangenome-pav.md"
+    },
+    {
+      "source": "en/practice-phylo-cluster-fusion.md",
+      "translations": "translations/zh/practice-phylo-cluster-fusion.json",
+      "output": "zh/practice-phylo-cluster-fusion.md"
     }
   ],
   "structured": [

@@ -247,5 +247,19 @@
   "Build 3-state positional PAV matrix across 5 species: Present, Absent, or NA (off-scaffold)": "构建 5 个物种的三态位置 PAV 矩阵：存在（Present）、缺失（Absent）或未装配（NA）",
   "Compute per-gene occupancy count across the five fungal loci": "计算每个基因在五个真菌基因座中的出现物种数",
   "Top summary bar track: number of species carrying each homologous gene": "上方汇总柱状轨：携带各同源基因的物种计数",
-  "Multi-row positional PAV matrix below reference locus via geom_track_rect()": "使用 geom_track_rect() 在参考基因座下方绘制多行位置 PAV 矩阵"
+  "Multi-row positional PAV matrix below reference locus via geom_track_rect()": "使用 geom_track_rect() 在参考基因座下方绘制多行位置 PAV 矩阵",
+  "Load five fungal burnettramic acid (bua) gene clusters (clinker MIT dataset)": "载入 5 个真菌 burnettramic acid（bua）基因簇（clinker MIT 数据集）",
+  "Phylogenetic display order (top to bottom) from pairwise cluster similarity": "按成对基因簇相似度确定自上而下的系统发育展示顺序",
+  "Build UPGMA tree segments matching species_order (y = 5 at top down to 1 at bottom)": "构建与 species_order 一致的 UPGMA 树枝线段（顶行 y = 5 递减至底行 y = 1）",
+  "Clade merge heights (1 - identity/100) from conserved core homologs": "根据保守核心同源基因计算的分支合并高度（1 - 相似度/100）",
+  "Rectangular cladogram/phylogram coordinates (root on left at 0, tips on right at h4)": "直角系统树线段坐标（树根在左侧 0，叶节点在右侧 h4）",
+  "Summarize core-family presence and protein-length metrics per species": "按物种汇总核心基因家族的存在状态与蛋白长度指标",
+  "Panel 1: External ggplot2 phylogeny (continuous y = 5..1)": "面板 1：外部 ggplot2 系统发育树（连续 y = 5..1）",
+  "Panel 2: Collinear ggchord BGC synteny (reference panel for align_rows)": "面板 2：共线 ggchord 生物合成基因簇共线性图（align_rows 的参考面板）",
+  "Panel 3: External ggplot2 protein-length heatmap (discrete y aligned automatically)": "面板 3：外部 ggplot2 蛋白长度热图（离散 y 轴自动对齐）",
+  "Fuse all three panels with exact physical row-center alignment (align_rows)": "使用 align_rows 按精确物理行中心将三个面板拼接融合",
+  "A. burnettii + A. alliaceus": "A. burnettii + A. alliaceus 分支",
+  "+ A. mulundensis": "并入 A. mulundensis",
+  "+ A. versicolor": "并入 A. versicolor",
+  "+ P. vexata (outgroup)": "并入外群 P. vexata"
 }

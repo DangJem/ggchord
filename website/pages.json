@@ -7601,5 +7601,38 @@
     ],
     "translation_key": "practice-pangenome-pav",
     "aliases": []
+  },
+  {
+    "slug": "practice-phylo-cluster-fusion",
+    "title": {
+      "zh": "系统发育树、基因簇共线性与热图三联拼接",
+      "en": "Phylogeny, cluster synteny, and heatmap Fusion"
+    },
+    "group": "practice",
+    "id": "practice-phylo-cluster-fusion",
+    "kind": "case",
+    "canonical_path": "practice-phylo-cluster-fusion.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_link_ribbon",
+      "geom_gene",
+      "layout_sequences",
+      "scale_for",
+      "coord_collinear",
+      "ggchord_fusion",
+      "layout_fusion_grid"
+    ],
+    "recipe_ids": [
+      "practice-phylo-cluster-fusion"
+    ],
+    "figure_ids": [
+      "practice-phylo-cluster-fusion"
+    ],
+    "translation_key": "practice-phylo-cluster-fusion",
+    "aliases": []
   }
 ]

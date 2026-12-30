@@ -174,7 +174,8 @@
       "practice-transcript-isoforms",
       "practice-bgc-clusters",
       "practice-intron-compression",
-      "practice-pangenome-pav"
+      "practice-pangenome-pav",
+      "practice-phylo-cluster-fusion"
     ],
     "navbar": "practice"
   },

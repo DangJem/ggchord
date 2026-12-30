@@ -3527,5 +3527,20 @@
         "en": "Sample positional PAV rows for A. versicolor (gene loss) and A. burnettii (off-scaffold NA)."
       }
     }
+  },
+  "practice-phylo-cluster-fusion": {
+    "kind": "plot",
+    "width": 12.0,
+    "height": 5.4,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Phylogeny, fungal bua gene-cluster synteny, and core protein-length heatmap fused with exact physical row-center alignment via layout_fusion_grid(align_rows = ...)."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Core protein-length heatmap table (first 8 rows) summarized across five fungal bua loci."
+      }
+    }
   }
 }
