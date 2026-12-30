@@ -717,30 +717,30 @@ ggchord_feature_label_position <- function(source, lengths, anchor, strand, cont
   middle <- (start + end) / 2
   middle_on_seam <- logical(length(middle))
   wraps <- (source$cross_origin %||% source$crosses_origin) %in% TRUE
+  cell <- if (continuous) 0 else 1
   for (i in seq_len(nrow(source))) {
     segments <- source$segments[[i]]
     if (!is.data.frame(segments) || !nrow(segments)) next
     parts <- segments[!(segments$segment_type %||% "") %in% "gap", , drop = FALSE]
     if (!nrow(parts)) next
     before <- which(parts$end == lengths[i])
-    after <- which(parts$start == 1)
-    circular_seam <- !continuous && length(before) == 1L && length(after) == 1L && before != after &&
+    after <- which(parts$start == cell)
+    circular_seam <- length(before) == 1L && length(after) == 1L && before != after &&
       (isTRUE(wraps[i]) || source$start[i] > source$end[i] ||
-        ggchord_segments_cross_seam(parts, lengths[i]))
+        ggchord_segments_cross_seam(parts, lengths[i], continuous))
     order <- if (circular_seam) order(parts$segment_index %||% seq_len(nrow(parts))) else
       order(parts$start, parts$end)
     if (circular_seam && match(before, order) > match(after, order)) order <- rev(order)
     parts <- parts[order, , drop = FALSE]
     start[i] <- parts$start[1L]
     end[i] <- tail(parts$end, 1L)
-    cell <- if (continuous) 0 else 1
     widths <- parts$end - parts$start + cell
     edges <- c(0, cumsum(widths))
     centre <- (tail(edges, 1L) - cell) / 2
     at <- min(nrow(parts), findInterval(centre, edges))
     halfway <- parts$start[at] + centre - edges[at]
     middle[i] <- min(parts$end[at], halfway)
-    middle_on_seam[i] <- circular_seam && halfway == lengths[i] + 0.5
+    middle_on_seam[i] <- circular_seam && !continuous && halfway == lengths[i] + 0.5
   }
   pos <- switch(anchor, start = start, end = end, middle = middle,
     head = ifelse(strand == "-", start, end),

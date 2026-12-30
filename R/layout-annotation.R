@@ -98,7 +98,7 @@ ggchord_layout_annotation_step <- function(
     valid_genes <- gene_data[valid_gene_rows, , drop = FALSE]
     valid_genes$.source_row <- valid_gene_rows
     geometry_genes <- ggchord_expand_feature_render_runs(valid_genes,
-      lengths = lens, circular = circular)
+      lengths = lens, circular = circular, continuous = is_cont)
 
     # Process gene colors
     gene_pal <- NULL

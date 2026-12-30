@@ -29,6 +29,9 @@ in the window for each retained nongap cell.
 Site and cut anchors must lie in the selected window. Trimming hides cut
 boundaries outside the window and preserves their original positions in
 the source fields.
+Windows follow their reference coordinate unit. Discrete references use
+one-based inclusive intervals. Continuous references accept real endpoints
+and have a local origin of zero and length equal to the endpoint difference.
 }
 \examples{
 seqs <- data.frame(

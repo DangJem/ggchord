@@ -1159,6 +1159,8 @@ ggchord_expand_feature_segments <- function(data) {
   if (!"segments" %in% names(data) || !is.list(data$segments) || !nrow(data)) {
     return(data)
   }
+  cell <- if (isTRUE(attr(data, "ggchord_continuous_domain")) ||
+    ggchord_is_continuous_unit(data$seq_unit)) 0 else 1
   rows <- list()
   for (i in seq_len(nrow(data))) {
     segments <- data$segments[[i]]
@@ -1233,7 +1235,7 @@ ggchord_expand_feature_segments <- function(data) {
       } else NA_character_
       colour_changed <- length(current) && !is.na(colour) &&
         !is.na(previous_colour) && !identical(colour, previous_colour)
-      disconnected <- length(current) && segments$.lo[j] > previous_hi + 1
+      disconnected <- length(current) && segments$.lo[j] > previous_hi + cell
       if (length(current) && (colour_changed || disconnected)) {
         runs[[length(runs) + 1L]] <- current
         current <- integer()
@@ -1310,7 +1312,7 @@ ggchord_expand_feature_segments <- function(data) {
 # Expand renderer runs only after track assignment. The layout and label
 # stages continue to see one row per biological feature.
 ggchord_expand_feature_render_runs <- function(data, lengths = NULL,
-                                               circular = FALSE) {
+                                               circular = FALSE, continuous = FALSE) {
   if (!".feature_runs" %in% names(data) || !is.list(data$.feature_runs) ||
       !nrow(data)) return(data)
   rows <- list()
@@ -1332,10 +1334,11 @@ ggchord_expand_feature_render_runs <- function(data, lengths = NULL,
       segments <- data$segments[[i]]
       wraps <- isTRUE(data$cross_origin[i]) || isTRUE(data$crosses_origin[i]) ||
         data$start[i] > data$end[i] ||
-        ggchord_segments_cross_seam(segments, length)
+        ggchord_segments_cross_seam(segments, length, continuous)
       if (wraps && length(length) == 1L && is.finite(length)) {
         strand <- (data$.feature_biological_strand %||% data$strand)[i]
-        runs <- ggchord_join_circular_feature_runs(runs, length, strand, segments)
+        runs <- ggchord_join_circular_feature_runs(runs, length, strand, segments,
+          continuous = continuous)
       }
     }
     for (j in seq_len(nrow(runs))) {
@@ -1364,24 +1367,27 @@ ggchord_expand_feature_render_runs <- function(data, lengths = NULL,
   out
 }
 
-ggchord_segments_cross_seam <- function(segments, length) {
+ggchord_segments_cross_seam <- function(segments, length, continuous = FALSE) {
   if (!is.data.frame(segments) || is.null(segments$segment_index) ||
       length(length) != 1L || !is.finite(length)) return(FALSE)
   pieces <- segments[!(segments$segment_type %||% "standard") %in% "gap", , drop = FALSE]
   pieces <- pieces[order(pieces$segment_index), , drop = FALSE]
-  any(head(pieces$end, -1L) == length & tail(pieces$start, -1L) == 1)
+  origin <- if (continuous) 0 else 1
+  any(head(pieces$end, -1L) == length & tail(pieces$start, -1L) == origin)
 }
 
 # The source table may store an ascending bounding interval for a wrapped
 # entity. Use its segment order for the terminal heads, and merge the runs
 # meeting at the display seam only if they truly continue across it.
-ggchord_join_circular_feature_runs <- function(runs, sequence_length, strand, segments, join = TRUE) {
+ggchord_join_circular_feature_runs <- function(runs, sequence_length, strand, segments, join = TRUE,
+                                              continuous = FALSE) {
   before <- which(runs$end == sequence_length)
-  after <- which(runs$start == 1)
+  origin <- if (continuous) 0 else 1
+  after <- which(runs$start == origin)
   if (length(before) != 1L || length(after) != 1L || before == after) return(runs)
 
   # Along a wrapped entity, source positions increase up to the seam, then
-  # restart at 1. The segment order survives the coordinate sort used to
+  # restart at the domain's origin. The segment order survives the coordinate sort used to
   # construct runs. A start/end exactly at the seam is a real biological
   # end only when its counterpart is absent.
   order <- order(runs$segment_index, seq_len(nrow(runs)))
@@ -1395,7 +1401,7 @@ ggchord_join_circular_feature_runs <- function(runs, sequence_length, strand, se
 
   gap <- if (is.data.frame(segments)) segments[segments$segment_type %in% "gap", , drop = FALSE]
   seam_gap <- NROW(gap) && any(gap$start > gap$end |
-    gap$start <= 1 | gap$end >= sequence_length)
+    gap$start <= origin | gap$end >= sequence_length)
   if (seam_gap || !identical(tolower(runs$color[before]), tolower(runs$color[after])))
     return(runs)
   runs$end[before] <- runs$end[after]

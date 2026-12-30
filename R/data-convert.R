@@ -136,7 +136,8 @@ ggchord_validate_feature_segments <- function(data, caller) {
     if (is.null(parts)) next
     if (!is.data.frame(parts)) ggchord_stop(caller, ": segments must be interval tables, row ", i)
     ggchord_require_columns(parts, c("start", "end"), caller)
-    ggchord_conversion_coordinates(parts, c("start", "end"), caller)
+    ggchord_conversion_coordinates(parts, c("start", "end"), caller,
+      continuous = ggchord_is_continuous_unit(data$seq_unit[i]))
     if ("seq_id" %in% names(parts) && "seq_id" %in% names(data)) {
       if (anyNA(parts$seq_id) || any(as.character(parts$seq_id) != as.character(data$seq_id[i])))
         ggchord_stop(caller, ": segment seq_id disagrees with parent feature seq_id, row ", i)

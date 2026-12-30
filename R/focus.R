@@ -36,9 +36,11 @@ ggchord_focus_validate_loci <- function(seq_data, loci, expand, caller) {
   }
   lens <- setNames(as.numeric(seq_data$length), seq_ids)
   out$.source_seq_id <- out$seq_id
-  out$.focus_start <- pmax(1, pmin(out$start, out$end) - expand)
+  shift <- ggchord_focus_origin_shift(seq_data, match(out$seq_id, seq_ids))
+  out$.focus_start <- pmax(shift, pmin(out$start, out$end) - expand)
   out$.focus_end <- pmin(lens[out$seq_id], pmax(out$start, out$end) + expand)
-  if (any(out$.focus_end < out$.focus_start)) {
+  if (any(out$.focus_end < out$.focus_start |
+      (shift == 0L & out$.focus_end == out$.focus_start))) {
     ggchord_stop(caller, ": every expanded locus must overlap its sequence")
   }
   out$.locus_row <- seq_len(nrow(out))
@@ -113,6 +115,20 @@ ggchord_focus_interval <- function(a, b, lo, hi) {
 # Focus transforms genomic coordinates, including nested annotation tables.
 # Provenance is kept separately so repeated focusing still maps back to the
 # original sequence rather than treating the previous window as a new genome.
+ggchord_focus_origin_shift <- function(seq_data, rows = seq_len(nrow(seq_data))) {
+  units <- seq_data$seq_unit %||% rep("bp", nrow(seq_data))
+  as.numeric(!as.character(units[rows]) %in% ggchord_continuous_units)
+}
+
+ggchord_focus_check_coordinates <- function(data, fields, shift, caller) {
+  if (all(shift == 1L)) return(ggchord_conversion_coordinates(data, fields, caller))
+  if (all(shift == 0L)) return(ggchord_conversion_coordinates(data, fields, caller,
+    continuous = TRUE))
+  ggchord_conversion_coordinates(data[shift == 1L, fields, drop = FALSE], fields, caller)
+  ggchord_conversion_coordinates(data[shift == 0L, fields, drop = FALSE], fields, caller,
+    continuous = TRUE)
+}
+
 ggchord_focus_source <- function(seq_data) {
   number <- function(name, fallback) {
     value <- seq_data[[name]]
@@ -120,9 +136,7 @@ ggchord_focus_source <- function(seq_data) {
     value <- as.numeric(value)
     ifelse(is.finite(value), value, fallback)
   }
-  default_origin <- if ("seq_unit" %in% names(seq_data)) {
-    ifelse(as.character(seq_data$seq_unit) %in% ggchord_continuous_units, 0, 1)
-  } else rep(1, nrow(seq_data))
+  default_origin <- ggchord_focus_origin_shift(seq_data)
   origin <- number("source_origin", number(".source_origin",
     number(".source_start", number(".focus_start", default_origin))))
   source_seq_id <- as.character(seq_data$source_seq_id %||% seq_data[[".source_seq_id"]] %||% seq_data$seq_id)
@@ -137,10 +151,11 @@ ggchord_focus_source <- function(seq_data) {
 ggchord_focus_window_records <- function(sequences, windows) {
   root <- ggchord_focus_source(sequences)
   at <- match(windows$.source_seq_id, sequences$seq_id)
+  shift <- ggchord_focus_origin_shift(sequences, at)
   data.frame(window_id = windows$.output_accver,
     window_seq_id = root$seq_id[at],
-    window_start = root$origin[at] + windows$.focus_start - 1,
-    window_end = root$origin[at] + windows$.focus_end - 1)
+    window_start = root$origin[at] + windows$.focus_start - shift,
+    window_end = root$origin[at] + windows$.focus_end - shift)
 }
 
 ggchord_focus_record_table <- function(x, operation, windows, source_evidence,
@@ -157,15 +172,15 @@ ggchord_focus_record_table <- function(x, operation, windows, source_evidence,
     always_derive = TRUE, window = window)
 }
 
-ggchord_focus_points <- function(value, lo, hi) {
+ggchord_focus_points <- function(value, lo, hi, continuous = FALSE) {
   value <- suppressWarnings(as.numeric(value))
   value <- value[is.finite(value) & value >= lo & value <= hi]
-  value - lo + 1
+  value - lo + if (continuous) 0 else 1
 }
 
 ggchord_focus_nested_intervals <- function(data, lo, hi, origin, caller,
                                            point_column = NULL, index_segments = FALSE,
-                                           seq_id = NULL) {
+                                           seq_id = NULL, continuous = FALSE) {
   if (is.null(data) || (is.data.frame(data) && !nrow(data))) return(data)
   if (!is.data.frame(data) || !all(c("start", "end") %in% names(data)) ||
       !is.numeric(data$start) || !is.numeric(data$end) ||
@@ -183,23 +198,24 @@ ggchord_focus_nested_intervals <- function(data, lo, hi, origin, caller,
   a <- a[keep]; b <- b[keep]
   lower <- lower[keep]; upper <- upper[keep]
   clipped_lower <- pmax(lower, lo); clipped_upper <- pmin(upper, hi)
-  if (!".source_start" %in% names(out)) out$.source_start <- a + origin - 1
-  if (!".source_end" %in% names(out)) out$.source_end <- b + origin - 1
+  shift <- if (continuous) 0 else 1
+  if (!".source_start" %in% names(out)) out$.source_start <- a + origin - shift
+  if (!".source_end" %in% names(out)) out$.source_end <- b + origin - shift
   out$.truncated_left <- (out$.truncated_left %||% rep(FALSE, nrow(out))) |
     clipped_lower > lower
   out$.truncated_right <- (out$.truncated_right %||% rep(FALSE, nrow(out))) |
     clipped_upper < upper
-  out$start <- ifelse(a <= b, clipped_lower, clipped_upper) - lo + 1
-  out$end <- ifelse(a <= b, clipped_upper, clipped_lower) - lo + 1
+  out$start <- ifelse(a <= b, clipped_lower, clipped_upper) - lo + shift
+  out$end <- ifelse(a <= b, clipped_upper, clipped_lower) - lo + shift
   if ("length_bp" %in% names(out)) {
     if (!".source_length_bp" %in% names(out)) out$.source_length_bp <- out$length_bp
-    out$length_bp <- clipped_upper - clipped_lower + 1
+    out$length_bp <- clipped_upper - clipped_lower + shift
   }
   if (!is.null(point_column) && point_column %in% names(out)) {
     for (i in seq_len(nrow(out))) {
       points <- out[[point_column]][[i]]
       inside <- is.finite(points) & points >= lo & points <= hi
-      out[[point_column]][i] <- list(ggchord_focus_points(points, lo, hi))
+      out[[point_column]][i] <- list(ggchord_focus_points(points, lo, hi, continuous))
       if ("boundary_styles" %in% names(out)) {
         out$boundary_styles[i] <- list(out$boundary_styles[[i]][inside])
       }
@@ -214,7 +230,8 @@ ggchord_focus_nested_intervals <- function(data, lo, hi, origin, caller,
   out
 }
 
-ggchord_focus_feature_parts <- function(row, lo, hi, origin, caller, seq_id = NULL) {
+ggchord_focus_feature_parts <- function(row, lo, hi, origin, caller, seq_id = NULL,
+                                       continuous = FALSE) {
   if ("segments" %in% names(row) && !is.null(row$segments[[1L]]) &&
       !is.data.frame(row$segments[[1L]])) {
     ggchord_stop(caller, ": segments must be a list-column of data frames")
@@ -223,7 +240,8 @@ ggchord_focus_feature_parts <- function(row, lo, hi, origin, caller, seq_id = NU
     is.data.frame(row$segments[[1L]]) && nrow(row$segments[[1L]]) > 0L
   if (has_segments) {
     segments <- ggchord_focus_nested_intervals(
-      row$segments[[1L]], lo, hi, origin, caller, index_segments = TRUE, seq_id = seq_id)
+      row$segments[[1L]], lo, hi, origin, caller, index_segments = TRUE, seq_id = seq_id,
+      continuous = continuous)
     if (!nrow(segments)) return(NULL)
     if (!"segment_type" %in% names(segments)) segments$segment_type <- "standard"
     if (!"color" %in% names(segments)) segments$color <- NA_character_
@@ -236,17 +254,17 @@ ggchord_focus_feature_parts <- function(row, lo, hi, origin, caller, seq_id = NU
   } else if (".feature_runs" %in% names(row) &&
       is.data.frame(row$.feature_runs[[1L]])) {
     runs <- ggchord_focus_nested_intervals(row$.feature_runs[[1L]], lo, hi,
-      origin, caller, point_column = "boundaries")
+      origin, caller, point_column = "boundaries", continuous = continuous)
     if (!nrow(runs)) return(NULL)
     row$.feature_runs <- I(list(runs))
   }
   if ("cleavage_arrows" %in% names(row)) {
-    row$cleavage_arrows <- I(list(ggchord_focus_points(row$cleavage_arrows[[1L]], lo, hi)))
+    row$cleavage_arrows <- I(list(ggchord_focus_points(row$cleavage_arrows[[1L]], lo, hi, continuous)))
   }
   if (!has_segments && ".feature_boundaries" %in% names(row)) {
     points <- row$.feature_boundaries[[1L]]
     inside <- is.finite(points) & points >= lo & points <= hi
-    row$.feature_boundaries <- I(list(ggchord_focus_points(points, lo, hi)))
+    row$.feature_boundaries <- I(list(ggchord_focus_points(points, lo, hi, continuous)))
     if (".feature_boundary_styles" %in% names(row)) {
       row$.feature_boundary_styles <- I(list(row$.feature_boundary_styles[[1L]][inside]))
     }
@@ -269,22 +287,23 @@ ggchord_focus_tables <- function(
   focus <- ggchord_focus_validate_loci(seq_data, loci, expand, caller)
 
   seq_index <- match(focus$.source_seq_id, as.character(seq_data$seq_id))
+  shift <- ggchord_focus_origin_shift(seq_data, seq_index)
   source <- ggchord_focus_source(seq_data)
-  source_origin <- source$origin[seq_index] + focus$.focus_start - 1
+  source_origin <- source$origin[seq_index] + focus$.focus_start - shift
   seq_out <- as.data.frame(seq_data[seq_index, , drop = FALSE],
                            stringsAsFactors = FALSE)
   seq_out$.source_seq_id <- source$seq_id[seq_index]
   seq_out$.source_start <- seq_out$.source_origin <- source_origin
-  seq_out$.source_end <- source$origin[seq_index] + focus$.focus_end - 1
+  seq_out$.source_end <- source$origin[seq_index] + focus$.focus_end - shift
   seq_out$.source_length <- source$length[seq_index]
-  seq_out$.truncated_left <- source_origin > 1
+  seq_out$.truncated_left <- source_origin > shift
   seq_out$.truncated_right <- ifelse(is.finite(seq_out$.source_length),
     seq_out$.source_end < seq_out$.source_length, NA)
   seq_out$.focus_start <- focus$.focus_start
   seq_out$.focus_end <- focus$.focus_end
   seq_out$.locus_row <- focus$.locus_row
   seq_out$seq_id <- focus$.output_accver
-  seq_out$length <- focus$.focus_end - focus$.focus_start + 1
+  seq_out$length <- focus$.focus_end - focus$.focus_start + shift
   if ("sequence" %in% names(seq_data)) {
     characters <- seq_data$sequence
     if (!is.character(characters) || anyNA(characters) ||
@@ -322,7 +341,7 @@ ggchord_focus_tables <- function(
         j <- window[i]
         ggchord_focus_feature_parts(feature_out[i, , drop = FALSE], focus$.focus_start[j],
           focus$.focus_end[j], source$origin[seq_index[j]], caller,
-          seq_id = focus$.output_accver[j])
+          seq_id = focus$.output_accver[j], continuous = shift[j] == 0L)
       })
       keep <- !vapply(rows, is.null, logical(1))
       feature_kept <- feature_kept[keep]
@@ -339,10 +358,10 @@ ggchord_focus_tables <- function(
       input_seq <- seq_index[window]
       origin <- source$origin[input_seq]
       feature_out$seq_id <- focus$.output_accver[window]
-      feature_out$start <- ifelse(a <= b, clipped_start, clipped_end) - lo + 1
-      feature_out$end <- ifelse(a <= b, clipped_end, clipped_start) - lo + 1
-      feature_out$.source_start <- ggchord_track_source_values(feature_out$.source_start, a + origin - 1)
-      feature_out$.source_end <- ggchord_track_source_values(feature_out$.source_end, b + origin - 1)
+      feature_out$start <- ifelse(a <= b, clipped_start, clipped_end) - lo + shift[window]
+      feature_out$end <- ifelse(a <= b, clipped_end, clipped_start) - lo + shift[window]
+      feature_out$.source_start <- ggchord_track_source_values(feature_out$.source_start, a + origin - shift[window])
+      feature_out$.source_end <- ggchord_track_source_values(feature_out$.source_end, b + origin - shift[window])
       feature_out$.source_seq_id <- source$seq_id[input_seq]
       feature_out$.source_origin <- source_origin[window]
       feature_out$.truncated_left <- ggchord_track_truncated(feature_out$.truncated_left) |
@@ -403,11 +422,16 @@ ggchord_focus_tables <- function(
           name <- paste0(".source_", field)
           original <- if (field == start) a else b
           ribbon_out[[name]] <- ggchord_track_source_values(ribbon_out[[name]],
-            original + source$origin[input_seq] - 1)
+            original + source$origin[input_seq] - shift[window])
         }
         ribbon_out[[id]] <- focus$.output_accver[window]
-        ribbon_out[[start]] <- round(projected_start - focus$.focus_start[window] + 1)
-        ribbon_out[[end]] <- round(projected_end - focus$.focus_start[window] + 1)
+        local_start <- projected_start - focus$.focus_start[window] + shift[window]
+        local_end <- projected_end - focus$.focus_start[window] + shift[window]
+        discrete <- shift[window] == 1L
+        local_start[discrete] <- round(local_start[discrete])
+        local_end[discrete] <- round(local_end[discrete])
+        ribbon_out[[start]] <- local_start
+        ribbon_out[[end]] <- local_end
         ribbon_out[[paste0(".source_", id)]] <- source$seq_id[input_seq]
         ribbon_out[[paste0(".", side, "source_origin")]] <- source_origin[window]
         left <- paste0(".", side, "truncated_left")

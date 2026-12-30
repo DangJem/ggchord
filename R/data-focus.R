@@ -1,10 +1,12 @@
 ggchord_explicit_focus_loci <- function(sequences, loci, expand, caller) {
   if (!is.data.frame(loci)) ggchord_stop(caller, ": loci must be a data frame")
   ggchord_require_columns(loci, c("seq_id", "start", "end", "locus_id"), caller)
-  ggchord_conversion_coordinates(loci, c("start", "end"), caller)
+  shift <- ggchord_focus_origin_shift(sequences, match(loci$seq_id, sequences$seq_id))
+  ggchord_focus_check_coordinates(loci, c("start", "end"), shift, caller)
   if (any(loci$start > loci$end)) ggchord_stop(caller, ": locus endpoints must be ordered")
   out <- ggchord_focus_validate_loci(sequences, loci, expand, caller)
-  if (any(out$.focus_start != floor(out$.focus_start) | out$.focus_end != floor(out$.focus_end)))
+  if (any(shift == 1L &
+      (out$.focus_start != floor(out$.focus_start) | out$.focus_end != floor(out$.focus_end))))
     ggchord_stop(caller, ": expanded locus boundaries must be integral source positions")
   out
 }
@@ -12,7 +14,9 @@ ggchord_explicit_focus_loci <- function(sequences, loci, expand, caller) {
 ggchord_focus_link_table <- function(data, sequences, loci, windows, boundary, caller) {
   point <- all(c("pos", "pos2") %in% names(data)) &&
     !any(c("start", "end", "start2", "end2") %in% names(data))
-  canonical <- as_ggchord_link(data, kind = if (point) "point" else "interval")
+  units <- unique(sequences$seq_unit[match(c(data$seq_id, data$seq_id2), sequences$seq_id)])
+  unit <- if (length(units) == 1L && ggchord_is_continuous_unit(units)) units
+  canonical <- as_ggchord_link(data, kind = if (point) "point" else "interval", seq_unit = unit)
   link_ev <- attr(canonical, "ggchord_evidence", exact = TRUE)
   role <- if (point) "point_link" else "interval_link"
   validate_ggchord_data(canonical, role = role, sequences = sequences, action = "error")
@@ -29,11 +33,12 @@ ggchord_focus_link_table <- function(data, sequences, loci, windows, boundary, c
       id <- ggchord_endpoint_field(side, "seq_id")
       pos <- ggchord_endpoint_field(side, "pos")
       at <- match(out[[id]], sequences$seq_id)
+      shift <- ggchord_focus_origin_shift(sequences, at)
       out[[paste0("source_", id)]] <- out[[paste0("source_", id)]] %||% original$seq_id[at]
       out[[paste0("source_", pos)]] <- out[[paste0("source_", pos)]] %||%
-        (out[[pos]] + original$origin[at] - 1)
+        (out[[pos]] + original$origin[at] - shift)
       out[[id]] <- as.character(loci$locus_id[window])
-      out[[pos]] <- out[[pos]] - loci$start[window] + 1
+      out[[pos]] <- out[[pos]] - loci$start[window] + shift
     }
     rownames(out) <- ggchord_focus_row_names(canonical, pairs$input)
     return(ggchord_focus_record_table(out, "focus_ggchord_data", windows,
@@ -54,12 +59,14 @@ ggchord_focus_link_table <- function(data, sequences, loci, windows, boundary, c
     # Preserve the original endpoint order before making a temporary traversal
     # copy. A nested focus already has root coordinates; do not offset twice.
     id <- ggchord_endpoint_field(side, "seq_id")
-    origin <- ggchord_focus_source(sequences)$origin[match(canonical[[id]], sequences$seq_id)]
+    at <- match(canonical[[id]], sequences$seq_id)
+    origin <- ggchord_focus_source(sequences)$origin[at]
+    shift <- ggchord_focus_origin_shift(sequences, at)
     for (field in c(start, end)) {
       prior <- paste0(".source_", field)
       if (is.null(canonical[[prior]])) {
         original <- canonical[[paste0("source_", field)]] %||% canonical[[field]]
-        if (is.null(canonical[[paste0("source_", id)]])) original <- original + origin - 1
+        if (is.null(canonical[[paste0("source_", id)]])) original <- original + origin - shift
         canonical[[prior]] <- original
       }
     }
@@ -135,6 +142,8 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, windows, caller
     upper <- loci$end[j] + root$origin[at] - 1
     source <- by_source[[root$seq_id[at]]]
     if (!is.null(previous_loci)) source <- source[[as.character(loci$seq_id[j])]]
+    if (length(source$rows) && ggchord_is_continuous_unit(sequences$seq_unit[at]))
+      ggchord_stop(caller, ": character alignments require discrete source coordinates")
     ggchord_check_declared_unit(units[source$rows], sequences$seq_unit[at], caller)
     for (rows_for_source in source$groups) {
       gap <- data$is_gap[rows_for_source]
@@ -207,6 +216,9 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
 #' Site and cut anchors must lie in the selected window. Trimming hides cut
 #' boundaries outside the window and preserves their original positions in
 #' the source fields.
+#' Windows follow their reference coordinate unit. Discrete references use
+#' one-based inclusive intervals. Continuous references accept real endpoints
+#' and have a local origin of zero and length equal to the endpoint difference.
 #' @param x A data collection with a complete reference.
 #' @param loci Window table with seq_id, start, end and unique locus_id.
 #' @param expand Optional padding in source units.
@@ -260,14 +272,19 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
   out$sequences$source_seq_id <- out$sequences$.source_seq_id
   out$sequences$source_origin <- out$sequences$.source_origin
   out$sequences$source_length <- out$sequences$.source_length
-  cropped <- normalized$start > 1 | normalized$end < sequences$length[match(normalized$seq_id, sequences$seq_id)]
+  at <- match(normalized$seq_id, sequences$seq_id)
+  cropped <- normalized$start > ggchord_focus_origin_shift(sequences, at) |
+    normalized$end < sequences$length[at]
   out$sequences$topology[cropped] <- "linear"
   out$sequences$circular[cropped] <- FALSE
   out$sequences <- ggchord_focus_record_table(out$sequences, "focus_ggchord_data", window_records,
     source_evidence = seq_ev)
   lineage <- list()
   for (name in names(out$features)) {
-    features <- as_ggchord_feature(out$features[[name]])
+    data <- out$features[[name]]
+    units <- unique(sequences$seq_unit[match(data$seq_id, sequences$seq_id)])
+    unit <- if (length(units) == 1L && ggchord_is_continuous_unit(units)) units
+    features <- as_ggchord_feature(data, seq_unit = unit)
     location <- ggchord_annotation_location(features, caller = caller)
     role <- if (location == "interval") "feature" else location
     validate_ggchord_data(features, role = role, sequences = sequences, action = "error")
@@ -358,7 +375,7 @@ segment_ggchord_data <- function(x, loci, boundary = "trim", orientation = 1) {
   sequences <- data$sequences
   row_id <- loci$row_id %||% loci$locus_id
   windows <- data.frame(seq_id = sequences$seq_id, instance_id = sequences$seq_id,
-    start = 1, end = sequences$length, row_id = row_id)
+    start = ggchord_focus_origin_shift(sequences), end = sequences$length, row_id = row_id)
   layout <- layout_sequences(order = sequences$seq_id, orientation = orientation, windows = windows)
 
   list(data = data, layout = layout, report = list(focus = data_report(data), windows = windows))

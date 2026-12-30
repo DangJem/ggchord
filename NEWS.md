@@ -53,6 +53,10 @@
   footprints, and displayed windows. Site labels accept zero and fractional
   positions; continuous anchor exports report their original coordinates
   without a discrete residue offset.
+- Crop continuous reference windows, points, intervals, links and nested
+  segments without adding a residue or rounding their coordinates. Preserve
+  the original source origins through repeated focusing and use the actual
+  zero-coordinate seam when joining a circular continuous feature.
 
 ## Equivalent layout and projection optimizations
 

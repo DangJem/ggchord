@@ -168,6 +168,7 @@ ggchord_body_parts <- function(unit, ref, collision, offset, padding, metric) {
   len <- ref$length
   period <- ref$periodic
   is_cont <- ggchord_is_continuous_unit(ref$layout$seq_unit %||% ref$layout$sequence_reference$seq_unit)
+  origin <- if (is_cont) 0 else 1
   runs <- lapply(seq_len(n), function(i) {
     parts <- data$.feature_runs[[i]]
     if (!NROW(parts)) parts <- data[i, c("start", "end"), drop = FALSE]
@@ -178,10 +179,10 @@ ggchord_body_parts <- function(unit, ref, collision, offset, padding, metric) {
       if (data$start[i] > data$end[i]) {
         next_turn <- xy[, 1L] < data$start[i]
         xy[next_turn, ] <- xy[next_turn, , drop = FALSE] + len
-      } else if (nrow(xy) > 1L && min(xy[, 1L]) == 1 &&
+      } else if (nrow(xy) > 1L && min(xy[, 1L]) == origin &&
           max(xy[, 2L]) == len && (isTRUE(data$origin_spanning[i]) ||
             isTRUE(data$cross_origin[i]) || isTRUE(data$crosses_origin[i]) ||
-            ggchord_segments_cross_seam(data$segments[[i]], len))) {
+            ggchord_segments_cross_seam(data$segments[[i]], len, is_cont))) {
         old <- xy[, 1L] < len / 2
         xy[old, ] <- xy[old, , drop = FALSE] + len
       }
@@ -297,7 +298,8 @@ ggchord_body_display_runs <- function(unit, ref) {
   layout <- ref$layout
   rows <- ggchord_expand_feature_render_runs(unit$data,
     lengths = if (isTRUE(layout$collinear)) NULL else layout$sequence_reference$lens,
-    circular = isTRUE(layout$circular))
+    circular = isTRUE(layout$circular),
+    continuous = ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit))
   unit$contour_cache$render_runs <- rows
   rows
 }

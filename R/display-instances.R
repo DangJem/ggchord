@@ -64,19 +64,22 @@ ggchord_instance_param <- function(value, instances) {
 # cropping deliberately discards derived render runs, but this final routing
 # step will not repeat the transform. Clip the prepared runs independently
 # from the source segments; never replace disjoint pieces by their envelope.
-ggchord_window_feature_parts <- function(source, lo, hi, circular_length) {
+ggchord_window_feature_parts <- function(source, lo, hi, circular_length, continuous = FALSE) {
   caller <- "layout_sequences(windows)"
-  row <- ggchord_focus_feature_parts(source, lo, hi, origin = 1, caller = caller)
+  shift <- if (continuous) 0 else 1
+  row <- ggchord_focus_feature_parts(source, lo, hi, origin = shift, caller = caller,
+    continuous = continuous)
   if (is.null(row) || !NROW(source$segments[[1L]])) return(row)
   runs <- source$.feature_runs[[1L]]
   if (!NROW(runs)) return(row)
   strand <- (source$.feature_biological_strand %||% source$strand)[1L]
   if (length(circular_length) == 1L && is.finite(circular_length)) {
-    row$.window_complete_circle <- lo == 1 && hi == circular_length
+    row$.window_complete_circle <- lo == shift && hi == circular_length
     pieces <- source$segments[[1L]]
     if (nrow(runs) > 1L && (isTRUE(source$cross_origin[1L]) ||
-        isTRUE(source$crosses_origin[1L]) || ggchord_segments_cross_seam(pieces, circular_length)))
-      runs <- ggchord_join_circular_feature_runs(runs, circular_length, strand, pieces, join = FALSE)
+        isTRUE(source$crosses_origin[1L]) || ggchord_segments_cross_seam(pieces, circular_length, continuous)))
+      runs <- ggchord_join_circular_feature_runs(runs, circular_length, strand, pieces, join = FALSE,
+        continuous = continuous)
   }
   # A previous focus may already have removed a biological end. Carry
   # that state to the outer piece before applying the next display window.
@@ -84,7 +87,8 @@ ggchord_window_feature_parts <- function(source, lo, hi, circular_length) {
     runs$.truncated_left <- (runs$.truncated_left %||% FALSE) | runs$start == min(runs$start)
   if (isTRUE(source$.truncated_right))
     runs$.truncated_right <- (runs$.truncated_right %||% FALSE) | runs$end == max(runs$end)
-  runs <- ggchord_focus_nested_intervals(runs, lo, hi, 1, caller, point_column = "boundaries")
+  runs <- ggchord_focus_nested_intervals(runs, lo, hi, shift, caller, point_column = "boundaries",
+    continuous = continuous)
   if (!NROW(runs)) return(NULL)
   clipped <- if (identical(strand, "-")) runs$.truncated_left else runs$.truncated_right
   runs$draw_head[clipped] <- FALSE
@@ -197,7 +201,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
     if (check_window && !point && nrow(out) && any(nested %in% names(out))) {
       parts <- lapply(seq_len(nrow(out)), function(i) {
         ggchord_window_feature_parts(out[i, , drop = FALSE], from[i], to[i],
-          circular_lengths[instances$seq_id[targets[i]]])
+          circular_lengths[instances$seq_id[targets[i]]], continuous = continuous)
       })
       keep <- !vapply(parts, is.null, logical(1))
       out <- if (any(keep)) ggchord_rbind_fill(parts[keep]) else out[FALSE, , drop = FALSE]

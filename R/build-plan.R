@@ -237,7 +237,8 @@ ggchord_place_bodies <- function(cache, plan) {
     } else {
       ref <- frame$sequence_reference
       data$.source_row <- seq_len(nrow(data))
-      genes <- ggchord_expand_feature_render_runs(data, lengths = ref$lens, circular = frame$circular)
+      genes <- ggchord_expand_feature_render_runs(data, lengths = ref$lens, circular = frame$circular,
+        continuous = ggchord_is_continuous_unit(frame$seq_unit %||% ref$seq_unit))
       radius <- function(gene, sid, strand, angle)
         ggchord_arc_feature_radius(gene, sid, strand, angle, ref$radius, ref$refs)
       geometry <- ggchord_arc_gene_polygons(genes, TRUE, body$width, ref$lens, ref$refs,

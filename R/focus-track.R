@@ -8,6 +8,8 @@
 #' by its parent and effective source window, independently of the order
 #' or presence of other windows.
 #' A declared coordinate unit must agree with the observation's reference.
+#' Discrete windows retain one-based local positions. Continuous windows
+#' translate real coordinates directly to a zero-based local reference.
 #' With segmented interval input, segments are cropped and translated to each
 #' window along with the parent interval. A parent with supplied segments is
 #' omitted from a window if no non-gap segment remains. NULL or zero-row
@@ -46,8 +48,9 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
   coords <- if (kind == "point") "pos" else c("start", "end")
   ggchord_require_columns(data, c("seq_id", coords), caller)
   ids <- ggchord_conversion_ids(data$seq_id, caller)
-  ggchord_conversion_coordinates(data, coords, caller)
   at <- match(ids, seq_data$seq_id)
+  shift <- ggchord_focus_origin_shift(seq_data, at)
+  ggchord_focus_check_coordinates(data, coords, shift, caller)
   if (anyNA(at) || any(vapply(coords, function(name) any(data[[name]] > seq_data$length[at]), logical(1))))
     ggchord_stop(caller, ": coordinates must lie within known sequence lengths")
   ggchord_check_declared_unit(data[["seq_unit"]], seq_data$seq_unit[at], caller)
@@ -70,6 +73,7 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
     empty <- vapply(parts, function(x) is.null(x) ||
       (is.data.frame(x) && !nrow(x)), logical(1))
     check <- data
+    if (any(shift == 0L)) check$seq_unit <- seq_data$seq_unit[at]
     if (any(empty)) check$segments[empty] <- list(NULL)
     ggchord_validate_feature_segments(check, caller)
     projected <- parts[lineage]
@@ -79,7 +83,7 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
       w <- hits$window[j]
       piece <- ggchord_focus_nested_intervals(parts[[i]],
         windows$.focus_start[w], windows$.focus_end[w], source$origin[at[i]], caller,
-        seq_id = windows$.output_accver[w])
+        seq_id = windows$.output_accver[w], continuous = shift[i] == 0L)
       keep[j] <- nrow(piece) > 0L && (is.null(piece[["segment_type"]]) ||
         any(!piece[["segment_type"]] %in% "gap"))
       projected[[j]] <- piece
@@ -106,21 +110,22 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
     lo <- windows$.focus_start[hits$window]
     hi <- unname(windows$.focus_end[hits$window])
     origin <- source$origin[at[lineage]]
+    local_shift <- shift[lineage]
     a <- start[lineage]
     b <- end[lineage]
     out$seq_id <- windows$.output_accver[hits$window]
     out$.source_seq_id <- ggchord_track_source_values(out[[".source_seq_id"]], source$seq_id[at[lineage]])
     out$.source_row <- ggchord_track_source_values(out[[".source_row"]], lineage)
-    out$.source_origin <- origin + lo - 1
+    out$.source_origin <- origin + lo - local_shift
     if (kind == "point") {
-      out$.source_pos <- ggchord_track_source_values(out[[".source_pos"]], a + origin - 1)
-      out$pos <- a - lo + 1
+      out$.source_pos <- ggchord_track_source_values(out[[".source_pos"]], a + origin - local_shift)
+      out$pos <- a - lo + local_shift
     } else {
       if (!is.null(projected)) out$segments <- projected
-      out$.source_start <- ggchord_track_source_values(out[[".source_start"]], a + origin - 1)
-      out$.source_end <- ggchord_track_source_values(out[[".source_end"]], b + origin - 1)
-      out$start <- pmax(a, lo) - lo + 1
-      out$end <- pmin(b, hi) - lo + 1
+      out$.source_start <- ggchord_track_source_values(out[[".source_start"]], a + origin - local_shift)
+      out$.source_end <- ggchord_track_source_values(out[[".source_end"]], b + origin - local_shift)
+      out$start <- pmax(a, lo) - lo + local_shift
+      out$end <- pmin(b, hi) - lo + local_shift
       out$.truncated_left <- ggchord_track_truncated(out[[".truncated_left"]]) | a < lo
       out$.truncated_right <- ggchord_track_truncated(out[[".truncated_right"]]) | b > hi
     }

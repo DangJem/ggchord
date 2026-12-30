@@ -29,6 +29,8 @@ the source columns and \code{\link[=data_report]{data_report()}}. Each derived r
 by its parent and effective source window, independently of the order
 or presence of other windows.
 A declared coordinate unit must agree with the observation's reference.
+Discrete windows retain one-based local positions. Continuous windows
+translate real coordinates directly to a zero-based local reference.
 With segmented interval input, segments are cropped and translated to each
 window along with the parent interval. A parent with supplied segments is
 omitted from a window if no non-gap segment remains. NULL or zero-row
