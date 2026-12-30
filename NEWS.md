@@ -37,6 +37,10 @@
   opened. Batch clearance certification respects known canvas dimensions
   and falls back to exact checks when obstacle bounds are uncertain.
 
+- Retry the ordinary physical refinement sequence when a provisional plasmid
+  measurement leads to an infeasible body layout. Reuse the collected source
+  inputs and report the ordinary convergence status.
+
 ## Equivalent layout and projection optimizations
 
 - Batch nearby glyph–feature collision tests through the existing native

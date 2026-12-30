@@ -194,7 +194,8 @@ ggchord_base_gtable <- function(built, frame_only = FALSE) {
   ggplot_gtable(ggchord_fusion_hide_guides(built))
 }
 
-ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
+ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE,
+    measure_provisional = TRUE) {
   previous_metrics <- .ggchord_render_state$text_metrics
   on.exit(.ggchord_render_state$text_metrics <- previous_metrics, add = TRUE)
   .ggchord_render_state$text_metrics <- ggchord_render_text_cache()
@@ -251,6 +252,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   previous_was_skip <- isTRUE(built$plot$ggchord$pass0_skip_labels)
   previous_was_inner_coarse <- isTRUE(built$plot$ggchord$pass0_inner_coarse)
   initial <- NULL
+  provisional_origin <- NULL
   fitted_rows <- NULL
   passes <- 0L
   evaluations <- 0L
@@ -274,11 +276,12 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
     # measure that queue before the expensive final joint search. The
     # full search below still runs at the resulting physical scale and
     # retains the ordinary measured-convergence and fallback budget.
-    if (previous_was_inner_coarse && !is.null(inputs) && !adaptive_guides &&
+    if (measure_provisional && previous_was_inner_coarse && !is.null(inputs) && !adaptive_guides &&
         identical(inputs$canvas, ggchord_render_dimensions()) &&
         isTRUE(source$coordinates$ggchord_circular) && is.null(context$facet_contexts) &&
         identical(ggchord_annotation_policy(source)$scenario, "plasmid") &&
         NROW(built$plot$ggchord$ref$layout$plasmid_gap_feedback)) {
+      origin <- built
       for (prepass in seq_len(2L)) {
         proposed <- ggchord_ink_context(context, ink)
         coarse <- source
@@ -293,6 +296,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
             context = ggchord_panel_context(probe_table, probe_built))
         }, error = function(e) NULL)
         if (is.null(probe) || !identical(probe$context$status, "measured")) break
+        provisional_origin <- origin
         probe_context <- probe$context
         relative <- max(abs(probe_context$units_per_mm / proposed$units_per_mm - 1))
         built <- probe$built; result <- probe$result; table <- probe$table
@@ -398,7 +402,16 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
           any(built$plot$coordinates$expand))
         input$unexpanded_limits <- built$plot$coordinates$limits
       table_context <- input
-      built <- ggchord_with_render_context(input, rebuild(next_plot))
+      built <- tryCatch(ggchord_with_render_context(input, rebuild(next_plot)),
+        ggchord_body_position_error = identity)
+      if (inherits(built, "ggchord_body_position_error")) {
+        if (is.null(provisional_origin)) ggchord_rethrow(built)
+        # The provisional scale can enter a branch where the bodies cannot
+        # fit. Retry the ordinary measured sequence from the original queue
+        # with the same collected inputs and the unmodified full-search budget.
+        return(ggchord_render_table(provisional_origin, force, keep_built,
+          measure_provisional = FALSE))
+      }
       result <- ggchord_with_render_context(input, guided(built))
       built <- result$built; table <- result$table %||% ggchord_base_gtable(built)
       context <- ggchord_panel_context(table, built)
