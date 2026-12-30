@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <limits.h>
+#include <float.h>
 
 /* =========================================================================
  * 1. High-Speed 4-Bitmask IUPAC Multi-Motif DNA Scanner
@@ -395,6 +396,42 @@ static inline double c_interval_recip_ov(double a1, double a2, double b1, double
   return r1 < r2 ? r1 : r2;
 }
 
+typedef struct {
+  double start;
+  int rank;
+} LinkStart;
+
+static int c_link_start_order(const void *pa, const void *pb) {
+  const LinkStart *a = (const LinkStart *)pa;
+  const LinkStart *b = (const LinkStart *)pb;
+  if (a->start < b->start) return -1;
+  if (a->start > b->start) return 1;
+  return (a->rank > b->rank) - (a->rank < b->rank);
+}
+
+static int c_link_start_bound(const LinkStart *index, int n, double value, int inclusive) {
+  int lo = 0, hi = n;
+  while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (index[mid].start < value || (inclusive && index[mid].start == value)) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/* For positive reciprocal overlap, a matching interval cannot start farther
+ * away than its maximum admissible length. Pad the bounds for roundoff. */
+static void c_link_start_range(const LinkStart *index, int n, double lo, double hi,
+    double ratio, int *first, int *last) {
+  double lower = lo - (hi - lo + 1.0) / ratio;
+  double upper = hi + 1.0;
+  double margin = 8.0 * DBL_EPSILON * fmax(1.0, fmax(fabs(lower), fmax(fabs(upper), fabs(lo))));
+  lower = R_FINITE(lower) ? lower - margin : R_NegInf;
+  upper = R_FINITE(upper) ? upper + margin : R_PosInf;
+  *first = c_link_start_bound(index, n, lower, 0);
+  *last = c_link_start_bound(index, n, upper, 1);
+}
+
 SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
                          SEXP s_dir, SEXP s_ord, SEXP s_by,
                          SEXP s_tol, SEXP s_min_ov) {
@@ -421,17 +458,62 @@ SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
   int *k_dir = (int *)R_alloc((size_t)(m > 0 ? m : 1), sizeof(int));
   int n_kept = 0;
 
+  LinkStart *qindex = NULL, *sindex = NULL;
   for (int i = 0; i < m; i++) {
     if ((i & 511) == 0) R_CheckUserInterrupt();
+    if (ord[i] < 1 || ord[i] > n_total) Rf_error("c_dedup_links_group(): index out of bounds");
     int cur = ord[i] - 1;
-    if (cur < 0 || cur >= n_total) Rf_error("c_dedup_links_group(): index out of bounds");
+
+    /* Dense groups often have only a few survivors and are cheaper to
+     * scan. Build the spatial indices only when the survivor pool grows. */
+    if (by == 3 && min_ov > 0.0 && !qindex && n_kept >= 128) {
+      qindex = (LinkStart *)R_alloc((size_t)m, sizeof(LinkStart));
+      sindex = (LinkStart *)R_alloc((size_t)m, sizeof(LinkStart));
+      for (int j = 0; j < m; j++) {
+        if (ord[j] < 1 || ord[j] > n_total) Rf_error("c_dedup_links_group(): index out of bounds");
+        int at = ord[j] - 1;
+        qindex[j].start = R_FINITE(qs[at]) && R_FINITE(qe[at]) ? fmin(qs[at], qe[at]) : R_PosInf;
+        sindex[j].start = R_FINITE(ss[at]) && R_FINITE(se[at]) ? fmin(ss[at], se[at]) : R_PosInf;
+        qindex[j].rank = sindex[j].rank = j;
+      }
+      qsort(qindex, (size_t)m, sizeof(LinkStart), c_link_start_order);
+      qsort(sindex, (size_t)m, sizeof(LinkStart), c_link_start_order);
+    }
     double a1 = qs[cur], a2 = qe[cur], b1 = ss[cur], b2 = se[cur];
     double qlo = a1 < a2 ? a1 : a2, qhi = a1 > a2 ? a1 : a2;
     double slo = b1 < b2 ? b1 : b2, shi = b1 > b2 ? b1 : b2;
     int cd = dir[cur];
     int dup_of = NA_INTEGER;
 
-    for (int j = 0; j < n_kept; j++) {
+    const LinkStart *search = NULL;
+    int first = 0, last = 0;
+    if (qindex && R_FINITE(qlo) && R_FINITE(qhi) && R_FINITE(slo) && R_FINITE(shi)) {
+      int qfirst, qlast, sfirst, slast;
+      c_link_start_range(qindex, m, qlo, qhi, min_ov, &qfirst, &qlast);
+      c_link_start_range(sindex, m, slo, shi, min_ov, &sfirst, &slast);
+      if (qlast - qfirst <= slast - sfirst) {
+        search = qindex; first = qfirst; last = qlast;
+      } else {
+        search = sindex; first = sfirst; last = slast;
+      }
+    }
+
+    if (search && last - first < n_kept) {
+      /* The axis order is spatial, but the representative is always the
+       * earliest surviving rank. Do not let a closer late hit replace it. */
+      int best = i;
+      for (int k = first; k < last; k++) {
+        int rank = search[k].rank;
+        if (rank >= best || !keep[rank]) continue;
+        int prev = ord[rank] - 1;
+        if (cd == NA_INTEGER || dir[prev] == NA_INTEGER || dir[prev] != cd) continue;
+        if (c_interval_recip_ov(qs[prev], qe[prev], a1, a2) >= min_ov &&
+            c_interval_recip_ov(ss[prev], se[prev], b1, b2) >= min_ov) {
+          best = rank;
+          dup_of = prev + 1;
+        }
+      }
+    } else for (int j = 0; j < n_kept; j++) {
       if (cd == NA_INTEGER || k_dir[j] == NA_INTEGER || k_dir[j] != cd) continue;
       if (by == 3) {
         if (!R_FINITE(qlo) || !R_FINITE(qhi) || !R_FINITE(slo) || !R_FINITE(shi)) continue;

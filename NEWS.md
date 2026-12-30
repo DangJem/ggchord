@@ -29,6 +29,9 @@
 - Project curve obstacle coordinates without repeated temporary matrices
   and batch standard identity-scale rectangular track endpoints. Custom
   scale methods continue to use their ordinary per-geometry mapping.
+- Use a native two-axis start index for sparse reciprocal-overlap link
+  deduplication, retaining the first qualifying representative in rank order
+  and the direct scan for dense groups with few survivors.
 
 ## Universal plotting capabilities (G03, G04, G06)
 
