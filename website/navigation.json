@@ -172,7 +172,9 @@
       "practice-paf-multiview",
       "practice-genetic-linkage-map",
       "practice-transcript-isoforms",
-      "practice-bgc-clusters"
+      "practice-bgc-clusters",
+      "practice-intron-compression",
+      "practice-pangenome-pav"
     ],
     "navbar": "practice"
   },

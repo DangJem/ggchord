@@ -18,6 +18,7 @@ syntr_sunflower_maps.tsv.gz	syntR	1.0	MIT	https://github.com/ksamuk/syntR	Ostevi
 syntr_sunflower_lengths.tsv	syntR	1.0	MIT	https://github.com/ksamuk/syntR	Ostevik et al. (2020) Mol Ecol Resour 20:1010-1021
 ggtranscript_sod1_annotation.tsv	ggtranscript	1.0.0	MIT	https://github.com/dzhang32/ggtranscript	Zhang et al. (2022) Bioinformatics 38:4844-4845 (Ensembl human SOD1)
 ggtranscript_sod1_junctions.tsv	ggtranscript	1.0.0	MIT	https://github.com/dzhang32/ggtranscript	Zhang et al. (2022) Bioinformatics 38:4844-4845 (GTEx human SOD1 junctions)
+ggtranscript_pknox1_annotation.tsv	ggtranscript	1.0.0	MIT	https://github.com/dzhang32/ggtranscript	Zhang et al. (2022) Bioinformatics 38:4844-4845 (Ensembl human PKNOX1)
 clinker_bua_clusters.tsv	clinker	0.0.29	MIT	https://github.com/gamcil/clinker	Gilchrist & Chooi (2021) Bioinformatics 37:2473-2475; Li et al. (2019) Org Lett 21:1506-1510
 clinker_bua_genes.tsv	clinker	0.0.29	MIT	https://github.com/gamcil/clinker	Gilchrist & Chooi (2021) Bioinformatics 37:2473-2475; Li et al. (2019) Org Lett 21:1506-1510
 clinker_bua_links.tsv	clinker	0.0.29	MIT	https://github.com/gamcil/clinker	Gilchrist & Chooi (2021) Bioinformatics 37:2473-2475; Li et al. (2019) Org Lett 21:1506-1510

@@ -236,5 +236,16 @@
   "Start and stop codon markers": "起始密码子与终止密码子位点标记",
   "Real GTEx splice junction arcs above canonical SOD1-201": "在主转录本 SOD1-201 上方绘制真实 GTEx 剪接弧线",
   "Load five fungal burnettramic acid (bua) biosynthetic gene clusters (clinker)": "读取五个真菌 burnettramic acid（bua）生物合成基因簇数据（clinker）",
-  "Flip A. burnettii and P. vexata for collinear synteny display around buaA": "翻转 A. burnettii 与 P. vexata 的展示方向，使五个基因簇围绕 buaA 保持共线阅读顺序"
+  "Flip A. burnettii and P. vexata for collinear synteny display around buaA": "翻转 A. burnettii 与 P. vexata 的展示方向，使五个基因簇围绕 buaA 保持共线阅读顺序",
+  "Load Ensembl human PKNOX1 multi-isoform annotation (chr21, 59.4 kb)": "读取 Ensembl 人类 PKNOX1 多转录本注释（chr21，59.4 kb）",
+  "Deriving shared intronic intervals": "推导跨转录本共享纯内含子区间",
+  "Derive shared purely intronic gaps (> 400 bp) across all displayed isoforms": "提取全部展示转录本共享的纯内含子间隔（> 400 bp）",
+  "Compress shared intronic gaps to 5% of linear width while keeping exons at 100%": "将共享内含子间隔压缩至线性宽度的 5%，同时保持全部外显子为 100%",
+  "Shared compressed-intron bands on the bottom row for visual reference": "为压缩内含子区段准备可视化高亮带",
+  "Load fungal burnettramic acid (bua) gene clusters to build a 3-state PAV matrix": "读取真菌 burnettramic acid（bua）基因簇以构建三态 PAV 矩阵",
+  "Use complete A. alliaceus locus (27,584 bp, 9 core families) as pan-genome reference": "以完整的 A. alliaceus 基因座（27,584 bp，9 个核心家族）作为泛基因组参考",
+  "Build 3-state positional PAV matrix across 5 species: Present, Absent, or NA (off-scaffold)": "构建 5 个物种的三态位置 PAV 矩阵：存在（Present）、缺失（Absent）或未装配（NA）",
+  "Compute per-gene occupancy count across the five fungal loci": "计算每个基因在五个真菌基因座中的出现物种数",
+  "Top summary bar track: number of species carrying each homologous gene": "上方汇总柱状轨：携带各同源基因的物种计数",
+  "Multi-row positional PAV matrix below reference locus via geom_track_rect()": "使用 geom_track_rect() 在参考基因座下方绘制多行位置 PAV 矩阵"
 }

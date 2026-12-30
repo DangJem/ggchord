@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6c5b616033f5de5ff6bec98bfc1b2eb87ee2a842b83c0c5ef4e4f1ae8d16bacc",
+  "source_sha256": "671752d9f07ebe34cc0907191d4f338b3e2fc62901977ab51fd73f11565eb5b2",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -1115,6 +1115,16 @@
       "source_sha256": "8c83efe4d2daf9af2eca8183a586e948f2aa70e71b8ac50688429f758e408046",
       "status": "reviewed",
       "translation": "真菌 burnettramic acid 生物合成基因簇比较"
+    },
+    "223/title": {
+      "source_sha256": "b759c37acd8ba98fd813692b53383e47b7c98126eb1b7323a7ad6d2db5ddc8e7",
+      "status": "reviewed",
+      "translation": "人类 PKNOX1 分段内含子压缩"
+    },
+    "224/title": {
+      "source_sha256": "1b1058fad00c0763865daab9e5bbcb3ebc8c6b7766559af68c0a5a11c3c95904",
+      "status": "reviewed",
+      "translation": "泛基因组三态基因存在/缺失（PAV）矩阵"
     }
   }
 }

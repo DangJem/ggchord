@@ -3497,5 +3497,35 @@
         "en": "First six adjacent-cluster protein homology links with amino-acid sequence identities."
       }
     }
+  },
+  "practice-intron-compression": {
+    "kind": "plot",
+    "width": 10.6,
+    "height": 7.4,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Human PKNOX1 (59.4 kb, chr21) across six Ensembl isoforms (ggtranscript MIT): unmodified linear genomic scale above vs piecewise intron-compressed scale (interval_scale = 0.05 on shared introns > 400 bp) below."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Shared purely intronic intervals (> 400 bp) selected for 20-fold display compression across all six PKNOX1 isoforms."
+      }
+    }
+  },
+  "practice-pangenome-pav": {
+    "kind": "plot",
+    "width": 10.4,
+    "height": 5.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "en": "Three-state pan-genome gene presence-absence (Present / Absent / NA off-scaffold) matrix across five fungal bua loci aligned to the complete A. alliaceus reference (27.6 kb) via geom_track_rect() and geom_track_col()."
+    },
+    "steps": {
+      "inputs": {
+        "en": "Sample positional PAV rows for A. versicolor (gene loss) and A. burnettii (off-scaffold NA)."
+      }
+    }
   }
 }

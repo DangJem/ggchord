@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b57ac1d1eab8f37366b9b0420a4d48c5a86dc006e2c22bf24c3769dd040af209",
+  "source_sha256": "9374a21b1e9d084e5ca8ca66fe9473fb68df2843eeb1dee6f47833337f56710c",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -1910,6 +1910,26 @@
       "source_sha256": "0ec440ab0f2d9256b78e93850caab5ac8a71c6640544c54ecbff892ed4a5cfe7",
       "status": "reviewed",
       "translation": "前六条相邻基因簇同源蛋白连接及其氨基酸序列一致性。"
+    },
+    "practice-intron-compression/caption": {
+      "source_sha256": "287d428affd8e644fdd4d0df2c5a0f099b030a25d263ee42222837c9c9899ec5",
+      "status": "reviewed",
+      "translation": "人类 PKNOX1（59.4 kb，chr21）六条 Ensembl 转录本比较（ggtranscript MIT）：上方为真实线性基因组比例，下方为共享内含子（> 400 bp）按 interval_scale = 0.05 分段压缩后的视图。"
+    },
+    "practice-intron-compression/steps/inputs": {
+      "source_sha256": "ddede4634c31790d12972a3d8e01d9891b8d1f450801f6fb4b6f16537eda1d46",
+      "status": "reviewed",
+      "translation": "六条 PKNOX1 转录本共享且宽度超过 400 bp、用于 20 倍压缩展示的纯内含子区间。"
+    },
+    "practice-pangenome-pav/caption": {
+      "source_sha256": "569cc905c594721d267953d0dcfe79210a6c93213ae54747cd5bd852ff8b6ac0",
+      "status": "reviewed",
+      "translation": "五个真菌 bua 基因座的三态泛基因组基因存在/缺失（Present / Absent / 重叠群外 NA）矩阵，通过 geom_track_rect() 与 geom_track_col() 对齐到完整的 A. alliaceus 参考基因座（27.6 kb）。"
+    },
+    "practice-pangenome-pav/steps/inputs": {
+      "source_sha256": "9ddb102c3c8f73f876a0e049bad96dd8540b0ecbb0343ff6f3a25b0200f73623",
+      "status": "reviewed",
+      "translation": "展示基因缺失（A. versicolor）与重叠群终止未覆盖（A. burnettii NA）的典型位置 PAV 记录。"
     }
   }
 }

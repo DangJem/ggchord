@@ -7311,5 +7311,70 @@
     ],
     "translation_key": "practice-bgc-clusters",
     "aliases": []
+  },
+  {
+    "slug": "practice-intron-compression",
+    "title": {
+      "en": "Human PKNOX1 piecewise intron compression"
+    },
+    "group": "practice",
+    "id": "practice-intron-compression",
+    "kind": "case",
+    "canonical_path": "practice-intron-compression.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_seq_region",
+      "geom_feature",
+      "geom_seq_label",
+      "scale_seq_continuous",
+      "layout_sequences",
+      "coord_collinear",
+      "ggchord_fusion"
+    ],
+    "recipe_ids": [
+      "practice-intron-compression"
+    ],
+    "figure_ids": [
+      "practice-intron-compression"
+    ],
+    "translation_key": "practice-intron-compression",
+    "aliases": []
+  },
+  {
+    "slug": "practice-pangenome-pav",
+    "title": {
+      "en": "Pan-genome three-state gene PAV matrix"
+    },
+    "group": "practice",
+    "id": "practice-pangenome-pav",
+    "kind": "case",
+    "canonical_path": "practice-pangenome-pav.html",
+    "parent": "practice",
+    "module": "practice",
+    "apis": [
+      "ggchord",
+      "as_ggchord_seq",
+      "geom_seq",
+      "geom_gene",
+      "geom_gene_label",
+      "geom_track_col",
+      "geom_track_rect",
+      "layout_track",
+      "scale_for",
+      "annotation_seq_scalebar",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "practice-pangenome-pav"
+    ],
+    "figure_ids": [
+      "practice-pangenome-pav"
+    ],
+    "translation_key": "practice-pangenome-pav",
+    "aliases": []
   }
 ]

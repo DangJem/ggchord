@@ -1,5 +1,5 @@
 {
-  "source_sha256": "bfc5b72431adb04d25450a2f617413f5d0b860ed7ed7a68d1bfc60c4cd63ddaa",
+  "source_sha256": "ef3dfb130e54bd391608e0f14753efd6fb08a9e9b652cff8233169ad0cd6ba95",
   "blocks": {
     "0": {
       "source_sha256": "efec903eabbdecd82510cd9cd25367748e875f097b0c95b2ef9d02a2a90ad5bf",
@@ -22,9 +22,9 @@
       "translation": "- **宏共线性、遗传图谱、PAF 比对与群体遗传**：[三物种被子植物宏共线性](practice-ternary-synteny.md)（*Amborella*–葡萄–*Liriodendron*，`RIdeogram` / *Nature Plants* 2019）、[向日葵遗传连锁图谱比较](practice-genetic-linkage-map.md)（连续 `cM`，`syntR` / *Mol Ecol Resour* 2020）、[鹅掌楸 Fst 与 Pi 多轨群体遗传景观](practice-liriodendron-popgen.md)、[三性状环形 GWAS 曼哈顿图](practice-gwas-manhattan.md)（Pig 60K，`rMVP`）与 [双基因组 PAF 点阵、共线性与覆盖度多视图](practice-paf-multiview.md)（`pafr` / `D-GENIES` 风格）。\n"
     },
     "4": {
-      "source_sha256": "b1086b73eb5305448f651a0452e57ea5958cf4c17e15f7ffe08f7228dfcd2407",
+      "source_sha256": "52f50e2f3e201e152af12d3bc8972c7472510d20e7cff39ef11bba301bb4c590",
       "status": "reviewed",
-      "translation": "- **微共线性、基因簇、细胞器、Motif 与转录本/蛋白架构**：[六个内源病毒基因组微共线性与多轨比较](practice-virophage-microsynteny.md)（`gggenomes` / *eLife* 2021）、[真菌 burnettramic acid 生物合成基因簇比较](practice-bgc-clusters.md)（`clinker` / *Bioinformatics* 2021）、[人类线粒体基因组（rCRS）](practice-human-mtdna.md)（`NC_012920.1`）、[人类 SOD1 多转录本结构与剪接连接](practice-transcript-isoforms.md)（`ggtranscript` / *Bioinformatics* 2022）、[人类 CTCF 结合位点与反向互补序列 Logo](practice-ctcf-motif.md)（`JASPAR MA0139.1`）、[大肠杆菌 CRP 有符号结合能序列 Logo](practice-signed-logo.md)（`Logomaker` / *PNAS* 2010）与 [人类 BRCA2 与 PKA 的 Pfam 结构域架构](practice-protein-domains.md)（`InterPro` / `Pfam`）。\n"
+      "translation": "- **微共线性、基因簇、泛基因组 PAV、细胞器与转录本/蛋白架构**：[六个内源病毒基因组微共线性与多轨比较](practice-virophage-microsynteny.md)（`gggenomes` / *eLife* 2021）、[真菌 burnettramic acid 生物合成基因簇比较](practice-bgc-clusters.md)（`clinker` / *Bioinformatics* 2021）、[泛基因组三态基因存在/缺失（PAV）矩阵](practice-pangenome-pav.md)（`Present` / `Absent` / `NA`）、[人类线粒体基因组（rCRS）](practice-human-mtdna.md)（`NC_012920.1`）、[人类 SOD1 多转录本结构与剪接连接](practice-transcript-isoforms.md)（`ggtranscript` / *Bioinformatics* 2022）、[人类 PKNOX1 分段内含子压缩](practice-intron-compression.md)（`interval_scale`）、[人类 CTCF 结合位点与反向互补序列 Logo](practice-ctcf-motif.md)（`JASPAR MA0139.1`）、[大肠杆菌 CRP 有符号结合能序列 Logo](practice-signed-logo.md)（`Logomaker` / *PNAS* 2010）与 [人类 BRCA2 与 PKA 的 Pfam 结构域架构](practice-protein-domains.md)（`InterPro` / `Pfam`）。\n"
     },
     "5": {
       "source_sha256": "600fa77c7ade6f1dfddd4893b3398bcf865d7940067939ca0581c0bfe833ffdd",

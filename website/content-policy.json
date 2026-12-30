@@ -818,6 +818,16 @@
       "source": "en/practice-bgc-clusters.md",
       "translations": "translations/zh/practice-bgc-clusters.json",
       "output": "zh/practice-bgc-clusters.md"
+    },
+    {
+      "source": "en/practice-intron-compression.md",
+      "translations": "translations/zh/practice-intron-compression.json",
+      "output": "zh/practice-intron-compression.md"
+    },
+    {
+      "source": "en/practice-pangenome-pav.md",
+      "translations": "translations/zh/practice-pangenome-pav.json",
+      "output": "zh/practice-pangenome-pav.md"
     }
   ],
   "structured": [

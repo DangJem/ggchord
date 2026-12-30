@@ -3879,5 +3879,39 @@
         "en": "First six adjacent-cluster protein homology links with amino-acid sequence identities."
       }
     }
+  },
+  "practice-intron-compression": {
+    "kind": "plot",
+    "width": 10.6,
+    "height": 7.4,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "人类 PKNOX1（59.4 kb，chr21）六条 Ensembl 转录本比较（ggtranscript MIT）：上方为真实线性基因组比例，下方为共享内含子（> 400 bp）按 interval_scale = 0.05 分段压缩后的视图。",
+      "en": "Human PKNOX1 (59.4 kb, chr21) across six Ensembl isoforms (ggtranscript MIT): unmodified linear genomic scale above vs piecewise intron-compressed scale (interval_scale = 0.05 on shared introns > 400 bp) below."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "六条 PKNOX1 转录本共享且宽度超过 400 bp、用于 20 倍压缩展示的纯内含子区间。",
+        "en": "Shared purely intronic intervals (> 400 bp) selected for 20-fold display compression across all six PKNOX1 isoforms."
+      }
+    }
+  },
+  "practice-pangenome-pav": {
+    "kind": "plot",
+    "width": 10.4,
+    "height": 5.6,
+    "dpi": 150,
+    "background": "#FAF8F3",
+    "caption": {
+      "zh": "五个真菌 bua 基因座的三态泛基因组基因存在/缺失（Present / Absent / 重叠群外 NA）矩阵，通过 geom_track_rect() 与 geom_track_col() 对齐到完整的 A. alliaceus 参考基因座（27.6 kb）。",
+      "en": "Three-state pan-genome gene presence-absence (Present / Absent / NA off-scaffold) matrix across five fungal bua loci aligned to the complete A. alliaceus reference (27.6 kb) via geom_track_rect() and geom_track_col()."
+    },
+    "steps": {
+      "inputs": {
+        "zh": "展示基因缺失（A. versicolor）与重叠群终止未覆盖（A. burnettii NA）的典型位置 PAV 记录。",
+        "en": "Sample positional PAV rows for A. versicolor (gene loss) and A. burnettii (off-scaffold NA)."
+      }
+    }
   }
 }
