@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7f9ab2860bd141ce222af029aecb1c3901c073d9cd242e4c0ac5475ce762f435",
+  "source_sha256": "cec9320143b6e480ee7eb10778745f857d84ca1c2dda26e3d849041b3ed4a715",
   "strings": {
     "plots/0/title": {
       "source_sha256": "7082654643eaeedc7bb77296bfa1b1ea33239aa9cf8fadd8545761758a175a26",
@@ -41,21 +41,6 @@
       "status": "reviewed",
       "translation": "Fusion 多视图组合"
     },
-    "practice/0/title": {
-      "source_sha256": "eb0b8ebde1e7bea43fa89b50c158adb10c6918d54c0d49cd3a1a4d7e4909118b",
-      "status": "reviewed",
-      "translation": "科研实战案例"
-    },
-    "practice/1/title": {
-      "source_sha256": "3c1cf7b4fc476cc74602f3395e567f9cd486f062cd85321e46ae0ca443e35140",
-      "status": "reviewed",
-      "translation": "旗舰图"
-    },
-    "practice/2/title": {
-      "source_sha256": "9e1f1ad93347dc654f2f28e3701751f8dda91ff8b321db1ea9a268833824aac9",
-      "status": "reviewed",
-      "translation": "质粒图案例"
-    },
     "data/0/title": {
       "source_sha256": "91aa0ed049926a9405aa52aeb650dec7763cb251bf767ed499c14b02384140ad",
       "status": "reviewed",
@@ -80,6 +65,41 @@
       "source_sha256": "e89b30aa1dc30a6ad8c34610689bede83b3ef645a24c3a84a0990826687fb735",
       "status": "reviewed",
       "translation": "项目资源"
+    },
+    "practice/0/title": {
+      "source_sha256": "f7ba785fe1f496de337075f24a04d89da6080aa41ba960ee1235624e088987a6",
+      "status": "reviewed",
+      "translation": "共线性、结构重排与遗传图谱"
+    },
+    "practice/1/title": {
+      "source_sha256": "187b9f0f1194b146922eb93bbf70cfc83bdaa929c0d203122dbe5b9ef0c23782",
+      "status": "reviewed",
+      "translation": "基因簇、泛基因组与细胞器环图"
+    },
+    "practice/2/title": {
+      "source_sha256": "72209d458b61a83698cae1af6e61a21205a73e88fa80d7b607a274976538e972",
+      "status": "reviewed",
+      "translation": "染色体模式图、GWAS 与定量轨带"
+    },
+    "practice/3/title": {
+      "source_sha256": "6fdfcf2cf63a15c93a72fd06c9a866c53c18b7fecfbb05f396dfe6daec6fa4ef",
+      "status": "reviewed",
+      "translation": "转录本、表观调控与多面板融合"
+    },
+    "practice/4/title": {
+      "source_sha256": "12924c346ac9d8675f20b18917ac2446d05d728f40f20c4da76d523209a844f0",
+      "status": "reviewed",
+      "translation": "重复矩阵、多序列比对、结构域与 Logo"
+    },
+    "practice/5/title": {
+      "source_sha256": "3c1cf7b4fc476cc74602f3395e567f9cd486f062cd85321e46ae0ca443e35140",
+      "status": "reviewed",
+      "translation": "旗舰图"
+    },
+    "practice/6/title": {
+      "source_sha256": "9e1f1ad93347dc654f2f28e3701751f8dda91ff8b321db1ea9a268833824aac9",
+      "status": "reviewed",
+      "translation": "质粒图案例"
     }
   }
 }

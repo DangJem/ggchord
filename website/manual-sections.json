@@ -156,33 +156,65 @@
   "practice": [
     {
       "title": {
-        "zh": "科研实战案例",
-        "en": "Scientific workflow cases"
+        "zh": "共线性、结构重排与遗传图谱",
+        "en": "Synteny, rearrangements, and genetic maps"
       },
       "pages": [
         "practice-ternary-synteny",
-        "practice-liriodendron-popgen",
-        "practice-virophage-microsynteny",
-        "practice-gwas-manhattan",
-        "practice-ctcf-motif",
-        "practice-protein-domains",
-        "practice-cnv-segments",
-        "practice-repeat-dotmatrix",
-        "practice-splice-sashimi",
-        "practice-signed-logo",
-        "practice-human-mtdna",
-        "practice-paf-multiview",
+        "practice-sv-rearrangement",
         "practice-genetic-linkage-map",
-        "practice-transcript-isoforms",
+        "practice-paf-multiview"
+      ]
+    },
+    {
+      "title": {
+        "zh": "基因簇、泛基因组与细胞器环图",
+        "en": "Gene clusters, pan-genomes, and organelles"
+      },
+      "pages": [
+        "practice-virophage-microsynteny",
         "practice-bgc-clusters",
-        "practice-intron-compression",
         "practice-pangenome-pav",
-        "practice-phylo-cluster-fusion",
-        "practice-peak-to-gene",
         "practice-arabidopsis-chloroplast",
+        "practice-human-mtdna"
+      ]
+    },
+    {
+      "title": {
+        "zh": "染色体模式图、GWAS 与定量轨带",
+        "en": "Chromosomes, GWAS, and quantitative tracks"
+      },
+      "pages": [
         "practice-human-ideogram",
+        "practice-liriodendron-popgen",
+        "practice-gwas-manhattan",
+        "practice-cnv-segments"
+      ]
+    },
+    {
+      "title": {
+        "zh": "转录本、表观调控与多面板融合",
+        "en": "Transcripts, epigenomics, and multi-panel Fusion"
+      },
+      "pages": [
+        "practice-transcript-isoforms",
+        "practice-intron-compression",
+        "practice-splice-sashimi",
+        "practice-peak-to-gene",
+        "practice-phylo-cluster-fusion"
+      ]
+    },
+    {
+      "title": {
+        "zh": "重复矩阵、多序列比对、结构域与 Logo",
+        "en": "Repeats, alignments, domains, and logos"
+      },
+      "pages": [
+        "practice-repeat-dotmatrix",
         "practice-rna-msa-arcs",
-        "practice-sv-rearrangement"
+        "practice-protein-domains",
+        "practice-ctcf-motif",
+        "practice-signed-logo"
       ]
     },
     {

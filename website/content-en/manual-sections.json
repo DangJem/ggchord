@@ -148,32 +148,60 @@
   "practice": [
     {
       "title": {
-        "en": "Scientific workflow cases"
+        "en": "Synteny, rearrangements, and genetic maps"
       },
       "pages": [
         "practice-ternary-synteny",
-        "practice-liriodendron-popgen",
-        "practice-virophage-microsynteny",
-        "practice-gwas-manhattan",
-        "practice-ctcf-motif",
-        "practice-protein-domains",
-        "practice-cnv-segments",
-        "practice-repeat-dotmatrix",
-        "practice-splice-sashimi",
-        "practice-signed-logo",
-        "practice-human-mtdna",
-        "practice-paf-multiview",
+        "practice-sv-rearrangement",
         "practice-genetic-linkage-map",
-        "practice-transcript-isoforms",
+        "practice-paf-multiview"
+      ]
+    },
+    {
+      "title": {
+        "en": "Gene clusters, pan-genomes, and organelles"
+      },
+      "pages": [
+        "practice-virophage-microsynteny",
         "practice-bgc-clusters",
-        "practice-intron-compression",
         "practice-pangenome-pav",
-        "practice-phylo-cluster-fusion",
-        "practice-peak-to-gene",
         "practice-arabidopsis-chloroplast",
+        "practice-human-mtdna"
+      ]
+    },
+    {
+      "title": {
+        "en": "Chromosomes, GWAS, and quantitative tracks"
+      },
+      "pages": [
         "practice-human-ideogram",
+        "practice-liriodendron-popgen",
+        "practice-gwas-manhattan",
+        "practice-cnv-segments"
+      ]
+    },
+    {
+      "title": {
+        "en": "Transcripts, epigenomics, and multi-panel Fusion"
+      },
+      "pages": [
+        "practice-transcript-isoforms",
+        "practice-intron-compression",
+        "practice-splice-sashimi",
+        "practice-peak-to-gene",
+        "practice-phylo-cluster-fusion"
+      ]
+    },
+    {
+      "title": {
+        "en": "Repeats, alignments, domains, and logos"
+      },
+      "pages": [
+        "practice-repeat-dotmatrix",
         "practice-rna-msa-arcs",
-        "practice-sv-rearrangement"
+        "practice-protein-domains",
+        "practice-ctcf-motif",
+        "practice-signed-logo"
       ]
     },
     {
