@@ -202,6 +202,9 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     } else if (unit_col %in% names(data)) {
       dat_u <- as.character(data[[unit_col]])
       is_cont_row <- !is.na(dat_u) & dat_u %in% ggchord_continuous_units
+    } else if (!is.null(attr(data, "ggchord_resolved_seq_unit", exact = TRUE))) {
+      res_u <- as.character(attr(data, "ggchord_resolved_seq_unit", exact = TRUE))
+      is_cont_row <- rep(ggchord_is_continuous_unit(res_u), nrow(data))
     }
     if (!is.null(ref_match)) {
       sizes <- references[["length"]]

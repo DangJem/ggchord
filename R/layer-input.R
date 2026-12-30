@@ -672,8 +672,17 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
       }
     }
   }
-  if (strict_point) data <- ggchord_validate_layer_point(data, location,
-    lyr$ggchord_params$reference, ggchord_layer_input_context(lyr))
+  val_ref <- lyr$ggchord_params$reference
+  if (is.null(val_ref)) {
+    val_ref <- if (is.data.frame(fallback) && "seq_unit" %in% names(fallback)) fallback else
+      if (is.list(fallback) && is.data.frame(fallback$seq_data)) fallback$seq_data else NULL
+  }
+  if (strict_point) {
+    if (is.null(val_ref) && !is.null(lyr$ggchord_params$resolved_seq_unit))
+      attr(data, "ggchord_resolved_seq_unit") <- lyr$ggchord_params$resolved_seq_unit
+    data <- ggchord_validate_layer_point(data, location,
+      val_ref, ggchord_layer_input_context(lyr))
+  }
   reference_ids <- lyr$ggchord_params$reference_ids
   if (!is.null(reference_ids)) {
     fields <- if (type %in% c("link", "ribbon")) c("seq_id", "seq_id2") else "seq_id"

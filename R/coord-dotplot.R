@@ -277,8 +277,10 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
     seq_unit = if (length(unique(axis$seq_unit)) == 1L) axis$seq_unit[1L] else NA_character_,
     seqs = as.character(seqs$seq_id),
     axis_panels = axis_panels, free_axes = free,
-    xlim = c(1, max(vapply(x, function(d) max(d$max), numeric(1)))),
-    ylim = c(1, max(vapply(y, function(d) max(d$max), numeric(1)))),
+    xlim = c(min(vapply(x, function(d) min(d$min), numeric(1))),
+             max(vapply(x, function(d) max(d$max), numeric(1)))),
+    ylim = c(min(vapply(y, function(d) min(d$min), numeric(1))),
+             max(vapply(y, function(d) max(d$max), numeric(1)))),
     rotation = 0, ratio = plot$coordinates$ratio)
 }
 
@@ -370,8 +372,10 @@ ggchord_prepare_dotplot <- function(plot) {
     }
     breaks <- labels <- vector("list", nrow(frame))
     total_span <- max(frame$max) - min(frame$min)
+    is_cont_axis <- ggchord_is_continuous_unit(unit)
+    axis_origin <- if (is_cont_axis) 0 else 1
     for (i in seq_len(nrow(frame))) {
-      extent <- c(1, frame$length[i])
+      extent <- c(axis_origin, frame$length[i])
       if (nrow(frame) > 1L) {
         pos <- pretty(extent, n = 2)
         min_edge <- max(0.28 * frame$length[i], 0.08 * total_span)
@@ -386,14 +390,17 @@ ggchord_prepare_dotplot <- function(plot) {
         pos <- sort(unique(c(extent, pos[pos >= extent[1L] & pos <= extent[2L]])))
       }
       breaks[[i]] <- ggchord_dotplot_project(frame, rep(frame$seq_id[i], length(pos)), pos)
-      labels[[i]] <- format(pos, trim = TRUE, scientific = FALSE,
-        big.mark = if (nrow(frame) > 1L) "," else "")
+      pos_fmt <- if (is_cont_axis) round(pos, 1) else pos
+      labels[[i]] <- format(pos_fmt, trim = TRUE, scientific = FALSE,
+        big.mark = if (nrow(frame) > 1L && !is_cont_axis) "," else "")
     }
     scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
     # Blank expansion geometry trains complete axis extents without censoring
     # additional ordinary annotation layers or changing the source HSP data.
-    segment_labels <- paste0(frame$seq_id, "\n1-",
-      format(frame$length, trim = TRUE, scientific = FALSE, big.mark = ","), " ", unit)
+    len_fmt <- if (is_cont_axis) format(round(frame$length, 1), trim = TRUE, scientific = FALSE) else
+      format(frame$length, trim = TRUE, scientific = FALSE, big.mark = ",")
+    unit_suffix <- if (identical(unit, "continuous")) "" else paste0(" ", unit)
+    segment_labels <- paste0(frame$seq_id, "\n", axis_origin, "-", len_fmt, unit_suffix)
     centers <- (frame$min + frame$max) / 2
     if (nrow(frame) > 1L) {
       # Sequence identity is a separate tier from local numeric positions.
@@ -419,8 +426,9 @@ ggchord_prepare_dotplot <- function(plot) {
     }
   }
   blank <- do.call(rbind, lapply(layout$axis_panels, function(frame) {
-    data.frame(x = c(1, max(frame$max[frame$axis == "x"])),
-      y = c(1, max(frame$max[frame$axis == "y"])), .ggchord_panel = frame$PANEL[1L])
+    data.frame(x = c(min(frame$min[frame$axis == "x"]), max(frame$max[frame$axis == "x"])),
+      y = c(min(frame$min[frame$axis == "y"]), max(frame$max[frame$axis == "y"])),
+      .ggchord_panel = frame$PANEL[1L])
   }))
   plot$layers[[length(plot$layers) + 1L]] <- ggplot2::geom_blank(
     data = blank, aes(x, y), inherit.aes = FALSE)
