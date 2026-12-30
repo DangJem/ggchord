@@ -12,6 +12,11 @@
 #'   [coord_chord()] and [coord_spokes()]; mm for [coord_circular()] rings and
 #'   [coord_sankey()]).
 #' @param segment_gap Clearance in mm between windows sharing one Collinear row.
+#' @param interval_scale Optional data frame with `start`, `end`, `scale` (and
+#'   optional `seq_id`) specifying strictly positive piecewise display scaling
+#'   rates (`scale < 1` compresses intervals such as long introns; `scale > 1`
+#'   expands focal intervals; uncovered subintervals keep `scale = 1`).
+#'   Supported on [coord_collinear()].
 #' @return A layout declaration to add to a ggchord plot.
 #' @export
 #' @examples
@@ -52,11 +57,13 @@
 #'   geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes) +
 #'   coord_collinear(curvature = c(A = 0.6, B = -0.4))
 layout_sequences <- function(order = NULL, orientation = 1, length_mode = "proportional",
-    windows = NULL, group_by = NULL, gap = NULL, group_gap = NULL, segment_gap = NULL) {
+    windows = NULL, group_by = NULL, gap = NULL, group_gap = NULL, segment_gap = NULL,
+    interval_scale = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(order)) ggchord_id_vector(order, "order")
   length_mode <- ggchord_match_choice(length_mode, c("proportional", "equal"), "length_mode")
+  interval_scale <- ggchord_validate_interval_scale(interval_scale)
   if (!is.null(windows)) {
     ggchord_require_columns(windows, c("instance_id", "seq_id", "start", "end"), "layout_sequences(windows)")
     windows <- as.data.frame(windows)
@@ -75,7 +82,7 @@ layout_sequences <- function(order = NULL, orientation = 1, length_mode = "propo
   }
   structure(list(order = order, orientation = orientation, length_mode = length_mode,
     windows = windows, group_by = group_by, gap = gap, group_gap = group_gap,
-    segment_gap = segment_gap),
+    segment_gap = segment_gap, interval_scale = interval_scale),
     class = "ggchord_sequence_layout")
 }
 

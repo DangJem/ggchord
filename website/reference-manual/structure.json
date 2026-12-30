@@ -1140,7 +1140,7 @@
       ]
     },
     "layout_sequences": {
-      "usage": "layout_sequences(\n  order = NULL,\n  orientation = 1,\n  length_mode = \"proportional\",\n  windows = NULL,\n  group_by = NULL,\n  gap = NULL,\n  group_gap = NULL,\n  segment_gap = NULL\n)",
+      "usage": "layout_sequences(\n  order = NULL,\n  orientation = 1,\n  length_mode = \"proportional\",\n  windows = NULL,\n  group_by = NULL,\n  gap = NULL,\n  group_gap = NULL,\n  segment_gap = NULL,\n  interval_scale = NULL\n)",
       "arguments": [
         [
           "order"
@@ -1165,6 +1165,9 @@
         ],
         [
           "segment_gap"
+        ],
+        [
+          "interval_scale"
         ]
       ],
       "roles": [],
@@ -1187,7 +1190,8 @@
         "group_by": "NULL",
         "gap": "NULL",
         "group_gap": "NULL",
-        "segment_gap": "NULL"
+        "segment_gap": "NULL",
+        "interval_scale": "NULL"
       },
       "example_fixtures": []
     },

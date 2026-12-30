@@ -37,7 +37,7 @@
   deduplication, retaining the first qualifying representative in rank order
   and the direct scan for dense groups with few survivors.
 
-## Universal plotting capabilities (G01, G03, G04, G06, G10)
+## Universal plotting capabilities (G01, G02, G03, G04, G06, G10)
 
 - **Continuous reference coordinate domain (`G01`)**: added `"cM"` (genetic
   linkage maps) and `"continuous"` (dimensionless continuous axes) to
@@ -49,6 +49,13 @@
   `geom_residue()`) and `location_type` overrides, and support cross-domain
   `ggchord_fusion()` links (such as physical `bp` ↔ genetic `cM` Marey maps)
   when `seq_unit` and `seq_unit2` are declared explicitly.
+- **Piecewise non-uniform display scaling (`G02`)**: added `interval_scale` to
+  `layout_sequences()` on `coord_collinear()` so specified intervals (`start`,
+  `end`, `scale > 0`, optional `seq_id`) can be compressed (such as long
+  eukaryotic introns) or expanded while keeping all backbones, features, sites,
+  links, ribbons, tracks, labels, axis ticks, and inverse queries synchronized
+  to true source coordinates; rejects overlapping intervals, non-positive
+  scales, and misleading uniform linear scale bars on non-uniform sequences.
 - **Quantitative track primitives (`G03`)**: unlocked `ribbon`, `rect`,
   `segment`, `linerange`, `errorbar`, and `text` in `geom_track()`, exported
   matching shortcut layers (`geom_track_ribbon()`, `geom_track_rect()`,

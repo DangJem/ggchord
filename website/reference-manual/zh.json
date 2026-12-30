@@ -1,5 +1,5 @@
 {
-  "source_sha256": "46a86d7163a34977e426efe1d294b314dafc169a519ac6375262c85aa318a472",
+  "source_sha256": "7a39dd71df02170d8a022f515fe6599fd219fee23a533b128303953c781f4c17",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -16,7 +16,7 @@
     "facet_null": "e935b91af9e578e3b3895357114f278cdd08a48eb3a77606b2aeb177ce1dc12e",
     "facet_wrap": "de142572d2c2bb568222a2e3ee85b434de471cba9f7bb0ebcb01181564b252f0",
     "facet_grid": "421a8c95a60a7ec22143dedfa59c67bbcaed347281b4b5ecc8cc6f586248b7b1",
-    "layout_sequences": "b5e8deeee02f455213c13971fabaaad7a7fbfff25f1a74926dd9fe901a8b265f",
+    "layout_sequences": "66c8a18c2aa1bcfbbdf2b85df1c0fecea35b9607f6a19f5f3618e2efef07e1a5",
     "suggest_sequence_layout": "1847861b1f5e96bfa6139be1a228771c117b007b05d096d47287822a55398e06",
     "seq_groups": "55d94a95585a57aa3c27ab22f35e69efeb4a7e58b0a2e6eed7eef043a2ce9628",
     "layout_dotplot": "78eb4220d177ab9069d5e799bb123a55de2d96695985bf68db15824b0b8532f2",
@@ -1083,6 +1083,10 @@
           "format": "numeric / grid::unit / NULL",
           "description": "在 `coord_collinear()` 中，同一 `row_id` 下多个分段 `windows` 之间的间距（mm，默认 `2`）。",
           "in_prose": []
+        },
+        {
+          "format": "data.frame / NULL",
+          "description": "可选数据框，包含 `start`、`end`、`scale`（及可选 `seq_id`），声明严格为正的分段显示缩放比例（`scale < 1` 压缩长内含子，`scale > 1` 拉伸焦点区段），支持 `coord_collinear()`。"
         }
       ],
       "roles": [],

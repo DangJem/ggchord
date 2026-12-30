@@ -260,9 +260,18 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
   } else {
     NULL
   }
+  pure_collinear <- isTRUE(collinear) && !isTRUE(plot$coordinates$ggchord_radial) &&
+    !isTRUE(plot$coordinates$ggchord_sankey)
+  if (!is.null(arrangement$interval_scale) && !pure_collinear) {
+    ggchord_stop("layout_sequences(interval_scale): piecewise interval scaling is supported on coord_collinear()")
+  }
+  piecewise_map <- if (pure_collinear && !is.null(arrangement$interval_scale)) {
+    ggchord_build_piecewise_map(arrangement$interval_scale, seqs, lens, is_cont = is_continuous_unit)
+  } else NULL
   collinear_transform <- if (collinear) ggchord_collinear_transform(
     seqs, lens, orientation, plot$coordinates,
-    length_mode = arrangement$length_mode %||% "proportional"
+    length_mode = arrangement$length_mode %||% "proportional",
+    piecewise = piecewise_map
   ) else NULL
   if (collinear) orientation <- collinear_transform$orientation
   ribbon_stat_data <- if (!is.null(ribbon_params$link_stat)) ribbon_data else NULL
@@ -756,6 +765,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
       seq_label_hjust_explicit = !is.null(seq_label_params$seq_label_hjust),
       seq_label_vjust_explicit = !is.null(seq_label_params$seq_label_vjust),
       collinear_transform = collinear_transform,
+      piecewise_map = piecewise_map,
       collinear_crossrow_styles = ggchord_collinear_row_styles(plot$coordinates),
       feature_normal_axis = metric_axis,
       collinear_radial = isTRUE(plot$coordinates$ggchord_radial),

@@ -2,10 +2,17 @@
 # offsets separate, including when a backbone is subsequently bent.
 
 ggchord_collinear_x <- function(pos, id, ref) {
-  sequence_length <- unname(ref$lens[id])
+  pw <- ref$piecewise
+  if (!is.null(pw)) {
+    mapped <- ggchord_piecewise_map(pos, id, pw)
+    sequence_length <- unname(ref$display_lens[id])
+  } else {
+    mapped <- pos
+    sequence_length <- unname(ref$lens[id])
+  }
   orientation <- unname(ref$orientation[id])
   ifelse(rep_len(orientation, length(pos)) == 1,
-    pos, rep_len(sequence_length, length(pos)) - pos) * ggchord_collinear_scale(id, ref) +
+    mapped, rep_len(sequence_length, length(pos)) - mapped) * ggchord_collinear_scale(id, ref) +
     rep_len(unname(ref$x_offset[id] %||% 0), length(pos))
 }
 
@@ -312,7 +319,8 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
       arc_sign <- if (identical(params$route$side, "negative")) -1 else 1
       span <- abs(q[1L] - s[1L])
       arc_scale <- params$route$arc_scale %||% "linear"
-      seq_spans <- unname(ref$lens) * vapply(names(ref$lens), ggchord_collinear_scale, numeric(1), ref = ref)
+      seq_spans <- unname(ref$display_lens %||% ref$lens) *
+        vapply(names(ref$lens), ggchord_collinear_scale, numeric(1), ref = ref)
       max_span <- max(seq_spans, 1e-6)
       rise <- switch(arc_scale,
         sqrt = sqrt(span / max_span) * max_span * curvature * 0.28,
@@ -391,7 +399,12 @@ compute_collinear_layout <- function(...) {
     y <- setNames(row_y[segment_table$row_index], seqs)
   }
   if (isTRUE(p$collinear_right_normal)) y <- -y
-  ref <- list(mode = "collinear", lens = lens, orientation = p$orientation,
+  pw <- p$piecewise_map
+  display_lens <- if (!is.null(pw)) {
+    setNames(vapply(seqs, function(id) pw[[id]]$display_len, numeric(1)), seqs)
+  } else lens
+  ref <- list(mode = "collinear", lens = lens, display_lens = display_lens,
+    piecewise = pw, orientation = p$orientation,
     seq_unit = p$seq_unit %||% "bp",
     normal_axis = p$feature_normal_axis,
     x_scale = if (identical(p$length_mode, "equal")) setNames(
@@ -406,6 +419,7 @@ compute_collinear_layout <- function(...) {
   layout <- list(
     sequence_reference = ref,
     seq_unit = p$seq_unit %||% "bp",
+    piecewise_nonuniform = isTRUE(attr(pw, "nonuniform")),
     defer_connection_bend = p$defer_connection_bend,
     curved_backbone = any(ref$curvature != 0),
     sequence_layout = cbind(p$collinear_transform$table,

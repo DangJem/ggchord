@@ -12,7 +12,8 @@ layout_sequences(
   group_by = NULL,
   gap = NULL,
   group_gap = NULL,
-  segment_gap = NULL
+  segment_gap = NULL,
+  interval_scale = NULL
 )
 }
 \arguments{
@@ -35,6 +36,12 @@ layout_sequences(
 \code{\link[=coord_sankey]{coord_sankey()}}).}
 
 \item{segment_gap}{Clearance in mm between windows sharing one Collinear row.}
+
+\item{interval_scale}{Optional data frame with \code{start}, \code{end}, \code{scale} (and
+optional \code{seq_id}) specifying strictly positive piecewise display scaling
+rates (\code{scale < 1} compresses intervals such as long introns; \code{scale > 1}
+expands focal intervals; uncovered subintervals keep \code{scale = 1}).
+Supported on \code{\link[=coord_collinear]{coord_collinear()}}.}
 }
 \value{
 A layout declaration to add to a ggchord plot.

@@ -1,6 +1,109 @@
 # Sequence display translations and direction evidence belong to the linear
 # coordinate strategy. Biological positions remain in the source tables.
 
+ggchord_validate_interval_scale <- function(interval_scale,
+    caller = "layout_sequences(interval_scale)") {
+  if (is.null(interval_scale)) return(NULL)
+  if (!is.data.frame(interval_scale) || !nrow(interval_scale))
+    ggchord_stop(caller, ": supply a nonempty data.frame with start, end and scale")
+  ggchord_require_columns(interval_scale, c("start", "end", "scale"), caller)
+  out <- as.data.frame(interval_scale, stringsAsFactors = FALSE)
+  for (col in c("start", "end", "scale")) {
+    if (!is.numeric(out[[col]]) || any(!is.finite(out[[col]])))
+      ggchord_stop(caller, ": ", col, " must contain finite numbers")
+  }
+  if (any(out$scale <= 0))
+    ggchord_stop(caller, ": scale must be strictly positive (> 0)")
+  if (any(out$start > out$end))
+    ggchord_stop(caller, ": start must not exceed end")
+  if ("seq_id" %in% names(out)) {
+    out$seq_id <- as.character(out$seq_id)
+    if (any(!is.na(out$seq_id) & !nzchar(trimws(out$seq_id))))
+      ggchord_stop(caller, ": seq_id must be nonempty or NA (for all sequences)")
+  }
+  out
+}
+
+ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, is_cont = FALSE) {
+  if (is.null(interval_scale)) return(NULL)
+  caller <- "layout_sequences(interval_scale)"
+  has_seq <- "seq_id" %in% names(interval_scale)
+  if (has_seq) {
+    unknown <- setdiff(unique(stats::na.omit(interval_scale$seq_id)), seqs)
+    if (length(unknown))
+      ggchord_stop(caller, ": unknown seq_id: ", paste(unknown, collapse = ", "))
+  }
+  maps <- vector("list", length(seqs))
+  names(maps) <- seqs
+  nonuniform <- FALSE
+  for (id in seqs) {
+    L <- unname(lens[[id]])
+    rows <- if (has_seq) {
+      interval_scale[is.na(interval_scale$seq_id) | interval_scale$seq_id == id, , drop = FALSE]
+    } else interval_scale
+    if (!nrow(rows)) {
+      maps[[id]] <- list(u = c(0, L), d = c(0, L), slopes = 1, display_len = L, uniform = TRUE)
+      next
+    }
+    if (!is_cont && any(rows$start < 1 | rows$end > L |
+        rows$start != trunc(rows$start) | rows$end != trunc(rows$end)))
+      ggchord_stop(caller, ": discrete start/end must be integers within 1..", L, " for ", id)
+    if (is_cont && any(rows$start < 0 | rows$end > L))
+      ggchord_stop(caller, ": continuous start/end must be within 0..", L, " for ", id)
+    lo <- if (is_cont) rows$start else rows$start - 1
+    hi <- rows$end
+    ord <- order(lo, hi)
+    lo <- lo[ord]; hi <- hi[ord]; sc <- rows$scale[ord]
+    if (length(lo) > 1L && any(hi[-length(hi)] > lo[-1L]))
+      ggchord_stop(caller, ": intervals must not overlap on ", id)
+    u_pts <- numeric(); slopes <- numeric()
+    cursor <- 0
+    for (k in seq_along(lo)) {
+      if (lo[k] > cursor) {
+        u_pts <- c(u_pts, cursor)
+        slopes <- c(slopes, 1)
+      }
+      if (hi[k] > lo[k]) {
+        u_pts <- c(u_pts, lo[k])
+        slopes <- c(slopes, sc[k])
+        cursor <- hi[k]
+      }
+    }
+    if (cursor < L) {
+      u_pts <- c(u_pts, cursor)
+      slopes <- c(slopes, 1)
+    }
+    u_pts <- c(u_pts, L)
+    d_pts <- c(0, cumsum(diff(u_pts) * slopes))
+    disp_len <- tail(d_pts, 1L)
+    is_unif <- all(abs(slopes - slopes[1L]) <= 1e-12)
+    if (!is_unif) nonuniform <- TRUE
+    maps[[id]] <- list(u = u_pts, d = d_pts, slopes = slopes, display_len = disp_len, uniform = is_unif)
+  }
+  attr(maps, "nonuniform") <- nonuniform
+  maps
+}
+
+ggchord_piecewise_map <- function(pos, id, piecewise) {
+  if (is.null(piecewise) || !length(pos)) return(pos)
+  n <- length(pos)
+  ids <- rep_len(as.character(id), n)
+  out <- numeric(n)
+  for (key in unique(ids)) {
+    at <- which(ids == key)
+    m <- piecewise[[key]]
+    if (is.null(m)) {
+      out[at] <- pos[at]
+      next
+    }
+    u <- pos[at]
+    K <- length(m$slopes)
+    idx <- pmax(1L, pmin(K, findInterval(u, m$u, rightmost.closed = TRUE)))
+    out[at] <- m$d[idx] + m$slopes[idx] * (u - m$u[idx])
+  }
+  out
+}
+
 ggchord_validate_collinear_anchor <- function(anchor) {
   if (is.null(anchor)) return(invisible(NULL))
   if (is.numeric(anchor) && !is.object(anchor)) {
@@ -70,11 +173,14 @@ ggchord_collinear_anchor_ranges <- function(anchor, seqs, lens) {
 }
 
 ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
-    length_mode = "proportional") {
+    length_mode = "proportional", piecewise = NULL) {
   if (!length(seqs) || anyNA(seqs) || anyDuplicated(seqs)) ggchord_stop(
     "coord_collinear(): displayed sequence IDs must be non-missing and unique"
   )
   lens <- lens[seqs]
+  display_lens <- if (!is.null(piecewise)) {
+    setNames(vapply(seqs, function(id) piecewise[[id]]$display_len, numeric(1)), seqs)
+  } else lens
   orientation <- orientation[seqs]
   if (any(!is.finite(lens)) || any(lens <= 0) ||
       any(!is.finite(orientation)) || any(!orientation %in% c(-1, 1))) {
@@ -82,7 +188,7 @@ ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
   }
   segmented <- NULL
   if (!is.null(coord$collinear_segments)) {
-    segmented <- ggchord_segmented_transform(seqs, lens, coord, length_mode)
+    segmented <- ggchord_segmented_transform(seqs, display_lens, coord, length_mode)
     if (is.null(coord$collinear_anchor)) return(segmented)
     if (anyDuplicated(segmented$table$row_index))
       ggchord_stop("layout_sequences(): anchor cannot align multiple windows sharing a display row")
@@ -95,19 +201,25 @@ ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
   ranges <- ggchord_collinear_anchor_ranges(coord$collinear_anchor, seqs, lens)
   align <- coord$collinear_align %||% "left"
   fraction <- switch(align, left = 0, center = .5, right = 1)
+  mapped_start <- if (!is.null(piecewise)) {
+    vapply(seq_along(seqs), function(i) ggchord_piecewise_map(ranges$start[i], seqs[i], piecewise), numeric(1))
+  } else ranges$start
+  mapped_end <- if (!is.null(piecewise)) {
+    vapply(seq_along(seqs), function(i) ggchord_piecewise_map(ranges$end[i], seqs[i], piecewise), numeric(1))
+  } else ranges$end
   # Left/right alignment is defined after reflection into display direction.
-  displayed_start <- ifelse(orientation == 1, ranges$start, lens - ranges$start)
-  displayed_end <- ifelse(orientation == 1, ranges$end, lens - ranges$end)
+  displayed_start <- ifelse(orientation == 1, mapped_start, display_lens - mapped_start)
+  displayed_end <- ifelse(orientation == 1, mapped_end, display_lens - mapped_end)
   low <- pmin(displayed_start, displayed_end)
   high <- pmax(displayed_start, displayed_end)
   anchor <- low + fraction * (high - low)
-  scale <- if (identical(length_mode, "equal")) 2 / lens else 2 / max(lens)
+  scale <- if (identical(length_mode, "equal")) 2 / display_lens else 2 / max(display_lens)
   offset <- setNames(-as.numeric(anchor) * scale, seqs)
   table <- data.frame(seq_id = seqs, orientation = unname(orientation),
     x_offset = unname(offset), units_per_bp = scale,
-    xmin = unname(offset), xmax = unname(offset + lens * scale),
+    xmin = unname(offset), xmax = unname(offset + display_lens * scale),
     anchor_start = ranges$start, anchor_end = ranges$end,
-    anchor_position = ifelse(orientation == 1, anchor, lens - anchor),
+    anchor_position = ifelse(orientation == 1, anchor, display_lens - anchor),
     anchor_x = 0, align = align, stringsAsFactors = FALSE)
   if (!is.null(segmented)) {
     # One path per row: use ordinary anchor geometry, retaining row identity,

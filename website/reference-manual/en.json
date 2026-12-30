@@ -890,6 +890,10 @@
           "format": "numeric / grid::unit / NULL",
           "description": "Gap in mm between discontinuous `windows` sharing one `row_id` on `coord_collinear()` (default `2`).",
           "in_prose": []
+        },
+        {
+          "format": "data.frame / NULL",
+          "description": "Optional table with `start`, `end`, `scale` (and optional `seq_id`) specifying strictly positive piecewise display scaling rates (`scale < 1` compresses long introns; `scale > 1` expands focal regions). Supported on `coord_collinear()`."
         }
       ],
       "roles": [],

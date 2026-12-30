@@ -128,6 +128,13 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
     selected <- if (is.null(instances)) intersect(selected, params$instance) else
       intersect(selected, instances$key[instances$instance_id == params$instance])
   if (!length(selected)) ggchord_stop(caller, ": unknown sequence or display instance")
+  if (!is.null(ref$piecewise)) {
+    nonunif <- vapply(selected, function(id) !isTRUE(ref$piecewise[[id]]$uniform), logical(1))
+    if (any(nonunif)) {
+      ggchord_stop(caller, ": a uniform linear scale bar cannot represent non-uniform ",
+        "piecewise-scaled coordinates; use scale_seq_continuous() axis ticks instead")
+    }
+  }
   widths <- vapply(selected, function(id) {
     if (isTRUE(layout$collinear)) return(ggchord_collinear_scale(id, ref))
     arc <- layout$seq_arcs[[id]]
