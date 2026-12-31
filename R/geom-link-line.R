@@ -292,7 +292,8 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     grid_arc_space = if (grid_arc) space, grid_link_space = if (!grid_arc) space)
   ggchord_capture_layer_input(layer, data, mapping,
     c("seq_id", "seq_id2", "pos", "pos2", "row_id", "row_id2",
-      "anchor_id", "anchor_id2",
+      "feature_id", "feature_id2", "site_id", "site_id2",
+      "entity_id", "entity_id2",
       "strand", "strand2", "direction", ggchord_fusion_link_roles))
 }
 
@@ -360,15 +361,45 @@ ggchord_connection_offsets <- function(params, sequences, instances = NULL,
 }
 
 ggchord_interval_front <- function(start, end, location_type = c("start", "end"),
-                                   continuous = FALSE) {
-  if (isTRUE(continuous)) return(c(start, end))
-  if (start <= end) ggchord_cell_edge(c(start, end), location_type) else
+                                   continuous = FALSE, flip = FALSE) {
+  pts <- if (isTRUE(continuous)) {
+    c(start, end)
+  } else if (start <= end) {
+    ggchord_cell_edge(c(start, end), location_type)
+  } else {
     rev(ggchord_cell_edge(c(end, start), location_type))
+  }
+  if (isTRUE(flip)) rev(pts) else pts
+}
+
+ggchord_extract_anchor_key <- function(data, row_idx, end_role = c("query", "subject")) {
+  end_role <- match.arg(end_role)
+  roles <- if (end_role == "query") {
+    c(feature_id = "feature_id", site_id = "site_id", entity_id = "entity_id")
+  } else {
+    c(feature_id = "feature_id2", site_id = "site_id2", entity_id = "entity_id2")
+  }
+  present <- roles[roles %in% names(data)]
+  if (!length(present)) return(list(role = NULL, value = NULL))
+  hits <- list()
+  for (canon in names(present)) {
+    val <- data[[present[[canon]]]][row_idx]
+    if (!is.na(val) && nzchar(as.character(val))) {
+      hits[[canon]] <- as.character(val)
+    }
+  }
+  if (!length(hits)) return(list(role = NULL, value = NULL))
+  if (length(hits) > 1L) {
+    ggchord_stop("geom_link_line(): supply at most one anchor identifier role (",
+      paste(names(hits), collapse = ", "), ") per endpoint")
+  }
+  list(role = names(hits)[[1L]], value = hits[[1L]])
 }
 
 ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
                                          anchor_key, layout, anchor_registry,
-                                         anchor_inputs, offset_mm = 0) {
+                                         anchor_inputs, offset_mm = 0,
+                                         anchor_role = NULL) {
   if (is.null(anchor_registry) || !target_id %in% names(anchor_registry))
     ggchord_stop("geom_link_line(): unknown anchor layer '", target_id, "'")
   reg_entry <- anchor_registry[[target_id]]
@@ -400,16 +431,17 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
   }
   if (!is.null(anchor_key) && !is.na(anchor_key) && nzchar(as.character(anchor_key))) {
     key_str <- as.character(anchor_key)
-    key_cols <- intersect(c("anchor_id", "feature_id", "gene_id", "id", "name", "label", "gene", "key"), names(inp_df))
-    if (!length(key_cols))
-      ggchord_stop("geom_link_line(): layer '", target_id, "' has no identifier column matching anchor_id '", key_str, "'")
+    role_col <- anchor_role %||% "feature_id"
+    if (!role_col %in% names(inp_df))
+      ggchord_stop("geom_link_line(): layer '", target_id,
+        "' has no mapped '", role_col, "' column; map aes(", role_col,
+        " = ...) on the target layer to disambiguate anchors")
     pool <- if (length(hits)) hits else in_seq
-    matched <- pool[vapply(pool, function(r) {
-      any(vapply(key_cols, function(col) identical(as.character(inp_df[[col]][r]), key_str), logical(1)))
-    }, logical(1))]
+    vals <- as.character(inp_df[[role_col]][pool])
+    matched <- pool[!is.na(vals) & vals == key_str]
     if (!length(matched))
-      ggchord_stop("geom_link_line(): anchor_id '", key_str, "' not found in layer '", target_id,
-        "' on sequence '", sid, "'")
+      ggchord_stop("geom_link_line(): ", role_col, " '", key_str,
+        "' not found in layer '", target_id, "' on sequence '", sid, "'")
     hits <- matched
   }
   if (!length(hits))
@@ -417,7 +449,8 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
       " at position ", pos)
   if (length(hits) > 1L)
     ggchord_stop("geom_link_line(): ambiguous anchor in layer '", target_id, "' for ", sid,
-      " at position ", pos, " (", length(hits), " matching elements); disambiguate with anchor_id or an unambiguous position")
+      " at position ", pos, " (", length(hits),
+      " matching elements); disambiguate with aes(feature_id = ...) / aes(site_id = ...) or an unambiguous position")
   row_i <- hits[[1L]]
   g_rows <- if ("source_row" %in% names(geom_df)) {
     which(!is.na(geom_df$source_row) & geom_df$source_row == row_i)
@@ -434,14 +467,13 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
     ggchord_stop("geom_link_line(): matched element ", row_i, " in layer '", target_id,
       "' has non-finite geometry")
   ref <- layout$sequence_reference
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
   if (isTRUE(layout$collinear)) {
     vertical <- identical(ref$normal_axis, "x")
     along_vals <- if (vertical) gy else gx
     norm_vals <- if (vertical) gx else gy
     a_rng <- range(along_vals)
     n_rng <- range(norm_vals)
-    pos_along <- ggchord_collinear_x(ggchord_cell_edge(pos, loc_type %||% "center", continuous = is_cont), sid, ref)
+    pos_along <- ggchord_collinear_x(ggchord_project_pos(pos, sid, ref, loc_type %||% "center"), sid, ref)
     pos_clamped <- min(max(pos_along, a_rng[1L]), a_rng[2L])
     along_pt <- if (anchor == "center") {
       mean(a_rng)
@@ -449,12 +481,12 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
       pos_clamped
     } else if (anchor == "start") {
       if (has_interval) {
-        s_a <- ggchord_collinear_x(ggchord_cell_edge(inp_df$start[row_i], "start", continuous = is_cont), sid, ref)
+        s_a <- ggchord_collinear_x(ggchord_project_pos(inp_df$start[row_i], sid, ref, "start"), sid, ref)
         min(max(s_a, a_rng[1L]), a_rng[2L])
       } else a_rng[1L]
     } else {
       if (has_interval) {
-        e_a <- ggchord_collinear_x(ggchord_cell_edge(inp_df$end[row_i], "end", continuous = is_cont), sid, ref)
+        e_a <- ggchord_collinear_x(ggchord_project_pos(inp_df$end[row_i], sid, ref, "end"), sid, ref)
         min(max(e_a, a_rng[1L]), a_rng[2L])
       } else a_rng[2L]
     }
@@ -474,13 +506,14 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
       pt <- c(gx[1L], gy[1L])
     } else {
       ang_pos <- if (anchor == "start" && has_interval) {
-        ggchord_cell_edge(inp_df$start[row_i], "start", continuous = is_cont)
+        ggchord_project_pos(inp_df$start[row_i], sid, ref, "start")
       } else if (anchor == "end" && has_interval) {
-        ggchord_cell_edge(inp_df$end[row_i], "end", continuous = is_cont)
+        ggchord_project_pos(inp_df$end[row_i], sid, ref, "end")
       } else if (anchor == "center" && has_interval) {
-        mean(c(inp_df$start[row_i], inp_df$end[row_i]))
+        iv <- ggchord_project_interval(inp_df$start[row_i], inp_df$end[row_i], sid, ref)
+        mean(c(iv$start, iv$end))
       } else {
-        ggchord_cell_edge(pos, loc_type %||% "center", continuous = is_cont)
+        ggchord_project_pos(pos, sid, ref, loc_type %||% "center")
       }
       base_pt <- ggchord_track_point(ang_pos, sid, 0, 0, layout)[1L, ]
       theta <- atan2(base_pt[2L], base_pt[1L])
@@ -507,11 +540,10 @@ ggchord_link_geometry <- function(data, params, layout, anchor_registry = NULL,
   ggchord_require_columns(data, c("seq_id", "seq_id2", "pos", "pos2"), "geom_link_line()")
   ggchord_validate_position_controls(data, character(), "geom_link_line()")
   ref <- layout$sequence_reference
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
-  min_pos <- if (is_cont) 0 else 1
   rows <- which(data$seq_id %in% names(ref$lens) & data$seq_id2 %in% names(ref$lens))
   for (pair in list(c("seq_id", "pos"), c("seq_id2", "pos2"))) {
     ids <- as.character(data[[pair[1]]][rows]); pos <- data[[pair[2]]][rows]
+    min_pos <- ggchord_domain_origin(ids, ref)
     if (!is.numeric(pos) || any(!is.finite(pos)) || any(pos < min_pos | pos > ref$lens[ids]))
       ggchord_stop("geom_link_line(): positions must be finite and within sequence length")
   }
@@ -527,14 +559,13 @@ ggchord_link_geometry <- function(data, params, layout, anchor_registry = NULL,
     target_layer <- if (end == "query") params$link_anchor_layer else params$link_anchor_layer2
     anchor_mode <- if (end == "query") params$link_anchor else params$link_anchor2
     type <- if (end == "query") params$route$location_type else params$route$location_type2
-    key_col <- if (end == "query") "anchor_id" else "anchor_id2"
-    keys <- if (key_col %in% names(data)) data[[key_col]][rows] else NULL
     if (!is.null(target_layer)) {
       for (k in seq_along(ids)) {
+        ak <- ggchord_extract_anchor_key(data, rows[k], end)
         xy[k, ] <- ggchord_resolve_layer_anchor(
           target_id = target_layer, sid = ids[k], pos = positions[k],
           anchor = anchor_mode %||% "center", loc_type = type,
-          anchor_key = if (!is.null(keys)) keys[k] else NULL,
+          anchor_key = ak$value, anchor_role = ak$role,
           layout = layout, anchor_registry = anchor_registry,
           anchor_inputs = anchor_inputs, offset_mm = offsets[[end]][[ids[k]]]
         )
@@ -548,7 +579,7 @@ ggchord_link_geometry <- function(data, params, layout, anchor_registry = NULL,
         gap <- vapply(positions[at], ggchord_gap_profile, numeric(1),
           id = id, obstacles = layout$obstacles, avoid = params$link_avoid, close_gap = gap)
       }
-      xy[at, ] <- ggchord_track_point(ggchord_cell_edge(positions[at], type %||% "center", continuous = is_cont), id, gap, offsets[[end]][[id]], layout)
+      xy[at, ] <- ggchord_track_point(ggchord_project_pos(positions[at], id, ref, type %||% "center"), id, gap, offsets[[end]][[id]], layout)
     }
     xy
   }

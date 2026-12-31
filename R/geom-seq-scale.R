@@ -26,7 +26,8 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
   x = numeric(), y = numeric(), xend = numeric(), yend = numeric(),
   label = character(), hjust = numeric(), vjust = numeric(),
   group = integer(), source_row = integer(),
-  bp_length = numeric(), measurement_status = character(),
+  scale_length = numeric(), domain_type = character(),
+  measurement_status = character(),
   .component = character(), stringsAsFactors = FALSE)
 
 #' Draw a reference length annotation
@@ -35,7 +36,9 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
 #' @param sequence Optional source reference accession for the scale bar.
 #' @param instance Optional display instance for the scale bar.
 #' @param location Placement of the scale bar in the panel.
-#' @param label Optional text for the scale bar.
+#' @param label Optional character label or labelling function (such as
+#'   [label_bp()]) for the scale bar. When `NULL`, formats the scale length as
+#'   a plain number.
 #' @param height Scale-bar height in millimetres.
 #' @param text_size Scale-bar text size in ggplot2 text units.
 #' @param colour Fixed colour.
@@ -44,7 +47,7 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
@@ -52,7 +55,7 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
 #' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   coord_collinear() +
-#'   annotation_seq_scalebar(length = 100, sequence = "A")
+#'   annotation_seq_scalebar(length = 100, sequence = "A", label = label_bp())
 annotation_seq_scalebar <- function(length, sequence = NULL, instance = NULL,
     location = "bottomleft", label = NULL, height = 1, text_size = 3,
     colour = "black", id = auto_id()) {
@@ -121,12 +124,14 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
   ids <- layout$seqs
   instances <- layout$display_instances
   selected <- ids
-  if (!is.null(params$sequence))
-    selected <- if (is.null(instances)) intersect(selected, params$sequence) else
-      intersect(selected, instances$key[instances$seq_id == params$sequence])
-  if (!is.null(params$instance))
-    selected <- if (is.null(instances)) intersect(selected, params$instance) else
-      intersect(selected, instances$key[instances$instance_id == params$instance])
+  seq_target <- params[["sequence"]]
+  inst_target <- params[["instance"]]
+  if (!is.null(seq_target))
+    selected <- if (is.null(instances)) intersect(selected, seq_target) else
+      intersect(selected, instances$key[instances$seq_id == seq_target])
+  if (!is.null(inst_target))
+    selected <- if (is.null(instances)) intersect(selected, inst_target) else
+      intersect(selected, instances$key[instances$instance_id == inst_target])
   if (!length(selected)) ggchord_stop(caller, ": unknown sequence or display instance")
   if (!is.null(ref$piecewise)) {
     nonunif <- vapply(selected, function(id) !isTRUE(ref$piecewise[[id]]$uniform), logical(1))
@@ -158,9 +163,9 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
       any(!is.finite(supplied)) || any(supplied <= 0))
     ggchord_stop(caller, ": each bar requires one positive source length")
   labels <- if (is.function(params$label)) params$label(supplied) else params$label %||% data$label
-  unit <- layout$seq_unit %||% "bp"
-  formatted_len <- format(supplied, big.mark = ",", scientific = FALSE, trim = TRUE)
-  automatic_labels <- if (identical(unit, "continuous")) formatted_len else paste(formatted_len, unit)
+  sel_domains <- unique(ggchord_domain_types(ref)[selected])
+  domain_label <- if (length(sel_domains) == 1L) sel_domains else "mixed"
+  automatic_labels <- format(supplied, big.mark = ",", scientific = FALSE, trim = TRUE)
   if (is.null(labels)) labels <- automatic_labels
   if (length(labels) == 1L) labels <- rep(labels, nrow(data))
   if (!is.character(labels) || length(labels) != nrow(data)) ggchord_stop(caller, ": labels must return one character string per bar")
@@ -211,8 +216,7 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
       hjust = if (vertical) near_edge else .5,
       vjust = if (vertical) .5 else near_edge,
       group = group + c(1L, 1L, 2L, 3L, 4L), source_row = i,
-      scale_length = supplied[i], seq_unit = unit,
-      bp_length = if (identical(unit, "bp")) supplied[i] else NA_real_,
+      scale_length = supplied[i], domain_type = domain_label,
       measurement_status = status, component_type = "scale_annotation",
       .component = c("line", "line", "major_tick", "major_tick", "text"),
       stringsAsFactors = FALSE)

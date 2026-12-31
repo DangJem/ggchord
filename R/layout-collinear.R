@@ -161,6 +161,8 @@ ggchord_collinear_ribbons <- function(p, layout) {
   defer_bend <- isTRUE(p$defer_connection_bend)
   col_radial <- isTRUE(p$collinear_radial)
   crossrow_styles <- isTRUE(p$collinear_crossrow_styles)
+  q_flip_col <- input$.ggchord_q_flip
+  s_flip_col <- input$.ggchord_s_flip
   for (j in seq_len(nv)) {
     i <- valid[j]
     q <- q_ids[i]; s <- s_ids[i]
@@ -170,9 +172,9 @@ ggchord_collinear_ribbons <- function(p, layout) {
     direction_s <- if (same_row) 1 else -direction_q
     if (same_row) direction_q <- 1
     src_i <- if (!is.null(src_col)) src_col[i] else i
-    make_front <- function(id, start, end, direction, end_role, loc_type, y_id) {
-      is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
-      bounds <- ggchord_interval_front(start, end, loc_type, continuous = is_cont)
+    make_front <- function(id, start, end, direction, end_role, loc_type, y_id, flip = FALSE) {
+      is_pt <- ggchord_cell_width(id, ref) == 0
+      bounds <- ggchord_interval_front(start, end, loc_type, continuous = is_pt, flip = isTRUE(flip))
       front <- if (gap_auto) {
         gap_mm <- ggchord_endpoint_gap(p$ribbon_gap_mm, id, src_i)
         base <- ggchord_ribbon_base_gap(p$ribbon_clearance, id, direction, normal_mm, gap_mm)
@@ -187,8 +189,10 @@ ggchord_collinear_ribbons <- function(p, layout) {
         ggchord_bend_front(id, x, y, ref, displacement, normal_mm, along_mm)
       list(xy = xy, gap = max(front$gap))
     }
-    q_front <- make_front(q, input$start[i], input$end[i], direction_q, "query", loc_q, yq)
-    s_front <- make_front(s, input$start2[i], input$end2[i], direction_s, "subject", loc_s, ys)
+    q_front <- make_front(q, input$start[i], input$end[i], direction_q, "query", loc_q, yq,
+      flip = !is.null(q_flip_col) && isTRUE(q_flip_col[i]))
+    s_front <- make_front(s, input$start2[i], input$end2[i], direction_s, "subject", loc_s, ys,
+      flip = !is.null(s_flip_col) && isTRUE(s_flip_col[i]))
     q_xy <- q_front$xy; s_xy <- s_front$xy
     ggchord_collinear_check_gap(q, s, q_front$gap, s_front$gap, ref,
       "geom_link_ribbon()")
@@ -306,12 +310,11 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows,
       type <- if (end_role == "query") params$route$location_type else params$route$location_type2
       if (!is.null(target_layer)) {
         anchor_mode <- if (end_role == "query") params$link_anchor else params$link_anchor2
-        key_col <- if (end_role == "query") "anchor_id" else "anchor_id2"
-        key_val <- if (key_col %in% names(data)) data[[key_col]][i] else NULL
+        ak <- ggchord_extract_anchor_key(data, i, end_role)
         return(ggchord_resolve_layer_anchor(
           target_id = target_layer, sid = id, pos = pos,
           anchor = anchor_mode %||% "center", loc_type = type,
-          anchor_key = key_val, layout = layout,
+          anchor_key = ak$value, anchor_role = ak$role, layout = layout,
           anchor_registry = anchor_registry, anchor_inputs = anchor_inputs,
           offset_mm = offsets[[end_role]][[id]]
         ))
@@ -322,8 +325,7 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows,
         abs(unname(ref$y[destination] - ref$y[id])) * .2)
       if (is.null(params$link_gap)) gap <- ggchord_collinear_gap_profile(
         pos, id, direction, layout$obstacles, params$link_avoid %||% "none", gap)
-      is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
-      x <- ggchord_collinear_x(ggchord_cell_edge(pos, type %||% "center", continuous = is_cont), id, ref)
+      x <- ggchord_collinear_x(ggchord_project_pos(pos, id, ref, type %||% "center"), id, ref)
       y <- unname(ref$y[id]) + direction * gap
       if (isTRUE(layout$defer_connection_bend)) c(x, y) else
         ggchord_bend_front(id, x, y, ref, offsets[[end_role]][[id]], units,
@@ -344,9 +346,11 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows,
       seq_spans <- unname(ref$display_lens %||% ref$lens) *
         vapply(names(ref$lens), ggchord_collinear_scale, numeric(1), ref = ref)
       max_span <- max(seq_spans, 1e-6)
+      # Unified power-law arc height: (span / max_span)^p * max_span * curvature
+      # for p in {1 ("linear"), 0.5 ("sqrt"), 0 ("fixed")}; continuous at span == max_span.
       rise <- switch(arc_scale,
-        sqrt = sqrt(span / max_span) * max_span * curvature * 0.28,
-        fixed = max_span * curvature * 0.14,
+        sqrt = sqrt(span / max_span) * max_span * curvature,
+        fixed = max_span * curvature,
         span * curvature)
       if ((has_anchor1 || has_anchor2) && abs(q[2L] - s[2L]) > 1e-5) {
         apex_y <- if (arc_sign > 0) max(q[2L], s[2L]) + rise else min(q[2L], s[2L]) - rise
@@ -430,11 +434,13 @@ compute_collinear_layout <- function(...) {
   display_lens <- if (!is.null(pw)) {
     setNames(vapply(seqs, function(id) pw[[id]]$display_len, numeric(1)), seqs)
   } else lens
+  dom <- p$domain_type %||% setNames(rep("cell", n), seqs)
+  cw <- setNames(ifelse(ggchord_is_point_domain(unname(dom[seqs])), 0, 1), seqs)
   ref <- list(mode = "collinear", lens = lens, display_lens = display_lens,
     piecewise = pw, orientation = p$orientation,
-    seq_unit = p$seq_unit %||% "bp",
+    domain_type = dom, cell_width = cw,
     normal_axis = p$feature_normal_axis,
-    x_scale = if (identical(p$length_mode, "equal")) setNames(
+    x_scale = if (p$length_mode %in% c("equal", "group")) setNames(
       p$collinear_transform$table$units_per_bp, seqs) else p$collinear_transform$table$units_per_bp[1L], y = y,
     x_offset = p$collinear_transform$offset %||% setNames(rep(0, n), seqs),
     curvature = p$seq_curvature, span = setNames(segment_table$xmax - segment_table$xmin, seqs))
@@ -445,7 +451,7 @@ compute_collinear_layout <- function(...) {
   empty <- data.frame()
   layout <- list(
     sequence_reference = ref,
-    seq_unit = p$seq_unit %||% "bp",
+    domain_type = dom,
     piecewise_nonuniform = isTRUE(attr(pw, "nonuniform")),
     defer_connection_bend = p$defer_connection_bend,
     curved_backbone = any(ref$curvature != 0),

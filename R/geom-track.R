@@ -245,7 +245,9 @@ ggchord_track_layer <- function(kind, mapping, data, track, fill, colour,
   layer$ggchord_type <- "track"
   layer$ggchord_params <- list(type = "track", id = id, track_kind = kind, track_id = track,
     baseline = baseline, closed = closed, bounds = ggchord_match_arg(bounds, c("error", "clip")), physical_layout = TRUE)
-  ggchord_capture_layer_input(layer, data, mapping, c("seq_id", "start", "end", "pos", "track_value", "group"))
+  ggchord_capture_layer_input(layer, data, mapping,
+    c("seq_id", "start", "end", "pos", "track_value", "group",
+      "feature_id", "entity_id", "site_id"))
 }
 
 GeomGgchordTrack <- ggproto("GeomGgchordTrack", ggplot2::Geom,
@@ -354,7 +356,7 @@ ggchord_prepare_track_layers <- function(plot, sequences = ggchord_sequence_refe
     }
     source <- ggchord_layer_source(layer, plot$ggchord$data$seq_data)
     caller <- ggchord_layer_input_context(layer)
-    ggchord_check_interval_unit(source, ggchord_sequence_unit(sequences), caller)
+    ggchord_check_interval_domain(source, ggchord_domain_types(sequences), caller)
     mapping <- layer$ggchord_input_mapping
     inherited <- if (isTRUE(layer$inherit.aes)) ggchord_normalize_mapping(plot$mapping)
     if (any(c("y", "ymin", "ymax") %in% names(inherited)))

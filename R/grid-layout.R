@@ -28,7 +28,7 @@ ggchord_grid_capture_stages <- function(layer, source, mapped, statistic = mappe
 
 ggchord_grid_reference_claim <- function(layer, cells) {
   ggchord_reference_claim(ggchord_layer_input_data(layer, cells), layer$ggchord_input_mapping,
-    "geom_seq()", topology = layer$ggchord_params$seq_topology, seq_unit = layer$ggchord_params$seq_unit)
+    "geom_seq()", topology = layer$ggchord_params$seq_topology, domain_type = layer$ggchord_params$seq_domain_type)
 }
 
 ggchord_grid_bind_annotations <- function(plot) {
@@ -68,7 +68,7 @@ ggchord_grid_inputs <- function(plot) {
       claim <- ggchord_grid_reference_claim(layer, cells)
       if (!is.null(reference)) ggchord_check_reference_claim(reference, claim, character(), TRUE, "geom_seq()")
       else reference <- claim
-    } else if (!is.null(layer$ggchord_params$seq_topology) || !is.null(layer$ggchord_params$seq_unit)) {
+    } else if (!is.null(layer$ggchord_params$seq_topology) || !is.null(layer$ggchord_params$seq_domain_type)) {
       # Handled after default reference derivation below.
     }
   }
@@ -82,22 +82,17 @@ ggchord_grid_inputs <- function(plot) {
       pos <- cells$pos[rows]
       if (length(sl)) max(sl) else max(c(1, pos[!is.na(pos)]))
     }, numeric(1))
-    units <- vapply(by_source, function(rows) {
-      u <- unique(as.character(cells$seq_unit[rows]))
-      u <- u[!is.na(u) & nzchar(u)]
-      if (length(u)) u[1L] else "bp"
-    }, character(1))
     circ <- vapply(by_source, function(rows) {
       vals <- cells$source_circular[rows]
       if (is.null(vals) || all(is.na(vals))) NA_character_
       else if (any(!is.na(vals) & vals)) "circular" else "linear"
     }, character(1))
-    reference <- data.frame(seq_id = ids, length = lens, seq_unit = units,
+    reference <- data.frame(seq_id = ids, length = lens, domain_type = rep("cell", length(ids)),
       topology = circ, stringsAsFactors = FALSE)
     for (layer in plot$layers) {
       if (!identical(layer$ggchord_type, "seq") || !is.null(layer$ggchord_input_data)) next
       reference <- ggchord_apply_seq_metadata(reference, layer$ggchord_params$seq_topology, "topology", "geom_seq()")
-      reference <- ggchord_apply_seq_metadata(reference, layer$ggchord_params$seq_unit, "seq_unit", "geom_seq()")
+      reference <- ggchord_apply_seq_metadata(reference, layer$ggchord_params$seq_domain_type, "domain_type", "geom_seq()")
     }
     reference$topology[is.na(reference$topology)] <- "linear"
   }
@@ -113,7 +108,7 @@ ggchord_grid_inputs <- function(plot) {
   check_cells <- function(data, caller, gap_chars = plot_gaps) {
     data <- ggchord_alignment_cells(data, caller, gap_chars = gap_chars)
     at <- match(ggchord_grid_cell_key(data), keys)
-    fields <- c("seq_id", "pos", "letter", "strand", "seq_unit",
+    fields <- c("seq_id", "pos", "letter", "strand", "domain_type",
       "source_scope", "source_length", "source_circular")
     matches <- function(field) isTRUE(all.equal(data[[field]], cells[[field]][at],
       tolerance = 0, check.attributes = FALSE))
@@ -205,12 +200,14 @@ ggchord_grid_inputs <- function(plot) {
     if (!frequency && !weighted && is_waiver(layer$data) && !length(layer$ggchord_address)) {
       data <- cells
     } else if (weighted) {
-      if (!"pos" %in% names(mapping) && "column" %in% names(data))
-        mapping$pos <- rlang::new_quosure(rlang::sym("column"), emptyenv())
-      if (!"letter" %in% names(mapping) && "letter" %in% names(data))
-        mapping$letter <- rlang::new_quosure(rlang::sym("letter"), emptyenv())
-      if (!"weight" %in% names(mapping) && "weight" %in% names(data))
-        mapping$weight <- rlang::new_quosure(rlang::sym("weight"), emptyenv())
+      if (inherits(data, "ggchord_table")) {
+        if (!"pos" %in% names(mapping) && "column" %in% names(data))
+          mapping$pos <- rlang::new_quosure(rlang::sym("column"), emptyenv())
+        if (!"letter" %in% names(mapping) && "letter" %in% names(data))
+          mapping$letter <- rlang::new_quosure(rlang::sym("letter"), emptyenv())
+        if (!"weight" %in% names(mapping) && "weight" %in% names(data))
+          mapping$weight <- rlang::new_quosure(rlang::sym("weight"), emptyenv())
+      }
       ggchord_required_mapping(mapping, c("pos", "letter", "weight"), "geom_logo()")
       data <- ggchord_map_roles(data, mapping, c("pos", "letter", "weight"), "geom_logo()")
       data$column <- data$pos
@@ -582,8 +579,8 @@ ggchord_grid_feature <- function(layer, plot, frame, metric,
     shape_spec <- shape[index]
     profile <- ggchord_parse_feature_shape(shape_spec)
     if (site && at_cut) {
-      if (any(observed$seq_unit == "aa", na.rm = TRUE))
-        ggchord_stop(caller, ": cleavage boundaries require bp coordinates")
+      if (any(ggchord_is_point_domain(observed$domain_type)))
+        ggchord_stop(caller, ": interbase cleavage boundaries require domain_type = 'cell'")
       if (!is.null(params$pair_member) && params$pair_member %in% c("first", "second") &&
           identical(params$side, if (params$pair_member == "first") "negative" else "positive"))
         ggchord_stop("pair_member conflicts with the selected side")
