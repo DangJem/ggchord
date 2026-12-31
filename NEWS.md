@@ -154,6 +154,13 @@
   resulting physical scale and retain the ordinary full-search convergence
   checks. This can adjust final label coordinates while preserving source
   annotations and the complete final candidate budget.
+- When a compact circular map has both an overcrowded exterior contour
+  and blocked inner label lanes, compare contiguous polar splits and reading
+  radii using the complete measured word envelope and two-leg route checks.
+  Reuse the full joint search at a bounded extrapolated physical scale when
+  both provisional measurements used improved contour layouts. Recover a
+  blocked automatic exterior label together with its nearest eligible
+  inner-lane neighbours when the replacement clears their text and paths.
 
 ## Universal plotting capabilities (G01, G02, G03, G04, G05, G06, G08, G10)
 

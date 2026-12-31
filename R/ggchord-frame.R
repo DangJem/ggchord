@@ -481,6 +481,7 @@ ggchord_refinement_copy <- function(inputs, source) {
   plot$ggchord$ref <- new.env(parent = emptyenv())
   plot$scales <- plot$scales$clone()
   plot$ggchord$measured_chord_frame <- source$ggchord$measured_chord_frame
+  plot$ggchord$contour_capacity_enabled <- source$ggchord$contour_capacity_enabled
   plot$ggchord_fusion_omit_guides <- source$ggchord_fusion_omit_guides
   plot
 }

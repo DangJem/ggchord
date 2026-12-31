@@ -202,8 +202,10 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE,
   source <- attr(built, "ggchord_source_plot")
   if (is.null(source)) source <- built$plot
   inputs <- attr(built, "ggchord_refinement_inputs")
+  capacity_enabled <- FALSE
   rebuild <- function(value) {
     attr(value, "ggchord_internal_pass0_probe") <- NULL
+    value$ggchord$contour_capacity_enabled <- capacity_enabled
     if (!is.null(inputs) && identical(inputs$canvas, ggchord_render_dimensions()))
       return(ggchord_build_projected(
         if (isTRUE(value$ggchord$pass0_inner_coarse)) value else NULL, value, inputs))
@@ -282,6 +284,32 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE,
         identical(ggchord_annotation_policy(source)$scenario, "plasmid") &&
         NROW(built$plot$ggchord$ref$layout$plasmid_gap_feedback)) {
       origin <- built
+      # A crowded perimeter alone does not justify changing the layout.
+      # Try the capacity search only when the ordinary coarse layout also
+      # reports a blocked inner lane. Reuse the collected plot inputs at
+      # the original measurement scale before probing the improved queue.
+      if (isTRUE(built$plot$ggchord$ref$layout$contour_capacity_needed)) {
+        capacity_enabled <- TRUE
+        coarse <- source
+        coarse$ggchord$pass0_inner_coarse <- TRUE
+        evaluations <- evaluations + 1L
+        candidate <- tryCatch({
+          candidate_built <- ggchord_with_render_context(table_context, rebuild(coarse))
+          candidate_result <- ggchord_with_render_context(table_context, guided(candidate_built))
+          candidate_built <- candidate_result$built
+          candidate_table <- candidate_result$table %||% ggchord_base_gtable(candidate_built)
+          list(built = candidate_built, result = candidate_result, table = candidate_table,
+            context = ggchord_panel_context(candidate_table, candidate_built))
+        }, error = function(e) NULL)
+        if (!is.null(candidate) && identical(candidate$context$status, "measured") &&
+            isTRUE(candidate$built$plot$ggchord$ref$layout$contour_capacity_adjusted)) {
+          built <- candidate$built; result <- candidate$result; table <- candidate$table
+          context <- candidate$context
+          provisional_origin <- origin
+        } else capacity_enabled <- FALSE
+      }
+      last_input <- last_output <- NA_real_
+      last_capacity <- FALSE
       for (prepass in seq_len(2L)) {
         proposed <- ggchord_ink_context(context, ink)
         coarse <- source
@@ -310,12 +338,32 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE,
         if (prepass == 1L && is.finite(relative) && relative <= 3 * tol_rel) break
         if (prepass == 2L && is.finite(relative) && relative > tol_rel &&
             all(is.finite(proposed$units_per_mm)) && all(proposed$units_per_mm > 0)) {
+          capacity <- isTRUE(probe_built$plot$ggchord$ref$layout$contour_capacity_adjusted)
+          current <- max(context$units_per_mm)
+          input <- max(proposed$units_per_mm)
+          delta <- input - last_input
+          slope <- if (is.finite(delta) && abs(delta) > 1e-12)
+            (current - last_output) / delta else NA_real_
+          predicted <- if (is.finite(slope) && slope >= 0 && slope < .9)
+            (current - slope * input) / (1 - slope) else NA_real_
           context$units_per_mm <- (context$units_per_mm + proposed$units_per_mm) / 2
+          context$basis <- "Intermediate scale between two measured provisional queues"
+          # Only extrapolate a contracting capacity-adjusted queue on a
+          # circular physical scale. The ordinary final residual still
+          # determines whether the proposed scale is accepted.
+          if (capacity && last_capacity && is.finite(predicted) &&
+              predicted >= current * .8 && predicted <= current * 1.25 &&
+              diff(range(proposed$units_per_mm)) / input < 1e-6) {
+            context$units_per_mm <- setNames(rep(predicted, 2L), c("x", "y"))
+            context$basis <- "Extrapolated scale from two measured provisional queues"
+          }
           context$axis_units_per_inch <- context$units_per_mm * 25.4
           context$units_per_inch <- max(context$axis_units_per_inch)
           context$geometry_metric_status <- "estimated"
-          context$basis <- "Intermediate scale between two measured provisional queues"
         }
+        last_input <- max(proposed$units_per_mm)
+        last_output <- max(probe_context$units_per_mm)
+        last_capacity <- isTRUE(probe_built$plot$ggchord$ref$layout$contour_capacity_adjusted)
       }
     }
     for (pass in seq_len(passes_allowed)) {

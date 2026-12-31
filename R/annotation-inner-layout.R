@@ -1032,6 +1032,77 @@ ggchord_label_clear_inner_routes <- function(choices, requests, layout, resource
   choices
 }
 
+# Repair a blocked automatic exterior feature by solving its nearest inward
+# neighbours together. Accept only a legal replacement of the whole sector.
+ggchord_label_recover_blocked_exterior <- function(choices, requests, layout, resources) {
+  eligible <- which(vapply(seq_along(requests), function(i) {
+    r <- requests[[i]]
+    x <- choices[[i]]
+    !is.null(x$row) && x$region %in% c("inside", "outside") &&
+      r$kind == "feature" && "inside" %in% r$regions && r$leader == "auto" &&
+      (!"outside" %in% r$regions ||
+        match("inside", r$regions) < match("outside", r$regions)) &&
+      r$strategy$orientation %in% c("auto", "feature", "tangent") &&
+      !r$style_locked && !r$parse && !r$allow_overlap &&
+      is.null(r$collective) && !length(x$conflicts)
+  }, logical(1)))
+  targets <- eligible[vapply(choices[eligible], function(x) x$region == "outside" &&
+    identical(x$arrangement, "contour"), logical(1))]
+  if (!length(targets)) return(choices)
+  hits <- ggchord_label_route_contacts(choices)
+  capacity <- isTRUE(resources$contour_capacity_enabled)
+  if (!NROW(hits) && !capacity) return(choices)
+  angles <- vapply(requests, function(r) atan2(r$display[2L], r$display[1L]), numeric(1))
+  for (i in targets) {
+    if (!identical(choices[[i]]$region, "outside")) next
+    blocked <- NROW(hits) && i %in% hits[, "leader"]
+    if (!blocked) {
+      # The final contour pass uses a short radial stem. A deep source
+      # can clear the provisional shoulder but pierce an inner word
+      # after that stem is shortened. Check the prospective two-leg path
+      # before the final perimeter queue is spaced.
+      route <- choices[[i]]$route
+      if (!capacity || NROW(route) != 2L) next
+      root <- c(route$x0[1L], route$y0[1L])
+      radius <- sqrt(sum(root^2))
+      if (!is.finite(radius) || radius <= 0) next
+      shoulder <- root + .ggchord_contour_stem_mm / 25.4 * root / radius
+      end <- c(route$x1[2L], route$y1[2L])
+      line <- ggchord_leader_polyline_segments(rbind(root, shoulder, end))
+      occupied <- ggchord_label_occupied_choices(choices, requests, setdiff(seq_along(choices), i))
+      if (!ggchord_inner_leader_hits(line, ggchord_label_route_boxes(occupied))) next
+    }
+    r <- requests[[i]]
+    peers <- setdiff(eligible, i)
+    peers <- peers[vapply(requests[peers], function(p)
+      identical(p$record$display_instance, r$record$display_instance) &&
+        identical(p$inner_corridor, r$inner_corridor) && p$priority == r$priority,
+      logical(1))]
+    if (!length(peers)) next
+    delta <- angles[peers] - angles[i]
+    distance <- abs(atan2(sin(delta), cos(delta)))
+    local <- c(i, head(peers[order(distance)], 2L))
+    trial <- ggchord_label_refine_inner(choices, requests, layout, resources, local,
+      clear_corridor = TRUE)
+    if (!identical(trial[[i]]$region, "inside")) next
+    next_hits <- ggchord_label_route_contacts(trial)
+    if (NROW(next_hits) > NROW(hits) || (blocked && NROW(next_hits) == NROW(hits))) next
+    changed <- local[!vapply(local, function(j) identical(choices[[j]], trial[[j]]), logical(1))]
+    conflicts <- ggchord_label_choice_conflicts(trial, requests)
+    if (any(lengths(conflicts[changed]))) next
+    legal <- vapply(changed, function(j) {
+      line <- trial[[j]]$route
+      others <- ggchord_rbind_fill(lapply(trial[-j], `[[`, "route"))
+      !NROW(line) || !any(ggchord_callout_path_contacts(line, others))
+    }, logical(1))
+    if (!all(legal) || (NROW(next_hits) && any(next_hits %in% changed))) next
+    choices <- trial
+    hits <- next_hits
+    if (!NROW(hits) && !capacity) break
+  }
+  choices
+}
+
 # Shorten long cut callouts on their existing perimeter rails. Keep the
 # queue order, source anchor, and shared departure.
 ggchord_label_compact_outer <- function(choices, requests, layout, resources) {

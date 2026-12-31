@@ -1,3 +1,5 @@
+.ggchord_contour_stem_mm <- 2.5
+
 # Distance is measured in the output device. Each candidate owns both the
 # last segment and its complete measured horizontal word or painted frame.
 ggchord_contour_contact <- function(a, b, padding = .60, clearance = .16) {
@@ -241,7 +243,7 @@ ggchord_space_contour_leaders <- function(registry, layout) {
   if (!length(rows)) {
     return(registry)
   }
-  stem <- 2.5
+  stem <- .ggchord_contour_stem_mm
   marks <- data.frame(
     ux = x / r, uy = y / r, bx = x + stem * x / r, by = y + stem * y / r,
     ex = paths$x2[last] / metric[1L], ey = paths$y2[last] / metric[2L]

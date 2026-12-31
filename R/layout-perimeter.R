@@ -519,7 +519,7 @@ ggchord_assign_perimeter_sides <- function(tasks, canvas, units_per_inch) {
 # Horizontal exterior text follows the circular outline. Isotonic packing moves
 # only runs that lack room for the measured text height. Near the poles these
 # runs open away from the circle, so each line can reach its own text edge.
-ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
+ggchord_contour_regular_candidates <- function(tasks, backbone_outer, units_per_inch,
     canvas = ggchord_render_dimensions()) {
   clearance <- 1.5 / 25.4 * units_per_inch
   gap <- .25 / 25.4 * units_per_inch
@@ -625,6 +625,123 @@ ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
       tasks$side[revert] <- natural[revert]
     }
   }
+}
+
+# Fraction of the physical canvas needed by the complete contour and body.
+# The turn pass can shift a word horizontally by at most 1.6 text heights.
+ggchord_contour_capacity_score <- function(tasks, backbone_outer, page, slack = 0) {
+  width <- max(backbone_outer, tasks$target_x - slack + tasks$w / 2) -
+    min(-backbone_outer, tasks$target_x + slack - tasks$w / 2)
+  height <- diff(range(c(-backbone_outer, backbone_outer,
+    tasks$target_y - tasks$h / 2, tasks$target_y + tasks$h / 2)))
+  max(c(width, height) * (1 + 2 * ggchord_adaptive_padding()) / page)
+}
+
+ggchord_contour_capacity_possible <- function(tasks, natural) {
+  move <- 1.6 * tasks$h
+  along <- tasks$direction_x * (tasks$target_x - tasks$root_x) +
+    tasks$direction_y * (tasks$target_y - tasks$root_y) +
+    abs(tasks$direction_x) * (tasks$w / 2 + move) + abs(tasks$direction_y) * tasks$h / 2
+  if (any(tasks$side != natural & along < 0)) return(FALSE)
+  # Large queues need no quadratic temporary table to apply this optional
+  # rejection: all retained proposals still receive the exact route check.
+  if (nrow(tasks) > 256L) return(TRUE)
+  near <- which(upper.tri(matrix(FALSE, nrow(tasks), nrow(tasks))) &
+    abs(outer(tasks$target_y, tasks$target_y, "-")) < outer(tasks$h, tasks$h, "+") / 2,
+    arr.ind = TRUE)
+  if (!nrow(near)) return(TRUE)
+  i <- near[, 1L]; j <- near[, 2L]
+  !any(abs(tasks$target_x[i] - tasks$target_x[j]) + move[i] + move[j] <
+    (tasks$w[i] + tasks$w[j]) / 2)
+}
+
+# Retain the ordinary fan whenever it fits a reference body occupying 60%
+# of the shorter physical canvas side (the perimeter's compact-fan reserve).
+# This capacity decision depends on measured words and the canvas, rather
+# than the current refinement scale or a particular sequence.
+ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
+    canvas = ggchord_render_dimensions(), capacity_search = NULL, capacity_enabled = FALSE) {
+  result <- ggchord_contour_regular_candidates(tasks, backbone_outer, units_per_inch, canvas)
+  valid <- length(canvas) == 2L && all(is.finite(canvas) & canvas > 0) &&
+    is.finite(backbone_outer) && backbone_outer > 0 &&
+    is.finite(units_per_inch) && units_per_inch > 0 && nrow(tasks) >= 2L
+  if (!valid) return(result)
+  page <- canvas * units_per_inch / 25.4
+  if (is.null(capacity_search)) {
+    ref_radius <- .3 * min(page)
+    reference <- tasks
+    reference$root_x <- reference$root_x * ref_radius / backbone_outer
+    reference$root_y <- reference$root_y * ref_radius / backbone_outer
+    check <- ggchord_contour_regular_candidates(reference, ref_radius, units_per_inch, canvas)
+    capacity_search <- ggchord_contour_capacity_score(check, ref_radius, page) > 1
+  }
+  adjusted <- FALSE
+  score <- ggchord_contour_capacity_score(result, backbone_outer, page)
+  if (capacity_enabled && isTRUE(capacity_search) && isTRUE(score > 1)) {
+    result <- ggchord_contour_capacity_candidates(tasks, result, backbone_outer,
+      units_per_inch, page)
+    adjusted <- ggchord_contour_capacity_score(result, backbone_outer, page) < score
+  }
+  attr(result, "capacity_search") <- isTRUE(capacity_search)
+  attr(result, "capacity_adjusted") <- adjusted
+  result
+}
+
+# Evaluate distinct contiguous polar splits at the three reading radii.
+# Bounds only reject proposals that cannot beat the current physical
+# extent after the ordinary turn repair. Every accepted fan clears both
+# leader legs and all measured word rectangles.
+ggchord_contour_capacity_candidates <- function(tasks, result, backbone_outer, units, page) {
+  score <- ggchord_contour_capacity_score(result, backbone_outer, page)
+  clearance <- 1.5 / 25.4 * units
+  gap <- .25 / 25.4 * units
+  anchor_radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
+  shoulder <- max(backbone_outer, anchor_radius) + clearance
+  reading_gap <- max(5.5 / 25.4 * units, 1.5 * stats::median(tasks$h))
+  natural <- ifelse(tasks$direction_x < 0, "left", "right")
+  radius <- max(backbone_outer, anchor_radius) + reading_gap
+  displacement <- vapply(split(seq_len(nrow(tasks)), natural), function(rows) {
+    rows <- rows[order(tasks$direction_y[rows])]
+    preferred <- radius * tasks$direction_y[rows]
+    half <- tasks$h[rows] / 2
+    max(abs(ggchord_pack_ordered_axis(preferred, seq_along(rows), half, half, gap) - preferred))
+  }, numeric(1))
+  extra <- min(.5 * max(displacement), 2 * reading_gap)
+  radii <- unique(radius + c(extra, .5 * extra, 0))
+  best <- result
+  for (pole in c(1, -1)) {
+    angle <- atan2(tasks$direction_x, pole * tasks$direction_y)
+    rows <- which(abs(angle) <= pi / 4)
+    if (length(rows) < 2L) next
+    rows <- rows[order(angle[rows])]
+    splits <- c(0L, which(!duplicated(angle[rows], fromLast = TRUE)))
+    proposals <- expand.grid(split = splits, radius = radii)
+    bounds <- rep(Inf, nrow(proposals))
+    side <- best$side
+    pack <- function(i) {
+      trial <- tasks
+      trial$side <- side
+      trial$side[rows] <- ifelse(seq_along(rows) <= proposals$split[i], "left", "right")
+      ggchord_pack_contour_fans(trial, proposals$radius[i], shoulder, clearance, gap)
+    }
+    for (i in seq_len(nrow(proposals))) {
+      packed <- pack(i)
+      lower <- ggchord_contour_capacity_score(packed, backbone_outer, page, 1.6 * packed$h)
+      if (is.finite(lower) && lower < score - 1e-7 &&
+          ggchord_contour_capacity_possible(packed, natural)) bounds[i] <- lower
+    }
+    for (i in order(bounds)) {
+      if (bounds[i] >= score - 1e-7) break
+      trial <- ggchord_contour_turns(pack(i), clearance, proposals$radius[i])
+      trial <- ggchord_contour_clear_shoulders(trial, clearance, shoulder)
+      actual <- ggchord_contour_capacity_score(trial, backbone_outer, page)
+      if (actual < score - 1e-7 && ggchord_contour_fans_clear(trial, natural)) {
+        best <- trial
+        score <- actual
+      }
+    }
+  }
+  best
 }
 
 ggchord_contour_fans_clear <- function(tasks, natural) {

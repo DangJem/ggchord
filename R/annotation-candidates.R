@@ -623,10 +623,16 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
     fields <- c("row", "collective", "strategy", "outside_size", "kind", "role",
       "leader", "has_fill", "fontface_explicit", "xy", "outer_cut_attachment")
     inputs <- list(lapply(rows, `[`, fields), layout$backbone_bounds,
-      resources$metrics, resources$outside, canvas)
+      resources$metrics, resources$outside, canvas, resources$contour_capacity_search,
+      resources$contour_capacity_enabled)
     key <- as.character(length(rows))
     saved <- cache$seeds[[key]]
-    if (!is.null(saved) && identical(saved$inputs, inputs)) return(saved$output)
+    at <- match(TRUE, vapply(saved, function(entry) identical(entry$inputs, inputs),
+      logical(1)), nomatch = 0L)
+    if (at > 0L) {
+      if (at > 1L) cache$seeds[[key]] <- saved[c(at, setdiff(seq_along(saved), at))]
+      return(saved[[at]]$output)
+    }
   }
   tasks <- ggchord_rbind_fill(lapply(seq_along(rows), function(i) {
     r <- rows[[i]]
@@ -671,6 +677,9 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
   tasks$direction_x <- tasks$root_x / pmax(radius, 1e-8)
   tasks$direction_y <- tasks$root_y / pmax(radius, 1e-8)
   out <- list()
+  capacity <- resources$contour_capacity_search
+  decisions <- list()
+  adjusted <- FALSE
   for (at in split(seq_along(rows), interaction(tasks$seq_id, tasks$contour, drop = TRUE))) {
     local <- tasks[at, , drop = FALSE]
     side_width <- vapply(c(FALSE, TRUE), function(right)
@@ -678,8 +687,14 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
     reserve <- 1.1 * sum(side_width) / metric * 25.4
     local$compact_fan <- all(is.finite(canvas)) && reserve + .6 * canvas[2L] <= canvas[1L]
     frame <- ggchord_label_region_frame(rows[[at[1L]]], layout, resources$metrics)
-    proposed <- if (local$contour[1L]) ggchord_contour_candidates(local, frame$outer, metric) else
-      ggchord_perimeter_candidates(local, frame$outer, metric, canvas)
+    reference <- as.character(local$seq_id[1L])
+    if (local$contour[1L]) {
+      enabled <- if (!is.null(capacity)) isTRUE(capacity[[reference]])
+      proposed <- ggchord_contour_candidates(local, frame$outer, metric, canvas, enabled,
+        isTRUE(resources$contour_capacity_enabled))
+      decisions[[reference]] <- isTRUE(attr(proposed, "capacity_search"))
+      adjusted <- adjusted || isTRUE(attr(proposed, "capacity_adjusted"))
+    } else proposed <- ggchord_perimeter_candidates(local, frame$outer, metric, canvas)
     for (i in seq_len(nrow(proposed))) {
       d <- proposed[i, , drop = FALSE]
       out[[d$id]] <- data.frame(x = d$target_x / resources$metrics[1L],
@@ -690,7 +705,9 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
         along_axis = if (d$side %in% c("left", "right")) 2L else 1L)
     }
   }
-  if (!is.null(cache)) cache$seeds[[key]] <- list(inputs = inputs, output = out)
+  attr(out, "contour_capacity_search") <- decisions
+  attr(out, "contour_capacity_adjusted") <- adjusted
+  if (!is.null(cache)) cache$seeds[[key]] <- head(c(list(list(inputs = inputs, output = out)), saved), 2L)
   out
 }
 
@@ -1901,6 +1918,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
   resources <- ggchord_label_hard_resources(plot, layout, metrics)
   resources$gap_cache <- gap_cache
   resources$outside <- ggchord_annotation_policy(plot)$outside
+  resources$contour_capacity_enabled <- isTRUE(plot$ggchord$contour_capacity_enabled)
   corridors <- if (isTRUE(layout$circular)) ggchord_label_owner_corridors(plot, layout)
   if (any(vapply(requests, function(r) !is.null(r$collective), logical(1)))) {
     reserved <- ggchord_reserve_collectives(requests, resources, corridors)
@@ -1952,6 +1970,9 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     resources$inner_neighbours <- ggchord_label_inner_neighbours(requests, order)
   }
   resources$outer_seeds <- ggchord_label_outer_seeds(requests, layout, resources)
+  resources$contour_capacity_search <- attr(resources$outer_seeds, "contour_capacity_search") %||% list()
+  layout$contour_capacity_needed <- any(vapply(resources$contour_capacity_search, isTRUE, logical(1)))
+  layout$contour_capacity_adjusted <- isTRUE(attr(resources$outer_seeds, "contour_capacity_adjusted"))
   resources$leaders <- data.frame(x0 = numeric(), y0 = numeric(), x1 = numeric(), y1 = numeric())
   solve <- function(sequence, previous = NULL) {
     fixed <- resources
@@ -2071,6 +2092,8 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
   } else if (isTRUE(layout$circular)) {
     choices <- ggchord_label_compact_outer(choices, requests, layout, resources)
   }
+  if (isTRUE(layout$circular) && !coarse_inner)
+    choices <- ggchord_label_recover_blocked_exterior(choices, requests, layout, resources)
   # Reflow can remove an authorised overlap. Report the final pair, not
   # either request's superseded position or its earlier conflict list.
   conflicts <- ggchord_label_choice_conflicts(choices, requests)
