@@ -406,7 +406,7 @@ ggchord_diagnose_built <- function(result, canvas_mm, text_cache = NULL) {
         add("warning", "grid_label_hidden",
           paste0("Grid label '", grid_diag$label[h], "' hidden due to overlap"),
           path, grid_diag$layer_id[h], "text",
-          "Use label_repel() or adjust label offset/canvas size")
+          "Use label_layout_repel() or adjust label offset/canvas size")
       }
       hidden_ov <- which(grid_diag$status == "hidden_overflow")
       for (h in hidden_ov) {

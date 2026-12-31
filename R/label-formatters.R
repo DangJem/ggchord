@@ -1,10 +1,16 @@
-#' Format genomic base-pair positions and scale lengths
+#' Format numeric positions and lengths with units
 #'
 #' Returns a labelling function compatible with [scale_seq_continuous()],
 #' [annotation_seq_scalebar()], and standard ggplot2 continuous axes.
 #'
-#' @param unit Unit policy: `"auto"` chooses `"bp"`, `"kb"`, `"Mb"`, or `"Gb"`
-#'   per value magnitude, or force a fixed unit (`"bp"`, `"kb"`, `"Mb"`, `"Gb"`).
+#' @param unit Either a single base unit string (for example `"cM"`, `"aa"`,
+#'   `"bp"`, `"m"`, or `""`) or a named positive numeric vector defining a
+#'   custom unit ladder in source units (for example
+#'   `c(bp = 1, kb = 1e3, Mb = 1e6, Gb = 1e9)` or `c(Mb = 1e6)`).
+#' @param prefix SI magnitude prefix policy when `unit` is a single character
+#'   string: `"none"` (default, no scaling), `"auto"` (automatic `""`, `"k"`,
+#'   `"M"`, `"G"`, `"T"` scaling), or a fixed SI prefix (`"k"`, `"M"`, `"G"`,
+#'   `"T"`).
 #' @param accuracy Optional rounding increment in the displayed unit (for
 #'   example `0.1` or `1`). When `NULL`, trailing fractional zeros are trimmed.
 #' @param big.mark Thousands separator passed to [format()].
@@ -13,66 +19,123 @@
 #'   labels.
 #' @export
 #' @examples
-#' fmt <- label_bp()
-#' fmt(c(0, 500, 1000, 250000, 1.5e6, 2e9))
+#' # Fixed unit without scaling
+#' label_unit("cM")(c(0, 12.5, 120))
+#' label_unit("aa")(c(1, 350, 3418))
 #'
-#' fmt_kb <- label_bp(unit = "kb", accuracy = 0.1)
-#' fmt_kb(c(0, 1250, 50000))
-label_bp <- function(unit = c("auto", "bp", "kb", "Mb", "Gb"), accuracy = NULL,
-                     big.mark = ",", space = " ") {
+#' # Automatic SI prefixes on any base unit
+#' label_unit("bp", prefix = "auto")(c(0, 500, 1000, 1.5e6, 2e9))
+#'
+#' # Custom unit ladder (e.g. genomics bp/kb/Mb/Gb shorthand or time)
+#' fmt_bp <- label_unit(c(bp = 1, kb = 1e3, Mb = 1e6, Gb = 1e9))
+#' fmt_bp(c(0, 500, 1000, 250000, 1.5e6, 2e9))
+#'
+#' # Single fixed scaled unit with explicit rounding accuracy
+#' label_unit(c(kb = 1e3), accuracy = 0.1)(c(0, 1250, 50000))
+label_unit <- function(unit = "", prefix = c("none", "auto", "k", "M", "G", "T"),
+                       accuracy = NULL, big.mark = ",", space = " ") {
   ggchord_check_argument_names(sys.call(), sys.function())
-  unit <- ggchord_match_arg(unit)
+  prefix_supplied <- !missing(prefix)
+  prefix <- ggchord_match_arg(prefix)
   if (!is.null(accuracy) && (!is.numeric(accuracy) || length(accuracy) != 1L ||
       !is.finite(accuracy) || accuracy <= 0)) {
-    ggchord_stop("label_bp(): accuracy must be NULL or a positive finite scalar")
+    ggchord_stop("label_unit(): accuracy must be NULL or a positive finite scalar")
   }
   if (!is.character(big.mark) || length(big.mark) != 1L || is.na(big.mark)) {
-    ggchord_stop("label_bp(): big.mark must be a single character string")
+    ggchord_stop("label_unit(): big.mark must be a single character string")
   }
   if (!is.character(space) || length(space) != 1L || is.na(space)) {
-    ggchord_stop("label_bp(): space must be a single character string")
+    ggchord_stop("label_unit(): space must be a single character string")
   }
-  divisors <- c(bp = 1, kb = 1e3, Mb = 1e6, Gb = 1e9)
+
+  si_divisors <- c("1" = 1, k = 1e3, M = 1e6, G = 1e9, T = 1e12)
+  names(si_divisors)[1L] <- ""
+
+  if (is.character(unit)) {
+    if (length(unit) != 1L || is.na(unit)) {
+      ggchord_stop("label_unit(): character unit must be a single non-missing string")
+    }
+    if (identical(prefix, "none")) {
+      divisors <- 1
+      suffixes <- unit
+      multi_tier <- FALSE
+    } else if (identical(prefix, "auto")) {
+      divisors <- unname(si_divisors)
+      suffixes <- paste0(names(si_divisors), unit)
+      multi_tier <- TRUE
+    } else {
+      divisors <- unname(si_divisors[[prefix]])
+      suffixes <- paste0(prefix, unit)
+      multi_tier <- FALSE
+    }
+  } else if (is.numeric(unit)) {
+    if (prefix_supplied && !identical(prefix, "none")) {
+      ggchord_stop("label_unit(): prefix applies only when unit is a single character string")
+    }
+    nms <- names(unit)
+    if (!length(unit) || is.null(nms) || anyNA(nms) || any(!nzchar(nms)) || anyDuplicated(nms) ||
+        any(!is.finite(unit)) || any(unit <= 0) || anyDuplicated(as.numeric(unit))) {
+      ggchord_stop("label_unit(): numeric unit must be a named vector of distinct positive finite divisors")
+    }
+    ord <- order(as.numeric(unit))
+    divisors <- unname(as.numeric(unit[ord]))
+    suffixes <- nms[ord]
+    multi_tier <- length(divisors) > 1L
+  } else {
+    ggchord_stop("label_unit(): unit must be a single character string or a named positive numeric vector")
+  }
+
+  K <- length(divisors)
   function(x) {
     if (!length(x)) return(character(0))
-    if (!is.numeric(x)) ggchord_stop("label_bp(): breaks must be numeric")
+    if (!is.numeric(x)) ggchord_stop("label_unit(): breaks must be numeric")
     out <- rep(NA_character_, length(x))
     ok <- is.finite(x)
     if (!any(ok)) return(out)
-    vals <- x[ok]
-    mag <- if (is.null(accuracy)) abs(round(vals, 6)) else abs(vals)
-    chosen <- if (identical(unit, "auto")) {
-      ifelse(mag >= 1e9, "Gb",
-        ifelse(mag >= 1e6, "Mb",
-          ifelse(mag >= 1e3, "kb", "bp")))
+    vals <- as.numeric(x[ok])
+    if (multi_tier) {
+      mag <- if (is.null(accuracy)) abs(round(vals, 6)) else abs(vals)
+      idx <- pmax(1L, findInterval(mag, divisors))
     } else {
-      rep(unit, length(vals))
+      idx <- rep.int(1L, length(vals))
     }
-    scaled <- vals / unname(divisors[chosen])
+    scaled <- vals / divisors[idx]
     if (!is.null(accuracy)) {
       scaled <- round(scaled / accuracy) * accuracy
-      if (identical(unit, "auto")) {
-        ladder <- c("bp", "kb", "Mb", "Gb")
-        step_up <- abs(scaled) >= 1000 & chosen != "Gb"
-        while (any(step_up)) {
-          nxt <- ladder[match(chosen[step_up], ladder) + 1L]
-          chosen[step_up] <- nxt
-          scaled[step_up] <- round((vals[step_up] / unname(divisors[nxt])) / accuracy) * accuracy
-          step_up <- abs(scaled) >= 1000 & chosen != "Gb"
+      if (multi_tier && K > 1L) {
+        repeat {
+          step_up <- idx < K & (abs(scaled) * divisors[idx] >= divisors[pmin(K, idx + 1L)] * (1 - 1e-12))
+          if (!any(step_up)) break
+          idx[step_up] <- idx[step_up] + 1L
+          scaled[step_up] <- round((vals[step_up] / divisors[idx[step_up]]) / accuracy) * accuracy
         }
       }
+      scaled[scaled == 0] <- 0
       digits <- max(0L, ceiling(-log10(accuracy) - 1e-12))
       num_str <- formatC(scaled, format = "f", digits = digits, big.mark = big.mark)
     } else {
+      scaled <- round(scaled, 6)
+      if (multi_tier && K > 1L) {
+        repeat {
+          step_up <- idx < K & (abs(scaled) * divisors[idx] >= divisors[pmin(K, idx + 1L)] * (1 - 1e-12))
+          if (!any(step_up)) break
+          idx[step_up] <- idx[step_up] + 1L
+          scaled[step_up] <- round(vals[step_up] / divisors[idx[step_up]], 6)
+        }
+      }
+      scaled[scaled == 0] <- 0
       num_str <- vapply(scaled, function(v) {
-        s <- format(round(v, 6), big.mark = big.mark, scientific = FALSE, trim = TRUE)
+        s <- format(v, big.mark = big.mark, scientific = FALSE, trim = TRUE)
         if (grepl("\\.", s)) s <- sub("\\.?0+$", "", s)
         s
       }, character(1))
     }
-    formatted <- paste0(num_str, space, chosen)
-    if (identical(unit, "auto")) {
-      formatted[vals == 0] <- "0"
+    chosen <- suffixes[idx]
+    has_suf <- nzchar(chosen)
+    formatted <- ifelse(has_suf, paste0(num_str, space, chosen), num_str)
+    if (multi_tier) {
+      formatted[vals == 0] <- if (is.null(accuracy)) "0" else
+        formatC(0, format = "f", digits = digits, big.mark = big.mark)
     }
     out[ok] <- formatted
     out

@@ -101,7 +101,7 @@ site_comparison <- ggchord(
     data = position_sites, id = "position_marks", size = 3, colour = "#24474A"
   ) +
   geom_site_label(aes(label = label), layer = "position_marks",
-    label_layout = label_fixed(orientation = "horizontal", offset = 13),
+    label_layout = label_layout_fixed(orientation = "horizontal", offset = 13),
     leader = "none", size = 3.2) +
   scale_shape_manual(name = "Site shape", values = stats::setNames(site_kinds, site_kinds),
     breaks = site_kinds, guide = guide_legend(nrow = 1)) +

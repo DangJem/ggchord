@@ -37,7 +37,7 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
 #' @param instance Optional display instance for the scale bar.
 #' @param location Placement of the scale bar in the panel.
 #' @param label Optional character label or labelling function (such as
-#'   [label_bp()]) for the scale bar. When `NULL`, formats the scale length as
+#'   [label_unit()]) for the scale bar. When `NULL`, formats the scale length as
 #'   a plain number.
 #' @param height Scale-bar height in millimetres.
 #' @param text_size Scale-bar text size in ggplot2 text units.
@@ -55,7 +55,10 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
 #' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   coord_collinear() +
-#'   annotation_seq_scalebar(length = 100, sequence = "A", label = label_bp())
+#'   annotation_seq_scalebar(
+#'     length = 100, sequence = "A",
+#'     label = label_unit(c(bp = 1, kb = 1e3, Mb = 1e6, Gb = 1e9))
+#'   )
 annotation_seq_scalebar <- function(length, sequence = NULL, instance = NULL,
     location = "bottomleft", label = NULL, height = 1, text_size = 3,
     colour = "black", id = auto_id()) {

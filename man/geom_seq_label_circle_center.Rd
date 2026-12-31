@@ -11,7 +11,7 @@ geom_seq_label_circle_center(
   ...,
   layer = auto_layer(),
   pair_member = NULL,
-  label_layout = label_fixed(orientation = "horizontal", offset = 0),
+  label_layout = label_layout_fixed(orientation = "horizontal", offset = 0),
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = TRUE,

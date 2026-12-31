@@ -21,7 +21,7 @@ test_that("fixed and repelled labels retain representative annotations", {
   p <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") + coord_collinear()
   for (layer in list(geom_gene_label(aes(label), layer = "genes"),
-                     geom_gene_label(aes(label), layer = "genes", label_layout = label_repel()))) {
+                     geom_gene_label(aes(label), layer = "genes", label_layout = label_layout_repel()))) {
     built <- ggplot2::ggplot_build(p + layer)
     labels <- unlist(lapply(built$data, function(layer) as.character(layer$label)))
     expect_true(all(genes$label %in% labels))
@@ -56,7 +56,7 @@ test_that("empty primer results compose with circular layers", {
   p <- ggchord(data.frame(seq_id = "A", length = 20), aes(seq_id = seq_id, length = length)) +
     geom_seq() +
     geom_primer(aes(seq_id, start, end, strand), data = hits) +
-    geom_primer_label(aes(label), data = hits, label_layout = label_repel()) +
+    geom_primer_label(aes(label), data = hits, label_layout = label_layout_repel()) +
     coord_circular()
   out <- export_ggchord_layout(p, stages = "source")
   expect_true(all(out$stage_status$status == "available"))

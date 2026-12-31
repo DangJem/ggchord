@@ -31,7 +31,7 @@
 #'     data = genes, id = "genes"
 #'   ) +
 #'   geom_feature_label(aes(label = label), layer = "genes",
-#'     label_layout = label_repel(region = "outside")) +
+#'     label_layout = label_layout_repel(region = "outside")) +
 #'   coord_circular(fit = "labels")
 #' p + layout_annotations(preset = "circular_inside")
 #' p + layout_annotations(preset = "circular_inside", outside_layout = "perimeter")

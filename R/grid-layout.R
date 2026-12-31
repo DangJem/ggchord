@@ -378,7 +378,7 @@ ggchord_grid_spacing <- function(plot) {
           targets <- ggchord_grid_target_rows(plot$ggchord_alignment,
             source$seq_id, source[["row_id"]] %||% source[["instance_id"]], "Grid label")
           resolved <- ggchord_label_row_settings(
-            if (inherits(policy, "waiver")) label_fixed(offset = 3) else policy,
+            if (inherits(policy, "waiver")) label_layout_fixed(offset = 3) else policy,
             prepared$kind, source, plot, list(seqs = unique(as.character(plot$ggchord_alignment$seq_id))))
           actual_side <- rep_len(resolved$side %||% policy$side %||% "positive", nrow(source))
           actual_offset <- abs(rep_len(resolved$offset %||% policy$offset %||% 3, nrow(source)))
@@ -933,7 +933,7 @@ ggchord_grid_label <- function(layer, plot, frame, metric, label_state = NULL) {
   kind <- params$label_kind %||% "feature"
   layout <- params$label_layout
   automatic <- is_waiver(layout)
-  if (automatic) layout <- label_fixed(orientation = "horizontal", offset = 3)
+  if (automatic) layout <- label_layout_fixed(orientation = "horizontal", offset = 3)
   repel <- inherits(layout, "LabelLayoutRepel")
   regions <- if (repel) c(layout$region, layout$fallback) else "fixed"
   if (any(!regions %in% c("on_feature", "adjacent", "fixed")))

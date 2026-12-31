@@ -2,20 +2,20 @@
 # draw geometry together throughout region selection.
 ggchord_resolve_label_policy <- function(declared, scenario, kind, role, region, center) {
   if (!inherits(declared, "waiver")) return(list(layout = declared, origin = "explicit"))
-  if (isTRUE(center)) return(list(layout = label_fixed(
+  if (isTRUE(center)) return(list(layout = label_layout_fixed(
     orientation = "horizontal", offset = 0), origin = "geom"))
-  if (kind == "sequence") return(list(layout = label_fixed(
+  if (kind == "sequence") return(list(layout = label_layout_fixed(
     orientation = "horizontal", offset = 3), origin = "geom"))
   if (scenario == "plasmid") {
     if (kind == "site" || identical(role, "primer"))
-      return(list(layout = label_repel(region = "outside"), origin = "scenario"))
+      return(list(layout = label_layout_repel(region = "outside"), origin = "scenario"))
     if (region %in% c("inside", "outside", "backbone")) {
       fallback <- if (region == "inside") c("inside", "outside") else "outside"
-      return(list(layout = label_repel(region = "on_feature", fallback = fallback),
+      return(list(layout = label_layout_repel(region = "on_feature", fallback = fallback),
         origin = "scenario+anchor_region"))
     }
   }
-  list(layout = label_repel(region = "adjacent"), origin = "geom")
+  list(layout = label_layout_repel(region = "adjacent"), origin = "geom")
 }
 
 ggchord_label_styles <- function(layer, input, plot) {
@@ -81,7 +81,7 @@ ggchord_label_row_settings <- function(policy, kind, source, plot, layout) {
   for (field in intersect(names(defaults), names(policy))) {
     value <- policy[[field]]
     if (!is.list(value) && length(value) == 1L && is.null(names(value))) next
-    # Per-row vectorized override for label_fixed() when length matches source rows
+    # Per-row vectorized override for label_layout_fixed() when length matches source rows
     # without colliding with per-sequence display-order vectors.
     if (is_fixed && !is.list(value) && is.null(names(value)) &&
         length(value) == n_rows && n_rows > 1L &&

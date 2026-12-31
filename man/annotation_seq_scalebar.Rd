@@ -26,7 +26,7 @@ annotation_seq_scalebar(
 \item{location}{Placement of the scale bar in the panel.}
 
 \item{label}{Optional character label or labelling function (such as
-\code{\link[=label_bp]{label_bp()}}) for the scale bar. When \code{NULL}, formats the scale length as
+\code{\link[=label_unit]{label_unit()}}) for the scale bar. When \code{NULL}, formats the scale length as
 a plain number.}
 
 \item{height}{Scale-bar height in millimetres.}
@@ -54,5 +54,8 @@ one_seq <- seqs[1, , drop = FALSE]
 ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   coord_collinear() +
-  annotation_seq_scalebar(length = 100, sequence = "A", label = label_bp())
+  annotation_seq_scalebar(
+    length = 100, sequence = "A",
+    label = label_unit(c(bp = 1, kb = 1e3, Mb = 1e6, Gb = 1e9))
+  )
 }

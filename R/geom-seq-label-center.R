@@ -27,7 +27,7 @@
 #'   coord_circular()
 geom_seq_label_circle_center <- function(mapping = NULL, data = NULL, position = "identity",
     ..., layer = auto_layer(), pair_member = NULL,
-    label_layout = label_fixed(orientation = "horizontal", offset = 0), na.rm = FALSE,
+    label_layout = label_layout_fixed(orientation = "horizontal", offset = 0), na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())

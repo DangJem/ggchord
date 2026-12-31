@@ -17,7 +17,7 @@
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Labels read the registered reference. Use
-#'   `label_fixed(orientation = "tangent")` to align each label with
+#'   `label_layout_fixed(orientation = "tangent")` to align each label with
 #'   its own backbone while keeping the text upright after a rotation or
 #'   direction reversal. Set `angle` for a fixed text angle.
 #' @examples
@@ -30,7 +30,7 @@
 #'   geom_seq() +
 #'   geom_seq_label(
 #'     aes(label = seq_id), anchor = "start",
-#'     label_layout = label_fixed(orientation = "horizontal", offset = 6, offset_along = 4)
+#'     label_layout = label_layout_fixed(orientation = "horizontal", offset = 6, offset_along = 4)
 #'   ) +
 #'   coord_collinear(fit = "labels")
 #'
@@ -38,7 +38,7 @@
 #'   geom_seq_arrow() +
 #'   geom_seq_label(
 #'     aes(label = seq_id),
-#'     label_layout = label_fixed(orientation = "tangent", offset = 4)
+#'     label_layout = label_layout_fixed(orientation = "tangent", offset = 4)
 #'   ) +
 #'   coord_chord(start_angle = 40)
 geom_seq_label <- function(mapping = NULL, data = NULL, position = "identity", ...,

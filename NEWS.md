@@ -13,12 +13,18 @@
   sequences or blocking cross-unit Fusion panels) are removed.
 - **`read_fasta_lengths()`**: replace `seq_unit` with optional `alphabet`
   (`"DNA"`, `"RNA"`, or `"AA"`), returning `domain_type = "cell"`.
-- **Add `label_bp()` formatter and pure-numeric scale-bar defaults**:
-  `label_bp(unit = "auto", accuracy = NULL, big.mark = ",", space = " ")`
-  formats genomic coordinates (`bp`, `kb`, `Mb`, `Gb`) for both
-  `scale_seq_continuous(labels = label_bp())` and
-  `annotation_seq_scalebar(label = label_bp())`. `annotation_seq_scalebar()`
-  and axis defaults now format plain numbers without auto-appending a unit.
+- **Rename label layout constructors and add general `label_unit()` formatter**:
+  - Rename `label_fixed()` and `label_repel()` to `label_layout_fixed()` and
+    `label_layout_repel()` so the `label_layout_*` prefix clearly denotes label
+    placement policies while `label_*` aligns with `scales`-style tick/scale
+    formatters.
+  - Add unit-agnostic `label_unit(unit = "", prefix = c("none", "auto", "k", "M", "G", "T"), accuracy = NULL, big.mark = ",", space = " ")`
+    supporting single base units (`"cM"`, `"aa"`, `"bp"`), automatic/fixed SI
+    prefixes, and arbitrary named unit ladders (such as
+    `c(bp = 1, kb = 1e3, Mb = 1e6, Gb = 1e9)` or `c(s = 1, min = 60, h = 3600)`)
+    for both `scale_seq_continuous(labels = ...)` and
+    `annotation_seq_scalebar(label = ...)`. `annotation_seq_scalebar()` and
+    axis defaults format plain numbers without auto-appending a unit.
 - **Extend `layout_sequences(length_mode = "group")`**: reuses `group_by` so
   sequences within the same group share a proportional scale while distinct
   groups span equal widths. When `length_mode = "proportional"` spans >50x

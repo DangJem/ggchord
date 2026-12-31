@@ -44,30 +44,30 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #'   ) +
 #'   geom_feature_label(
 #'     aes(label = label), layer = "genes",
-#'     label_layout = label_fixed(
+#'     label_layout = label_layout_fixed(
 #'       orientation = "horizontal", side = c("+" = "positive", "-" = "negative"),
 #'       offset = 6
 #'     )
 #'   ) +
 #'   coord_collinear(fit = "labels")
-label_fixed <- function(orientation = "feature", side = "positive", offset = 1,
+label_layout_fixed <- function(orientation = "feature", side = "positive", offset = 1,
     offset_along = 0, overlap = "allow", fit = "none", wrap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  if (!is.null(names(orientation))) ggchord_position_keys(orientation, "label_fixed(orientation)")
+  if (!is.null(names(orientation))) ggchord_position_keys(orientation, "label_layout_fixed(orientation)")
   orient_choices <- c("feature", "tangent", "normal", "horizontal", "vertical")
   if (is.list(orientation)) {
-    if (!length(orientation)) ggchord_stop("label_fixed(orientation): expected at least one value")
+    if (!length(orientation)) ggchord_stop("label_layout_fixed(orientation): expected at least one value")
     orientation <- lapply(orientation, function(v) {
       if (!is.character(v) || !length(v) || anyNA(v) || any(!nzchar(v)))
-        ggchord_stop("label_fixed(orientation): use one or more of ", paste(orient_choices, collapse = ", "))
-      if (!is.null(names(v))) ggchord_position_keys(v, "label_fixed(orientation)")
+        ggchord_stop("label_layout_fixed(orientation): use one or more of ", paste(orient_choices, collapse = ", "))
+      if (!is.null(names(v))) ggchord_position_keys(v, "label_layout_fixed(orientation)")
       setNames(vapply(v, ggchord_match_arg, character(1),
         choices = orient_choices, USE.NAMES = FALSE), names(v))
     })
   } else {
     if (!is.character(orientation) || !length(orientation) || anyNA(orientation) || any(!nzchar(orientation)))
-      ggchord_stop("label_fixed(orientation): use one or more of ", paste(orient_choices, collapse = ", "))
+      ggchord_stop("label_layout_fixed(orientation): use one or more of ", paste(orient_choices, collapse = ", "))
     orientation <- setNames(vapply(orientation, ggchord_match_arg, character(1),
       choices = orient_choices, USE.NAMES = FALSE), names(orientation))
   }
@@ -85,15 +85,15 @@ label_fixed <- function(orientation = "feature", side = "positive", offset = 1,
 }
 
 ggchord_fixed_label_side <- function(side) {
-  if (!is.null(names(side))) ggchord_position_keys(side, "label_fixed(side)")
+  if (!is.null(names(side))) ggchord_position_keys(side, "label_layout_fixed(side)")
   if (is.list(side)) {
-    if (!length(side)) ggchord_stop("label_fixed(side): expected at least one value")
+    if (!length(side)) ggchord_stop("label_layout_fixed(side): expected at least one value")
     return(lapply(side, ggchord_fixed_label_side))
   }
   choices <- c("positive", "negative")
   if (is.null(side)) return(choices[1L])
   if (!is.character(side) || !length(side) || anyNA(side) || any(!nzchar(side)))
-    ggchord_stop("label_fixed(side): use 'positive' or 'negative'")
+    ggchord_stop("label_layout_fixed(side): use 'positive' or 'negative'")
   setNames(vapply(side, ggchord_match_arg, character(1), choices = choices,
     USE.NAMES = FALSE), names(side))
 }
@@ -162,12 +162,12 @@ ggchord_fixed_label_side <- function(side) {
 #'   ) +
 #'   geom_feature_label(
 #'     aes(label = label), layer = "features", outside_size = 3.3,
-#'     label_layout = label_repel(
+#'     label_layout = label_layout_repel(
 #'       region = "outside", arrangement = "columns", padding = 1.5
 #'     )
 #'   ) +
 #'   coord_circular(fit = "labels")
-label_repel <- function(region = "adjacent", fallback = character(), arrangement = "auto",
+label_layout_repel <- function(region = "adjacent", fallback = character(), arrangement = "auto",
     orientation = "auto", side = "both", offset = 1, padding = 1, fit = "none", wrap = NULL,
     max_lines = 2, min_text_size = 1.5, overflow = "report") {
 
@@ -480,7 +480,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #'     data = repeats, id = "features", position = position_lanes(side = "inside")
 #'   ) +
 #'   geom_feature_label(aes(label = label), layer = "features",
-#'     repeats = "collect", label_layout = label_repel(region = "inside")) +
+#'     repeats = "collect", label_layout = label_layout_repel(region = "inside")) +
 #'   coord_circular()
 geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
     ..., location_type = NULL, layer = auto_layer(), pair_member = NULL, anchor = "auto",

@@ -132,6 +132,6 @@ ggchord(
     data = repeats, id = "features", position = position_lanes(side = "inside")
   ) +
   geom_feature_label(aes(label = label), layer = "features",
-    repeats = "collect", label_layout = label_repel(region = "inside")) +
+    repeats = "collect", label_layout = label_layout_repel(region = "inside")) +
   coord_circular()
 }
