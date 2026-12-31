@@ -239,6 +239,11 @@ ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
     if (is.null(seq_groups))
       ggchord_stop("layout_sequences(): length_mode = 'group' requires group_by")
     g <- as.character(seq_groups[seqs])
+    if (anyNA(g)) {
+      base_ids <- sub("^(left|right):", "", seqs)
+      g_base <- as.character(seq_groups[base_ids])
+      g[is.na(g)] <- g_base[is.na(g)]
+    }
     if (anyNA(g)) ggchord_stop("layout_sequences(): length_mode = 'group' requires group_by for all displayed sequences")
     group_max <- setNames(vapply(unique(g), function(gid) max(display_lens[g == gid]), numeric(1)), unique(g))
     setNames(2 / unname(group_max[g]), seqs)

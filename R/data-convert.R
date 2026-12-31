@@ -111,8 +111,11 @@ ggchord_conversion_coordinates <- function(out, columns, caller, continuous = FA
   invisible(out)
 }
 
-ggchord_declare_domain_type <- function(data, domain_type, caller, default = NULL) {
+ggchord_declare_domain_type <- function(data, domain_type, caller, default = NULL,
+                                        paired = FALSE) {
   allowed <- ggchord_valid_domain_types
+  dt_first <- NULL
+  dt_second <- NULL
   if (!is.null(domain_type)) {
     if (!is.character(domain_type) || !length(domain_type) || anyNA(domain_type) ||
         any(!domain_type %in% allowed))
@@ -123,29 +126,42 @@ ggchord_declare_domain_type <- function(data, domain_type, caller, default = NUL
         ggchord_stop(caller, ": per-sequence domain_type must be named by seq_id")
       if (!"seq_id" %in% names(data))
         ggchord_stop(caller, ": named domain_type requires seq_id")
-      unknown <- setdiff(names(domain_type), data$seq_id)
+      known_ids <- if (isTRUE(paired) && "seq_id2" %in% names(data)) {
+        union(as.character(data$seq_id), as.character(data$seq_id2))
+      } else as.character(data$seq_id)
+      unknown <- setdiff(names(domain_type), known_ids)
       if (length(unknown))
         ggchord_stop(caller, ": unknown seq_id in domain_type: ", paste(unknown, collapse = ", "))
-      domain_type <- unname(domain_type[match(data$seq_id, names(domain_type))])
+      dt_first <- unname(domain_type[match(as.character(data$seq_id), names(domain_type))])
+      if (isTRUE(paired) && "seq_id2" %in% names(data)) {
+        dt_second <- unname(domain_type[match(as.character(data$seq_id2), names(domain_type))])
+      }
     } else {
-      domain_type <- rep(domain_type, nrow(data))
+      dt_first <- rep(domain_type, nrow(data))
+      if (isTRUE(paired)) dt_second <- dt_first
     }
   }
-  existing <- data[["domain_type"]]
-  if (!is.null(existing)) {
-    existing <- as.character(existing)
-    ggchord_check_declared_domain(existing, domain_type, caller)
+  apply_col <- function(col_name, supplied) {
+    existing <- data[[col_name]]
+    if (!is.null(existing)) {
+      existing <- as.character(existing)
+      ggchord_check_declared_domain(existing, supplied, caller)
+    }
+    selected <- supplied %||% if (!is.null(default)) rep(default, nrow(data))
+    if (!is.null(selected)) {
+      if (is.null(existing)) existing <- rep(NA_character_, nrow(data))
+      fill <- is.na(existing) & !is.na(selected)
+      existing[fill] <- selected[fill]
+    }
+    if (!is.null(existing) && !is.null(default)) {
+      existing[is.na(existing)] <- default
+    }
+    if (!is.null(existing)) data[[col_name]] <<- existing
   }
-  selected <- domain_type %||% if (!is.null(default)) rep(default, nrow(data))
-  if (!is.null(selected)) {
-    if (is.null(existing)) existing <- rep(NA_character_, nrow(data))
-    fill <- is.na(existing) & !is.na(selected)
-    existing[fill] <- selected[fill]
+  apply_col("domain_type", dt_first)
+  if (isTRUE(paired) && (!is.null(dt_second) || "domain_type2" %in% names(data))) {
+    apply_col("domain_type2", dt_second)
   }
-  if (!is.null(existing) && !is.null(default)) {
-    existing[is.na(existing)] <- default
-  }
-  if (!is.null(existing)) data$domain_type <- existing
   data
 }
 
@@ -685,7 +701,7 @@ as_ggchord_link <- function(x, columns = NULL, kind = "interval", domain_type = 
   ggchord_require_columns(out, required, caller)
   out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
   out$seq_id2 <- ggchord_conversion_ids(out$seq_id2, caller)
-  out <- ggchord_declare_domain_type(out, domain_type, caller)
+  out <- ggchord_declare_domain_type(out, domain_type, caller, paired = TRUE)
   pt1 <- ggchord_is_point_domain(out$domain_type)
   pt2 <- if ("domain_type2" %in% names(out)) ggchord_is_point_domain(out$domain_type2) else pt1
   ep1 <- if (kind == "interval") c("start", "end") else "pos"

@@ -40,8 +40,8 @@ label_bp <- function(unit = c("auto", "bp", "kb", "Mb", "Gb"), accuracy = NULL,
     ok <- is.finite(x)
     if (!any(ok)) return(out)
     vals <- x[ok]
+    mag <- if (is.null(accuracy)) abs(round(vals, 6)) else abs(vals)
     chosen <- if (identical(unit, "auto")) {
-      mag <- abs(vals)
       ifelse(mag >= 1e9, "Gb",
         ifelse(mag >= 1e6, "Mb",
           ifelse(mag >= 1e3, "kb", "bp")))
@@ -51,6 +51,16 @@ label_bp <- function(unit = c("auto", "bp", "kb", "Mb", "Gb"), accuracy = NULL,
     scaled <- vals / unname(divisors[chosen])
     if (!is.null(accuracy)) {
       scaled <- round(scaled / accuracy) * accuracy
+      if (identical(unit, "auto")) {
+        ladder <- c("bp", "kb", "Mb", "Gb")
+        step_up <- abs(scaled) >= 1000 & chosen != "Gb"
+        while (any(step_up)) {
+          nxt <- ladder[match(chosen[step_up], ladder) + 1L]
+          chosen[step_up] <- nxt
+          scaled[step_up] <- round((vals[step_up] / unname(divisors[nxt])) / accuracy) * accuracy
+          step_up <- abs(scaled) >= 1000 & chosen != "Gb"
+        }
+      }
       digits <- max(0L, ceiling(-log10(accuracy) - 1e-12))
       num_str <- formatC(scaled, format = "f", digits = digits, big.mark = big.mark)
     } else {

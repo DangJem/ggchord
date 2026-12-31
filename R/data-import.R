@@ -567,11 +567,15 @@ gff3_percent_decode <- function(x) {
 
 # Internal single-file reader; the public read_fasta_lengths() wrapper
 # resolves `file` / `files` and combines the result.
-read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence = FALSE, allow_gaps = FALSE) {
+read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence = FALSE,
+                                      allow_gaps = FALSE, alphabet = NULL) {
   if (is.character(file) && length(file) == 1 && !file.exists(file)) {
     ggchord_stop("read_fasta_lengths(): file not found: ", file, call. = FALSE)
   }
   ggchord_check_no_nul(file, "read_fasta_lengths()")
+  bad_pattern <- if (!is.null(alphabet)) {
+    paste0("[^", paste0(ggchord_alphabet_letters(alphabet), collapse = ""), "]")
+  } else NULL
   connection <- file(file, open = "rt")
   on.exit(close(connection), add = TRUE)
   chunks <- list()
@@ -594,6 +598,10 @@ read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence =
     symbols <- gsub("[[:space:]]+", "", lines[rows])
     if (!allow_gaps && any(grepl("[-.]", symbols)))
       ggchord_stop("read_fasta_lengths(): use read_aligned_fasta() for gapped input: ", file)
+    if (!is.null(bad_pattern) && length(symbols) && any(grepl(bad_pattern, toupper(symbols)))) {
+      ggchord_stop("read_fasta_lengths(): invalid character(s) for alphabet = '", alphabet,
+        "' in ", file)
+    }
     runs <- split(symbols, factor(index[rows], levels = unique(index[rows])))
     chunks[[length(chunks) + 1L]] <- list(ids = ids, title = substring(lines[header], 2L),
       line = offset + which(header),
@@ -627,8 +635,8 @@ read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence =
 #'
 #' @param file Local FASTA paths.
 #' @param alphabet Optional symbol alphabet (`"DNA"`, `"RNA"`, or `"AA"`).
-#'   When supplied and `keep_sequence = TRUE`, validates sequence characters
-#'   against that alphabet and records it in the returned reference table.
+#'   When supplied, validates sequence characters against that alphabet while
+#'   reading and records it in the returned reference table.
 #' @param header_delim Optional literal identifier separator. The default
 #'   uses the first whitespace-separated token.
 #' @param keep_sequence Include original ungapped characters.
@@ -651,7 +659,8 @@ read_fasta_lengths <- function(file, alphabet = NULL, header_delim = NULL,
 
   paths <- ggchord_resolve_files(file, NULL, "read_fasta_lengths")
   out <- lapply(paths, function(f) {
-    data <- read_fasta_lengths_single(f, header_delim = header_delim, keep_sequence = keep_sequence)
+    data <- read_fasta_lengths_single(f, header_delim = header_delim,
+      keep_sequence = keep_sequence, alphabet = alphabet)
     data$domain_type <- rep("cell", nrow(data))
     if (!is.null(alphabet)) data$alphabet <- rep(alphabet, nrow(data))
     ggchord_add_source_file(data, f, keep_source_file)
@@ -659,15 +668,6 @@ read_fasta_lengths <- function(file, alphabet = NULL, header_delim = NULL,
   res <- ggchord_rbind_fill(out)
   if (anyDuplicated(res$seq_id)) ggchord_stop("read_fasta_lengths(): duplicate reference IDs")
   if (any(res$length < 1)) ggchord_stop("read_fasta_lengths(): empty records are not complete references")
-  if (keep_sequence && !is.null(alphabet)) {
-    allowed <- paste0(ggchord_alphabet_letters(alphabet), collapse = "")
-    bad <- grepl(paste0("[^", allowed, "]"), toupper(res$sequence))
-    if (any(bad)) {
-      i <- which(bad)[1L]
-      ggchord_stop("read_fasta_lengths(): invalid character(s) for alphabet = '", alphabet,
-        "' in sequence '", res$seq_id[i], "'")
-    }
-  }
   out_df <- ggchord_format_import(res, paths, "FASTA", vapply(out, nrow, integer(1)),
     "sequence-lengths")
   ggchord_mark_table(out_df, "reference")

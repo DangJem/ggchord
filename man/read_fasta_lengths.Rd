@@ -16,8 +16,8 @@ read_fasta_lengths(
 \item{file}{Local FASTA paths.}
 
 \item{alphabet}{Optional symbol alphabet (\code{"DNA"}, \code{"RNA"}, or \code{"AA"}).
-When supplied and \code{keep_sequence = TRUE}, validates sequence characters
-against that alphabet and records it in the returned reference table.}
+When supplied, validates sequence characters against that alphabet while
+reading and records it in the returned reference table.}
 
 \item{header_delim}{Optional literal identifier separator. The default
 uses the first whitespace-separated token.}

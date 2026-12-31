@@ -398,7 +398,8 @@ ggchord_sequence_markers <- function(body, arc, id, params, layout) {
   index <- match(id, refs$seq_id)
   if (!is.na(index)) {
     source <- ggchord_focus_source(refs)
-    at <- (at * source$length[index] - source$origin[index] + 1) / refs$length[index]
+    origin_id <- ggchord_domain_origin(id, refs)
+    at <- (at * source$length[index] - source$origin[index] + origin_id) / refs$length[index]
   }
   visible <- which(at >= 0 & at <= 1)
   if (!length(visible)) {

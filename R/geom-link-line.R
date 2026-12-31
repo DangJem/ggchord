@@ -552,6 +552,9 @@ ggchord_link_geometry <- function(data, params, layout, anchor_registry = NULL,
     return(ggchord_collinear_link_geometry(data, params, layout, rows,
       anchor_registry = anchor_registry, anchor_inputs = anchor_inputs))
   }
+  if (isTRUE(params$route$explicit_side)) {
+    ggchord_stop("geom_link_line(): side and arc_scale apply to same-row arcs in coord_collinear() (and side in coord_grid(route = 'arc'))")
+  }
   offsets <- ggchord_connection_offsets(params, layout$seqs, layout$display_instances,
     layout$complete_display_instances, layout$complete_reference_ids)
   endpoints <- function(ids, positions, end) {
