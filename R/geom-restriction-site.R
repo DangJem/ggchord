@@ -488,8 +488,8 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   visual <- layer$ggchord_input_mapping
   ids <- as.character(input$seq_id)
   lens <- unname(layout$sequence_reference$lens[ids])
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
-  residue <- input$.site_edge %||% ggchord_residue_center(input$pos, continuous = is_cont)
+  is_pt <- ggchord_cell_width(ids, layout) == 0
+  residue <- input$.site_edge %||% ggchord_residue_center(input$pos, continuous = is_pt)
   if (anyNA(lens) || length(residue) != nrow(input) ||
       any(!is.na(residue) & (!is.finite(residue) | residue < 0 | residue > lens)))
     ggchord_stop("geom_site(): invalid point on the source reference")
@@ -545,8 +545,8 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     ggchord_stop("geom_site(): fill applies to point, diamond, block and lollipop symbols")
   if (p$explicit_cut && (!at_cut || any(!shape %in% c("tick", "cut"))))
     ggchord_stop("geom_site(): unknown_cut requires a cut location with shape 'tick' or 'cut'")
-  if ((at_cut || any(shape == "cut")) && identical(layout$seq_unit, "aa"))
-    ggchord_stop("geom_site(): cleavage boundaries require bp coordinates")
+  if ((at_cut || any(shape == "cut")) && !isTRUE(p$event) && any(is_pt))
+    ggchord_stop("geom_site(): interbase cleavage boundaries require domain_type = 'cell'")
   boundary <- lapply(c("cut_top", "cut_bottom"), function(column) {
     if (isTRUE(p$event)) return(rep(NA_real_, nrow(input)))
     values <- input[[column]] %||% rep(NA_real_, nrow(input))

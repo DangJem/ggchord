@@ -167,7 +167,8 @@ ggchord_body_parts <- function(unit, ref, collision, offset, padding, metric) {
   n <- nrow(data)
   len <- ref$length
   period <- ref$periodic
-  is_cont <- ggchord_is_continuous_unit(ref$layout$seq_unit %||% ref$layout$sequence_reference$seq_unit)
+  sid <- ref$id %||% ref$seq_id %||% if (n > 0L) as.character(data$seq_id[1L]) else character()
+  is_cont <- if (length(sid) == 1L && !is.na(sid)) ggchord_cell_width(sid, ref$layout) == 0 else FALSE
   origin <- if (is_cont) 0 else 1
   runs <- lapply(seq_len(n), function(i) {
     parts <- data$.feature_runs[[i]]
@@ -299,7 +300,7 @@ ggchord_body_display_runs <- function(unit, ref) {
   rows <- ggchord_expand_feature_render_runs(unit$data,
     lengths = if (isTRUE(layout$collinear)) NULL else layout$sequence_reference$lens,
     circular = isTRUE(layout$circular),
-    continuous = ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit))
+    domain_type = layout$domain_type)
   unit$contour_cache$render_runs <- rows
   rows
 }
@@ -335,7 +336,7 @@ ggchord_body_native_contours <- function(unit, center, ref, cache_trial = TRUE) 
   curve <- sequence$refs[[id]]
   circular <- isTRUE(layout$circular)
   continuous <- circular && ggchord_closed_reference(curve)
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% sequence$seq_unit)
+  is_cont <- ggchord_cell_width(id, layout) == 0
   if (!is.null(curve)) curve$periodic <- continuous
   rows <- ggchord_body_display_runs(unit, ref)
   stroke <- max(unit$data$.position_outline_mm %||% 0)
@@ -983,7 +984,7 @@ ggchord_body_label_demands <- function(plot, inputs, frame, policy) {
     if (anchor == "auto") anchor <- if (identical(p$anchor_role, "primer")) "head" else "middle"
     positions <- ggchord_feature_label_position(chosen, lens, anchor,
       chosen$.feature_biological_strand %||% chosen$strand,
-      continuous = ggchord_is_continuous_unit(frame$seq_unit %||% frame$sequence_reference$seq_unit))
+      continuous = ggchord_cell_width(chosen$seq_id, frame) == 0)
     candidates <- c(layout$region, layout$fallback)
     earlier <- head(candidates, match("inside", candidates) - 1L)
     data.frame(owner = owner, row = rows[keep], pos = positions$along,
@@ -1778,12 +1779,12 @@ ggchord_body_position_records <- function(plan, layout) {
   sids <- vapply(units, `[[`, character(1L), "sid")
   centers <- vapply(units, `[[`, numeric(1L), "center")
   anchors <- numeric(n)
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
   for (i in seq_len(n)) {
     unit <- units[[i]]
     coords <- unit$data
     anchors[i] <- ggchord_feature_label_position(coords[1L, , drop = FALSE],
-      unname(lens_map[sids[i]]), "middle", coords$strand[1L], continuous = is_cont)$along
+      unname(lens_map[sids[i]]), "middle", coords$strand[1L],
+      continuous = ggchord_cell_width(sids[i], layout) == 0)$along
   }
   # Batch backbone frame queries per display instance/reference within this
   # layout snapshot rather than querying once per placement unit.

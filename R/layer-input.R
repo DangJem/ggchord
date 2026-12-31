@@ -298,9 +298,8 @@ ggchord_check_reference_ids <- function(data, fields, ids, caller) {
 
 ggchord_validate_layer_link <- function(data, type, reference, caller, allow_missing = FALSE) {
   if (is.null(reference) || !type %in% c("link", "ribbon")) return(invisible(NULL))
-  ref_unit <- ggchord_sequence_unit(reference)
-  is_cont <- ggchord_is_continuous_unit(ref_unit)
-  ggchord_check_interval_unit(data, ref_unit, caller)
+  domain_map <- ggchord_domain_types(reference)
+  ggchord_check_interval_domain(data, domain_map, caller)
   if (type == "ribbon") for (side in c("q", "s")) {
     a <- ggchord_endpoint_field(side, "start")
     b <- ggchord_endpoint_field(side, "end")
@@ -315,18 +314,19 @@ ggchord_validate_layer_link <- function(data, type, reference, caller, allow_mis
     at <- match(data[[id]], reference$seq_id)
     if (anyNA(at)) ggchord_stop(caller, ": unknown reference in ", id)
     limit <- reference$length[at]
+    is_pt <- ggchord_cell_width(data[[id]], reference) == 0
     for (field in fields) {
       value <- data[[field]]
       if (allow_missing && is.logical(value) && all(is.na(value))) next
       if (!is.numeric(value)) ggchord_stop(caller, ": ", field, " must be numeric")
-      invalid <- if (is_cont) {
-        !is.finite(value) | value < 0 | value > limit
-      } else {
+      invalid <- ifelse(
+        is_pt,
+        !is.finite(value) | value < 0 | value > limit,
         !is.finite(value) | value != trunc(value) | value < 1 | value > limit
-      }
+      )
       if (allow_missing) invalid[is.na(value) & !is.nan(value)] <- FALSE
       if (any(invalid)) ggchord_stop(caller, ": ", field,
-        if (is_cont) " must be a finite number within its reference" else
+        if (any(is_pt[invalid])) " must be a finite number within its reference" else
           " must be an integer within its reference", ggchord_input_rows(invalid))
     }
   }
@@ -635,7 +635,7 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     unused <- setdiff(c("strand", "strand2", "direction",
       "cut_top", "cut_bottom", "cut_status", "location_kind", "ring_id", "ring_id2"), names(mapping))
     if (!inherits(input, "ggchord_table")) {
-      unused <- c(unused, setdiff(c("seq_unit", "seq_unit2", "alignment_id"), names(mapping)))
+      unused <- c(unused, setdiff(c("domain_type", "domain_type2", "alignment_id"), names(mapping)))
     }
     data[intersect(unused, names(data))] <- NULL
   }
@@ -674,12 +674,12 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   }
   val_ref <- lyr$ggchord_params$reference
   if (is.null(val_ref)) {
-    val_ref <- if (is.data.frame(fallback) && "seq_unit" %in% names(fallback)) fallback else
+    val_ref <- if (is.data.frame(fallback) && "domain_type" %in% names(fallback)) fallback else
       if (is.list(fallback) && is.data.frame(fallback$seq_data)) fallback$seq_data else NULL
   }
   if (strict_point) {
-    if (is.null(val_ref) && !is.null(lyr$ggchord_params$resolved_seq_unit))
-      attr(data, "ggchord_resolved_seq_unit") <- lyr$ggchord_params$resolved_seq_unit
+    if (is.null(val_ref) && !is.null(lyr$ggchord_params$resolved_domain_type))
+      attr(data, "ggchord_resolved_domain_type") <- lyr$ggchord_params$resolved_domain_type
     data <- ggchord_validate_layer_point(data, location,
       val_ref, ggchord_layer_input_context(lyr))
   }
@@ -759,10 +759,10 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   }
   if (!is.null(transform)) {
     ref_tbl <- lyr$ggchord_params$reference
-    if (is.data.frame(ref_tbl) && "seq_unit" %in% names(ref_tbl)) {
-      attr(data, "ggchord_continuous_domain") <- ggchord_is_continuous_unit(
-        ggchord_sequence_unit(ref_tbl, ggchord_layer_input_context(lyr))
-      )
+    if (is.data.frame(ref_tbl) && "seq_id" %in% names(ref_tbl)) {
+      dom_map <- ggchord_domain_types(ref_tbl, ggchord_layer_input_context(lyr))
+      attr(data, "ggchord_domain_map") <- dom_map
+      attr(data, "ggchord_continuous_domain") <- length(dom_map) > 0L && all(ggchord_is_point_domain(dom_map))
     }
     data <- transform(data)
     if (capture_visual) {
@@ -855,7 +855,7 @@ ggchord_core_input_columns <- c(
   "identity_pct", "alignment_length", "n_members", "sum_weight", "is_summary",
   "density", "density_raw", "bin_weight", "bin_area", "q_bin", "s_bin",
   "normalization", "density_unit",
-  "seq_unit", "seq_unit2", "topology", "value", "y", "group", "PANEL",
+  "domain_type", "domain_type2", "topology", "value", "y", "group", "PANEL",
   "track_id", "type", "location_kind", "row_id", "row_id2", "column",
   ".pair_source_row", ".ggchord_relative_direction", ".ggchord_source_row",
   "qspan", "sspan"
@@ -894,7 +894,7 @@ ggchord_attach_input_columns <- function(geometry, input, keep_cols = NULL) {
     "zlinetype", "outline_col", "linetype_val", "seq_colour",
     "ribbon_fill", "ribbon_alpha", "ribbon_colour",
     "ribbon_linetype", "gene_fill", "feature_fill", "feature_shape",
-    "scale_length", "bp_length", "seq_unit", ".ggchord_adjacent",
+    "scale_length", "bp_length", "domain_type", ".ggchord_adjacent",
     "feature_label_colour", "feature_label_orientation", "region_fill", ".component",
     ".shape_spec", ".shape_part", ".shape_paint", ".block_size", "cut_side",
     ".perimeter_callout", ".label_over_feature", ".arc_units", ".leader_crosses_backbone",

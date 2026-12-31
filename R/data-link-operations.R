@@ -136,7 +136,7 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
         length[!exact], bins[[side]])
     }
     index <- pmin(bins[[side]], cell + 1)
-    list(index = index, span = bin_span, unit = sequences$seq_unit[source])
+    list(index = index, span = bin_span, domain_type = (sequences$domain_type %||% rep("cell", nrow(sequences)))[source])
   }
   q <- axis_bins("q")
   s <- axis_bins("s")
@@ -252,7 +252,7 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
   bounds <- list(start = min, end = max, start2 = min, end2 = max)
   coordinates <- names(bounds)
   geometry <- c("seq_id", "seq_id2", coordinates, "strand", "strand2", "direction",
-    "relative_strand", "orientation_known", "seq_unit")
+    "relative_strand", "orientation_known", "domain_type", "domain_type2")
   original <- setdiff(names(data), c(geometry, "source_members", "source_member_locations",
     "n_members", "sum_weight", "is_summary"))
   for (column in original) {
@@ -667,6 +667,12 @@ merge_ggchord_links <- function(data, max_gap = 0, max_identity_diff_pct = NULL,
   if (identity_summary == "weighted_mean" && any(links$alignment_length <= 0))
     ggchord_stop(caller, ": source alignment lengths must be positive")
   direction <- ggchord_link_orientation(links, caller)
+  w_q <- if ("domain_type" %in% names(links)) {
+    ifelse(ggchord_is_point_domain(links$domain_type), 0, 1)
+  } else rep(1, nrow(links))
+  w_s <- if ("domain_type2" %in% names(links)) {
+    ifelse(ggchord_is_point_domain(links$domain_type2), 0, 1)
+  } else w_q
   groups <- split(seq_len(nrow(links)), ggchord_link_pair_group(links, direction, grouping))
   compatible <- lapply(groups, function(rows) {
     if (length(rows) == 1L || direction[rows[1L]] == "unknown") return(as.list(rows))
@@ -678,9 +684,11 @@ merge_ggchord_links <- function(data, max_gap = 0, max_identity_diff_pct = NULL,
     ordered <- order(qlo, slo, qhi, shi)
     last <- ordered[-length(ordered)]
     current <- ordered[-1L]
+    wq_cur <- w_q[rows[current]]
+    ws_cur <- w_s[rows[current]]
     progresses <- slo[current] >= slo[last] & shi[current] >= shi[last] & qhi[current] >= qhi[last]
-    gaps_ok <- qlo[current] <= qhi[last] + max_gap[["q"]] + 1 &
-      slo[current] <= shi[last] + max_gap[["s"]] + 1
+    gaps_ok <- qlo[current] <= qhi[last] + max_gap[["q"]] + wq_cur &
+      slo[current] <= shi[last] + max_gap[["s"]] + ws_cur
     starts <- c(TRUE, !(progresses & gaps_ok))
     rows <- rows[ordered]
     # Coordinates compare adjacent records. Identity spans the entire active run.
@@ -702,7 +710,13 @@ merge_ggchord_links <- function(data, max_gap = 0, max_identity_diff_pct = NULL,
   compatible <- compatible[order(vapply(compatible, min, integer(1)))]
   out <- ggchord_summarize_link_groups(links, compatible, extra_columns = extra_columns,
     identity_summary = identity_summary, input = data)
-  out$qspan <- out$end - out$start + 1
-  out$sspan <- out$end2 - out$start2 + 1
+  wq_out <- if ("domain_type" %in% names(out)) {
+    ifelse(ggchord_is_point_domain(out$domain_type), 0, 1)
+  } else rep(1, nrow(out))
+  ws_out <- if ("domain_type2" %in% names(out)) {
+    ifelse(ggchord_is_point_domain(out$domain_type2), 0, 1)
+  } else wq_out
+  out$qspan <- out$end - out$start + wq_out
+  out$sspan <- out$end2 - out$start2 + ws_out
   ggchord_mark_table(out, "interval_link")
 }

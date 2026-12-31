@@ -170,15 +170,15 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
     if (count == 2L && qi != si) step <- if (qi < si) 1 else -1
     delta <- step * (if (isTRUE(layout$radial_clockwise)) -1 else 1) * 2 * pi / count
     normal_q <- sign(delta); normal_s <- -sign(delta)
-    front <- function(id, start, end, sign, end_role) {
-      is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
-      min_pos <- if (is_cont) 0 else 1
+    front <- function(id, start, end, sign, end_role, flip = FALSE) {
+      is_pt <- ggchord_cell_width(id, ref) == 0
+      min_pos <- if (is_pt) 0 else 1
       if (!is.numeric(start) || !is.numeric(end) || any(!is.finite(c(start, end))) ||
           any(c(start, end) < min_pos | c(start, end) > ref$lens[id]))
         ggchord_stop("coord_spokes(): endpoints must be finite and within sequence length")
       type <- if (end_role == "query") route$location_type else route$location_type2
-      bounds <- if (is_rib) ggchord_interval_front(start, end, type %||% c("start", "end"), continuous = is_cont) else
-        ggchord_cell_edge(c(start, end), type %||% "center", continuous = is_cont)
+      bounds <- if (is_rib) ggchord_interval_front(start, end, type %||% c("start", "end"), continuous = is_pt, flip = isTRUE(flip)) else
+        ggchord_cell_edge(c(start, end), type %||% "center", continuous = is_pt)
       endpoint_gap <- ggchord_endpoint_gap(ribbon_gap_mm, id, i)
       base <- if (is.null(configured))
         ggchord_ribbon_base_gap(layout$ribbon_clearance, id, sign, normal_mm,
@@ -205,8 +205,10 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       ggchord_radial_points(xy[, 1L], xy[, 2L], id, frames)
     }
     if (is_rib) {
-      qxy <- front(q, input$start[i], input$end[i], normal_q, "query")
-      sxy <- front(s, input$start2[i], input$end2[i], normal_s, "subject")
+      qxy <- front(q, input$start[i], input$end[i], normal_q, "query",
+        flip = !is.null(input$.ggchord_q_flip) && isTRUE(input$.ggchord_q_flip[i]))
+      sxy <- front(s, input$start2[i], input$end2[i], normal_s, "subject",
+        flip = !is.null(input$.ggchord_s_flip) && isTRUE(input$.ggchord_s_flip[i]))
     } else {
       qxy <- front(q, input$pos[i], input$pos[i], normal_q, "query")
       sxy <- front(s, input$pos2[i], input$pos2[i], normal_s, "subject")

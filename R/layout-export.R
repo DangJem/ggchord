@@ -993,6 +993,6 @@ ggchord_sequence_display <- function(layout) {
       tab$xmax - tab$xmin
   data.frame(seq_id = ids, source_length = length, display_length = unname(span),
     display_scale_factor = unname(span / length), length_mode = layout$length_mode %||% "proportional",
-    seq_unit = layout$seq_unit %||% "bp",
+    domain_type = vapply(ids, function(id) if (ggchord_cell_width(id, layout) == 0) "point" else "cell", character(1), USE.NAMES = FALSE),
     display_unit = if (isTRUE(layout$collinear)) "layout" else "radian")
 }

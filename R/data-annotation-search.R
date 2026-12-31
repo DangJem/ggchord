@@ -5,8 +5,8 @@ ggchord_search_annotation_table <- function(data, location) {
     c("seq_id", "start", "end", "strand", "label", "type", "feature_id")
   }
   data$location_kind <- rep(location, nrow(data))
-  data$seq_unit <- rep("bp", nrow(data))
-  visible <- intersect(c(core, "location_kind", "seq_unit", "segments"), names(data))
+  data$domain_type <- rep("cell", nrow(data))
+  visible <- intersect(c(core, "location_kind", "domain_type", "segments"), names(data))
   data <- data[c(visible, setdiff(names(data), visible))]
   # Retain the schema even after subsetting a result to zero rows.
   attr(data, "ggchord_annotation_location") <- location

@@ -160,7 +160,7 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   empty <- data.frame(input_row = integer(), source_seq_id = character(),
     source_position = numeric(), seq_id = character(), pos = numeric(),
     x = numeric(), y = numeric(), instance_id = character(), PANEL = integer(),
-    seq_unit = character(), status = character(), reason = character(),
+    domain_type = character(), status = character(), reason = character(),
     panel_path = I(list()), facet_key = I(list()))
   if (dotplot) empty$axis <- character()
   # Character references contain a row per displayed cell. Resolve all
@@ -290,7 +290,7 @@ ggchord_query_clone <- function(plot) {
 ggchord_query_character_reference <- function(data) data.frame(
   seq_id = as.character(data$seq_id), instance_id = data$display_row,
   source_seq_id = data$seq_id, source_position = data$pos,
-  pos = data$column, seq_unit = data$seq_unit, is_gap = data$is_gap)
+  pos = data$column, domain_type = data$domain_type %||% rep("cell", nrow(data)), is_gap = data$is_gap)
 
 ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   if (!is.null(measured_cells)) return(ggchord_query_character_reference(measured_cells))
@@ -315,8 +315,8 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
       axis_layout <- plot$ggchord$dotplot_layout
       ids <- axis_layout[[paste0(axis, "_order")]] %||% ids
     }
-    is_cont_ref <- ggchord_is_continuous_unit(seqs$seq_unit)
-    windows <- data.frame(seq_id = ids, instance_id = ids, start = if (is_cont_ref) 0 else 1,
+    windows <- data.frame(seq_id = ids, instance_id = ids,
+      start = ggchord_domain_origin(ids, seqs),
       end = seqs$length[match(ids, seqs$seq_id)])
   }
   if (isTRUE(plot$coordinates$ggchord_sankey)) {
@@ -330,7 +330,7 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   data.frame(seq_id = windows$seq_id, instance_id = windows$instance_id,
     source_seq_id = original$seq_id[at], source_origin = original$origin[at],
     local_start = windows$start, local_end = windows$end,
-    seq_unit = seqs$seq_unit[at])
+    domain_type = (seqs$domain_type %||% rep("cell", nrow(seqs)))[at])
 }
 
 ggchord_query_match <- function(reference, space, input) {
@@ -345,7 +345,7 @@ ggchord_query_match <- function(reference, space, input) {
     coordinates <- if (from_source) reference$source_position else reference$pos
     return(reference[which(id == accession & coordinates == position), , drop = FALSE])
   }
-  shift <- ifelse(as.character(reference$seq_unit) %in% ggchord_continuous_units, 0, 1)
+  shift <- ifelse(ggchord_is_point_domain(reference$domain_type), 0, 1)
   local <- if (from_source) position - reference$source_origin + shift else rep(position, nrow(reference))
   keep <- which(id == accession & local >= reference$local_start & local <= reference$local_end)
   out <- reference[keep, , drop = FALSE]
@@ -430,16 +430,16 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
         if (is.null(axis) && !key %in% projected$seqs) return(NULL)
         if (!is.null(axis) && !key %in% frame$seq_id) return(NULL)
         path <- if (is.null(axis)) ggchord_reference_path(projected, key)
-        is_cont <- ggchord_is_continuous_unit(projected$seq_unit %||% layout$seq_unit)
+        is_pt <- ggchord_cell_width(key, projected) == 0
         project <- function(pos) {
-          xy <- if (is.null(axis)) path$point(ggchord_residue_center(pos, continuous = is_cont)) else {
+          xy <- if (is.null(axis)) path$point(ggchord_residue_center(pos, continuous = is_pt)) else {
             value <- ggchord_dotplot_project(frame, rep(key, length(pos)), pos)
             if (axis == "x") cbind(value, 0) else cbind(0, value)
           }
           ggchord_query_transform(leaf, xy, panel, axis)
         }
         if (inverse) {
-          limits <- if (is_cont) c(0, candidate$local_end - candidate$local_start) else
+          limits <- if (is_pt) c(0, candidate$local_end - candidate$local_start) else
             c(1, candidate$local_end - candidate$local_start + 1)
           point <- if (is.null(axis)) c(input$x, input$y) else input[[axis]]
           samples <- if (!is.null(axis)) 2L else if (isTRUE(projected$collinear)) {
@@ -471,7 +471,7 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
               # Transform the actual frame normal into this panel. Its
               # perpendicular removes the bend even on a non-square panel.
               backbone <- ggchord_panel_backbone_frame(projected, key,
-                ggchord_residue_center(mean(limits), continuous = is_cont))
+                ggchord_residue_center(mean(limits), continuous = is_pt))
               pair <- ggchord_query_transform(leaf,
                 rbind(backbone$xy, backbone$xy + backbone$normal), panel)
               delta <- pair[2L, ] - pair[1L, ]
@@ -482,11 +482,11 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           }
           position <- ggchord_query_inverse(point, limits, samples, project, along)
           if (!is.finite(position)) return(NULL)
-          origin_shift <- if (is_cont) 0 else 1
+          origin_shift <- if (is_pt) 0 else 1
           candidate$pos <- candidate$local_start + position - origin_shift
           candidate$source_position <- candidate$source_origin + candidate$pos - origin_shift
         }
-        xy <- project(candidate$pos - candidate$local_start + if (is_cont) 0 else 1)
+        xy <- project(candidate$pos - candidate$local_start + if (is_pt) 0 else 1)
       }
       if (any(!is.finite(xy) | xy < -1e-10 | xy > 1 + 1e-10)) return(NULL)
       candidate$x <- if (identical(axis, "y")) NA_real_ else xy[1L]

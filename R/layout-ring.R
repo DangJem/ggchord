@@ -34,7 +34,7 @@ layout_ring <- function(id = NULL, radius = NULL, gap = NULL, start_angle = NULL
     if (!is.data.frame(anchor) || nrow(anchor) != 1L || !"pos" %in% names(anchor) ||
         !any(c("seq_id", "instance_id") %in% names(anchor)))
       ggchord_stop("Specify one ring source anchor")
-    scalar(anchor$pos, "anchor pos", 0, TRUE)
+    scalar(anchor$pos, "anchor pos", 0, FALSE)
     scalar(anchor$angle, "anchor angle")
     align <- align %||% "anchor"
   }

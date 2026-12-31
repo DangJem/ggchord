@@ -84,38 +84,8 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
   arrangement <- chord$sequence_layout
   # --- Process sequences ---
   seq_data <- data_list$seq_data
-  seq_unit <- ggchord_sequence_unit(seq_data, "ggchord layout")
-  is_continuous_unit <- ggchord_is_continuous_unit(seq_unit)
-  if (identical(seq_unit, "aa")) {
-    if (any(seq_data$length != floor(seq_data$length))) ggchord_stop(
-      "ggchord(): protein lengths must be whole amino-acid counts")
-    for (layer in plot$layers) {
-      params <- layer$ggchord_params
-      if (is.null(params)) next
-      gene <- identical(params$type, "gene") && !isTRUE(params$is_feature)
-      gene_label <- params$type %in% c("gene_label", "gene_label_repel") &&
-        !isTRUE(params$is_feature_label)
-      if (gene || gene_label || isTRUE(params$is_primer) ||
-          isTRUE(params$is_primer_label) || identical(params$type, "restriction_site")) {
-        ggchord_stop("ggchord(): gene, primer and restriction layers require bp coordinates; use generic feature layers for protein domains")
-      }
-    }
-  } else if (is_continuous_unit) {
-    for (layer in plot$layers) {
-      params <- layer$ggchord_params
-      if (is.null(params)) next
-      gene <- identical(params$feature_role, "gene") ||
-        (identical(params$type, "gene") && !isTRUE(params$is_feature))
-      gene_label <- identical(params$anchor_role, "gene") ||
-        (params$type %in% c("gene_label", "gene_label_repel") && !isTRUE(params$is_feature_label))
-      if (gene || gene_label || isTRUE(params$is_primer) ||
-          isTRUE(params$is_primer_label) ||
-          (identical(params$type, "restriction_site") && identical(params$annotation_location, "cut")) ||
-          identical(params$type, "residue")) {
-        ggchord_stop("ggchord(): gene, primer, residue and restriction-cut layers require bp coordinates; use generic feature, site, region, link and track layers for continuous coordinates")
-      }
-    }
-  }
+  domain_types <- ggchord_domain_types(seq_data, "ggchord layout")
+  cell_widths <- ggchord_cell_widths(seq_data, "ggchord layout")
   seqs     <- seq_data$seq_id
   lens     <- setNames(seq_data$length, seqs)
 
@@ -266,12 +236,31 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
     ggchord_stop("layout_sequences(interval_scale): piecewise interval scaling is supported on coord_collinear()")
   }
   piecewise_map <- if (pure_collinear && !is.null(arrangement$interval_scale)) {
-    ggchord_build_piecewise_map(arrangement$interval_scale, seqs, lens, is_cont = is_continuous_unit)
+    ggchord_build_piecewise_map(arrangement$interval_scale, seqs, lens, domain_type = domain_types)
   } else NULL
+  seq_groups <- if (!is.null(arrangement$groups) && is.data.frame(arrangement$groups)) {
+    setNames(as.character(arrangement$groups$seq_group_id), as.character(arrangement$groups$key))
+  } else NULL
+  eff_length_mode <- arrangement$length_mode %||% "proportional"
+  if (identical(eff_length_mode, "proportional") && length(lens) > 1L &&
+      !isTRUE(getOption("ggchord.quiet_scale_disparity", FALSE))) {
+    scale_groups <- if (!is.null(seq_ring)) split(seqs, seq_ring[seqs]) else list(seqs)
+    disparate <- any(vapply(scale_groups, function(g_ids) {
+      if (length(g_ids) < 2L) return(FALSE)
+      gl <- unname(lens[g_ids])
+      (max(gl) / min(gl) > 50) || length(unique(unname(domain_types[g_ids]))) > 1L
+    }, logical(1)))
+    if (disparate) {
+      message("ggchord: sequences sharing a proportional scale span >50x in length or mix 'cell'/'point' domains; ",
+        "consider layout_sequences(length_mode = 'equal') or length_mode = 'group' with group_by.")
+    }
+  }
   collinear_transform <- if (collinear) ggchord_collinear_transform(
     seqs, lens, orientation, plot$coordinates,
-    length_mode = arrangement$length_mode %||% "proportional",
-    piecewise = piecewise_map
+    length_mode = eff_length_mode,
+    piecewise = piecewise_map,
+    domain_type = domain_types,
+    seq_groups = seq_groups
   ) else NULL
   if (collinear) orientation <- collinear_transform$orientation
   ribbon_stat_data <- if (!is.null(ribbon_params$link_stat)) ribbon_data else NULL
@@ -279,32 +268,11 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
     source_rows = I(ggchord_link_source_members(ribbon_stat_data)))
   if (NROW(ribbon_data)) {
     ggchord_validate_position_controls(ribbon_data, character(), "geom_link_ribbon()")
-    strand <- ggchord_link_orientation(ribbon_data)
-    reversed <- strand == "opposite"
-    ribbon_data$.ggchord_relative_direction <- ifelse(reversed, "reverse", strand)
-    q_minus <- ribbon_data$strand %in% "-" & length(ribbon_data$strand) > 0L
-    if (!length(q_minus)) q_minus <- rep(FALSE, nrow(ribbon_data))
-    s_minus <- xor(q_minus, reversed)
-    ribbon_data[c("start", "end")] <- list(
-      ifelse(q_minus, pmax(ribbon_data$start, ribbon_data$end),
-        pmin(ribbon_data$start, ribbon_data$end)),
-      ifelse(q_minus, pmin(ribbon_data$start, ribbon_data$end),
-        pmax(ribbon_data$start, ribbon_data$end)))
-    ribbon_data[c("start2", "end2")] <- list(
-      ifelse(s_minus, pmax(ribbon_data$start2, ribbon_data$end2),
-        pmin(ribbon_data$start2, ribbon_data$end2)),
-      ifelse(s_minus, pmin(ribbon_data$start2, ribbon_data$end2),
-        pmax(ribbon_data$start2, ribbon_data$end2)))
+    ribbon_data <- ggchord_orient_link_endpoints(ribbon_data)
   }
   display_rows <- if (collinear && "row_index" %in% names(collinear_transform$table))
     setNames(collinear_transform$table$row_index, seqs) else NULL
-  if (identical(seq_unit, "aa") && !is.null(ribbon_data) && nrow(ribbon_data)) {
-    columns <- c("start", "end", "start2", "end2")
-    ggchord_require_columns(ribbon_data, columns, "Protein alignments")
-    for (column in columns) ggchord_conversion_coordinates(ribbon_data, column, "Protein alignments")
-
-  }
-  ggchord_check_interval_unit(ribbon_data, seq_unit, "Ribbon layer")
+  ggchord_check_interval_domain(ribbon_data, domain_types, "Ribbon layer")
   ribbon_selection <- ggchord_select_ribbons(ribbon_data, seqs, ribbon_params, collinear, display_rows,
     cyclic = isTRUE(plot$coordinates$ggchord_radial))
   ribbon_data <- ribbon_selection$data
@@ -388,7 +356,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
   }
   if (isTRUE(gene_params$is_feature) && !is.null(names(gene_cols)) && !is.null(gene_data_override$anno))
     gene_cols <- gene_cols[names(gene_cols) %in% gene_data_override$anno]
-  ggchord_check_interval_unit(gene_data_override %||% ggchord_annotation_fallback(data_list), seq_unit, "Feature layer")
+  ggchord_check_interval_domain(gene_data_override %||% ggchord_annotation_fallback(data_list), domain_types, "Feature layer")
   gene_ord  <- gene_params$gene_order
   # Gene label settings come from the dedicated geom_gene_label() layer, with
   # the legacy geom_feature(preset = 'gene') arguments as fallback.
@@ -610,7 +578,8 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
       at <- match(id, seq_data$seq_id)
       instance <- if (is.null(instances)) NA_integer_ else match(id, instances$key)
       source_axis <- identical(position_scale$ggchord_position_coordinates, "source")
-      default_origin <- if (is_continuous_unit) 0 else 1
+      is_pt_id <- ggchord_cell_width(id, seq_data) == 0
+      default_origin <- if (is_pt_id) 0 else 1
       origin <- if (source_axis) provenance$origin[at] else
         if (!is.na(instance) && !is.null(instances$window_start)) instances$window_start[instance] else default_origin
       if (!is.null(shared_axis)) {
@@ -637,7 +606,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
         }
         sc[[field]] <- values
       }
-      domain <- if (is_continuous_unit) c(origin, origin + lens[[id]]) else c(origin, origin + lens[[id]] - 1)
+      domain <- if (is_pt_id) c(origin, origin + lens[[id]]) else c(origin, origin + lens[[id]] - 1)
       domain <- suppressWarnings(sc$transform(domain))
       sc$train(domain[is.finite(domain)])
       get_labels <- function(breaks) {
@@ -648,7 +617,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
           ggchord_stop("scale_seq_continuous(): labels must match the number of breaks")
         labels
       }
-      origin_shift <- if (is_continuous_unit) 0 else 1
+      origin_shift <- if (is_pt_id) 0 else 1
       br <- sc$get_breaks()
       raw_br <- sc$get_transformation()$inverse(br) %||% numeric()
       raw_br <- raw_br - origin + origin_shift
@@ -872,18 +841,19 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
     axis_label_hide_overlaps = axisLabelHide,
     show_axis = show_axis,
     rotation = coord_rotation, debug = global$debug,
-    geometry_cache = geometry_cache, seq_unit = seq_unit
+    geometry_cache = geometry_cache, domain_type = domain_types,
+    seq_groups = seq_groups
   )
 
   layout$seq_ring <- seq_ring
-  layout$length_mode <- arrangement$length_mode %||% "proportional"
+  layout$length_mode <- eff_length_mode
   layout$seq_ring_radius <- if (is.null(seq_ring)) NULL else seqRadius
   layout$ribbon_stat_data <- ribbon_stat_data
   layout$ribbon_stat_report <- ribbon_stat_report
   layout$ribbon_selection <- ribbon_selection$report
   if (collinear) {
     source_rows <- match(seqs, as.character(seq_data$seq_id))
-    default_orig <- if (is_continuous_unit) 0 else 1
+    default_orig <- ggchord_domain_origin(seqs, domain_types)
     layout$sequence_layout$source_origin <- if (".source_origin" %in% names(seq_data)) {
       seq_data$.source_origin[source_rows]
     } else if (".focus_start" %in% names(seq_data)) seq_data$.focus_start[source_rows] else default_orig
@@ -920,10 +890,12 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
       setNames(names(layout$seq_arcs))
   }
 
-  layout$seq_unit <- seq_unit
+  layout$domain_type <- domain_types
+  layout$sequence_reference$domain_type <- domain_types
+  layout$sequence_reference$cell_width <- cell_widths
   layout$ribbon_clearance <- ribbon_clearance
   if (is.data.frame(layout$sequence_layout)) {
-    layout$sequence_layout$seq_unit <- seq_unit
+    layout$sequence_layout$domain_type <- unname(domain_types[as.character(layout$sequence_layout$seq_id)])
     layout$sequence_layout$units_per_position <- layout$sequence_layout$units_per_bp
   }
   if (!is.null(axis_selection))

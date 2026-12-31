@@ -62,7 +62,7 @@ layout_sequences <- function(order = NULL, orientation = 1, length_mode = "propo
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(order)) ggchord_id_vector(order, "order")
-  length_mode <- ggchord_match_choice(length_mode, c("proportional", "equal"), "length_mode")
+  length_mode <- ggchord_match_choice(length_mode, c("proportional", "equal", "group"), "length_mode")
   interval_scale <- ggchord_validate_interval_scale(interval_scale)
   if (!is.null(windows)) {
     ggchord_require_columns(windows, c("instance_id", "seq_id", "start", "end"), "layout_sequences(windows)")
@@ -264,7 +264,7 @@ ggchord_configure_layout <- function(plot) {
     }
     if (mode == "linear") {
       if (is.null(windows)) windows <- data.frame(instance_id = order, seq_id = ids,
-        start = if (ggchord_is_continuous_unit(ggchord_sequence_unit(source))) 0 else 1,
+        start = ggchord_domain_origin(ids, source),
         end = source$length[match(ids, source$seq_id)])
       windows$row_id <- groups$seq_group_id
     }
@@ -303,7 +303,10 @@ ggchord_configure_layout <- function(plot) {
     if (!is.null(layout$anchor)) {
       anchor <- layout$anchor
       if (!is.data.frame(anchor)) ggchord_stop("anchor must be a data frame")
-      if ("pos" %in% names(anchor)) anchor$position <- anchor$pos
+      if ("pos" %in% names(anchor) && !"position" %in% names(anchor)) {
+        anchor$position <- anchor$pos
+        anchor$pos <- NULL
+      }
       if ("instance_id" %in% names(anchor)) anchor$seq_id <- anchor$instance_id
       ggchord_validate_collinear_anchor(anchor)
       updates$collinear_anchor <- anchor
@@ -446,7 +449,8 @@ ggchord_row_gap <- function(plot, layout, seqs) {
 # Sequence allocation, references and track geometry.
 ggchord_layout_sequence_step <- function(
     axisGap, axisMajLen, axisMinLen, circular, clockwise, geometry_cache, labelOffset, lens, orientation,
-    rotation, seq_curvature, seq_gap, seqRadius, seqs, length_mode, ring, ring_settings) {
+    rotation, seq_curvature, seq_gap, seqRadius, seqs, length_mode, ring, ring_settings,
+    domain_type = NULL, seq_groups = NULL) {
   n <- length(seqs)
 
   # ====================================================================
@@ -454,7 +458,24 @@ ggchord_layout_sequence_step <- function(
   # ====================================================================
   total_circ <- 2 * pi
 
-  weights <- if (identical(length_mode, "equal")) rep(1, length(lens)) else lens
+  compute_weights <- function(members, mode) {
+    if (identical(mode, "equal")) return(rep(1, length(members)))
+    if (identical(mode, "group")) {
+      if (is.null(seq_groups))
+        ggchord_stop("layout_sequences(): length_mode = 'group' requires group_by")
+      g <- as.character(seq_groups[seqs[members]])
+      if (anyNA(g)) ggchord_stop("layout_sequences(): length_mode = 'group' requires group_by for all displayed sequences")
+      ug <- unique(g)
+      w <- numeric(length(members))
+      for (gid in ug) {
+        at_g <- which(g == gid)
+        w[at_g] <- lens[members[at_g]] / sum(lens[members[at_g]])
+      }
+      return(w)
+    }
+    lens[members]
+  }
+
   groups <- if (is.null(ring)) list(seq_len(n)) else split(seq_len(n), ring)
   starts <- ends <- setNames(numeric(n), seqs)
   for (members in groups) {
@@ -463,8 +484,8 @@ ggchord_layout_sequence_step <- function(
     if (available <= 0)
       ggchord_stop("Reference gaps must leave drawable space in each ring")
     setting <- if (!is.null(ring_settings)) ring_settings[[ring[members[1L]]]]
-    weight <- if (identical(setting$length_mode, "equal")) rep(1, length(members)) else
-      if (identical(setting$length_mode, "proportional")) lens[members] else weights[members]
+    eff_mode <- setting$length_mode %||% length_mode
+    weight <- compute_weights(members, eff_mode)
     span <- weight / sum(weight) * total_circ * available
     offsets <- c(0, head(cumsum(span + total_circ * gap), -1L))
     starts[members] <- offsets
@@ -486,9 +507,10 @@ ggchord_layout_sequence_step <- function(
       a <- setting$anchor
       key <- a$instance_id %||% a$seq_id
       at <- match(key, seqs)
-      if (is.na(at) || !at %in% members || a$pos < 1 || a$pos > lens[at])
+      min_pos_a <- if (!is.na(at)) ggchord_domain_origin(seqs[at], domain_type) else 1
+      if (is.na(at) || !at %in% members || a$pos < min_pos_a || a$pos > lens[at])
         ggchord_stop("Ring anchor must select one visible member and valid position")
-      f <- (a$pos - .5) / lens[at]
+      f <- ggchord_project_pos(a$pos, seqs[at], domain_type, "center") / lens[at]
       if (orientation[at] == -1) f <- 1 - f
       current <- starts[at] + f * (ends[at] - starts[at])
       target <- ((a$angle %||% global) - global) * pi / 180
@@ -623,12 +645,13 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
   if (!is.character(weight) || length(weight) != 1L || is.na(weight))
     ggchord_stop(caller, ": weight must identify one weighting rule or column")
   ggchord_check_reference_ids(links, c("seq_id", "seq_id2"), ids, caller)
-  unit <- setNames(sequences$seq_unit, sequences$seq_id)
+  dom <- setNames(sequences$domain_type %||% rep("cell", nrow(sequences)), sequences$seq_id)
   q <- links$seq_id
   s <- links$seq_id2
-  aligned <- pmin(links$end - links$start, links$end2 - links$start2) + 1
-  if (weight == "aligned_length" && any(unit[q] != unit[s]))
-    ggchord_stop(caller, ": aligned length requires comparable endpoint units")
+  aligned <- pmin(ggchord_interval_length(links$start, links$end, q, dom),
+                  ggchord_interval_length(links$start2, links$end2, s, dom))
+  if (weight == "aligned_length" && any(dom[q] != dom[s]))
+    ggchord_stop(caller, ": aligned length requires comparable endpoint domains")
   values <- switch(weight, count = rep(1, nrow(links)), aligned_length = aligned, links[[weight]])
   if (!is.numeric(values) || any(!is.finite(values) | values < 0))
     ggchord_stop(caller, ": missing or invalid nonnegative link weights")

@@ -16,8 +16,103 @@ ggchord_location_type <- function(value, interval = FALSE, cuts = FALSE) {
 }
 
 ggchord_cell_edge <- function(cell, type, continuous = FALSE) {
-  if (isTRUE(continuous)) return(cell)
-  cell - unname(c(start = 1, center = .5, end = 0)[type])
+  shift <- unname(c(start = 1, center = .5, end = 0)[type])
+  if (length(continuous) == 1L) {
+    if (isTRUE(continuous)) return(cell)
+    return(cell - shift)
+  }
+  w <- ifelse(rep_len(as.logical(continuous), length(cell)), 0, 1)
+  cell - w * shift
+}
+
+# Unified vectorized coordinate interpretation layer (P4)
+# Fundamental model: cell width w in {1 (cell), 0 (point)}, anchor a in {0, 0.5, 1}.
+# Point projection: g(p) = p - w * (1 - a).
+# Ascending interval projection: G(s, e) = [s - w, e], length = e - s + w.
+ggchord_cell_width <- function(seq_id, ref) {
+  n <- length(seq_id)
+  if (!n) return(numeric())
+  if (is.null(ref)) return(rep.int(1, n))
+  ids <- as.character(seq_id)
+  if (is.numeric(ref) && !is.null(names(ref))) {
+    w <- unname(ref[ids])
+    w[is.na(w)] <- 1
+    return(w)
+  }
+  if (is.character(ref) && !is.null(names(ref))) {
+    dt <- unname(ref[ids])
+    return(ifelse(!is.na(dt) & dt == "point", 0, 1))
+  }
+  if (is.data.frame(ref)) {
+    if (!"domain_type" %in% names(ref)) return(rep.int(1, n))
+    at <- match(ids, as.character(ref$seq_id))
+    dt <- ref$domain_type[at]
+    return(ifelse(!is.na(dt) & as.character(dt) == "point", 0, 1))
+  }
+  if (is.list(ref)) {
+    if (!is.null(ref$sequence_reference)) return(ggchord_cell_width(ids, ref$sequence_reference))
+    if (!is.null(ref$cell_width)) return(ggchord_cell_width(ids, ref$cell_width))
+    if (!is.null(ref$domain_type)) return(ggchord_cell_width(ids, ref$domain_type))
+  }
+  rep.int(1, n)
+}
+
+ggchord_domain_origin <- function(seq_id, ref) {
+  ggchord_cell_width(seq_id, ref)
+}
+
+ggchord_project_pos <- function(pos, seq_id, ref, location_type = "center", boundary = FALSE) {
+  if (isTRUE(boundary) || !length(pos)) return(pos)
+  w <- ggchord_cell_width(seq_id, ref)
+  shift <- unname(c(start = 1, center = .5, end = 0)[location_type])
+  pos - w * shift
+}
+
+ggchord_project_interval <- function(start, end, seq_id, ref, location_type = c("start", "end")) {
+  loc <- ggchord_location_type(location_type, interval = TRUE)
+  w <- ggchord_cell_width(seq_id, ref)
+  s1 <- unname(c(start = 1, center = .5, end = 0)[loc[1L]])
+  s2 <- unname(c(start = 1, center = .5, end = 0)[loc[2L]])
+  list(start = start - w * s1, end = end - w * s2)
+}
+
+ggchord_interval_length <- function(start, end, seq_id, ref) {
+  w <- ggchord_cell_width(seq_id, ref)
+  end - start + w
+}
+
+ggchord_inverse_pos <- function(local_pos, seq_id, ref, location_type = "center", boundary = FALSE) {
+  if (isTRUE(boundary) || !length(local_pos)) return(local_pos)
+  w <- ggchord_cell_width(seq_id, ref)
+  shift <- unname(c(start = 1, center = .5, end = 0)[location_type])
+  local_pos + w * shift
+}
+
+ggchord_validate_coords <- function(x, seq_id, ref, boundary = FALSE, allow_na = FALSE,
+                                    caller = "ggchord") {
+  w <- ggchord_cell_width(seq_id, ref)
+  lens <- if (is.data.frame(ref)) {
+    ref$length[match(as.character(seq_id), as.character(ref$seq_id))]
+  } else if (is.list(ref) && !is.null(ref$lens)) {
+    unname(ref$lens[as.character(seq_id)])
+  } else if (is.list(ref) && !is.null(ref$sequence_reference$lens)) {
+    unname(ref$sequence_reference$lens[as.character(seq_id)])
+  } else rep(Inf, length(seq_id))
+  if (allow_na && is.logical(x) && all(is.na(x))) x <- as.numeric(x)
+  if (!is.numeric(x) || !is.null(dim(x)) || length(x) != length(seq_id) || any(is.nan(x)) ||
+      (!allow_na && anyNA(x))) {
+    ggchord_stop(caller, ": coordinates must be finite numeric values")
+  }
+  is_pt <- w == 0
+  bad <- !is.na(x) & ifelse(
+    is_pt,
+    !is.finite(x) | x < 0 | x > lens,
+    !is.finite(x) | x != trunc(x) | x < as.integer(!boundary) | x > lens
+  )
+  if (any(bad)) {
+    ggchord_stop(caller, ": coordinates must lie within their reference domain")
+  }
+  x
 }
 
 ggchord_address <- function(data, reference, location_type = NULL, second = FALSE,
@@ -29,44 +124,45 @@ ggchord_address <- function(data, reference, location_type = NULL, second = FALS
   at <- match(ids, reference$seq_id)
   if (is.null(ids) || anyNA(at)) ggchord_stop("Address requires a known seq_id", suffix)
   limit <- reference$length[at]
-  ref_unit <- ggchord_sequence_unit(reference, "Address")
-  is_cont <- ggchord_is_continuous_unit(ref_unit)
+  w <- ggchord_cell_width(ids, reference)
+  is_pt <- w == 0
   interval <- !is.null(field("start")) || !is.null(field("end"))
   point <- !is.null(field("pos"))
   boundary <- !is.null(field("boundary"))
   if (sum(interval, point, boundary) != 1L)
     ggchord_stop("Map one address per endpoint: pos, start and end, or boundary")
-  if (is_cont && isTRUE(cuts))
-    ggchord_stop("Cut boundaries require discrete bp coordinates")
-  if (is_cont && !is.null(location_type))
-    ggchord_stop("location_type applies only to discrete residue coordinates (bp or aa)")
   if (boundary && !is.null(location_type))
     ggchord_stop("A true boundary cannot have a location_type")
   lo <- if (interval) field("start") else if (point) field("pos") else field("boundary")
   hi <- if (interval) field("end") else lo
   check <- function(x) {
     if (boundary && is.logical(x) && all(is.na(x))) x <- as.numeric(x)
-    if (is_cont) {
-      if (!is.numeric(x) || !is.null(dim(x)) || length(x) != length(limit) ||
-          any(is.nan(x)) || (!boundary && anyNA(x)) ||
-          any(!is.na(x) & (!is.finite(x) | x < 0 | x > limit)))
-        ggchord_stop("Continuous source address must contain finite numbers in 0..length")
-      return(x)
-    }
     if (!is.numeric(x) || !is.null(dim(x)) || length(x) != length(limit) ||
-        any(is.nan(x)) || (!boundary && anyNA(x)) ||
-        any(!is.na(x) & (!is.finite(x) | x != trunc(x) | x < as.integer(!boundary) | x > limit)))
+        any(is.nan(x)) || (!boundary && anyNA(x))) {
+      ggchord_stop("Source address must contain finite numeric coordinates")
+    }
+    bad <- !is.na(x) & ifelse(
+      is_pt,
+      !is.finite(x) | x < 0 | x > limit,
+      !is.finite(x) | x != trunc(x) | x < as.integer(!boundary) | x > limit
+    )
+    if (any(bad)) {
+      if (any(is_pt[bad])) {
+        ggchord_stop("Point-domain source address must contain finite numbers in 0..length")
+      }
       ggchord_stop("Source address must contain whole numbers in ",
         if (boundary) "0..length" else "1..length")
+    }
     x
   }
   lo <- check(lo)
   hi <- check(hi)
   if (interval && any(hi < lo)) ggchord_stop("Source interval must be ascending")
-  type <- if (is_cont) NULL else ggchord_location_type(location_type, interval, cuts)
-  left <- if (boundary || is_cont) lo else ggchord_cell_edge(lo, type[1L])
-  right <- if (boundary || is_cont) hi else ggchord_cell_edge(hi, type[length(type)])
-  if (interval && any(right < left | (area & right == left)))
+  type <- ggchord_location_type(location_type, interval, cuts)
+  left <- if (boundary) lo else ggchord_cell_edge(lo, type[1L], continuous = is_pt)
+  right <- if (boundary) hi else ggchord_cell_edge(hi, type[length(type)], continuous = is_pt)
+  # On point domains (w = 0), start == end yields zero width (rendered as a point/tick).
+  if (interval && any(right < left | (area & !is_pt & right == left)))
     ggchord_stop("Invalid projected span. Use a point for zero-width areas")
   result <- data.frame(seq_id = as.character(ids), source_start = lo, source_end = hi,
     left = left, right = right, status = ifelse(is.na(left), "unknown", "known"))

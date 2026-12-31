@@ -626,47 +626,45 @@ read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence =
 #' record originated.
 #'
 #' @param file Local FASTA paths.
-#' @param seq_unit Explicit `"bp"` or `"aa"` coordinate unit.
+#' @param alphabet Optional symbol alphabet (`"DNA"`, `"RNA"`, or `"AA"`).
+#'   When supplied and `keep_sequence = TRUE`, validates sequence characters
+#'   against that alphabet and records it in the returned reference table.
 #' @param header_delim Optional literal identifier separator. The default
 #'   uses the first whitespace-separated token.
 #' @param keep_sequence Include original ungapped characters.
 #' @param keep_source_file Whether to include row-level source paths.
-#' @return A reference data frame with seq_id, length and seq_unit, and
-#'   optional sequence. Headers and file provenance are retained.
+#' @return A reference data frame with `seq_id`, `length`, `domain_type = "cell"`,
+#'   optional `alphabet` and `sequence`. Headers and file provenance are retained.
 #' @export
 #' @examples
 #' f <- tempfile(fileext=".fa")
 #' writeLines(c(">A", "ACGTACGT"), f)
-#' ref <- read_fasta_lengths(f, seq_unit="bp", keep_sequence=TRUE)
+#' ref <- read_fasta_lengths(f, alphabet = "DNA", keep_sequence = TRUE)
 #' unlink(f)
-read_fasta_lengths <- function(file, seq_unit, header_delim = NULL,
+read_fasta_lengths <- function(file, alphabet = NULL, header_delim = NULL,
                                keep_sequence = FALSE, keep_source_file = FALSE) {
 
   if (!is.logical(keep_sequence) || length(keep_sequence) != 1L || is.na(keep_sequence))
     ggchord_stop("read_fasta_lengths(): keep_sequence must be TRUE or FALSE")
-  if (missing(seq_unit) || is.null(seq_unit))
-    ggchord_stop("read_fasta_lengths(): declare seq_unit as 'bp' or 'aa'")
-  seq_unit <- ggchord_match_arg(seq_unit, c("bp", "aa"))
+  if (!is.null(alphabet))
+    alphabet <- ggchord_match_arg(alphabet, c("DNA", "RNA", "AA"))
 
   paths <- ggchord_resolve_files(file, NULL, "read_fasta_lengths")
   out <- lapply(paths, function(f) {
     data <- read_fasta_lengths_single(f, header_delim = header_delim, keep_sequence = keep_sequence)
-    data$seq_unit <- seq_unit
+    data$domain_type <- rep("cell", nrow(data))
+    if (!is.null(alphabet)) data$alphabet <- rep(alphabet, nrow(data))
     ggchord_add_source_file(data, f, keep_source_file)
   })
   res <- ggchord_rbind_fill(out)
   if (anyDuplicated(res$seq_id)) ggchord_stop("read_fasta_lengths(): duplicate reference IDs")
   if (any(res$length < 1)) ggchord_stop("read_fasta_lengths(): empty records are not complete references")
-  if (keep_sequence) {
-    allowed <- if (seq_unit == "aa") {
-      paste0(ggchord_alphabet_letters("AA"), collapse = "")
-    } else {
-      paste0(unique(c(ggchord_alphabet_letters("DNA"), ggchord_alphabet_letters("RNA"))), collapse = "")
-    }
+  if (keep_sequence && !is.null(alphabet)) {
+    allowed <- paste0(ggchord_alphabet_letters(alphabet), collapse = "")
     bad <- grepl(paste0("[^", allowed, "]"), toupper(res$sequence))
     if (any(bad)) {
       i <- which(bad)[1L]
-      ggchord_stop("read_fasta_lengths(): invalid character(s) for seq_unit = '", seq_unit,
+      ggchord_stop("read_fasta_lengths(): invalid character(s) for alphabet = '", alphabet,
         "' in sequence '", res$seq_id[i], "'")
     }
   }

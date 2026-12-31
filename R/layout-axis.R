@@ -11,8 +11,7 @@ ggchord_axis_label_text <- function(labels) {
 ggchord_layout_axis_step <- function(
     axis_breaks, axis_labels, axis_minor_breaks, axisGap, axisLabelOrientation, axisMaj, axisMajLen,
     axisMin, axisMinLen, circular, ends, labelOffset, labelSize, lens, nSeg, orientation, seq_refs,
-    seqBackboneOuter, seqs, show_axis, starts, axis_text_style, seq_unit = "bp") {
-  is_cont <- ggchord_is_continuous_unit(seq_unit)
+    seqBackboneOuter, seqs, show_axis, starts, axis_text_style, domain_type = NULL) {
   # Step 5: generate axes (lines, ticks, labels)
   # ====================================================================
   axis_lines <- data.frame(x = numeric(0), y = numeric(0),
@@ -63,7 +62,9 @@ ggchord_layout_axis_step <- function(
       curve_length <- sum(sqrt(diff(path$x)^2 + diff(path$y)^2))
       metric <- ggchord_render_context()$units_per_mm
       available <- if (!is.null(metric) && all(is.finite(metric))) curve_length/max(metric) else NULL
-      majors <- axis_breaks[[id]] %||% breakPointsFunc(lens[id], axisMaj[id], available_mm=available, continuous = is_cont)
+      is_pt_id <- ggchord_cell_width(id, domain_type) == 0
+      origin_id <- if (is_pt_id) 0 else 1
+      majors <- axis_breaks[[id]] %||% breakPointsFunc(lens[id], axisMaj[id], available_mm=available, continuous = is_pt_id)
       major_labels <- axis_labels[[id]] %||% as.character(majors)
       plotmath <- is.expression(major_labels)
       major_labels <- ggchord_axis_label_text(major_labels)
@@ -71,19 +72,19 @@ ggchord_layout_axis_step <- function(
       automatic_breaks <- is.null(axis_breaks[[id]]) ||
         isTRUE(attr(axis_breaks[[id]], 'ggchord_automatic_breaks'))
       if (isTRUE(circular) && abs(abs(ends[id]-starts[id])-2*pi)<1e-7 &&
-          automatic_breaks && lens[id] > 1 && all(c(1,lens[id]) %in% majors)) {
+          lens[id] > origin_id && all(c(origin_id, lens[id]) %in% majors)) {
         # One seam cue names both actual ends without stacking two labels.
-        first <- major_labels[majors == 1]
+        first <- major_labels[majors == origin_id]
         last <- major_labels[majors == lens[id]]
         seam <- c(first, last)
         seam <- seam[!is.na(seam)]
         if (length(seam) == 2L) seam <- if (plotmath)
           paste0("paste(", seam[1L], ', " / ", ', seam[2L], ")") else
           paste(seam, collapse = " / ")
-        major_labels[majors == 1] <- if (length(seam)) seam else NA_character_
+        major_labels[majors == origin_id] <- if (length(seam)) seam else NA_character_
         keep <- majors != lens[id]
         majors <- majors[keep]; major_labels <- major_labels[keep]
-        seam_position <- 1
+        seam_position <- origin_id
       }
       minors <- axis_minor_breaks[[id]]
       if (is.null(minors)) {
@@ -98,10 +99,9 @@ ggchord_layout_axis_step <- function(
       )
       if (!nrow(pts)) return(axis_ticks)
       origin_tick <- isTRUE(circular) &
-        pts$is_major & abs(pts$pos) < sqrt(.Machine$double.eps)
-      # Circular maps use the seam itself as the origin cue. A longer radial
-      # mark is clearer than printing a redundant zero over the 12-o'clock
-      # feature stack.
+        pts$is_major & abs(pts$pos) < sqrt(.Machine$double.eps) &
+        !(0 %in% seam_position)
+      # Circular maps use the seam itself as the origin cue unless merged into "0 / L".
       pts$display_label[origin_tick] <- NA_character_
 
       # Label orientation for this sequence. "horizontal" keeps the text
@@ -115,7 +115,7 @@ ggchord_layout_axis_step <- function(
       along_axis <- is.character(orient_val) &&
         tolower(orient_val) == "parallel"
 
-      along <- pmax(0, ggchord_residue_center(pts$pos, continuous = is_cont))
+      along <- pmax(0, ggchord_residue_center(pts$pos, continuous = is_pt_id))
       along[pts$is_major & pts$pos %in% seam_position] <- 0
       frac <- if (orientation[id] == 1) along / lens[id] else 1 - along / lens[id]
       angle <- starts[id] + frac * (ends[id] - starts[id])
@@ -239,7 +239,7 @@ ggchord_axis_heading <- function(plot, layout) {
   title <- scale$name
   if (is_waiver(title)) {
     if (!is.null(layout$shared_axis)) {
-      title <- paste0("Position (", layout$seq_unit, ")")
+      title <- "Position"
     } else {
       return(NULL)
     }

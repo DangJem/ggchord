@@ -45,7 +45,7 @@ ggchord_panel_plan <- function(plot, cache) {
       ggchord_layer_fallback(layer, plot$ggchord$data))
     paired <- ggchord_apply_pair_member(input, layer, frame$pair_paths)
     input <- paired$data
-    ggchord_check_interval_unit(input, frame$seq_unit, "Feature layer")
+    ggchord_check_interval_domain(input, frame$domain_type, "Feature layer")
     width <- ggchord_geometry_parameter(params$feature_mm, frame$seqs, plot$ggchord,
       "thickness", 2, strands = TRUE)
     width <- lapply(width, `*`, metric)
@@ -68,12 +68,10 @@ ggchord_orient_link_endpoints <- function(data) {
   q_minus <- if (!is.null(data$strand) && length(data$strand) > 0L)
     data$strand %in% "-" else rep(FALSE, nrow(data))
   s_minus <- xor(q_minus, reversed)
-  data[c("start", "end")] <- list(
-    ifelse(q_minus, pmax(data$start, data$end), pmin(data$start, data$end)),
-    ifelse(q_minus, pmin(data$start, data$end), pmax(data$start, data$end)))
-  data[c("start2", "end2")] <- list(
-    ifelse(s_minus, pmax(data$start2, data$end2), pmin(data$start2, data$end2)),
-    ifelse(s_minus, pmin(data$start2, data$end2), pmax(data$start2, data$end2)))
+  # Preserve read-only ascending Data space (start <= end, start2 <= end2).
+  # Downstream geometry front builders consult .ggchord_q_flip / .ggchord_s_flip.
+  data$.ggchord_q_flip <- as.logical(q_minus)
+  data$.ggchord_s_flip <- as.logical(s_minus)
   data
 }
 
@@ -84,7 +82,7 @@ ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = prim
   seqs <- primary$seqs
   collinear <- isTRUE(primary$collinear)
   circular <- isTRUE(primary$circular)
-  seq_unit <- primary$seq_unit
+  domain_types <- primary$domain_type %||% primary$sequence_reference$domain_type
   ribbon_gap_auto <- is.null(params$ribbon_gap)
   ribbon_gap <- process_sequence_param(params$ribbon_gap %||% 0.15, seqs, "link_gap", 0.15)
   if (!is.numeric(ribbon_gap) || any(!is.finite(ribbon_gap)))
@@ -116,12 +114,7 @@ ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = prim
   display_rows <- if (collinear && is.data.frame(primary$sequence_layout) &&
       "row_index" %in% names(primary$sequence_layout))
     setNames(primary$sequence_layout$row_index, seqs) else NULL
-  if (identical(seq_unit, "aa") && !is.null(ribbon_data) && nrow(ribbon_data)) {
-    columns <- c("start", "end", "start2", "end2")
-    ggchord_require_columns(ribbon_data, columns, "Protein alignments")
-    for (column in columns) ggchord_conversion_coordinates(ribbon_data, column, "Protein alignments")
-  }
-  ggchord_check_interval_unit(ribbon_data, seq_unit, "Ribbon layer")
+  ggchord_check_interval_domain(ribbon_data, domain_types, "Ribbon layer")
   ribbon_selection <- ggchord_select_ribbons(ribbon_data, seqs, params, collinear, display_rows,
     cyclic = isTRUE(plot$coordinates$ggchord_radial))
   ribbon_data <- ribbon_selection$data
@@ -203,7 +196,7 @@ ggchord_ribbon_layer_geometry <- function(layer, plot, primary, obstacles = prim
       ribbonGap = ribbon_gap,
       seq_refs = ref$refs,
       seqRadius = ref$radius,
-      seq_unit = primary$seq_unit %||% "bp",
+      domain_type = domain_types,
       seqs = seqs,
       starts = ref$starts,
       ring = primary$seq_ring
@@ -237,14 +230,15 @@ ggchord_place_bodies <- function(cache, plan) {
     } else {
       ref <- frame$sequence_reference
       data$.source_row <- seq_len(nrow(data))
+      dom <- frame$domain_type %||% ref$domain_type
       genes <- ggchord_expand_feature_render_runs(data, lengths = ref$lens, circular = frame$circular,
-        continuous = ggchord_is_continuous_unit(frame$seq_unit %||% ref$seq_unit))
+        domain_type = dom)
       radius <- function(gene, sid, strand, angle)
         ggchord_arc_feature_radius(gene, sid, strand, angle, ref$radius, ref$refs)
       geometry <- ggchord_arc_gene_polygons(genes, TRUE, body$width, ref$lens, ref$refs,
         frame$circular, ref$orientation, ref$starts, ref$ends, ref$radius, radius,
         2 * ggchord_units_per_mm(), "shrink",
-        is_cont = ggchord_is_continuous_unit(frame$seq_unit %||% ref$seq_unit))
+        domain_type = dom)
       rotation <- frame$rotation %||% 0
       geometry <- ggchord_rotate_layout_data(geometry, rotation * pi / 180, rotation)
       if (nrow(geometry)) geometry <- geometry[order(geometry$group, geometry$ord), ]

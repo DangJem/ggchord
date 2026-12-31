@@ -717,35 +717,37 @@ ggchord_feature_label_position <- function(source, lengths, anchor, strand, cont
   middle <- (start + end) / 2
   middle_on_seam <- logical(length(middle))
   wraps <- (source$cross_origin %||% source$crosses_origin) %in% TRUE
-  cell <- if (continuous) 0 else 1
+  cont_vec <- rep_len(as.logical(continuous), nrow(source))
+  cell_vec <- ifelse(cont_vec, 0, 1)
   for (i in seq_len(nrow(source))) {
     segments <- source$segments[[i]]
     if (!is.data.frame(segments) || !nrow(segments)) next
     parts <- segments[!(segments$segment_type %||% "") %in% "gap", , drop = FALSE]
     if (!nrow(parts)) next
+    cell_i <- cell_vec[i]; cont_i <- cont_vec[i]
     before <- which(parts$end == lengths[i])
-    after <- which(parts$start == cell)
+    after <- which(parts$start == cell_i)
     circular_seam <- length(before) == 1L && length(after) == 1L && before != after &&
       (isTRUE(wraps[i]) || source$start[i] > source$end[i] ||
-        ggchord_segments_cross_seam(parts, lengths[i], continuous))
+        ggchord_segments_cross_seam(parts, lengths[i], cont_i))
     order <- if (circular_seam) order(parts$segment_index %||% seq_len(nrow(parts))) else
       order(parts$start, parts$end)
     if (circular_seam && match(before, order) > match(after, order)) order <- rev(order)
     parts <- parts[order, , drop = FALSE]
     start[i] <- parts$start[1L]
     end[i] <- tail(parts$end, 1L)
-    widths <- parts$end - parts$start + cell
+    widths <- parts$end - parts$start + cell_i
     edges <- c(0, cumsum(widths))
-    centre <- (tail(edges, 1L) - cell) / 2
+    centre <- (tail(edges, 1L) - cell_i) / 2
     at <- min(nrow(parts), findInterval(centre, edges))
     halfway <- parts$start[at] + centre - edges[at]
     middle[i] <- min(parts$end[at], halfway)
-    middle_on_seam[i] <- circular_seam && !continuous && halfway == lengths[i] + 0.5
+    middle_on_seam[i] <- circular_seam && !cont_i && halfway == lengths[i] + 0.5
   }
   pos <- switch(anchor, start = start, end = end, middle = middle,
     head = ifelse(strand == "-", start, end),
     tail = ifelse(strand == "-", end, start))
-  along <- ggchord_residue_center(pos, continuous = continuous)
+  along <- ggchord_residue_center(pos, continuous = cont_vec)
   # Between the last and first residues, the physical midpoint is the seam.
   if (anchor == "middle") along[middle_on_seam] <- lengths[middle_on_seam]
   list(pos = pos, along = along)

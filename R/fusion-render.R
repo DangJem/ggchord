@@ -731,20 +731,12 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         s <- ggchord_fusion_endpoint(panels, record, "s", layer$id, source_row, layer$kind,
           layer$location_type2, lookup = endpoint_lookup)
         if (q$panel == s$panel) ggchord_stop("Fusion: links require distinct panels")
-        if (q$unit != s$unit) {
-          explicit_units <- !is.null(record$seq_unit) && !is.null(record$seq_unit2) &&
-            identical(as.character(record$seq_unit), q$unit) &&
-            identical(as.character(record$seq_unit2), s$unit)
-          if (setequal(c(q$unit, s$unit), c("bp", "aa"))) {
-            ggchord_stop("Fusion: bp/aa links require an explicit source projection")
-          }
-          if (!explicit_units) {
-            ggchord_stop("Fusion: cross-unit ", q$unit, "/", s$unit,
-              " links require explicit seq_unit and seq_unit2 matching both panels")
-          }
-        } else {
-          ggchord_check_interval_unit(record, q$unit, "Fusion link")
-        }
+        if (!is.null(record$domain_type) && !is.na(record$domain_type) &&
+            !identical(as.character(record$domain_type), q$domain_type))
+          ggchord_stop("Fusion link: domain_type disagrees with query panel domain_type")
+        if (!is.null(record$domain_type2) && !is.na(record$domain_type2) &&
+            !identical(as.character(record$domain_type2), s$domain_type))
+          ggchord_stop("Fusion link: domain_type2 disagrees with subject panel domain_type")
         ggchord_check_character_origin(q, s, "Fusion link")
         if (identical(q$entity, s$entity))
           ggchord_fusion_reference_match(q, s, "Fusion link")
@@ -783,7 +775,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
           front$source_row <- source_row
           front$facet_key <- rep(list(endpoint$facet_key), nrow(front))
           front$units <- "mm"
-          front$seq_unit <- endpoint$unit
+          front$domain_type <- endpoint$domain_type
           front$control_normal_x <- normals[prefix, 1L]
           front$control_normal_y <- normals[prefix, 2L]
           front
@@ -810,7 +802,8 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         report$panel_path2 <- list(ggchord_fusion_path_ids(s$panel))
         report$facet <- list(q$facet_key)
         report$facet2 <- list(s$facet_key)
-        report$seq_unit <- q$unit
+        report$domain_type <- q$domain_type
+        report$domain_type2 <- s$domain_type
         report$retained <- TRUE
         report$reason <- NA_character_
         list(fronts = row_fronts, path = d, grob = grob, report = report)

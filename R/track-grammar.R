@@ -45,7 +45,7 @@ ggchord_track_stat_n_argument <- function(stat) {
 #' When exported track geometry combines factor shape categories and fixed
 #' numeric point symbols, the combined column uses their character values.
 #' Per-layer statistics retain the factor levels of the mapped categories.
-#' An explicit seq_unit in track data must match the reference (bp or aa).
+#' An explicit `domain_type` in track data must match the reference (`"cell"` or `"point"`).
 #' When a sequence layer supplies the backbone table, its accessions, lengths
 #' and units define the reference for tracks and coverage windows.
 #' Bin source membership follows the native statistic, including outer edges
@@ -233,8 +233,8 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
     if (!is.null(windows) && !is.data.frame(windows))
       ggchord_stop("Coverage windows must be a table of seq_id, start and end")
     if (!is.null(width) && (!is.numeric(width) || length(width) != 1L ||
-        !is.finite(width) || width < 1 || width != floor(width)))
-      ggchord_stop("Coverage requires binwidth in positive whole sequence units")
+        !is.finite(width) || width <= 0))
+      ggchord_stop("Coverage requires a positive finite binwidth")
     conflict <- intersect(names(dots), c("width", "breaks", "bins", "boundary", "center", "closed", "pad", "weight", "sequence_length", "window_grid"))
     if (length(conflict)) ggchord_stop("Coverage window specification is incompatible with parameter: ", conflict[1L])
   }

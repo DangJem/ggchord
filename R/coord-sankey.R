@@ -242,21 +242,26 @@ ggchord_sankey_paths <- function(layout, plot, inputs = NULL) {
     q_ids <- as.character(input$seq_id)
     s_ids <- as.character(input$seq_id2)
     is_rib <- identical(component, "ribbon")
-    is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
+    q_flip_col <- input$.ggchord_q_flip
+    s_flip_col <- input$.ggchord_s_flip
     for (k in seq_len(n_p)) {
       i <- present[k]
       q <- q_ids[i]; s <- s_ids[i]
+      q_pt <- ggchord_cell_width(q, ref) == 0
+      s_pt <- ggchord_cell_width(s, ref) == 0
       if (is_rib) {
-        qxy <- front(q, ggchord_interval_front(input$start[i], input$end[i], params$route$location_type %||% c("start", "end"), continuous = is_cont), 2L, "query")
-        sxy <- front(s, ggchord_interval_front(input$start2[i], input$end2[i], params$route$location_type2 %||% c("start", "end"), continuous = is_cont), 2L, "subject")
+        qxy <- front(q, ggchord_interval_front(input$start[i], input$end[i], params$route$location_type %||% c("start", "end"),
+          continuous = q_pt, flip = !is.null(q_flip_col) && isTRUE(q_flip_col[i])), 2L, "query")
+        sxy <- front(s, ggchord_interval_front(input$start2[i], input$end2[i], params$route$location_type2 %||% c("start", "end"),
+          continuous = s_pt, flip = !is.null(s_flip_col) && isTRUE(s_flip_col[i])), 2L, "subject")
         a <- ggchord_sankey_route(qxy[1L, ], sxy[1L, ], params$route, horizontal)
         b <- ggchord_sankey_route(qxy[nrow(qxy), ], sxy[nrow(sxy), ], params$route, horizontal)
         xy <- rbind(qxy, b, sxy[nrow(sxy):1L, , drop = FALSE], a[nrow(a):1L, , drop = FALSE])
         qn_vals[k] <- nrow(qxy)
         sn_vals[k] <- nrow(sxy)
       } else {
-        a <- front(q, rep(ggchord_cell_edge(input$pos[i], params$route$location_type %||% "center", continuous = is_cont), 2L), 1L, "query")[1L, ]
-        b <- front(s, rep(ggchord_cell_edge(input$pos2[i], params$route$location_type2 %||% "center", continuous = is_cont), 2L), 1L, "subject")[1L, ]
+        a <- front(q, rep(ggchord_cell_edge(input$pos[i], params$route$location_type %||% "center", continuous = q_pt), 2L), 1L, "query")[1L, ]
+        b <- front(s, rep(ggchord_cell_edge(input$pos2[i], params$route$location_type2 %||% "center", continuous = s_pt), 2L), 1L, "subject")[1L, ]
         xy <- ggchord_sankey_route(a, b, params$route, horizontal)
       }
       x_list[[k]] <- xy[, 1L]

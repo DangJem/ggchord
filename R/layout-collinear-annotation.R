@@ -67,14 +67,14 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
   if (is.null(input) || !nrow(input)) return(data.frame())
   input$.source_row <- seq_len(nrow(input))
   input <- input[input$seq_id %in% p$seqs, , drop = FALSE]
-  genes <- ggchord_expand_feature_render_runs(input)
+  genes <- ggchord_expand_feature_render_runs(input, domain_type = layout$domain_type)
   if (!isTRUE(p$draw_gene_geometry)) return(data.frame())
   ref <- layout$sequence_reference
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
   out <- list()
   for (i in seq_len(nrow(genes))) {
     row <- genes[i, , drop = FALSE]
     id <- as.character(row$seq_id)
+    is_cont <- ggchord_cell_width(id, ref) == 0
     strand <- as.character(row$strand)
     width <- as.numeric(p$geneWidth[[id]][strand]) *
       as.numeric(row$.feature_width_factor %||% 1)
@@ -191,7 +191,7 @@ ggchord_collinear_region_geometry <- function(p, layout) {
     if (!id %in% p$seqs) return(NULL)
     positions <- as.numeric(c(row$start, row$end))
     if (any(!is.finite(positions))) return(NULL)
-    is_cont_reg <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+    is_cont_reg <- ggchord_cell_width(id, ref) == 0
     positions <- c(max(0, min(positions) - if (is_cont_reg) 0 else 1), min(ref$lens[id], max(positions)))
     if (positions[2L] <= positions[1L]) return(NULL)
     x <- sort(ggchord_collinear_x(positions, id, ref))
@@ -236,7 +236,7 @@ ggchord_collinear_axis <- function(p, layout) {
     )
     available <- if (length(along_units) == 1L && is.finite(along_units) && along_units > 0)
       unname(ref$lens[id]) * ggchord_collinear_scale(id, ref) / along_units else NULL
-    is_cont_ax <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+    is_cont_ax <- ggchord_cell_width(id, ref) == 0
     majors <- p$axis_breaks[[id]] %||% breakPointsFunc(ref$lens[id], p$axisMaj[id], available_mm = available, continuous = is_cont_ax)
     major_labels <- p$axis_labels[[id]] %||% as.character(majors)
     minors <- p$axis_minor_breaks[[id]]
@@ -334,7 +334,7 @@ ggchord_collinear_gene_labels <- function(p, layout) {
       limit <- abs(row$end - row$start) / ref$lens[id] / 2
       circum <- max(-limit, min(limit, circum))
     }
-    is_cont_lbl <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
+    is_cont_lbl <- ggchord_cell_width(id, ref) == 0
     pos <- max(0, min(ref$lens[id], ggchord_residue_center(anchor_pos, continuous = is_cont_lbl) + circum * ref$lens[id]))
     side <- if (identical(p$gene_label_side, "auto")) {
       if (fields$normal_offset != 0) sign(fields$normal_offset) else

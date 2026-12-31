@@ -3,8 +3,8 @@
 ggchord_normalize_sequence_input <- function(sequence, caller) {
   if (is.data.frame(sequence)) {
     ggchord_require_columns(sequence, c("seq_id", "sequence"), caller)
-    if (identical(ggchord_sequence_unit(sequence, caller), "aa"))
-      ggchord_stop(caller, ": DNA sequence input is required; seq_unit is 'aa'")
+    if ("alphabet" %in% names(sequence) && any(as.character(sequence$alphabet) == "AA", na.rm = TRUE))
+      ggchord_stop(caller, ": DNA sequence input is required; alphabet is 'AA'")
     ids <- as.character(sequence$seq_id)
     seqs <- as.character(sequence$sequence)
   } else if (is.character(sequence) && length(sequence)) {
@@ -1160,7 +1160,7 @@ ggchord_expand_feature_segments <- function(data) {
     return(data)
   }
   cell <- if (isTRUE(attr(data, "ggchord_continuous_domain")) ||
-    ggchord_is_continuous_unit(data$seq_unit)) 0 else 1
+    ("domain_type" %in% names(data) && all(ggchord_is_point_domain(data$domain_type)))) 0 else 1
   rows <- list()
   for (i in seq_len(nrow(data))) {
     segments <- data$segments[[i]]
@@ -1312,7 +1312,8 @@ ggchord_expand_feature_segments <- function(data) {
 # Expand renderer runs only after track assignment. The layout and label
 # stages continue to see one row per biological feature.
 ggchord_expand_feature_render_runs <- function(data, lengths = NULL,
-                                               circular = FALSE, continuous = FALSE) {
+                                               circular = FALSE, continuous = FALSE,
+                                               domain_type = NULL) {
   if (!".feature_runs" %in% names(data) || !is.list(data$.feature_runs) ||
       !nrow(data)) return(data)
   rows <- list()
@@ -1330,15 +1331,16 @@ ggchord_expand_feature_render_runs <- function(data, lengths = NULL,
     }
     if (isTRUE(circular) && nrow(runs) > 1L && !isFALSE(data$.window_complete_circle[i])) {
       id <- as.character(data$seq_id[i])
+      is_pt <- if (!is.null(domain_type)) ggchord_cell_width(id, domain_type) == 0 else isTRUE(continuous)
       length <- unname(lengths[id])
       segments <- data$segments[[i]]
       wraps <- isTRUE(data$cross_origin[i]) || isTRUE(data$crosses_origin[i]) ||
         data$start[i] > data$end[i] ||
-        ggchord_segments_cross_seam(segments, length, continuous)
+        ggchord_segments_cross_seam(segments, length, is_pt)
       if (wraps && length(length) == 1L && is.finite(length)) {
         strand <- (data$.feature_biological_strand %||% data$strand)[i]
         runs <- ggchord_join_circular_feature_runs(runs, length, strand, segments,
-          continuous = continuous)
+          continuous = is_pt)
       }
     }
     for (j in seq_len(nrow(runs))) {

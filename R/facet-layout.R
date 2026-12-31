@@ -385,7 +385,7 @@ ggchord_facet_layout <- function(plot) {
     reference <- sources[[tail(which(types == "seq"), 1L)]]
     list(collinear = isTRUE(coord$ggchord_collinear), circular = isTRUE(coord$ggchord_circular),
       seq_axis = coord$collinear_seq_axis, seqs = character(), sequence_layout = data.frame(),
-      sequence_display = data.frame(), seq_unit = ggchord_sequence_unit(reference),
+      sequence_display = data.frame(), domain_type = ggchord_domain_types(reference),
       length_mode = plot$ggchord$sequence_layout$length_mode, radial_frames = data.frame(key = character()),
       display_instances = plot$ggchord$display_instances, instance_routing = plot$ggchord$instance_routing,
       instance_omissions = plot$ggchord$instance_omissions)
@@ -412,7 +412,7 @@ ggchord_facet_layout <- function(plot) {
       result$track_source_data[[id]] <- layer$ggchord_params$track_sources %||% sources[[i]]
     }
   }
-  fields <- c("seqs", "sequence_layout", "sequence_reference", "seq_unit",
+  fields <- c("seqs", "sequence_layout", "sequence_reference", "domain_type",
     "collinear", "circular", "curved_backbone", "rotation", "seq_axis", "display_instances",
     "sankey_projected", "sankey_frames", "radial_projected", "radial_frames", "reference_spacing")
   result$panel_references <- lapply(layouts, function(x) {

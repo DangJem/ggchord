@@ -117,19 +117,25 @@ ggchord_feature_data <- function(data, fixed_shape = "block",
       data[[coordinate]] <- as.character(data[[coordinate]])
     data[[coordinate]] <- suppressWarnings(as.numeric(data[[coordinate]]))
   }
-  is_cont <- isTRUE(attr(data, "ggchord_continuous_domain")) ||
-    (!is.null(data[["seq_unit"]]) && ggchord_is_continuous_unit(data[["seq_unit"]]))
-  if (is_cont) {
-    if (any(!is.finite(data$start) | !is.finite(data$end) |
-        data$start < 0 | data$end < data$start)) {
+  dom_attr <- attr(data, "ggchord_domain_map", exact = TRUE)
+  is_pt_row <- if (!is.null(dom_attr)) {
+    ggchord_cell_width(data$seq_id, dom_attr) == 0
+  } else if ("domain_type" %in% names(data)) {
+    ggchord_is_point_domain(data$domain_type)
+  } else {
+    rep(isTRUE(attr(data, "ggchord_continuous_domain")), nrow(data))
+  }
+  bad_coord <- !is.finite(data$start) | !is.finite(data$end) | data$end < data$start |
+    ifelse(
+      is_pt_row,
+      data$start < 0,
+      data$start < 1 | data$start != trunc(data$start) | data$end != trunc(data$end)
+    )
+  if (any(bad_coord)) {
+    if (any(is_pt_row[bad_coord])) {
       ggchord_stop("geom_feature(): start and end must be ordered, nonnegative finite coordinates")
     }
-  } else {
-    if (any(!is.finite(data$start) | !is.finite(data$end) |
-        data$start < 1 | data$end < data$start |
-        data$start != trunc(data$start) | data$end != trunc(data$end))) {
-      ggchord_stop("geom_feature(): start and end must be ordered, positive integers")
-    }
+    ggchord_stop("geom_feature(): start and end must be ordered, positive integers")
   }
   if (isTRUE(expand_segments)) data <- ggchord_expand_feature_segments(data)
   out <- as.data.frame(data, stringsAsFactors = FALSE)

@@ -28,9 +28,9 @@ ggchord_reference_path <- function(layout, id) {
     n <- if (curved) max(2L, ceiling(diff(endpoints) / limit * (samples - 1L)) + 1L) else 2L
     point(seq(endpoints[1L], endpoints[2L], length.out = n))
   }
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
+  is_pt <- ggchord_cell_width(id, layout) == 0
   boundary <- function(u) {
-    if (any(!is.finite(u) | u < 0 | u > limit | (!is_cont && u != trunc(u))))
+    if (any(!is.finite(u) | u < 0 | u > limit | (!is_pt && u != trunc(u))))
       ggchord_stop("Boundary outside reference")
     point(u)
   }

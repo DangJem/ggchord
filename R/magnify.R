@@ -274,15 +274,15 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     orientation_key <- if (isTRUE(source$coordinates$ggchord_sankey)) sub("^(left|right):", "", parent) else parent
     data.frame(instance_id = target[i], seq_id = reference$seq_id[hit],
       start = lo, end = hi, pred = parent, source_origin = origin,
-      source_seq_id = r$seq_id, seq_unit = reference$seq_unit[hit],
+      source_seq_id = r$seq_id, domain_type = (reference$domain_type %||% rep("cell", nrow(reference)))[hit],
       orientation = unname(orientation[orientation_key]),
       expand_clipped = lo > local_start[hit] - spec$expand || hi < local_end[hit] + spec$expand)
   })
   windows <- do.call(rbind, windows)
   seqs <- configured$ggchord$data$seq_data
-  claimed_unit <- region[["seq_unit"]]
-  if (!is.null(claimed_unit) && any(!is.na(claimed_unit) & claimed_unit != windows$seq_unit))
-    ggchord_stop(caller, ": region unit differs from the source reference")
+  claimed_dom <- region[["domain_type"]]
+  if (!is.null(claimed_dom) && any(!is.na(claimed_dom) & claimed_dom != windows$domain_type))
+    ggchord_stop(caller, ": region domain_type differs from the source reference")
   recipe <- if (spec$level != "feature" && !spec$coord_explicit &&
       (is.null(spec$edit) || spec$level == "residue"))
     ggchord_magnify_residue_reference(source, seqs, windows)
@@ -471,8 +471,9 @@ ggchord_render_zoom <- function(layer, panels, lookup = NULL) {
     q <- resolve(region, layer$from_key, "from", i)
     s <- resolve(region, layer$to_key, "to", i)
     ggchord_check_character_origin(q, s, "Fusion Magnify")
-    if (q$unit != s$unit) ggchord_stop("Fusion Magnify: source and detail must use the same unit")
-    ggchord_check_interval_unit(region, q$unit, "Fusion Magnify")
+    if (!identical(q$domain_type, s$domain_type))
+      ggchord_stop("Fusion Magnify: source and detail must use the same domain_type")
+    ggchord_check_interval_domain(region, q$domain_type, "Fusion Magnify")
     ggchord_fusion_reference_match(q, s, "Fusion Magnify")
     region$from_facet <- list(q$facet_key)
     region$to_facet <- list(s$facet_key)
@@ -482,7 +483,7 @@ ggchord_render_zoom <- function(layer, panels, lookup = NULL) {
     region$to_instance <- s$instance
     region$from_panel_path <- list(layer$from)
     region$to_panel_path <- list(layer$to)
-    region$seq_unit <- q$unit
+    region$domain_type <- q$domain_type
     region$layer_id <- layer$id
     region$source_row <- i
     region$connector <- connector

@@ -204,7 +204,7 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' @param data Optional reference table or function selecting from the registered reference.
 #' @param arrow Optional grid arrow on a line or simple arrow backbone.
 #' @param topology Optional sequence topology (`"linear"` or `"circular"`), scalar or named by `seq_id`.
-#' @param seq_unit Optional sequence coordinate unit (`"bp"`, `"aa"`, `"cM"`, or `"continuous"`), scalar or named by `seq_id`.
+#' @param domain_type Optional sequence coordinate domain (`"cell"` for 1-based discrete units or `"point"` for 0-based continuous positions), scalar or named by `seq_id`. Defaults to `"cell"`.
 #' @param pair_member Select first, second or both members of a paired reference.
 #' @param shape Backbone style. Use `"none"` to register a reference without drawing it.
 #'   On a grid, `"auto"` selects `"none"`. `"auto"` draws a double path with
@@ -225,7 +225,7 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
@@ -246,7 +246,7 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #'   coord_collinear()
 geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity",
     ..., pair_member = NULL, shape = "auto", thickness = 1, arrow = NULL,
-    topology = NULL, seq_unit = NULL, na.rm = FALSE,
+    topology = NULL, domain_type = NULL, na.rm = FALSE,
     show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -258,13 +258,13 @@ geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = 
         any(!nzchar(names(topology))) || anyDuplicated(names(topology))))
       ggchord_stop("geom_seq(): per-sequence topology must be named by seq_id")
   }
-  if (!is.null(seq_unit)) {
-    if (!is.character(seq_unit) || !length(seq_unit) || anyNA(seq_unit) ||
-        any(!seq_unit %in% ggchord_valid_units))
-      ggchord_stop("geom_seq(): seq_unit must be 'bp', 'aa', 'cM', or 'continuous'")
-    if (length(seq_unit) > 1L && (is.null(names(seq_unit)) || anyNA(names(seq_unit)) ||
-        any(!nzchar(names(seq_unit))) || anyDuplicated(names(seq_unit))))
-      ggchord_stop("geom_seq(): per-sequence seq_unit must be named by seq_id")
+  if (!is.null(domain_type)) {
+    if (!is.character(domain_type) || !length(domain_type) || anyNA(domain_type) ||
+        any(!domain_type %in% ggchord_valid_domain_types))
+      ggchord_stop("geom_seq(): domain_type must be 'cell' or 'point'")
+    if (length(domain_type) > 1L && (is.null(names(domain_type)) || anyNA(names(domain_type)) ||
+        any(!nzchar(names(domain_type))) || anyDuplicated(names(domain_type))))
+      ggchord_stop("geom_seq(): per-sequence domain_type must be named by seq_id")
   }
   profile <- ggchord_parse_feature_shape(shape)
   name <- ggchord_match_choice(profile$name, c("auto", "line", "double", "band", "none",
@@ -311,7 +311,7 @@ geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = 
     seq_profile = profile, seq_arrow = arrow, pair_member = pair_member,
     seq_thickness_supplied = thickness_supplied,
     seq_backbone_gap = 0, seq_backbone_width = 0,
-    seq_topology = topology, seq_unit = seq_unit,
+    seq_topology = topology, seq_domain_type = domain_type,
     feature_position = position, seq_thickness_mm = thickness)
   ggchord_capture_layer_input(layer, data, mapping, ggchord_reference_roles)
 }
@@ -331,7 +331,7 @@ geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = 
 #' @export
 #' @examples
 #' seqs <- data.frame(seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear")
+#'   topology = "linear")
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_arrow(aes(colour = seq_id)) +
 #'   layout_sequences(orientation = c(A = 1, B = -1)) +
@@ -339,7 +339,7 @@ geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = 
 geom_seq_arrow <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., pair_member = NULL, arrow = grid::arrow(length = grid::unit(2,
     "mm"), type = "closed"), marker_at = NULL, marker_count = NULL,
-    topology = NULL, seq_unit = NULL, na.rm = FALSE,
+    topology = NULL, domain_type = NULL, na.rm = FALSE,
     show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -347,7 +347,7 @@ geom_seq_arrow <- function(mapping = NULL, data = NULL, stat = "identity",
     ggchord_stop("Explicit markers require an arrow")
   geom_seq(mapping, data, stat, position, ..., pair_member = pair_member,
     shape = shape_spec("arrow", marker_at = marker_at, marker_count = marker_count),
-    arrow = arrow, topology = topology, seq_unit = seq_unit,
+    arrow = arrow, topology = topology, domain_type = domain_type,
     na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
 }
 

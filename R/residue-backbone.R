@@ -166,8 +166,10 @@ ggchord_backbone_residues <- function(layer, plot) {
         allowed <- ggchord_alphabet_letters(alphabet)
         if (is.null(allowed) || any(!toupper(d$letter) %in% allowed))
           ggchord_stop(caller, ": supply one observed letter per position in the declared alphabet for ", ref$seq_id)
-        if (ref$seq_unit != if (alphabet == "AA") "aa" else "bp")
-          ggchord_stop(caller, ": residue alphabet and reference units differ for ", ref$seq_id)
+        if (ggchord_is_point_domain(ref$domain_type))
+          ggchord_stop(caller, ": residue letters require domain_type = 'cell' for ", ref$seq_id)
+        if (!is.null(ref$alphabet) && !is.na(ref$alphabet) && !identical(as.character(ref$alphabet), alphabet))
+          ggchord_stop(caller, ": residue alphabet and reference alphabet differ for ", ref$seq_id)
       }
       if (is.finite(roots$length[i]) && any(d$pos > roots$length[i]))
         ggchord_stop(caller, ": residue outside the source reference ", roots$seq_id[i])

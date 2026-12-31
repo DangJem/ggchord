@@ -116,8 +116,8 @@ ggchord_focus_interval <- function(a, b, lo, hi) {
 # Provenance is kept separately so repeated focusing still maps back to the
 # original sequence rather than treating the previous window as a new genome.
 ggchord_focus_origin_shift <- function(seq_data, rows = seq_len(nrow(seq_data))) {
-  units <- seq_data$seq_unit %||% rep("bp", nrow(seq_data))
-  as.numeric(!as.character(units[rows]) %in% ggchord_continuous_units)
+  dom <- seq_data$domain_type %||% rep("cell", nrow(seq_data))
+  as.numeric(!ggchord_is_point_domain(dom[rows]))
 }
 
 ggchord_focus_check_coordinates <- function(data, fields, shift, caller) {

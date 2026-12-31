@@ -54,8 +54,8 @@ ggchord_alignment_source <- function(file, files, python, format, caller, keep_s
     raw_files = if (keep_source_file) setNames(lapply(paths, ggchord_read_text, caller = caller), paths))
 }
 
-ggchord_alignment_dictionary <- function(rows, seq_unit, caller) {
-  if (!length(rows)) return(data.frame(seq_id = character(), length = numeric(), seq_unit = character()))
+ggchord_alignment_dictionary <- function(rows, caller) {
+  if (!length(rows)) return(data.frame(seq_id = character(), length = numeric(), domain_type = character()))
   out <- do.call(rbind, rows)
   if (anyNA(out$seq_id) || any(!nzchar(out$seq_id))) ggchord_stop(caller, ': source IDs must be nonempty')
   if (any(!is.finite(out$length) | out$length < 1 | out$length > 2^53-1 | out$length != floor(out$length)))
@@ -66,7 +66,7 @@ ggchord_alignment_dictionary <- function(rows, seq_unit, caller) {
     ggchord_stop(caller, ': conflicting full lengths for accession ',
       out$seq_id[min(first[conflicting])], '; supply distinct source identifiers explicitly')
   out <- out[!duplicated(out$seq_id), , drop = FALSE]
-  out$seq_unit <- rep(seq_unit, nrow(out)); rownames(out) <- NULL
+  out$domain_type <- rep("cell", nrow(out)); rownames(out) <- NULL
   out
 }
 
@@ -156,7 +156,7 @@ read_maf <- function(file, alphabet = "DNA", python = "python3", keep_source_fil
     decoder = source$parsed$decoder,
     coordinates = 'per-block alignment columns and nullable one-based source positions')
   ggchord_import_collection(
-    ggchord_alignment_dictionary(dictionary, if (alphabet == "AA") "aa" else "bp", caller),
+    ggchord_alignment_dictionary(dictionary, caller),
     links = list(maf = ggchord_canonical_read_links(links, caller)),
     alignments = list(maf = alignment), report = report)
 }
@@ -190,7 +190,6 @@ ggchord_alignment_identity_maps <- function(query, subject, query_ids, subject_i
 #' @param file Local chain paths.
 #' @param query_ids,subject_ids Optional named source ID translations.
 #'   Renamed IDs must refer to distinct, consistent reference sequences.
-#' @param seq_unit Native coordinate unit.
 #' @param python Python executable with Biopython available.
 #' @param keep_source_file Whether to include row-level source paths.
 #' @return A ggchord_import collection with sequences, links$chain, and the
@@ -203,10 +202,9 @@ ggchord_alignment_identity_maps <- function(query, subject, query_ids, subject_i
 #' head(x$links$chain)
 #' }
 read_chain <- function(file, query_ids = NULL, subject_ids = NULL,
-                       seq_unit = "bp", python = "python3", keep_source_file = FALSE) {
+                       python = "python3", keep_source_file = FALSE) {
 
   caller <- "read_chain()"
-  seq_unit <- ggchord_match_arg(seq_unit, c("bp", "aa"))
   if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
     ggchord_stop(caller, ': keep_source_file must be TRUE or FALSE')
   source <- ggchord_alignment_source(file, NULL, python, 'chain', caller, keep_source_file)
@@ -244,6 +242,6 @@ read_chain <- function(file, query_ids = NULL, subject_ids = NULL,
   }
   report <- ggchord_alignment_report(source, 'chain 0-based boundary coordinates from Bio.Align')
   report$explicit_id_maps <- list(query = query_ids, subject = subject_ids)
-  ggchord_import_collection(ggchord_alignment_dictionary(dictionary, seq_unit, caller),
+  ggchord_import_collection(ggchord_alignment_dictionary(dictionary, caller),
     links = list(chain = ggchord_canonical_read_links(links, caller)), report = report)
 }

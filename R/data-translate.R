@@ -54,8 +54,8 @@ translate_ggchord_cds <- function(cds, sequences, alphabet = "DNA",
   original <- sequences
   if (inherits(sequences, c("DNAStringSet", "RNAStringSet"))) sequences <- as.character(sequences)
   if (is.data.frame(sequences)) {
-    if (identical(ggchord_sequence_unit(sequences, caller), "aa"))
-      ggchord_stop(caller, ": source strings require nucleotide bp units")
+    if ("alphabet" %in% names(sequences) && any(as.character(sequences$alphabet) == "AA", na.rm = TRUE))
+      ggchord_stop(caller, ": source strings require nucleotide alphabet (DNA or RNA)")
     ggchord_require_columns(sequences, c("seq_id", "sequence"), caller)
     ids <- as.character(sequences$seq_id); strings <- sequences$sequence
   } else { ids <- names(sequences); strings <- sequences }
@@ -151,7 +151,7 @@ translate_ggchord_cds <- function(cds, sequences, alphabet = "DNA",
     is_gap = rep(FALSE, total_nt),
     strand = rep(models$strand, counts),
     alphabet = rep(alphabet, total_nt),
-    seq_unit = rep("bp", total_nt),
+    domain_type = rep("cell", total_nt),
     source_verified = rep(TRUE, total_nt),
     source_scope = rep("source", total_nt),
     codon_index = rep(sequence(codon_counts), each = 3L),
@@ -191,7 +191,7 @@ translate_ggchord_cds <- function(cds, sequences, alphabet = "DNA",
     is_gap = rep(FALSE, total_aa),
     strand = rep("+", total_aa),
     alphabet = rep("AA", total_aa),
-    seq_unit = rep("aa", total_aa),
+    domain_type = rep("cell", total_aa),
     source_verified = rep(TRUE, total_aa),
     source_scope = rep("source", total_aa),
     genetic_code = rep(models$genetic_code, codon_counts),

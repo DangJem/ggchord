@@ -149,9 +149,9 @@ ggchord_prepare_geometry_inputs <- function(plot, prepare_instances = TRUE) {
       layer$ggchord_params$reference_ids <- sequences$seq_id
     if (type %in% c("seq_region", "link", "restriction_site")) {
       input <- ggchord_layer_source(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
-      unit <- ggchord_sequence_unit(sequences)
+      dom_map <- ggchord_domain_types(sequences)
       caller <- ggchord_layer_input_context(layer)
-      ggchord_check_interval_unit(input, unit, caller)
+      ggchord_check_interval_domain(input, dom_map, caller)
     }
   }
   plot <- ggchord_prepare_facet_sources(plot)
@@ -600,13 +600,6 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     show_axis = primary$show_axis && is.null(primary$shared_axis)
   )
 
-  if (identical(primary$seq_unit, "aa") && is.data.frame(primary$sequence_layout)) {
-    primary$sequence_layout$units_per_bp <- NA_real_
-    if ("gap_bp" %in% names(primary$sequence_layout)) {
-      primary$sequence_layout$gap_positions <- primary$sequence_layout$gap_bp
-      primary$sequence_layout$gap_bp <- NA_real_
-    }
-  }
   if (!isTRUE(primary$radial_projected) && !isTRUE(primary$sankey_projected) &&
       isTRUE(primary$collinear) && identical(plot$coordinates$collinear_seq_axis, "vertical"))
     primary <- ggchord_project_vertical_layout(primary)

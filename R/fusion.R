@@ -1014,9 +1014,12 @@ ggchord_fusion_interval_index <- function(panel, id, where) {
         length = records[[".source_length"]])
     }
     originals <- source$seq_id[at]
-    is_cont_frame <- ggchord_is_continuous_unit(frame$seq_unit %||% "bp")
+    dom_vec <- vapply(keys, function(k) {
+      if (ggchord_cell_width(k, frame) == 0) "point" else "cell"
+    }, character(1), USE.NAMES = FALSE)
+    is_pt_vec <- dom_vec == "point"
     has_explicit_origin <- ".source_origin" %in% names(records) || ".focus_start" %in% names(records)
-    origins <- if (is_cont_frame && !has_explicit_origin) rep(0, length(at)) else source$origin[at]
+    origins <- if (!has_explicit_origin) ifelse(is_pt_vec, 0, source$origin[at]) else source$origin[at]
     sizes <- unname(frame$sequence_reference$lens[keys])
     for (j in which(!is.na(originals) & is.finite(origins) & is.finite(sizes))) {
       key <- keys[j]
@@ -1028,7 +1031,7 @@ ggchord_fusion_interval_index <- function(panel, id, where) {
         reference_length = source$length[at[j]],
         reference_namespace = records[["reference_namespace"]][at[j]],
         start = NULL, end = NULL, point = NULL, location_type = NULL,
-        ring_id = frame$seq_ring[[key]], unit = frame$seq_unit %||% "bp")
+        ring_id = frame$seq_ring[[key]], domain_type = dom_vec[j])
     }
   }
   available <- available[seq_len(count)]
@@ -1078,7 +1081,7 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
       available <- c(available, head(index$available, 8L - length(available)))
     for (at in index$by_entity[[as.character(entity)]]) {
       endpoint <- index$available[[at]]
-      if (!ggchord_is_continuous_unit(endpoint$unit) &&
+      if (!ggchord_is_point_domain(endpoint$domain_type) &&
           (min(start, end) < 1 || any(c(start, end) != floor(c(start, end))))) {
         ggchord_stop(where, "invalid accession or one-based interval")
       }
@@ -1137,11 +1140,11 @@ ggchord_fusion_front <- function(panel, endpoint) {
   if (isTRUE(panel$layout$character)) return(ggchord_alignment_front(panel, endpoint))
   facet <- endpoint$facet %||% 1L
   layout <- panel$layout$panel_references[[facet]] %||% panel$layout
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
+  is_pt <- ggchord_is_point_domain(endpoint$domain_type)
   type <- endpoint$location_type %||% ggchord_location_type(NULL, interval = !isTRUE(endpoint$point))
-  origin_shift <- if (is_cont) 0 else 1
-  boundary <- if (!isTRUE(endpoint$point)) ggchord_interval_front(endpoint$start, endpoint$end, type, continuous = is_cont) - endpoint$origin + origin_shift
-  pos <- if (isTRUE(endpoint$point)) ggchord_cell_edge(endpoint$start - endpoint$origin + origin_shift, type, continuous = is_cont) else
+  origin_shift <- if (is_pt) 0 else 1
+  boundary <- if (!isTRUE(endpoint$point)) ggchord_interval_front(endpoint$start, endpoint$end, type, continuous = is_pt) - endpoint$origin + origin_shift
+  pos <- if (isTRUE(endpoint$point)) ggchord_cell_edge(endpoint$start - endpoint$origin + origin_shift, type, continuous = is_pt) else
     seq(boundary[1L], boundary[2L], length.out = 40)
   metric <- (panel$context$facet_contexts[[facet]] %||% panel$context)$units_per_mm
   oblique <- !isTRUE(layout$collinear) || isTRUE(layout$curved_backbone) || isTRUE(layout$radial_projected)

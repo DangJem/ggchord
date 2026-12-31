@@ -194,24 +194,28 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     }
     if (!length(columns) || !enabled("coordinates")) next
     limits <- NULL
-    is_cont_row <- rep(FALSE, nrow(data))
-    unit_col <- if (key == "seq_id2" && "seq_unit2" %in% names(data)) "seq_unit2" else "seq_unit"
-    if (!is.null(ref_match) && "seq_unit" %in% names(references)) {
-      ref_u <- as.character(references[["seq_unit"]][ref_match])
-      is_cont_row <- !is.na(ref_u) & ref_u %in% ggchord_continuous_units
-    } else if (unit_col %in% names(data)) {
-      dat_u <- as.character(data[[unit_col]])
-      is_cont_row <- !is.na(dat_u) & dat_u %in% ggchord_continuous_units
-    } else if (!is.null(attr(data, "ggchord_resolved_seq_unit", exact = TRUE))) {
-      res_u <- as.character(attr(data, "ggchord_resolved_seq_unit", exact = TRUE))
-      is_cont_row <- rep(ggchord_is_continuous_unit(res_u), nrow(data))
+    is_pt_row <- rep(FALSE, nrow(data))
+    dom_col <- if (key == "seq_id2" && "domain_type2" %in% names(data)) "domain_type2" else "domain_type"
+    if (!is.null(ref_match) && "domain_type" %in% names(references)) {
+      ref_d <- as.character(references[["domain_type"]][ref_match])
+      is_pt_row <- !is.na(ref_d) & ref_d == "point"
+    } else if (dom_col %in% names(data)) {
+      dat_d <- as.character(data[[dom_col]])
+      is_pt_row <- !is.na(dat_d) & dat_d == "point"
+    } else if (!is.null(attr(data, "ggchord_resolved_domain_type", exact = TRUE))) {
+      res_d <- attr(data, "ggchord_resolved_domain_type", exact = TRUE)
+      if (!is.null(names(res_d)) && key %in% names(data)) {
+        is_pt_row <- ggchord_is_point_domain(unname(res_d[as.character(data[[key]])]))
+      } else {
+        is_pt_row <- rep(any(ggchord_is_point_domain(res_d)), nrow(data))
+      }
     }
     if (!is.null(ref_match)) {
       sizes <- references[["length"]]
       limits <- if (is.numeric(sizes) && is.null(dim(sizes))) sizes[ref_match] else
         rep(NA_real_, length(ref_match))
       invalid <- !is.na(ref_match) & ifelse(
-        is_cont_row,
+        is_pt_row,
         !is.finite(limits) | limits <= 0,
         !is.finite(limits) | limits < 1 | limits > 2^53 - 1 | limits != floor(limits)
       )
@@ -228,7 +232,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         next
       }
       bad <- ifelse(
-        is_cont_row,
+        is_pt_row,
         !is.finite(values) | values < 0,
         !is.finite(values) | values < 1 | values > 2^53 - 1 | values != floor(values)
       )
@@ -236,12 +240,12 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         bad <- (bad & !gaps) | (gaps & (!is.na(values) | is.nan(values)))
       }
       add("invalid_coordinate",
-        if (any(is_cont_row)) paste(column, "must contain valid coordinates for its sequence unit") else
+        if (any(is_pt_row)) paste(column, "must contain valid coordinates for its domain_type") else
           paste(column, "must contain valid one-based coordinates"),
         which(bad), column)
       if (!is.null(ref_match)) {
-        local <- ifelse(is_cont_row, values, values - position_offset)
-        out_bound <- ifelse(is_cont_row,
+        local <- ifelse(is_pt_row, values, values - position_offset)
+        out_bound <- ifelse(is_pt_row,
           local > limits | local < 0,
           local > limits | (values >= 1 & local < 1 & !is.na(limits)))
         add("out_of_range", paste(column, "is outside its reference"),
@@ -367,37 +371,31 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     }
   }
   if (enabled("units")) {
-    units <- data[["seq_unit"]]
+    domains <- data[["domain_type"]]
     if (role == "cut") {
-      add("invalid_cut_unit", "Interbase cut boundaries require bp coordinates",
-        which(!is.na(units) & units != "bp"), "seq_unit")
-      if (is.data.frame(references) && "seq_id" %in% names(data)) {
-        reference_units <- references[["seq_unit"]][reference_matches[["seq_id"]]]
-        add("invalid_cut_unit", "Interbase cut boundaries require a bp reference",
-          which(!is.na(reference_units) & reference_units != "bp"), "seq_unit")
+      add("invalid_cut_domain", "Interbase cut boundaries require cell coordinates",
+        which(!is.na(domains) & domains != "cell"), "domain_type")
+      if (is.data.frame(references) && "seq_id" %in% names(data) && "domain_type" %in% names(references)) {
+        reference_domains <- references[["domain_type"]][reference_matches[["seq_id"]]]
+        add("invalid_cut_domain", "Interbase cut boundaries require a cell reference",
+          which(!is.na(reference_domains) & reference_domains != "cell"), "domain_type")
       }
     }
     for (key in intersect(c("seq_id", "seq_id2"), names(endpoints))) {
-      field <- if (key == "seq_id2" && "seq_unit2" %in% names(data)) "seq_unit2" else "seq_unit"
+      field <- if (key == "seq_id2" && "domain_type2" %in% names(data)) "domain_type2" else "domain_type"
       if (field %in% names(data)) {
-        units <- data[[field]]
-        bad_unit <- if (identical(role, "reference")) {
-          which(is.na(units) | !units %in% ggchord_valid_units)
+        domains <- data[[field]]
+        bad_dom <- if (identical(role, "reference")) {
+          which(is.na(domains) | !domains %in% ggchord_valid_domain_types)
         } else {
-          which(!is.na(units) & !units %in% ggchord_valid_units)
+          which(!is.na(domains) & !domains %in% ggchord_valid_domain_types)
         }
-        add("invalid_unit", "Sequence units must be bp, aa, cM, or continuous", bad_unit, field)
-        if ("alphabet" %in% names(data) && key == "seq_id") {
-          alpha <- as.character(data$alphabet)
-          exp_u <- ifelse(alpha == "AA", "aa", ifelse(alpha %in% c("DNA", "RNA"), "bp", NA_character_))
-          add("unit_mismatch", "alphabet and seq_unit disagree",
-            which(!is.na(exp_u) & !is.na(units) & units != exp_u), field)
-        }
-        expected <- if (is.data.frame(references)) references[["seq_unit"]]
-        if (!is.null(units) && !is.null(expected) && !is.null(reference_matches[[key]])) {
-          unit <- expected[reference_matches[[key]]]
-          add("unit_mismatch", "Observation and reference sequence units disagree",
-            which(!is.na(units) & !is.na(unit) & units != unit), field)
+        add("invalid_domain_type", "domain_type must be 'cell' or 'point'", bad_dom, field)
+        expected <- if (is.data.frame(references)) references[["domain_type"]]
+        if (!is.null(domains) && !is.null(expected) && !is.null(reference_matches[[key]])) {
+          dom <- expected[reference_matches[[key]]]
+          add("domain_mismatch", "Observation and reference domain_type disagree",
+            which(!is.na(domains) & !is.na(dom) & domains != dom), field)
         }
       }
     }

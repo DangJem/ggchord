@@ -21,7 +21,7 @@
 #'   [ggplot2::position_identity()] also uses identity placement. Facet by
 #'   group to compare coverage fractions when groups cover the same positions.
 #' @param windows A data frame of `seq_id`, `start`, `end` and optional unique
-#'   `window_id` and `seq_unit`. Windows may overlap. Each independently
+#'   `window_id` and `domain_type`. Windows may overlap. Each independently
 #'   records its contributing interval rows. Window coordinates refer to the
 #'   input reference, including the local coordinates of a focused reference.
 #' @param binwidth A positive whole number of sequence units, starting at 1.
@@ -39,7 +39,7 @@
 #' @param ... Track geometry parameters, including fixed styles.
 #' @return A track layer. Exported statistics include `window_id`, local
 #'   `window_start` and `window_end`, original `source_seq_id`, `source_start`,
-#'   `source_end`, `seq_unit`, the actual window length `denominator`, and
+#'   `source_end`, `domain_type`, the actual window length `denominator`, and
 #'   `domain_status` (`"observed"`, `"zero"`, or `"missing"`).
 #'   `covered` counts the interval union, `depth_sum` counts overlapping
 #'   lengths with multiplicity, and `source_rows` indexes the layer source
@@ -96,29 +96,49 @@ stat_coverage <- function(mapping = NULL, data = NULL, geom = "track_col",
 }
 
 ggchord_coverage_grid <- function(sequences, binwidth, windows, observed) {
-  unit <- ggchord_sequence_unit(sequences)
+  dom_map <- ggchord_domain_types(sequences, "stat_coverage()")
+  w_map <- ggchord_cell_widths(sequences, "stat_coverage()")
   if (is.null(windows)) {
     parts <- lapply(observed, function(i) {
-      start <- as.double(seq(1, sequences$length[i], by = binwidth))
-      data.frame(seq_id = as.character(sequences$seq_id[i]), start = start,
-        end = pmin(start + binwidth - 1, sequences$length[i]))
+      sid <- as.character(sequences$seq_id[i])
+      L <- sequences$length[i]
+      w <- unname(w_map[sid])
+      if (w == 1) {
+        if (binwidth < 1 || binwidth != floor(binwidth))
+          ggchord_stop("Coverage on cell-domain sequences requires positive whole binwidth")
+        start <- as.double(seq(1, L, by = binwidth))
+        end <- pmin(start + binwidth - 1, L)
+      } else {
+        start <- as.double(seq(0, L, by = binwidth))
+        if (length(start) > 1L && tail(start, 1L) >= L) start <- start[-length(start)]
+        end <- pmin(start + binwidth, L)
+      }
+      data.frame(seq_id = sid, start = start, end = end, stringsAsFactors = FALSE)
     })
     windows <- ggchord_rbind_fill(parts)
     if (is.null(windows)) windows <- data.frame(seq_id = character(), start = numeric(), end = numeric())
   }
   ggchord_require_columns(windows, c("seq_id", "start", "end"), "Coverage windows")
-  ggchord_check_interval_unit(windows, unit, "Coverage windows")
+  ggchord_check_interval_domain(windows, dom_map, "Coverage windows")
   index <- match(windows$seq_id, sequences$seq_id)
   if (anyNA(index)) ggchord_stop("Coverage windows contain an unknown reference accession in seq_id",
     ggchord_input_rows(is.na(index)))
+  w_row <- unname(w_map[as.character(windows$seq_id)])
+  is_pt_row <- w_row == 0
   for (key in c("start", "end")) {
     value <- windows[[key]]
-    bad <- if (is.numeric(value)) !is.finite(value) | value != floor(value) else rep(TRUE, nrow(windows))
+    bad <- if (is.numeric(value)) {
+      !is.finite(value) | (!is_pt_row & value != floor(value))
+    } else rep(TRUE, nrow(windows))
     if (!is.numeric(value) || any(bad))
-      ggchord_stop("Coverage windows require finite whole ", key, " coordinates", ggchord_input_rows(bad))
+      ggchord_stop("Coverage windows require valid ", key, " coordinates for each sequence domain", ggchord_input_rows(bad))
   }
-  bad <- windows$start < 1 | windows$start > windows$end | windows$end > sequences$length[index]
-  if (any(bad)) ggchord_stop("Coverage windows require 1 <= start <= end <= reference length", ggchord_input_rows(bad))
+  bad <- ifelse(
+    is_pt_row,
+    windows$start < 0 | windows$start >= windows$end | windows$end > sequences$length[index],
+    windows$start < 1 | windows$start > windows$end | windows$end > sequences$length[index]
+  )
+  if (any(bad)) ggchord_stop("Coverage windows must lie within each sequence reference domain", ggchord_input_rows(bad))
   start <- as.double(windows$start)
   end <- as.double(windows$end)
   source <- ggchord_focus_source(sequences)
@@ -127,18 +147,21 @@ ggchord_coverage_grid <- function(sequences, binwidth, windows, observed) {
   bad <- is.na(id) | !nzchar(id) | duplicated(id) | duplicated(id, fromLast = TRUE)
   if (any(bad)) ggchord_stop("Coverage windows need unique non-missing window_id values", ggchord_input_rows(bad))
   grid <- data.frame(window_id = id, window_start = start, window_end = end,
-    source_seq_id = source$seq_id[index], source_start = source$origin[index] + start - 1,
-    source_end = source$origin[index] + end - 1, seq_unit = rep(unit, length(start)),
-    denominator = end - start + 1)
+    source_seq_id = source$seq_id[index], source_start = source$origin[index] + start - w_row,
+    source_end = source$origin[index] + end - w_row,
+    domain_type = unname(dom_map[as.character(windows$seq_id)]),
+    cell_width = w_row,
+    denominator = end - start + w_row, stringsAsFactors = FALSE)
   split(grid, factor(index, levels = seq_len(nrow(sequences))))
 }
 
 ggchord_coverage_windows <- function(data, grid, empty_domain = "zero") {
+  w <- if ("cell_width" %in% names(grid) && nrow(grid)) grid$cell_width[1L] else 1
   sentinel_only <- nrow(data) > 0L && all(data$.ggchord_source_index == 0L)
   if (sentinel_only) {
-    grid$xmin <- grid$window_start - 1
+    grid$xmin <- grid$window_start - w
     grid$xmax <- grid$window_end
-    grid$x <- (grid$window_start + grid$window_end) / 2
+    grid$x <- (grid$xmin + grid$xmax) / 2
     grid$start <- grid$window_start
     grid$end <- grid$window_end
     grid$width <- grid$denominator
@@ -172,27 +195,31 @@ ggchord_coverage_windows <- function(data, grid, empty_domain = "zero") {
     i <- intersections[[j]]
     if (is.null(i) || !length(i)) next
     member <- data$.ggchord_source_index[ord[i]]
-    hits[[j]] <- sort(unique(member[!is.na(member)]))
     a <- pmax(left[i], grid$window_start[j])
     b <- pmin(right[i], grid$window_end[j])
+    eff_len <- b - a + w
+    keep_hit <- eff_len > 0
+    if (!any(keep_hit)) next
+    i <- i[keep_hit]; member <- member[keep_hit]; a <- a[keep_hit]; b <- b[keep_hit]
+    hits[[j]] <- sort(unique(member[!is.na(member)]))
     # Ordinary intervals contribute their clipped lengths directly. Only
     # multiple segments belonging to one observation need a second union.
     repeated <- duplicated(member) | duplicated(member, fromLast = TRUE)
     single <- !repeated & !is.na(member)
-    depth_sum[j] <- sum(pmax(0, b[single] - a[single] + 1))
+    depth_sum[j] <- sum(pmax(0, b[single] - a[single] + w))
     if (any(repeated)) {
       part_groups <- split(which(repeated), member[repeated])
       depth_sum[j] <- depth_sum[j] + sum(vapply(part_groups, function(at) {
         aa <- a[at]; bb <- b[at]
-        sum(pmax(0, bb - pmax(aa - 1, c(aa[1L] - 1, head(cummax(bb), -1L)))))
+        sum(pmax(0, bb - pmax(aa - w, c(aa[1L] - w, head(cummax(bb), -1L)))))
       }, numeric(1)))
     }
-    previous_end <- c(a[1L] - 1, head(cummax(b), -1L))
-    covered[j] <- sum(pmax(0, b - pmax(a - 1, previous_end)))
+    previous_end <- c(a[1L] - w, head(cummax(b), -1L))
+    covered[j] <- sum(pmax(0, b - pmax(a - w, previous_end)))
   }
-  grid$xmin <- grid$window_start - 1
+  grid$xmin <- grid$window_start - w
   grid$xmax <- grid$window_end
-  grid$x <- (grid$window_start + grid$window_end) / 2
+  grid$x <- (grid$xmin + grid$xmax) / 2
   grid$start <- grid$window_start
   grid$end <- grid$window_end
   grid$width <- grid$denominator
@@ -216,9 +243,15 @@ StatGgchordCoverage <- ggproto("StatGgchordCoverage", ggplot2::Stat,
 
 ggchord_coverage_input <- function(input, mapping, sequences, bounds, index) {
   raw <- input
-  bad <- !is.finite(sequences$length) | sequences$length < 1 | sequences$length != floor(sequences$length)
-  if (any(bad)) ggchord_stop("Coverage requires positive whole sequence lengths in the reference table",
+  is_pt_seq <- ggchord_cell_width(sequences$seq_id, sequences) == 0
+  bad <- ifelse(
+    is_pt_seq,
+    !is.finite(sequences$length) | sequences$length <= 0,
+    !is.finite(sequences$length) | sequences$length < 1 | sequences$length != floor(sequences$length)
+  )
+  if (any(bad)) ggchord_stop("Coverage requires valid positive sequence lengths in the reference table",
     ggchord_input_rows(bad))
+  is_pt_row <- is_pt_seq[index]
   for (name in c("start", "end")) {
     q <- mapping[[name]]
     if (is.null(q)) ggchord_require_columns(raw, name, "geom_track(stat='coverage')")
@@ -229,15 +262,18 @@ ggchord_coverage_input <- function(input, mapping, sequences, bounds, index) {
       ggchord_stop("Coverage ", name, " must supply one coordinate per interval (got ",
         length(value), " for ", nrow(raw), " rows)")
     value <- rep_len(value, nrow(raw))
-    bad <- if (is.numeric(value)) !is.finite(value) | value != floor(value) else rep(TRUE, nrow(raw))
+    bad <- if (is.numeric(value)) {
+      !is.finite(value) | (!is_pt_row & value != floor(value))
+    } else rep(TRUE, nrow(raw))
     if (!is.numeric(value) || any(bad)) ggchord_stop("Coverage ", name,
-      " must supply finite whole coordinates for each interval", ggchord_input_rows(bad))
+      " must supply valid coordinates for each interval", ggchord_input_rows(bad))
     raw[[paste0(".coverage_", name)]] <- as.double(value)
   }
   bad <- raw$.coverage_start > raw$.coverage_end
   if (any(bad)) ggchord_stop("Coverage requires start <= end; split origin-crossing intervals before aggregation",
     ggchord_input_rows(bad))
-  bad <- raw$.coverage_start < 1 | raw$.coverage_end > sequences$length[index]
+  min_pos <- ifelse(is_pt_row, 0, 1)
+  bad <- raw$.coverage_start < min_pos | raw$.coverage_end > sequences$length[index]
   if (bounds == "error" && any(bad))
     ggchord_stop("Coverage interval outside sequence length in start/end; use bounds='clip' to intersect it with the sequence",
       ggchord_input_rows(bad))

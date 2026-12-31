@@ -472,34 +472,38 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     # Statistics and data positions remain in source units. Convert native
     # residue centres and native widths only when projecting their geometry.
     draw_data <- d
-    is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% ref$seq_unit)
-    min_pos <- if (is_cont) 0 else 1
+    is_pt <- ggchord_cell_width(d$seq_id, ref) == 0
+    min_pos <- ifelse(is_pt, 0, 1)
     if (!is.null(p$native_geom)) {
       if (p$native_geom %in% c("point", "line", "path", "step", "area", "ribbon", "linerange", "errorbar", "text")) {
         sequence_length <- unname(ref$lens[d$seq_id])
         outside <- is.finite(mapped) & (d$pos < min_pos | d$pos > sequence_length)
         if (any(outside)) {
           if (p$bounds == "error") ggchord_stop("Track sample coordinate outside sequence length")
-          draw_data$pos[outside] <- pmax(min_pos, pmin(d$pos[outside], sequence_length[outside]))
+          draw_data$pos[outside] <- pmax(min_pos[outside], pmin(d$pos[outside], sequence_length[outside]))
         }
       }
       if (identical(p$native_geom, "rect")) {
+        if (any(is.finite(d$start) & is.finite(d$end) & d$start > d$end))
+          ggchord_stop("geom_track_rect(): start must not exceed end")
         loc <- p$location_type %||% c("start", "end")
-        draw_data$start <- ggchord_cell_edge(d$start, loc[1L], continuous = is_cont)
-        draw_data$end <- ggchord_cell_edge(d$end, loc[2L], continuous = is_cont)
+        draw_data$start <- ggchord_cell_edge(d$start, loc[1L], continuous = is_pt)
+        draw_data$end <- ggchord_cell_edge(d$end, loc[2L], continuous = is_pt)
         draw_data$pos <- (draw_data$start + draw_data$end) / 2
       } else if (identical(p$native_geom, "segment")) {
+        if (isTRUE(p$segment_interval_x) && any(is.finite(d$pos) & is.finite(d$xend) & d$pos > d$xend))
+          ggchord_stop("geom_track_segment(): start must not exceed end")
         loc <- p$location_type %||% if (isTRUE(p$segment_interval_x)) c("start", "end") else c("center", "center")
-        draw_data$pos <- ggchord_cell_edge(d$pos, loc[1L], continuous = is_cont)
-        if (!is.null(d$xend)) draw_data$xend <- ggchord_cell_edge(d$xend, loc[2L], continuous = is_cont)
+        draw_data$pos <- ggchord_cell_edge(d$pos, loc[1L], continuous = is_pt)
+        if (!is.null(d$xend)) draw_data$xend <- ggchord_cell_edge(d$xend, loc[2L], continuous = is_pt)
         draw_data$start <- draw_data$pos
         draw_data$end <- draw_data$xend %||% draw_data$pos
       } else {
-        draw_data$pos <- ggchord_cell_edge(draw_data$pos, p$location_type %||% "center", continuous = is_cont)
-        if (!is.null(d$xend)) draw_data$xend <- ggchord_residue_center(d$xend, continuous = is_cont)
         if (!identical(p$native_stat, "coverage")) {
-          draw_data$start <- ggchord_residue_center(d$start, continuous = is_cont)
-          draw_data$end <- ggchord_residue_center(d$end, continuous = is_cont)
+          draw_data$pos <- ggchord_cell_edge(draw_data$pos, p$location_type %||% "center", continuous = is_pt)
+          if (!is.null(d$xend)) draw_data$xend <- ggchord_residue_center(d$xend, continuous = is_pt)
+          draw_data$start <- ggchord_residue_center(d$start, continuous = is_pt)
+          draw_data$end <- ggchord_residue_center(d$end, continuous = is_pt)
         }
       }
     }
@@ -534,7 +538,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       }
     } else if (p$track_kind == "line") {
       usable <- !is.na(mapped)
-      outside <- d$pos < 1 | d$pos > unname(ref$lens[d$seq_id])
+      outside <- d$pos < min_pos | d$pos > unname(ref$lens[d$seq_id])
       if (any(outside) && p$bounds == "error") ggchord_stop("Track sample coordinate outside sequence length")
       usable[outside] <- FALSE; reason[outside] <- "outside_window"; clipped[outside] <- TRUE
       series <- split(seq_len(nrow(d)), interaction(match(d$seq_id, unique(d$seq_id)),
@@ -546,6 +550,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         for (run in runs) {
           if (length(run) < 2L) { reason[run] <- "isolated_sample"; next }
           seq <- d$seq_id[run[1L]]
+          is_pt_seq <- ggchord_cell_width(seq, ref) == 0
           n_seg <- length(run) - 1L
           a_idx <- run[seq_len(n_seg)]
           b_idx <- run[seq_len(n_seg) + 1L]
@@ -555,11 +560,11 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
           val_all <- as.vector(outer(t_seg, v_b - v_a)) + rep(v_a, each = count)
           sources <- rep(a_idx, each = count)
           sources[seq.int(count, n_seg * count, by = count)] <- b_idx
-          pos_proj <- ggchord_residue_center(pos_all, continuous = is_cont)
+          pos_proj <- ggchord_residue_center(pos_all, continuous = is_pt_seq)
           if (isTRUE(p$closed) && length(run) == length(rows) && all(usable[rows])) {
             seam <- seq(d$pos[run[length(run)]], d$pos[run[1L]] + ref$lens[[seq]], length.out = 24L)
             seam_val <- seq(mapped[run[length(run)]], mapped[run[1L]], length.out = 24L)
-            pos_proj <- c(pos_proj, ggchord_residue_center(seam, continuous = is_cont) %% ref$lens[[seq]])
+            pos_proj <- c(pos_proj, ggchord_residue_center(seam, continuous = is_pt_seq) %% ref$lens[[seq]])
             val_all <- c(val_all, seam_val)
             sources <- c(sources, rep(run[length(run)], length(seam)))
           }
@@ -582,14 +587,15 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       for (j in seq_len(nrow(d))) {
         if (is.na(mapped[j])) next
         seq <- seq_col[j]; len <- ref$lens[[seq]]
+        is_pt_j <- is_pt[j]; min_j <- min_pos[j]
         a <- a_col[j]; z <- z_col[j]
-        if ((min(a, z) < min_pos || max(a, z) > len) && p$bounds == "error") ggchord_stop("Track interval outside sequence length")
-        if (max(a, z) < min_pos || min(a, z) > len) { reason[j] <- "outside_window"; next }
-        if (min(a, z) < min_pos || max(a, z) > len) { a <- max(min_pos, min(a, len)); z <- max(min_pos, min(z, len)); clipped[j] <- TRUE }
+        if ((min(a, z) < min_j || max(a, z) > len) && p$bounds == "error") ggchord_stop("Track interval outside sequence length")
+        if (max(a, z) < min_j || min(a, z) > len) { reason[j] <- "outside_window"; next }
+        if (min(a, z) < min_j || max(a, z) > len) { a <- max(min_j, min(a, len)); z <- max(min_j, min(z, len)); clipped[j] <- TRUE }
         if (a > z && !isTRUE(layout$circular)) ggchord_stop("Origin-crossing track intervals require circular coordinates or explicit window splitting")
-        pieces <- if (a > z) list(c(a, len), c(min_pos, z)) else list(c(a, z))
+        pieces <- if (a > z) list(c(a, len), c(min_j, z)) else list(c(a, z))
         for (part in pieces) {
-          edges <- ggchord_cell_edge(part, loc_type, continuous = is_cont)
+          edges <- ggchord_cell_edge(part, loc_type, continuous = is_pt_j)
           if (edges[2L] <= edges[1L]) ggchord_stop("Track interval needs positive width")
           pos <- edges[1L] + t_iv * (edges[2L] - edges[1L])
           group <- group + 1L
@@ -632,7 +638,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   obstacle <- band_table
   if (!NROW(obstacle)) obstacle <- data.frame(seq_id = character(), normal_min = numeric(),
     normal_max = numeric(), mapper_sign = numeric(), track_id = character())
-  obstacle$start <- rep(1, nrow(obstacle)); obstacle$end <- unname(ref$lens[obstacle$seq_id])
+  obstacle$start <- ggchord_domain_origin(obstacle$seq_id, ref); obstacle$end <- unname(ref$lens[obstacle$seq_id])
   if (!isTRUE(layout$collinear)) {
     low <- pmin(obstacle$normal_min * obstacle$mapper_sign, obstacle$normal_max * obstacle$mapper_sign)
     high <- pmax(obstacle$normal_min * obstacle$mapper_sign, obstacle$normal_max * obstacle$mapper_sign)

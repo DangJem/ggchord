@@ -24,7 +24,7 @@ ggchord_validate_interval_scale <- function(interval_scale,
   out
 }
 
-ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, is_cont = FALSE) {
+ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, domain_type = NULL) {
   if (is.null(interval_scale)) return(NULL)
   caller <- "layout_sequences(interval_scale)"
   has_seq <- "seq_id" %in% names(interval_scale)
@@ -38,6 +38,7 @@ ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, is_cont = FA
   nonuniform <- FALSE
   for (id in seqs) {
     L <- unname(lens[[id]])
+    is_pt <- ggchord_cell_width(id, domain_type) == 0
     rows <- if (has_seq) {
       interval_scale[is.na(interval_scale$seq_id) | interval_scale$seq_id == id, , drop = FALSE]
     } else interval_scale
@@ -45,12 +46,12 @@ ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, is_cont = FA
       maps[[id]] <- list(u = c(0, L), d = c(0, L), slopes = 1, display_len = L, uniform = TRUE)
       next
     }
-    if (!is_cont && any(rows$start < 1 | rows$end > L |
+    if (!is_pt && any(rows$start < 1 | rows$end > L |
         rows$start != trunc(rows$start) | rows$end != trunc(rows$end)))
-      ggchord_stop(caller, ": discrete start/end must be integers within 1..", L, " for ", id)
-    if (is_cont && any(rows$start < 0 | rows$end > L))
-      ggchord_stop(caller, ": continuous start/end must be within 0..", L, " for ", id)
-    lo <- if (is_cont) rows$start else rows$start - 1
+      ggchord_stop(caller, ": cell-domain start/end must be integers within 1..", L, " for ", id)
+    if (is_pt && any(rows$start < 0 | rows$end > L))
+      ggchord_stop(caller, ": point-domain start/end must be within 0..", L, " for ", id)
+    lo <- if (is_pt) rows$start else rows$start - 1
     hi <- rows$end
     ord <- order(lo, hi)
     lo <- lo[ord]; hi <- hi[ord]; sc <- rows$scale[ord]
@@ -116,15 +117,16 @@ ggchord_validate_collinear_anchor <- function(anchor) {
     if (!"seq_id" %in% names(anchor)) ggchord_stop(
       "coord_collinear(): anchor data must contain seq_id"
     )
-    point <- "position" %in% names(anchor)
+    point_col <- intersect(c("pos", "position"), names(anchor))
+    point <- length(point_col) > 0L
     interval <- all(c("start", "end") %in% names(anchor))
     if ((point && any(c("start", "end") %in% names(anchor))) ||
-        (!point && !interval)) {
+        (!point && !interval) || length(point_col) > 1L) {
       ggchord_stop(
-        "coord_collinear(): anchor data must contain either position or start/end, not both"
+        "coord_collinear(): anchor data must contain either pos/position or start/end, not both"
       )
     }
-    cols <- if (point) "position" else c("start", "end")
+    cols <- if (point) point_col[1L] else c("start", "end")
     if (any(!vapply(anchor[cols], is.numeric, logical(1L)))) ggchord_stop(
       "coord_collinear(): anchor coordinates must be numeric"
     )
@@ -142,19 +144,22 @@ ggchord_validate_collinear_anchor <- function(anchor) {
   invisible(NULL)
 }
 
-ggchord_collinear_anchor_ranges <- function(anchor, seqs, lens) {
+ggchord_collinear_anchor_ranges <- function(anchor, seqs, lens, domain_type = NULL) {
   if (is.null(anchor)) return(data.frame(
-    seq_id = seqs, start = 0, end = unname(lens[seqs]), stringsAsFactors = FALSE
+    seq_id = seqs, start = 0, end = unname(lens[seqs]),
+    is_point = FALSE, explicit = FALSE, stringsAsFactors = FALSE
   ))
   ggchord_validate_collinear_anchor(anchor)
   if (is.numeric(anchor)) {
     ranges <- data.frame(seq_id = names(anchor), start = as.numeric(anchor),
-      end = as.numeric(anchor), stringsAsFactors = FALSE)
+      end = as.numeric(anchor), is_point = TRUE, explicit = TRUE, stringsAsFactors = FALSE)
   } else {
-    point <- "position" %in% names(anchor)
+    point_col <- intersect(c("pos", "position"), names(anchor))
+    point <- length(point_col) > 0L
     ranges <- data.frame(seq_id = as.character(anchor$seq_id),
-      start = if (point) anchor$position else anchor$start,
-      end = if (point) anchor$position else anchor$end, stringsAsFactors = FALSE)
+      start = if (point) anchor[[point_col[1L]]] else anchor$start,
+      end = if (point) anchor[[point_col[1L]]] else anchor$end,
+      is_point = point, explicit = TRUE, stringsAsFactors = FALSE)
   }
   missing <- setdiff(seqs, ranges$seq_id)
   if (length(missing)) ggchord_stop(
@@ -163,7 +168,8 @@ ggchord_collinear_anchor_ranges <- function(anchor, seqs, lens) {
   )
   ranges <- ranges[match(seqs, ranges$seq_id), , drop = FALSE]
   rownames(ranges) <- NULL
-  outside <- ranges$start < 1 | ranges$end < 1 |
+  min_pos <- ggchord_domain_origin(seqs, domain_type)
+  outside <- ranges$start < min_pos | ranges$end < min_pos |
     ranges$start > unname(lens[seqs]) | ranges$end > unname(lens[seqs])
   if (any(outside)) ggchord_stop(
     "coord_collinear(): anchor coordinates must be within their sequence; invalid: ",
@@ -173,7 +179,8 @@ ggchord_collinear_anchor_ranges <- function(anchor, seqs, lens) {
 }
 
 ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
-    length_mode = "proportional", piecewise = NULL) {
+    length_mode = "proportional", piecewise = NULL, domain_type = NULL,
+    seq_groups = NULL) {
   if (!length(seqs) || anyNA(seqs) || anyDuplicated(seqs)) ggchord_stop(
     "coord_collinear(): displayed sequence IDs must be non-missing and unique"
   )
@@ -198,22 +205,46 @@ ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
     reverse_support = 0, confidence = NA_real_, status = "manual",
     orientation = unname(orientation), opposing_support = 0,
     stringsAsFactors = FALSE)
-  ranges <- ggchord_collinear_anchor_ranges(coord$collinear_anchor, seqs, lens)
+  ranges <- ggchord_collinear_anchor_ranges(coord$collinear_anchor, seqs, lens, domain_type)
   align <- coord$collinear_align %||% "left"
   fraction <- switch(align, left = 0, center = .5, right = 1)
+  if (isTRUE(ranges$explicit[1L])) {
+    if (isTRUE(ranges$is_point[1L])) {
+      loc_start <- ggchord_project_pos(ranges$start, seqs, domain_type, "center")
+      loc_end <- loc_start
+    } else {
+      proj <- ggchord_project_interval(ranges$start, ranges$end, seqs, domain_type)
+      loc_start <- proj$start
+      loc_end <- proj$end
+    }
+  } else {
+    loc_start <- ranges$start
+    loc_end <- ranges$end
+  }
   mapped_start <- if (!is.null(piecewise)) {
-    vapply(seq_along(seqs), function(i) ggchord_piecewise_map(ranges$start[i], seqs[i], piecewise), numeric(1))
-  } else ranges$start
+    vapply(seq_along(seqs), function(i) ggchord_piecewise_map(loc_start[i], seqs[i], piecewise), numeric(1))
+  } else loc_start
   mapped_end <- if (!is.null(piecewise)) {
-    vapply(seq_along(seqs), function(i) ggchord_piecewise_map(ranges$end[i], seqs[i], piecewise), numeric(1))
-  } else ranges$end
+    vapply(seq_along(seqs), function(i) ggchord_piecewise_map(loc_end[i], seqs[i], piecewise), numeric(1))
+  } else loc_end
   # Left/right alignment is defined after reflection into display direction.
   displayed_start <- ifelse(orientation == 1, mapped_start, display_lens - mapped_start)
   displayed_end <- ifelse(orientation == 1, mapped_end, display_lens - mapped_end)
   low <- pmin(displayed_start, displayed_end)
   high <- pmax(displayed_start, displayed_end)
   anchor <- low + fraction * (high - low)
-  scale <- if (identical(length_mode, "equal")) 2 / display_lens else 2 / max(display_lens)
+  scale <- if (identical(length_mode, "equal")) {
+    2 / display_lens
+  } else if (identical(length_mode, "group")) {
+    if (is.null(seq_groups))
+      ggchord_stop("layout_sequences(): length_mode = 'group' requires group_by")
+    g <- as.character(seq_groups[seqs])
+    if (anyNA(g)) ggchord_stop("layout_sequences(): length_mode = 'group' requires group_by for all displayed sequences")
+    group_max <- setNames(vapply(unique(g), function(gid) max(display_lens[g == gid]), numeric(1)), unique(g))
+    setNames(2 / unname(group_max[g]), seqs)
+  } else {
+    2 / max(display_lens)
+  }
   offset <- setNames(-as.numeric(anchor) * scale, seqs)
   table <- data.frame(seq_id = seqs, orientation = unname(orientation),
     x_offset = unname(offset), units_per_bp = scale,
@@ -261,24 +292,32 @@ ggchord_segmented_transform <- function(seqs, lens, coord, length_mode = "propor
     if (identical(coord$collinear_seq_axis, "vertical")) 2L else 1L)
   counts <- lengths(groups) - 1L
   lengths <- vapply(groups, function(ids) sum(display_lens[ids]), numeric(1))
-  scale <- min((2 - counts * gap) / lengths)
-  if (!is.finite(scale) || scale <= 0) ggchord_stop("Display gaps leave no room for reference windows")
-  gap_source <- gap / scale
-  totals <- lengths + counts * gap_source
-  per_sequence_scale <- scale * display_lens / lens
+  row_scales <- (2 - counts * gap) / lengths
+  if (any(!is.finite(row_scales)) || any(row_scales <= 0))
+    ggchord_stop("Display gaps leave no room for reference windows")
+  use_group_scale <- identical(length_mode, "group")
+  group_scale <- if (use_group_scale) row_scales else rep(min(row_scales), length(groups))
   fraction <- switch(coord$collinear_align, left = 0, center = .5, right = 1)
   offset <- setNames(numeric(length(seqs)), seqs)
+  per_sequence_scale <- setNames(numeric(length(seqs)), seqs)
   slot <- setNames(integer(length(seqs)), seqs)
   left_break <- right_break <- setNames(rep(FALSE, length(seqs)), seqs)
+  gap_source_by_seq <- setNames(numeric(length(seqs)), seqs)
   for (i in seq_along(groups)) {
     ids <- groups[[i]]
-    offset[ids] <- (c(0, head(cumsum(display_lens[ids] + gap_source), -1L)) -
-      totals[i] * fraction) * scale
+    sc_i <- group_scale[i]
+    gs_i <- gap / sc_i
+    tot_i <- lengths[i] + counts[i] * gs_i
+    per_sequence_scale[ids] <- sc_i * display_lens[ids] / lens[ids]
+    gap_source_by_seq[ids] <- gs_i
+    offset[ids] <- (c(0, head(cumsum(display_lens[ids] + gs_i), -1L)) -
+      tot_i * fraction) * sc_i
     slot[ids] <- seq_along(ids)
     if (length(ids) > 1L) {
       left_break[ids[-1L]] <- TRUE; right_break[head(ids, -1L)] <- TRUE
     }
   }
+  gap_source <- unname(gap_source_by_seq[seqs])
   data <- data[match(seqs, data$seq_id), , drop = FALSE]
   orientation <- setNames(data$orientation, seqs)
   for (physical in c("left", "right")) {

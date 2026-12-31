@@ -6,7 +6,7 @@ ggchord_schema <- local({
   links <- c("link_id", selectors, both("strand"), "direction")
   list(
     reference = list(required = c("seq_id", "length"),
-      optional = c("seq_unit", "topology", "ring_id", "alphabet", "sequence")),
+      optional = c("domain_type", "topology", "ring_id", "alphabet", "sequence")),
     feature = list(required = c("seq_id", "start", "end"),
       optional = c("strand", "feature_id", "type", "label", "segments")),
     site = list(required = c("seq_id", "pos"),
@@ -25,9 +25,9 @@ ggchord_schema <- local({
     residue = list(required = c("seq_id", "pos", "letter"),
       optional = c("instance_id", "alphabet")),
     grid = list(required = c("seq_id", "pos", "letter"),
-      optional = c("instance_id", "row_id", "column", "source_pos", "alphabet", "alignment_id", "is_gap", "seq_unit", "strand", "source_scope")),
+      optional = c("instance_id", "row_id", "column", "source_pos", "alphabet", "alignment_id", "is_gap", "domain_type", "strand", "source_scope")),
     alignment = list(required = c("seq_id", "pos", "letter"),
-      optional = c("instance_id", "row_id", "column", "source_pos", "alphabet", "alignment_id", "is_gap", "strand", "seq_unit", "source_scope")),
+      optional = c("instance_id", "row_id", "column", "source_pos", "alphabet", "alignment_id", "is_gap", "strand", "domain_type", "source_scope")),
     window = list(required = c("instance_id", "seq_id", "start", "end"),
       optional = c("orientation"))
   )
@@ -42,7 +42,7 @@ ggchord_field_dictionary <- local({
          missing = missing)
   }
   id <- function(scope) field("string", scope, "nonempty identifier")
-  pos <- field("exact integer", "source", "1..length; start <= end", "seq_unit")
+  pos <- field("numeric", "source", "1..length (cell) or 0..length (point); start <= end", "domain_type")
   cut <- field("exact integer", "source", "0..length", "interbase boundary")
   strand <- field("string", "source", "biological strand; not display orientation")
   spec <- list(
@@ -51,15 +51,15 @@ ggchord_field_dictionary <- local({
     row_id = id("grid row"), instance_id = id("display instance"), ring_id = id("ring"),
     panel_path = field("string path", "Fusion", "panel names from root"),
     facet = field("named list", "panel", "one scalar per facet key"),
-    length = field("exact integer", "reference", "1..2^53-1", "seq_unit"),
-    seq_unit = field("string", "source", "bp or aa", absent = "bp", missing = "reject"),
+    length = field("numeric", "reference", "positive integer (cell) or positive real (point)", "domain_type"),
+    domain_type = field("string", "source", "cell or point", absent = "cell", missing = "reject"),
     topology = field("string", "reference", "linear or circular", absent = "NA"),
     sequence = field("string", "reference", "optional sequence metadata"),
     alphabet = field("string", "source", "symbol alphabet"),
     start = pos, end = pos, pos = pos, source_pos = pos, strand = strand, feature_strand = strand,
     type = field("string", "feature", "classification"),
     label = field("string", "annotation", "display text"),
-    segments = field("list", "feature", "ordered component intervals", "seq_unit"),
+    segments = field("list", "feature", "ordered component intervals", "domain_type"),
     cut_top = cut, cut_bottom = cut, cut_status = field("string", "cut", "boundary evidence"),
     direction = field("string", "link", "relative traversal"),
     mapped = field("logical", "feature pairing", "endpoint matched"),
@@ -87,7 +87,7 @@ ggchord_field_dictionary <- local({
     rules$missing[fields %in% schema$required] <- "reject"
     if (role == "reference") rules$rule[fields == "seq_id"] <- "unique nonempty identifier"
     if (role %in% c("grid", "alignment")) {
-      rules$absent[fields == "seq_unit"] <- "AA: aa; otherwise bp"
+      rules$absent[fields == "domain_type"] <- "cell"
       rules$absent[fields == "strand"] <- "+"
       rules$missing[fields == "strand"] <- "reject"
       rules$rule[fields == "strand"] <- "+ or -"
@@ -110,7 +110,7 @@ ggchord_output_schema <- list(
   stage_entry = c("panel_path", "layer_id", "data"),
   stage_status = c("layer_id", "stage", "status", "reason", "panel_path"),
   position_query = c("input_row", "source_seq_id", "source_position", "seq_id", "pos",
-    "x", "y", "instance_id", "PANEL", "seq_unit", "status", "reason", "panel_path", "facet_key"),
+    "x", "y", "instance_id", "PANEL", "domain_type", "status", "reason", "panel_path", "facet_key"),
   dotplot_query_extra = "axis"
 )
 

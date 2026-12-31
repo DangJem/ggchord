@@ -207,8 +207,8 @@ ggchord_position_site_symbols <- function(layout, plot) {
       owner <- request$p$id
       direction <- request$p$feature_position$settings$direction
       side <- request$p$feature_position$settings$side
-      is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
-      vector <- ggchord_site_symbol_direction((request$input$.site_edge %||% ggchord_residue_center(request$input$pos, continuous = is_cont))[request$row], request$id,
+      is_pt <- ggchord_cell_width(request$input$seq_id, layout) == 0
+      vector <- ggchord_site_symbol_direction((request$input$.site_edge %||% ggchord_residue_center(request$input$pos, continuous = is_pt))[request$row], request$id,
         layout, direction, units)
       margin <- request$padding * c(-1, 1, -1, 1)
       clear <- function(distance) {

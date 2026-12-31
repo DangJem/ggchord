@@ -293,7 +293,7 @@ map_alignment_position <- function(alignment, positions, from = "source",
   columns_by_row <- split(data$column, row_group)
   if (any(vapply(columns_by_row, anyDuplicated, integer(1L)) > 0L))
     ggchord_stop(caller, ": select a single alignment block")
-  fields <- intersect(c(required, "alignment_id", "strand", "seq_unit", "letter", "alphabet",
+  fields <- intersect(c(required, "alignment_id", "strand", "domain_type", "letter", "alphabet",
     "source_scope", "source_verified", "alignment_row", "locus_id", "local_position"), names(data))
   # Match the requested coordinates together for each accession. Several
   # alignment rows can report the same source position, in source-table order.

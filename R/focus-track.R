@@ -53,7 +53,7 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
   ggchord_focus_check_coordinates(data, coords, shift, caller)
   if (anyNA(at) || any(vapply(coords, function(name) any(data[[name]] > seq_data$length[at]), logical(1))))
     ggchord_stop(caller, ": coordinates must lie within known sequence lengths")
-  ggchord_check_declared_unit(data[["seq_unit"]], seq_data$seq_unit[at], caller)
+  ggchord_check_declared_domain(data[["domain_type"]], (seq_data$domain_type %||% rep("cell", nrow(seq_data)))[at], caller)
   if (kind == "interval" && any(data$start > data$end)) ggchord_stop(caller,
     ": split origin-crossing intervals explicitly before linear window selection")
   windows <- ggchord_explicit_focus_loci(seq_data, loci, 0, caller)
@@ -73,7 +73,7 @@ focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary 
     empty <- vapply(parts, function(x) is.null(x) ||
       (is.data.frame(x) && !nrow(x)), logical(1))
     check <- data
-    if (any(shift == 0L)) check$seq_unit <- seq_data$seq_unit[at]
+    if (any(shift == 0L)) check$domain_type <- (seq_data$domain_type %||% rep("cell", nrow(seq_data)))[at]
     if (any(empty)) check$segments[empty] <- list(NULL)
     ggchord_validate_feature_segments(check, caller)
     projected <- parts[lineage]

@@ -31,7 +31,7 @@ ggchord_magnify_residue_reference <- function(plot, seqs, windows) {
     if (!"strand" %in% names(d)) d$strand <- "+"
     else d$strand[is.na(d$strand) | !nzchar(as.character(d$strand))] <- "+"
     d$source_scope <- "source"
-    d$seq_unit <- w$seq_unit
+    d$domain_type <- w$domain_type %||% "cell"
     d$source_length <- source_lengths[match(w$seq_id, seqs$seq_id)]
     d
   })
@@ -61,7 +61,7 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
       ggchord_stop(caller, ": residue interval must match one source-backed character row; candidates: ",
         paste(unique(data$display_row[data$seq_id == region$seq_id]), collapse = ", "))
     endpoint <- matches[[1L]]
-    ggchord_check_interval_unit(region, endpoint$unit, caller)
+    ggchord_check_interval_domain(region, endpoint$domain_type %||% "cell", caller)
     key <- as.character(endpoint$instance)
     prepared <- window_rows[[key]]
     if (is.null(prepared)) {
@@ -82,7 +82,7 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
     row$row_id <- ids[i]
     windows[[i]] <<- data.frame(instance_id = ids[i], seq_id = row$seq_id[1L],
       start = lo, end = hi, pred = endpoint$instance, source_origin = 1,
-      source_seq_id = region$seq_id, seq_unit = endpoint$unit,
+      source_seq_id = region$seq_id, domain_type = endpoint$domain_type %||% "cell",
       orientation = if (row$strand[1L] == "+") 1 else -1,
       expand_clipped = lo > region$start - spec$expand || hi < region$end + spec$expand)
     row[c("display_column", "display_col", "display_y", "display_row")] <- NULL
@@ -116,8 +116,7 @@ ggchord_magnify_residue_plot <- function(recipe) {
       aligned = if ("alignment_id" %in% names(cells)) TRUE else NULL,
       id = "residues") +
     coord_grid() +
-    ggplot2::labs(x = if (!is.null(positions))
-      paste0("Source position (", cells$seq_unit[1L], ")"))
+    ggplot2::labs(x = if (!is.null(positions)) "Source position")
   plot$coordinates$ggchord_max_cell_mm <- 10
   plot
 }

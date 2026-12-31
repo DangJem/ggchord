@@ -84,7 +84,7 @@ ggchord_variant_dictionary <- function(tables) {
     if (length(values)) values else NA_real_
   }, numeric(1))
   data.frame(seq_id = ids %||% character(), length = unname(lengths),
-    seq_unit = rep("bp", length(ids)))
+    domain_type = rep("cell", length(ids)))
 }
 #' Read local variant and structural relationship records
 #'

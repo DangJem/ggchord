@@ -34,38 +34,58 @@
 #' @name ggchord_data_contract
 NULL
 
-ggchord_discrete_units <- c("bp", "aa")
-ggchord_continuous_units <- c("cM", "continuous")
-ggchord_valid_units <- c(ggchord_discrete_units, ggchord_continuous_units)
+ggchord_valid_domain_types <- c("cell", "point")
 
-ggchord_is_continuous_unit <- function(unit) {
-  if (is.character(unit) && length(unit) == 1L)
-    return(!is.na(unit) && (unit == "cM" || unit == "continuous"))
-  length(unit) > 0L && all(!is.na(unit) & as.character(unit) %in% ggchord_continuous_units)
+ggchord_is_point_domain <- function(domain_type) {
+  if (is.null(domain_type) || !length(domain_type)) return(logical(length(domain_type)))
+  !is.na(domain_type) & as.character(domain_type) == "point"
 }
 
-# Resolve the native coordinate domain without inferring it from alphabet or IDs.
-ggchord_sequence_unit <- function(seq_data, caller = "ggchord") {
-  if (!is.data.frame(seq_data) || !"seq_unit" %in% names(seq_data)) return("bp")
-  units <- as.character(seq_data$seq_unit)
-  if (!length(units) || anyNA(units) || any(!units %in% ggchord_valid_units)) {
-    ggchord_stop(caller, ": seq_unit must be 'bp', 'aa', 'cM', or 'continuous'")
+# Resolve per-sequence coordinate domain ("cell" or "point"), defaulting to "cell".
+# Mixed cell and point sequences are allowed in the same plot.
+ggchord_domain_types <- function(seq_data, caller = "ggchord") {
+  if (!is.data.frame(seq_data)) return(character())
+  ids <- as.character(seq_data$seq_id)
+  if (!"domain_type" %in% names(seq_data)) {
+    return(setNames(rep("cell", length(ids)), ids))
   }
-  if (length(unique(units)) != 1L) ggchord_stop(caller,
-    ": mixed coordinate units (", paste(unique(units), collapse = ", "),
-    ") cannot share one native coordinate domain; project coordinates explicitly or use separate panels")
-  units[1L]
+  dt <- as.character(seq_data$domain_type)
+  if (length(dt) != length(ids) || anyNA(dt) || any(!dt %in% ggchord_valid_domain_types)) {
+    ggchord_stop(caller, ": domain_type must be 'cell' or 'point'")
+  }
+  setNames(dt, ids)
 }
 
-# Apply explicit interval declarations to the sequence coordinate domain.
-ggchord_check_interval_unit <- function(data, unit, caller) {
-  if (is.data.frame(data) && nrow(data))
-    for (field in intersect(c("seq_unit", "seq_unit2"), names(data))) {
-      declared <- data[[field]]
-      if (!is.character(declared) || !is.null(dim(declared)) ||
-          any(!is.na(declared) & declared != unit))
-        ggchord_stop(caller, ": ", field, " must match the reference unit '", unit, "'")
+ggchord_cell_widths <- function(seq_data, caller = "ggchord") {
+  dt <- ggchord_domain_types(seq_data, caller)
+  setNames(ifelse(dt == "point", 0, 1), names(dt))
+}
+
+# Validate optional declared domain_type / domain_type2 columns against per-sequence domains.
+ggchord_check_interval_domain <- function(data, domain_map, caller) {
+  if (!is.data.frame(data) || !nrow(data) || !length(domain_map)) return(invisible(NULL))
+  for (pair in list(c("domain_type", "seq_id"), c("domain_type2", "seq_id2"))) {
+    field <- pair[1L]; id_col <- pair[2L]
+    if (!field %in% names(data)) next
+    declared <- data[[field]]
+    if (!is.character(declared) || !is.null(dim(declared)) ||
+        any(!is.na(declared) & !declared %in% ggchord_valid_domain_types)) {
+      ggchord_stop(caller, ": ", field, " must be 'cell' or 'point'")
     }
+    expected <- if (id_col %in% names(data) && !is.null(names(domain_map))) {
+      unname(domain_map[as.character(data[[id_col]])])
+    } else if (length(domain_map) == 1L) {
+      rep(unname(domain_map), nrow(data))
+    } else {
+      rep(NA_character_, nrow(data))
+    }
+    mismatch <- !is.na(declared) & !is.na(expected) & declared != expected
+    if (any(mismatch)) {
+      row <- which(mismatch)[1L]
+      ggchord_stop(caller, ": ", field, " ('", declared[row],
+        "') disagrees with the reference domain_type ('", expected[row], "') at row ", row)
+    }
+  }
   invisible(NULL)
 }
 
@@ -109,7 +129,11 @@ ggchord_annotation_coordinates <- function(location) {
 # Project residue coordinates only at the geometry boundary; source tables
 # and exported positions retain their original numbering.
 ggchord_residue_center <- function(pos, continuous = FALSE) {
-  if (isTRUE(continuous)) pos else pos - 0.5
+  if (length(continuous) == 1L) {
+    if (isTRUE(continuous)) pos else pos - 0.5
+  } else {
+    ifelse(rep_len(as.logical(continuous), length(pos)), pos, pos - 0.5)
+  }
 }
 
 ggchord_annotation_cut_columns <- c("cut_top", "cut_bottom")
@@ -316,18 +340,17 @@ ggchord_annotation_segment_index <- function(data, identity) {
   basic
 }
 
-# Check declared units against a scalar domain or the reference of each row.
-# A missing declaration leaves the domain to the calling operation.
-ggchord_check_declared_unit <- function(units, expected, caller, column = "seq_unit") {
-  units <- as.character(units)
-  invalid <- which(!is.na(units) & !units %in% ggchord_valid_units)
-  if (length(invalid)) ggchord_stop(caller, ": ", column, " must be 'bp', 'aa', 'cM', or 'continuous' at row ", invalid[1L])
-  if (length(units) && !is.null(expected)) {
-    expected <- rep_len(expected, length(units))
-    mismatch <- which(!is.na(units) & !is.na(expected) & units != expected)
+# Check declared domain_type against a scalar or per-row expected domain.
+ggchord_check_declared_domain <- function(domains, expected, caller, column = "domain_type") {
+  domains <- as.character(domains)
+  invalid <- which(!is.na(domains) & !domains %in% ggchord_valid_domain_types)
+  if (length(invalid)) ggchord_stop(caller, ": ", column, " must be 'cell' or 'point' at row ", invalid[1L])
+  if (length(domains) && !is.null(expected)) {
+    expected <- rep_len(expected, length(domains))
+    mismatch <- which(!is.na(domains) & !is.na(expected) & domains != expected)
     if (length(mismatch)) {
       row <- mismatch[1L]
-      ggchord_stop(caller, ": ", column, " (", units[row], ") disagrees with the expected unit (",
+      ggchord_stop(caller, ": ", column, " (", domains[row], ") disagrees with the expected domain_type (",
         expected[row], ") at row ", row)
     }
   }

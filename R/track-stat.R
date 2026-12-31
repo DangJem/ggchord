@@ -120,7 +120,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   capture <- p$stage_capture
   caller <- if (coverage) "Coverage intervals" else "Track input"
   if (!inherits(plot$coordinates, "CoordGrid"))
-    ggchord_check_interval_unit(raw, ggchord_sequence_unit(sequences), caller)
+    ggchord_check_interval_domain(raw, ggchord_domain_types(sequences), caller)
   mapping <- p$native_mapping
   fixed <- p$fixed_aesthetics
   fixed <- fixed %||% character()
@@ -328,13 +328,13 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       stringsAsFactors = FALSE
     )
     seg_check$segments <- raw$segments
-    ref_unit <- if ("seq_unit" %in% names(sequences)) as.character(sequences$seq_unit[reference_index]) else NULL
-    if ("seq_unit" %in% names(raw)) {
-      seg_check$seq_unit <- if (!is.null(ref_unit)) {
-        ifelse(is.na(raw$seq_unit), ref_unit, as.character(raw$seq_unit))
-      } else as.character(raw$seq_unit)
-    } else if (!is.null(ref_unit)) {
-      seg_check$seq_unit <- ref_unit
+    ref_dom <- if ("domain_type" %in% names(sequences)) as.character(sequences$domain_type[reference_index]) else NULL
+    if ("domain_type" %in% names(raw)) {
+      seg_check$domain_type <- if (!is.null(ref_dom)) {
+        ifelse(is.na(raw$domain_type), ref_dom, as.character(raw$domain_type))
+      } else as.character(raw$domain_type)
+    } else if (!is.null(ref_dom)) {
+      seg_check$domain_type <- ref_dom
     }
     if ("strand" %in% names(raw)) seg_check$strand <- raw$strand
     ggchord_validate_feature_segments(seg_check, "stat_coverage()")
@@ -428,7 +428,9 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       computed$PANEL <- NULL
       computed$pos <- computed$x %||% ((computed$xmin + computed$xmax) / 2)
       computed$track_value <- computed$y
-      computed$start <- computed$window_start - if (isTRUE(p$interval)) 0 else 1
+      w_cov <- if ("cell_width" %in% names(computed)) computed$cell_width else
+        ggchord_cell_width(computed$seq_id, sequences)
+      computed$start <- computed$window_start - if (isTRUE(p$interval)) 0 else w_cov
       computed$end <- computed$window_end
       computed$width <- computed$denominator
       if (identical(p$native_geom, "col") || identical(p$native_geom, "area")) {
@@ -476,7 +478,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     if (p$native_stat %in% c("count", "summary"))
       native$stat <- ggchord_track_x_stat(native$stat)
     failures <- capture %||% new.env(parent = emptyenv())
-    is_cont <- ggchord_is_continuous_unit(ggchord_sequence_unit(sequences, "geom_track()"))
+    is_cont <- any(ggchord_is_point_domain(ggchord_domain_types(sequences, "geom_track()")))
     native <- ggchord_track_source_layer(native, failures, implicit_group, interval_x, p$bounds, continuous = is_cont)
     # Preserve source types through the temporary ggplot build. Only the
     # final plot trains these data-driven visual scales.
@@ -543,7 +545,9 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       computed$source_status <- ifelse(vapply(members, is.null, logical(1)), "unknown", "reported")
     }
     if (coverage && nrow(computed)) {
-      computed$start <- computed$window_start - if (isTRUE(p$interval)) 0 else 1
+      w_cov <- if ("cell_width" %in% names(computed)) computed$cell_width else
+        ggchord_cell_width(computed$seq_id, sequences)
+      computed$start <- computed$window_start - if (isTRUE(p$interval)) 0 else w_cov
       computed$end <- computed$window_end
       computed$width <- computed$denominator
     }

@@ -7,7 +7,7 @@ ggchord_layout_finalize_step <- function(
     ribbon_color_breaks, ribbon_color_by, ribbon_color_limits, ribbon_color_name,
     ribbon_color_scheme, ribbon_colors, ribbon_polys, ribbon_use_linetype, ribbon_use_outline,
     rotation, seq_arcs, seq_colors, seq_labels, seq_labels_df, seq_refs, seqRadius, seqs, show_axis,
-    starts, text_units_per_inch) {
+    starts, text_units_per_inch, domain_type = NULL) {
   # ====================================================================
   # Step 9: compute plot extremes
   # ====================================================================
@@ -25,9 +25,13 @@ ggchord_layout_finalize_step <- function(
   # ====================================================================
   # Step 10: assemble and return the layout object
   # ====================================================================
+  dom <- domain_type %||% setNames(rep("cell", length(seqs)), seqs)
+  cw <- setNames(ifelse(ggchord_is_point_domain(unname(dom[seqs])), 0, 1), seqs)
   layout <- list(
     sequence_reference = list(refs = seq_refs, starts = starts, ends = ends,
-      lens = lens, orientation = orientation, radius = seqRadius),
+      lens = lens, orientation = orientation, radius = seqRadius,
+      domain_type = dom, cell_width = cw),
+    domain_type    = dom,
     # Geometric data
     seq_arcs       = seq_arcs,
     ribbon_polys   = ribbon_polys,

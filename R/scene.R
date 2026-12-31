@@ -73,10 +73,11 @@ ggchord_scene_reference <- function(scene, axis = NULL) {
   if (!is.null(layout$character_data)) return(ggchord_query_character_reference(layout$character_data))
   if (!is.null(axis) && NROW(layout$axis_layout)) {
     frame <- unique(layout$axis_layout[layout$axis_layout$axis == axis,
-      c("seq_id", "source_seq_id", "source_origin", "length", "seq_unit")])
+      c("seq_id", "source_seq_id", "source_origin", "length", "domain_type")])
     return(data.frame(seq_id = frame$seq_id, instance_id = frame$seq_id,
       source_seq_id = frame$source_seq_id, source_origin = frame$source_origin,
-      local_start = 1, local_end = frame$length, seq_unit = frame$seq_unit))
+      local_start = ifelse(ggchord_is_point_domain(frame$domain_type), 0, 1),
+      local_end = frame$length, domain_type = frame$domain_type))
   }
   refs <- scene$references$source %||% scene$seq_data
   instances <- scene$references$instances
@@ -86,6 +87,7 @@ ggchord_scene_reference <- function(scene, axis = NULL) {
   source <- ggchord_focus_source(refs)
   data.frame(seq_id = instances$seq_id, instance_id = instances$instance_id,
     source_seq_id = source$seq_id[at], source_origin = source$origin[at],
-    local_start = instances$window_start %||% rep(1, nrow(instances)),
-    local_end = instances$window_end %||% refs$length[at], seq_unit = refs$seq_unit[at])
+    local_start = instances$window_start %||% ggchord_domain_origin(instances$seq_id, refs),
+    local_end = instances$window_end %||% refs$length[at],
+    domain_type = (refs$domain_type %||% rep("cell", nrow(refs)))[at])
 }

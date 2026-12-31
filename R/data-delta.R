@@ -141,7 +141,7 @@ read_delta <- function(file, executable = "show-coords",
       native_output = if (keep_source_file) native_text, messages = messages, arguments = c('-THld', normalizePath(paths[i])))
   }
   relations <- ggchord_canonical_read_links(links, caller, directional_order = TRUE)
-  ggchord_import_collection(ggchord_alignment_dictionary(dictionary, 'bp', caller),
+  ggchord_import_collection(ggchord_alignment_dictionary(dictionary, caller),
     links = list(delta = relations),
     report = list(raw_files = if (keep_source_file) text, records = reports,
       decoder = list(executable = program, version = NA_character_,

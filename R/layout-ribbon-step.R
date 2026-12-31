@@ -7,8 +7,7 @@ ggchord_layout_ribbon_step <- function(
     ribbon_gap_mm, ribbon_avoid_strength,
     ribbon_linetype_by, ribbon_linetypes, ribbon_obstacles, ribbon_outline_by,
     ribbon_outline_colors, ribbonGap, seq_refs, seqRadius, seqs, starts, ring,
-    seq_unit = "bp") {
-  is_cont <- ggchord_is_continuous_unit(seq_unit)
+    domain_type = NULL) {
   # ====================================================================
   # Step 6: generate ribbon polygons
   # ====================================================================
@@ -144,8 +143,12 @@ ggchord_layout_ribbon_step <- function(
         starts[id] + fraction * (ends[id] - starts[id])
       }
       route <- if (inherits(ribbon_ctrl_point, "ggchord_link_route")) ribbon_ctrl_point else list()
-      q_bounds <- ggchord_interval_front(rib_qstart[i], rib_qend[i], route$location_type %||% c("start", "end"), continuous = is_cont)
-      s_bounds <- ggchord_interval_front(rib_sstart[i], rib_send[i], route$location_type2 %||% c("start", "end"), continuous = is_cont)
+      q_pt <- ggchord_cell_width(q, domain_type) == 0
+      s_pt <- ggchord_cell_width(s, domain_type) == 0
+      q_flip <- !is.null(ribbon_data$.ggchord_q_flip) && isTRUE(ribbon_data$.ggchord_q_flip[i])
+      s_flip <- !is.null(ribbon_data$.ggchord_s_flip) && isTRUE(ribbon_data$.ggchord_s_flip[i])
+      q_bounds <- ggchord_interval_front(rib_qstart[i], rib_qend[i], route$location_type %||% c("start", "end"), continuous = q_pt, flip = q_flip)
+      s_bounds <- ggchord_interval_front(rib_sstart[i], rib_send[i], route$location_type2 %||% c("start", "end"), continuous = s_pt, flip = s_flip)
       if (identical(route$route, "radial") && is.null(ring))
         ggchord_stop("Radial ribbons require Circular rings")
       q_angles <- angles(q, q_bounds)

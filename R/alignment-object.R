@@ -34,7 +34,7 @@ alignment_cells <- function(alignment) {
   out <- data.frame(alignment_id = rep(x$alignment_id, n), row_id = ids[row], column = rep(cols, length(x$rows)), letter = letter, pos = pos,
     seq_id = as.character(x$source$seq_id[row]), is_gap = is.na(pos),
     strand = as.character(x$source$strand[row]), alphabet = rep(x$alphabet, n),
-    seq_unit = rep(if (x$alphabet == "AA") "aa" else "bp", n),
+    domain_type = rep("cell", n),
     source_verified = rep("sequence" %in% names(x$source), n), .source_row = row,
     source_scope = rep(x$scope, n), stringsAsFactors = FALSE)
   if (x$circular) out$source_circular <- rep(TRUE, nrow(out))

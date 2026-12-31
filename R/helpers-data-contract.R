@@ -30,7 +30,7 @@ ggchord_interval_overlap_pairs <- function(left, right, lower, upper) {
 }
 # Structural roles are evaluated against the original observation table.
 ggchord_structural_fields <- unique(c("length", "row_id", "row_id2", "column", "column2",
-  "source_pos", "cut_top", "cut_bottom", "seq_unit", "seq_unit2", "topology",
+  "source_pos", "cut_top", "cut_bottom", "domain_type", "domain_type2", "topology",
   "direction",
   unlist(lapply(c("q", "s"), ggchord_endpoint_field,
     field = c("seq_id", "start", "end", "pos", "strand")), use.names = FALSE)))

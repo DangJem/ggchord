@@ -218,7 +218,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   ids <- as.character(input$seq_id)
   if (any(!ids %in% layout$seqs)) ggchord_stop("Label data contains an unknown reference")
   lens <- unname(layout$sequence_reference$lens[ids])
-  is_cont <- ggchord_is_continuous_unit(layout$seq_unit %||% layout$sequence_reference$seq_unit)
+  is_pt <- ggchord_cell_width(ids, layout) == 0
   matched <- seq_len(nrow(input))
   rows <- matched
   identity <- NULL
@@ -249,8 +249,8 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     location <- p$anchor_location %||% ggchord_annotation_location(source, caller = "Site label")
     cut_anchor <- identical(location, "cut") || !is.null(source$.site_edge)
     if (cut_anchor) {
-      if (location == "cut" && (is_cont || identical(layout$seq_unit, "aa")))
-        ggchord_stop("Site label: cleavage boundaries require bp coordinates")
+      if (location == "cut" && any(is_pt))
+        ggchord_stop("Site label: interbase cleavage boundaries require domain_type = 'cell'")
       pos <- if (!is.null(source$.event_key)) source$.site_edge else ggchord_site_label_boundary(source, lens)
     } else {
       ggchord_require_columns(source, c("seq_id", "pos"), "Site label")
@@ -272,7 +272,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       }
     }
     feature_position <- ggchord_feature_label_position(source, lens, anchor, strand,
-      continuous = is_cont)
+      continuous = is_pt)
     pos <- feature_position$pos
     if (!is.null(entity_rows)) for (i in rows[lengths(entity_rows)[rows] > 1L]) {
       members <- entity_rows[[i]]
@@ -280,9 +280,9 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       if (length(covers)) matched[i] <- covers[1L]
     }
   }
-  minimum <- if (is_cont || kind == "sequence" || (kind == "site" && isTRUE(cut_anchor))) 0 else 1
-  if (!is.numeric(pos) || any(!is.finite(pos[rows]) | pos[rows] < minimum | pos[rows] > lens[rows]) ||
-      (!is_cont && kind == "site" && !cut_anchor && any(pos != trunc(pos))))
+  minimum <- if (kind == "sequence" || (kind == "site" && isTRUE(cut_anchor))) rep(0, length(pos)) else ifelse(is_pt, 0, 1)
+  if (!is.numeric(pos) || any(!is.finite(pos[rows]) | pos[rows] < minimum[rows] | pos[rows] > lens[rows]) ||
+      (kind == "site" && !cut_anchor && any(!is_pt[rows] & pos[rows] != trunc(pos[rows]))))
     ggchord_stop("Label anchor positions are outside their reference")
   if (kind != "sequence" && is.null(input$label))
     ggchord_stop("Provide a label column or map aes(label = ...)")
@@ -353,7 +353,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     identity <- ggchord_annotation_identity(input, location, caller = "Label data")
   }
   draw_pos <- if (kind == "feature") feature_position$along else if (kind == "site" && !isTRUE(cut_anchor))
-    ggchord_residue_center(pos, continuous = is_cont) else pos
+    ggchord_residue_center(pos, continuous = is_pt) else pos
   row_settings <- ggchord_label_row_settings(p$label_layout, kind, source, plot, layout)
   lapply(rows, function(i) {
     id <- ids[i]
@@ -426,6 +426,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
         (target$source_members %||% as.list(target$.source_row %||% seq_len(nrow(target))))[original]
     }
     reference <- as.character(source_ids[i])
+    is_cont <- ggchord_cell_width(id, layout) == 0
     source_pos <- pos[i] + origins[i] - if (is_cont) 0 else 1
     boundary <- (kind == "site" && isTRUE(cut_anchor)) ||
       (kind == "sequence" && anchor %in% c("start", "end"))

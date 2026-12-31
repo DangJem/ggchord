@@ -14,9 +14,14 @@ ggchord_explicit_focus_loci <- function(sequences, loci, expand, caller) {
 ggchord_focus_link_table <- function(data, sequences, loci, windows, boundary, caller) {
   point <- all(c("pos", "pos2") %in% names(data)) &&
     !any(c("start", "end", "start2", "end2") %in% names(data))
-  units <- unique(sequences$seq_unit[match(c(data$seq_id, data$seq_id2), sequences$seq_id)])
-  unit <- if (length(units) == 1L && ggchord_is_continuous_unit(units)) units
-  canonical <- as_ggchord_link(data, kind = if (point) "point" else "interval", seq_unit = unit)
+  dom_map <- ggchord_domain_types(sequences, caller)
+  if (!"domain_type" %in% names(data) && nrow(data)) {
+    data$domain_type <- unname(dom_map[as.character(data$seq_id)])
+  }
+  if (!"domain_type2" %in% names(data) && nrow(data)) {
+    data$domain_type2 <- unname(dom_map[as.character(data$seq_id2)])
+  }
+  canonical <- as_ggchord_link(data, kind = if (point) "point" else "interval")
   link_ev <- attr(canonical, "ggchord_evidence", exact = TRUE)
   role <- if (point) "point_link" else "interval_link"
   validate_ggchord_data(canonical, role = role, sequences = sequences, action = "error")
@@ -127,7 +132,7 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, windows, caller
 
   rows <- list()
   root <- ggchord_focus_source(sequences)
-  units <- data[["seq_unit"]]
+  domains <- data[["domain_type"]]
   prepare <- function(candidates) {
     groups <- split(candidates, row_key[candidates])
     list(rows = candidates, groups = lapply(groups, function(i)
@@ -142,9 +147,9 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, windows, caller
     upper <- loci$end[j] + root$origin[at] - 1
     source <- by_source[[root$seq_id[at]]]
     if (!is.null(previous_loci)) source <- source[[as.character(loci$seq_id[j])]]
-    if (length(source$rows) && ggchord_is_continuous_unit(sequences$seq_unit[at]))
-      ggchord_stop(caller, ": character alignments require discrete source coordinates")
-    ggchord_check_declared_unit(units[source$rows], sequences$seq_unit[at], caller)
+    if (length(source$rows) && ggchord_is_point_domain(sequences$domain_type[at]))
+      ggchord_stop(caller, ": character alignments require domain_type = 'cell' source coordinates")
+    ggchord_check_declared_domain(domains[source$rows], sequences$domain_type[at] %||% "cell", caller)
     for (rows_for_source in source$groups) {
       gap <- data$is_gap[rows_for_source]
       pos <- data$pos[rows_for_source]
@@ -282,9 +287,11 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
   lineage <- list()
   for (name in names(out$features)) {
     data <- out$features[[name]]
-    units <- unique(sequences$seq_unit[match(data$seq_id, sequences$seq_id)])
-    unit <- if (length(units) == 1L && ggchord_is_continuous_unit(units)) units
-    features <- as_ggchord_feature(data, seq_unit = unit)
+    dom_map <- ggchord_domain_types(sequences, caller)
+    if (!"domain_type" %in% names(data) && nrow(data)) {
+      data$domain_type <- unname(dom_map[as.character(data$seq_id)])
+    }
+    features <- as_ggchord_feature(data)
     location <- ggchord_annotation_location(features, caller = caller)
     role <- if (location == "interval") "feature" else location
     validate_ggchord_data(features, role = role, sequences = sequences, action = "error")

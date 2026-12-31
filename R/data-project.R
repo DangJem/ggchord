@@ -229,8 +229,9 @@ ggchord_project_intervals <- function(row, caller) {
 build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") {
 
   caller <- "build_ggchord_cds()"
-  if (identical(ggchord_sequence_unit(cds_data, caller), "aa"))
-    ggchord_stop(caller, ": CDS models require genomic bp coordinates")
+  if (is.data.frame(cds_data) && "domain_type" %in% names(cds_data) &&
+      any(ggchord_is_point_domain(cds_data$domain_type)))
+    ggchord_stop(caller, ": CDS models require domain_type = 'cell'")
   partial <- ggchord_match_arg(partial, c("error", "trim"))
   if (!is.data.frame(cds_data) || !nrow(cds_data)) ggchord_stop(caller, ": cds_data must be a nonempty data.frame")
   ggchord_require_columns(cds_data, c("feature_id", "seq_id", "start", "end", "strand"), caller)
@@ -412,8 +413,7 @@ ggchord_project_genomic <- function(segment, lower, upper) {
 #' inconsistent-strand and ambiguous codon-boundary input produce errors.
 #' `codon_boundary = "expand"` explicitly permits an inverse interval to cover
 #' partial codons and reports this expansion; it does not modify source bases.
-#' If supplied, `seq_unit` must match `from`: `"aa"` for protein or
-#' `"bp"` for genome.
+#' If supplied, `domain_type` must be `"cell"`.
 #'
 #' @param features Domain/feature data frame with `feature_id`, `parent_id`
 #'   (or a single-valued `parent_ids` list-column), `start` and `end`.
@@ -440,7 +440,7 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
   codon_boundary <- ggchord_match_arg(codon_boundary, c("error", "expand"))
   cds <- ggchord_project_model(cds, caller)
   if (!is.data.frame(feature_data)) ggchord_stop(caller, ": feature_data must be a data.frame")
-  ggchord_check_declared_unit(feature_data[["seq_unit"]], if (from == "protein") "aa" else "bp", caller)
+  ggchord_check_declared_domain(feature_data[["domain_type"]], "cell", caller)
   ggchord_require_columns(feature_data, c("feature_id", "start", "end"), caller)
   ids <- ggchord_conversion_ids(feature_data$feature_id, caller)
   parents <- ggchord_project_parent(feature_data, caller)
@@ -456,7 +456,7 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
   if (nf == 0L) {
     out <- data.frame(feature_id = character(), parent_id = character(), seq_id = character(),
       start = numeric(), end = numeric(), strand = character(), directionality = character(),
-      seq_unit = character(), genetic_code = cds$models$genetic_code[integer()],
+      domain_type = character(), genetic_code = cds$models$genetic_code[integer()],
       source_start = feature_data$start, source_end = feature_data$end,
       source_coordinate_system = character(), source_row = integer(),
       excluded_bases = numeric(), codon_expanded = logical())
@@ -548,7 +548,7 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
       feature_id = ids, parent_id = parents, seq_id = out_seq_id,
       start = out_start, end = out_end, strand = out_strand,
       directionality = out_dir,
-      seq_unit = rep.int(if (from == "protein") "bp" else "aa", nf),
+      domain_type = rep.int("cell", nf),
       genetic_code = m_gcode[index],
       source_start = f_start, source_end = f_end,
       source_coordinate_system = rep.int(
@@ -578,8 +578,8 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
 #' emitted as nucleotide `identity_pct` or `alignment_length`. General gapped
 #' alignments require explicit per-column alignment information and cannot be
 #' projected by this endpoint-only helper.
-#' Any supplied `seq_unit` or `seq_unit2` must be
-#' `"aa"` for the input protein coordinates.
+#' Any supplied `domain_type` or `domain_type2` must be
+#' `"cell"` for the input discrete residue coordinates.
 #' Relative direction in the input describes the protein coordinates. This
 #' helper supports forward residue correspondence (`same`, `forward`, `+`,
 #' or `1`, or no explicit direction evidence). Reverse correspondence and
@@ -614,8 +614,8 @@ project_ggchord_links <- function(links, cds, ungapped = FALSE) {
   cds <- ggchord_project_model(cds, caller)
   if (!isTRUE(ungapped)) ggchord_stop(caller, ": set ungapped = TRUE only for a known ungapped residue correspondence")
   if (!is.data.frame(link_data)) ggchord_stop(caller, ": link_data must be a data.frame")
-  for (column in c("seq_unit", "seq_unit2"))
-    ggchord_check_declared_unit(link_data[[column]], "aa", caller, column)
+  for (column in c("domain_type", "domain_type2"))
+    ggchord_check_declared_domain(link_data[[column]], "cell", caller, column)
   required <- c("feature_id", "feature_id2", "start", "end", "start2", "end2")
   ggchord_require_columns(link_data, required, caller)
   for (name in c("start", "end", "start2", "end2")) ggchord_project_integer(link_data[[name]], name, caller)
@@ -693,7 +693,7 @@ project_ggchord_links <- function(links, cds, ungapped = FALSE) {
       start = p_st[sel], end = p_en[sel],
       start2 = p_st2[sel], end2 = p_en2[sel],
       feature_id = qids[sr], feature_id2 = sids[sr],
-      seq_unit = rep.int("bp", n_out),
+      domain_type = rep.int("cell", n_out),
       strand = m_str[q_i], strand2 = m_str[s_i],
       source_row = sr, projection_piece = p_piece[sel],
       projected_bases = p_bases[sel],
@@ -709,7 +709,7 @@ project_ggchord_links <- function(links, cds, ungapped = FALSE) {
   } else out <- data.frame(
     seq_id = character(), seq_id2 = character(), start = numeric(), end = numeric(),
     start2 = numeric(), end2 = numeric(), feature_id = character(), feature_id2 = character(),
-    seq_unit = character(), strand = character(), strand2 = character(), source_row = integer(),
+    domain_type = character(), strand = character(), strand2 = character(), source_row = integer(),
     projection_piece = integer(), projected_bases = numeric(), orientation_known = logical(),
     direction = character())
   rownames(out) <- NULL

@@ -195,7 +195,7 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
     # Never let unmapped source-assertion columns in a plain table masquerade
     # as verified provenance or reference metadata.
     strip <- c("source_verified", "source_length", "source_circular",
-      "source_scope", "alignment_id", "seq_unit", "locus_id", "local_position")
+      "source_scope", "alignment_id", "domain_type", "locus_id", "local_position")
     if (!"strand" %in% names(mapping)) strip <- c(strip, "strand")
     for (col in strip) mapped[[col]] <- NULL
   }
@@ -284,7 +284,7 @@ ggchord_character_table <- function(data, mapping, caller, alphabet = NULL,
   } else {
     mapped$alphabet <- rep(NA_character_, nrow(mapped))
   }
-  mapped$seq_unit <- as.character(ifelse(!is.na(mapped$alphabet) & mapped$alphabet == "AA", "aa", "bp"))
+  mapped$domain_type <- rep("cell", nrow(mapped))
   if (isTRUE(aligned) && is.null(mapped[["alignment_id"]]))
     mapped$alignment_id <- rep("grid", nrow(mapped))
   ggchord_alignment_cells(mapped, caller, gap_chars = gap_chars)
@@ -327,18 +327,17 @@ ggchord_alignment_cells <- function(data, caller, gap_chars = c("-", ".")) {
     ggchord_stop(caller, ": source_scope must be 'source' or 'fragment'")
   data$source_scope <- as.character(scope)
   if (is.null(data[["strand"]])) data$strand <- rep("+", nrow(data))
-  if (is.null(data[["seq_unit"]]))
-    data$seq_unit <- as.character(ifelse(!is.na(data$alphabet) & data$alphabet == "AA", "aa", "bp"))
-  for (name in c("row_id", "seq_id", "letter", "strand", "seq_unit"))
+  if (is.null(data[["domain_type"]])) data$domain_type <- rep("cell", nrow(data))
+  for (name in c("row_id", "seq_id", "letter", "strand", "domain_type"))
     if (anyNA(data[[name]]) || any(!nzchar(as.character(data[[name]]))))
       ggchord_stop(caller, ": missing cell metadata: ", name)
   ggchord_project_integer(data$column, "column", caller)
   if (!is.logical(data$is_gap) || anyNA(data$is_gap) ||
       any(data$is_gap != is.na(data$pos)) || any(!data$strand %in% c("+", "-")) ||
-      any(!data$seq_unit %in% c("bp", "aa")) ||
+      any(data$domain_type != "cell") ||
       any(nchar(as.character(data$letter)) != 1L | grepl("[[:space:]]", as.character(data$letter))) ||
       any(data$is_gap != (data$letter %in% gap_chars)))
-    ggchord_stop(caller, ": inconsistent gap, strand, unit or character metadata")
+    ggchord_stop(caller, ": inconsistent gap, strand, domain_type or character metadata")
   ggchord_project_integer(data$pos[!data$is_gap], "pos", caller)
   if (any(c(data$column, data$pos[!data$is_gap]) > 2^53 - 1))
     ggchord_stop(caller, ": coordinates must be exact positive integers")
@@ -349,7 +348,7 @@ ggchord_alignment_cells <- function(data, caller, gap_chars = c("-", ".")) {
   circular <- data[["source_circular"]]
   if (!is.null(circular) && (!is.logical(circular) || !is.null(dim(circular))))
     ggchord_stop(caller, ": source_circular must be logical")
-  for (field in intersect(c("seq_unit", "source_length", "source_circular"), names(data))) {
+  for (field in intersect(c("domain_type", "source_length", "source_circular"), names(data))) {
     value <- data[[field]]
     known <- which(data$source_scope == "source" & !is.na(value))
     first <- known[match(data$seq_id[known], data$seq_id[known])]
@@ -371,13 +370,11 @@ ggchord_alignment_cells <- function(data, caller, gap_chars = c("-", ".")) {
       ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
     if (length(alphabet) == 1L) {
       allowed <- ggchord_alphabet_letters(alphabet)
-      if (is.null(allowed) || any(!toupper(d$letter[!d$is_gap]) %in% allowed) ||
-          any(d$seq_unit != if (alphabet == "AA") "aa" else "bp"))
+      if (is.null(allowed) || any(!toupper(d$letter[!d$is_gap]) %in% allowed))
         ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
     }
     if (anyDuplicated(d$column) || anyDuplicated(d$pos[!d$is_gap]) ||
-        length(unique(d$seq_id)) != 1L || length(unique(d$strand)) != 1L ||
-        length(unique(d$seq_unit)) != 1L)
+        length(unique(d$seq_id)) != 1L || length(unique(d$strand)) != 1L)
       ggchord_stop(caller, ": ambiguous source/column registration for '", id, "'")
   }
   out <- ggchord_mark_table(as.data.frame(data), "grid")
@@ -405,8 +402,8 @@ ggchord_grid_check_reference <- function(cells, reference) {
     ggchord_stop("Grid observations match multiple reference windows; use cells with an explicit locus_id and local_position")
   local <- cells$pos - ifelse(source, root$origin[at] - 1, 0)
   if (any(local < 1 | local > reference$length[at], na.rm = TRUE) ||
-      any(cells$seq_unit != reference$seq_unit[at]))
-    ggchord_stop("Grid observations conflict with the declared sequence references: position or unit")
+      any(ggchord_is_point_domain(reference$domain_type[at])))
+    ggchord_stop("Grid observations conflict with the declared sequence references: position or domain_type")
   if (any(selected) && (!is.numeric(cells$local_position) ||
       !isTRUE(all.equal(local[selected], cells$local_position[selected], tolerance = 0, check.attributes = FALSE))))
     ggchord_stop("Grid local_position disagrees with the selected source window")
@@ -501,7 +498,7 @@ ggchord_alignment_layout <- function(built, data) {
     display_instances = data.frame(instance_id = ids,
       row_id = as.character(data$row_id[match(ids, data$display_row)]),
       seq_id = as.character(data$seq_id[match(ids, data$display_row)]), key = ids),
-    seq_unit = unique(data$seq_unit))
+    domain_type = setNames(rep("cell", length(ids)), ids))
 }
 
 ggchord_alignment_interval_index <- function(panel) {
@@ -528,7 +525,7 @@ ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, 
       cached <- index$observed[[key]]
       if (is.null(cached)) {
         fields <- c("pos", "column", "is_gap", "strand", "display_column", "display_y",
-          "seq_unit", "source_length", "reference_namespace", "source_scope")
+          "domain_type", "source_length", "reference_namespace", "source_scope")
         a <- d[index$rows[[key]], intersect(fields, names(d)), drop = FALSE]
         ordered <- a[order(a$column), , drop = FALSE]
         spans <- ggchord_grid_span_index(ordered)
@@ -573,7 +570,7 @@ ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, 
       a$display_column[ends] + (ggchord_cell_edge(rep(1,2),type)-.5)*display_sign
     }
     candidates[[length(candidates) + 1L]] <- list(panel = id, key = row, instance = row,
-      entity = entity, origin = 1, start = start, end = end, unit = a$seq_unit[1L],
+      entity = entity, origin = 1, start = start, end = end, domain_type = "cell",
       character_x = x, character_y = a$display_y[1L], point = point, facet = 1L, facet_key = list(),
       reference_length = if (length(unique(a$source_length)) == 1L) unique(a$source_length),
       reference_namespace = if (length(unique(a$reference_namespace)) == 1L) unique(a$reference_namespace),

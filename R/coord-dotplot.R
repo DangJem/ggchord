@@ -48,16 +48,15 @@ ggchord_dotplot_axis <- function(seqs, ids, orientation, gap, axis) {
   if (any(!orientation %in% c(-1, 1))) ggchord_stop("Dotplot orientation must be 1 or -1")
   idx <- match(ids, seqs$seq_id)
   lens <- seqs$length[idx]
-  unit <- ggchord_sequence_unit(seqs[idx, , drop = FALSE], paste("Dotplot", axis, "axis"))
-  is_cont <- ggchord_is_continuous_unit(unit)
-  # Position 1 is a point for discrete sequences; continuous domains start at 0.
-  # Offsets use length + gap, preserving one source unit between positions.
+  dom <- unname(ggchord_domain_types(seqs[idx, , drop = FALSE], paste("Dotplot", axis, "axis")))
+  is_pt <- ggchord_is_point_domain(dom)
+  # Unified local geometry space [0, L] for both cell and point domains.
   offset <- c(0, head(cumsum(lens + gap), -1L))
   data.frame(axis = axis, seq_id = ids, length = lens,
     offset = offset, orientation = orientation,
-    min = offset + if (is_cont) 0 else 1, max = offset + lens, seq_unit = unit,
+    min = offset, max = offset + lens, domain_type = dom,
     source_seq_id = if (".source_seq_id" %in% names(seqs)) seqs$.source_seq_id[idx] else ids,
-    source_origin = if (".source_origin" %in% names(seqs)) seqs$.source_origin[idx] else if (is_cont) 0 else 1,
+    source_origin = if (".source_origin" %in% names(seqs)) seqs$.source_origin[idx] else ifelse(is_pt, 0, 1),
     stringsAsFactors = FALSE)
 }
 
@@ -65,27 +64,17 @@ ggchord_dotplot_project <- function(frame, seq_id, position, inverse = FALSE, ed
   idx <- match(seq_id, frame$seq_id)
   if (anyNA(idx)) ggchord_stop("Dotplot projection: accession is not on this axis")
   offset <- frame$offset[idx]; len <- frame$length[idx]; dir <- frame$orientation[idx]
-  is_cont <- ggchord_is_continuous_unit(frame$seq_unit[idx])
   if (inverse) {
     local <- position - offset
-    if (is_cont) {
-      result <- ifelse(dir == 1, local, len - local)
-      result[local < 0 | local > len] <- NA_real_
-    } else {
-      result <- ifelse(dir == 1, local, len + 1 - local)
-      result[local < 1 | local > len] <- NA_real_
-    }
+    u <- ifelse(dir == 1, local, len - local)
+    u[local < -1e-9 | local > len + 1e-9] <- NA_real_
+    result <- ggchord_inverse_pos(u, seq_id, frame, "center", boundary = edge)
   } else {
-    if (is_cont) {
-      if (any(!is.finite(position)) || any(position < 0 | position > len))
-        ggchord_stop("Dotplot projection: positions must be within sequence length")
-      result <- offset + ifelse(dir == 1, position, len - position)
-    } else {
-      margin <- if (edge) .5 else 0
-      if (any(!is.finite(position)) || any(position < 1-margin | position > len+margin))
-        ggchord_stop("Dotplot projection: positions must be within sequence length")
-      result <- offset + ifelse(dir == 1, position, len + 1 - position)
-    }
+    u <- if (edge) position else ggchord_project_pos(position, seq_id, frame, "center")
+    if (any(!is.finite(u)) || any(u < -1e-9 | u > len + 1e-9))
+      ggchord_stop("Dotplot projection: positions must be within sequence length")
+    u <- pmax(0, pmin(len, u))
+    result <- offset + ifelse(dir == 1, u, len - u)
   }
   unname(result)
 }
@@ -109,12 +98,12 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   ggchord_validate_coord_contract(plot)
   keys <- ggchord_facet_vars(plot)
   seqs <- plot$ggchord$data$seq_data
-  seq_is_cont <- !is.null(seqs$seq_unit) & as.character(seqs$seq_unit %||% "bp") %in% ggchord_continuous_units
-  bad_len <- ifelse(seq_is_cont, seqs$length <= 0, seqs$length < 1)
+  dom_map <- ggchord_domain_types(seqs, "coord_dotplot()")
+  seq_is_pt <- ggchord_is_point_domain(unname(dom_map[seqs$seq_id]))
+  bad_len <- ifelse(seq_is_pt, seqs$length <= 0, seqs$length < 1)
   if (anyNA(seqs$seq_id) || anyDuplicated(seqs$seq_id) || !is.numeric(seqs$length) ||
       any(!is.finite(seqs$length)) || any(bad_len))
     ggchord_stop("coord_dotplot(): sequence accessions must be unique with positive finite lengths")
-  units <- setNames(seqs$seq_unit, seqs$seq_id)
   inputs <- list()
   for (layer in plot$layers) {
     if (is.null(layer$ggchord_type) || identical(layer$ggchord_type, "seq_group_label")) next
@@ -142,13 +131,7 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
       for (key in intersect(keys, names(source))) if (!identical(as.character(input[[key]]), as.character(source[[key]])))
         ggchord_stop(caller, ": prepare canonical ", key, " values before faceting")
     }
-    for (side in c("q", "s")) {
-      ids <- as.character(input[[ggchord_endpoint_field(side, "seq_id")]])
-      unit <- input[[ggchord_endpoint_field(side, "seq_unit")]] %||% input$seq_unit
-      bad_unit <- !is.na(unit) & unit != units[ids]
-      if (any(bad_unit)) ggchord_stop(caller, ": ", side, " endpoint sequence unit disagrees with the reference",
-        ggchord_input_rows(bad_unit))
-    }
+    ggchord_check_interval_domain(input, dom_map, caller)
     inputs[[layer$ggchord_layer_id]] <- list(alignment = input)
     if (for_drawing) inputs[[layer$ggchord_layer_id]]$source <- source
   }
@@ -227,11 +210,7 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
       loc1 <- p$location_type %||% p$route$location_type
       loc2 <- p$location_type2 %||% p$route$location_type2
       project <- function(axis, ids, cell, type) {
-        if (ggchord_is_continuous_unit(axis$seq_unit)) {
-          ggchord_dotplot_project(axis, ids, cell, edge = FALSE)
-        } else {
-          ggchord_dotplot_project(axis, ids, ggchord_cell_edge(cell, type) + .5, edge = TRUE)
-        }
+        ggchord_dotplot_project(axis, ids, ggchord_project_pos(cell, ids, axis, type), edge = TRUE)
       }
       if (point) {
         d$x <- project(x[[i]], d$seq_id, d$pos, loc1)
@@ -274,7 +253,7 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   }
   list(dotplot = TRUE, axis_layout = axis, alignment = geometries,
     layer_inputs = inputs, connection_report = report, facet_layout = facet$panels,
-    seq_unit = if (length(unique(axis$seq_unit)) == 1L) axis$seq_unit[1L] else NA_character_,
+    domain_type = dom_map,
     seqs = as.character(seqs$seq_id),
     axis_panels = axis_panels, free_axes = free,
     xlim = c(min(vapply(x, function(d) min(d$min), numeric(1))),
@@ -352,7 +331,6 @@ ggchord_prepare_dotplot <- function(plot) {
   for (axis in c("x", "y")) {
     axis_data <- layout$axis_panels[[1L]]
     frame <- axis_data[axis_data$axis == axis, , drop = FALSE]
-    unit <- frame$seq_unit[1L]
     if (plot$scales$has_scale(axis)) {
       # Native scales still need a public fallback for the projected x/y fields.
       # Leave explicitly named scales, labs() and intentionally blank titles alone.
@@ -360,22 +338,23 @@ ggchord_prepare_dotplot <- function(plot) {
         role <- if (axis == "x") "Query" else "Subject"
         what <- if (nrow(frame) == 1L && !isTRUE(layout$free_axes[[axis]]))
           paste0(": ", frame$seq_id) else " position"
-        plot$labels[[axis]] <- paste0(role, what, " (", unit, ")")
+        plot$labels[[axis]] <- paste0(role, what)
       }
       next
     }
     if (isTRUE(layout$free_axes[[axis]])) {
       scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
-      name <- paste0(if (axis == "x") "Query position" else "Subject position", " (", unit, ")")
+      name <- if (axis == "x") "Query position" else "Subject position"
       plot$scales$add(scale(name = name))
       next
     }
     breaks <- labels <- vector("list", nrow(frame))
     total_span <- max(frame$max) - min(frame$min)
-    is_cont_axis <- ggchord_is_continuous_unit(unit)
-    axis_origin <- if (is_cont_axis) 0 else 1
+    is_pt_vec <- ggchord_is_point_domain(frame$domain_type)
+    axis_origins <- ifelse(is_pt_vec, 0, 1)
     for (i in seq_len(nrow(frame))) {
-      extent <- c(axis_origin, frame$length[i])
+      is_pt_i <- is_pt_vec[i]
+      extent <- c(axis_origins[i], frame$length[i])
       if (nrow(frame) > 1L) {
         pos <- pretty(extent, n = 2)
         min_edge <- max(0.28 * frame$length[i], 0.08 * total_span)
@@ -390,17 +369,17 @@ ggchord_prepare_dotplot <- function(plot) {
         pos <- sort(unique(c(extent, pos[pos >= extent[1L] & pos <= extent[2L]])))
       }
       breaks[[i]] <- ggchord_dotplot_project(frame, rep(frame$seq_id[i], length(pos)), pos)
-      pos_fmt <- if (is_cont_axis) round(pos, 1) else pos
+      pos_fmt <- if (is_pt_i) round(pos, 1) else pos
       labels[[i]] <- format(pos_fmt, trim = TRUE, scientific = FALSE,
-        big.mark = if (nrow(frame) > 1L && !is_cont_axis) "," else "")
+        big.mark = if (nrow(frame) > 1L && !is_pt_i) "," else "")
     }
     scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
     # Blank expansion geometry trains complete axis extents without censoring
     # additional ordinary annotation layers or changing the source HSP data.
-    len_fmt <- if (is_cont_axis) format(round(frame$length, 1), trim = TRUE, scientific = FALSE) else
-      format(frame$length, trim = TRUE, scientific = FALSE, big.mark = ",")
-    unit_suffix <- if (identical(unit, "continuous")) "" else paste0(" ", unit)
-    segment_labels <- paste0(frame$seq_id, "\n", axis_origin, "-", len_fmt, unit_suffix)
+    len_fmt <- ifelse(is_pt_vec,
+      format(round(frame$length, 1), trim = TRUE, scientific = FALSE),
+      format(frame$length, trim = TRUE, scientific = FALSE, big.mark = ","))
+    segment_labels <- paste0(frame$seq_id, "\n", axis_origins, "-", len_fmt)
     centers <- (frame$min + frame$max) / 2
     if (nrow(frame) > 1L) {
       # Sequence identity is a separate tier from local numeric positions.
@@ -408,11 +387,11 @@ ggchord_prepare_dotplot <- function(plot) {
       header <- ggplot2::dup_axis(name = NULL, breaks = centers, labels = segment_labels,
         guide = guide_axis(check.overlap = FALSE))
       if (axis == "x") {
-        plot$scales$add(scale(name = paste0("Query position (", unit, ")"),
+        plot$scales$add(scale(name = "Query position",
           breaks = unlist(breaks), labels = unlist(labels), sec.axis = header,
           guide = guide_axis(check.overlap = TRUE, n.dodge = 2)))
       } else {
-        local <- ggplot2::dup_axis(name = paste0("Subject position (", unit, ")"),
+        local <- ggplot2::dup_axis(name = "Subject position",
           breaks = unlist(breaks), labels = unlist(labels), guide = guide_axis(check.overlap = TRUE))
         plot$scales$add(scale(name = "Subject sequence", breaks = centers,
           labels = segment_labels, sec.axis = local,
@@ -420,7 +399,7 @@ ggchord_prepare_dotplot <- function(plot) {
       }
     } else {
       plot$scales$add(scale(name = paste0(if (axis == "x") "Query" else "Subject",
-        ": ", frame$seq_id, " (", unit, ")"),
+        ": ", frame$seq_id),
         breaks = unlist(breaks), labels = unlist(labels),
         guide = guide_axis(check.overlap = TRUE)))
     }

@@ -193,7 +193,7 @@ read_signature_matches <- function(file, format = "scan_tsv", keep_source_file =
   sequence_rows <- lapply(Filter(Negate(is.null), dictionary), function(d)
     data.frame(seq_id = d$seq_id, length = d$source_length))
   features$label <- features$anno
-  ggchord_import_collection(ggchord_alignment_dictionary(sequence_rows, 'aa', caller),
+  ggchord_import_collection(ggchord_alignment_dictionary(sequence_rows, caller),
     features = list(signature = features),
     report = list(format = format, records = reports, raw_files = if (keep_source_file) setNames(raw, paths),
       coordinates = 'declared AA full lengths and 1-based-inclusive source intervals; no shift',

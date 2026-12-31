@@ -8,8 +8,7 @@ ggchord_layout_annotation_step <- function(
     geneLabelRotation, geneWidth, lens, orientation, region_alpha, region_color, region_data,
     region_fill, region_offset, region_side, region_width, rotation, seq_arcs, seq_label_hjust,
     seq_label_radius, seq_label_rotation, seq_label_size, seq_label_text, seq_label_vjust, seq_refs,
-    seqRadius, seqs, short_feature, starts, seq_unit = "bp") {
-  is_cont <- ggchord_is_continuous_unit(seq_unit)
+    seqRadius, seqs, short_feature, starts, domain_type = NULL) {
   # ====================================================================
   # Step 6b: generate sequence-region bands
   # ====================================================================
@@ -30,7 +29,8 @@ ggchord_layout_annotation_step <- function(
         row <- region_data[i, ]
         sid <- as.character(row$seq_id)
         len <- lens[sid]
-        sp <- max(0, min(row$start, row$end) - if (is_cont) 0 else 1)
+        w_id <- ggchord_cell_width(sid, domain_type)
+        sp <- max(0, min(row$start, row$end) - w_id)
         ep <- min(len, max(row$start, row$end))
         if (ep <= sp) return(NULL)
 
@@ -98,7 +98,7 @@ ggchord_layout_annotation_step <- function(
     valid_genes <- gene_data[valid_gene_rows, , drop = FALSE]
     valid_genes$.source_row <- valid_gene_rows
     geometry_genes <- ggchord_expand_feature_render_runs(valid_genes,
-      lengths = lens, circular = circular, continuous = is_cont)
+      lengths = lens, circular = circular, domain_type = domain_type)
 
     # Process gene colors
     gene_pal <- NULL
@@ -124,7 +124,7 @@ ggchord_layout_annotation_step <- function(
 
     gene_polys <- ggchord_arc_gene_polygons(geometry_genes, draw_gene_geometry,
       geneWidth, lens, seq_refs, circular, orientation, starts, ends, seqRadius,
-      gene_track_radius, arrow_head_length, short_feature, is_cont = is_cont)
+      gene_track_radius, arrow_head_length, short_feature, domain_type = domain_type)
 
     # Generate gene labels
     if (gene_label_show && nrow(valid_genes) > 0) {
@@ -153,7 +153,7 @@ ggchord_layout_annotation_step <- function(
               "head")) {
           if (identical(strand, "-")) gene$start else gene$end
         } else feature_midpoint_position
-        frac_mid <- ggchord_residue_center(feature_anchor_position, continuous = is_cont) / seq_len
+        frac_mid <- ggchord_project_pos(feature_anchor_position, sid, domain_type, "center") / seq_len
 
         circum_ratio <- geneLabelCircumOffset[[sid]][strand]
         if (geneLabelCircumLimit[[sid]][strand]) {
@@ -468,7 +468,7 @@ ggchord_layout_annotation_step <- function(
 # Draw positioned intervals using the shared arc reference.
 ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWidth,
     lens, seq_refs, circular, orientation, starts, ends, seqRadius,
-    gene_track_radius, arrow_head_length, short_feature, is_cont = FALSE) {
+    gene_track_radius, arrow_head_length, short_feature, is_cont = FALSE, domain_type = NULL) {
   gene_rows_to_draw <- if (isTRUE(draw_gene_geometry)) {
     seq_len(nrow(geometry_genes))
   } else {
@@ -525,6 +525,7 @@ ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWi
     width <- width * as.numeric(gene$.feature_width_factor %||% 1)
     if (!is.numeric(width) || width <= 0) width <- 0.1
 
+    is_pt_row <- if (!is.null(domain_type)) ggchord_cell_width(sid, domain_type) == 0 else isTRUE(is_cont)
     sequence_length <- lens[sid]
     if (!is.finite(gene$start) || !is.finite(gene$end)) next
     ref <- seq_refs[[sid]]
@@ -538,8 +539,8 @@ ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWi
     sspec <- as.character(gene$.shape_spec %||% "block")
     bstrand <- as.character(gene$.feature_biological_strand %||% strand)
     ffill <- if (has_fcolor_col) as.character(gene$feature_color) else NA_character_
-    if ((!full_cells || is_cont) && gene$start == gene$end && !feature_shape %in% ggchord_midpoint_shapes) {
-      at <- ggchord_residue_center(gene$start, continuous = is_cont)
+    if ((!full_cells || is_pt_row) && gene$start == gene$end && !feature_shape %in% ggchord_midpoint_shapes) {
+      at <- ggchord_residue_center(gene$start, continuous = is_pt_row)
       point_piece <- list(start = at, end = at)
       point_angle <- ggchord_feature_angle_interval(
         point_piece, sequence_length, orientation[sid], starts[sid], ends[sid]
@@ -558,7 +559,7 @@ ggchord_arc_gene_polygons <- function(geometry_genes, draw_gene_geometry, geneWi
     pieces <- ggchord_feature_intervals(
       gene$start, gene$end, sequence_length, strand,
       circular = circular, continuous = isTRUE(ref$periodic), full_cells = full_cells, row = gene,
-      continuous_domain = is_cont
+      continuous_domain = is_pt_row
     )
     cut <- ggchord_feature_cut_ends(gene)
     part_index <- 0L

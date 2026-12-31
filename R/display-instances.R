@@ -104,7 +104,9 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
                                       circular_lengths = NULL, feature = FALSE,
                                       continuous = FALSE) {
   if (is.null(input)) return(list(data = NULL, rows = integer()))
-  origin_shift <- if (isTRUE(continuous)) 0 else 1L
+  inst_cont <- if ("domain_type" %in% names(instances)) {
+    ggchord_is_point_domain(instances$domain_type)
+  } else rep(isTRUE(continuous), nrow(instances))
   ggchord_require_columns(input, "seq_id", "display instances")
   point <- isTRUE(location %in% c("site", "cut"))
   if (point && !is.null(input$.site_edge)) label_boundary <- input$.site_edge
@@ -124,7 +126,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
         else input$pos[i] %||% input$x[i]
       high <- if (interval) input$end[i] else low
       if (!is.null(input$.member_first)) {
-        visible <- function(edge) !is.na(edge) & edge >= instances$window_start[at] - 1 &
+        visible <- function(edge) !is.na(edge) & edge >= instances$window_start[at] - ifelse(inst_cont[at], 0, 1) &
           edge <= instances$window_end[at]
         has_member <- !is.na(input$.member_first[i]) || !is.na(input$.member_second[i])
         if (has_member) {
@@ -135,7 +137,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
           at <- integer()
         }
       } else if (!is.null(low)) at <- at[is.finite(low) & is.finite(high) &
-        high >= instances$window_start[at] - origin_shift * as.integer(!is.null(label_boundary)) &
+        high >= instances$window_start[at] - ifelse(inst_cont[at], 0, as.integer(!is.null(label_boundary))) &
         low <= instances$window_end[at]]
     }
     rows <- c(rows, rep(i, length(at))); targets <- c(targets, at)
@@ -146,6 +148,8 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
   if ("window_start" %in% names(instances)) {
     from <- instances$window_start[targets]
     to <- instances$window_end[targets]
+    row_cont <- inst_cont[targets]
+    origin_shift <- ifelse(row_cont, 0, 1)
     for (key in intersect(c(".site_edge", ".edge_start", ".edge_end"), names(out))) {
       out[[paste0(".window_source_", key)]] <- out[[key]]
       out[[key]] <- pmax(from - origin_shift, pmin(to, out[[key]])) - from + origin_shift
@@ -154,18 +158,18 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
       for (key in c(".member_first", ".member_second")) {
         edge <- out[[key]]
         out[[paste0(".window_source_", key)]] <- edge
-        visible <- edge >= from - 1 & edge <= to
-        out[[key]] <- ifelse(visible, edge - from + 1, NA_real_)
+        visible <- edge >= from - origin_shift & edge <= to
+        out[[key]] <- ifelse(visible, edge - from + origin_shift, NA_real_)
         out[[paste0(key, "_status")]][!is.na(edge) & !visible] <- "clipped"
       }
       if (!is.null(out$.cut_fallback_pos)) {
         fb <- out$.cut_fallback_pos
         out$.window_source_.cut_fallback_pos <- fb
-        visible_fb <- !is.na(fb) & fb >= from - 1 & fb <= to
-        out$.cut_fallback_pos <- ifelse(visible_fb, fb - from + 1, NA_real_)
+        visible_fb <- !is.na(fb) & fb >= from - origin_shift & fb <= to
+        out$.cut_fallback_pos <- ifelse(visible_fb, fb - from + origin_shift, NA_real_)
       }
       for (key in intersect(c(".event_start", ".event_end"), names(out)))
-        out[[key]] <- out[[key]] - from + 1
+        out[[key]] <- out[[key]] - from + origin_shift
       out$.site_edge <- ifelse(is.na(out$.member_first), out$.member_second, out$.member_first)
     }
     fields <- c("pos", "x", "xmin", "xmax", "cut_top", "cut_bottom",
@@ -178,7 +182,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
         observed <- out[[field]] >= from - origin_shift & out[[field]] <= to
         out[[field]] <- ifelse(observed, out[[field]] - from + origin_shift, NA_real_)
       } else {
-        out[[field]] <- pmax(from - if (isTRUE(continuous)) 0 else boundary, pmin(to, out[[field]])) - from + origin_shift
+        out[[field]] <- pmax(from - ifelse(row_cont, 0, as.numeric(boundary)), pmin(to, out[[field]])) - from + origin_shift
       }
     }
     if (feature && interval) {
@@ -201,7 +205,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
     if (check_window && !point && nrow(out) && any(nested %in% names(out))) {
       parts <- lapply(seq_len(nrow(out)), function(i) {
         ggchord_window_feature_parts(out[i, , drop = FALSE], from[i], to[i],
-          circular_lengths[instances$seq_id[targets[i]]], continuous = continuous)
+          circular_lengths[instances$seq_id[targets[i]]], continuous = row_cont[i])
       })
       keep <- !vapply(parts, is.null, logical(1))
       out <- if (any(keep)) ggchord_rbind_fill(parts[keep]) else out[FALSE, , drop = FALSE]
@@ -214,7 +218,9 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
 ggchord_route_instances <- function(input, instances, between, layer_id, mirrored = FALSE,
     source_rows = seq_len(nrow(input)), exact_windows = FALSE, continuous = FALSE) {
   if (is.null(input)) return(list(data = NULL, report = data.frame()))
-  origin_shift <- if (isTRUE(continuous)) 0 else 1L
+  inst_cont <- if ("domain_type" %in% names(instances)) {
+    ggchord_is_point_domain(instances$domain_type)
+  } else rep(isTRUE(continuous), nrow(instances))
   ggchord_require_columns(input, c("seq_id", "seq_id2"), "instance routing")
   parent <- instances$source_instance_id %||% instances$instance_id
   if (!is.null(between)) {
@@ -291,13 +297,14 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
         window <- if (name == "q") qi else si
         from <- instances$window_start[window]
         to <- instances$window_end[window]
+        win_shift <- if (inst_cont[window]) 0 else 1L
         for (field in intersect(ggchord_endpoint_field(name, c("start", "end", "pos")), names(input))) {
           source_field <- paste0(".window_source_", field)
           if (!source_field %in% names(out)) {
             out[[source_field]] <- rep(ggchord_typed_na(input[[field]]), nrow(out))
           }
           out[[source_field]][i] <- input[[field]][i]
-          out[[field]][i] <- pmax(from, pmin(to, input[[field]][i])) - from + origin_shift
+          out[[field]][i] <- pmax(from, pmin(to, input[[field]][i])) - from + win_shift
         }
       }
     }
@@ -329,20 +336,24 @@ ggchord_reference_table <- function(data, caller) {
       anyDuplicated(ids) || anyNA(ids) || any(!nzchar(trimws(ids))))
     ggchord_stop(caller, ": seq_id must contain unique nonempty reference identifiers")
   out$seq_id <- as.character(ids)
-  if (is.null(out[["seq_unit"]])) out$seq_unit <- rep("bp", nrow(out))
-  if (!is.character(out$seq_unit) || any(!out$seq_unit %in% ggchord_valid_units))
-    ggchord_stop(caller, ": seq_unit must be 'bp', 'aa', 'cM', or 'continuous'")
-  if (length(unique(out$seq_unit)) != 1L)
-    ggchord_stop(caller, ": mixed coordinate units (", paste(unique(out$seq_unit), collapse = ", "),
-      ") cannot share one native coordinate domain; project coordinates explicitly or use separate panels")
+  if (is.null(out[["domain_type"]])) out$domain_type <- rep("cell", nrow(out))
+  if (!is.character(out$domain_type) || anyNA(out$domain_type) ||
+      any(!out$domain_type %in% ggchord_valid_domain_types))
+    ggchord_stop(caller, ": domain_type must be 'cell' or 'point'")
   n <- out[["length"]]
-  is_cont <- ggchord_is_continuous_unit(out$seq_unit)
-  if (is_cont) {
-    if (!is.numeric(n) || !is.null(dim(n)) || any(!is.finite(n) | n <= 0))
+  is_pt <- ggchord_is_point_domain(out$domain_type)
+  if (!is.numeric(n) || !is.null(dim(n)))
+    ggchord_stop(caller, ": length must be a numeric vector")
+  bad_len <- ifelse(
+    is_pt,
+    !is.finite(n) | n <= 0,
+    !is.finite(n) | n < 1 | n > 2^53 - 1 | n != trunc(n)
+  )
+  if (any(bad_len)) {
+    if (any(is_pt[bad_len])) {
       ggchord_stop(caller, ": length must contain complete positive finite sequence lengths")
-  } else {
-    if (!is.numeric(n) || !is.null(dim(n)) || any(!is.finite(n) | n < 1 | n > 2^53 - 1 | n != trunc(n)))
-      ggchord_stop(caller, ": length must contain complete positive exact integer sequence lengths")
+    }
+    ggchord_stop(caller, ": length must contain complete positive exact integer sequence lengths")
   }
   if (is.null(out[["topology"]])) out$topology <- rep(NA_character_, nrow(out))
   if (!is.character(out$topology) || any(!is.na(out$topology) & !out$topology %in% c("linear", "circular")))
@@ -362,7 +373,7 @@ ggchord_check_reference_claim <- function(reference, claim, facet_fields, subset
     if (!identical(unname(left[at]), unname(right)))
       ggchord_stop(caller, ": conflicting reference source ", field)
   }
-  fields <- unique(c("length", "seq_unit", "topology", facet_fields))
+  fields <- unique(c("length", "domain_type", "topology", facet_fields))
   for (name in fields) {
     left <- reference[[name]]
     right <- claim[[name]]
@@ -375,7 +386,7 @@ ggchord_check_reference_claim <- function(reference, claim, facet_fields, subset
   invisible(at)
 }
 
-ggchord_reference_roles <- c("seq_id", "length", "seq_unit", "topology", "ring_id")
+ggchord_reference_roles <- c("seq_id", "length", "domain_type", "topology", "ring_id")
 
 ggchord_apply_seq_metadata <- function(ref, param, field, caller, declared = FALSE) {
   if (is.null(param)) return(ref)
@@ -397,7 +408,7 @@ ggchord_apply_seq_metadata <- function(ref, param, field, caller, declared = FAL
   ref
 }
 
-ggchord_reference_claim <- function(data, mapping, caller, topology = NULL, seq_unit = NULL,
+ggchord_reference_claim <- function(data, mapping, caller, topology = NULL, domain_type = NULL,
     resolved = NULL) {
   if ("seq_ring" %in% names(mapping))
     ggchord_stop(caller, ": use ring_id instead of seq_ring")
@@ -406,9 +417,9 @@ ggchord_reference_claim <- function(data, mapping, caller, topology = NULL, seq_
   claim <- ggchord_map_roles(data, mapping, setdiff(ggchord_reference_roles, names(resolved)), caller)
   claim[names(resolved)] <- resolved
   claim[setdiff(ggchord_reference_roles, names(mapping))] <- NULL
-  explicit_unit <- "seq_unit" %in% names(mapping)
-  if (!is.null(seq_unit)) {
-    claim <- ggchord_apply_seq_metadata(claim, seq_unit, "seq_unit", caller, declared = explicit_unit)
+  explicit_domain <- "domain_type" %in% names(mapping)
+  if (!is.null(domain_type)) {
+    claim <- ggchord_apply_seq_metadata(claim, domain_type, "domain_type", caller, declared = explicit_domain)
   }
   out <- ggchord_reference_table(claim, caller)
   out <- ggchord_apply_seq_metadata(out, topology, "topology", caller)
@@ -423,7 +434,7 @@ ggchord_resolve_reference <- function(plot) {
   global_mapping <- if (global) ggchord_apply_canonical_mapping(plot$mapping, data, "reference")
   global_claim <- if (global) ggchord_reference_claim(data, global_mapping, "ggchord()")
   reference <- global_claim
-  unit_declared <- if (global) rep("seq_unit" %in% names(global_mapping), nrow(reference)) else logical()
+  domain_declared <- if (global) rep("domain_type" %in% names(global_mapping), nrow(reference)) else logical()
   declared_by_parameter <- function(ref, param) {
     if (is.null(param)) return(rep(FALSE, nrow(ref)))
     if (is.null(names(param))) return(rep(!is.na(param), nrow(ref)))
@@ -438,7 +449,7 @@ ggchord_resolve_reference <- function(plot) {
     input <- layer$ggchord_input_data
     mapping <- layer$ggchord_input_mapping %||% aes()
     l_topo <- layer$ggchord_params$seq_topology
-    l_unit <- layer$ggchord_params$seq_unit
+    l_domain <- layer$ggchord_params$seq_domain_type
     if (is.null(input) && !any(ggchord_reference_roles %in% names(mapping))) {
       default_layers <- c(default_layers, i)
       next
@@ -458,8 +469,8 @@ ggchord_resolve_reference <- function(plot) {
     input <- input %||% data
     mapping <- ggchord_apply_canonical_mapping(mapping, input, "reference")
     claim <- ggchord_reference_claim(input, mapping, "geom_seq()",
-      topology = l_topo, seq_unit = l_unit, resolved = shared)
-    claim_declared <- ("seq_unit" %in% names(mapping)) | declared_by_parameter(claim, l_unit)
+      topology = l_topo, domain_type = l_domain, resolved = shared)
+    claim_declared <- ("domain_type" %in% names(mapping)) | declared_by_parameter(claim, l_domain)
     # Keep the source mask intact. Only the resolved reference roles are
     # carried to downstream mapping on the render-owned copy.
     resolved_layer <- reconstruct_layer(layer, layer$data, layer$mapping)
@@ -468,13 +479,13 @@ ggchord_resolve_reference <- function(plot) {
     plot$layers[[i]] <- resolved_layer
     if (is.null(reference)) {
       reference <- claim
-      unit_declared <- claim_declared
+      domain_declared <- claim_declared
     } else {
       if (!is.null(l_topo)) reference <- ggchord_apply_seq_metadata(reference, l_topo, "topology", "geom_seq()")
-      if (!is.null(l_unit)) reference <- ggchord_apply_seq_metadata(reference, l_unit, "seq_unit", "geom_seq()",
-        declared = unit_declared)
+      if (!is.null(l_domain)) reference <- ggchord_apply_seq_metadata(reference, l_domain, "domain_type", "geom_seq()",
+        declared = domain_declared)
       at <- ggchord_check_reference_claim(reference, claim, fields, global, "geom_seq()")
-      unit_declared[at] <- unit_declared[at] | claim_declared
+      domain_declared[at] <- domain_declared[at] | claim_declared
     }
   }
   if (is.null(reference)) ggchord_stop(
@@ -483,9 +494,9 @@ ggchord_resolve_reference <- function(plot) {
     layer <- plot$layers[[i]]
     params <- layer$ggchord_params
     reference <- ggchord_apply_seq_metadata(reference, params$seq_topology, "topology", "geom_seq()")
-    reference <- ggchord_apply_seq_metadata(reference, params$seq_unit, "seq_unit", "geom_seq()",
-      declared = unit_declared)
-    unit_declared <- unit_declared | declared_by_parameter(reference, params$seq_unit)
+    reference <- ggchord_apply_seq_metadata(reference, params$seq_domain_type, "domain_type", "geom_seq()",
+      declared = domain_declared)
+    domain_declared <- domain_declared | declared_by_parameter(reference, params$seq_domain_type)
   }
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
@@ -497,7 +508,7 @@ ggchord_resolve_reference <- function(plot) {
     } else if (!is.null(copy$ggchord_params$reference_roles)) {
       roles <- copy$ggchord_params$reference_roles
       at <- match(roles$seq_id, reference$seq_id)
-      roles[c("seq_unit", "topology")] <- reference[at, c("seq_unit", "topology"), drop = FALSE]
+      roles[c("domain_type", "topology")] <- reference[at, c("domain_type", "topology"), drop = FALSE]
       copy$ggchord_params$reference_roles <- roles
     }
     plot$layers[[i]] <- copy
@@ -519,14 +530,14 @@ ggchord_prepare_instances <- function(plot, seqs) {
   if (isTRUE(plot$ggchord$instances_prepared)) return(plot)
   arrangement <- plot$ggchord$sequence_layout
   windows <- arrangement$windows
-  is_cont <- ggchord_is_continuous_unit(ggchord_sequence_unit(seqs, "layout_sequences(windows)"))
-  win_offset <- if (is_cont) 0 else 1L
+  domain_map <- ggchord_domain_types(seqs, "layout_sequences(windows)")
   order <- arrangement$order %||% seqs$seq_id
+  order_origin <- ggchord_domain_origin(order, seqs)
   configured <- !is.null(arrangement$ring_ids) || any(vapply(plot$layers, function(l) !is.null(l$ggchord_params$between), logical(1)))
   mirrored <- isTRUE(plot$coordinates$ggchord_sankey)
   if (is.null(windows) && !mirrored && !configured) {
     plot$ggchord$instance_table <- data.frame(instance_id = order, seq_id = order,
-      declared_order = seq_along(order), window_start = win_offset,
+      declared_order = seq_along(order), window_start = order_origin,
       window_end = seqs$length[match(order, seqs$seq_id)])
     if (!is.null(arrangement$groups))
       plot$ggchord$instance_table$seq_group_id <- arrangement$groups$seq_group_id
@@ -542,7 +553,8 @@ ggchord_prepare_instances <- function(plot, seqs) {
   }
   side <- if (mirrored) rep(c("left", "right"), each = length(ids) / 2L) else rep(NA_character_, length(ids))
   instances <- data.frame(instance_id = ids, seq_id = refs,
-    declared_order = seq_along(ids), key = ids, side = side, stringsAsFactors = FALSE)
+    declared_order = seq_along(ids), key = ids, side = side,
+    domain_type = unname(domain_map[refs]), stringsAsFactors = FALSE)
   if (!is.null(arrangement$groups))
     instances$seq_group_id <- rep(arrangement$groups$seq_group_id, if (mirrored) 2L else 1L)
   if (!is.null(arrangement$ring_ids))
@@ -560,21 +572,24 @@ ggchord_prepare_instances <- function(plot, seqs) {
   virtual$.source_origin <- provenance$origin
   virtual$.source_length <- provenance$length
   if (!is.null(windows)) {
-    if (!is_cont) {
+    w_pt <- ggchord_is_point_domain(unname(domain_map[as.character(windows$seq_id)]))
+    if (any(!w_pt)) {
       for (key in c("start", "end")) {
-        x <- windows[[key]]
+        x <- windows[[key]][!w_pt]
         if (any(x < 1 | x != trunc(x)))
           ggchord_stop("windows ", key, " must contain positive integer source positions")
       }
-    } else if (any(windows$start >= windows$end)) {
-      ggchord_stop("windows start must be strictly less than end on continuous coordinates")
+    }
+    if (any(w_pt) && any(windows$start[w_pt] >= windows$end[w_pt])) {
+      ggchord_stop("windows start must be strictly less than end on point-domain sequences")
     }
     at <- rep(seq_len(nrow(windows)), if (mirrored) 2L else 1L)
     instances$window_start <- windows$start[at]
     instances$window_end <- windows$end[at]
     if (!is.null(windows$ring_id)) instances$ring_id <- windows$ring_id[at]
-    virtual$.source_origin <- provenance$origin + instances$window_start - win_offset
-    virtual$length <- as.numeric(instances$window_end - instances$window_start + win_offset)
+    inst_origin <- ifelse(ggchord_is_point_domain(instances$domain_type), 0, 1)
+    virtual$.source_origin <- provenance$origin + instances$window_start - inst_origin
+    virtual$length <- as.numeric(instances$window_end - instances$window_start + inst_origin)
     for (field in setdiff(names(windows), c("instance_id", "seq_id", "start", "end", "orientation", "ring_id", "row_id")))
       virtual[[field]] <- windows[[field]][at]
   }
@@ -619,7 +634,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
         }
       }
       routed <- ggchord_route_instances(input, instances, p$between, layer$ggchord_layer_id,
-        mirrored, input_rows, exact_windows = !is.null(derivation), continuous = is_cont)
+        mirrored, input_rows, exact_windows = !is.null(derivation))
       if (!is.null(derivation) && NROW(routed$omissions))
         omissions[[length(omissions) + 1L]] <- routed$omissions
       input <- routed$data
@@ -660,13 +675,13 @@ ggchord_prepare_instances <- function(plot, seqs) {
         check_window = !follow_target, label_boundary = label_boundary,
         feature = type == "gene",
         circular_lengths = if (isTRUE(plot$coordinates$ggchord_circular))
-          setNames(seqs$length, seqs$seq_id),
-        continuous = is_cont)
+          setNames(seqs$length, seqs$seq_id))
       if (type == "seq_break" && "window_start" %in% names(instances) && nrow(expanded$data)) {
         window <- instances[match(expanded$data$seq_id, instances$key), , drop = FALSE]
         flags <- ggchord_seq_break_flags(input)
         full_length <- seqs$length[match(window$seq_id, seqs$seq_id)]
-        expanded$data$.truncated_left <- flags$left[expanded$rows] | window$window_start > win_offset
+        win_origin <- ifelse(ggchord_is_point_domain(window$domain_type), 0, 1)
+        expanded$data$.truncated_left <- flags$left[expanded$rows] | window$window_start > win_origin
         expanded$data$.truncated_right <- flags$right[expanded$rows] | window$window_end < full_length
       }
       # A separate label table follows its target's visibility in each window.
@@ -674,8 +689,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
         matching <- ggchord_label_match(input, p$anchor_data, p$label_kind,
           isTRUE(p$anchor_same_source), p$anchor_location, cache = p$role_map_cache)
         members <- attr(matching, "entity_rows") %||% as.list(matching)
-        targets <- ggchord_instance_expand(p$anchor_data, instances, location = p$anchor_location,
-          continuous = is_cont)
+        targets <- ggchord_instance_expand(p$anchor_data, instances, location = p$anchor_location)
         visible <- split(targets$rows, targets$data$seq_id)
         keep <- vapply(seq_along(expanded$rows), function(row) {
           any(members[[expanded$rows[row]]] %in% visible[[expanded$data$seq_id[row]]])
@@ -696,8 +710,8 @@ ggchord_prepare_instances <- function(plot, seqs) {
       layer$ggchord_annotation_origin <- layer$ggchord_input_data
     layer$ggchord_input_data <- input
     p$instance_input <- TRUE
-    if (!is.null(p$reference) && is.null(p$resolved_seq_unit))
-      p$resolved_seq_unit <- ggchord_sequence_unit(p$reference)
+    if (!is.null(p$reference) && is.null(p$resolved_domain_type))
+      p$resolved_domain_type <- ggchord_domain_types(p$reference)
     p$reference_ids <- NULL  # validated before replacing accessions with instance keys
     p$reference <- NULL
     layer$ggchord_input_transform <- NULL
