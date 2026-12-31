@@ -24,7 +24,7 @@ test_that("basic readers retain identifiers and coordinate conventions", {
   writeLines("A\t1000\t99\t200\t-\tB\t1000\t299\t400\t90\t101\t255", files["paf"])
   writeLines("browser\t0\t1\tB\t2\t4\tpair\t.\t+\t-", files["bedpe"])
   writeLines("track\t0\t1\t-0.5", files["bedGraph"])
-  expect_equal(read_fasta_lengths(files["fa"], seq_unit = "bp")$length, 8L)
+  expect_equal(read_fasta_lengths(files["fa"])$length, 8L)
   hit <- read_blast(files["tsv"], format = "outfmt6")
   expect_equal(c(hit$seq_id, hit$seq_id2), c("001", "NA"))
   expect_equal(read_gff3(files["gff"])$label, "test protein")
