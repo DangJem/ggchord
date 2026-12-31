@@ -8,7 +8,6 @@ read_chain(
   file,
   query_ids = NULL,
   subject_ids = NULL,
-  seq_unit = "bp",
   python = "python3",
   keep_source_file = FALSE
 )
@@ -18,8 +17,6 @@ read_chain(
 
 \item{query_ids, subject_ids}{Optional named source ID translations.
 Renamed IDs must refer to distinct, consistent reference sequences.}
-
-\item{seq_unit}{Native coordinate unit.}
 
 \item{python}{Python executable with Biopython available.}
 

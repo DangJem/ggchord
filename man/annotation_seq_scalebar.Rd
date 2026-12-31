@@ -25,7 +25,9 @@ annotation_seq_scalebar(
 
 \item{location}{Placement of the scale bar in the panel.}
 
-\item{label}{Optional text for the scale bar.}
+\item{label}{Optional character label or labelling function (such as
+\code{\link[=label_bp]{label_bp()}}) for the scale bar. When \code{NULL}, formats the scale length as
+a plain number.}
 
 \item{height}{Scale-bar height in millimetres.}
 
@@ -44,7 +46,7 @@ Draw a reference length annotation
 \examples{
 seqs <- data.frame(
   seq_id = c("A", "B"), length = c(1000, 800),
-  seq_unit = "bp", topology = "linear"
+  topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
@@ -52,5 +54,5 @@ one_seq <- seqs[1, , drop = FALSE]
 ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   coord_collinear() +
-  annotation_seq_scalebar(length = 100, sequence = "A")
+  annotation_seq_scalebar(length = 100, sequence = "A", label = label_bp())
 }

@@ -42,7 +42,7 @@ e2g_links <- data.frame(
   pos = unname(peak_pos[c("HS2", "HS2", "HS3", "HS3", "HS4", "HS1")]),
   seq_id2 = "chr11_HBB",
   pos2 = unname(gene_tss[c("HBB", "HBG1", "HBB", "HBG2", "HBD", "HBE1")]),
-  anchor_id2 = c("HBB", "HBG1", "HBB", "HBG2", "HBD", "HBE1"),
+  feature_id2 = c("HBB", "HBG1", "HBB", "HBG2", "HBD", "HBE1"),
   stage = factor(
     c("Adult (HBB/HBD)", "Fetal (HBG1/HBG2)", "Adult (HBB/HBD)",
       "Fetal (HBG1/HBG2)", "Adult (HBB/HBD)", "Embryonic (HBE1)"),
@@ -148,7 +148,7 @@ p <- ggchord(locus_seq) +
   ) +
   # Bottom track: NCBI RefSeq curated beta-globin cluster genes
   geom_gene(
-    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = group),
+    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = group, feature_id = gene),
     data = genes_plot,
     position = position_offset(-15),
     shape = "arrow_flush",
@@ -178,7 +178,7 @@ p <- ggchord(locus_seq) +
     aes(
       seq_id = seq_id, pos = pos,
       seq_id2 = seq_id2, pos2 = pos2,
-      anchor_id2 = anchor_id2,
+      feature_id2 = feature_id2,
       colour = stage
     ),
     data = e2g_links,
@@ -209,7 +209,7 @@ p <- ggchord(locus_seq) +
     anchor = "positive",
     side = "positive",
     arc_scale = "fixed",
-    curvature = 0.22,
+    curvature = 0.04,
     colour = "#9A3412",
     linewidth = 0.55,
     linetype = "dashed",

@@ -30,7 +30,7 @@ seqs_all <- bind_rows(
   pet_lengths |>
     mutate(species = "H. petiolaris")
 ) |>
-  mutate(seq_unit = "cM", topology = "linear") |>
+  mutate(domain_type = "point", topology = "linear") |>
   as_ggchord_seq()
 
 links_all <- markers_raw |>

@@ -3,7 +3,7 @@ library(ggchord)
 
 fna <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
 bg <- system.file("extdata", "pUC19-gc-100.bedGraph", package = "ggchord")
-seq_df <- read_fasta_lengths(fna, seq_unit = "bp", keep_sequence = TRUE)
+seq_df <- read_fasta_lengths(fna, alphabet = "DNA", keep_sequence = TRUE)
 gc_df <- read_bedgraph(bg)
 gc_df$seq_id <- seq_df$seq_id[1]
 gc_df$pos <- (gc_df$start + gc_df$end) / 2

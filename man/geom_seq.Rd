@@ -15,7 +15,7 @@ geom_seq(
   thickness = 1,
   arrow = NULL,
   topology = NULL,
-  seq_unit = NULL,
+  domain_type = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -48,7 +48,7 @@ or \code{"band"} to choose the geometry explicitly.}
 
 \item{topology}{Optional sequence topology (\code{"linear"} or \code{"circular"}), scalar or named by \code{seq_id}.}
 
-\item{seq_unit}{Optional sequence coordinate unit (\code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"}), scalar or named by \code{seq_id}.}
+\item{domain_type}{Optional sequence coordinate domain (\code{"cell"} for 1-based discrete units or \code{"point"} for 0-based continuous positions), scalar or named by \code{seq_id}. Defaults to \code{"cell"}.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -70,7 +70,7 @@ The source is the complete reference table with \code{seq_id} and \code{length}.
 \examples{
 seqs <- data.frame(
   seq_id = c("A", "B"), length = c(1000, 800),
-  seq_unit = "bp", topology = "linear"
+  topology = "linear"
 )
 
 genes <- data.frame(

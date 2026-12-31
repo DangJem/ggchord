@@ -44,7 +44,10 @@ dna_pal <- c(A = "#2F855A", C = "#2B6CB0", G = "#D69E2E", T = "#C53030")
 ggchord(aln) +
   geom_grid(alphabet = "DNA", alpha = 0.20, size = 3.1) +
   scale_fill_residue("DNA", values = dna_pal, guide = "none") +
-  geom_logo(data = crp_long, method = "weight", alphabet = "DNA") +
+  geom_logo(
+    aes(pos = column, letter = letter, weight = weight),
+    data = crp_long, method = "weight", alphabet = "DNA"
+  ) +
   layout_track("span", side = "top", thickness = 11, gap = 2.5) +
   geom_track_col(
     aes(pos = column, y = energy_span, fill = energy_span),

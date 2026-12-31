@@ -10,7 +10,7 @@ ggchord(prot_seqs, aes(seq_id = seq_id, length = length)) +
         seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = prot_links, alpha = 0.55
   ) +
-  geom_seq_arrow(aes(colour = seq_id), seq_unit = "aa", linewidth = 1.2) +
+  geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
   geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
   scale_colour_sequence(guide = "none") +
   scale_seq_continuous("Position (aa)") +

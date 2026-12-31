@@ -131,7 +131,7 @@ scale's missing-value settings. An explicit group must be non-missing.
 When exported track geometry combines factor shape categories and fixed
 numeric point symbols, the combined column uses their character values.
 Per-layer statistics retain the factor levels of the mapped categories.
-An explicit seq_unit in track data must match the reference (bp or aa).
+An explicit \code{domain_type} in track data must match the reference (\code{"cell"} or \code{"point"}).
 When a sequence layer supplies the backbone table, its accessions, lengths
 and units define the reference for tracks and coverage windows.
 Bin source membership follows the native statistic, including outer edges

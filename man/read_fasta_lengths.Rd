@@ -6,7 +6,7 @@
 \usage{
 read_fasta_lengths(
   file,
-  seq_unit,
+  alphabet = NULL,
   header_delim = NULL,
   keep_sequence = FALSE,
   keep_source_file = FALSE
@@ -15,7 +15,9 @@ read_fasta_lengths(
 \arguments{
 \item{file}{Local FASTA paths.}
 
-\item{seq_unit}{Explicit \code{"bp"} or \code{"aa"} coordinate unit.}
+\item{alphabet}{Optional symbol alphabet (\code{"DNA"}, \code{"RNA"}, or \code{"AA"}).
+When supplied and \code{keep_sequence = TRUE}, validates sequence characters
+against that alphabet and records it in the returned reference table.}
 
 \item{header_delim}{Optional literal identifier separator. The default
 uses the first whitespace-separated token.}
@@ -25,8 +27,8 @@ uses the first whitespace-separated token.}
 \item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
-A reference data frame with seq_id, length and seq_unit, and
-optional sequence. Headers and file provenance are retained.
+A reference data frame with \code{seq_id}, \code{length}, \code{domain_type = "cell"},
+optional \code{alphabet} and \code{sequence}. Headers and file provenance are retained.
 }
 \description{
 Count both uppercase and lowercase source characters, excluding wrapping
@@ -37,6 +39,6 @@ record originated.
 \examples{
 f <- tempfile(fileext=".fa")
 writeLines(c(">A", "ACGTACGT"), f)
-ref <- read_fasta_lengths(f, seq_unit="bp", keep_sequence=TRUE)
+ref <- read_fasta_lengths(f, alphabet = "DNA", keep_sequence = TRUE)
 unlink(f)
 }

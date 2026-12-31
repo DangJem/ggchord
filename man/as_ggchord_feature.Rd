@@ -4,16 +4,16 @@
 \alias{as_ggchord_feature}
 \title{Adapt sequence annotations}
 \usage{
-as_ggchord_feature(x, columns = NULL, seq_unit = NULL, location_type = NULL)
+as_ggchord_feature(x, columns = NULL, domain_type = NULL, location_type = NULL)
 }
 \arguments{
 \item{x}{A data frame or \code{GRanges} object.}
 
 \item{columns}{Named mapping from canonical roles to input column names.}
 
-\item{seq_unit}{Optional native \code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"} declaration. An
-existing declaration must agree. Undeclared observation units can be
-resolved against a reference later.}
+\item{domain_type}{Optional coordinate domain (\code{"cell"} or \code{"point"}). An
+existing declaration must agree. Undeclared observation domains are
+resolved against the reference at plot time.}
 
 \item{location_type}{Optional source cell position, \code{"start"}, \code{"center"} or
 \code{"end"}. Supply two values to declare interval endpoints independently.

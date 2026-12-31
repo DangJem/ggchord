@@ -2,8 +2,7 @@ library(ggchord)
 
 prots <- data.frame(
   seq_id = c("Kinase_A", "Kinase_B"),
-  length = c(350, 310),
-  seq_unit = "aa"
+  length = c(350, 310)
 )
 domains <- data.frame(
   seq_id = c("Kinase_A", "Kinase_B"),
@@ -25,7 +24,7 @@ ggchord(prots, aes(seq_id = seq_id, length = length)) +
         seq_id2 = seq_id2, start2 = start2, end2 = end2, fill = identity_pct),
     data = hits, id = "hits", alpha = 0.55
   ) +
-  geom_seq_arrow(aes(colour = seq_id), seq_unit = "aa", linewidth = 1.2) +
+  geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
   geom_feature(
     aes(seq_id = seq_id, start = start, end = end),
     data = domains, fill = "#2A837C", alpha = 0.65,

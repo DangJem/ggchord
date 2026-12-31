@@ -2,7 +2,7 @@ library(ggchord)
 library(ggplot2)
 
 fna <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
-seq_df <- read_fasta_lengths(fna, seq_unit = "bp", keep_sequence = TRUE) |>
+seq_df <- read_fasta_lengths(fna, alphabet = "DNA", keep_sequence = TRUE) |>
   as_ggchord_seq(topology = "circular")
 dna <- attr(seq_df, "sequence")
 if (is.null(dna)) dna <- seq_df$sequence[1]

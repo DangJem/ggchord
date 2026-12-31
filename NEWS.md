@@ -1,5 +1,62 @@
 # ggchord 0.49.9004 (v0.50.0-beta.4, development)
 
+## Coordinate Semantics Unification & API Cleanup
+
+- **Replace `seq_unit` with `domain_type = c("cell", "point")`** (breaking):
+  Core sequence coordinate, layout, geometry, statistics, and Fusion paths no
+  longer branch on biological units (`"bp"`, `"aa"`, `"cM"`, `"continuous"`).
+  Each sequence declares `domain_type = "cell"` (1-based inclusive discrete
+  cells, default, cell width `w = 1`) or `"point"` (0-based continuous real
+  positions, `w = 0`), allowing mixed `"cell"` + `"point"` and cross-unit
+  maps (such as physical Mb + genetic cM or DNA bp + protein aa) in a single
+  plot. Biological layer gates (such as blocking `geom_cuts()` on non-`"bp"`
+  sequences or blocking cross-unit Fusion panels) are removed.
+- **`read_fasta_lengths()`**: replace `seq_unit` with optional `alphabet`
+  (`"DNA"`, `"RNA"`, or `"AA"`), returning `domain_type = "cell"`.
+- **Add `label_bp()` formatter and pure-numeric scale-bar defaults**:
+  `label_bp(unit = "auto", accuracy = NULL, big.mark = ",", space = " ")`
+  formats genomic coordinates (`bp`, `kb`, `Mb`, `Gb`) for both
+  `scale_seq_continuous(labels = label_bp())` and
+  `annotation_seq_scalebar(label = label_bp())`. `annotation_seq_scalebar()`
+  and axis defaults now format plain numbers without auto-appending a unit.
+- **Extend `layout_sequences(length_mode = "group")`**: reuses `group_by` so
+  sequences within the same group share a proportional scale while distinct
+  groups span equal widths. When `length_mode = "proportional"` spans >50x
+  length disparity or mixed `domain_type`, emit a suppressible hint
+  (`options(ggchord.quiet_scale_disparity = TRUE)`).
+- **Unify `coord_dotplot()` onto `[0, L]` local geometry space**: fixes
+  `geom_dotplot_rect()` `[0.5, L + 0.5]` overflow and enables mixed
+  `"cell"` / `"point"` dotplot axes.
+- **Explicit anchor roles & continuous `arc_scale`**:
+  - `geom_link_line(layer = ...)` removes private `anchor_id`/`anchor_id2` and
+    implicit 8-column name guessing in favour of explicit `aes(feature_id = ...)`,
+    `aes(site_id = ...)`, or `aes(entity_id = ...)` roles matching upstream
+    layers.
+  - `geom_link_line(arc_scale = c("linear", "sqrt", "fixed"))` replaces
+    discontinuous magic constants (`0.28`/`0.14`) with the continuous power law
+    `(span / max_span)^p * max_span * curvature` (`p = 1, 0.5, 0`).
+  - `geom_logo(method = "weight")` requires explicit `aes(pos = ..., letter = ..., weight = ...)`
+    for plain data frames instead of implicit column-name fallback.
+- **Bug fixes**:
+  - `stat_coverage()` now uses unified `b - a + w` interval length and union
+    sweep for both `"cell"` (`w = 1`) and `"point"` (`w = 0`) domains,
+    eliminating +1 overcounting and `-1` boundary underflow on point domains.
+  - `coord_circular()` closed-ring seam tick merges `"0 / L"` cleanly on
+    `"point"` domains without blanking `"0"`.
+  - `geom_feature_label()`, `coord_collinear(anchor = ...)`, and
+    `layout_ring(anchor = ...)` now accept `0` and fractional coordinates on
+    `"point"` domains.
+  - Circular `geom_link_line(layer = ..., anchor = "center")` lands on the exact
+    projected cell interval midpoint (`(start - 1 + end) / 2`) rather than
+    shifted `(start + end) / 2`.
+  - Zero-width intervals (`start == end`) are accepted on `"point"` domains.
+  - `geom_track_rect()` and interval `geom_track_segment()` enforce ascending
+    `start <= end`.
+  - Opposite-strand `geom_link_ribbon()` orientation no longer mutates Data
+    space `start <= end` coordinates in place.
+  - `annotation_seq_scalebar()` avoids `$instance` partial-matching
+    `instance_routed` when `group_by` creates display instances.
+
 ## Algorithm correctness
 
 - Protect native protein-search result vectors against R garbage collection.

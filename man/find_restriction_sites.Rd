@@ -62,7 +62,7 @@ Find restriction pattern matches and cleavage coordinates
 \examples{
 target <- c(A = "ACGGAATTCGTT")
 found <- find_restriction_sites(target, enzymes = "EcoRI", circular = FALSE)
-ref <- as_ggchord_seq(data.frame(seq_id = "A", length = nchar(target)), seq_unit = "bp")
+ref <- as_ggchord_seq(data.frame(seq_id = "A", length = nchar(target)))
 ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_cuts(aes(seq_id = seq_id, boundary = cut_top, boundary2 = cut_bottom), data = found) +

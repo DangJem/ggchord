@@ -30,8 +30,8 @@ Source protein identity and length remain prefixed metadata and are never
 emitted as nucleotide \code{identity_pct} or \code{alignment_length}. General gapped
 alignments require explicit per-column alignment information and cannot be
 projected by this endpoint-only helper.
-Any supplied \code{seq_unit} or \code{seq_unit2} must be
-\code{"aa"} for the input protein coordinates.
+Any supplied \code{domain_type} or \code{domain_type2} must be
+\code{"cell"} for the input discrete residue coordinates.
 Relative direction in the input describes the protein coordinates. This
 helper supports forward residue correspondence (\code{same}, \code{forward}, \code{+},
 or \code{1}, or no explicit direction evidence). Reverse correspondence and

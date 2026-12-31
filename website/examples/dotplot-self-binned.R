@@ -3,7 +3,7 @@ library(ggplot2)
 library(dplyr)
 
 fna <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
-seq_df <- read_fasta_lengths(fna, seq_unit = "bp", keep_sequence = TRUE)
+seq_df <- read_fasta_lengths(fna, alphabet = "DNA", keep_sequence = TRUE)
 hits <- find_kmer_matches(seq_df, seq_df, k = 9, strand = "both")
 
 bin_w <- 150L

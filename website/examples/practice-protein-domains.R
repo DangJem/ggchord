@@ -13,7 +13,7 @@ pka_sig <- read_signature_matches(pka_path)
 seqs <- data.frame(
   seq_id = c("BRCA2 (P51587)", "PKA-C alpha (P00517)"),
   length = c(3418L, 351L),
-  seq_unit = "aa",
+  domain_type = "cell",
   stringsAsFactors = FALSE
 )
 
@@ -49,7 +49,7 @@ domain_palette <- c(
   "Protein kinase" = "#4F46E5"
 )
 
-ggchord(seqs, aes(seq_id = seq_id, length = length, seq_unit = seq_unit)) +
+ggchord(seqs, aes(seq_id = seq_id, length = length, domain_type = domain_type)) +
   geom_seq(colour = "#64748B", linewidth = 0.9) +
   geom_feature(
     aes(seq_id = seq_id, start = start, end = end, fill = domain_label),

@@ -15,7 +15,7 @@ geom_seq_arrow(
   marker_at = NULL,
   marker_count = NULL,
   topology = NULL,
-  seq_unit = NULL,
+  domain_type = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -47,7 +47,7 @@ omit the arrow.}
 
 \item{topology}{Optional sequence topology (\code{"linear"} or \code{"circular"}), scalar or named by \code{seq_id}.}
 
-\item{seq_unit}{Optional sequence coordinate unit (\code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"}), scalar or named by \code{seq_id}.}
+\item{domain_type}{Optional sequence coordinate domain (\code{"cell"} for 1-based discrete units or \code{"point"} for 0-based continuous positions), scalar or named by \code{seq_id}. Defaults to \code{"cell"}.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -70,7 +70,7 @@ sequence band, use \code{\link[=geom_seq]{geom_seq()}} with \code{shape = "band"
 }
 \examples{
 seqs <- data.frame(seq_id = c("A", "B"), length = c(1000, 800),
-  seq_unit = "bp", topology = "linear")
+  topology = "linear")
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow(aes(colour = seq_id)) +
   layout_sequences(orientation = c(A = 1, B = -1)) +

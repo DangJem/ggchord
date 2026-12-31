@@ -8,7 +8,7 @@ as_ggchord_link(
   x,
   columns = NULL,
   kind = "interval",
-  seq_unit = NULL,
+  domain_type = NULL,
   location_type = NULL,
   location_type2 = NULL
 )
@@ -21,8 +21,7 @@ as_ggchord_link(
 \item{kind}{\code{"interval"} consumes start/end and start2/end2.
 \code{"point"} consumes pos and pos2. Both require seq_id and seq_id2.}
 
-\item{seq_unit}{Optional declaration of native \code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"}.
-This operation preserves the scientific meaning of existing units.}
+\item{domain_type}{Optional coordinate domain (\code{"cell"} or \code{"point"}).}
 
 \item{location_type, location_type2}{Optional cell anchors for the two endpoints.}
 }
@@ -38,7 +37,7 @@ carry no direction evidence of their own.
 \examples{
 seqs <- data.frame(
   seq_id = c("A", "B"), length = c(1000, 800),
-  seq_unit = "bp", topology = "linear"
+  topology = "linear"
 )
 
 links <- data.frame(
@@ -48,7 +47,7 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-paired <- as_ggchord_link(links, kind = "interval", seq_unit = "bp")
+paired <- as_ggchord_link(links, kind = "interval")
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_link_ribbon(
     aes(seq_id = seq_id, start = start, end = end,

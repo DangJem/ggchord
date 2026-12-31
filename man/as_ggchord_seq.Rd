@@ -9,7 +9,7 @@ as_ggchord_seq(
   columns = NULL,
   lengths = NULL,
   ids = NULL,
-  seq_unit = NULL,
+  domain_type = NULL,
   topology = NULL,
   alphabet = NULL
 )
@@ -27,11 +27,10 @@ dictionary values and must agree with known lengths.}
 \item{ids}{Explicit reference IDs for unnamed input. Established source
 IDs retain their original identity.}
 
-\item{seq_unit}{Native \code{"bp"}, \code{"aa"}, \code{"cM"}, or \code{"continuous"}. Discrete \code{"bp"}
-and \code{"aa"} use one-based inclusive coordinates; continuous \code{"cM"} and \code{"continuous"}
-project zero-based real coordinates directly. The input declaration takes
-precedence over the documented default of \code{"bp"}. Explicit declarations
-must agree.}
+\item{domain_type}{Coordinate domain type: \code{"cell"} (1-based inclusive discrete
+cells, default) or \code{"point"} (0-based continuous real positions). The input
+declaration takes precedence over the documented default of \code{"cell"}.
+Explicit declarations must agree.}
 
 \item{topology}{\code{"linear"}, \code{"circular"}, or a named configuration by
 reference ID. Absent source topology defaults to linear.}
@@ -40,7 +39,7 @@ reference ID. Absent source topology defaults to linear.}
 (\code{DNA}, \code{RNA} or \code{AA}). Validate letters and count complete ungapped sequences.}
 }
 \value{
-An ordinary data frame with \code{seq_id}, \code{length}, \code{seq_unit},
+An ordinary data frame with \code{seq_id}, \code{length}, \code{domain_type},
 and \code{topology}. \code{\link[=data_report]{data_report()}} records source metadata and defaults.
 }
 \description{
@@ -52,6 +51,6 @@ lengths. Observation endpoints cannot establish a full sequence length.
 \examples{
 raw <- data.frame(chrom = c("A", "B"), size = c(1000, 800))
 ref <- as_ggchord_seq(raw, columns = c(seq_id = "chrom", length = "size"),
-                       seq_unit = "bp")
+                       domain_type = "cell")
 ggchord(ref, aes(seq_id = seq_id, length = length)) + geom_seq()
 }

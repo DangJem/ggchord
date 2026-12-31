@@ -43,7 +43,7 @@ group to compare coverage fractions when groups cover the same positions.}
 Supply exactly one of \code{binwidth} and \code{windows}.}
 
 \item{windows}{A data frame of \code{seq_id}, \code{start}, \code{end} and optional unique
-\code{window_id} and \code{seq_unit}. Windows may overlap. Each independently
+\code{window_id} and \code{domain_type}. Windows may overlap. Each independently
 records its contributing interval rows. Window coordinates refer to the
 input reference, including the local coordinates of a focused reference.}
 
@@ -74,7 +74,7 @@ contribution to each guide, including guides on named track scales.}
 \value{
 A track layer. Exported statistics include \code{window_id}, local
 \code{window_start} and \code{window_end}, original \code{source_seq_id}, \code{source_start},
-\code{source_end}, \code{seq_unit}, the actual window length \code{denominator}, and
+\code{source_end}, \code{domain_type}, the actual window length \code{denominator}, and
 \code{domain_status} (\code{"observed"}, \code{"zero"}, or \code{"missing"}).
 \code{covered} counts the interval union, \code{depth_sum} counts overlapping
 lengths with multiplicity, and \code{source_rows} indexes the layer source
