@@ -399,6 +399,29 @@ ggchord_extract_anchor_key <- function(data, row_idx, end_role = c("query", "sub
   list(role = names(hits)[[1L]], value = hits[[1L]])
 }
 
+# Intersect the target's individual drawn paths with a local normal section.
+# Each polygon is closed separately; open paths and points have no implicit
+# closing edge. Coordinates are expressed in the normal/tangent frame.
+ggchord_anchor_section <- function(along, normal, at, geometry) {
+  kind <- geometry$.component %||% rep("polygon", nrow(geometry))
+  kind[is.na(kind)] <- "polygon"
+  group <- geometry$group %||% rep(1L, nrow(geometry))
+  paths <- split(seq_along(along), interaction(group, kind, drop = TRUE))
+  tol <- 64 * .Machine$double.eps * max(1, abs(along), abs(at))
+  unlist(lapply(paths, function(rows) {
+    a <- along[rows]; b <- normal[rows]
+    hits <- b[abs(a - at) <= tol]
+    if (length(rows) < 2L) return(hits)
+    if (kind[rows[1L]] %in% c("polygon", "band", "track_poly", "track_area_fill")) {
+      a <- c(a, a[1L]); b <- c(b, b[1L])
+    }
+    i <- seq_len(length(a) - 1L); j <- i + 1L
+    crossing <- i[(a[i] < at & a[j] > at) | (a[i] > at & a[j] < at)]
+    c(hits, b[crossing] + (at - a[crossing]) / (a[crossing + 1L] - a[crossing]) *
+      (b[crossing + 1L] - b[crossing]))
+  }), use.names = FALSE)
+}
+
 ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
                                          anchor_key, layout, anchor_registry,
                                          anchor_inputs, offset_mm = 0,
@@ -466,22 +489,29 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
   gx <- geom_df$x[g_rows]; gy <- geom_df$y[g_rows]
   ok <- is.finite(gx) & is.finite(gy)
   gx <- gx[ok]; gy <- gy[ok]
+  outline <- geom_df[g_rows[ok], , drop = FALSE]
   if (!length(gx))
     ggchord_stop("geom_link_line(): matched element ", row_i, " in layer '", target_id,
       "' has non-finite geometry")
   ref <- layout$sequence_reference
+  section_edge <- function(values) {
+    if (!length(values))
+      ggchord_stop("geom_link_line(): requested normal does not intersect the geometry in layer '",
+        target_id, "' on sequence '", sid, "' at position ", pos)
+    if (anchor == "positive") max(values) else min(values)
+  }
   if (isTRUE(layout$collinear)) {
+    # The registry is in the horizontal local frame until final projection.
     vertical <- identical(ref$normal_axis, "x")
-    along_vals <- if (vertical) gy else gx
-    norm_vals <- if (vertical) gx else gy
+    along_vals <- gx
+    norm_vals <- gy
     a_rng <- range(along_vals)
     n_rng <- range(norm_vals)
     pos_along <- ggchord_collinear_x(ggchord_project_pos(pos, sid, ref, loc_type %||% "center"), sid, ref)
-    pos_clamped <- min(max(pos_along, a_rng[1L]), a_rng[2L])
     along_pt <- if (anchor == "center") {
       mean(a_rng)
     } else if (anchor %in% c("positive", "negative")) {
-      pos_clamped
+      pos_along
     } else if (anchor == "start") {
       if (has_interval) {
         s_a <- ggchord_collinear_x(ggchord_project_pos(inp_df$start[row_i], sid, ref, "start"), sid, ref)
@@ -493,15 +523,27 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
         min(max(e_a, a_rng[1L]), a_rng[2L])
       } else a_rng[2L]
     }
-    norm_pt <- switch(anchor,
-      positive = n_rng[2L],
-      negative = n_rng[1L],
-      mean(n_rng))
+    norm_pt <- if (anchor %in% c("positive", "negative"))
+      section_edge(ggchord_anchor_section(along_vals, norm_vals, along_pt, outline)) else mean(n_rng)
     if (is.finite(offset_mm) && offset_mm != 0) {
       units <- ggchord_units_per_mm(if (vertical) "x" else "y")
       norm_pt <- norm_pt + offset_mm * units
     }
-    if (vertical) c(norm_pt, along_pt) else c(along_pt, norm_pt)
+    c(along_pt, norm_pt)
+  } else if (anchor %in% c("positive", "negative")) {
+    position <- ggchord_project_pos(pos, sid, ref, loc_type %||% "center")
+    frame <- ggchord_track_frame(position, sid, layout)
+    base <- as.numeric(frame$base[1L, ]); normal <- as.numeric(frame$normal[1L, ])
+    normal <- normal / sqrt(sum(normal^2))
+    tangent <- c(-normal[2L], normal[1L])
+    delta <- sweep(cbind(gx, gy), 2L, base, "-")
+    values <- ggchord_anchor_section(as.vector(delta %*% tangent),
+      as.vector(delta %*% normal), 0, outline)
+    if (isTRUE(ref$refs[[sid]]$circle)) values <- values[values >= -sqrt(sum(base^2))]
+    edge <- section_edge(values)
+    if (is.finite(offset_mm) && offset_mm != 0)
+      edge <- edge + offset_mm * ggchord_track_units(matrix(normal, nrow = 1L), layout)
+    base + edge * normal
   } else {
     r_vals <- sqrt(gx^2 + gy^2)
     r_rng <- range(r_vals)
@@ -520,10 +562,7 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
       }
       base_pt <- ggchord_track_point(ang_pos, sid, 0, 0, layout)[1L, ]
       theta <- atan2(base_pt[2L], base_pt[1L])
-      r_pt <- switch(anchor,
-        positive = r_rng[2L],
-        negative = r_rng[1L],
-        mean(r_rng))
+      r_pt <- mean(r_rng)
       pt <- c(r_pt * cos(theta), r_pt * sin(theta))
     }
     if (is.finite(offset_mm) && offset_mm != 0) {
