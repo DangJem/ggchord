@@ -21,6 +21,34 @@ ggchord_track_points <- function(d, p, layout, at_value, heights) {
     seq_id = seq_id, track_id = p$track_id, label = NA_character_, .component = "track_point")
 }
 
+# A straight source-space path needs vertices at changes in projection slope.
+# Interpolate in transformed track-value space, preserving the source row at
+# each original endpoint. Affine paths retain the existing sampling cadence.
+ggchord_track_path_samples <- function(x, y, rows, n, piecewise = NULL) {
+  n_seg <- length(x) - 1L
+  idx1 <- seq_len(n_seg); idx2 <- idx1 + 1L
+  t_seq <- seq(0, 1, length.out = n)
+  if (!is.null(piecewise) && !isTRUE(piecewise$uniform)) {
+    knots <- piecewise$u[which(diff(piecewise$slopes) != 0) + 1L]
+    t <- lapply(idx1, function(i) {
+      inside <- knots[knots > min(x[i], x[i + 1L]) & knots < max(x[i], x[i + 1L])]
+      if (!length(inside)) return(t_seq)
+      sort(unique(c(t_seq, (inside - x[i]) / (x[i + 1L] - x[i]))))
+    })
+    counts <- lengths(t)
+    a <- rep(idx1, counts); b <- a + 1L
+    t <- unlist(t, use.names = FALSE)
+    rr <- rows[a]; rr[cumsum(counts)] <- rows[idx2]
+    return(list(x = x[a] + t * (x[b] - x[a]),
+      y = y[a] + t * (y[b] - y[a]), rows = rr))
+  }
+  xx <- as.vector(outer(t_seq, x[idx2] - x[idx1])) + rep(x[idx1], each = n)
+  yy <- as.vector(outer(t_seq, y[idx2] - y[idx1])) + rep(y[idx1], each = n)
+  rr <- rep(rows[idx1], each = n)
+  rr[seq.int(n, n_seg * n, by = n)] <- rows[idx2]
+  list(x = xx, y = yy, rows = rr)
+}
+
 ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows) {
   geom <- p$native_geom
   batch_polygons <- geom %in% c("bar", "col", "rect", "tile") && length(draw_rows) > 1L
@@ -75,25 +103,29 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
     n_list[k] <<- n_p
   }
   adaptive_v <- !isTRUE(layout$collinear) && ggchord_opt("opt_adaptive_vertices", TRUE)
-  path <- function(x, y, rows) {
+  path <- function(x, y, rows, clip_segment = FALSE) {
     m <- length(x)
     if (m < 2L) return(list(x = x, y = y, rows = rows))
     transform <- sc$get_transformation()
     y <- transform$transform(y)
+    acc <- d$seq_id[rows[1L]]
+    len <- layout$sequence_reference$lens[[acc]]
+    if (clip_segment && p$bounds == "clip" && x[1L] != x[2L] &&
+        any(x < 0 | x > len)) {
+      dx <- x[2L] - x[1L]
+      t <- sort((c(0, len) - x[1L]) / dx)
+      t <- c(max(0, t[1L]), min(1, t[2L]))
+      x <- pmax(0, pmin(len, x[1L] + t * dx))
+      y <- y[1L] + t * (y[2L] - y[1L])
+    }
     n <- if (isTRUE(layout$collinear)) 2L else if (adaptive_v) {
-      acc <- d$seq_id[rows[1L]]
-      len <- layout$sequence_reference$lens[[acc]]
       max_step <- max(abs(diff(x)), na.rm = TRUE)
       max(2L, min(16L, as.integer(ceiling(max_step / max(len, 1) * 180)) + 1L))
     } else 16L
-    n_seg <- m - 1L
-    t_seq <- seq(0, 1, length.out = n)
-    idx1 <- seq_len(n_seg); idx2 <- idx1 + 1L
-    xx <- as.vector(outer(t_seq, x[idx2] - x[idx1])) + rep(x[idx1], each = n)
-    yy <- as.vector(outer(t_seq, y[idx2] - y[idx1])) + rep(y[idx1], each = n)
-    rr <- rep(rows[idx1], each = n)
-    rr[seq.int(n, n_seg * n, by = n)] <- rows[idx2]
-    list(x = xx, y = transform$inverse(yy), rows = rr)
+    v <- ggchord_track_path_samples(x, y, rows, n,
+      layout$sequence_reference$piecewise[[acc]])
+    v$y <- transform$inverse(v$y)
+    v
   }
   if (geom %in% c("line", "path", "step", "area", "ribbon")) {
     band <- geom %in% c("area", "ribbon")
@@ -205,7 +237,8 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
       add(d$pos[i], d$track_value[i], i, "track_text")
     } else if (geom == "segment") {
       y2 <- if (!is.null(d$yend)) d$yend[i] else d$track_value[i]
-      v <- path(c(d$pos[i], d$xend[i]), c(d$track_value[i], y2), c(i, i))
+      v <- path(c(d$pos[i], d$xend[i]), c(d$track_value[i], y2), c(i, i),
+        clip_segment = TRUE)
       add(v$x, v$y, v$rows, "track_line")
     } else {
       add(rep(d$pos[i],2), c(d$track_ymin[i],d$track_ymax[i]), i, "track_line")

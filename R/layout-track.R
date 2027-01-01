@@ -522,6 +522,15 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       geometry <- list(ggchord_track_points(draw_data, p, layout, at_value, heights))
     } else if (!is.null(p$native_geom) && p$track_kind != "tile") {
       draw_rows <- seq_len(nrow(d))
+      if (identical(p$native_geom, "segment") && p$bounds == "clip") {
+        len <- unname(ref$lens[d$seq_id])
+        lo <- pmin(draw_data$pos, draw_data$xend)
+        hi <- pmax(draw_data$pos, draw_data$xend)
+        outside <- hi < 0 | lo > len
+        clipped <- (lo < 0 | hi > len) & !outside
+        reason[outside] <- "outside_window"
+        draw_rows <- which(!outside)
+      }
       if (p$track_kind == "bar" && p$bounds == "clip") {
         # Native columns already carry edge coordinates: base 1 spans [0, 1].
         # Touching the frame at a single edge adds no visible interval width.
@@ -554,23 +563,16 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       series <- split(seq_len(nrow(d)), interaction(match(d$seq_id, unique(d$seq_id)),
         match(d$group, unique(d$group)), drop = TRUE))
       count <- if (isTRUE(layout$collinear)) 2L else 16L
-      t_seg <- seq(0, 1, length.out = count)
       for (rows in series) {
         runs <- split(rows[usable[rows]], cumsum(!usable[rows])[usable[rows]])
         for (run in runs) {
           if (length(run) < 2L) { reason[run] <- "isolated_sample"; next }
           seq <- d$seq_id[run[1L]]
           is_pt_seq <- ggchord_cell_width(seq, ref) == 0
-          n_seg <- length(run) - 1L
-          a_idx <- run[seq_len(n_seg)]
-          b_idx <- run[seq_len(n_seg) + 1L]
-          p_a <- d$pos[a_idx]; p_b <- d$pos[b_idx]
-          v_a <- mapped[a_idx]; v_b <- mapped[b_idx]
-          pos_all <- as.vector(outer(t_seg, p_b - p_a)) + rep(p_a, each = count)
-          val_all <- as.vector(outer(t_seg, v_b - v_a)) + rep(v_a, each = count)
-          sources <- rep(a_idx, each = count)
-          sources[seq.int(count, n_seg * count, by = count)] <- b_idx
-          pos_proj <- ggchord_residue_center(pos_all, continuous = is_pt_seq)
+          v <- ggchord_track_path_samples(
+            ggchord_residue_center(d$pos[run], continuous = is_pt_seq),
+            mapped[run], run, count, ref$piecewise[[seq]])
+          pos_proj <- v$x; val_all <- v$y; sources <- v$rows
           if (isTRUE(p$closed) && length(run) == length(rows) && all(usable[rows])) {
             seam <- seq(d$pos[run[length(run)]], d$pos[run[1L]] + ref$lens[[seq]], length.out = 24L)
             seam_val <- seq(mapped[run[length(run)]], mapped[run[1L]], length.out = 24L)
