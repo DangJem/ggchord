@@ -369,16 +369,20 @@ ggchord_prepare_dotplot <- function(plot) {
         pos <- sort(unique(c(extent, pos[pos >= extent[1L] & pos <= extent[2L]])))
       }
       breaks[[i]] <- ggchord_dotplot_project(frame, rep(frame$seq_id[i], length(pos)), pos)
-      pos_fmt <- if (is_pt_i) round(pos, 1) else pos
-      labels[[i]] <- format(pos_fmt, trim = TRUE, scientific = FALSE,
+      labels[[i]] <- format(pos, trim = TRUE, scientific = FALSE,
+        digits = if (is_pt_i) 15L else getOption("digits"),
         big.mark = if (nrow(frame) > 1L && !is_pt_i) "," else "")
+      if (is_pt_i && anyDuplicated(labels[[i]]))
+        labels[[i]] <- format(pos, trim = TRUE, scientific = FALSE, digits = 17L)
     }
     scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
     # Blank expansion geometry trains complete axis extents without censoring
     # additional ordinary annotation layers or changing the source HSP data.
-    len_fmt <- ifelse(is_pt_vec,
-      format(round(frame$length, 1), trim = TRUE, scientific = FALSE),
-      format(frame$length, trim = TRUE, scientific = FALSE, big.mark = ","))
+    len_fmt <- character(nrow(frame))
+    len_fmt[is_pt_vec] <- format(frame$length[is_pt_vec], trim = TRUE,
+      scientific = FALSE, digits = 15L)
+    len_fmt[!is_pt_vec] <- format(frame$length[!is_pt_vec], trim = TRUE,
+      scientific = FALSE, big.mark = ",")
     segment_labels <- paste0(frame$seq_id, "\n", axis_origins, "-", len_fmt)
     centers <- (frame$min + frame$max) / 2
     if (nrow(frame) > 1L) {
