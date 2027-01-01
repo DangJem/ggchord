@@ -50,7 +50,10 @@ site, or track layer) whose final laid-out element geometry anchors
 endpoint 1 (\code{seq_id}, \code{pos}) and/or endpoint 2 (\code{seq_id2}, \code{pos2}). Leave
 \code{NULL} to anchor directly on the sequence backbone. Element anchoring
 is supported on collinear and circular sequence paths; Spokes, Sankey,
-Grid and Dotplot coordinates do not support it.}
+Grid and Dotplot coordinates do not support it. Mapped identifier roles
+(\code{feature_id}, \code{site_id}, \code{entity_id} and their second-end counterparts)
+disambiguate elements at the requested source position; a conflicting
+identifier and position raise an error.}
 
 \item{anchor, anchor2}{Geometric anchor point on the resolved element when
 \code{layer} or \code{layer2} is supplied: \code{"center"}, \code{"positive"}, \code{"negative"},

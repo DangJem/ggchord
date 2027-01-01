@@ -35,7 +35,10 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   endpoint 1 (`seq_id`, `pos`) and/or endpoint 2 (`seq_id2`, `pos2`). Leave
 #'   `NULL` to anchor directly on the sequence backbone. Element anchoring
 #'   is supported on collinear and circular sequence paths; Spokes, Sankey,
-#'   Grid and Dotplot coordinates do not support it.
+#'   Grid and Dotplot coordinates do not support it. Mapped identifier roles
+#'   (`feature_id`, `site_id`, `entity_id` and their second-end counterparts)
+#'   disambiguate elements at the requested source position; a conflicting
+#'   identifier and position raise an error.
 #' @param anchor,anchor2 Geometric anchor point on the resolved element when
 #'   `layer` or `layer2` is supplied: `"center"`, `"positive"`, `"negative"`,
 #'   `"start"`, or `"end"`. `anchor2` defaults to `anchor`. The positive
@@ -449,16 +452,23 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
   in_seq <- which(seq_col == sid)
   if (!length(in_seq))
     ggchord_stop("geom_link_line(): layer '", target_id, "' has no elements on sequence '", sid, "'")
+  ref <- layout$sequence_reference
+  # Allow floating-point roundoff on continuous positions, without merging
+  # distinct source positions by an absolute layout-independent tolerance.
+  point_domain <- ggchord_cell_width(sid, ref) == 0
+  tolerance <- function(value) {
+    if (point_domain) 4 * .Machine$double.eps * pmax(abs(value), abs(pos)) else 0
+  }
   has_interval <- all(c("start", "end") %in% names(inp_df)) &&
     any(is.finite(inp_df$start[in_seq]) & is.finite(inp_df$end[in_seq]))
   if (has_interval) {
     s_lo <- pmin(inp_df$start[in_seq], inp_df$end[in_seq])
     s_hi <- pmax(inp_df$start[in_seq], inp_df$end[in_seq])
-    tol <- 1e-6
-    hits <- in_seq[is.finite(s_lo) & is.finite(s_hi) & pos >= s_lo - tol & pos <= s_hi + tol]
+    hits <- in_seq[is.finite(s_lo) & is.finite(s_hi) &
+      pos >= s_lo - tolerance(s_lo) & pos <= s_hi + tolerance(s_hi)]
   } else if ("pos" %in% names(inp_df)) {
     p_vals <- inp_df$pos[in_seq]
-    hits <- in_seq[is.finite(p_vals) & abs(p_vals - pos) <= 1e-6]
+    hits <- in_seq[is.finite(p_vals) & abs(p_vals - pos) <= tolerance(p_vals)]
   } else {
     ggchord_stop("geom_link_line(): layer '", target_id, "' lacks position columns for anchoring")
   }
@@ -469,13 +479,26 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
       ggchord_stop("geom_link_line(): layer '", target_id,
         "' has no mapped '", role_col, "' column; map aes(", role_col,
         " = ...) on the target layer to disambiguate anchors")
-    pool <- if (length(hits)) hits else in_seq
-    vals <- as.character(inp_df[[role_col]][pool])
-    matched <- pool[!is.na(vals) & vals == key_str]
-    if (!length(matched))
+    vals <- as.character(inp_df[[role_col]][in_seq])
+    identified <- in_seq[!is.na(vals) & vals == key_str]
+    if (!length(identified))
       ggchord_stop("geom_link_line(): ", role_col, " '", key_str,
         "' not found in layer '", target_id, "' on sequence '", sid, "'")
-    hits <- matched
+    hits <- intersect(hits, identified)
+    if (!length(hits)) {
+      source_id <- sid
+      source_pos <- pos
+      seq_layout <- layout$sequence_layout
+      at <- match(sid, seq_layout$seq_id)
+      if (!is.na(at) && all(c("source_origin", "source_seq_id") %in% names(seq_layout))) {
+        source_id <- seq_layout$source_seq_id[at]
+        source_pos <- pos + (seq_layout$source_origin[at] - ggchord_domain_origin(sid, ref))
+      }
+      instance <- if (!identical(source_id, sid)) paste0(" (display instance '", sid, "')") else ""
+      ggchord_stop("geom_link_line(): ", role_col, " '", key_str,
+        "' in layer '", target_id, "' does not match source position ", source_pos,
+        " on sequence '", source_id, "'", instance)
+    }
   }
   if (!length(hits))
     ggchord_stop("geom_link_line(): no element in layer '", target_id, "' matches ", sid,
@@ -500,7 +523,6 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
   if (!length(gx))
     ggchord_stop("geom_link_line(): matched element ", row_i, " in layer '", target_id,
       "' has non-finite geometry")
-  ref <- layout$sequence_reference
   section_edge <- function(values) {
     if (!length(values))
       ggchord_stop("geom_link_line(): requested normal does not intersect the geometry in layer '",

@@ -12,7 +12,7 @@ The `79 kb` locus (`chr11:5,224,001-5,303,000`) combines `8` curated RefSeq gene
 
 Instead of guessing manual backbone offsets that break whenever track thickness, gap, or gene lane placement changes, `geom_link_line()` binds endpoints directly to laid-out layer geometry:
 
-- **Enhancer-to-gene loops**: `layer = "ccre_stems", layer2 = "hbb_genes", anchor = "negative", anchor2 = "positive"` anchors each curved arrow from the exact lower base of its ENCODE cCRE stem straight onto the upper transcription start edge of its target globin gene (`anchor_id2` disambiguating target gene identity).
+- **Enhancer-to-gene loops**: `layer = "ccre_stems", layer2 = "hbb_genes", anchor = "negative", anchor2 = "positive"` anchors each curved arrow from the exact lower base of its ENCODE cCRE stem straight onto the upper transcription start edge of its target globin gene (`aes(feature_id2 = feature_id2)` disambiguating the target gene at the specified source position; conflicting identifiers and positions raise an error).
 - **Intra-LCR peak-to-peak arches**: `layer = "ccre_peaks", layer2 = "ccre_peaks", anchor = "positive"` launches dashed arches directly from each laid-out `HS1`-`HS5` peak summit, clearing unequal peak heights automatically.
 
 ## Reproduction statement {#reproduction}

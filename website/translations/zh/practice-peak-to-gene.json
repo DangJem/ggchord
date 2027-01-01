@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2d8bf0023e906e58ec2ed75696cc0f67d280951d88304ee6d84d5725ac15ad9a",
+  "source_sha256": "8284f42bc4c562402ebf927a9ce7d8ad513662d57ef19d431b68acad58e64817",
   "blocks": {
     "0": {
       "source_sha256": "9539803d4ef4b46c23fc19d5d1ce18c8d34ff4c828944df1c91c9b1d80cb93b3",
@@ -27,9 +27,9 @@
       "translation": "无需手工猜测会随轨带厚度、间距或基因分层变化而错位的固定偏移量，`geom_link_line()` 可直接绑定到目标图层的最终排版几何边界：\n"
     },
     "7": {
-      "source_sha256": "6ea2d55f547e8abc59d4269c3d2f11d7daa51337882d2a41b8282e0c544ef705",
+      "source_sha256": "50e5678874207c769ccba7229ff760343236fd2d7ac169c613be370790fdbe37",
       "status": "reviewed",
-      "translation": "- **增强子至靶基因调控环**：设置 `layer = \"ccre_stems\", layer2 = \"hbb_genes\", anchor = \"negative\", anchor2 = \"positive\"`，每条带箭头曲线均从对应 ENCODE cCRE 峰柱底端精准出发，落至靶珠蛋白基因转录起始位点的上边界（配合 `anchor_id2` 唯一锁定靶基因身份）。\n"
+      "translation": "- **增强子至靶基因调控环**：设置 `layer = \"ccre_stems\", layer2 = \"hbb_genes\", anchor = \"negative\", anchor2 = \"positive\"`，每条带箭头曲线均从对应 ENCODE cCRE 峰柱底端精准出发，落至靶珠蛋白基因转录起始位点的上边界（通过 `aes(feature_id2 = feature_id2)` 消除指定源位置处的靶基因歧义；标识与位置矛盾时明确报错）。\n"
     },
     "8": {
       "source_sha256": "58af36f3a89844cc87c59cbb1adc013dbbc270d29cb1b639c604c202986d6088",

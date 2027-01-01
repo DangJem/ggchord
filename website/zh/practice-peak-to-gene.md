@@ -12,7 +12,7 @@
 
 无需手工猜测会随轨带厚度、间距或基因分层变化而错位的固定偏移量，`geom_link_line()` 可直接绑定到目标图层的最终排版几何边界：
 
-- **增强子至靶基因调控环**：设置 `layer = "ccre_stems", layer2 = "hbb_genes", anchor = "negative", anchor2 = "positive"`，每条带箭头曲线均从对应 ENCODE cCRE 峰柱底端精准出发，落至靶珠蛋白基因转录起始位点的上边界（配合 `anchor_id2` 唯一锁定靶基因身份）。
+- **增强子至靶基因调控环**：设置 `layer = "ccre_stems", layer2 = "hbb_genes", anchor = "negative", anchor2 = "positive"`，每条带箭头曲线均从对应 ENCODE cCRE 峰柱底端精准出发，落至靶珠蛋白基因转录起始位点的上边界（通过 `aes(feature_id2 = feature_id2)` 消除指定源位置处的靶基因歧义；标识与位置矛盾时明确报错）。
 - **LCR 内部峰-峰接触拱**：设置 `layer = "ccre_peaks", layer2 = "ccre_peaks", anchor = "positive"`，虚线拱直接从排布完成的 `HS1`-`HS5` 峰顶圆点起跳，并自动跨越高低不等的相邻峰顶。
 
 ## 复现声明 {#reproduction}
