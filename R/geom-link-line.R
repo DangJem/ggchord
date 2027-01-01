@@ -52,6 +52,9 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   offsets along each endpoint's local reference normal.
 #' @param ... Named line styles and route controls, such as `colour`, `arrow`,
 #'   `curvature` for curves, or `corridor_width` in mm for a shared route.
+#'   In collinear coordinates, `side` and `arc_scale` (linear, sqrt or fixed)
+#'   apply to same-row arcs only. Use separate layers for cross-row links
+#'   when supplying these controls.
 #' @param route Choose curved or straight routes, a shared corridor where
 #'   supported, or `"arc"` for pairs within a grid row. In a grid, curved
 #'   and straight routes connect different rows.

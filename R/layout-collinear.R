@@ -290,6 +290,9 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows,
                                             anchor_registry = NULL,
                                             anchor_inputs = NULL) {
   ref <- layout$sequence_reference
+  if (isTRUE(params$route$explicit_side) && any(
+      ref$y[as.character(data$seq_id[rows])] != ref$y[as.character(data$seq_id2[rows])]))
+    ggchord_stop("geom_link_line(): side and arc_scale require same-row arcs; separate cross-row links into another layer")
   gaps <- process_sequence_param(params$link_gap %||% .035,
     layout$seqs, "link_gap", .035)
   offsets <- ggchord_connection_offsets(params, layout$seqs, layout$display_instances,

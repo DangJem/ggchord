@@ -38,7 +38,10 @@ geom_link_line(
 offsets along each endpoint's local reference normal.}
 
 \item{...}{Named line styles and route controls, such as \code{colour}, \code{arrow},
-\code{curvature} for curves, or \code{corridor_width} in mm for a shared route.}
+\code{curvature} for curves, or \code{corridor_width} in mm for a shared route.
+In collinear coordinates, \code{side} and \code{arc_scale} (linear, sqrt or fixed)
+apply to same-row arcs only. Use separate layers for cross-row links
+when supplying these controls.}
 
 \item{location_type, location_type2}{Cell anchor conventions for the two endpoints.}
 

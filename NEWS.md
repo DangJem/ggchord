@@ -65,6 +65,10 @@
 
 ## Algorithm correctness
 
+- Distinguish source-domain bounds from clipped display windows in position
+  queries, restore default error-bar caps at terminal cell centres, and
+  report same-row arc controls supplied to cross-row links.
+
 - Validate each reference and track input against its own coordinate domain,
   including inherited compound segments and native coverage centres.
 - Insert track path vertices at changes in piecewise scale and interpolate

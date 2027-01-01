@@ -1,5 +1,5 @@
 {
-  "source_sha256": "05a9a95e490604b7b1b8883c1538fd9e89f059c053c2c6295feae93d5b1ecdfa",
+  "source_sha256": "c5eea70e93cbf8d25a5c665d08ad5097abdf9071fdfecbf039174c841e691516",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -40,7 +40,7 @@
     "geom_site_label": "bfa4330c45c205dcd8efe9b6af49268151ca75bb737ea79b05110cd86dca9008",
     "geom_cuts_label": "76849553520c47cf60dd7f15203f6aff93bee3fbf0ad1c11b9282d458b41e1fc",
     "geom_labels": "e14f617b711e8a8b35df71db047638f0a769b7fef1cf6b926702451942a7ef93",
-    "geom_link_line": "0d3bb2ccc3ec0ab849cab76c6afd1b97dbdce3b521df47bd28188bb0bad1e50b",
+    "geom_link_line": "6548356beecf17d8585d2884e4c696681e453678df149f2417a2e45d6f748e08",
     "geom_link_ribbon": "3a5487570566a055671d04eaebca1899c2171943c9ac33697a563f0941de90e2",
     "stat_link_bundle": "911779f0b02607b6a120b4b1e1aceee565753ae568e125555e5084c74dfce906",
     "stat_link_density": "a73c7ceb7ba222f62fcf4378398073a2f1f28018c301a3123c9505833017f111",
@@ -3224,7 +3224,7 @@
         }
       ],
       "value": "一个点连接层；每条路径保留两端源点与 link_id。",
-      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Spokes 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。连接已登记的 Grid 单元格时，线端落在朝向另一端的色块边缘。\n\n在 `coord_grid()` 中用 `\"straight\"` 或 `\"curve\"` 连接不同行单元格的相向边缘。相邻行之间的空隙不足时会自动留出连线空间。`space = \"source\"` 使用原始序列位置，`space = \"column\"` 使用原始列号。两个端点都必须在单个面板的同一换行块内可见。使用恒等 Stat 和 Position。行内配对用 `route = \"arc\"`，须显式设置 `space`。`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。每条记录独立绘制，弧线可以相交。\n\n查询端相同且样式相容的连接可以共用一段走廊，各条来源记录仍独立。单序列圆图在其唯一参考上使用适用的行内路由。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，默认使用来源位置；使用原始列号时指定 `space = \"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 | 正负侧图层锚点采用请求位置处的真实轮廓。图层锚定适用于直线共线与环形路径，其他不支持的坐标系会报错。",
+      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Spokes 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。连接已登记的 Grid 单元格时，线端落在朝向另一端的色块边缘。\n\n在 `coord_grid()` 中用 `\"straight\"` 或 `\"curve\"` 连接不同行单元格的相向边缘。相邻行之间的空隙不足时会自动留出连线空间。`space = \"source\"` 使用原始序列位置，`space = \"column\"` 使用原始列号。两个端点都必须在单个面板的同一换行块内可见。使用恒等 Stat 和 Position。行内配对用 `route = \"arc\"`，须显式设置 `space`。`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。每条记录独立绘制，弧线可以相交。\n\n查询端相同且样式相容的连接可以共用一段走廊，各条来源记录仍独立。单序列圆图在其唯一参考上使用适用的行内路由。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，默认使用来源位置；使用原始列号时指定 `space = \"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 | 正负侧图层锚点采用请求位置处的真实轮廓。图层锚定适用于直线共线与环形路径，其他不支持的坐标系会报错。 在直线共线坐标中，显式 `side` 和 `arc_scale` 只适用于同行弧线。跨行连线请使用单独图层。",
       "errors": "- 缺少 pos/pos2；仅提供 HSP 区间却未选择点代表。\n\n- 未知端点参考或位置超界；不兼容 Stat/Position/route。\n\n网格弧线只能连接同一行、同一换行区块中的两个可见端点。\n\n跨行连接的端点若缺失、被行列筛选隐藏、落在坐标范围外或分处不同换行块，都会报错。",
       "roles": [
         "`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。",
