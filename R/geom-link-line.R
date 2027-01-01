@@ -372,6 +372,9 @@ ggchord_interval_front <- function(start, end, location_type = c("start", "end")
   if (isTRUE(flip)) rev(pts) else pts
 }
 
+ggchord_anchor_identifier_roles <- c("feature_id", "feature_id2",
+  "site_id", "site_id2", "entity_id", "entity_id2")
+
 ggchord_extract_anchor_key <- function(data, row_idx, end_role = c("query", "subject")) {
   end_role <- match.arg(end_role)
   roles <- if (end_role == "query") {
@@ -379,7 +382,7 @@ ggchord_extract_anchor_key <- function(data, row_idx, end_role = c("query", "sub
   } else {
     c(feature_id = "feature_id2", site_id = "site_id2", entity_id = "entity_id2")
   }
-  present <- roles[roles %in% names(data)]
+  present <- roles[roles %in% attr(data, "ggchord_anchor_roles", exact = TRUE)]
   if (!length(present)) return(list(role = NULL, value = NULL))
   hits <- list()
   for (canon in names(present)) {
@@ -432,7 +435,7 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
   if (!is.null(anchor_key) && !is.na(anchor_key) && nzchar(as.character(anchor_key))) {
     key_str <- as.character(anchor_key)
     role_col <- anchor_role %||% "feature_id"
-    if (!role_col %in% names(inp_df))
+    if (!role_col %in% attr(inp_df, "ggchord_anchor_roles", exact = TRUE))
       ggchord_stop("geom_link_line(): layer '", target_id,
         "' has no mapped '", role_col, "' column; map aes(", role_col,
         " = ...) on the target layer to disambiguate anchors")

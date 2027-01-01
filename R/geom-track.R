@@ -371,6 +371,8 @@ ggchord_prepare_track_layers <- function(plot, sequences = ggchord_sequence_refe
     layer$ggchord_input_mapping <- ggchord_track_stage_mapping(mapping, layer$ggchord_params$track_id)
     layer$inherit.aes <- FALSE
     input <- ggchord_resolve_layer_input(layer, plot$ggchord$data$seq_data, data = source)
+    if (isTRUE(layer$ggchord_params$anchor_roles_needed))
+      layer$ggchord_params$resolved_anchor_roles <- attr(input, "ggchord_anchor_roles", exact = TRUE)
     ggchord_track_reference_index(input, sequences, caller)
     capture <- layer$ggchord_params$stage_capture
     if (!is.null(capture) && "statistic" %in% capture$requested)

@@ -598,6 +598,9 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
       ": group must be non-missing and scalar or supply one value per input row")
   roles <- setdiff(intersect(lyr$ggchord_role_aes %||% character(0), names(mapping)),
     ggchord_position_controls)
+  anchor_roles <- if (isTRUE(lyr$ggchord_params$anchor_roles_needed))
+    intersect(ggchord_anchor_identifier_roles,
+      union(roles, lyr$ggchord_params$resolved_anchor_roles))
   input <- data
   pos_obj <- lyr$ggchord_params$feature_position %||% lyr$position
   role_cache <- lyr$ggchord_params$role_map_cache
@@ -776,6 +779,10 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
       source$rows <- source$rows[data$.biological_source_row]
     attr(data, "ggchord_source") <- source
   }
+  if (length(anchor_roles))
+    attr(data, "ggchord_anchor_roles") <- intersect(anchor_roles, names(data))
+  else if (!is.null(attr(data, "ggchord_anchor_roles", exact = TRUE)))
+    attr(data, "ggchord_anchor_roles") <- NULL
 
   data
 }

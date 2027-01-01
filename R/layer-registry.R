@@ -77,6 +77,9 @@ ggchord_assign_layer_id <- function(layer, occupied, index) {
 
 # Prepare disposable drawing copies. Older plot objects can lack frozen IDs.
 ggchord_register_layers <- function(plot) {
+  anchor_targets <- unique(unlist(lapply(plot$layers, function(layer)
+    c(layer$ggchord_params$link_anchor_layer, layer$ggchord_params$link_anchor_layer2)),
+    use.names = FALSE))
   ids <- lapply(plot$layers, function(layer)
     layer$ggchord_layer_id %||% ggchord_declared_id(layer$ggchord_params$id))
   occupied <- unlist(ids, use.names = FALSE)
@@ -91,6 +94,11 @@ ggchord_register_layers <- function(plot) {
     if (is.null(layer$ggchord_type)) return(layer)
     copy <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)
     type <- copy$ggchord_params$type
+    if (length(anchor_targets) &&
+        (copy$ggchord_layer_id %in% anchor_targets ||
+          !is.null(copy$ggchord_params$link_anchor_layer) ||
+          !is.null(copy$ggchord_params$link_anchor_layer2)))
+      copy$ggchord_params$anchor_roles_needed <- TRUE
     copy$ggchord_params$plot_data <- list(if (!is_waiver(plot$data)) plot$data)
     copy$ggchord_params$reference <- plot$ggchord$data$seq_data
     input <- copy$ggchord_input_data

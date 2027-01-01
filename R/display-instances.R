@@ -609,6 +609,8 @@ ggchord_prepare_instances <- function(plot, seqs) {
     fallback <- if (type %in% c("gene", "gene_label", "gene_label_repel")) ggchord_annotation_fallback(original) else
       if (type == "ribbon") original$ribbon_data else if (type == "seq_region") p$regions else original$seq_data
     input <- if (type == "link") ggchord_resolve_layer_input(layer) else ggchord_resolve_layer_input(layer, fallback)
+    if (isTRUE(p$anchor_roles_needed))
+      p$resolved_anchor_roles <- attr(input, "ggchord_anchor_roles", exact = TRUE)
     source <- attr(input, "ggchord_source")
     # Routing rewrites accessions and can omit or replicate rows. Facets
     # belong to the source observations, including their factor levels.

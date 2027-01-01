@@ -118,7 +118,7 @@ ggchord_canonical_role_map <- function(data, target, params = NULL) {
     hit <- intersect(fields, cols)
     stats::setNames(hit, hit)
   }
-  switch(target,
+  roles <- switch(target,
     reference = if (inherits(data, "ggchord_seq_df"))
       present(c("seq_id", "length", "domain_type", "topology", "ring_id")) else character(),
     grid = if (inherits(data, "ggchord_grid_df"))
@@ -165,6 +165,18 @@ ggchord_canonical_role_map <- function(data, target, params = NULL) {
     } else character(),
     character()
   )
+  if (isTRUE(params$anchor_roles_needed) && length(roles)) {
+    identifiers <- switch(target,
+      gene_poly = c("feature_id", "entity_id"),
+      site = c("feature_id", "site_id", "entity_id"),
+      cuts = c("feature_id", "site_id", "entity_id"),
+      link = ggchord_anchor_identifier_roles,
+      track_interval = c("feature_id", "site_id", "entity_id"),
+      track_numeric = c("feature_id", "site_id", "entity_id"),
+      character())
+    roles <- c(roles, present(setdiff(identifiers, names(roles))))
+  }
+  roles
 }
 
 ggchord_layer_canonical_target <- function(ggchord_type, params = NULL) {
@@ -207,6 +219,14 @@ ggchord_apply_canonical_mapping <- function(mapping, data, target, params = NULL
   }
   if (target == "track_numeric" && isTRUE(params$native_stat %in% c("coverage", "count", "bin", "density", "ecdf"))) {
     defaults <- defaults[names(defaults) != "y"]
+  }
+  if (target == "link" && isTRUE(params$anchor_roles_needed)) {
+    # Explicit endpoint identifiers replace any canonical identifier for
+    # that endpoint, just as explicit direction replaces strand defaults.
+    for (roles in list(c("feature_id", "site_id", "entity_id"),
+        c("feature_id2", "site_id2", "entity_id2"))) {
+      if (any(roles %in% names(mapping))) defaults <- defaults[!names(defaults) %in% roles]
+    }
   }
   for (role in setdiff(names(defaults), names(mapping))) {
     mapping[[role]] <- rlang::new_quosure(rlang::sym(defaults[[role]]), emptyenv())

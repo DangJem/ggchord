@@ -138,7 +138,9 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       mapping[[key]] <- inherited[[key]]
   }
   mapping <- ggchord_apply_canonical_mapping(mapping, raw, "track_numeric", p)
-  for (key in intersect(c("seq_id", "group"), names(mapping))) {
+  anchor_roles <- if (isTRUE(p$anchor_roles_needed))
+    intersect(ggchord_anchor_identifier_roles, names(mapping))
+  for (key in intersect(c("seq_id", "group", anchor_roles), names(mapping))) {
     if (ggchord_has_stage(mapping[[key]]))
       ggchord_stop("geom_track(): ", key, " must be available before the source statistic")
   }
@@ -454,9 +456,15 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   } else if (nrow(start_aes$data)) {
     # Identity scales retain source aesthetic values; final role scales train
     # only after projection. No device geometry enters these statistics.
+    native_mapping <- start_aes$mapping
+    identifiers <- intersect(ggchord_anchor_identifier_roles, names(native_mapping))
+    native_mapping[identifiers] <- NULL
     native <- do.call(getExportedValue("ggplot2", paste0("geom_", p$native_geom)),
-      c(list(mapping = start_aes$mapping, data = start_aes$data, stat = stat,
+      c(list(mapping = native_mapping, data = start_aes$data, stat = stat,
         position = p$native_position, inherit.aes = FALSE), params))
+    # Identifiers are source roles of ggchord, rather than visual channels
+    # of the temporary native geom. Retain their values through the Stat.
+    for (key in identifiers) native$mapping[[key]] <- start_aes$mapping[[key]]
     native_key <- native$geom$draw_key
     if (p$native_stat != "identity") {
       # Preserve Stat coordinates before a data Position moves the display
@@ -659,6 +667,8 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     if (p$native_geom %in% c("bar", "col")) "bar" else "line"
   layer$ggchord_params$source_edges <- TRUE
   layer$ggchord_params$track_sources <- original_source
+  if (length(anchor_roles))
+    layer$ggchord_params$resolved_anchor_roles <- intersect(anchor_roles, names(output))
   layer$ggchord_params$native_prepared <- TRUE
   drawing <- c("arrow", "arrow.fill", "lineend", "linejoin", "linemitre", "parse", "check_overlap", "rule")
   layer$geom_params$native_draw_params <- params[intersect(names(params), drawing)]
