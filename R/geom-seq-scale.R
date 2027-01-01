@@ -144,7 +144,10 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
     }
   }
   widths <- vapply(selected, function(id) {
-    if (isTRUE(layout$collinear)) return(ggchord_collinear_scale(id, ref))
+    if (isTRUE(layout$collinear)) {
+      slope <- ref$piecewise[[id]]$slopes[1L] %||% 1
+      return(ggchord_collinear_scale(id, ref) * slope)
+    }
     arc <- layout$seq_arcs[[id]]
     measure <- ggchord_render_context()$units_per_mm
     if (length(measure) != 2L) measure <- rep(ggchord_units_per_mm(), 2L)
@@ -166,7 +169,7 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
       any(!is.finite(supplied)) || any(supplied <= 0))
     ggchord_stop(caller, ": each bar requires one positive source length")
   labels <- if (is.function(params$label)) params$label(supplied) else params$label %||% data$label
-  sel_domains <- unique(ggchord_domain_types(ref)[selected])
+  sel_domains <- unique(ifelse(ggchord_cell_width(selected, ref) == 0, "point", "cell"))
   domain_label <- if (length(sel_domains) == 1L) sel_domains else "mixed"
   automatic_labels <- format(supplied, big.mark = ",", scientific = FALSE, trim = TRUE)
   if (is.null(labels)) labels <- automatic_labels
