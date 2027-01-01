@@ -1027,7 +1027,7 @@ ggchord_fusion_interval_index <- function(panel, id, where) {
       count <- count + 1L
       available[[count]] <- list(panel = id, facet = facet, facet_key = facet_key, key = key,
         instance = as.character(instance_ids[j]), entity = originals[j],
-        origin = origin, visible_end = origin + sizes[j] - if (is_cont_frame) 0 else 1,
+        origin = origin, visible_end = origin + sizes[j] - if (is_pt_vec[j]) 0 else 1,
         reference_length = source$length[at[j]],
         reference_namespace = records[["reference_namespace"]][at[j]],
         start = NULL, end = NULL, point = NULL, location_type = NULL,
@@ -1177,7 +1177,7 @@ ggchord_fusion_front <- function(panel, endpoint) {
       normal[change, ] <- ortho * ifelse(rowSums(ortho * normal[change, , drop = FALSE]) < 0, -1, 1)
     }
   }
-  data.frame(position_boundary = if (isTRUE(endpoint$point)) NA_real_ else pos + endpoint$origin - 1,
+  data.frame(position_boundary = if (isTRUE(endpoint$point)) NA_real_ else pos + endpoint$origin - origin_shift,
     source_position = if (isTRUE(endpoint$point)) endpoint$start else NA_real_, local_x=xy[,1],local_y=xy[,2],
     x=bounds[1]+projected$x*diff(bounds[1:2]),y=bounds[3]+projected$y*diff(bounds[3:4]),
     normal_x=normal[,1],normal_y=normal[,2],tangent_x=-normal[,2],tangent_y=normal[,1],
