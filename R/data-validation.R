@@ -151,6 +151,9 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
   # silently disable it, and an ambiguous key cannot choose the first row.
   reference_ids <- NULL
   reference_matches <- list()
+  resolved_point <- list()
+  reference_domains <- if (is.data.frame(references))
+    references[["domain_type"]] %||% rep("cell", nrow(references))
   if (!is.null(references) && role != "reference" &&
       (enabled("references") || enabled("coordinates") || enabled("units"))) {
     ids <- if (is.data.frame(references)) references[["seq_id"]]
@@ -195,9 +198,10 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     if (!length(columns) || !enabled("coordinates")) next
     limits <- NULL
     is_pt_row <- rep(FALSE, nrow(data))
-    dom_col <- if (key == "seq_id2" && "domain_type2" %in% names(data)) "domain_type2" else "domain_type"
-    if (!is.null(ref_match) && "domain_type" %in% names(references)) {
-      ref_d <- as.character(references[["domain_type"]][ref_match])
+    dom_col <- if (key == "seq_id2" && ("domain_type2" %in% names(data) ||
+        !is.null(ref_match))) "domain_type2" else "domain_type"
+    if (!is.null(ref_match)) {
+      ref_d <- as.character(reference_domains[ref_match])
       is_pt_row <- !is.na(ref_d) & ref_d == "point"
     } else if (dom_col %in% names(data)) {
       dat_d <- as.character(data[[dom_col]])
@@ -210,6 +214,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         is_pt_row <- rep(any(ggchord_is_point_domain(res_d)), nrow(data))
       }
     }
+    resolved_point[[key]] <- is_pt_row
     if (!is.null(ref_match)) {
       sizes <- references[["length"]]
       limits <- if (is.numeric(sizes) && is.null(dim(sizes))) sizes[ref_match] else
@@ -236,6 +241,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         !is.finite(values) | values < 0,
         !is.finite(values) | values < 1 | values > 2^53 - 1 | values != floor(values)
       )
+      if (role == "reference" && column == "length") bad <- bad | values <= 0
       if (cells && column == "pos" && length(gaps) == length(values)) {
         bad <- (bad & !gaps) | (gaps & (!is.na(values) | is.nan(values)))
       }
@@ -301,7 +307,10 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
   }
   if (enabled("coordinates") && role == "feature" && "segments" %in% names(data) &&
       all(c("start", "end") %in% names(data)) && is.numeric(data$start) && is.numeric(data$end)) {
-    error <- tryCatch({ ggchord_validate_feature_segments(data, "validate_ggchord_data()"); NULL },
+    error <- tryCatch({
+      domain <- ifelse(resolved_point$seq_id, "point", "cell")
+      ggchord_validate_feature_segments(data, "validate_ggchord_data()", domain); NULL
+    },
       error = identity)
     if (!is.null(error)) add("invalid_segments", conditionMessage(error), column = "segments")
   }
@@ -376,13 +385,14 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       add("invalid_cut_domain", "Interbase cut boundaries require cell coordinates",
         which(!is.na(domains) & domains != "cell"), "domain_type")
       if (is.data.frame(references) && "seq_id" %in% names(data) && "domain_type" %in% names(references)) {
-        reference_domains <- references[["domain_type"]][reference_matches[["seq_id"]]]
+        cut_domains <- reference_domains[reference_matches[["seq_id"]]]
         add("invalid_cut_domain", "Interbase cut boundaries require a cell reference",
-          which(!is.na(reference_domains) & reference_domains != "cell"), "domain_type")
+          which(!is.na(cut_domains) & cut_domains != "cell"), "domain_type")
       }
     }
     for (key in intersect(c("seq_id", "seq_id2"), names(endpoints))) {
-      field <- if (key == "seq_id2" && "domain_type2" %in% names(data)) "domain_type2" else "domain_type"
+      field <- if (key == "seq_id2" && ("domain_type2" %in% names(data) ||
+          !is.null(reference_matches[[key]]))) "domain_type2" else "domain_type"
       if (field %in% names(data)) {
         domains <- data[[field]]
         bad_dom <- if (identical(role, "reference")) {
@@ -391,7 +401,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
           which(!is.na(domains) & !domains %in% ggchord_valid_domain_types)
         }
         add("invalid_domain_type", "domain_type must be 'cell' or 'point'", bad_dom, field)
-        expected <- if (is.data.frame(references)) references[["domain_type"]]
+        expected <- reference_domains
         if (!is.null(domains) && !is.null(expected) && !is.null(reference_matches[[key]])) {
           dom <- expected[reference_matches[[key]]]
           add("domain_mismatch", "Observation and reference domain_type disagree",

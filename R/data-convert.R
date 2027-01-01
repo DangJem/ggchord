@@ -165,7 +165,9 @@ ggchord_declare_domain_type <- function(data, domain_type, caller, default = NUL
   data
 }
 
-ggchord_validate_feature_segments <- function(data, caller) {
+ggchord_validate_feature_segments <- function(data, caller,
+    domain_type = data[["domain_type"]] %||% rep("cell", nrow(data))) {
+  domain_type <- ifelse(ggchord_is_point_domain(domain_type), "point", "cell")
   if (!is.list(data$segments)) ggchord_stop(caller, ": segments must be a list of interval tables")
   for (i in seq_len(nrow(data))) {
     parts <- data$segments[[i]]
@@ -173,13 +175,13 @@ ggchord_validate_feature_segments <- function(data, caller) {
     if (!is.data.frame(parts)) ggchord_stop(caller, ": segments must be interval tables, row ", i)
     ggchord_require_columns(parts, c("start", "end"), caller)
     ggchord_conversion_coordinates(parts, c("start", "end"), caller,
-      continuous = ggchord_is_point_domain(data$domain_type[i]))
+      continuous = domain_type[i] == "point")
     if ("seq_id" %in% names(parts) && "seq_id" %in% names(data)) {
       if (anyNA(parts$seq_id) || any(as.character(parts$seq_id) != as.character(data$seq_id[i])))
         ggchord_stop(caller, ": segment seq_id disagrees with parent feature seq_id, row ", i)
     }
-    if ("domain_type" %in% names(parts) && "domain_type" %in% names(data) && !is.na(data$domain_type[i])) {
-      if (any(!is.na(parts$domain_type) & as.character(parts$domain_type) != as.character(data$domain_type[i])))
+    if ("domain_type" %in% names(parts)) {
+      if (any(!is.na(parts$domain_type) & as.character(parts$domain_type) != domain_type[i]))
         ggchord_stop(caller, ": segment domain_type disagrees with parent feature domain_type, row ", i)
     }
     if ("strand" %in% names(parts) && "strand" %in% names(data) && !is.na(data$strand[i])) {
