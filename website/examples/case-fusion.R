@@ -61,10 +61,10 @@ relationship_view <- function(sequences, links, genes) {
 }
 overview <- relationship_view(study$seq_data, study$links, study$features)
 seq_names <- function(offset = 3) geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1, size = 3.25,
-  label_layout = label_fixed(orientation = "horizontal", offset_along = -5, side = "negative", offset = offset))
+  label_layout = label_layout_fixed(orientation = "horizontal", offset_along = -5, side = "negative", offset = offset))
 chord <- overview +
   geom_seq_label(aes(label = seq_id), size = 3.3,
-    label_layout = label_fixed(orientation = "tangent", offset = 10)) +
+    label_layout = label_layout_fixed(orientation = "tangent", offset = 10)) +
   scale_seq_continuous(guide = "none") +
   layout_sequences(orientation = study$orientation, gap = 7) +
   coord_chord(start_angle = -63, fit = "labels") +
@@ -81,7 +81,7 @@ overview_axis <- scale_seq_continuous(name = NULL, breaks = include_endpoints(br
 spoke_names <- function(rows, along) {
   geom_seq_label(aes(seq_id = seq_id, label = seq_id), data = slice(study$seq_data, rows),
     anchor = "end", size = 3.25,
-    label_layout = label_fixed(orientation = "normal", offset = 0, offset_along = along))
+    label_layout = label_layout_fixed(orientation = "normal", offset = 0, offset_along = along))
 }
 radial <- overview +
   spoke_names(c(1, 2, 4), 5) +
@@ -108,7 +108,7 @@ detail_label <- function(features, side, hjust = 0) {
   geom_gene_label(aes(feature_id = feature_id, label = anno), data = features,
     layer = "genes", size = 2.9, hjust = hjust, segment_colour = "#70766B",
     segment_linewidth = 0.18,
-    label_layout = label_repel(arrangement = "local", side = side,
+    label_layout = label_layout_repel(arrangement = "local", side = side,
       orientation = "horizontal", offset = 6, padding = 1.2,
       fit = "wrap", wrap = 19, max_lines = 3))
 }
@@ -143,7 +143,7 @@ sankey <- overview +
   lapply(c("left", "right"), function(column) {
     rows <- study$seq_data |> mutate(instance_id = paste(column, seq_id, sep = ":"))
     geom_seq_label(aes(seq_id = seq_id, instance_id = instance_id, label = seq_id), data = rows, size = 3.1,
-      label_layout = label_fixed(orientation = "horizontal",
+      label_layout = label_layout_fixed(orientation = "horizontal",
         side = if (column == "left") "positive" else "negative", offset = 6))
   }) +
   scale_seq_continuous(guide = "none") +

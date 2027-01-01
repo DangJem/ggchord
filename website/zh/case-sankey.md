@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | 宽幅中央走廊 | `coord_sankey(column_gap = 145, fit = "labels", clip = "off")` | 在 `12 × 16 in` 画布上清晰舒展 10 条交叉流带；`8 in` 常规图建议减至 `45–60 mm` |
 | 镜像双翼标签 | `instance_id = paste(column, seq_id, sep = ":")` | 配合 `side = "negative"` / `"positive"` 让 `left:` 与 `right:` 文本始终背离走廊 |
-| 自动折行描述 | `label_repel(fit = "wrap", wrap = 22, max_lines = 3)` | 无需手工计算 XY 偏移即可在 `3.25 pt` 等效字号下排布完整酶名 |
+| 自动折行描述 | `label_layout_repel(fit = "wrap", wrap = 22, max_lines = 3)` | 无需手工计算 XY 偏移即可在 `3.25 pt` 等效字号下排布完整酶名 |
 | 底部共享色条 | `guide_coloursteps(direction = "horizontal", even.steps = FALSE)` | 在 `Strand` 与 `Sequence` 下方呈现清晰的 `50/80/90/95/100` 非均匀一致性分档 |
 
 ## 完整可运行脚本 {#map}

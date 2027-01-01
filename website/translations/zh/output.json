@@ -1,5 +1,5 @@
 {
-  "source_sha256": "acfcd8f710093cf22d6beba974b3445de35b14394db970152a6f8d3e6bb41724",
+  "source_sha256": "2546b7a5a28dc0f7aa0b417d8042b07830c157d11e71753600082df68ada4b5a",
   "blocks": {
     "0": {
       "source_sha256": "c1d02c322d93884b026ebae5b210f1e8d616183667a1e7612c02077950aa0462",
@@ -27,9 +27,9 @@
       "translation": "## 预览标签并测量布局 {#preview}\n"
     },
     "7": {
-      "source_sha256": "e2f75420d73a1b4f3f6ae79cdb8a87bf04856bcf7845c528e436bb842d98d505",
+      "source_sha256": "b8ebf4bc2a0bea8fccc54f68017b82a7c564c8c0b8900eb856558ce4c1e1c62e",
       "status": "reviewed",
-      "translation": "由于分道厚度、轨带间距与 `label_repel()` 避让留白都按真实毫米尺寸求解，随意拖拽 RStudio 绘图窗格并不能反映期刊印刷排版效果。建议按目标出版尺寸执行一致的三步物理工作流：\n"
+      "translation": "由于分道厚度、轨带间距与 `label_layout_repel()` 避让留白都按真实毫米尺寸求解，随意拖拽 RStudio 绘图窗格并不能反映期刊印刷排版效果。建议按目标出版尺寸执行一致的三步物理工作流：\n"
     },
     "8": {
       "source_sha256": "8f307fa210851e652854918dbf704da7925532e1f9b350a5f92086a739651fe6",

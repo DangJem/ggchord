@@ -18,6 +18,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     position = position_lanes_frame(frame = "frame", clearance = 2, lane_gap = 1.2)
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "start",
-                 label_layout = label_fixed(side = "positive", offset = 16)) +
+                 label_layout = label_layout_fixed(side = "positive", offset = 16)) +
   scale_fill_discrete(name = "Frame") +
   coord_collinear(fit = "labels", clip = "off")

@@ -35,7 +35,7 @@ spoke_labels <- function(size, along = 0, normal = character()) {
     geom_seq_label(aes(seq_id = seq_id, label = seq_id), data = comparison$seq_data[indices, ],
       anchor = "end", leader = "none",
       hjust = if (spokes_on_left[indices[1]]) 1.08 else -0.08, size = size,
-      label_layout = label_fixed(orientation = orientation, offset_along = along, offset = 1))
+      label_layout = label_layout_fixed(orientation = orientation, offset_along = along, offset = 1))
   })
 }
 overview <- ggchord(comparison$seq_data, aes(seq_id = seq_id, length = length)) +
@@ -100,7 +100,7 @@ gene_names <- genes |>
         hjust = as.integer(xy[i, 1] < 0), size = 3.4,
         leader = "elbow", segment_linetype = "auto",
         segment_colour = "#666D64", segment_linewidth = 0.23,
-        label_layout = label_fixed(orientation = "horizontal",
+        label_layout = label_layout_fixed(orientation = "horizontal",
           side = if (offset < 0) "negative" else "positive", offset = abs(offset), offset_along = along))
     })
   }, .keep = TRUE)

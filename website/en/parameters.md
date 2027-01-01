@@ -41,7 +41,7 @@ Name just the last instance in both settings. Its break mark grows to 4 mm and i
 
 {{example:flex-window-breaks}}
 
-For fixed feature labels, `side = c("+" = "positive", "-" = "negative")` can follow biological strand even when a view is reversed. Reference names and instance IDs remain available for fixed sequence and site labels; their rows have no feature strand. [Fixed label placement](../../man/label_fixed.Rd) · [Mark cropped ends](../../man/geom_seq_break.Rd)
+For fixed feature labels, `side = c("+" = "positive", "-" = "negative")` can follow biological strand even when a view is reversed. Reference names and instance IDs remain available for fixed sequence and site labels; their rows have no feature strand. [Fixed label placement](../../man/label_layout_fixed.Rd) · [Mark cropped ends](../../man/geom_seq_break.Rd)
 
 ## Put signed offsets and physical widths on the correct layer {#strand}
 

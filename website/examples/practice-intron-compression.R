@@ -144,7 +144,7 @@ build_pknox1 <- function(compressed = FALSE) {
     geom_seq_label(
       aes(label = display_label),
       anchor = "start",
-      label_layout = label_fixed(side = "positive", offset = 0, offset_along = -4.0),
+      label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = -4.0),
       hjust = 1,
       size = 2.8,
       fontface = "bold"

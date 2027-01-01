@@ -1,5 +1,5 @@
 {
-  "source_sha256": "69804d4b226fd264d33653c1e6a60b881ab20a492c5533e91e8fa45fda0afeb1",
+  "source_sha256": "b62b9de3d0d118c849b88950afb4a8fd4c111f72cc547f23e6b6289c2aac5475",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -22,9 +22,9 @@
     "layout_dotplot": "78eb4220d177ab9069d5e799bb123a55de2d96695985bf68db15824b0b8532f2",
     "geom_seq": "b635feb0607d27845c1d6d70f2adff2ae44a6f0d494a86a0fd2676c6d1431d81",
     "geom_seq_arrow": "e3be6052649eec95882c08e16d733d1e84fb659188c249f01ba45743a5373088",
-    "geom_seq_label": "f9b9581c9f0b780e8463486a9cc2f6f5ea9266273f2fb8d58c1599f6f6322a64",
-    "geom_seq_label_circle_center": "6a2b890bc8ccdaa85bbba5acfcb6a54b9bff367df34885463be6798d8347844f",
-    "geom_seq_group_label": "7fa0b7e27ec843caa7185ed6c09e013380e3fb612945cb0cb44ef4a96a1d31fa",
+    "geom_seq_label": "fcf54d8a9f8ab3b1e1c2e768af406839f8f9ba22602a0df8bd9b460353548015",
+    "geom_seq_label_circle_center": "28227382155a6130a8f72be72298fb71b40ec79d58441b318cf441f22f5559ef",
+    "geom_seq_group_label": "e94fb492bb9e98515af834c3b92164b6f4fe954285ea4a3b675a5e12551a3802",
     "geom_seq_break": "30aecdb1f02e44285f5459f4c23e4c34e12be124e223ed7724a0d643d86251a0",
     "geom_feature": "53543e0368368174417432d91d3ae00427773281fda6f2a22be75d0feaf8648a",
     "geom_gene": "d3952e460e33c0a3356dd68be337811388e79c58d90abe15fbdb965bce4966de",
@@ -34,12 +34,12 @@
     "geom_cuts": "38fe57f5c9910e69b4153ee16800dbc322e80cf19db079a02157d55be093e4c6",
     "shape_spec": "91f77f8966aa9e02cc74d44c0ecb8653c8d2271ce88e85cdaa4405b6c3d4d2b1",
     "shape_part": "1e07e488ab1632e36955ef77c53462bf11317dd938384847e0b9bfc84165b300",
-    "geom_feature_label": "170235f6f18947b09d2112a8733e2be707d88d1dc5cc1ed7d6eefb144eaca1f3",
+    "geom_feature_label": "1f7bd060018246f9fc0eda4d516cb2e69b1b62a6dd499e038941b308ee5f3dd9",
     "geom_gene_label": "173fcafab1c270c0d931102b389262c66a4f569fb5a6f3f2c5807c477757ec71",
     "geom_primer_label": "fd60f1c805ef96a3862862db663dc37edab51d3e4d2838afa933d01ca10834b7",
     "geom_site_label": "bfa4330c45c205dcd8efe9b6af49268151ca75bb737ea79b05110cd86dca9008",
-    "geom_cuts_label": "3218fce290a59b302727a5352a21f32dbe417f47f2dc7143f1b41e7fee9a9bac",
-    "geom_labels": "f455ecffb350f797f7f439377dddc890cd69487421fd79b24b7d7c85f9d92787",
+    "geom_cuts_label": "76849553520c47cf60dd7f15203f6aff93bee3fbf0ad1c11b9282d458b41e1fc",
+    "geom_labels": "e14f617b711e8a8b35df71db047638f0a769b7fef1cf6b926702451942a7ef93",
     "geom_link_line": "5a2c992359b09c5d36ef5d677d7fc7e9f7f2f673df753ed963ae724385f34d03",
     "geom_link_ribbon": "3a5487570566a055671d04eaebca1899c2171943c9ac33697a563f0941de90e2",
     "stat_link_bundle": "911779f0b02607b6a120b4b1e1aceee565753ae568e125555e5084c74dfce906",
@@ -61,8 +61,8 @@
     "geom_track_tile": "929e0e638c5f6358a9fd937d1e0abd8b73705088661b3fe8c04d7c5f74257cd1",
     "geom_track_interval": "28ba47c81fdb9b6987e8d8cf02d27c177a4d5777be3a0ed7f6de8a6236ac00b2",
     "annotation_seq_scalebar": "065fcc44e5b67b06fdac343810040ec6d4d2088531445ac78882ed2d56e74cca",
-    "label_fixed": "a955db18c5f3bb31b8069427bf5733990ad7fda07a408057186ac6009e864ecc",
-    "label_repel": "857cd66a10004423b6f3f4f6fb2b78471b18c43b247229d73e42b44f9bd28267",
+    "label_layout_fixed": "a955db18c5f3bb31b8069427bf5733990ad7fda07a408057186ac6009e864ecc",
+    "label_layout_repel": "857cd66a10004423b6f3f4f6fb2b78471b18c43b247229d73e42b44f9bd28267",
     "position_offset": "893b07d281df98ea632c1956eb4f67c07a057a9d39a11cdcb3110870f274d4fb",
     "position_lanes": "d5ab18f7898cafcdbfd20514e78d7415c24042df39d3443d40b2ce6463ad9c0d",
     "position_lanes_group": "3dad1dfe062e5c2da556319f9ec7f31cf3a8c42ef99b8c0909f96e30230a75c2",
@@ -139,7 +139,7 @@
     "register_ggchord_alignment": "698275bb228cd461cd393bc6126cad22ab7e43df23bf8ddafe01320853f2fe3d",
     "map_alignment_position": "0f6c762f72cf1522f584f3f6e00ce9457dddb8774e13c839c28d534a25e50df2",
     "view_ggchord": "239248d1c37acbc0f3cf8b5ee4ea9d706f9e514d858bc30e8d591af356067567",
-    "render_policy": "e39254f596ad347349c705b332fc74527cd2eabde41d66899022128c7720ee50",
+    "render_policy": "14dc13ec2e2b23fcf9ede8fb1cf9907036bd2988caa27f96323ed91c66ba66f9",
     "export_ggchord_layout": "58d28726d0aeb27c5abf9995058ac1dd27927326abfa5b35c4b7647132b7f022",
     "map_ggchord_position": "0ee214b5d0826d526e2af6bdf85e32f44baa3fb4734ed1482875138c358aaab7",
     "diagnose_ggchord": "b82d6950c13cae53498c5fd12a266a9ec6e81cd8a79fd90bbd5c20b6dbc5ee16",
@@ -166,7 +166,7 @@
     "scale_colour_signal": "161170705e06c24f2fd271cee735b8e6f81976eb4b17a2039a3e42c344029f83",
     "fusion_magnify_auto": "6a6dd6b3a45982e691ee8a21b05ca58dfd02322ba13e38d7a546ea25580f379c",
     "fusion_magnify_manual": "d7ef686d4e24f641be9a056ca71e37547958c783e375e25b3be325dacc7caba8",
-    "layout_annotations": "0888c75a045d170d65d88dd33f6df76a9e6a96005274dca7c6c08d7e155a5e52",
+    "layout_annotations": "51954aae88e79e8736f62338955ee309ff951f8ffc685c6e5ff15e4c527db855",
     "geom_consensus": "9f3b1388ae9395e998627c74caf7a3d335dca31617c72a5466734232d2a44d8a",
     "aes": "95dfba096cf7f9fd1e5d9d694bd291686be9aba30f82d1a87a49a304b6fe4c15",
     "layout_grid": "f0f77e2f4901c948ef68832184dc08d14e50ae31817dcbc09c696546aff1fc94",
@@ -190,7 +190,8 @@
     "geom_track_linerange": "80b3e1b35f6bdd78b863af57d91f0442563011e804a9317527c4193733b38b75",
     "geom_track_errorbar": "c7ccbb252fce412ac5f593bf779214c68962bf573fdbf505eea100d4c9ba4742",
     "geom_track_text": "b831ff24344d970d73a4e40201f2f256542664df793aa0495a7baa2c77db8eb2",
-    "geom_dotplot_rect": "e5b4ade2149fbafc20b85fd9109805efc10e0399e9978cf27fcc1e3d5a165861"
+    "geom_dotplot_rect": "e5b4ade2149fbafc20b85fd9109805efc10e0399e9978cf27fcc1e3d5a165861",
+    "label_unit": "a317308f0810c3e461047399751bc718c3a7e489c69e3da12052afcfc62b0b3a"
   },
   "description": "面向熟练用户的 ggchord 工具书，按 10 个功能章节共 89 页收录全部 180 个导出函数与 3 个原生 ggplot2 分面辅助函数，便于快速查检函数签名、参数、数据角色、返回值与示例讲解。初次接触 ggchord 的读者请先阅读「绘图指南」与「数据与操作」。",
   "groups": {
@@ -1491,7 +1492,7 @@
         }
       ],
       "value": "一个 ggplot2 图层，用于向 `ggchord()` 图形添加序列标签。",
-      "details": "适用于带序列路径的坐标系（`coord_chord()`、`coord_collinear()`、`coord_spokes()`、`coord_sankey()` 以及单序列 `coord_circular()`）。\n\n- 默认文字取自 `seq_id`；如需显示参考表中的其他列，请用 `aes(label = ...)` 指定。\n- 当同一条序列拆成多个显示窗口时，每个窗口会各自标注；可在 `data` 中传入含 `instance_id` 的子集，仅标注指定窗口。\n- 设置 `label_layout = label_fixed(orientation = \"tangent\")` 可让文字沿骨架排布，并在旋转或翻转后自动保持正向可读。",
+      "details": "适用于带序列路径的坐标系（`coord_chord()`、`coord_collinear()`、`coord_spokes()`、`coord_sankey()` 以及单序列 `coord_circular()`）。\n\n- 默认文字取自 `seq_id`；如需显示参考表中的其他列，请用 `aes(label = ...)` 指定。\n- 当同一条序列拆成多个显示窗口时，每个窗口会各自标注；可在 `data` 中传入含 `instance_id` 的子集，仅标注指定窗口。\n- 设置 `label_layout = label_layout_fixed(orientation = \"tangent\")` 可让文字沿骨架排布，并在旋转或翻转后自动保持正向可读。",
       "errors": "- 图中没有任何序列参考数据时报错。\n- 在非单序列圆图面板中使用 `anchor = \"circle_center\"`，或将其与非 `\"identity\"` 的 `position` / 避让布局混用时报错。\n- 继承的全局映射引用了参考表中不存在的列时报错。",
       "roles": [
         "标签文字（`label`，默认取 `seq_id`）。",
@@ -1500,7 +1501,7 @@
       "example_setup": "构建两条直线序列（`A` 长 1,000 bp，`B` 长 800 bp），分别在共线图和弦图中标注名称。",
       "example_steps": [
         "在 `coord_collinear()` 中，`anchor = \"start\"` 把标签锚定在每条序列的左端，`offset = 6` 和 `offset_along = 4`（单位：mm）将文字略微上移并内缩；`fit = \"labels\"` 会自动扩充画布留白，避免文字裁切。",
-        "在 `coord_chord()` 中，`label_fixed(orientation = \"tangent\", offset = 4)` 让标签贴合带箭头圆弧的切线方向，同时自动避免文字倒置。"
+        "在 `coord_chord()` 中，`label_layout_fixed(orientation = \"tangent\", offset = 4)` 让标签贴合带箭头圆弧的切线方向，同时自动避免文字倒置。"
       ]
     },
     "geom_seq_label_circle_center": {
@@ -1562,7 +1563,7 @@
         }
       ],
       "value": "一个 ggplot2 图层，用于在 `coord_circular()` 图中添加中心文字。",
-      "details": "等价于调用 `geom_seq_label(anchor = \"circle_center\", leader = \"none\", label_layout = label_fixed(orientation = \"horizontal\", offset = 0), ...)`。仅适用于每个面板恰好包含 1 条序列的 `coord_circular()` 图形。",
+      "details": "等价于调用 `geom_seq_label(anchor = \"circle_center\", leader = \"none\", label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 0), ...)`。仅适用于每个面板恰好包含 1 条序列的 `coord_circular()` 图形。",
       "errors": "- 面板包含多条序列，或使用了没有唯一圆心的坐标系（如 Chord、Collinear、Spokes、Sankey、Grid、Dotplot）时报错。\n- 与非 `\"identity\"` 的 `position` 或避让型 `label_layout` 混用时报错。",
       "roles": [
         "标签文字（`label`，默认取 `seq_id`）。",
@@ -1617,8 +1618,8 @@
           "in_prose": []
         },
         {
-          "format": "label_fixed / label_repel / waiver",
-          "description": "由 `label_fixed()` 或 `label_repel()` 构造的标签排布策略。",
+          "format": "label_layout_fixed / label_layout_repel / waiver",
+          "description": "由 `label_layout_fixed()` 或 `label_layout_repel()` 构造的标签排布策略。",
           "in_prose": []
         },
         {
@@ -2612,7 +2613,7 @@
       "example_setup": "",
       "example_steps": [
         "通过 `layer = \"genes\"` 把标签绑定到基因层，`fit = \"labels\"` 自动扩充留白确保所有基因名完整可见。",
-        "在环状质粒图上，`repeats = \"collect\"` 把三条同名的 `\"repeat\"` 重复特征合并为一个标签，并用 `label_repel(region = \"inside\")` 排进圆环内部。"
+        "在环状质粒图上，`repeats = \"collect\"` 把三条同名的 `\"repeat\"` 重复特征合并为一个标签，并用 `label_layout_repel(region = \"inside\")` 排进圆环内部。"
       ]
     },
     "geom_gene_label": {
@@ -2691,7 +2692,7 @@
         }
       ],
       "value": "一个文字与可选引线的标签层；保留每条文字与目标实体的关联及排版状态，不改变目标图层。",
-      "details": "1. 默认展开为 geom_feature_label(anchor=\"middle\", label_layout=label_fixed(orientation = \"horizontal\"), ...)；其他公共参数保持母函数合同。 gene 名称不触发数据过滤或自动填色。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
+      "details": "1. 默认展开为 geom_feature_label(anchor=\"middle\", label_layout=label_layout_fixed(orientation = \"horizontal\"), ...)；其他公共参数保持母函数合同。 gene 名称不触发数据过滤或自动填色。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
       "errors": "- layer 未知、类型不符或存在依赖循环。\n\n- 绑定时 stat 非 identity 或 position 非 NULL。\n\n- 显式标签身份无法匹配或匹配不唯一；head/tail 没有可靠 strand。",
       "roles": [
         "独立标签所需的源区间；绑定标签从目标实体获取，显式表中的重复字段须一致。",
@@ -2781,7 +2782,7 @@
         }
       ],
       "value": "一个文字与可选引线的标签层；保留每条文字与目标实体的关联及排版状态，不改变目标图层。",
-      "details": "1. 默认展开为 geom_feature_label(anchor=\"head\", label_layout=label_fixed(), ...)；其他公共参数保持母函数合同。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n6. head 表示引物 3′ 方向端；未提供方向时必须改用明确的 start/end 或补齐可靠来源，不默认为正链。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
+      "details": "1. 默认展开为 geom_feature_label(anchor=\"head\", label_layout=label_layout_fixed(), ...)；其他公共参数保持母函数合同。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n6. head 表示引物 3′ 方向端；未提供方向时必须改用明确的 start/end 或补齐可靠来源，不默认为正链。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
       "errors": "- layer 未知、类型不符或存在依赖循环。\n\n- 绑定时 stat 非 identity 或 position 非 NULL。\n\n- 显式标签身份无法匹配或匹配不唯一；head/tail 没有可靠 strand。",
       "roles": [
         "独立标签所需的源区间；绑定标签从目标实体获取，显式表中的重复字段须一致。",
@@ -2941,8 +2942,8 @@
           "in_prose": []
         },
         {
-          "format": "label_fixed / label_repel / waiver",
-          "description": "由 `label_fixed()` 或 `label_repel()` 构造的标签排布策略。",
+          "format": "label_layout_fixed / label_layout_repel / waiver",
+          "description": "由 `label_layout_fixed()` 或 `label_layout_repel()` 构造的标签排布策略。",
           "in_prose": []
         },
         {
@@ -3046,8 +3047,8 @@
           "in_prose": []
         },
         {
-          "format": "label_fixed / label_repel / waiver",
-          "description": "由 `label_fixed()` 或 `label_repel()` 构造的标签排布策略。",
+          "format": "label_layout_fixed / label_layout_repel / waiver",
+          "description": "由 `label_layout_fixed()` 或 `label_layout_repel()` 构造的标签排布策略。",
           "in_prose": []
         },
         {
@@ -5081,7 +5082,7 @@
         "coord_circular": "支持圆图质粒比例尺。"
       }
     },
-    "label_fixed": {
+    "label_layout_fixed": {
       "title": "构造固定标签排版策略",
       "intro": "规定标签相对锚点的方向、侧别、偏移、重叠与换行政策。它只安排文字，不移动目标实体；不直接作为图层相加。",
       "arguments": [
@@ -5123,7 +5124,7 @@
         "`side = c(\"+\" = \"positive\", \"-\" = \"negative\")` 让正链标签在上方、负链标签在下方，统一以 `6` mm 偏移水平排布。"
       ]
     },
-    "label_repel": {
+    "label_layout_repel": {
       "title": "构造避让标签排版策略",
       "intro": "按区域顺序和显式适配策略摆放标签。",
       "arguments": [
@@ -7995,7 +7996,7 @@
       "related_notes": {
         "ggchord": "接收 `+ render_policy(...)` 的绘图对象。",
         "view_ggchord": "按最终导出宽高做静态预览，直观检查字号效果。",
-        "label_fixed": "控制受渲染策略影响的标签方向与毫米偏移。"
+        "label_layout_fixed": "控制受渲染策略影响的标签方向与毫米偏移。"
       }
     },
     "export_ggchord_layout": {
@@ -8858,7 +8859,7 @@
         "覆盖 `outside_layout = \"perimeter\"` 后，外圈标签切换为外周队列排布。"
       ],
       "related_notes": {
-        "label_repel": "提供受本全局策略调控的避让标签。",
+        "label_layout_repel": "提供受本全局策略调控的避让标签。",
         "geom_feature_label": "启用受 `preset` 控制的内外圈标签队列。",
         "coord_circular": "`preset = \"circular_inside\"` 的主要适用视图。"
       }
@@ -10273,6 +10274,40 @@
         "geom_dotplot_segment": "在同一平面绘制有向局部比对线段。",
         "geom_dotplot_point": "在同一平面绘制精确单点匹配对。"
       }
+    },
+    "label_unit": {
+      "title": "为数值位置与长度添加单位",
+      "intro": "构造适用于序列坐标轴、比例尺和普通连续坐标轴的数值标签格式化函数。",
+      "arguments": [
+        {
+          "format": "字符标量 / 命名数值向量",
+          "description": "基础单位，或以源单位表示的命名正数单位阶梯。"
+        },
+        {
+          "format": "字符标量",
+          "description": "字符基础单位可不添加前缀、自动选择 SI 前缀，或固定使用 k、M、G、T。"
+        },
+        {
+          "format": "正数 / NULL",
+          "description": "以显示单位为准的舍入步长。NULL 时去掉末尾的小数零。"
+        },
+        {
+          "format": "字符标量",
+          "description": "千位分隔符。"
+        },
+        {
+          "format": "字符标量",
+          "description": "数值与单位后缀之间的分隔符。"
+        }
+      ],
+      "value": "接受数值向量并返回字符标签的函数。",
+      "details": "自定义单位阶梯根据每个值的量级选择单位。格式化函数处理数值标签，保持底层坐标值。",
+      "errors": "无效的单位阶梯、前缀策略或舍入步长会报错。",
+      "example_setup": "分别采用固定单位、SI 前缀和自定义单位阶梯格式化位置。",
+      "example_steps": [
+        "通过 `accuracy` 设置以显示单位为准的舍入步长。"
+      ],
+      "roles": []
     }
   },
   "families": {
@@ -10312,7 +10347,7 @@
     "geom_seq_label": "序列标签",
     "geom_feature_label": "特征、基因、引物与通用标签图层",
     "geom_site_label": "位点与酶切标签图层",
-    "label_fixed": "标签布局",
+    "label_layout_fixed": "标签布局",
     "position_offset": "固定、数据驱动与跟随位置偏移",
     "position_lanes": "自动、分组与手动分道排布",
     "position_lanes_strand": "按链向、转录本与读码框分道",
@@ -10365,7 +10400,8 @@
     "map_ggchord_position": "来源与比对位置反查",
     "track_limits": "定量轨带数值范围",
     "view_ggchord": "目标尺寸静态预览",
-    "geom_dotplot_rect": "在点阵图上绘制双区间矩形矩阵"
+    "geom_dotplot_rect": "在点阵图上绘制双区间矩形矩阵",
+    "label_unit": "单位标签"
   },
   "articles": {
     "annotation_seq_ends": {
@@ -10554,7 +10590,7 @@
         "layer": "省略数据，或只给出含匹配标识而无坐标的表时，[`auto_layer()`](layer_id.html#api-auto_layer) 选择唯一相容的目标层。若有多个相容目标，请指定图层 ID。若显式给出坐标表、数据回调、非 identity Stat 或 Position，默认独立放置。也可用 `NULL` 明确选择独立放置。",
         "anchor": "通用入口默认 \"auto\"，取区间中点、引物的方向头端、普通位点的残基位置，或切口已知的上链边界（缺失时取下链边界）。区间可选择 \"start\"、\"end\"、\"middle\"、\"head\" 或 \"tail\"。方向端点需要可靠链向。",
         "position": "绑定时保留 `NULL`，标签跟随目标层的显示位置，包括所在链侧与分道。独立放置可用`\"identity\"` 位置 或 [`position_offset()`](position_offset.html#api-position_offset)。 独立标签使用 `position_offset()` 时，可映射以毫米为单位的逐行 `position_offset`。",
-        "label_layout": "省略时按视图和目标选择策略。质粒视图中的内圈区间标签依次尝试特征本体、圈内空间、圈外空间。位点和引物标签先尝试圈外。用 `label_repel(region = ..., fallback = ...)` 指定候选区域的顺序，用 `label_fixed()` 直接指定位置。",
+        "label_layout": "省略时按视图和目标选择策略。质粒视图中的内圈区间标签依次尝试特征本体、圈内空间、圈外空间。位点和引物标签先尝试圈外。用 `label_layout_repel(region = ..., fallback = ...)` 指定候选区域的顺序，用 `label_layout_fixed()` 直接指定位置。",
         "...": "具名视觉样式。引线可设置 `segment_colour`、`segment_linewidth` 和 `segment_linetype`。未指定线色时采用最终文字颜色。",
         "leader": "可选 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。圈外沿轮廓自动排版时，引导线先沿半径向外，再转向邻近的文字边缘。选择 `\"straight\"` 可直接连接。固定布局在显式选择 `\"straight\"` 或 `\"elbow\"` 时绘制引导线。",
         "outside_size": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。",
@@ -10581,8 +10617,8 @@
         "geom_feature": "绘制这些标签所绑定的区间注释。",
         "geom_site_label": "为单碱基位点或酶切事件添加标签。",
         "auto_layer": "图中只有一个兼容目标图层时的自动绑定机制。",
-        "label_fixed": "固定标签朝向与毫米偏移量。",
-        "label_repel": "在拥挤区域自动避让并添加引线。"
+        "label_layout_fixed": "固定标签朝向与毫米偏移量。",
+        "label_layout_repel": "在拥挤区域自动避让并添加引线。"
       }
     },
     "geom_residue": {
@@ -10635,7 +10671,7 @@
       "arguments": {
         "anchor": "标签在序列或分组上的锚定位置。`geom_seq_label()` 可选 `\"start\"`、`\"center\"`（默认）、`\"end\"` 或 `\"circle_center\"`（仅限单序列圆图）。`geom_seq_label_circle_center()` 将其固定为 `\"circle_center\"`。`geom_seq_group_label()` 可选组范围的 `\"start\"`、`\"center\"`（默认）或 `\"end\"`。",
         "position": "默认为 `\"identity\"`。`geom_seq_label()` 可配合 [`position_offset()`](position_offset.html#api-position_offset) 偏移路径标签。`geom_seq_label_circle_center()` 与 `geom_seq_group_label()` 要求使用 `\"identity\"`。",
-        "label_layout": "控制文字方向和物理偏移（单位：mm）。`geom_seq_label()` 默认为 `label_fixed(orientation = \"horizontal\", offset = 3)`；需要在 [`label_fixed()`](label_fixed.html#api-label_fixed) 中设为 `orientation = \"tangent\"` 才能沿弯曲骨架排布。`geom_seq_label_circle_center()` 默认为 `label_fixed(orientation = \"horizontal\", offset = 0)`。`geom_seq_group_label()` 使用其中的数值 `offset`（mm），未指定时按坐标系取默认值（路径和 Grid 为 2 mm；Dotplot 依 `side` 和序列数量为 3–25 mm）。"
+        "label_layout": "控制文字方向和物理偏移（单位：mm）。`geom_seq_label()` 默认为 `label_layout_fixed(orientation = \"horizontal\", offset = 3)`；需要在 [`label_layout_fixed()`](label_layout_fixed.html#api-label_layout_fixed) 中设为 `orientation = \"tangent\"` 才能沿弯曲骨架排布。`geom_seq_label_circle_center()` 默认为 `label_layout_fixed(orientation = \"horizontal\", offset = 0)`。`geom_seq_group_label()` 使用其中的数值 `offset`（mm），未指定时按坐标系取默认值（路径和 Grid 为 2 mm；Dotplot 依 `side` 和序列数量为 3–25 mm）。"
       },
       "roles": "**`geom_seq_label()` 与 `geom_seq_label_circle_center()`** 在序列参考表上求值 `mapping`（默认标签为 `seq_id`）。可用 `aes(label = ...)` 映射其他列，并支持 `colour`、`size`、`family`、`fontface`、`angle`、`alpha` 等文字样式。\n\n**`geom_seq_group_label()`** 在自动生成的**分组汇总表**上求值 `mapping`，该表固定包含 4 列：`seq_group_id`（分组名称）、`n_members`（该组的显示成员/行数）、`n_sequences`（去重后的源序列数）、`total_length`（组成员长度总和）。省略 `mapping` 时，标签默认取 `seq_group_id`。",
       "value": "一个 ggplot2 图层，可直接用 `+` 叠加到 `ggchord()` 图形上。",
@@ -10659,7 +10695,7 @@
         "geom_seq": "绘制标签所依附的序列骨架。",
         "seq_groups": "在标注之前声明命名分组、组顺序与组方向。",
         "layout_sequences": "通过 `group_by = ...` 和 `group_gap` 配置分组与组间留白，供 `geom_seq_group_label()` 读取。",
-        "label_fixed": "设置固定朝向（`\"horizontal\"` 或 `\"tangent\"`）与毫米偏移量。",
+        "label_layout_fixed": "设置固定朝向（`\"horizontal\"` 或 `\"tangent\"`）与毫米偏移量。",
         "coord_circular": "`geom_seq_label_circle_center()` 所需的坐标系（每个面板限 1 条序列）。"
       }
     },
@@ -10709,13 +10745,13 @@
         "scale_for": "为不同轨带分别指定独立的纵轴或颜色标度。"
       }
     },
-    "label_fixed": {
-      "intro": "本页包含 2 个标签排布策略函数：\n\n- `label_fixed()`：按固定朝向（`\"feature\"`、`\"tangent\"`、`\"normal\"`、`\"horizontal\"` 或 `\"vertical\"`）与毫米偏移量摆放每个标签。\n- `label_repel()`：按优先级搜索候选区域（`\"on_feature\"`、`\"adjacent\"`、`\"inside\"`、`\"outside\"`），支持换行、缩小字号与避让引线。",
-      "details": "需要用锚点、偏移和方向控制标签位置时使用 `label_fixed()`，标签拥挤时使用 `label_repel()`。将布局传给相容的标签图层，再按实际输出尺寸查看。\n\n在圆图中，`region` 指定文字可占用的区域。质粒场景里，绑定到内圈特征时省略 `label_layout`，允许尝试圈外空间。显式提供 `label_repel(region = \"inside\")` 只尝试圈内，加上 `fallback = \"outside\"` 才会继续尝试圈外。可用 [`diagnose_ggchord()`](export_ggchord_layout.html#api-diagnose_ggchord) 按实际出图尺寸查看未放置标签的边界或碰撞记录。",
+    "label_layout_fixed": {
+      "intro": "本页包含 2 个标签排布策略函数：\n\n- `label_layout_fixed()`：按固定朝向（`\"feature\"`、`\"tangent\"`、`\"normal\"`、`\"horizontal\"` 或 `\"vertical\"`）与毫米偏移量摆放每个标签。\n- `label_layout_repel()`：按优先级搜索候选区域（`\"on_feature\"`、`\"adjacent\"`、`\"inside\"`、`\"outside\"`），支持换行、缩小字号与避让引线。",
+      "details": "需要用锚点、偏移和方向控制标签位置时使用 `label_layout_fixed()`，标签拥挤时使用 `label_layout_repel()`。将布局传给相容的标签图层，再按实际输出尺寸查看。\n\n在圆图中，`region` 指定文字可占用的区域。质粒场景里，绑定到内圈特征时省略 `label_layout`，允许尝试圈外空间。显式提供 `label_layout_repel(region = \"inside\")` 只尝试圈内，加上 `fallback = \"outside\"` 才会继续尝试圈外。可用 [`diagnose_ggchord()`](export_ggchord_layout.html#api-diagnose_ggchord) 按实际出图尺寸查看未放置标签的边界或碰撞记录。",
       "value": "返回标签布局声明。",
       "related_notes": {
         "geom_feature_label": "通过 `label_layout = ...` 应用任一排布策略。",
-        "geom_seq_label": "搭配 `label_fixed(orientation = \"tangent\")` 让文字贴合圆弧。",
+        "geom_seq_label": "搭配 `label_layout_fixed(orientation = \"tangent\")` 让文字贴合圆弧。",
         "geom_gene_label": "把基因名放进箭头内部或自动避让到拥挤簇外侧。"
       }
     },
@@ -10994,13 +11030,13 @@
     },
     "geom_site_label": {
       "intro": "本页包含 2 个标注位点与酶切事件的标签图层：\n\n- `geom_site_label()`：标注单残基位点（`seq_id`、`pos`），可绑定到 `geom_site()` 或设 `layer = NULL` 独立绘制。\n- `geom_cuts_label()`：标注酶切事件（`boundary`/`boundary2`），支持自动合并同位酶名。",
-      "details": "将 `layer` 指向具名的 `geom_site()` 或 `geom_cuts()` 图层即可继承解析后的最终锚点，也可传入显式的 `pos` 或切口行。通过 `label_fixed()`（毫米固定偏移）或 `label_repel()`（带引线的防碰撞排布）控制文字落位。",
+      "details": "将 `layer` 指向具名的 `geom_site()` 或 `geom_cuts()` 图层即可继承解析后的最终锚点，也可传入显式的 `pos` 或切口行。通过 `label_layout_fixed()`（毫米固定偏移）或 `label_layout_repel()`（带引线的防碰撞排布）控制文字落位。",
       "value": "绘制位点或酶切标签的 ggplot2 图层。",
       "related_notes": {
         "geom_site": "绘制底层的位点或切口符号。",
         "geom_feature_label": "标注基因、引物等区间特征。",
-        "label_fixed": "设置固定朝向和毫米偏移。",
-        "label_repel": "避免密集酶切位点标签互相重叠。"
+        "label_layout_fixed": "设置固定朝向和毫米偏移。",
+        "label_layout_repel": "避免密集酶切位点标签互相重叠。"
       }
     },
     "position_lanes": {

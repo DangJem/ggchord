@@ -12,15 +12,15 @@ base <- ggchord(ref, aes(seq_id = seq_id, length = length)) +
 ggchord_fusion(list(
   tang = base + geom_seq_label(
     aes(label = seq_id),
-    label_layout = label_fixed(orientation = "tangent", side = "positive", offset = 5)
+    label_layout = label_layout_fixed(orientation = "tangent", side = "positive", offset = 5)
   ) + labs(title = 'orientation = "tangent"'),
   rad = base + geom_seq_label(
     aes(label = seq_id),
-    label_layout = label_fixed(orientation = "normal", side = "positive", offset = 5)
+    label_layout = label_layout_fixed(orientation = "normal", side = "positive", offset = 5)
   ) + labs(title = 'orientation = "normal"'),
   horiz = base + geom_seq_label(
     aes(label = seq_id),
-    label_layout = label_fixed(orientation = "horizontal", side = "negative", offset = 6)
+    label_layout = label_layout_fixed(orientation = "horizontal", side = "negative", offset = 6)
   ) + labs(title = 'horizontal (inside)')
 )) +
   layout_fusion_grid(ncol = 3)

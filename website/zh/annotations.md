@@ -38,4 +38,4 @@
 
 ## 控制标签布局与引线 {#placement-policy}
 
-使用 `label_fixed()` 指定精确毫米偏移，或用 `label_repel()` 将密集标签排入无重叠外围列并以 `leader = "elbow"` / `"straight"` 引线相连。高密质粒调优见[阅读密集质粒图谱](circular-density.md)，自定义轮廓见[特征形状](feature-shapes.md)。
+使用 `label_layout_fixed()` 指定精确毫米偏移，或用 `label_layout_repel()` 将密集标签排入无重叠外围列并以 `leader = "elbow"` / `"straight"` 引线相连。高密质粒调优见[阅读密集质粒图谱](circular-density.md)，自定义轮廓见[特征形状](feature-shapes.md)。

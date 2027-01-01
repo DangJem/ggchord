@@ -24,18 +24,18 @@ Inspect how cleanly every label lands across all three angles (12 o'clock, 4 o'c
 
 1. **Full biological context stays intact:** All five CDS arrows draw faithfully on **A**, **B**, and **C**, including both unlabelled `"hypothetical"` minus-strand genes. Filtering `key_labels` hides only redundant *text*, never genomic features.
 2. **Elbow leaders clarify exact gene attachment:** Passing `leader = "elbow"` draws crisp right-angle pointer lines from each horizontal name (**`recA`**, **`dnaN`**, **`parA`**) straight back to the midpoint of its owning arrow—eliminating guesswork even inside dense operons.
-3. **Horizontal text prevents tilted reading fatigue:** Inside `label_repel(arrangement = "local", orientation = "horizontal", side = "positive", offset = 8, padding = 1.8)`, keeping `orientation = "horizontal"` lets readers scan every gene symbol left-to-right effortlessly around all `360°`, while `arrangement = "local"` nudges each name cleanly near its own spoke instead of scattering labels across opposite wedges.
+3. **Horizontal text prevents tilted reading fatigue:** Inside `label_layout_repel(arrangement = "local", orientation = "horizontal", side = "positive", offset = 8, padding = 1.8)`, keeping `orientation = "horizontal"` lets readers scan every gene symbol left-to-right effortlessly around all `360°`, while `arrangement = "local"` nudges each name cleanly near its own spoke instead of scattering labels across opposite wedges.
 
-## Automated `label_repel()` vs. hand-tuned `label_fixed()` offsets {#repel-vs-fixed}
+## Automated `label_layout_repel()` vs. hand-tuned `label_layout_fixed()` offsets {#repel-vs-fixed}
 
 Two label layout engines cover every stage of figure preparation—from rapid exploratory plots to camera-ready journal covers:
 
 | Layout strategy | Best used when | Strengths | Trade-offs |
 | --- | --- | --- | --- |
-| `label_repel(arrangement = "local", ...)` | Everyday exploration & `5–30` curated genes | Zero manual coordinates; reacts automatically to canvas size changes | Very dense clusters near `120°` wedges may shift slightly on re-export |
-| `label_fixed(orientation = ..., offset = ..., offset_along = ...)` | Final publication figures (e.g., `case-radial`) | Exact millimeter-reproducible placement inside open wedges between ribbons | Must re-check offsets if `start_angle`, `order`, or export size changes |
+| `label_layout_repel(arrangement = "local", ...)` | Everyday exploration & `5–30` curated genes | Zero manual coordinates; reacts automatically to canvas size changes | Very dense clusters near `120°` wedges may shift slightly on re-export |
+| `label_layout_fixed(orientation = ..., offset = ..., offset_along = ...)` | Final publication figures (e.g., `case-radial`) | Exact millimeter-reproducible placement inside open wedges between ribbons | Must re-check offsets if `start_angle`, `order`, or export size changes |
 
-Also double-check a subtle parameter vocabulary distinction before copying `label_fixed()` inside other layers: on `geom_seq_label()`, `geom_gene_label()`, and `geom_seq_group_label()`, `label_layout = label_fixed(side = ...)` expects **`"positive"`** or **`"negative"`** (signed spoke normal), whereas geometric helpers like `geom_seq_group_label(side = ...)` themselves accept spatial aliases like `"outside"` or `"auto"`. Keeping `side = "positive"`/`"negative"` inside `label_fixed()` prevents silent or explicit validation errors.
+Also double-check a subtle parameter vocabulary distinction before copying `label_layout_fixed()` inside other layers: on `geom_seq_label()`, `geom_gene_label()`, and `geom_seq_group_label()`, `label_layout = label_layout_fixed(side = ...)` expects **`"positive"`** or **`"negative"`** (signed spoke normal), whereas geometric helpers like `geom_seq_group_label(side = ...)` themselves accept spatial aliases like `"outside"` or `"auto"`. Keeping `side = "positive"`/`"negative"` inside `label_layout_fixed()` prevents silent or explicit validation errors.
 
 ## Keeping outer labels readable across every export aspect ratio {#margins}
 
@@ -50,7 +50,7 @@ Many users design a spokes plot interactively in a wide RStudio pane, then save 
 - **Long accession name gets chopped off at the left or right edge:** Add `fit = "labels", clip = "off"` inside `coord_spokes()`, and verify `ggsave()` width is generous enough for horizontal strings extending outward from 3 and 9 o'clock.
 - **Gene labels appear on the wrong arrows after filtering the table:** Check that `geom_gene()` and `geom_gene_label()` both map **`feature_id`** inside `aes()` and that `geom_gene_label()` passes `layer = "genes"` matching `geom_gene(id = "genes")`.
 - **Sequence tip label collides with the final tick value (e.g., `64,323`):** Raise `offset_along` from `6` to `12–16 mm` (or place ticks on the opposite flank / switch tick orientation to `"parallel"`).
-- **Text sits sideways or upside down around the lower half of the star:** Switch `label_layout = label_repel(orientation = "horizontal")` (or `label_fixed(orientation = "horizontal")`) for effortless upright reading, or keep tangent/normal text only on selected vertical spokes as demonstrated in `case-radial.R`.
+- **Text sits sideways or upside down around the lower half of the star:** Switch `label_layout = label_layout_repel(orientation = "horizontal")` (or `label_layout_fixed(orientation = "horizontal")`) for effortless upright reading, or keep tangent/normal text only on selected vertical spokes as demonstrated in `case-radial.R`.
 - **One spoke's `anchor = "end"` label unexpectedly sits inside the central hub:** Check if that spoke has `orientation = -1`. Use `anchor = "start"` for reversed spokes or switch the layer to `anchor = "center"` with a lateral `offset`.
 
 ## Wrapping long gene names cleanly instead of shrinking fonts {#wrapping}
@@ -59,6 +59,6 @@ When facing verbose product descriptions such as `"DNA polymerase III subunit al
 
 ## Translating intuitive `(right, up)` mm nudges into spoke coordinates {#offset-math}
 
-When polishing a publication figure with `label_fixed()`, thinking in screen coordinates ("nudge right `dx` mm, up `dy` mm") is far easier than reasoning in rotated spoke axes. Given a spoke sitting at polar angle `a` (radians), projecting any `(dx, dy)` pair onto the spoke's local frame takes just two orthogonal formulas: along-spoke distance `along = dx * cos(a) + dy * sin(a)` and normal distance `offset = -dx * sin(a) + dy * cos(a)`. That lets you translate any visual intuition directly into `label_fixed(offset_along = along, offset = abs(offset), side = ...)` with exact millimetre reproducibility at any angle around the star.
+When polishing a publication figure with `label_layout_fixed()`, thinking in screen coordinates ("nudge right `dx` mm, up `dy` mm") is far easier than reasoning in rotated spoke axes. Given a spoke sitting at polar angle `a` (radians), projecting any `(dx, dy)` pair onto the spoke's local frame takes just two orthogonal formulas: along-spoke distance `along = dx * cos(a) + dy * sin(a)` and normal distance `offset = -dx * sin(a) + dy * cos(a)`. That lets you translate any visual intuition directly into `label_layout_fixed(offset_along = along, offset = abs(offset), side = ...)` with exact millimetre reproducibility at any angle around the star.
 
 Note that when switching a single plot between `PNG` preview and vector `PDF`/`SVG` submission, **keeping `leader = "elbow"` consistent with `segment_linewidth = 0.23`** ensures pointer lines stay crisp next to thin gene strokes at every magnification without obscuring arrowheads.

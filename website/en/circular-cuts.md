@@ -48,7 +48,7 @@ Use **`shape = "tick"`** whenever inspecting **staggered overhangs** at single-b
 - **Error `cut shape must be block or diamond or arrow or lollipop or circle or tick`:** Replace unsupported names like `"line"` with `"tick"` or `"diamond"`.
 - **Site spanning `L → 1` is missing:** Pass **`circular = TRUE`** explicitly to both `find_restriction_sites()` and `find_primer_bindings()` (and mark `as_ggchord_seq(..., topology = "circular")`).
 - **Scanner complains that DNA sequence is missing:** Re-read your FASTA with **`keep_sequence = TRUE`**—plotting tables containing only `seq_id` and `length` intentionally never trigger hidden disk searches.
-- **Dense MCS enzyme labels overlap along `396–450 bp`:** Put `geom_cuts_label()` inside `label_repel(region = "inside", offset = 4)` while placing `geom_primer_label()` on `region = "outside"` (as demonstrated in `circular-workflow-files`), cleanly splitting the two label families across opposite sides of the double-strand rail!
+- **Dense MCS enzyme labels overlap along `396–450 bp`:** Put `geom_cuts_label()` inside `label_layout_repel(region = "inside", offset = 4)` while placing `geom_primer_label()` on `region = "outside"` (as demonstrated in `circular-workflow-files`), cleanly splitting the two label families across opposite sides of the double-strand rail!
 
 ## Filtering for unique single-cut cloning enzymes in real projects {#unique-cuts}
 

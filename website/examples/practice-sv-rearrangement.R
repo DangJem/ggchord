@@ -109,7 +109,7 @@ p_overview <- ggchord(seqs) +
     aes(label = seq_id),
     data = seqs |> filter(seq_id != "E4-10_112"),
     anchor = "start",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = -4.5),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = -4.5),
     hjust = 1,
     size = 3.0,
     fontface = "bold"
@@ -118,7 +118,7 @@ p_overview <- ggchord(seqs) +
     aes(label = "E4-10_112 (rev)"),
     data = seqs |> filter(seq_id == "E4-10_112"),
     anchor = "end",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = 4.5),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = 4.5),
     hjust = 1,
     size = 3.0,
     fontface = "bold"
@@ -197,7 +197,7 @@ p_detail <- ggchord(detail_seqs) +
   geom_gene_label(
     aes(label = gene_lbl),
     layer = "detail_genes",
-    label_layout = label_repel(side = "positive", offset = 3.2),
+    label_layout = label_layout_repel(side = "positive", offset = 3.2),
     size = 2.75,
     fontface = "bold.italic",
     na.rm = TRUE
@@ -206,7 +206,7 @@ p_detail <- ggchord(detail_seqs) +
     aes(label = "BVI_008A"),
     data = detail_seqs |> filter(seq_id == "BVI_008A"),
     anchor = "start",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = -4.5),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = -4.5),
     hjust = 1,
     size = 2.9,
     fontface = "bold"
@@ -215,7 +215,7 @@ p_detail <- ggchord(detail_seqs) +
     aes(label = "E4-10_112 (rev)"),
     data = detail_seqs |> filter(seq_id == "E4-10_112"),
     anchor = "end",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = 4.5),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = 4.5),
     hjust = 1,
     size = 2.9,
     fontface = "bold"

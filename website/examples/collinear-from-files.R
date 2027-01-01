@@ -23,7 +23,7 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     aes(fill = strand), data = genes, id = "genes", position = position_lanes_strand()
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "start",
-                 label_layout = label_fixed(side = "positive", offset = 8)) +
+                 label_layout = label_layout_fixed(side = "positive", offset = 8)) +
   scale_colour_sequence(guide = "none") +
   scale_for(scale_fill_identity_pct(name = "Identity (%)"), layers = "hits") +
   scale_for(scale_fill_strand(name = "Strand"), layers = "genes") +

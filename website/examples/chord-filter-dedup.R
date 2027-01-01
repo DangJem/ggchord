@@ -10,7 +10,7 @@ clean_links <- raw_links |>
 base <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   layout_sequences(gap = 12) +
   geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(orientation = "tangent", offset = 5)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(orientation = "tangent", offset = 5)) +
   scale_colour_sequence(guide = "none") +
   scale_fill_identity_pct(guide = "none") +
   scale_seq_continuous(guide = "none") +

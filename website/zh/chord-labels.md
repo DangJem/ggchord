@@ -1,10 +1,10 @@
 标签是否清晰可读，往往直接决定读者能否在两秒内看懂一张弦图，还是不得不眯着眼睛反复对照图例。在弯曲的圆环周围，标签排版最常遇到三道难题：如何让文字沿着弧线保持易读方向、如何在不删掉任何基因箭头的前提下只标注核心子集，以及如何在密集注释区把引线梳理干净而不撞字。
 
-`ggchord` 通过专门的标签图层（`geom_seq_label()` 与 `geom_gene_label()` / `geom_feature_label()`）配合显式排版策略（**`label_fixed()`** 与 **`label_repel()`**）系统性解决了这三个问题。
+`ggchord` 通过专门的标签图层（`geom_seq_label()` 与 `geom_gene_label()` / `geom_feature_label()`）配合显式排版策略（**`label_layout_fixed()`** 与 **`label_layout_repel()`**）系统性解决了这三个问题。
 
 ## 控制序列名沿圆弧的排布方向 {#seq-labels}
 
-几乎每张弦图都需要清晰的序列编号或染色体名称。在 `geom_seq_label()` 中传入 **`label_fixed(orientation = ..., side = ..., offset = ...)`**，即可同时控制文字相对弧线的内外侧位置与旋转角度：
+几乎每张弦图都需要清晰的序列编号或染色体名称。在 `geom_seq_label()` 中传入 **`label_layout_fixed(orientation = ..., side = ..., offset = ...)`**，即可同时控制文字相对弧线的内外侧位置与旋转角度：
 
 - **`orientation = "tangent"`**：文字沿圆弧切线平滑贴合，是外围长序列编号最省空间的排法。
 - **`orientation = "normal"`**：文字沿法线从圆心向外放射，适合短序列数量众多、沿圆周紧凑排列的场景。
@@ -26,9 +26,9 @@
 
 仔细核对序列 **A**：中间那条反链基因（`g2`，`"hypothetical"`）完好保留在内侧轨道上，而外围引线只清晰标出 `recA`（`g1`）、`dnaN`（`g3`）与 `parA`（`g4`），并通过 `feature_id` 一一对应各自的箭头。由于 `geom_gene_label()` 直接绑定到 `layer = "genes"` 的最终解算几何，即使日后调整分道策略移动了箭头位置，标签锚点也会自动跟着走。
 
-## 用 `label_repel()` 与肘形引线消除重叠撞字 {#repel-elbow}
+## 用 `label_layout_repel()` 与肘形引线消除重叠撞字 {#repel-elbow}
 
-当五个邻近基因紧挨着挤在一段短弧（`12–51 bp`）上时，固定偏移几乎必然会让文字叠作一团。将 `label_fixed()` 替换为 **`label_repel()`** 即可启用 `ggchord` 的物理毫米避让求解器：
+当五个邻近基因紧挨着挤在一段短弧（`12–51 bp`）上时，固定偏移几乎必然会让文字叠作一团。将 `label_layout_fixed()` 替换为 **`label_layout_repel()`** 即可启用 `ggchord` 的物理毫米避让求解器：
 
 - **`leader = "elbow"`**：从每个基因箭头引出利落的直角折线，连向避让后的文字框。
 - **`arrangement = "local"`**：将标签限制在各自锚点附近，避免文字漂移到圆环对侧。
@@ -46,15 +46,15 @@
 
 当外围注释引线需要跨越彩色骨架或刻度轨时，实线引线有时会短暂融进骨架笔画中。在 `geom_gene_label()` 上开启 **`segment_linetype = "auto"`** 后，渲染器会在引线跨越自身骨架时自动将其切换为虚线，离开骨架后恢复实线。
 
-下面将 `label_repel(leader = "elbow")`、自动换行与 `segment_linetype = "auto"` 联合应用于 `MT108731.1` 与 `MT118296.1` 的真实编码序列：
+下面将 `label_layout_repel(leader = "elbow")`、自动换行与 `segment_linetype = "auto"` 联合应用于 `MT108731.1` 与 `MT118296.1` 的真实编码序列：
 
 {{example:chord-label-auto-linetype}}
 
-## `label_fixed()` 与 `label_repel()` 核心参数速查 {#label-reference}
+## `label_layout_fixed()` 与 `label_layout_repel()` 核心参数速查 {#label-reference}
 
 两种排版策略共享同一套物理毫米坐标体系，并可直接用于 `geom_seq_label()`、`geom_gene_label()` 与 `geom_feature_label()`。按图中标签密度对照下表选型：
 
-| 参数 | `label_fixed()` | `label_repel()` | 实际作用 |
+| 参数 | `label_layout_fixed()` | `label_layout_repel()` | 实际作用 |
 | --- | --- | --- | --- |
 | `offset` | 物理 `mm` | 起始 `mm` | 骨架或特征轨道边缘到文字锚点的物理距离 |
 | `side` | `"positive"`、`"negative"`、`"auto"` | `"positive"`、`"negative"`、`"auto"` | 将标签排在圆弧外侧或内侧 |
@@ -71,11 +71,11 @@
 2. **使用唯一且稳定的 `feature_id`：** 将 `geom_gene_label()` 绑定回 `geom_gene()` 时，请用稳定坐标（如 `paste(seq_id, start, end, sep = "_")`）或 GFF3 基因座编号构造 `feature_id`，避免两个同名为 `"hypothetical protein"` 的基因互相串标或触发歧义报错。
 3. **长文本优先水平排布：** 弯曲的 `"tangent"` 切线方向非常适合短序列编号（`MT108731.1`）或四字母基因符号（`recA`、`dnaN`）；而多词功能描述（如 `"tail assembly protein"`）则更适合 `orientation = "horizontal"` 搭配 `fit = "wrap"`。
 4. **让 `offset` 主动避开同侧刻度与轨带：** 若骨架外侧（`side = "positive"`）同时挂着坐标刻度（`~4 mm`）与基因轨（`~3 mm`），将避让标签起始偏移设在 `offset = 10–14`，引线就能舒展跨过两者而不挤成急折线。
-5. **在最终导出尺寸下目视复核：** 由于 `label_repel()` 按当前图形设备的物理毫米测量文字框，在 `240 × 180 mm` 上舒展的标签缩到 `140 × 110 mm` 后必然变紧。定稿前请务必用 `view_ggchord(width = ..., height = ..., units = "mm")` 在目标尺寸下预览，再调用 `ggsave()` 导出。
+5. **在最终导出尺寸下目视复核：** 由于 `label_layout_repel()` 按当前图形设备的物理毫米测量文字框，在 `240 × 180 mm` 上舒展的标签缩到 `140 × 110 mm` 后必然变紧。定稿前请务必用 `view_ggchord(width = ..., height = ..., units = "mm")` 在目标尺寸下预览，再调用 `ggsave()` 导出。
 
 ## 对比 `arrangement` 模式与多序列外围均衡排布 {#arrangements}
 
-在 `label_repel()` 中，**`arrangement`** 决定了整段弧上所有避让标签的宏观阵型：
+在 `label_layout_repel()` 中，**`arrangement`** 决定了整段弧上所有避让标签的宏观阵型：
 
 - **`"local"`** 让每个标签尽量留在各自径向锚点附近，折线短促利落——最适合在宽敞圆环上精选标注 `5–15` 个核心基因。
 - **`"radial"`** 将紧挨着的密集注释沿着放射线轻轻向外扇开，避免相邻短 ORF 的文字左右错位交错。

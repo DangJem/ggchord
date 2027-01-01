@@ -11,7 +11,7 @@ base <- ggchord(ref, aes(seq_id = seq_id, length = length)) +
     data = hit, alpha = 0.55
   ) +
   geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 5)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 5)) +
   scale_colour_sequence(guide = "none") +
   coord_chord(fit = "labels")
 

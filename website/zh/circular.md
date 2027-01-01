@@ -22,7 +22,7 @@
 
 ## 升级为精致的发表级质粒图谱 {#styled}
 
-只需叠加四层克制的构件，极简圆环立刻焕发印刷级质感：**`geom_seq(shape = "double", thickness = 1.6)`** 绘制经典双链质粒轨道；**`geom_seq_label_circle_center()`** 把分子名称与总长度端庄居中在环内；**`geom_feature_label(layer = "feats", label_layout = label_repel(region = "outside", offset = 5))`** 向环外拉出水平虚线折线标注；**`theme_ggchord_plasmid()`** 则提供专为质粒图调校的清爽白底主题：
+只需叠加四层克制的构件，极简圆环立刻焕发印刷级质感：**`geom_seq(shape = "double", thickness = 1.6)`** 绘制经典双链质粒轨道；**`geom_seq_label_circle_center()`** 把分子名称与总长度端庄居中在环内；**`geom_feature_label(layer = "feats", label_layout = label_layout_repel(region = "outside", offset = 5))`** 向环外拉出水平虚线折线标注；**`theme_ggchord_plasmid()`** 则提供专为质粒图调校的清爽白底主题：
 
 {{example:circular-intro-styled}}
 
@@ -42,7 +42,7 @@
 | `rings` | `coord_circular()` | `"single"`、`"groups"`、`"sequences"` | 单环质粒 vs. 同心多环序列比较 |
 | `fit`, `clip` | `coord_circular()` | `"geometry"` / `"labels"`、`"on"` / `"off"` | 为外圈文本自动撑开画布边距 |
 | `shape`, `thickness` | `geom_seq()` | `"line"`、`"band"`、`"double"` / `mm` | 双链质粒轨道 vs. 简洁单线环 |
-| `region`, `offset` | `label_repel()` | `"outside"`、`"inside"`、`"on_feature"` / `mm` | 在密集质粒上灵活安放文字标注 |
+| `region`, `offset` | `label_layout_repel()` | `"outside"`、`"inside"`、`"on_feature"` / `mm` | 在密集质粒上灵活安放文字标注 |
 | `theme_ggchord_plasmid()` | 主题预设 | 预设 | 专为环状质粒图打磨的干净外观 |
 
 ## 何时选用单环 `coord_circular()` 而非其他 `ggchord` 视图 {#view-choice}

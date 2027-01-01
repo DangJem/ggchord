@@ -236,7 +236,7 @@ ring_overview <- ggchord(ring_seqs, aes(seq_id = seq_id, length = length)) +
     data = outer_labels, layer = "features",
     size = 3.0, fontface = "bold", colour = "#223438",
     leader = "elbow", segment_colour = "#839295", segment_linewidth = 0.25,
-    label_layout = label_repel(
+    label_layout = label_layout_repel(
       arrangement = "local", orientation = "horizontal",
       side = "positive", offset = 13.0, padding = 2.0, fit = "none"
     )

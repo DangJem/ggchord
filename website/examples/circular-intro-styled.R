@@ -23,7 +23,7 @@ ggchord(seq_df) +
   geom_feature_label(
     aes(feature_id = feature_id, label = feature_id),
     data = feats, layer = "feats", size = 3.2,
-    label_layout = label_repel(region = "outside", offset = 5)
+    label_layout = label_layout_repel(region = "outside", offset = 5)
   ) +
   geom_seq_label_circle_center(aes(label = paste0(seq_id, "\n", length, " bp"))) +
   scale_fill_manual(

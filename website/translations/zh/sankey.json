@@ -1,5 +1,5 @@
 {
-  "source_sha256": "670f419fab86dee433b15999d7291ec955340be1e995b71fd40234a429b0ff15",
+  "source_sha256": "8ec068e0f01b2dc4d8e5a1f802b3606c6ce72d23cb12319b73249a364a9846a5",
   "blocks": {
     "0": {
       "source_sha256": "975be67d907b7df17367ca5e4c7eee1b82f157542fab3fde6f79454d754570f8",
@@ -87,9 +87,9 @@
       "translation": "- **显式设定走廊宽度（`column_gap = 60`）：** 在 `coord_sankey()` 中以物理**毫米（`mm`）**指定 `column_gap`，给 `64 kb` 流向 `32 kb` 的宽幅弧带留足横向舒展空间，避免弯折过急。\n"
     },
     "20": {
-      "source_sha256": "4bba10f058b730c534291b68263eb55f941f8991ac0ac243a004a7b9583c0cc7",
+      "source_sha256": "de7b3a24fe782affe6340034256c9fbf3c5326555861b7e0e09de6c2a8801c3f",
       "status": "reviewed",
-      "translation": "- **起点锚定避免撞线：** 使用 `geom_seq_label(anchor = \"start\", label_layout = label_fixed(offset_along = -4))` 把序列登录号干净地推离竖直骨架与刻度线。\n"
+      "translation": "- **起点锚定避免撞线：** 使用 `geom_seq_label(anchor = \"start\", label_layout = label_layout_fixed(offset_along = -4))` 把序列登录号干净地推离竖直骨架与刻度线。\n"
     },
     "21": {
       "source_sha256": "e6bba78daca17645027c629f0b43d3b02023c455add9754725f05ba67ea2f764",

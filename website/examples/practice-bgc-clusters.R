@@ -114,7 +114,7 @@ p <- ggchord(clusters) +
     aes(label = display_label),
     data = clusters |> filter(!seq_id %in% c("A. burnettii", "P. vexata")),
     anchor = "start",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = -4.5),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = -4.5),
     hjust = 1,
     size = 3.0,
     fontface = "italic"
@@ -123,7 +123,7 @@ p <- ggchord(clusters) +
     aes(label = display_label),
     data = clusters |> filter(seq_id %in% c("A. burnettii", "P. vexata")),
     anchor = "end",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = 4.5),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = 4.5),
     hjust = 1,
     size = 3.0,
     fontface = "italic"

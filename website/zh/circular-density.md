@@ -26,7 +26,7 @@
 
 1. **`layout_annotations(preset = "circular_inside")`：** 启用专为环状质粒调优的内外联动标注预设。
 2. **`geom_feature_label(..., repeats = "collect")`：** 把拥挤的同名注释合并进共享括号并标注数量，避免重复标签互相叠压。
-3. **`label_repel(region = "on_feature", fallback = c("inside", "outside"))`：** 优先尝试把短名称直接印在特征弧条*身上*；仅当弧条过窄放不下时，才优雅回退至环内标注或环外虚线折线引线！
+3. **`label_layout_repel(region = "on_feature", fallback = c("inside", "outside"))`：** 优先尝试把短名称直接印在特征弧条*身上*；仅当弧条过窄放不下时，才优雅回退至环内标注或环外虚线折线引线！
 
 ## 按真实导出尺寸执行程序化布局审计 {#size}
 
@@ -40,7 +40,7 @@
 
 - **`diagnose_ggchord()` 报告未放置或越界标签：** 将 `coord_circular(radius = ...)` 略微下调（如从 `0.86` 调至 `0.78`），开启 `fallback = c("inside", "outside")`，或适度放宽导出画布（如 `width = 10, height = 8, units = "in"`）。
 - **精选标签指错了特征弧条：** 确认 `geom_feature()` 与 `geom_feature_label()` 均在 `aes()` 里映射 **`feature_id`** 且 `id = "features"` 与 `layer = "features"` 严格匹配。
-- **顶部外圈两个短名称贴碰：** 调大 `label_repel()` 中的 `padding`，或先从标签表里剔除非核心小元件（保留其图形实体）。
+- **顶部外圈两个短名称贴碰：** 调大 `label_layout_repel()` 中的 `padding`，或先从标签表里剔除非核心小元件（保留其图形实体）。
 - **自动化脚本断言 `status == "ok"` 失败：** 这是 `map_ggchord_position()` 真实返回的状态字符串 **`status == "available"`**。
 
 ## 读懂 `layout_annotations(preset = "circular_inside")` 的关键参数 {#layout-presets}
@@ -67,7 +67,7 @@
 
 不同长度与密度的质粒元件各自契合最自然的标注停靠区：
 
-| 元件类型 | 推荐 `label_repel(region = ...)` | 推荐 `fallback` 顺序 |
+| 元件类型 | 推荐 `label_layout_repel(region = ...)` | 推荐 `fallback` 顺序 |
 | --- | --- | --- |
 | 长编码基因（`3–5 kb` 质粒上 `> 600 bp`） | `"on_feature"` | `c("inside", "outside")` |
 | 中等启动子或复制起点（`150–500 bp`） | `"inside"` | `c("outside")` |

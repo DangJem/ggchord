@@ -32,7 +32,7 @@ Notice four production-grade habits working together here:
 - **Smooth avoidance around spoke annotations:** `geom_link_ribbon(..., avoid = "smooth")` carves a smooth white collar around the red CDS arrow sitting along `MT108731.1`, keeping both the yellow homology ribbon and the coding feature completely legible.
 - **Independent fill scales via `scale_for()`:** Assigning `id = "hits"` to ribbons and `id = "genes"` to CDS arrows lets continuous `scale_fill_identity_pct()` and discrete `scale_fill_strand()` coexist side by side with zero type collisions.
 - **Explicit column spacing (`column_gap = 60`):** Setting `column_gap` in physical **millimetres (`mm`)** inside `coord_sankey()` gives the `64 kb` → `32 kb` ribbon ample horizontal space to sweep gracefully downward without kinking.
-- **Clear start-anchored sequence names:** Placing `geom_seq_label(anchor = "start", label_layout = label_fixed(offset_along = -4))` keeps accession strings clear of the vertical backbone lines rather than colliding over tick marks.
+- **Clear start-anchored sequence names:** Placing `geom_seq_label(anchor = "start", label_layout = label_layout_fixed(offset_along = -4))` keeps accession strings clear of the vertical backbone lines rather than colliding over tick marks.
 
 ## Parameter ownership: `coord_sankey()` vs. `layout_sequences()` {#ownership}
 

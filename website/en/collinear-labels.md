@@ -1,4 +1,4 @@
-On straight parallel rows, clean typography lets readers scan gene identities across multiple strains at a glance. `coord_collinear()` shares the exact same labelling layers and physical millimetre layout policies as `coord_chord()`—**`geom_seq_label()`**, **`geom_gene_label()`** / **`geom_feature_label()`**, **`label_fixed()`**, and **`label_repel()`**—while giving you horizontal row-anchor control (`"start"`, `"center"`, `"end"`).
+On straight parallel rows, clean typography lets readers scan gene identities across multiple strains at a glance. `coord_collinear()` shares the exact same labelling layers and physical millimetre layout policies as `coord_chord()`—**`geom_seq_label()`**, **`geom_gene_label()`** / **`geom_feature_label()`**, **`label_layout_fixed()`**, and **`label_layout_repel()`**—while giving you horizontal row-anchor control (`"start"`, `"center"`, `"end"`).
 
 ## Anchor sequence row labels at `"start"`, `"center"`, or `"end"` {#seq-anchors}
 
@@ -9,7 +9,7 @@ Inside `geom_seq_label()`, **`anchor`** places each accession name cleanly at th
 Match `hjust` and `offset_along` to the anchor edge so text steps cleanly outward rather than grazing tick marks:
 
 - **`anchor = "start"`** with `hjust = 1.1, offset_along = -2`: aligns variable-length accession names cleanly down the left margin without touching tick `1`.
-- **`anchor = "center"`** with `label_fixed(side = "positive", offset = 4)`: places names centered right above each backbone—useful on short sparse panels.
+- **`anchor = "center"`** with `label_layout_fixed(side = "positive", offset = 4)`: places names centered right above each backbone—useful on short sparse panels.
 - **`anchor = "end"`** with `hjust = -0.1, offset_along = 2`: keeps row labels clear of right-side arrowheads and terminal length ticks (`L`).
 
 ## Label a curated subset of genes without deleting geometry {#subset-binding}
@@ -20,9 +20,9 @@ Never filter unlabelled hypothetical proteins out of `geom_gene()` just to quiet
 
 Look closely at both rows: every `"hypothetical"` CDS arrow stays completely visible on its exact strand lane, while only `recA`, `parA`, and `dnaN` receive crisp callout text bound unambiguously via `feature_id`.
 
-## Replace colliding fixed labels with `label_repel(leader = "elbow")` {#repel-elbow}
+## Replace colliding fixed labels with `label_layout_repel(leader = "elbow")` {#repel-elbow}
 
-When five adjacent genes pack tightly along a single operon (`10–58 bp` below), `label_fixed()` stacks names right on top of one another. Switching to **`label_repel()`** resolves collisions in physical millimetres using crisp right-angle elbow callouts:
+When five adjacent genes pack tightly along a single operon (`10–58 bp` below), `label_layout_fixed()` stacks names right on top of one another. Switching to **`label_layout_repel()`** resolves collisions in physical millimetres using crisp right-angle elbow callouts:
 
 - **`leader = "elbow"`** draws sharp orthogonal callout stems from each gene arrow to its box.
 - **`arrangement = "local"`** anchors each label close to its own gene rather than drifting to the far end of the row.
@@ -35,13 +35,13 @@ When five adjacent genes pack tightly along a single operon (`10–58 bp` below)
 
 When exterior labels sit across a coloured sequence backbone or tick ruler, solid stems can blend momentarily into the line stroke. Adding **`segment_linetype = "auto"`** switches any leader segment to dashes automatically whenever it crosses its own backbone, restoring solid lines in open space.
 
-Below, we apply `label_repel(leader = "elbow")`, wrapping, and `segment_linetype = "auto"` to real coding sequences on `MT108731.1` and `MT118296.1`:
+Below, we apply `label_layout_repel(leader = "elbow")`, wrapping, and `segment_linetype = "auto"` to real coding sequences on `MT108731.1` and `MT118296.1`:
 
 {{example:collinear-label-auto-linetype}}
 
-## `label_fixed()` vs. `label_repel()` quick reference {#label-reference}
+## `label_layout_fixed()` vs. `label_layout_repel()` quick reference {#label-reference}
 
-| Option | `label_fixed()` | `label_repel()` | Practical meaning |
+| Option | `label_layout_fixed()` | `label_layout_repel()` | Practical meaning |
 | --- | --- | --- | --- |
 | `offset` | Physical `mm` | Starting `mm` | Vertical clearance above or below row/lane |
 | `offset_along` | Physical `mm` | — | Shifts label tangentially past row `start` or `end` |
@@ -58,8 +58,8 @@ Three label issues account for nearly every surprise on multi-row collinear figu
 
 - **Duplicate or missing `feature_id`:** `geom_gene_label(..., layer = "genes")` binds every label row to exactly one solved feature arrow. Always build `feature_id` from stable genomic coordinates (`paste(seq_id, start, end, sep = "_")`) or GFF3 locus tags—never from product descriptions like `"hypothetical protein"`, which repeat constantly inside real genomes.
 - **Unresolved `layer` reference:** Make sure the parent `geom_gene()` layer carries the exact matching `id = "genes"`. Duplicate or misspelled `id` values stop immediately with a clear error rather than guessing which layer owns the callouts.
-- **Repelled labels look airy in RStudio but collide in the journal PDF:** Because `label_repel()` measures text width and height in physical millimetres on the active graphics device, shrinking a `240 × 150 mm` preview down to a `160 × 100 mm` PDF tightens spacing dramatically. Always inspect with `view_ggchord(width = 160, height = 100, units = "mm")` and export with the exact same dimensions via `ggsave()`.
-- **Long single-line descriptions shove the whole panel aside:** Set `fit = "wrap"`, `wrap = 14`–`18`, and `max_lines = 2` inside `label_repel()`, or split adjacent dense gene pairs onto opposite sides (`side = "positive"` vs. `side = "negative"`).
+- **Repelled labels look airy in RStudio but collide in the journal PDF:** Because `label_layout_repel()` measures text width and height in physical millimetres on the active graphics device, shrinking a `240 × 150 mm` preview down to a `160 × 100 mm` PDF tightens spacing dramatically. Always inspect with `view_ggchord(width = 160, height = 100, units = "mm")` and export with the exact same dimensions via `ggsave()`.
+- **Long single-line descriptions shove the whole panel aside:** Set `fit = "wrap"`, `wrap = 14`–`18`, and `max_lines = 2` inside `label_layout_repel()`, or split adjacent dense gene pairs onto opposite sides (`side = "positive"` vs. `side = "negative"`).
 
 ## Balancing row labels against quantitative tracks and polarity caps {#label-coexistence}
 
@@ -78,7 +78,7 @@ When a single horizontal row hosts *all four* visual elements—sequence accessi
 
 ## Comparing `arrangement` modes and text-fitting fallbacks {#label-fit-modes}
 
-Inside `label_repel()`, **`arrangement = "local"`** keeps each callout tightly anchored beside its own arrow—the clear default for horizontal synteny rows where readers expect labels to sit straight above their coding sequence rather than migrating to the far end of the genome. Pair it with **`fit = "wrap"`** (plus `wrap = 14`–`18` and `max_lines = 2`) for descriptive protein names like `"major capsid protein"` or `"tail assembly protein"`.
+Inside `label_layout_repel()`, **`arrangement = "local"`** keeps each callout tightly anchored beside its own arrow—the clear default for horizontal synteny rows where readers expect labels to sit straight above their coding sequence rather than migrating to the far end of the genome. Pair it with **`fit = "wrap"`** (plus `wrap = 14`–`18` and `max_lines = 2`) for descriptive protein names like `"major capsid protein"` or `"tail assembly protein"`.
 
 Notice also how font size interacts with column width: on a `180 mm` double-column journal figure, `size = 2.6–3.0` (`~7.5–8.5 pt`) prints crisply and leaves room for `8–12` named CDS per genome without forcing awkward leader zigzags. Whenever a locus carries `20+` genes, resist shrinking fonts below `2.2` (`~6 pt`)—instead, label only the biologically diagnostic genes via a curated subset table in `geom_gene_label(data = key_genes, layer = "genes")`, or move the complete annotation table into a concise supplementary legend.
 

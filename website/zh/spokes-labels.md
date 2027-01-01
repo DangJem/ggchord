@@ -24,18 +24,18 @@
 
 1. **完整基因组上下文丝毫未删：** **A**、**B**、**C** 上的全部五条 CDS 箭头都如实绘制，包括两条未加文字的 `"hypothetical"` 负链基因。筛选 `key_labels` 隐藏的仅仅是冗余*文字*，绝不删改任何真实基因。
 2. **折线引线把归属关系交代得一清二楚：** `leader = "elbow"` 从每个水平基因名（**`recA`**、**`dnaN`**、**`parA`**）画出利落的直角折线，精准连回对应箭头的中点，哪怕在紧凑操纵子里也不会指错对象。
-3. **保持水平排字消除歪头疲劳：** 在 `label_repel(arrangement = "local", orientation = "horizontal", side = "positive", offset = 8, padding = 1.8)` 中，锁定 `orientation = "horizontal"` 让读者绕着整圈 `360°` 都能自然从左向右阅读，而 `arrangement = "local"` 则约束每个名字只在自己所属辐条附近微调避让，绝不会乱飘到对面扇区去。
+3. **保持水平排字消除歪头疲劳：** 在 `label_layout_repel(arrangement = "local", orientation = "horizontal", side = "positive", offset = 8, padding = 1.8)` 中，锁定 `orientation = "horizontal"` 让读者绕着整圈 `360°` 都能自然从左向右阅读，而 `arrangement = "local"` 则约束每个名字只在自己所属辐条附近微调避让，绝不会乱飘到对面扇区去。
 
-## 自动避让 `label_repel()` 与手工精排 `label_fixed()` 的取舍 {#repel-vs-fixed}
+## 自动避让 `label_layout_repel()` 与手工精排 `label_layout_fixed()` 的取舍 {#repel-vs-fixed}
 
 两套标签布局引擎恰好覆盖从日常探索到封面定稿的全部工作阶段：
 
 | 布局策略 | 最适用场景 | 优势 | 取舍 |
 | --- | --- | --- | --- |
-| `label_repel(arrangement = "local", ...)` | 日常分析与 `5–30` 个精选基因 | 无需手工算坐标，自动响应画布尺寸变化 | 约 `120°` 扇区极拥挤时重导不同尺寸可能出现微移 |
-| `label_fixed(orientation = ..., offset = ..., offset_along = ...)` | 正式发表旗舰图（如 `case-radial`） | 毫米级精准可复现，稳稳落入连带间空隙 | 改动 `start_angle`、`order` 或尺寸后须复核偏移 |
+| `label_layout_repel(arrangement = "local", ...)` | 日常分析与 `5–30` 个精选基因 | 无需手工算坐标，自动响应画布尺寸变化 | 约 `120°` 扇区极拥挤时重导不同尺寸可能出现微移 |
+| `label_layout_fixed(orientation = ..., offset = ..., offset_along = ...)` | 正式发表旗舰图（如 `case-radial`） | 毫米级精准可复现，稳稳落入连带间空隙 | 改动 `start_angle`、`order` 或尺寸后须复核偏移 |
 
-复制 `label_fixed()` 写法时还要留意一处参数词汇差异：在 `geom_seq_label()`、`geom_gene_label()` 与 `geom_seq_group_label()` 的 `label_fixed()` 中，`label_layout = label_fixed(side = ...)` 期待的是 **`side = "positive"`** 或 **`"negative"`**，而外层的 `geom_seq_group_label(side = ...)` 才接受 `"outside"`、`"auto"` 等空间别名。把内部统一写为 `"positive"`/`"negative"` 能避免校验报错。
+复制 `label_layout_fixed()` 写法时还要留意一处参数词汇差异：在 `geom_seq_label()`、`geom_gene_label()` 与 `geom_seq_group_label()` 的 `label_layout_fixed()` 中，`label_layout = label_layout_fixed(side = ...)` 期待的是 **`side = "positive"`** 或 **`"negative"`**，而外层的 `geom_seq_group_label(side = ...)` 才接受 `"outside"`、`"auto"` 等空间别名。把内部统一写为 `"positive"`/`"negative"` 能避免校验报错。
 
 ## 让外圈标签在所有导出宽高比下都稳稳留白 {#margins}
 
@@ -50,7 +50,7 @@
 - **左右两侧长登录号被画布切掉半截：** 确认 `coord_spokes()` 中设置了 `fit = "labels", clip = "off"`，并留足 `ggsave()` 导出宽度以容纳 3 点与 9 点方向外伸的水平文本。
 - **筛选标签表后基因名贴到了错误的箭头上：** 确认 `geom_gene()` 与 `geom_gene_label()` 都在 `aes()` 里映射了 **`feature_id`**，并且 `geom_gene_label()` 的 `layer = "genes"` 与 `geom_gene(id = "genes")` 严格匹配。
 - **序列末端标签碰上了终点刻度值（如 `64,323`）：** 将 `offset_along` 从 `6` 适当调高至 `12–16 mm`，或把刻度移至辐条另一侧 / 改为 `"parallel"`。
-- **下半圈的标签倒立或斜得难以阅读：** 将选项改为 `label_layout = label_repel(orientation = "horizontal")` 或 `label_fixed(orientation = "horizontal")`，保持全部文字正立易读；仅在个别垂直辐条确需紧凑省宽时再局部采用切向/法向文字（可参考 `case-radial.R`）。
+- **下半圈的标签倒立或斜得难以阅读：** 将选项改为 `label_layout = label_layout_repel(orientation = "horizontal")` 或 `label_layout_fixed(orientation = "horizontal")`，保持全部文字正立易读；仅在个别垂直辐条确需紧凑省宽时再局部采用切向/法向文字（可参考 `case-radial.R`）。
 - **某条辐条设了 `anchor = "end"` 却跑到中心轮毂里去了：** 检查该辐条是否带有 `orientation = -1`。为翻转辐条改用 `anchor = "start"`，或整层切回 `anchor = "center"` 并配以法向 `offset`。
 
 ## 为什么折行长基因名比缩小字号更可读 {#wrapping}
@@ -59,6 +59,6 @@
 
 ## 按角度换算 `(right, up)` 毫米偏移的思路 {#offset-math}
 
-当你需要像封面图那样使用 `label_fixed()` 手工精调标签位置时，直接在草稿纸上估算屏幕“向右 `dx`、向上 `dy` 毫米”比空想旋转坐标系直观得多。若某根辐条位于极角 `a`（弧度），则将其投影到辐条局部框架只需两行标准正交分解：顺轴分量 `along = dx * cos(a) + dy * sin(a)`，法向分量 `offset = -dx * sin(a) + dy * cos(a)`。这样无论辐条指向 12 点、4 点还是斜对角，你都能把任意人类直观的 `(dx, dy)` 偏移精准翻译进 `label_fixed(offset_along = along, offset = abs(offset), side = ...)`，跨所有导出画布尺寸零漂移复现。
+当你需要像封面图那样使用 `label_layout_fixed()` 手工精调标签位置时，直接在草稿纸上估算屏幕“向右 `dx`、向上 `dy` 毫米”比空想旋转坐标系直观得多。若某根辐条位于极角 `a`（弧度），则将其投影到辐条局部框架只需两行标准正交分解：顺轴分量 `along = dx * cos(a) + dy * sin(a)`，法向分量 `offset = -dx * sin(a) + dy * cos(a)`。这样无论辐条指向 12 点、4 点还是斜对角，你都能把任意人类直观的 `(dx, dy)` 偏移精准翻译进 `label_layout_fixed(offset_along = along, offset = abs(offset), side = ...)`，跨所有导出画布尺寸零漂移复现。
 
 此外，当同一张图需要在屏幕 `PNG` 预览与矢量 `PDF`/`SVG` 投稿文件之间来回切换时，**把折线引线 `leader = "elbow"` 与细腻的 `segment_linewidth = 0.23` 搭配使用**，能够保证所有指引线在任意放大倍率下都与基因描边层次分明，既清晰指认目标箭头，又绝不遮挡尖头轮廓。

@@ -1296,7 +1296,7 @@
         }
       ],
       "value": "A ggplot2 layer that adds sequence labels to a `ggchord()` plot.",
-      "details": "Works with sequence-path coordinates (`coord_chord()`, `coord_collinear()`, `coord_spokes()`, `coord_sankey()`, and single-sequence `coord_circular()`).\n\n- Default label text is `seq_id`; use `aes(label = ...)` for another column from the reference table.\n- When a sequence is split into multiple display windows, each window receives its own label. Pass a subset containing `instance_id` to `data` if you only want to label selected windows.\n- Set `label_layout = label_fixed(orientation = \"tangent\")` to align text along the backbone while keeping labels upright after rotation or reversal.",
+      "details": "Works with sequence-path coordinates (`coord_chord()`, `coord_collinear()`, `coord_spokes()`, `coord_sankey()`, and single-sequence `coord_circular()`).\n\n- Default label text is `seq_id`; use `aes(label = ...)` for another column from the reference table.\n- When a sequence is split into multiple display windows, each window receives its own label. Pass a subset containing `instance_id` to `data` if you only want to label selected windows.\n- Set `label_layout = label_layout_fixed(orientation = \"tangent\")` to align text along the backbone while keeping labels upright after rotation or reversal.",
       "errors": "- Errors if the plot has no sequence reference data.\n- Errors if `anchor = \"circle_center\"` is used outside a single-sequence circular panel, or combined with a non-identity `position` or repelled layout.\n- Errors if inherited global aesthetics reference columns that do not exist in the reference table.",
       "roles": [
         "Label text (`label`, defaults to `seq_id`).",
@@ -1305,7 +1305,7 @@
       "example_setup": "Define two linear sequences (`A`: 1,000 bp; `B`: 800 bp) and label them in a collinear layout and a chord layout.",
       "example_steps": [
         "In `coord_collinear()`, `anchor = \"start\"` pins each label to the left end of its sequence, while `offset = 6` and `offset_along = 4` nudge it above and slightly inward in mm. `fit = \"labels\"` expands the viewport so nothing is clipped.",
-        "In `coord_chord()`, `label_fixed(orientation = \"tangent\", offset = 4)` turns each label to follow its curved arrow while keeping the text upright."
+        "In `coord_chord()`, `label_layout_fixed(orientation = \"tangent\", offset = 4)` turns each label to follow its curved arrow while keeping the text upright."
       ]
     },
     "geom_seq_label_circle_center": {
@@ -1367,7 +1367,7 @@
         }
       ],
       "value": "A ggplot2 layer that places centred text inside a `coord_circular()` plot.",
-      "details": "Equivalent to calling `geom_seq_label(anchor = \"circle_center\", leader = \"none\", label_layout = label_fixed(orientation = \"horizontal\", offset = 0), ...)`. Only works in `coord_circular()` panels that contain exactly one sequence.",
+      "details": "Equivalent to calling `geom_seq_label(anchor = \"circle_center\", leader = \"none\", label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 0), ...)`. Only works in `coord_circular()` panels that contain exactly one sequence.",
       "errors": "- Errors if the panel has multiple sequences or uses a coordinate system without a single ring centre (such as Chord, Collinear, Spokes, Sankey, Grid, or Dotplot).\n- Errors if paired with a non-identity `position` or a repelled `label_layout`.",
       "roles": [
         "Label text (`label`, defaults to `seq_id`).",
@@ -1422,8 +1422,8 @@
           "in_prose": []
         },
         {
-          "format": "label_fixed / label_repel / waiver",
-          "description": "Placement specification built by `label_fixed()` or `label_repel()`.",
+          "format": "label_layout_fixed / label_layout_repel / waiver",
+          "description": "Placement specification built by `label_layout_fixed()` or `label_layout_repel()`.",
           "in_prose": []
         },
         {
@@ -2397,7 +2397,7 @@
       "example_setup": "",
       "example_steps": [
         "Bind `geom_feature_label()` to `layer = \"genes\"` on a collinear plot and let `fit = \"labels\"` expand the viewport to hold all gene names.",
-        "On a circular plasmid ring, `repeats = \"collect\"` merges three identical `\"repeat\"` intervals into one shared label placed inside the ring via `label_repel(region = \"inside\")`."
+        "On a circular plasmid ring, `repeats = \"collect\"` merges three identical `\"repeat\"` intervals into one shared label placed inside the ring via `label_layout_repel(region = \"inside\")`."
       ]
     },
     "geom_gene_label": {
@@ -2726,8 +2726,8 @@
           "in_prose": []
         },
         {
-          "format": "label_fixed / label_repel / waiver",
-          "description": "Placement specification built by `label_fixed()` or `label_repel()`.",
+          "format": "label_layout_fixed / label_layout_repel / waiver",
+          "description": "Placement specification built by `label_layout_fixed()` or `label_layout_repel()`.",
           "in_prose": []
         },
         {
@@ -2831,8 +2831,8 @@
           "in_prose": []
         },
         {
-          "format": "label_fixed / label_repel / waiver",
-          "description": "Placement specification built by `label_fixed()` or `label_repel()`.",
+          "format": "label_layout_fixed / label_layout_repel / waiver",
+          "description": "Placement specification built by `label_layout_fixed()` or `label_layout_repel()`.",
           "in_prose": []
         },
         {
@@ -4853,7 +4853,7 @@
         "coord_circular": "Supports circular plasmid scale bars."
       }
     },
-    "label_fixed": {
+    "label_layout_fixed": {
       "title": "Configure fixed label placement",
       "intro": "Configure fixed label placement.",
       "arguments": [
@@ -4895,7 +4895,7 @@
         "`side = c(\"+\" = \"positive\", \"-\" = \"negative\")` places forward-strand labels above and reverse-strand labels below at a fixed `6` mm horizontal offset."
       ]
     },
-    "label_repel": {
+    "label_layout_repel": {
       "title": "Configure repelling label placement",
       "intro": "Place labels using ordered regions and an explicit fit policy.",
       "arguments": [
@@ -7767,7 +7767,7 @@
       "related_notes": {
         "ggchord": "Plot object that accepts `+ render_policy(...)`.",
         "view_ggchord": "Preview the plot at the exact target width and height to inspect text sizing.",
-        "label_fixed": "Controls label font orientation and mm offsets affected by the active policy."
+        "label_layout_fixed": "Controls label font orientation and mm offsets affected by the active policy."
       }
     },
     "export_ggchord_layout": {
@@ -8630,7 +8630,7 @@
         "Overriding `outside_layout = \"perimeter\"` switches those exterior callouts back to a perimeter queue layout."
       ],
       "related_notes": {
-        "label_repel": "Provide the repelled labels governed by this plot-level policy.",
+        "label_layout_repel": "Provide the repelled labels governed by this plot-level policy.",
         "geom_feature_label": "Enable outside/inside label queues controlled by `preset`.",
         "coord_circular": "Main view where `preset = \"circular_inside\"` applies."
       }
@@ -10042,6 +10042,40 @@
         "geom_dotplot_segment": "Draw directional local alignment segments on the same plane.",
         "geom_dotplot_point": "Draw exact single-position match pairs on the same plane."
       }
+    },
+    "label_unit": {
+      "title": "Format numeric positions and lengths with units",
+      "intro": "Create a numeric labelling function for sequence axes, scale bars and standard continuous axes.",
+      "arguments": [
+        {
+          "format": "character(1) / named numeric vector",
+          "description": "A base unit or a named positive numeric unit ladder in source units."
+        },
+        {
+          "format": "character(1)",
+          "description": "No prefix, automatic SI prefix or a fixed k, M, G or T prefix for a character base unit."
+        },
+        {
+          "format": "positive numeric / NULL",
+          "description": "Rounding increment in the displayed unit. NULL trims trailing fractional zeros."
+        },
+        {
+          "format": "character(1)",
+          "description": "Thousands separator."
+        },
+        {
+          "format": "character(1)",
+          "description": "Separator between the number and unit suffix."
+        }
+      ],
+      "value": "A function taking numeric values and returning character labels.",
+      "details": "Custom unit ladders select a unit according to the magnitude of each value. The formatter operates on numeric labels and does not change the underlying coordinate values.",
+      "errors": "Invalid unit ladders, prefix policies or rounding increments are rejected.",
+      "example_setup": "Format positions with fixed units, SI prefixes or a custom unit ladder.",
+      "example_steps": [
+        "Use `accuracy` to set the rounding increment in the displayed unit."
+      ],
+      "roles": []
     }
   },
   "families": {
@@ -10081,7 +10115,7 @@
     "geom_seq_label": "Sequence labels",
     "geom_feature_label": "Feature, gene, primer & general label layers",
     "geom_site_label": "Site & restriction cut label layers",
-    "label_fixed": "Label placement",
+    "label_layout_fixed": "Label placement",
     "position_offset": "Fixed, data-driven & follow position offsets",
     "position_lanes": "Automatic, grouped & manual lane packing",
     "position_lanes_strand": "Strand, transcript & reading-frame lanes",
@@ -10134,7 +10168,8 @@
     "map_ggchord_position": "Source & alignment position queries",
     "track_limits": "Numerical track ranges",
     "view_ggchord": "Sized static preview",
-    "geom_dotplot_rect": "Draw dual-interval rectangles on a Dotplot"
+    "geom_dotplot_rect": "Draw dual-interval rectangles on a Dotplot",
+    "label_unit": "Unit labels"
   },
   "articles": {
     "annotation_seq_ends": {
@@ -10323,7 +10358,7 @@
         "layer": "With omitted data or a keyed table without coordinates, [`auto_layer()`](layer_id.html#api-auto_layer) selects the only compatible target. If several qualify, specify its layer ID. An explicit table with coordinates, a callback, a non-identity Stat or an explicit Position selects independent placement by default. Use `NULL` to request independent placement directly.",
         "anchor": "The general entry uses \"auto\", which chooses the interval middle, the directional head for a primer, the residue position for an ordinary site, or the first known top/bottom interbase boundary for a cut label. Intervals can use \"start\", \"end\", \"middle\", \"head\" and \"tail\". Directional endpoints require reliable strand evidence.",
         "position": "Leave `NULL` for bound labels to follow the target placement, including strand side and lane. Independent labels can use the `\"identity\"` position or [`position_offset()`](position_offset.html#api-position_offset). An independent label using `position_offset()` can map a per-row `position_offset` in millimetres.",
-        "label_layout": "Omit to use the policy selected by the view and the target. In a plasmid view, labels for inner interval bodies try the body, the space inside the backbone, then the exterior. Site and primer labels start outside. An explicit `label_repel(region = ..., fallback = ...)` supplies the candidate order; `label_fixed()` sets placement directly.",
+        "label_layout": "Omit to use the policy selected by the view and the target. In a plasmid view, labels for inner interval bodies try the body, the space inside the backbone, then the exterior. Site and primer labels start outside. An explicit `label_layout_repel(region = ..., fallback = ...)` supplies the candidate order; `label_layout_fixed()` sets placement directly.",
         "...": "Named visual styles. Set `segment_colour`, `segment_linewidth` and `segment_linetype` for the leader. When omitted, the line colour follows the final text colour.",
         "leader": "Choose `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"`. With automatic exterior contour placement the leader starts radially outward and turns towards the nearest text edge. Choose `\"straight\"` for a direct connection. Fixed layouts draw leaders when `\"straight\"` or `\"elbow\"` is requested.",
         "outside_size": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size.",
@@ -10350,8 +10385,8 @@
         "geom_feature": "Draw the interval annotations that these labels bind to.",
         "geom_site_label": "Label single-base sites or cleavage cut events.",
         "auto_layer": "Automatic binding rule when only one compatible target layer exists.",
-        "label_fixed": "Keep labels at fixed orientation and mm offsets.",
-        "label_repel": "Resolve crowded labels automatically with leaders and fallback regions."
+        "label_layout_fixed": "Keep labels at fixed orientation and mm offsets.",
+        "label_layout_repel": "Resolve crowded labels automatically with leaders and fallback regions."
       }
     },
     "geom_residue": {
@@ -10404,7 +10439,7 @@
       "arguments": {
         "anchor": "Where along the sequence or group the label attaches. `geom_seq_label()` accepts `\"start\"`, `\"center\"` (default), `\"end\"`, or `\"circle_center\"` (single-sequence circular plots only). `geom_seq_label_circle_center()` always fixes this to `\"circle_center\"`. `geom_seq_group_label()` accepts `\"start\"`, `\"center\"` (default), or `\"end\"` across the span of the group.",
         "position": "Defaults to `\"identity\"`. For `geom_seq_label()`, pass [`position_offset()`](position_offset.html#api-position_offset) to shift labels along or off the backbone. `geom_seq_label_circle_center()` and `geom_seq_group_label()` require `\"identity\"`.",
-        "label_layout": "Controls text orientation and physical offset (in mm). `geom_seq_label()` defaults to `label_fixed(orientation = \"horizontal\", offset = 3)`; use `orientation = \"tangent\"` in [`label_fixed()`](label_fixed.html#api-label_fixed) to follow a curved backbone. `geom_seq_label_circle_center()` defaults to `label_fixed(orientation = \"horizontal\", offset = 0)`. `geom_seq_group_label()` uses the numeric `offset` (in mm) when provided, falling back to coordinate-specific defaults (2 mm on path and Grid views, and 3–25 mm on Dotplot axes depending on `side` and sequence count)."
+        "label_layout": "Controls text orientation and physical offset (in mm). `geom_seq_label()` defaults to `label_layout_fixed(orientation = \"horizontal\", offset = 3)`; use `orientation = \"tangent\"` in [`label_layout_fixed()`](label_layout_fixed.html#api-label_layout_fixed) to follow a curved backbone. `geom_seq_label_circle_center()` defaults to `label_layout_fixed(orientation = \"horizontal\", offset = 0)`. `geom_seq_group_label()` uses the numeric `offset` (in mm) when provided, falling back to coordinate-specific defaults (2 mm on path and Grid views, and 3–25 mm on Dotplot axes depending on `side` and sequence count)."
       },
       "roles": "**`geom_seq_label()` and `geom_seq_label_circle_center()`** evaluate `mapping` on the sequence reference table (default label: `seq_id`). Map another column with `aes(label = ...)`, and style text with `colour`, `size`, `family`, `fontface`, `angle`, or `alpha`.\n\n**`geom_seq_group_label()`** evaluates `mapping` on an automatically generated **group summary table** containing four columns: `seq_group_id` (group name), `n_members` (displayed instances/rows in the group), `n_sequences` (distinct source sequences), and `total_length` (summed length of group members). When `mapping` is omitted, `label` defaults to `seq_group_id`.",
       "value": "A ggplot2 layer that can be added to a `ggchord()` plot with `+`.",
@@ -10428,7 +10463,7 @@
         "geom_seq": "Draw the sequence backbone that these labels attach to.",
         "seq_groups": "Declare named sequence groups, order, and orientation before labelling them.",
         "layout_sequences": "Attach `group_by = ...` and `group_gap` so `geom_seq_group_label()` has groups to annotate.",
-        "label_fixed": "Set fixed orientation (`\"horizontal\"` or `\"tangent\"`) and mm offsets via `label_layout`.",
+        "label_layout_fixed": "Set fixed orientation (`\"horizontal\"` or `\"tangent\"`) and mm offsets via `label_layout`.",
         "coord_circular": "Required coordinate system for `geom_seq_label_circle_center()` (one sequence per panel)."
       }
     },
@@ -10478,13 +10513,13 @@
         "scale_for": "Give each track its own y-axis or colour scale."
       }
     },
-    "label_fixed": {
-      "intro": "Two placement specs control where label text sits:\n\n- `label_fixed()` pins every label at a fixed orientation (`\"feature\"`, `\"tangent\"`, `\"normal\"`, `\"horizontal\"`, or `\"vertical\"`) and mm offset.\n- `label_repel()` searches candidate regions (`\"on_feature\"`, `\"adjacent\"`, `\"inside\"`, `\"outside\"`) with optional wrapping, shrinking, and fallback order to avoid collisions.",
-      "details": "Use `label_fixed()` when the anchor, offset and orientation should control placement. Use `label_repel()` for crowded labels. Pass the layout to a compatible label geom, then inspect the result at its intended size.\n\nFor circular labels, `region` specifies where the text may go. In the plasmid scene, omitting `label_layout` on a bound inner feature permits an exterior fallback. Passing `label_repel(region = \"inside\")` restricts it to the interior. Add `fallback = \"outside\"` to allow both. To inspect an unplaced label at the output size, run [`diagnose_ggchord()`](export_ggchord_layout.html#api-diagnose_ggchord) and examine the recorded boundaries or collisions.",
+    "label_layout_fixed": {
+      "intro": "Two placement specs control where label text sits:\n\n- `label_layout_fixed()` pins every label at a fixed orientation (`\"feature\"`, `\"tangent\"`, `\"normal\"`, `\"horizontal\"`, or `\"vertical\"`) and mm offset.\n- `label_layout_repel()` searches candidate regions (`\"on_feature\"`, `\"adjacent\"`, `\"inside\"`, `\"outside\"`) with optional wrapping, shrinking, and fallback order to avoid collisions.",
+      "details": "Use `label_layout_fixed()` when the anchor, offset and orientation should control placement. Use `label_layout_repel()` for crowded labels. Pass the layout to a compatible label geom, then inspect the result at its intended size.\n\nFor circular labels, `region` specifies where the text may go. In the plasmid scene, omitting `label_layout` on a bound inner feature permits an exterior fallback. Passing `label_layout_repel(region = \"inside\")` restricts it to the interior. Add `fallback = \"outside\"` to allow both. To inspect an unplaced label at the output size, run [`diagnose_ggchord()`](export_ggchord_layout.html#api-diagnose_ggchord) and examine the recorded boundaries or collisions.",
       "value": "A label layout declaration.",
       "related_notes": {
         "geom_feature_label": "Apply either placement spec via `label_layout = ...`.",
-        "geom_seq_label": "Use `label_fixed(orientation = \"tangent\")` to follow curved backbones.",
+        "geom_seq_label": "Use `label_layout_fixed(orientation = \"tangent\")` to follow curved backbones.",
         "geom_gene_label": "Place gene names inside arrows or repelled outside crowded clusters."
       }
     },
@@ -10763,13 +10798,13 @@
     },
     "geom_site_label": {
       "intro": "Two layers label point annotations and cleavage events:\n\n- `geom_site_label()` labels single-residue sites (`seq_id`, `pos`), bound to a `geom_site()` layer or standalone via `layer = NULL`.\n- `geom_cuts_label()` labels enzymatic cleavage events (`boundary`/`boundary2`), merging identical cut labels cleanly.",
-      "details": "Point `layer` at a named `geom_site()` or `geom_cuts()` layer to inherit resolved anchors, or supply explicit `pos` / cut boundary rows. Control placement via `label_fixed()` (signed mm offset) or `label_repel()` (collision-avoiding callout columns with leaders).",
+      "details": "Point `layer` at a named `geom_site()` or `geom_cuts()` layer to inherit resolved anchors, or supply explicit `pos` / cut boundary rows. Control placement via `label_layout_fixed()` (signed mm offset) or `label_layout_repel()` (collision-avoiding callout columns with leaders).",
       "value": "A ggplot2 layer drawing site or restriction-cut labels.",
       "related_notes": {
         "geom_site": "Draw the underlying site or cut markers.",
         "geom_feature_label": "Label interval features such as genes and primers.",
-        "label_fixed": "Set fixed orientation and mm offsets.",
-        "label_repel": "Prevent overlapping labels around dense restriction sites."
+        "label_layout_fixed": "Set fixed orientation and mm offsets.",
+        "label_layout_repel": "Prevent overlapping labels around dense restriction sites."
       }
     },
     "position_lanes": {

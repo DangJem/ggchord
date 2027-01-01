@@ -22,7 +22,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_gene_label(
     aes(feature_id = feature_id, label = label),
     data = key_labels, layer = "genes",
-    label_layout = label_repel(side = "positive", offset = 8)
+    label_layout = label_layout_repel(side = "positive", offset = 8)
   ) +
   scale_fill_strand() +
   coord_chord(fit = "labels")

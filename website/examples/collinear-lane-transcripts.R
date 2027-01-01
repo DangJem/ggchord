@@ -18,6 +18,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     position = position_lanes_transcript(unit = "tx", side = "positive", clearance = 2, lane_gap = 1.8)
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "start",
-                 label_layout = label_fixed(side = "negative", offset = 6)) +
+                 label_layout = label_layout_fixed(side = "negative", offset = 6)) +
   scale_fill_manual(name = "Transcript", values = c(tx_1 = "#2A837C", tx_2 = "#C97C4B")) +
   coord_collinear(fit = "labels", clip = "off")

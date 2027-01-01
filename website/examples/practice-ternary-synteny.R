@@ -99,7 +99,7 @@ p_linear <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   ) +
   geom_seq_group_label(
     side = "start",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = -4),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = -4),
     hjust = 1, fontface = "italic", size = 3.5, colour = "#1E293B"
   ) +
   scale_seq_continuous(guide = "none") +
@@ -139,7 +139,7 @@ p_chord <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     layers = "seq_rad"
   ) +
   geom_seq_group_label(
-    label_layout = label_fixed(side = "positive", offset = 5.5),
+    label_layout = label_layout_fixed(side = "positive", offset = 5.5),
     fontface = "italic", size = 3.5, colour = "#1E293B"
   ) +
   scale_seq_continuous(guide = "none") +

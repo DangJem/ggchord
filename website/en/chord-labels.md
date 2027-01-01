@@ -1,10 +1,10 @@
 Readable labels often decide whether a chord diagram communicates its biological insight in two seconds or forces reviewers to squint at a legend. Around a curved ring, three challenges appear quickly: choosing text orientations that remain upright, naming only the most informative subset of genes without deleting unlabelled gene arrows, and routing leader lines cleanly when adjacent annotations crowd together.
 
-`ggchord` addresses all three through dedicated label layers (`geom_seq_label()` and `geom_gene_label()` / `geom_feature_label()`) paired with explicit placement policies (**`label_fixed()`** and **`label_repel()`**).
+`ggchord` addresses all three through dedicated label layers (`geom_seq_label()` and `geom_gene_label()` / `geom_feature_label()`) paired with explicit placement policies (**`label_layout_fixed()`** and **`label_layout_repel()`**).
 
 ## Orient sequence labels around curved arcs {#seq-labels}
 
-Every chord diagram needs clear accession or chromosome names. Inside `geom_seq_label()`, pass **`label_fixed(orientation = ..., side = ..., offset = ...)`** to control both where the label sits relative to its arc and how the text rotates:
+Every chord diagram needs clear accession or chromosome names. Inside `geom_seq_label()`, pass **`label_layout_fixed(orientation = ..., side = ..., offset = ...)`** to control both where the label sits relative to its arc and how the text rotates:
 
 - **`orientation = "tangent"`**: aligns text smoothly along the local arc tangent—the most compact choice for long accession strings on outer perimeters.
 - **`orientation = "normal"`**: radiates text straight outward from the circle center, helpful when many short sequences sit densely around a ring.
@@ -26,9 +26,9 @@ Instead, keep all rows in `geom_gene(..., id = "genes")`, assign each row a stab
 
 Look closely at sequence **A**: the middle minus-strand gene (`g2`, `"hypothetical"`) stays completely intact on its inner lane, while only `recA` (`g1`), `dnaN` (`g3`), and `parA` (`g4`) receive exterior callouts linked unambiguously to their exact arrows through `feature_id`. Because `geom_gene_label()` binds directly to the final solved geometry of `layer = "genes"`, moving a gene to a different lane automatically carries its label anchor along with it.
 
-## Switch from overlapping fixed labels to `label_repel()` with elbow leaders {#repel-elbow}
+## Switch from overlapping fixed labels to `label_layout_repel()` with elbow leaders {#repel-elbow}
 
-When five adjacent genes sit tightly together along a short arc (`12–51 bp` below), fixed offsets predictably stack their names right on top of each other. Switching from `label_fixed()` to **`label_repel()`** activates `ggchord`'s physical-millimetre text solver:
+When five adjacent genes sit tightly together along a short arc (`12–51 bp` below), fixed offsets predictably stack their names right on top of each other. Switching from `label_layout_fixed()` to **`label_layout_repel()`** activates `ggchord`'s physical-millimetre text solver:
 
 - **`leader = "elbow"`** draws crisp right-angle bent leader lines from each gene arrow out to its repelled text box.
 - **`arrangement = "local"`** keeps each label clustered near its own anchor instead of drifting halfway around the circle.
@@ -46,15 +46,15 @@ Because text measurement depends on the actual output device dimensions, always 
 
 When exterior annotations reach across a coloured sequence backbone or tick rail, solid leader lines can momentarily blend into the ruler stroke. Setting **`segment_linetype = "auto"`** on `geom_gene_label()` tells the renderer to switch any leader segment automatically to a dashed line whenever it crosses its own backbone, restoring solid lines in open space.
 
-Below, we apply `label_repel(leader = "elbow")`, text wrapping, and `segment_linetype = "auto"` to real coding sequences from `MT108731.1` and `MT118296.1`:
+Below, we apply `label_layout_repel(leader = "elbow")`, text wrapping, and `segment_linetype = "auto"` to real coding sequences from `MT108731.1` and `MT118296.1`:
 
 {{example:chord-label-auto-linetype}}
 
-## Choosing between `label_fixed()` and `label_repel()` {#label-reference}
+## Choosing between `label_layout_fixed()` and `label_layout_repel()` {#label-reference}
 
 Both placement policies share the same physical millimetre coordinate system and work identically on `geom_seq_label()`, `geom_gene_label()`, and `geom_feature_label()`. Use the table below to match each option to the density of your figure:
 
-| Option | `label_fixed()` | `label_repel()` | Practical meaning |
+| Option | `label_layout_fixed()` | `label_layout_repel()` | Practical meaning |
 | --- | --- | --- | --- |
 | `offset` | Physical `mm` | Starting `mm` | Distance from backbone or feature lane edge to text anchor |
 | `side` | `"positive"`, `"negative"`, `"auto"` | `"positive"`, `"negative"`, `"auto"` | Places labels outside or inside the chord circle |
@@ -71,11 +71,11 @@ Both placement policies share the same physical millimetre coordinate system and
 2. **Use unique, stable `feature_id` keys:** When joining `geom_gene_label()` back to `geom_gene()`, build `feature_id` from stable genomic coordinates (`paste(seq_id, start, end, sep = "_")` or a GFF3 locus tag) so two genes sharing the same `"hypothetical protein"` product name never swap labels or trigger an ambiguity error.
 3. **Orient long multi-word names horizontally:** Curved `"tangent"` text reads effortlessly for short accession numbers (`MT108731.1`) or 4-letter gene symbols (`recA`, `dnaN`), whereas multi-word product descriptions (`"tail assembly protein"`) stay far easier to scan with `orientation = "horizontal"` and `fit = "wrap"`.
 4. **Match `offset` to neighbouring ticks and tracks:** Check every layer living on the same side of the backbone. If an outer tick ruler (`~4 mm`) and a gene lane (`~3 mm`) already sit on `side = "positive"`, start repelled labels at `offset = 10–14` so leader lines clear both elements cleanly without turning into cramped zigzags.
-5. **Inspect at the final journal export size:** Because `label_repel()` measures text width and height in physical millimetres on the active graphics device, a label set that fits spaciously at `240 × 180 mm` can tighten noticeably when shrunk to `140 × 110 mm`. Always review repelled callouts at final dimensions with `view_ggchord(width = ..., height = ..., units = "mm")` before saving via `ggsave()`.
+5. **Inspect at the final journal export size:** Because `label_layout_repel()` measures text width and height in physical millimetres on the active graphics device, a label set that fits spaciously at `240 × 180 mm` can tighten noticeably when shrunk to `140 × 110 mm`. Always review repelled callouts at final dimensions with `view_ggchord(width = ..., height = ..., units = "mm")` before saving via `ggsave()`.
 
 ## Comparing `arrangement` modes and multi-sequence perimeter balance {#arrangements}
 
-Inside `label_repel()`, **`arrangement`** shapes the macro-geometry of all repelled callouts across a sequence arc:
+Inside `label_layout_repel()`, **`arrangement`** shapes the macro-geometry of all repelled callouts across a sequence arc:
 
 - **`"local"`** keeps every label near its own radial anchor with short elbow bends—ideal when only `5–15` curated genes are named across a spacious ring.
 - **`"radial"`** fans dense neighbouring annotations gently outward in straight spokes so adjacent short ORFs never stagger sideways across each other.

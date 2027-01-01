@@ -62,7 +62,7 @@ column_labels <- lapply(c("left", "right"), function(column) {
   geom_gene_label(aes(feature_id = feature_id, instance_id = instance_id, label = anno), data = rows, layer = "genes", anchor = "tail",
     hjust = if (column == "left") 1 else 0, size = 3.25,
     segment_colour = "#767A73", segment_linewidth = 0.18,
-    label_layout = label_repel(arrangement = "local", orientation = "horizontal",
+    label_layout = label_layout_repel(arrangement = "local", orientation = "horizontal",
       side = if (column == "left") "negative" else "positive",
       offset = 7, padding = 1, fit = "wrap", wrap = 22, max_lines = 3))
 })
@@ -73,7 +73,7 @@ sequence_labels <- function(size = 3.9) {
     rows <- comparison$seq_data |> mutate(instance_id = paste(column, seq_id, sep = ":"))
     geom_seq_label(aes(seq_id = seq_id, instance_id = instance_id, label = seq_id), data = rows, anchor = "start",
       hjust = if (left) 1 else 0, vjust = 0,
-      label_layout = label_fixed(orientation = "horizontal", offset_along = -2.5,
+      label_layout = label_layout_fixed(orientation = "horizontal", offset_along = -2.5,
         side = if (left) "negative" else "positive", offset = 1.5), size = size)
   })
 }

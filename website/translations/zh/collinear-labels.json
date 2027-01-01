@@ -1,10 +1,10 @@
 {
-  "source_sha256": "3ecc736698929e2c8833e99b59ee73493a2fec4017a5d4c108b6faa40fddbc0f",
+  "source_sha256": "55a3c1bd32c5232ace695e867435941a9c86883afd8bbf7be954abe5f8fd0c41",
   "blocks": {
     "0": {
-      "source_sha256": "6f1e1350c71207a143f3cddd28418305b8807f828b4ac58704d709174c0d80a6",
+      "source_sha256": "22bcf8cbe4af730a206cdee602dd1e4f2ff5c2e2a5e93f2d6a40960e8802e6f2",
       "status": "reviewed",
-      "translation": "在平直的平行行上，清爽克制的标签排版能让读者一眼横向对比多条菌株的基因功能。`coord_collinear()` 与 `coord_chord()` 共享完全同一套标签图层与物理毫米排版策略——**`geom_seq_label()`**、**`geom_gene_label()`** / **`geom_feature_label()`**、**`label_fixed()`** 与 **`label_repel()`**——并提供了直观的水平锚点控制（`\"start\"`、`\"center\"`、`\"end\"`）。\n"
+      "translation": "在平直的平行行上，清爽克制的标签排版能让读者一眼横向对比多条菌株的基因功能。`coord_collinear()` 与 `coord_chord()` 共享完全同一套标签图层与物理毫米排版策略——**`geom_seq_label()`**、**`geom_gene_label()`** / **`geom_feature_label()`**、**`label_layout_fixed()`** 与 **`label_layout_repel()`**——并提供了直观的水平锚点控制（`\"start\"`、`\"center\"`、`\"end\"`）。\n"
     },
     "1": {
       "source_sha256": "211d1a8ace5e44da882c9899a4e220efd6110e46f57fda7c5246ba33a029ab7d",
@@ -27,9 +27,9 @@
       "translation": "- **`anchor = \"start\"`** 配 `hjust = 1.1, offset_along = -2`：长短不一的序列编号沿左缘利落右对齐，完美避开刻度 `1`。\n"
     },
     "6": {
-      "source_sha256": "fc9f4d1ec3ac18c49960e33869924f8b7d24a4f49e9bc8ab2c34a9fc52531748",
+      "source_sha256": "a8a8e4b8b321580afbe10b30e0a936b4afc565a923d47a13e85adae861e86f40",
       "status": "reviewed",
-      "translation": "- **`anchor = \"center\"`** 配 `label_fixed(side = \"positive\", offset = 4)`：序列名居中落在每条骨架正上方，适合注释稀疏的简洁面板。\n"
+      "translation": "- **`anchor = \"center\"`** 配 `label_layout_fixed(side = \"positive\", offset = 4)`：序列名居中落在每条骨架正上方，适合注释稀疏的简洁面板。\n"
     },
     "7": {
       "source_sha256": "c9467793b02d0600197f12fff8fafe35c899713b12cacf87dc5d23d71a4e9190",
@@ -52,14 +52,14 @@
       "translation": "仔细核对两行：所有 `\"hypothetical\"` 基因箭头都完好保留在各自链向轨道上，而外围标签只清晰标出 `recA`、`parA` 与 `dnaN`，并通过 `feature_id` 一一精准对应本体箭头。\n"
     },
     "12": {
-      "source_sha256": "42d4002f1f9292cd36cdc5f4f09664df6325283c5e8d4db9aa05c564a906f2d5",
+      "source_sha256": "a85f980881379dc7d56b677b776b1854bdbe21f3f1bf81a754ee14a597a0bddb",
       "status": "reviewed",
-      "translation": "## 用 `label_repel(leader = \"elbow\")` 消除固定偏移撞字 {#repel-elbow}\n"
+      "translation": "## 用 `label_layout_repel(leader = \"elbow\")` 消除固定偏移撞字 {#repel-elbow}\n"
     },
     "13": {
-      "source_sha256": "1ee411da1bb25eba7a303683077228498112a5d4fca5bd2c0bffedf03ccb06c3",
+      "source_sha256": "8fa8ea2db43b2e91f3b4a38d31e6c5549a9c1b002f3e5728ad0a715472e2e446",
       "status": "reviewed",
-      "translation": "当五个邻近基因紧挨着挤在一段短操纵子（`10–58 bp`）上时，`label_fixed()` 必然会让名字互相重叠。切换为 **`label_repel()`** 即可启用物理毫米避让求解器，用利落的直角肘形引线梳理标签：\n"
+      "translation": "当五个邻近基因紧挨着挤在一段短操纵子（`10–58 bp`）上时，`label_layout_fixed()` 必然会让名字互相重叠。切换为 **`label_layout_repel()`** 即可启用物理毫米避让求解器，用利落的直角肘形引线梳理标签：\n"
     },
     "14": {
       "source_sha256": "0adc525a70f044b916c5f8e4b8b6fcf81c94ac5404f0cb2dddfc1066c17f366d",
@@ -92,19 +92,19 @@
       "translation": "当外围标签的引线跨越彩色骨架或刻度轨时，实线容易暂时融进骨架笔画。开启 **`segment_linetype = \"auto\"`** 后，引线跨越自身骨架时会自动切换为虚线，离开后恢复实线。\n"
     },
     "21": {
-      "source_sha256": "b9ae7433fc5c89084e45a70d3c6092a42ad0d2b08636d9be60bb04caf466002e",
+      "source_sha256": "f87055f6e33f726751a7050a16a94d68c0c66c76e8b9eaeea89adf18c808da2f",
       "status": "reviewed",
-      "translation": "下面将 `label_repel(leader = \"elbow\")`、折行与 `segment_linetype = \"auto\"` 联合应用于 `MT108731.1` 与 `MT118296.1` 的真实编码序列：\n"
+      "translation": "下面将 `label_layout_repel(leader = \"elbow\")`、折行与 `segment_linetype = \"auto\"` 联合应用于 `MT108731.1` 与 `MT118296.1` 的真实编码序列：\n"
     },
     "23": {
-      "source_sha256": "959d68d85c915417ee7c00542b205657cc0ee1edfd5dd25ff9bf7b8725f815e1",
+      "source_sha256": "a58bbb964b90f7a26cd53107137e475795608a6d99c21c8d763ca7cacd24fc83",
       "status": "reviewed",
-      "translation": "## `label_fixed()` 与 `label_repel()` 核心参数速查 {#label-reference}\n"
+      "translation": "## `label_layout_fixed()` 与 `label_layout_repel()` 核心参数速查 {#label-reference}\n"
     },
     "24": {
-      "source_sha256": "5f43333bbf5a8617f0c3d5b1b625a8530776b52b12e9f4bf2eb631cc23d89bbd",
+      "source_sha256": "e3cee38b735fae979cfec581c2410cf4531d3f9ac2606a4efe6d1bb31b80cd19",
       "status": "reviewed",
-      "translation": "| 参数 | `label_fixed()` | `label_repel()` | 实际含义 |\n"
+      "translation": "| 参数 | `label_layout_fixed()` | `label_layout_repel()` | 实际含义 |\n"
     },
     "25": {
       "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
@@ -172,14 +172,14 @@
       "translation": "- **找不到目标图层 `layer`：** 确认父 `geom_gene()` 图层确实设置了匹配的 `id = \"genes\"`。重名或拼错的 `id` 会立刻报错，绝不会静默猜测挂接对象。\n"
     },
     "38": {
-      "source_sha256": "0b737db21b36c64807bbdb7c24db26fc11e2e399f269a198e8695a3765532f79",
+      "source_sha256": "1c24eb51021cc3c950b8d398cbfeb6f1d2a7e52593ebc2d923a1b75805fee510",
       "status": "reviewed",
-      "translation": "- **预览窗看着舒展、导出期刊 PDF 却撞字：** `label_repel()` 按当前图形设备的物理毫米测量文字框。将 `240 × 150 mm` 的宽大预览缩到 `160 × 100 mm` PDF 后，可用空间会大幅收紧。定稿前请务必用 `view_ggchord(width = 160, height = 100, units = \"mm\")` 检查，并以完全相同的尺寸调用 `ggsave()`。\n"
+      "translation": "- **预览窗看着舒展、导出期刊 PDF 却撞字：** `label_layout_repel()` 按当前图形设备的物理毫米测量文字框。将 `240 × 150 mm` 的宽大预览缩到 `160 × 100 mm` PDF 后，可用空间会大幅收紧。定稿前请务必用 `view_ggchord(width = 160, height = 100, units = \"mm\")` 检查，并以完全相同的尺寸调用 `ggsave()`。\n"
     },
     "39": {
-      "source_sha256": "f06ac37e09560fad34ecc0a0f6ad6bc58a5054c328af2dd08bca5445292576f2",
+      "source_sha256": "312ebf8a535efbaea31617da2f39e86abccb9da9953c5964ae1c7fde276bf62e",
       "status": "reviewed",
-      "translation": "- **超长单行蛋白名把整幅图一侧拉宽：** 在 `label_repel()` 中启用 `fit = \"wrap\"`、`wrap = 14`–`18` 与 `max_lines = 2`，或将紧邻的成对基因拆分至骨架上下异侧（`side = \"positive\"` 与 `side = \"negative\"`）。\n"
+      "translation": "- **超长单行蛋白名把整幅图一侧拉宽：** 在 `label_layout_repel()` 中启用 `fit = \"wrap\"`、`wrap = 14`–`18` 与 `max_lines = 2`，或将紧邻的成对基因拆分至骨架上下异侧（`side = \"positive\"` 与 `side = \"negative\"`）。\n"
     },
     "40": {
       "source_sha256": "fd7f97c9bf3fe81aee4fafcf065a8643c89080a0c39449d9cbcd656586b19252",
@@ -237,9 +237,9 @@
       "translation": "## 对比 `arrangement` 模式与长文本折行策略 {#label-fit-modes}\n"
     },
     "51": {
-      "source_sha256": "2d4d6d31b43d00201b5cd32e596ba9ca9d5d17a4727d9e78679e18d84d72761b",
+      "source_sha256": "43d703feebb4b244fae43bc0febd007260dc06345cd09749edb1dd949f11feef",
       "status": "reviewed",
-      "translation": "在线性共线性图中，`label_repel()` 的 **`arrangement = \"local\"`** 是最贴合直觉的默认选项：它让每个标注框紧贴各自母箭头正上方或正下方，读者视线沿着垂直方向即可瞬间把功能名与对应 CDS 配对，而不会让标签漂移到行尾远端。面对 `\"major capsid protein\"`、`\"tail assembly protein\"` 这类较长英文产物描述，搭配 **`fit = \"wrap\"`**（`wrap = 14`–`18` 与 `max_lines = 2`）即可折成规整紧凑的小文本框。\n"
+      "translation": "在线性共线性图中，`label_layout_repel()` 的 **`arrangement = \"local\"`** 是最贴合直觉的默认选项：它让每个标注框紧贴各自母箭头正上方或正下方，读者视线沿着垂直方向即可瞬间把功能名与对应 CDS 配对，而不会让标签漂移到行尾远端。面对 `\"major capsid protein\"`、`\"tail assembly protein\"` 这类较长英文产物描述，搭配 **`fit = \"wrap\"`**（`wrap = 14`–`18` 与 `max_lines = 2`）即可折成规整紧凑的小文本框。\n"
     },
     "52": {
       "source_sha256": "066e89cb22ae80cdb17acc2761c389eb8679fbce90cd04c15383baada2c7355b",

@@ -34,7 +34,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     data = depth, track = "depth", fill = "#709AA6"
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 6)) +
+                 label_layout = label_layout_fixed(offset_along = 6)) +
   scale_for(scale_fill_identity_pct(name = "Identity (%)"), layers = "hits") +
   scale_for(scale_fill_strand(name = "Strand"), layers = "genes") +
   scale_for(scale_y_continuous("Depth", limits = c(0, 10)), tracks = "depth") +

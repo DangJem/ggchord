@@ -23,13 +23,13 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_gene_label(
     aes(feature_id = feature_id, instance_id = instance_id, label = name),
     data = left_labels, layer = "genes", size = 3.0, hjust = 1, leader = "elbow",
-    label_layout = label_repel(arrangement = "local", orientation = "horizontal",
+    label_layout = label_layout_repel(arrangement = "local", orientation = "horizontal",
                                side = "negative", offset = 7, padding = 1.5)
   ) +
   geom_gene_label(
     aes(feature_id = feature_id, instance_id = instance_id, label = name),
     data = right_labels, layer = "genes", size = 3.0, hjust = 0, leader = "elbow",
-    label_layout = label_repel(arrangement = "local", orientation = "horizontal",
+    label_layout = label_layout_repel(arrangement = "local", orientation = "horizontal",
                                side = "positive", offset = 7, padding = 1.5)
   ) +
   geom_seq_label(aes(label = seq_id)) +

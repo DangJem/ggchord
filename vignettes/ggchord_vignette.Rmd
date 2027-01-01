@@ -49,7 +49,7 @@ comparison <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
   geom_seq(linewidth = 0.6) +
   geom_seq_label(
     aes(label = seq_id),
-    label_layout = label_fixed(orientation = "tangent", offset = 5)
+    label_layout = label_layout_fixed(orientation = "tangent", offset = 5)
   ) +
   scale_seq_continuous(guide = "none")
 

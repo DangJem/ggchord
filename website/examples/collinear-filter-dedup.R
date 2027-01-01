@@ -19,7 +19,7 @@ make_panel <- function(df, ttl) {
     ) +
     geom_seq_arrow(aes(colour = seq_id), linewidth = 1.1) +
     geom_seq_label(aes(label = seq_id), anchor = "start",
-                   label_layout = label_fixed(side = "positive", offset = 5)) +
+                   label_layout = label_layout_fixed(side = "positive", offset = 5)) +
     scale_colour_sequence(guide = "none") +
     scale_fill_identity_pct(name = "Identity (%)") +
     scale_seq_continuous(guide = "none") +

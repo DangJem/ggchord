@@ -17,7 +17,7 @@ home_chord <- home_relationship("chord",
   )
 home_collinear <- home_relationship("collinear",
   geom_seq_label(aes(label = seq_id), anchor = "start", size = 3.45, hjust = 1,
-    label_layout = label_fixed(orientation = "horizontal", offset_along = -1.2, offset = 0))) +
+    label_layout = label_layout_fixed(orientation = "horizontal", offset_along = -1.2, offset = 0))) +
   layout_sequences(gap = 16) +
   coord_collinear(align = "center", xlim = c(-2.18, 1.50), fit = "labels", clip = "off")
 home_radial <- home_relationship("radial", flagship_cases$radial$spoke_labels(size = 3.55)) +

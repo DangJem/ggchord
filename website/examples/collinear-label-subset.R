@@ -21,7 +21,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_gene_label(
     aes(feature_id = feature_id, label = name),
     data = key_labels, layer = "genes", size = 3.2,
-    label_layout = label_fixed(side = "positive", offset = 4)
+    label_layout = label_layout_fixed(side = "positive", offset = 4)
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1.2) +
   scale_fill_strand() +

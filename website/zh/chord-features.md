@@ -86,6 +86,6 @@
 1. **先筛选再作图：** 通过 `dplyr::filter()` 保留较长的编码区（`>= 1200 bp`）与较强的 BLAST 比对（`identity_pct >= 85`），让总览聚焦于保守宏结构。
 2. **严控图层绘制顺序：** 依次叠加 `geom_link_ribbon()` → `geom_seq_arrow()` → `geom_gene()`（配合 `position_lanes_strand()`），保证骨架箭头与基因始终清晰压在连带之上。
 3. **用图层 `id` 与 `scale_for()` 隔离两套填色：** 分别命名 `id = "hits"` 与 `id = "genes"`，即可让连续一致性填色（`scale_fill_identity_pct()`）和离散链向填色（`scale_fill_strand()`）各自独立生成图例、互不干扰。
-4. **切线标签与自动取景：** `label_fixed(orientation = "tangent", offset = 5)` 让序列名称沿圆弧切线优雅贴合，再配合 `coord_chord(fit = "labels")` 杜绝边缘裁切。
+4. **切线标签与自动取景：** `label_layout_fixed(orientation = "tangent", offset = 5)` 让序列名称沿圆弧切线优雅贴合，再配合 `coord_chord(fit = "labels")` 杜绝边缘裁切。
 
 这套组合机制完全无需改动，就能平滑扩展到更多基因组与高密度避让标签场景。

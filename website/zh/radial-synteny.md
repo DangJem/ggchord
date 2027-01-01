@@ -27,7 +27,7 @@
 - **投影前先定序列排布：** `layout_sequences(order = keep, orientation = c("MT108731.1" = 1, "MT118296.1" = 1, "OQ646790.1" = -1))` 锁定顺时针排列次序，并将 `OQ646790.1` 翻转朝内，同时保持所有源坐标原封不动。使用按 `seq_id` 命名的向量可以保证即使今后重排星图顺序，翻转依然牢牢绑定在 `OQ646790.1` 身上。
 - **连带自动绕避辐条上的注释特征：** `geom_link_ribbon(..., avoid = "smooth")` 会自动检测宽阔的黄色高一致性连带在 `MT118296.1` 沿线遇到的编码基因，并沿着红色 CDS 箭头平滑雕琢出一道白色避让凹槽，使同源带与注释基因彼此清晰分离、互不遮盖。
 - **借助 `scale_for()` 隔离两套填充标度：** 分别为连带层赋予 `id = "hits"`、为基因层赋予 `id = "genes"`，两套 `fill` 标度就能和平共存而互不覆盖：`scale_fill_identity_pct()` 按核苷酸一致性连续着色连带，`scale_fill_strand()` 则按 `+`/`-` 链方向为 CDS 箭头赋予离散配色。
-- **外延尖端标签与自动画布留白：** `geom_seq_label(anchor = "end", label_layout = label_fixed(side = "positive", offset = 8, offset_along = 6))` 把登录号推至箭头尖端之外，再配合 `coord_spokes(start_angle = 30, inner_radius = 0.25, fit = "labels", clip = "off")` 微旋星图并自动撑开画布边距，确保较长的登录号在导出时绝不会被边缘裁切。
+- **外延尖端标签与自动画布留白：** `geom_seq_label(anchor = "end", label_layout = label_layout_fixed(side = "positive", offset = 8, offset_along = 6))` 把登录号推至箭头尖端之外，再配合 `coord_spokes(start_angle = 30, inner_radius = 0.25, fit = "labels", clip = "off")` 微旋星图并自动撑开画布边距，确保较长的登录号在导出时绝不会被边缘裁切。
 
 ## 参数归属对照：`coord_spokes()` 与 `layout_sequences()` {#ownership}
 

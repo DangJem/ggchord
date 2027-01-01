@@ -32,7 +32,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_seq_label(
     aes(seq_id = seq_id, instance_id = instance_id, label = instance_id),
     data = wins, anchor = "start", inherit.aes = FALSE,
-    label_layout = label_fixed(side = "positive", offset = 5)
+    label_layout = label_layout_fixed(side = "positive", offset = 5)
   ) +
   scale_colour_sequence(guide = "none") +
   coord_collinear(fit = "labels", clip = "off")

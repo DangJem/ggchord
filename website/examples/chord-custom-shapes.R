@@ -26,6 +26,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   ) +
   geom_feature_label(
     aes(label = label), layer = "feats",
-    label_layout = label_fixed(orientation = "tangent", offset = 3.5)
+    label_layout = label_layout_fixed(orientation = "tangent", offset = 3.5)
   ) +
   coord_chord(fit = "labels")

@@ -23,7 +23,7 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     aes(feature_id = feature_id, label = anno),
     data = genes, layer = "genes", size = 2.8,
     leader = "elbow", segment_linetype = "auto",
-    label_layout = label_repel(
+    label_layout = label_layout_repel(
       arrangement = "local", orientation = "horizontal",
       side = "positive", offset = 14, padding = 2,
       fit = "wrap", wrap = 18, max_lines = 2

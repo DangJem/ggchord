@@ -28,7 +28,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     data = cls_df, track = "class", bounds = "clip"
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 6)) +
+                 label_layout = label_layout_fixed(offset_along = 6)) +
   scale_for(scale_y_continuous("GC%", limits = c(35, 70), breaks = c(40, 60)), tracks = "gc") +
   scale_for(scale_fill_manual(name = "GC > 50%", values = c("TRUE" = "#B54F39", "FALSE" = "#4E8BA6")), tracks = "gc") +
   scale_for(scale_y_continuous(limits = c(0, 1), guide = "none"), tracks = "class") +

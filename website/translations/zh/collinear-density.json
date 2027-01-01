@@ -1,5 +1,5 @@
 {
-  "source_sha256": "4b537365be758ede0a9701e454be706710ff8387e73a281498ebcc6c773ecc83",
+  "source_sha256": "f43efc3d2dcd6fdbcf2fbf044b39d72848da65e0fbd9fc354694bfd4300a6162",
   "blocks": {
     "0": {
       "source_sha256": "57e8ab3393010b3d221b9bdfc90f054acfafdb4d3bb49f883057d5480d159127",
@@ -67,9 +67,9 @@
       "translation": "## 用 `seq_groups()` 按支系同行排布并加右侧括号标签 {#groups}\n"
     },
     "16": {
-      "source_sha256": "956bf0ebba590b890742a60b11a216263a7ebdddb017030a4bae7141f4690082",
+      "source_sha256": "8337722cc2508e44d12a4e9532d05a88ff4829c2c0bbb68ec3ed4a218324b1e2",
       "status": "reviewed",
-      "translation": "在 `coord_collinear()` 中，**`seq_groups(by = \"clade\", order = c(\"Clade A\", \"Clade B\"))`** 会把属于同一支系的序列**并排放在同一水平行上**（以 `gap` 分隔），同时用 **`group_gap`** 拉开不同支系行之间的垂直距离。搭配 **`geom_seq_group_label(bracket = TRUE, side = \"right\")`**（留意内部的 `label_layout = label_fixed(side = \"positive\", offset = 8)` 使用规范法向方向！）即可完成清晰分组：\n"
+      "translation": "在 `coord_collinear()` 中，**`seq_groups(by = \"clade\", order = c(\"Clade A\", \"Clade B\"))`** 会把属于同一支系的序列**并排放在同一水平行上**（以 `gap` 分隔），同时用 **`group_gap`** 拉开不同支系行之间的垂直距离。搭配 **`geom_seq_group_label(bracket = TRUE, side = \"right\")`**（留意内部的 `label_layout = label_layout_fixed(side = \"positive\", offset = 8)` 使用规范法向方向！）即可完成清晰分组：\n"
     },
     "18": {
       "source_sha256": "82f97036cfc986d6fed9864f9ecd4c1a0af21c952a96cf76b912239a346067d1",
@@ -112,9 +112,9 @@
       "translation": "3. **协同精调 `stat_link_bundle()` 与 `stat_link_density()`：** 在 `30–100 kb` 噬菌体基因组上，从 `bins = 10`–`16` 与 `min_bundle = 2` 起步最容易得到清晰不粘连的汇总走廊。搭配 `stat_link_density(bins = 24, normalization = \"pair_max\")` 后，远缘弱相似序列对的背景热点也能与近缘强同源对一同清晰呈现，不被峰值淹没。\n"
     },
     "26": {
-      "source_sha256": "5e0489b3725ada1aea12402af7db0a3a15d64bc4b3a11197dcc548f2b2b3af27",
+      "source_sha256": "d938293cec2dd6b04d21ed5a558e7511609a98bbb515a4e52823c49cecd861ff",
       "status": "reviewed",
-      "translation": "4. **分清 `seq_groups()` 在 `coord_collinear()` 与 `coord_chord()` 中的几何差异：** 这是极易忽略的实用细节！在 `coord_chord()` 中，各组共用同一圆环、仅靠更大的角度 `group_gap` 分隔；而在 `coord_collinear()` 中，同组序列**并排排布在同一条水平行上**（以 `gap` 分隔），不同组则沿垂直方向堆叠（以 `group_gap` 分隔），并由 `geom_seq_group_label(bracket = TRUE, side = \"right\")` 在右侧统一标注。留意在 `geom_seq_group_label()` 内部的 `label_layout = label_fixed(side = \"positive\", offset = 8)` 必须使用规范法向值。\n"
+      "translation": "4. **分清 `seq_groups()` 在 `coord_collinear()` 与 `coord_chord()` 中的几何差异：** 这是极易忽略的实用细节！在 `coord_chord()` 中，各组共用同一圆环、仅靠更大的角度 `group_gap` 分隔；而在 `coord_collinear()` 中，同组序列**并排排布在同一条水平行上**（以 `gap` 分隔），不同组则沿垂直方向堆叠（以 `group_gap` 分隔），并由 `geom_seq_group_label(bracket = TRUE, side = \"right\")` 在右侧统一标注。留意在 `geom_seq_group_label()` 内部的 `label_layout = label_layout_fixed(side = \"positive\", offset = 8)` 必须使用规范法向值。\n"
     },
     "27": {
       "source_sha256": "a74e5c1ec9f77e56e0d0075dceeac6d5a860f8c72eb737e9e52cebbe898eeb88",

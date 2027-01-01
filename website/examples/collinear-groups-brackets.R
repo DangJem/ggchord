@@ -28,8 +28,8 @@ ggchord(seqs, aes(seq_id = seq_id, length = length, clade = clade)) +
   geom_seq(aes(fill = clade), shape = "band", thickness = 2.6, colour = "grey25") +
   geom_seq_label(aes(label = seq_id), anchor = "center", colour = "white",
                  fontface = "bold", size = 3.2,
-                 label_layout = label_fixed(side = "negative", offset = 0)) +
+                 label_layout = label_layout_fixed(side = "negative", offset = 0)) +
   geom_seq_group_label(bracket = TRUE, side = "right",
-                       label_layout = label_fixed(side = "positive", offset = 8)) +
+                       label_layout = label_layout_fixed(side = "positive", offset = 8)) +
   scale_fill_manual(name = "Clade", values = c("Clade A" = "#2A837C", "Clade B" = "#C97C4B")) +
   coord_collinear(fit = "labels", clip = "off")

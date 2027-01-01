@@ -1,5 +1,5 @@
 {
-  "source_sha256": "95d63fab84d7e54d2772ab918e0644c425434fe6464082290cdb19cec4f1f1d5",
+  "source_sha256": "48b36081f0ce19dad0be816f3ea4928b385c172d409ba3fddbed1267ad2c299d",
   "blocks": {
     "0": {
       "source_sha256": "440eef933b49c33926a101a2134587bae778d9155ea4ba30ad31296e00e395c8",
@@ -177,9 +177,9 @@
       "translation": "- **已设 `radius = 0.75` 外圈折线标注仍被切边：** 在 `coord_circular()` 中补上 `fit = \"labels\", clip = \"off\"`，并将导出宽度略微放宽（如 `width = 9, height = 8`）。\n"
     },
     "37": {
-      "source_sha256": "ee678f71a09817c1a437d0a3f4135046488ced824b5d8aff744a02eb85151c22",
+      "source_sha256": "fcec8e5e836cd61e8f511c9b46b8a4dc53d4a5d965676b9653a3d4979d91e1f1",
       "status": "reviewed",
-      "translation": "- **加上一条长标签后圆环突然缩得很小：** 检查是否有过长的单行注释迫使 `fit = \"labels\"` 猛扩横向留白；先用 `strwrap()` 或在 `label_repel()` 中设 `fit = \"wrap\"` 折行即可恢复饱满比例。\n"
+      "translation": "- **加上一条长标签后圆环突然缩得很小：** 检查是否有过长的单行注释迫使 `fit = \"labels\"` 猛扩横向留白；先用 `strwrap()` 或在 `label_layout_repel()` 中设 `fit = \"wrap\"` 折行即可恢复饱满比例。\n"
     },
     "38": {
       "source_sha256": "b63efe94253d64c1a44253a3e792c219421f3b5e5406c0074844cc11db15ead6",
@@ -212,9 +212,9 @@
       "translation": "## 理解 `radius` 与外圈折行宽度的互相牵制 {#radius-wrap}\n"
     },
     "44": {
-      "source_sha256": "b55f434e7d7c0a45e58d67fb8e690094dee0a7203951fa9854721f004330e11a",
+      "source_sha256": "dba086ee8d8881ba0a78cbe46acd891316f32f15650d5c32d7c037b83c9cf748",
       "status": "reviewed",
-      "translation": "记住 `coord_circular(radius = ...)` 与 `label_repel(fit = \"wrap\")` 之间的动态平衡：**过长的单行标签会迫使 `fit = \"labels\"` 预留更宽的左右页边**，反过来把圆环主体压缩变小。适度对冗长元件名折行（`wrap = 20–24`、`max_lines = 2–3`），就能在标注 `20+` 个元件的复杂哺乳动物表达载体上依然维持饱满大气的圆环（`radius = 0.80–0.86`）！\n"
+      "translation": "记住 `coord_circular(radius = ...)` 与 `label_layout_repel(fit = \"wrap\")` 之间的动态平衡：**过长的单行标签会迫使 `fit = \"labels\"` 预留更宽的左右页边**，反过来把圆环主体压缩变小。适度对冗长元件名折行（`wrap = 20–24`、`max_lines = 2–3`），就能在标注 `20+` 个元件的复杂哺乳动物表达载体上依然维持饱满大气的圆环（`radius = 0.80–0.86`）！\n"
     },
     "45": {
       "source_sha256": "35d73aaf7e0c89c178555c04658ec3e3d0c53f73f3e29e2aa066520d7f90d4d7",

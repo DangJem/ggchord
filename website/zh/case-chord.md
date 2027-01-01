@@ -32,7 +32,7 @@
 
 {{step:case-chord:anchors}}
 
-所有基因标签层均通过 `layer = "genes"` 绑定到基因实体，启用 `leader = "elbow"` 与 `segment_linetype = "auto"`（引线跨越自身骨架时自动转为虚线），配合 `label_repel(arrangement = "local", orientation = "horizontal", offset = 18, padding = 2.5)` 实现整洁避让；序列编号则沿骨架内侧切线排布（`side = "negative", offset = 17`），将整个外围空间完整让给 CDS 注释。
+所有基因标签层均通过 `layer = "genes"` 绑定到基因实体，启用 `leader = "elbow"` 与 `segment_linetype = "auto"`（引线跨越自身骨架时自动转为虚线），配合 `label_layout_repel(arrangement = "local", orientation = "horizontal", offset = 18, padding = 2.5)` 实现整洁避让；序列编号则沿骨架内侧切线排布（`side = "negative", offset = 17`），将整个外围空间完整让给 CDS 注释。
 
 ## 设计拆解：每项关键参数解决了什么问题 {#design-table}
 
@@ -46,7 +46,7 @@
 | 隔离双套 `fill` 标度 | `scale_fill_identity_pct()` + `scale_for(..., layers = "genes")` | 在同一张画布上共存连续一致性（%）与离散基因链向（`+` / `-`），零标度冲突 |
 | 左右拆分的水平肘形引线 | `text_side = "left"` / `"right"` + `leader = "elbow"` | 防止序列起始端紧邻的两条 CDS 名称在同一狭窄扇区里相互挤压 |
 | 感知骨架的自动线型 | `segment_linetype = "auto"` | 引线跨越自身彩色骨架时自动切换为虚线，不吞没骨架与刻度 |
-| 内侧切线序列名 | `label_fixed(side = "negative", orientation = "tangent", offset = 17)` | 让四条序列编号清晰可见，同时将整个外围空间完整留给 CDS 产物注释 |
+| 内侧切线序列名 | `label_layout_fixed(side = "negative", orientation = "tangent", offset = 17)` | 让四条序列编号清晰可见，同时将整个外围空间完整留给 CDS 产物注释 |
 
 ## 将本旗舰案例迁移到你的自有基因组 {#adapt}
 

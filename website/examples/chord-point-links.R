@@ -17,6 +17,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     arrow = arrow(length = unit(2.2, "mm"), type = "closed")
   ) +
   geom_seq_arrow(linewidth = 1.1) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 7)) +
   scale_colour_manual(name = "Link type", values = c(ortholog = "#2A837C", motif = "#C84B3B")) +
   coord_chord(fit = "labels")

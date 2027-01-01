@@ -25,6 +25,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   ) +
   geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
   geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1.15,
-                 label_layout = label_fixed(side = "positive", offset = 0, offset_along = -3)) +
+                 label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = -3)) +
   scale_colour_sequence(guide = "none") +
   coord_collinear(fit = "labels", clip = "off")

@@ -32,7 +32,7 @@ Inside the drawing chain, **three visual rules stay completely decoupled**: ribb
 | --- | --- | --- |
 | Diagonal corners | `coord_spokes(start_angle = -45, inner_radius = 0.27, fit = "labels", clip = "off")` | Tucks four long names neatly into square corners instead of 3/9 o'clock edges |
 | Adjacent vs. opposite | `route_class` mapped to `linetype` (`solid` / `dashed`) | Visually distinguishes neighbouring wedges from hub-crossing links |
-| Scoped gene labels | Per-CDS `label_fixed()` offsets tuned for `12 × 10.5 in` | For routine drafts, replace the manual table with one `geom_gene_label(..., label_layout = label_repel())` call |
+| Scoped gene labels | Per-CDS `label_layout_fixed()` offsets tuned for `12 × 10.5 in` | For routine drafts, replace the manual table with one `geom_gene_label(..., label_layout = label_layout_repel())` call |
 | Shared legend bar | `guide_coloursteps(direction = "horizontal", even.steps = FALSE, show.limits = TRUE)` | Gives crisp non-uniform `50/80/90/95/100` identity breaks along the bottom margin |
 
 ## Complete runnable code {#map}

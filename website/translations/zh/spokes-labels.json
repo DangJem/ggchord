@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6715262bbbe14889dfc1b2a8d58f97cd3d6cbdb13b2fc0067f9965acc84a56f2",
+  "source_sha256": "1bb2cca14292ae6caae6008c9c52f1406046dc83e1bd146eb5a5be04b4c9bc8a",
   "blocks": {
     "0": {
       "source_sha256": "7532b9cae4751e45ce05a004e6d24b8001e88c926c58d5efdcf8152bf444b339",
@@ -67,14 +67,14 @@
       "translation": "2. **折线引线把归属关系交代得一清二楚：** `leader = \"elbow\"` 从每个水平基因名（**`recA`**、**`dnaN`**、**`parA`**）画出利落的直角折线，精准连回对应箭头的中点，哪怕在紧凑操纵子里也不会指错对象。\n"
     },
     "15": {
-      "source_sha256": "cb75bbf5c9317a0f37605a40c1b70b05ac3a4669b9ec33a3fc84fab554b026e8",
+      "source_sha256": "d28e09bf0664f977cbc70a08e637999d35f9167438a7e3cd18df0e5478154a4c",
       "status": "reviewed",
-      "translation": "3. **保持水平排字消除歪头疲劳：** 在 `label_repel(arrangement = \"local\", orientation = \"horizontal\", side = \"positive\", offset = 8, padding = 1.8)` 中，锁定 `orientation = \"horizontal\"` 让读者绕着整圈 `360°` 都能自然从左向右阅读，而 `arrangement = \"local\"` 则约束每个名字只在自己所属辐条附近微调避让，绝不会乱飘到对面扇区去。\n"
+      "translation": "3. **保持水平排字消除歪头疲劳：** 在 `label_layout_repel(arrangement = \"local\", orientation = \"horizontal\", side = \"positive\", offset = 8, padding = 1.8)` 中，锁定 `orientation = \"horizontal\"` 让读者绕着整圈 `360°` 都能自然从左向右阅读，而 `arrangement = \"local\"` 则约束每个名字只在自己所属辐条附近微调避让，绝不会乱飘到对面扇区去。\n"
     },
     "16": {
-      "source_sha256": "5fdbc8b41f24fb4d5a4930ae58cf4d9695ad381493af23905617bc6fe7b4be66",
+      "source_sha256": "4e71199bb1cf6ef2cdf67c2157f30dee119ded270019ddbcdbb4b0b6cfb8ccf4",
       "status": "reviewed",
-      "translation": "## 自动避让 `label_repel()` 与手工精排 `label_fixed()` 的取舍 {#repel-vs-fixed}\n"
+      "translation": "## 自动避让 `label_layout_repel()` 与手工精排 `label_layout_fixed()` 的取舍 {#repel-vs-fixed}\n"
     },
     "17": {
       "source_sha256": "3e942b200305a68abc88db4f5e2e3f5a129369ae391d20109130fc5c3734bd97",
@@ -92,19 +92,19 @@
       "translation": "| --- | --- | --- | --- |\n"
     },
     "20": {
-      "source_sha256": "391bbfc35461c167296e7be9a996f8c2e7b9b6c095ceb51a7db3c69a20188b2a",
+      "source_sha256": "6ff08408eba0ebacaaa14ad11ea9cd47b11dba8236b94f7ae7dd8b4793480851",
       "status": "reviewed",
-      "translation": "| `label_repel(arrangement = \"local\", ...)` | 日常分析与 `5–30` 个精选基因 | 无需手工算坐标，自动响应画布尺寸变化 | 约 `120°` 扇区极拥挤时重导不同尺寸可能出现微移 |\n"
+      "translation": "| `label_layout_repel(arrangement = \"local\", ...)` | 日常分析与 `5–30` 个精选基因 | 无需手工算坐标，自动响应画布尺寸变化 | 约 `120°` 扇区极拥挤时重导不同尺寸可能出现微移 |\n"
     },
     "21": {
-      "source_sha256": "4c548879f39de77ac52e685c5bbd0f4850c9fdcc6cd4db924f73edb31552db49",
+      "source_sha256": "0e6ab572f651a87ebb8a1e99e9f8c1bcb6bd2740536fbff468f08e22f7714bf8",
       "status": "reviewed",
-      "translation": "| `label_fixed(orientation = ..., offset = ..., offset_along = ...)` | 正式发表旗舰图（如 `case-radial`） | 毫米级精准可复现，稳稳落入连带间空隙 | 改动 `start_angle`、`order` 或尺寸后须复核偏移 |\n"
+      "translation": "| `label_layout_fixed(orientation = ..., offset = ..., offset_along = ...)` | 正式发表旗舰图（如 `case-radial`） | 毫米级精准可复现，稳稳落入连带间空隙 | 改动 `start_angle`、`order` 或尺寸后须复核偏移 |\n"
     },
     "22": {
-      "source_sha256": "cdc399b8ef669e6fd8bfac88aa1e41c30fb2a68c3c85a18522f2d58379d57e87",
+      "source_sha256": "2fb19711098ff2830c9f5095389f35d32a1c080062e41e8fcc492fa70b9d538e",
       "status": "reviewed",
-      "translation": "复制 `label_fixed()` 写法时还要留意一处参数词汇差异：在 `geom_seq_label()`、`geom_gene_label()` 与 `geom_seq_group_label()` 的 `label_fixed()` 中，`label_layout = label_fixed(side = ...)` 期待的是 **`side = \"positive\"`** 或 **`\"negative\"`**，而外层的 `geom_seq_group_label(side = ...)` 才接受 `\"outside\"`、`\"auto\"` 等空间别名。把内部统一写为 `\"positive\"`/`\"negative\"` 能避免校验报错。\n"
+      "translation": "复制 `label_layout_fixed()` 写法时还要留意一处参数词汇差异：在 `geom_seq_label()`、`geom_gene_label()` 与 `geom_seq_group_label()` 的 `label_layout_fixed()` 中，`label_layout = label_layout_fixed(side = ...)` 期待的是 **`side = \"positive\"`** 或 **`\"negative\"`**，而外层的 `geom_seq_group_label(side = ...)` 才接受 `\"outside\"`、`\"auto\"` 等空间别名。把内部统一写为 `\"positive\"`/`\"negative\"` 能避免校验报错。\n"
     },
     "23": {
       "source_sha256": "369a4f20909f3a532122c4c42977b939940d5a4d14bdc2e34ff95fd3439f213a",
@@ -152,9 +152,9 @@
       "translation": "- **序列末端标签碰上了终点刻度值（如 `64,323`）：** 将 `offset_along` 从 `6` 适当调高至 `12–16 mm`，或把刻度移至辐条另一侧 / 改为 `\"parallel\"`。\n"
     },
     "32": {
-      "source_sha256": "57c1b53ec9298f8e28b213e3a5e8a8077bac777d6a91e32383e5d0e327fcf1ee",
+      "source_sha256": "e8e773736f320e436629ea3207439372623aafd7d362b2878916f7de47f67601",
       "status": "reviewed",
-      "translation": "- **下半圈的标签倒立或斜得难以阅读：** 将选项改为 `label_layout = label_repel(orientation = \"horizontal\")` 或 `label_fixed(orientation = \"horizontal\")`，保持全部文字正立易读；仅在个别垂直辐条确需紧凑省宽时再局部采用切向/法向文字（可参考 `case-radial.R`）。\n"
+      "translation": "- **下半圈的标签倒立或斜得难以阅读：** 将选项改为 `label_layout = label_layout_repel(orientation = \"horizontal\")` 或 `label_layout_fixed(orientation = \"horizontal\")`，保持全部文字正立易读；仅在个别垂直辐条确需紧凑省宽时再局部采用切向/法向文字（可参考 `case-radial.R`）。\n"
     },
     "33": {
       "source_sha256": "77ee706e82ed410898c21da801f50030fc4cdc9f4e2a43242cc80d859c79165a",
@@ -177,9 +177,9 @@
       "translation": "## 按角度换算 `(right, up)` 毫米偏移的思路 {#offset-math}\n"
     },
     "37": {
-      "source_sha256": "5060bc101c7682be1f45e5a65f7b7f637ab5c137445f000a27c8af13aed4e044",
+      "source_sha256": "1198b8381c841c91ba198b52cc9968a72bed971f0a8641c8863889fa8268af63",
       "status": "reviewed",
-      "translation": "当你需要像封面图那样使用 `label_fixed()` 手工精调标签位置时，直接在草稿纸上估算屏幕“向右 `dx`、向上 `dy` 毫米”比空想旋转坐标系直观得多。若某根辐条位于极角 `a`（弧度），则将其投影到辐条局部框架只需两行标准正交分解：顺轴分量 `along = dx * cos(a) + dy * sin(a)`，法向分量 `offset = -dx * sin(a) + dy * cos(a)`。这样无论辐条指向 12 点、4 点还是斜对角，你都能把任意人类直观的 `(dx, dy)` 偏移精准翻译进 `label_fixed(offset_along = along, offset = abs(offset), side = ...)`，跨所有导出画布尺寸零漂移复现。\n"
+      "translation": "当你需要像封面图那样使用 `label_layout_fixed()` 手工精调标签位置时，直接在草稿纸上估算屏幕“向右 `dx`、向上 `dy` 毫米”比空想旋转坐标系直观得多。若某根辐条位于极角 `a`（弧度），则将其投影到辐条局部框架只需两行标准正交分解：顺轴分量 `along = dx * cos(a) + dy * sin(a)`，法向分量 `offset = -dx * sin(a) + dy * cos(a)`。这样无论辐条指向 12 点、4 点还是斜对角，你都能把任意人类直观的 `(dx, dy)` 偏移精准翻译进 `label_layout_fixed(offset_along = along, offset = abs(offset), side = ...)`，跨所有导出画布尺寸零漂移复现。\n"
     },
     "38": {
       "source_sha256": "6fff8bebe516f1b3f604495d716f4ecd32be1bcac542f8a72199d383fac03587",

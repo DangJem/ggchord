@@ -14,7 +14,7 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   ) +
   geom_seq(shape = "band", thickness = 1.8) +
   geom_seq_label(aes(label = seq_id), anchor = "start",
-                 label_layout = label_fixed(side = "positive", offset = 4)) +
+                 label_layout = label_layout_fixed(side = "positive", offset = 4)) +
   annotation_seq_scalebar(length = 200, label = "200 bp", location = "bottomright") +
   scale_seq_continuous("Position (bp)", guide = guide_seq_axis(placement = "shared")) +
   layout_sequences(gap = 16) +

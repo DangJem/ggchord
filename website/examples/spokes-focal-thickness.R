@@ -18,6 +18,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     colour = "grey25"
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 6)) +
+                 label_layout = label_layout_fixed(offset_along = 6)) +
   scale_fill_sequence(guide = "none") +
   coord_spokes(start_angle = 20, inner_radius = 0.25, fit = "labels", clip = "off")

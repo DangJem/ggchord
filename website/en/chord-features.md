@@ -86,6 +86,6 @@ Follow the four key engineering decisions that keep this real-data figure crisp:
 1. **Filter cleanly before plotting:** Using `dplyr::filter()`, retain longer CDS (`>= 1200 bp`) and strong BLAST alignments (`identity_pct >= 85`) so the overview emphasizes conserved macro-architecture.
 2. **Layer order:** Draw `geom_link_ribbon()` first, then `geom_seq_arrow()`, then `geom_gene()` with `position_lanes_strand()`, so arrows and coding intervals always sit sharply on top of ribbons.
 3. **Give each filled layer an explicit `id` and scoped scale:** Naming `id = "hits"` and `id = "genes"` lets two `scale_for()` calls keep continuous identity shading (`scale_fill_identity_pct()`) completely separate from discrete strand fill (`scale_fill_strand()`).
-4. **Orient labels tangentially and fit margins:** `label_fixed(orientation = "tangent", offset = 5)` curves each accession name neatly alongside its arc, and `coord_chord(fit = "labels")` guarantees nothing clips at the panel border.
+4. **Orient labels tangentially and fit margins:** `label_layout_fixed(orientation = "tangent", offset = 5)` curves each accession name neatly alongside its arc, and `coord_chord(fit = "labels")` guarantees nothing clips at the panel border.
 
 Every single mechanism used here scales directly up to four or more genomes, denser annotation sets, and publication-grade elbow-leader callouts covered in the next lesson.

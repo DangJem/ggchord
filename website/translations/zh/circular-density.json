@@ -1,5 +1,5 @@
 {
-  "source_sha256": "afe3fb933122b15cebf34708d89411f38707cf56a293fa6b5457985d28642a11",
+  "source_sha256": "73d0e50fd19309d28cf9726a97e1559ce8d7be0ef9483e2ce5beaa75200055fb",
   "blocks": {
     "0": {
       "source_sha256": "c68a675bdfcf5027d15f67bf45f54a352b827dbd7c8f62dcb245de70cad75618",
@@ -62,9 +62,9 @@
       "translation": "2. **`geom_feature_label(..., repeats = \"collect\")`：** 把拥挤的同名注释合并进共享括号并标注数量，避免重复标签互相叠压。\n"
     },
     "15": {
-      "source_sha256": "f4016ba64f8a9c11a07746577cd0812ba0bbff5b1cedc3154a1cddc90318daff",
+      "source_sha256": "9e43cba72761b857a701afe7730c60f04cbdd5aad555e77214f3a15201b056ca",
       "status": "reviewed",
-      "translation": "3. **`label_repel(region = \"on_feature\", fallback = c(\"inside\", \"outside\"))`：** 优先尝试把短名称直接印在特征弧条*身上*；仅当弧条过窄放不下时，才优雅回退至环内标注或环外虚线折线引线！\n"
+      "translation": "3. **`label_layout_repel(region = \"on_feature\", fallback = c(\"inside\", \"outside\"))`：** 优先尝试把短名称直接印在特征弧条*身上*；仅当弧条过窄放不下时，才优雅回退至环内标注或环外虚线折线引线！\n"
     },
     "16": {
       "source_sha256": "e9959a0614f3c7de11fcab747b54f91d67156fb3def8547f66a12850c62be37e",
@@ -97,9 +97,9 @@
       "translation": "- **精选标签指错了特征弧条：** 确认 `geom_feature()` 与 `geom_feature_label()` 均在 `aes()` 里映射 **`feature_id`** 且 `id = \"features\"` 与 `layer = \"features\"` 严格匹配。\n"
     },
     "23": {
-      "source_sha256": "cadc80159cd638f0108da139f7ce6280f5b3f402ef9b2ac3a5246b380cd2361d",
+      "source_sha256": "60b29b0ff9f6ddebb71bb3be0f4fd1a031cde891192481e11fcb2e874b361599",
       "status": "reviewed",
-      "translation": "- **顶部外圈两个短名称贴碰：** 调大 `label_repel()` 中的 `padding`，或先从标签表里剔除非核心小元件（保留其图形实体）。\n"
+      "translation": "- **顶部外圈两个短名称贴碰：** 调大 `label_layout_repel()` 中的 `padding`，或先从标签表里剔除非核心小元件（保留其图形实体）。\n"
     },
     "24": {
       "source_sha256": "ab6b9ddb58b72dceb2de3bb7ed9fe301192607c7ee90bbeec07bd5493a1c6c64",
@@ -172,9 +172,9 @@
       "translation": "不同长度与密度的质粒元件各自契合最自然的标注停靠区：\n"
     },
     "38": {
-      "source_sha256": "7a838cadb15a8755879b36b7975c1d3a1d716ca94c088d876a5fa5de55229cef",
+      "source_sha256": "97e19da704942a6e9799a49c753fc722b2ee2ca570488d377a6ef7e6150dae47",
       "status": "reviewed",
-      "translation": "| 元件类型 | 推荐 `label_repel(region = ...)` | 推荐 `fallback` 顺序 |\n"
+      "translation": "| 元件类型 | 推荐 `label_layout_repel(region = ...)` | 推荐 `fallback` 顺序 |\n"
     },
     "39": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",

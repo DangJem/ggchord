@@ -10,7 +10,7 @@ p <- ggchord(ref, aes(seq_id = seq_id, length = length)) +
         seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = hit, id = "links"
   ) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 7)) +
   coord_chord(fit = "labels")
 
 snap <- measure_ggchord_layout(p, width = 160, height = 110, units = "mm", device = "pdf")

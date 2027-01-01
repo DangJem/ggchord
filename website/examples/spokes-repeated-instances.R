@@ -30,7 +30,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_seq_label(
     aes(seq_id = seq_id, instance_id = instance_id, label = instance_id),
     data = wins, anchor = "end", inherit.aes = FALSE,
-    label_layout = label_fixed(offset_along = 10)
+    label_layout = label_layout_fixed(offset_along = 10)
   ) +
   scale_colour_sequence(guide = "none") +
   coord_spokes(inner_radius = 0.25, fit = "labels", clip = "off")

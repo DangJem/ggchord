@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b67e96c9b37374b97b9ab8ca666701b0280876602bf095c7678e192a49eae7b1",
+  "source_sha256": "70ca1c917139e091075f9537abe2ed21080fcd764c913f474cbb47f68648781f",
   "blocks": {
     "0": {
       "source_sha256": "52d3bf029d376db6e1579e3db3ccb2b255454a0d62ca7113fda83ca84575a632",
@@ -37,9 +37,9 @@
       "translation": "- **`anchor = \"end\"`（右图）：** 把名称落在 `pos = L` 箭头*下方*（`offset_along = 5 mm`）。适合上方紧挨大图标题或分面条带的情况——只需保证相邻序列 `gap` 足够宽（`>= 12 mm`），防止第 1 条底标蹭到第 2 条顶刻度！\n"
     },
     "8": {
-      "source_sha256": "3cad7a3235655d354558fcea8611cd0ea8ab96980432afe86c858152d98b41d7",
+      "source_sha256": "f77743da65773539293e1e91d016cb53f5df9a4b8e3551b1c29c98a45f179ae1",
       "status": "reviewed",
-      "translation": "留意 `R/coord-sankey.R` 内置的一处细节：在竖排 `axis = \"y\"` 桑基图上若未显式设置 `orientation = \"horizontal\"`，投影后的序列名默认顺着竖轴平行排布。凡遇到超过 `4–5` 个字符的真实登录号（如 `MT108731.1`），务必像 `sankey-intermediate` 和 `case-sankey.R` 那样显式指定 `label_layout = label_fixed(orientation = \"horizontal\", ...)` 并配左列 `hjust = 1`、右列 `hjust = 0`，阅读才最为舒展！\n"
+      "translation": "留意 `R/coord-sankey.R` 内置的一处细节：在竖排 `axis = \"y\"` 桑基图上若未显式设置 `orientation = \"horizontal\"`，投影后的序列名默认顺着竖轴平行排布。凡遇到超过 `4–5` 个字符的真实登录号（如 `MT108731.1`），务必像 `sankey-intermediate` 和 `case-sankey.R` 那样显式指定 `label_layout = label_layout_fixed(orientation = \"horizontal\", ...)` 并配左列 `hjust = 1`、右列 `hjust = 0`，阅读才最为舒展！\n"
     },
     "9": {
       "source_sha256": "5e223d59d0b139e4d4e0256b10a3b100afcd239d7338c1f03273a22ead90fa4d",
@@ -67,9 +67,9 @@
       "translation": "2. **自动虚线引线诚实提示跨脊骨连接：** 留意左列的 **`recA`**、**`dnaN`** 与右列的 **`parA`**：由于它们位于骨架另一侧的基因上，`ggchord`（`segment_linetype = \"auto\"`）会**自动把跨过骨架的那段引线切为虚线**，让读者一眼看懂引线是绕过脊骨连向对侧箭头，而非误指近侧特征！\n"
     },
     "15": {
-      "source_sha256": "915cd52e0a30724e0efb5672f50382ecd1a20e2ff6d1bfb5339f4917329a09cd",
+      "source_sha256": "43ae12a589d7217bc74f05c36149d6911c39310d03944a84927e67075bdde5e2",
       "status": "reviewed",
-      "translation": "## 带自动折行的 `label_repel()` 与手工精排 `label_fixed()` 对比 {#repel-vs-fixed}\n"
+      "translation": "## 带自动折行的 `label_layout_repel()` 与手工精排 `label_layout_fixed()` 对比 {#repel-vs-fixed}\n"
     },
     "16": {
       "source_sha256": "13934ba0ee37a15f39a71186e27ef9a7aaaef90f69a8334b1bf0b32914775d74",
@@ -82,19 +82,19 @@
       "translation": "| --- | --- | --- | --- |\n"
     },
     "18": {
-      "source_sha256": "4cbf0f11b1572297d81eec950e03e928fc83440e897441b94b1950be0b927d99",
+      "source_sha256": "1462cb9a581a02958310c51d3eebb6429b8920c15b69657364ed4b2e90b18edd",
       "status": "reviewed",
-      "translation": "| `label_repel(arrangement = \"local\", fit = \"wrap\", ...)` | 正式多基因桑基图（`10–30` 个 CDS，如 `case-sankey.R`） | `orientation = \"horizontal\"`、`wrap = 22`、`max_lines = 3`、`padding = 1` | 无需手工算坐标，自动适应画布宽度 |\n"
+      "translation": "| `label_layout_repel(arrangement = \"local\", fit = \"wrap\", ...)` | 正式多基因桑基图（`10–30` 个 CDS，如 `case-sankey.R`） | `orientation = \"horizontal\"`、`wrap = 22`、`max_lines = 3`、`padding = 1` | 无需手工算坐标，自动适应画布宽度 |\n"
     },
     "19": {
-      "source_sha256": "ec173938d7b565a0a3238aad9a6707b08dbc9bf2c6b767f65bd400abc8e8807f",
+      "source_sha256": "57299c4300c898ec509ef9ce9c44a1a174029b22a203c1b687a6bccd56be5a12",
       "status": "reviewed",
-      "translation": "| `label_fixed(orientation = \"horizontal\", ...)` | 序列标题或少数精选标注 | `offset_along`、`side = \"negative\"` / `\"positive\"`、`offset` | 毫米级精确可复现 |\n"
+      "translation": "| `label_layout_fixed(orientation = \"horizontal\", ...)` | 序列标题或少数精选标注 | `offset_along`、`side = \"negative\"` / `\"positive\"`、`offset` | 毫米级精确可复现 |\n"
     },
     "20": {
-      "source_sha256": "468b029eab95c2b81566e8105bb3ec7e14bd1aec6f3feb2bb629045f4353525d",
+      "source_sha256": "9df9cbc69bc0ca7c8aea5db14a2e5b71ae863011bb1d65280980243e915c6749",
       "status": "reviewed",
-      "translation": "留意 `case-sankey.R` 中 `fit = \"wrap\", wrap = 22, max_lines = 3` 的巧思：与其把长酶名硬压成几乎看不见的 `2 pt` 小字，`label_repel()` 会把它们自动折成工整的三行短块，并沿双翼整齐向外对齐（左侧 `hjust = 1`、右侧 `hjust = 0`）。\n"
+      "translation": "留意 `case-sankey.R` 中 `fit = \"wrap\", wrap = 22, max_lines = 3` 的巧思：与其把长酶名硬压成几乎看不见的 `2 pt` 小字，`label_layout_repel()` 会把它们自动折成工整的三行短块，并沿双翼整齐向外对齐（左侧 `hjust = 1`、右侧 `hjust = 0`）。\n"
     },
     "21": {
       "source_sha256": "1a14643339544ab2c6b37fe8dcd4f01714f3dc5fcb1b2eb7f9205e8cb7a208bc",
@@ -147,9 +147,9 @@
       "translation": "- **左右边缘长登录号被裁断：** 在 `coord_sankey()` 中补上 `fit = \"labels\", clip = \"off\"`；若总宽超限，可适当减小 `column_gap` 或增大 `ggsave(..., width = ...)`。\n"
     },
     "31": {
-      "source_sha256": "4aa10b3ca4e54a510aa3a5bf69da6fc95edeaf4e8fd544b65474d0b16e346666",
+      "source_sha256": "129b7c6351dcd31cb52722e36be5e700df7f40bac61e9a096e6a07d8eb56dfed",
       "status": "reviewed",
-      "translation": "- **序列标题叠在竖直脊骨线上：** 将 `label_layout` 改为 `label_fixed(orientation = \"horizontal\", side = if (col == \"left\") \"negative\" else \"positive\", offset = 2.5)` 并配左 `hjust = 1`、右 `0`。\n"
+      "translation": "- **序列标题叠在竖直脊骨线上：** 将 `label_layout` 改为 `label_layout_fixed(orientation = \"horizontal\", side = if (col == \"left\") \"negative\" else \"positive\", offset = 2.5)` 并配左 `hjust = 1`、右 `0`。\n"
     },
     "32": {
       "source_sha256": "355b886f603f6b11b962c490aa93e43dc6650731e89ceb35bbdf54d1a8852080",
@@ -162,9 +162,9 @@
       "translation": "## 横排 `axis = \"x\"` 模式下的外翼标签对齐规律 {#horizontal-labels}\n"
     },
     "34": {
-      "source_sha256": "c3a0f1d93d95119560301f8ca2ed8872b45b8cebf698c285067d33567f545fe5",
+      "source_sha256": "b23fff9b8453837a5f886fe251178f3af1d2d28d039624c5e58b2144e5d67b73",
       "status": "reviewed",
-      "translation": "一旦把桑基图旋转成**横向双排**（`coord_sankey(axis = \"x\")`），外翼标签的展开方向也会随骨架同步旋转 `90°`：**上方查询排**（`\"left:<seq_id>\"`）应把标签*向上*推离走廊，**下方目标排**（`\"right:<seq_id>\"`）则应把标签*向下*推离走廊。继续在 `label_repel()` 或 `label_fixed()` 内保持 `orientation = \"horizontal\"` 以利从左向右阅读，并配合上排 `vjust = 0`、下排 `vjust = 1`，使多行折行描述严格朝页边空白生长，绝不侵入中央流带！\n"
+      "translation": "一旦把桑基图旋转成**横向双排**（`coord_sankey(axis = \"x\")`），外翼标签的展开方向也会随骨架同步旋转 `90°`：**上方查询排**（`\"left:<seq_id>\"`）应把标签*向上*推离走廊，**下方目标排**（`\"right:<seq_id>\"`）则应把标签*向下*推离走廊。继续在 `label_layout_repel()` 或 `label_layout_fixed()` 内保持 `orientation = \"horizontal\"` 以利从左向右阅读，并配合上排 `vjust = 0`、下排 `vjust = 1`，使多行折行描述严格朝页边空白生长，绝不侵入中央流带！\n"
     },
     "35": {
       "source_sha256": "82124ce6d358cff0e098637d9713db42a3121d3374ee183810b48e92ad9827f2",

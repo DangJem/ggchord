@@ -26,5 +26,5 @@ map <- map +
   geom_feature_label(aes(label = label, fill = feature_color), layer = "annotations",
     repeats = "collect", size = 3, outside_size = 3.3,
     segment_colour = "#77736E", segment_linewidth = 0.20,
-    label_layout = label_repel(region = "on_feature",
+    label_layout = label_layout_repel(region = "on_feature",
       fallback = c("inside", "outside"), side = "both", offset = 0))

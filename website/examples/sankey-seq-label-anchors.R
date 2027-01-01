@@ -11,13 +11,13 @@ base <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 
 ggchord_fusion(list(
   start = base + geom_seq_label(aes(label = seq_id), anchor = "start",
-                                label_layout = label_fixed(offset_along = -4)) +
+                                label_layout = label_layout_fixed(offset_along = -4)) +
     labs(title = 'anchor = "start"'),
   center = base + geom_seq_label(aes(label = seq_id), anchor = "center",
-                                 label_layout = label_fixed(side = "negative", offset = 5)) +
+                                 label_layout = label_layout_fixed(side = "negative", offset = 5)) +
     labs(title = 'anchor = "center"'),
   end = base + geom_seq_label(aes(label = seq_id), anchor = "end",
-                              label_layout = label_fixed(offset_along = 5)) +
+                              label_layout = label_layout_fixed(offset_along = 5)) +
     labs(title = 'anchor = "end"')
 )) +
   layout_fusion_grid(ncol = 3)

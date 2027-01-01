@@ -29,7 +29,7 @@
 
 ## 用 `seq_groups()` 按支系同行排布并加右侧括号标签 {#groups}
 
-在 `coord_collinear()` 中，**`seq_groups(by = "clade", order = c("Clade A", "Clade B"))`** 会把属于同一支系的序列**并排放在同一水平行上**（以 `gap` 分隔），同时用 **`group_gap`** 拉开不同支系行之间的垂直距离。搭配 **`geom_seq_group_label(bracket = TRUE, side = "right")`**（留意内部的 `label_layout = label_fixed(side = "positive", offset = 8)` 使用规范法向方向！）即可完成清晰分组：
+在 `coord_collinear()` 中，**`seq_groups(by = "clade", order = c("Clade A", "Clade B"))`** 会把属于同一支系的序列**并排放在同一水平行上**（以 `gap` 分隔），同时用 **`group_gap`** 拉开不同支系行之间的垂直距离。搭配 **`geom_seq_group_label(bracket = TRUE, side = "right")`**（留意内部的 `label_layout = label_layout_fixed(side = "positive", offset = 8)` 使用规范法向方向！）即可完成清晰分组：
 
 {{example:collinear-groups-brackets}}
 
@@ -44,7 +44,7 @@
 1. **解读 `suggest_sequence_layout()` 返回值并锁定主参考：** 返回列表包含推荐的 `order`（seq_id 字符向量）、`orientation`（按 `seq_id` 命名的 `1` / `-1` 向量）以及支持度评分明细。若论文要求以某条基因组固定正向置于首行，传入 `reference = "MT108731.1"`。若需遵循系统发育树顺序，可把自动排布作为起点，微调相邻行序并保留有助于解开主区块的 `-1` 链向翻转。
 2. **在图注中如实披露 `filter_ggchord_links()` 口径：** 凡是经过过滤的共线性成图，都应在图注写清精确门槛与保留比例——例如 *“展示长度 >= 1,200 bp 且一致性 >= 85% 的 BLASTN 比对；94 条原始记录中保留 14 条”*。在脚本中并存 `raw_hits` 与 `clean_hits`，审稿人追问缺失短比对时随时用 `dplyr::count(raw_hits, seq_id, seq_id2)` 即可核实。
 3. **协同精调 `stat_link_bundle()` 与 `stat_link_density()`：** 在 `30–100 kb` 噬菌体基因组上，从 `bins = 10`–`16` 与 `min_bundle = 2` 起步最容易得到清晰不粘连的汇总走廊。搭配 `stat_link_density(bins = 24, normalization = "pair_max")` 后，远缘弱相似序列对的背景热点也能与近缘强同源对一同清晰呈现，不被峰值淹没。
-4. **分清 `seq_groups()` 在 `coord_collinear()` 与 `coord_chord()` 中的几何差异：** 这是极易忽略的实用细节！在 `coord_chord()` 中，各组共用同一圆环、仅靠更大的角度 `group_gap` 分隔；而在 `coord_collinear()` 中，同组序列**并排排布在同一条水平行上**（以 `gap` 分隔），不同组则沿垂直方向堆叠（以 `group_gap` 分隔），并由 `geom_seq_group_label(bracket = TRUE, side = "right")` 在右侧统一标注。留意在 `geom_seq_group_label()` 内部的 `label_layout = label_fixed(side = "positive", offset = 8)` 必须使用规范法向值。
+4. **分清 `seq_groups()` 在 `coord_collinear()` 与 `coord_chord()` 中的几何差异：** 这是极易忽略的实用细节！在 `coord_chord()` 中，各组共用同一圆环、仅靠更大的角度 `group_gap` 分隔；而在 `coord_collinear()` 中，同组序列**并排排布在同一条水平行上**（以 `gap` 分隔），不同组则沿垂直方向堆叠（以 `group_gap` 分隔），并由 `geom_seq_group_label(bracket = TRUE, side = "right")` 在右侧统一标注。留意在 `geom_seq_group_label()` 内部的 `label_layout = label_layout_fixed(side = "positive", offset = 8)` 必须使用规范法向值。
 5. **什么时候*不*应该过度聚合或过滤：** 排查罕见水平基因转移、单个基因倒位或插入热点时，切勿只看汇总走廊或高阈值过滤图。务必在总览图之后配合局部显示窗口（`layout_sequences(windows = ...)`）或成对点阵图，以 100% 原始全分辨率逐条核查候选区段。
 
 ## 高密拥挤场景对症治理决策表 {#density-decision}

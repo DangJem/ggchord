@@ -446,7 +446,7 @@
     "kind": "case",
     "apis": [
       "geom_seq_label",
-      "label_fixed",
+      "label_layout_fixed",
       "ggchord",
       "geom_link_ribbon",
       "geom_seq_arrow",
@@ -458,7 +458,7 @@
       "coord_chord",
       "theme_ggchord_publication",
       "geom_gene_label",
-      "label_repel",
+      "label_layout_repel",
       "scale_seq_continuous"
     ],
     "recipe_ids": [
@@ -494,9 +494,9 @@
       "coord_collinear",
       "theme_ggchord_publication",
       "geom_gene_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_seq_label",
-      "label_fixed",
+      "label_layout_fixed",
       "annotation_seq_scalebar",
       "scale_seq_continuous",
       "guide_seq_axis"
@@ -705,8 +705,8 @@
     "apis": [
       "geom_seq_label",
       "geom_gene_label",
-      "label_repel",
-      "label_fixed"
+      "label_layout_repel",
+      "label_layout_fixed"
     ],
     "recipe_ids": [
       "spokes-seq-label-anchors",
@@ -798,7 +798,7 @@
     "kind": "case",
     "apis": [
       "geom_seq_label",
-      "label_fixed",
+      "label_layout_fixed",
       "ggchord",
       "geom_link_ribbon",
       "geom_seq_arrow",
@@ -810,7 +810,7 @@
       "coord_spokes",
       "theme_ggchord_publication",
       "geom_gene_label",
-      "label_repel",
+      "label_layout_repel",
       "scale_seq_continuous"
     ],
     "recipe_ids": [
@@ -1015,8 +1015,8 @@
     "apis": [
       "geom_seq_label",
       "geom_gene_label",
-      "label_repel",
-      "label_fixed"
+      "label_layout_repel",
+      "label_layout_fixed"
     ],
     "recipe_ids": [
       "sankey-seq-label-anchors",
@@ -1121,9 +1121,9 @@
       "coord_sankey",
       "theme_ggchord_publication",
       "geom_gene_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_seq_label",
-      "label_fixed",
+      "label_layout_fixed",
       "scale_seq_continuous"
     ],
     "recipe_ids": [
@@ -1371,8 +1371,8 @@
     "parent": "formats",
     "module": "data",
     "apis": [
-      "label_fixed",
-      "label_repel",
+      "label_layout_fixed",
+      "label_layout_repel",
       "ggchord",
       "geom_seq",
       "geom_gene",
@@ -1472,7 +1472,7 @@
       "map_ggchord_position",
       "layout_annotations",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "coord_circular"
     ],
     "recipe_ids": [
@@ -1530,7 +1530,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "geom_primer",
@@ -1572,7 +1572,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label"
     ],
@@ -1609,7 +1609,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1647,7 +1647,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1685,7 +1685,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1723,7 +1723,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "geom_primer",
@@ -1764,7 +1764,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1802,7 +1802,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1840,7 +1840,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1878,7 +1878,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1916,7 +1916,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1954,7 +1954,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -1992,7 +1992,7 @@
       "coord_circular",
       "theme_ggchord_plasmid",
       "geom_feature_label",
-      "label_repel",
+      "label_layout_repel",
       "geom_cuts",
       "geom_site_label",
       "view_ggchord"
@@ -2470,14 +2470,14 @@
       "scale_for",
       "render_policy",
       "geom_seq_label",
-      "label_fixed",
+      "label_layout_fixed",
       "scale_seq_continuous",
       "layout_sequences",
       "coord_chord",
       "guide_seq_axis",
       "coord_spokes",
       "geom_gene_label",
-      "label_repel",
+      "label_layout_repel",
       "coord_collinear",
       "geom_grid",
       "scale_fill_residue",
@@ -2893,7 +2893,7 @@
       "ggchord",
       "geom_seq_arrow",
       "geom_seq_label",
-      "label_fixed",
+      "label_layout_fixed",
       "coord_chord",
       "layout_sequences",
       "ggchord_fusion",
@@ -3336,8 +3336,8 @@
     "apis": [
       "geom_seq_label",
       "geom_gene_label",
-      "label_fixed",
-      "label_repel"
+      "label_layout_fixed",
+      "label_layout_repel"
     ],
     "recipe_ids": [
       "chord-seq-label-orient",
@@ -5842,7 +5842,7 @@
       "geom_track_area",
       "geom_link_ribbon",
       "geom_seq_label",
-      "label_fixed"
+      "label_layout_fixed"
     ],
     "recipe_ids": [
       "case-circular-rings"
@@ -6752,8 +6752,8 @@
     "apis": [
       "geom_seq_label",
       "geom_gene_label",
-      "label_fixed",
-      "label_repel"
+      "label_layout_fixed",
+      "label_layout_repel"
     ],
     "recipe_ids": [
       "collinear-seq-label-anchors",

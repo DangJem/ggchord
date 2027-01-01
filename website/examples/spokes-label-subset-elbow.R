@@ -21,12 +21,12 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_gene_label(
     aes(feature_id = feature_id, label = name),
     data = key_labels, layer = "genes", size = 3.0, leader = "elbow",
-    label_layout = label_repel(
+    label_layout = label_layout_repel(
       arrangement = "local", orientation = "horizontal",
       side = "positive", offset = 8, padding = 1.8
     )
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 6)) +
+                 label_layout = label_layout_fixed(offset_along = 6)) +
   scale_fill_strand(name = "Strand") +
   coord_spokes(inner_radius = 0.25, fit = "labels", clip = "off")

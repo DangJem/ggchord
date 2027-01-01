@@ -40,12 +40,12 @@
   "geom_link_ribbon": {
     "gap": "sequence"
   },
-  "label_fixed": {
+  "label_layout_fixed": {
     "offset": "fixed-label",
     "offset_along": "fixed-label",
     "side": "fixed-label"
   },
-  "label_repel": {
+  "label_layout_repel": {
     "offset": "fixed-label"
   },
   "layout_track": {

@@ -12,7 +12,7 @@ Match each anchor to your rail density and annotation layout:
 - **`anchor = "center"` (middle):** Seats labels beside the midpoint of each rail (`side = "negative", offset = 5 mm`). Works smoothly on quiet overview plots with wide corridors, though be sure to push labels outward enough that they clear ticks and outer tracks.
 - **`anchor = "end"` (right):** Anchors names directly *below* the `pos = L` arrowhead (`offset_along = 5 mm`). Helpful when top headers sit crowded under a plot title or facet strip—just verify adequate vertical `gap` (`>= 12 mm`) so bottom labels of row 1 never touch top ticks of row 2!
 
-Notice one subtle detail built directly into `R/coord-sankey.R`: when `orientation = "horizontal"` is omitted on vertical `axis = "y"` Sankey views, projected sequence labels align parallel to the vertical column. Whenever plotting **accession names longer than `4–5` characters** (such as `MT108731.1`), explicitly set `label_layout = label_fixed(orientation = "horizontal", ...)` with `hjust = 1` on the left bank and `hjust = 0` on the right bank (exactly like `sankey-intermediate` and `case-sankey.R`) so names read comfortably left-to-right!
+Notice one subtle detail built directly into `R/coord-sankey.R`: when `orientation = "horizontal"` is omitted on vertical `axis = "y"` Sankey views, projected sequence labels align parallel to the vertical column. Whenever plotting **accession names longer than `4–5` characters** (such as `MT108731.1`), explicitly set `label_layout = label_layout_fixed(orientation = "horizontal", ...)` with `hjust = 1` on the left bank and `hjust = 0` on the right bank (exactly like `sankey-intermediate` and `case-sankey.R`) so names read comfortably left-to-right!
 
 ## Label only curated key genes outward with elbow leaders {#subset-elbow}
 
@@ -25,14 +25,14 @@ Inspect two subtle, high-craft behaviours visible right in this rendered figure:
 1. **Both outer flanks stay symmetrical and corridor-free:** **`recA`**, **`dnaN`**, and **`parA`** sit cleanly outside each column on crisp horizontal lines, leaving 100% of the central gap open for future ribbons!
 2. **Automatic dashed leaders reveal opposite-strand crossings:** Look closely at **`recA`** and **`dnaN`** on the left column and **`parA`** on the right column: because those labels sit on the far side of the vertical spine relative to their owning gene arrow, `ggchord` (`segment_linetype = "auto"`) **automatically switches the crossing segment to a dashed line** so readers know immediately the leader bridges behind/across the backbone rather than pointing to a gene on the near flank!
 
-## Choosing `label_repel()` with wrapping vs. `label_fixed()` {#repel-vs-fixed}
+## Choosing `label_layout_repel()` with wrapping vs. `label_layout_fixed()` {#repel-vs-fixed}
 
 | Strategy | Best used when | Key parameters | Trade-off |
 | --- | --- | --- | --- |
-| `label_repel(arrangement = "local", fit = "wrap", ...)` | Production multi-gene Sankey (`10–30` CDSs, as in `case-sankey.R`) | `orientation = "horizontal"`, `wrap = 22`, `max_lines = 3`, `padding = 1` | Zero manual coordinates; adapts cleanly to canvas width |
-| `label_fixed(orientation = "horizontal", ...)` | Bank titles or sparse curated callouts | `offset_along`, `side = "negative"` / `"positive"`, `offset` | Millimetre-exact reproducible placement |
+| `label_layout_repel(arrangement = "local", fit = "wrap", ...)` | Production multi-gene Sankey (`10–30` CDSs, as in `case-sankey.R`) | `orientation = "horizontal"`, `wrap = 22`, `max_lines = 3`, `padding = 1` | Zero manual coordinates; adapts cleanly to canvas width |
+| `label_layout_fixed(orientation = "horizontal", ...)` | Bank titles or sparse curated callouts | `offset_along`, `side = "negative"` / `"positive"`, `offset` | Millimetre-exact reproducible placement |
 
-Watch how `fit = "wrap", wrap = 22, max_lines = 3` works inside `case-sankey.R`: instead of shrinking long enzyme descriptions down to microscopic `2 pt` text, `label_repel()` wraps them cleanly into neat three-line blocks aligned flush outward away from both spines (`hjust = 1` left, `hjust = 0` right).
+Watch how `fit = "wrap", wrap = 22, max_lines = 3` works inside `case-sankey.R`: instead of shrinking long enzyme descriptions down to microscopic `2 pt` text, `label_layout_repel()` wraps them cleanly into neat three-line blocks aligned flush outward away from both spines (`hjust = 1` left, `hjust = 0` right).
 
 ## Why `fit = "labels", clip = "off"` matters on mirrored Sankey views {#symmetric-margins}
 
@@ -49,12 +49,12 @@ Unlike a single-column plot where labels extend only rightward, mirrored Sankey 
 
 - **Long gene labels spill into the central ribbon corridor:** Flip `side` (`"negative"` for `left:` labels, `"positive"` for `right:` labels) and check `hjust` (`1` left, `0` right) so text expands *away* from the corridor.
 - **Outer sequence names get clipped off the left or right edge:** Add `fit = "labels", clip = "off"` inside `coord_sankey()`, lower `column_gap` slightly if total width exceeds canvas, or widen `ggsave(..., width = ...)`.
-- **Sequence title sits right on top of vertical spine line:** Switch `label_layout` to `label_fixed(orientation = "horizontal", side = if (col == "left") "negative" else "positive", offset = 2.5)` with `hjust = 1` (left) / `0` (right).
+- **Sequence title sits right on top of vertical spine line:** Switch `label_layout` to `label_layout_fixed(orientation = "horizontal", side = if (col == "left") "negative" else "positive", offset = 2.5)` with `hjust = 1` (left) / `0` (right).
 - **Dashed leader line appears unexpectedly on one gene:** That is intentional (`segment_linetype = "auto"`): the gene lives on the far side of the spine from its label. Pass `segment_linetype = "solid"` only if you prefer uniform solid pointers.
 
 ## Controlling horizontal label alignment under `axis = "x"` {#horizontal-labels}
 
-When rotating a Sankey diagram into **horizontal banks** (`coord_sankey(axis = "x")`), outward label directions rotate by `90°` right alongside the rails: the **top query bank** (`"left:<seq_id>"`) should push labels *upward* away from the corridor, while the **bottom subject bank** (`"right:<seq_id>"`) should push labels *downward* away from the corridor. Keep `orientation = "horizontal"` inside `label_repel()` or `label_fixed()` so readers still read left-to-right naturally, and use `vjust = 0` along the top edge and `vjust = 1` along the bottom edge so wrapped descriptions grow strictly outward into clean page margin rather than encroaching on ribbons!
+When rotating a Sankey diagram into **horizontal banks** (`coord_sankey(axis = "x")`), outward label directions rotate by `90°` right alongside the rails: the **top query bank** (`"left:<seq_id>"`) should push labels *upward* away from the corridor, while the **bottom subject bank** (`"right:<seq_id>"`) should push labels *downward* away from the corridor. Keep `orientation = "horizontal"` inside `label_layout_repel()` or `label_layout_fixed()` so readers still read left-to-right naturally, and use `vjust = 0` along the top edge and `vjust = 1` along the bottom edge so wrapped descriptions grow strictly outward into clean page margin rather than encroaching on ribbons!
 
 ## Balancing `offset`, `padding`, and `wrap` on dense viral proteomes {#wrap-tuning}
 

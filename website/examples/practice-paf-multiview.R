@@ -67,7 +67,7 @@ p_syn <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_label(
     aes(label = seq_id),
     anchor = "start",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = -4),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = -4),
     hjust = 1, size = 3.0, fontface = "bold"
   ) +
   layout_sequences(order = seqs$seq_id, gap = 22) +

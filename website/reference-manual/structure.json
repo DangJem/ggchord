@@ -172,7 +172,7 @@
           "geom_seq_label",
           "geom_feature_label",
           "geom_site_label",
-          "label_fixed"
+          "label_layout_fixed"
         ],
         "annotations": [
           "annotation_seq_scalebar",
@@ -190,8 +190,8 @@
         "geom_labels",
         "geom_site_label",
         "geom_cuts_label",
-        "label_fixed",
-        "label_repel",
+        "label_layout_fixed",
+        "label_layout_repel",
         "annotation_seq_scalebar",
         "annotation_seq_ends",
         "annotation_seq_end_line",
@@ -247,7 +247,8 @@
           "scale_for",
           "scale_seq_continuous",
           "scale_seq_discrete",
-          "guide_seq_axis"
+          "guide_seq_axis",
+          "label_unit"
         ],
         "colour_scales": [
           "scales_ggchord",
@@ -271,6 +272,7 @@
         "scale_seq_continuous",
         "scale_seq_discrete",
         "guide_seq_axis",
+        "label_unit",
         "scales_ggchord",
         "scale_colour_sequence",
         "scale_fill_sequence",
@@ -1529,11 +1531,11 @@
         "`label`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_seq_label(\n    aes(label = seq_id), anchor = \"start\",\n    label_layout = label_fixed(orientation = \"horizontal\", offset = 6, offset_along = 4)\n  ) +\n  coord_collinear(fit = \"labels\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_seq_label(\n    aes(label = seq_id),\n    label_layout = label_fixed(orientation = \"tangent\", offset = 4)\n  ) +\n  coord_chord(start_angle = 40)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_seq_label(\n    aes(label = seq_id), anchor = \"start\",\n    label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 6, offset_along = 4)\n  ) +\n  coord_collinear(fit = \"labels\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_seq_label(\n    aes(label = seq_id),\n    label_layout = label_layout_fixed(orientation = \"tangent\", offset = 4)\n  ) +\n  coord_chord(start_angle = 40)",
       "related": [
         "geom_seq",
         "geom_seq_label_circle_center",
-        "label_fixed"
+        "label_layout_fixed"
       ],
       "native": false,
       "defaults": {
@@ -1554,7 +1556,7 @@
       "example_fixtures": []
     },
     "geom_seq_label_circle_center": {
-      "usage": "geom_seq_label_circle_center(\n  mapping = NULL,\n  data = NULL,\n  position = \"identity\",\n  ...,\n  layer = auto_layer(),\n  pair_member = NULL,\n  label_layout = label_fixed(orientation = \"horizontal\", offset = 0),\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_seq_label_circle_center(\n  mapping = NULL,\n  data = NULL,\n  position = \"identity\",\n  ...,\n  layer = auto_layer(),\n  pair_member = NULL,\n  label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 0),\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1598,7 +1600,7 @@
       "related": [
         "geom_seq",
         "geom_seq_label",
-        "label_fixed"
+        "label_layout_fixed"
       ],
       "native": false,
       "defaults": {
@@ -1608,7 +1610,7 @@
         "...": "",
         "layer": "auto_layer()",
         "pair_member": "NULL",
-        "label_layout": "label_fixed(orientation = \"horizontal\", offset = 0)",
+        "label_layout": "label_layout_fixed(orientation = \"horizontal\", offset = 0)",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
@@ -2163,7 +2165,7 @@
         "`shape`",
         "`colour, fill, alpha, size, linewidth, linetype`"
       ],
-      "examples": "# Site shapes are anchored at recorded residue positions.\nsite_reference <- data.frame(\n  seq_id = \"demo\", length = 2200L, seq_unit = \"bp\", topology = \"circular\"\n)\nsite_kinds <- c(\"tick\", \"circle\", \"diamond\", \"block\", \"lollipop\")\nposition_sites <- data.frame(\n  seq_id = \"demo\",\n  pos = c(300L, 700L, 1100L, 1500L, 1900L),\n  kind = factor(site_kinds, levels = site_kinds),\n  label = c(\"300\", \"700\", \"1100\", \"1500\", \"1900\")\n)\nsite_comparison <- ggchord(\n  site_reference,\n  aes(seq_id = seq_id, length = length, topology = topology)\n) +\n  geom_seq(shape = \"line\", colour = \"#89979A\", show.legend = FALSE) +\n  geom_site(\n    aes(seq_id = seq_id, pos = pos, shape = kind),\n    data = position_sites, id = \"position_marks\", size = 3, colour = \"#24474A\"\n  ) +\n  geom_site_label(aes(label = label), layer = \"position_marks\",\n    label_layout = label_fixed(orientation = \"horizontal\", offset = 13),\n    leader = \"none\", size = 3.2) +\n  scale_shape_manual(name = \"Site shape\", values = stats::setNames(site_kinds, site_kinds),\n    breaks = site_kinds, guide = guide_legend(nrow = 1)) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular(fit = \"labels\") +\n  theme_ggchord_minimal() +\n  theme(legend.position = \"bottom\", legend.key.size = grid::unit(7, \"mm\"),\n    plot.margin = margin(9, 12, 9, 12)) +\n  labs(title = \"Site shapes anchor at recorded positions\")\nsite_comparison",
+      "examples": "# Site shapes are anchored at recorded residue positions.\nsite_reference <- data.frame(\n  seq_id = \"demo\", length = 2200L, seq_unit = \"bp\", topology = \"circular\"\n)\nsite_kinds <- c(\"tick\", \"circle\", \"diamond\", \"block\", \"lollipop\")\nposition_sites <- data.frame(\n  seq_id = \"demo\",\n  pos = c(300L, 700L, 1100L, 1500L, 1900L),\n  kind = factor(site_kinds, levels = site_kinds),\n  label = c(\"300\", \"700\", \"1100\", \"1500\", \"1900\")\n)\nsite_comparison <- ggchord(\n  site_reference,\n  aes(seq_id = seq_id, length = length, topology = topology)\n) +\n  geom_seq(shape = \"line\", colour = \"#89979A\", show.legend = FALSE) +\n  geom_site(\n    aes(seq_id = seq_id, pos = pos, shape = kind),\n    data = position_sites, id = \"position_marks\", size = 3, colour = \"#24474A\"\n  ) +\n  geom_site_label(aes(label = label), layer = \"position_marks\",\n    label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 13),\n    leader = \"none\", size = 3.2) +\n  scale_shape_manual(name = \"Site shape\", values = stats::setNames(site_kinds, site_kinds),\n    breaks = site_kinds, guide = guide_legend(nrow = 1)) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular(fit = \"labels\") +\n  theme_ggchord_minimal() +\n  theme(legend.position = \"bottom\", legend.key.size = grid::unit(7, \"mm\"),\n    plot.margin = margin(9, 12, 9, 12)) +\n  labs(title = \"Site shapes anchor at recorded positions\")\nsite_comparison",
       "related": [
         "geom_cuts",
         "geom_site_label",
@@ -2517,12 +2519,12 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(seq_id = \"p\", start = c(10, 44, 78),\n  end = c(28, 62, 96), strand = \".\", label = \"repeat\")\nggchord(\n  data.frame(seq_id = \"p\", length = 2400, topology = \"circular\"),\n  aes(seq_id = seq_id, length = length, topology = topology)\n) +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = repeats, id = \"features\", position = position_lanes(side = \"inside\")\n  ) +\n  geom_feature_label(aes(label = label), layer = \"features\",\n    repeats = \"collect\", label_layout = label_repel(region = \"inside\")) +\n  coord_circular()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(seq_id = \"p\", start = c(10, 44, 78),\n  end = c(28, 62, 96), strand = \".\", label = \"repeat\")\nggchord(\n  data.frame(seq_id = \"p\", length = 2400, topology = \"circular\"),\n  aes(seq_id = seq_id, length = length, topology = topology)\n) +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = repeats, id = \"features\", position = position_lanes(side = \"inside\")\n  ) +\n  geom_feature_label(aes(label = label), layer = \"features\",\n    repeats = \"collect\", label_layout = label_layout_repel(region = \"inside\")) +\n  coord_circular()",
       "related": [
         "auto_layer",
         "geom_gene_label",
-        "label_fixed",
-        "label_repel"
+        "label_layout_fixed",
+        "label_layout_repel"
       ],
       "native": false,
       "defaults": {
@@ -2610,8 +2612,8 @@
         "auto_layer",
         "geom_feature_label",
         "geom_feature",
-        "label_fixed",
-        "label_repel"
+        "label_layout_fixed",
+        "label_layout_repel"
       ],
       "native": false,
       "defaults": {
@@ -2698,8 +2700,8 @@
         "auto_layer",
         "geom_feature_label",
         "geom_feature",
-        "label_fixed",
-        "label_repel"
+        "label_layout_fixed",
+        "label_layout_repel"
       ],
       "native": false,
       "defaults": {
@@ -2786,9 +2788,9 @@
         "auto_layer",
         "geom_site",
         "geom_cuts",
-        "label_fixed",
+        "label_layout_fixed",
         "geom_feature_label",
-        "label_repel"
+        "label_layout_repel"
       ],
       "native": false,
       "defaults": {
@@ -2875,7 +2877,7 @@
         "geom_cuts",
         "geom_labels",
         "geom_site_label",
-        "label_repel"
+        "label_layout_repel"
       ],
       "native": false,
       "defaults": {
@@ -4674,8 +4676,8 @@
       },
       "example_fixtures": []
     },
-    "label_fixed": {
-      "usage": "label_fixed(\n  orientation = \"feature\",\n  side = \"positive\",\n  offset = 1,\n  offset_along = 0,\n  overlap = \"allow\",\n  fit = \"none\",\n  wrap = NULL\n)",
+    "label_layout_fixed": {
+      "usage": "label_layout_fixed(\n  orientation = \"feature\",\n  side = \"positive\",\n  offset = 1,\n  offset_along = 0,\n  overlap = \"allow\",\n  fit = \"none\",\n  wrap = NULL\n)",
       "arguments": [
         [
           "orientation"
@@ -4700,9 +4702,9 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(\n    aes(label = label), layer = \"genes\",\n    label_layout = label_fixed(\n      orientation = \"horizontal\", side = c(\"+\" = \"positive\", \"-\" = \"negative\"),\n      offset = 6\n    )\n  ) +\n  coord_collinear(fit = \"labels\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(\n    aes(label = label), layer = \"genes\",\n    label_layout = label_layout_fixed(\n      orientation = \"horizontal\", side = c(\"+\" = \"positive\", \"-\" = \"negative\"),\n      offset = 6\n    )\n  ) +\n  coord_collinear(fit = \"labels\")",
       "related": [
-        "label_repel",
+        "label_layout_repel",
         "geom_feature_label",
         "geom_seq_label"
       ],
@@ -4718,8 +4720,8 @@
       },
       "example_fixtures": []
     },
-    "label_repel": {
-      "usage": "label_repel(\n  region = \"adjacent\",\n  fallback = character(),\n  arrangement = \"auto\",\n  orientation = \"auto\",\n  side = \"both\",\n  offset = 1,\n  padding = 1,\n  fit = \"none\",\n  wrap = NULL,\n  max_lines = 2,\n  min_text_size = 1.5,\n  overflow = \"report\"\n)",
+    "label_layout_repel": {
+      "usage": "label_layout_repel(\n  region = \"adjacent\",\n  fallback = character(),\n  arrangement = \"auto\",\n  orientation = \"auto\",\n  side = \"both\",\n  offset = 1,\n  padding = 1,\n  fit = \"none\",\n  wrap = NULL,\n  max_lines = 2,\n  min_text_size = 1.5,\n  overflow = \"report\"\n)",
       "arguments": [
         [
           "region"
@@ -4759,9 +4761,9 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = subset(genes, seq_id == \"A\"), id = \"features\"\n  ) +\n  geom_feature_label(\n    aes(label = label), layer = \"features\", outside_size = 3.3,\n    label_layout = label_repel(\n      region = \"outside\", arrangement = \"columns\", padding = 1.5\n    )\n  ) +\n  coord_circular(fit = \"labels\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = subset(genes, seq_id == \"A\"), id = \"features\"\n  ) +\n  geom_feature_label(\n    aes(label = label), layer = \"features\", outside_size = 3.3,\n    label_layout = label_layout_repel(\n      region = \"outside\", arrangement = \"columns\", padding = 1.5\n    )\n  ) +\n  coord_circular(fit = \"labels\")",
       "related": [
-        "label_fixed",
+        "label_layout_fixed",
         "geom_feature_label",
         "geom_gene_label"
       ],
@@ -7619,7 +7621,7 @@
       "related": [
         "ggchord",
         "view_ggchord",
-        "label_fixed"
+        "label_layout_fixed"
       ],
       "native": false,
       "defaults": {
@@ -8432,9 +8434,9 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 1000, topology = \"circular\")\ngenes <- data.frame(seq_id = \"A\", start = c(160, 205), end = c(175, 220),\n  strand = \"+\", label = c(\"First\", \"Second\"))\np <- ggchord(seqs, aes(seq_id = seq_id, length = length, topology = topology)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), layer = \"genes\",\n    label_layout = label_repel(region = \"outside\")) +\n  coord_circular(fit = \"labels\")\np + layout_annotations(preset = \"circular_inside\")\np + layout_annotations(preset = \"circular_inside\", outside_layout = \"perimeter\")",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 1000, topology = \"circular\")\ngenes <- data.frame(seq_id = \"A\", start = c(160, 205), end = c(175, 220),\n  strand = \"+\", label = c(\"First\", \"Second\"))\np <- ggchord(seqs, aes(seq_id = seq_id, length = length, topology = topology)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), layer = \"genes\",\n    label_layout = label_layout_repel(region = \"outside\")) +\n  coord_circular(fit = \"labels\")\np + layout_annotations(preset = \"circular_inside\")\np + layout_annotations(preset = \"circular_inside\", outside_layout = \"perimeter\")",
       "related": [
-        "label_repel",
+        "label_layout_repel",
         "geom_feature_label",
         "coord_circular"
       ],
@@ -9709,6 +9711,41 @@
       "example_packages": [
         "ggplot2"
       ]
+    },
+    "label_unit": {
+      "usage": "label_unit(\n  unit = \"\",\n  prefix = c(\"none\", \"auto\", \"k\", \"M\", \"G\", \"T\"),\n  accuracy = NULL,\n  big.mark = \",\",\n  space = \" \"\n)",
+      "arguments": [
+        [
+          "unit"
+        ],
+        [
+          "prefix"
+        ],
+        [
+          "accuracy"
+        ],
+        [
+          "big.mark"
+        ],
+        [
+          "space"
+        ]
+      ],
+      "roles": [],
+      "examples": "# Fixed unit without scaling\nlabel_unit(\"cM\")(c(0, 12.5, 120))\nlabel_unit(\"aa\")(c(1, 350, 3418))\n\n# Automatic SI prefixes on any base unit\nlabel_unit(\"bp\", prefix = \"auto\")(c(0, 500, 1000, 1.5e6, 2e9))\n\n# Custom unit ladder (e.g. genomics bp/kb/Mb/Gb shorthand or time)\nfmt_bp <- label_unit(c(bp = 1, kb = 1e3, Mb = 1e6, Gb = 1e9))\nfmt_bp(c(0, 500, 1000, 250000, 1.5e6, 2e9))\n\n# Single fixed scaled unit with explicit rounding accuracy\nlabel_unit(c(kb = 1e3), accuracy = 0.1)(c(0, 1250, 50000))",
+      "related": [
+        "scale_seq_continuous",
+        "annotation_seq_scalebar"
+      ],
+      "native": false,
+      "defaults": {
+        "unit": "\"\"",
+        "prefix": "c(\"none\", \"auto\", \"k\", \"M\", \"G\", \"T\")",
+        "accuracy": "NULL",
+        "big.mark": "\",\"",
+        "space": "\" \""
+      },
+      "example_fixtures": []
     }
   },
   "setup": "library(ggchord)\n\nseqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(100, 80))\none_seq <- data.frame(seq_id = \"A\", length = 100)\ncircle <- data.frame(seq_id = \"A\", length = 100, topology = \"circular\")\ngenes <- data.frame(\n  seq_id = \"A\", start = c(10, 55), end = c(30, 80), strand = c(\"+\", \"-\")\n)\ntypes <- data.frame(\n  seq_id = \"A\", start = c(10, 55), end = c(30, 80), type = c(\"CDS\", \"tRNA\")\n)\nnamed_genes <- data.frame(\n  seq_id = \"A\", feature_id = c(\"g1\", \"g2\"), start = c(15, 55),\n  end = c(30, 70), strand = c(\"+\", \"-\"), label = c(\"alpha\", \"beta\")\n)\noverlaps <- data.frame(\n  seq_id = \"A\", feature_id = c(\"g1\", \"g2\"), start = c(20, 35), end = c(50, 65)\n)\nlink <- data.frame(\n  seq_id = \"A\", start = 20, end = 45, seq_id2 = \"B\", start2 = 10, end2 = 35\n)\nhits <- data.frame(\n  seq_id = \"A\", start = c(10, 55), end = c(30, 75),\n  seq_id2 = \"B\", start2 = c(10, 45), end2 = c(30, 65),\n  strand = \"+\", strand2 = c(\"+\", \"-\"), identity_pct = c(98, 85)\n)\nnearby <- data.frame(\n  seq_id = \"A\", start = c(2, 4, 72), end = c(10, 12, 80),\n  seq_id2 = \"B\", start2 = c(2, 4, 52), end2 = c(10, 12, 60),\n  strand = \"+\", strand2 = \"+\", link_id = c(\"a\", \"b\", \"c\")\n)\npoints <- data.frame(seq_id = \"A\", pos = 30, seq_id2 = \"B\", pos2 = 45)\nsites <- data.frame(seq_id = \"A\", pos = 35, label = \"site 1\")\nsignal <- data.frame(seq_id = \"A\", pos = c(20, 50, 80), value = c(2, 5, 3))\nunordered <- data.frame(seq_id = \"A\", pos = c(20, 80, 50), value = c(2, 3, 5))\nintervals <- data.frame(seq_id = \"A\", start = c(1, 16), end = c(20, 30))\ncrowded <- data.frame(\n  seq_id = \"A\", start = c(45, 50, 55), end = c(48, 53, 58),\n  strand = \"+\", label = c(\"Gene alpha\", \"Gene beta\", \"Gene gamma\")\n)\nsmall_plot <- ggchord(one_seq) + geom_seq() + coord_collinear()\nzoom_region <- data.frame(seq_id = \"A\", start = 40, end = 55)\nzoom_overview <- ggchord(one_seq) +\n  geom_seq() +\n  geom_seq_region(data = zoom_region) +\n  coord_collinear()\n",
@@ -9876,8 +9913,8 @@
         "geom_feature",
         "geom_site_label",
         "auto_layer",
-        "label_fixed",
-        "label_repel"
+        "label_layout_fixed",
+        "label_layout_repel"
       ],
       "featured_examples": [
         "geom_feature_label",
@@ -9934,7 +9971,7 @@
         "geom_seq",
         "seq_groups",
         "layout_sequences",
-        "label_fixed",
+        "label_layout_fixed",
         "coord_circular"
       ],
       "featured_examples": [
@@ -9958,15 +9995,15 @@
       ],
       "member_rules": true
     },
-    "label_fixed": {
+    "label_layout_fixed": {
       "related": [
         "geom_feature_label",
         "geom_seq_label",
         "geom_gene_label"
       ],
       "featured_examples": [
-        "label_fixed",
-        "label_repel"
+        "label_layout_fixed",
+        "label_layout_repel"
       ],
       "member_rules": true
     },
@@ -10229,8 +10266,8 @@
       "related": [
         "geom_site",
         "geom_feature_label",
-        "label_fixed",
-        "label_repel"
+        "label_layout_fixed",
+        "label_layout_repel"
       ],
       "featured_examples": [
         "geom_site_label",

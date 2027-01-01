@@ -24,7 +24,7 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     data = genes
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1.08,
-                 label_layout = label_fixed(offset = 0, offset_along = -3)) +
+                 label_layout = label_layout_fixed(offset = 0, offset_along = -3)) +
   scale_fill_manual(name = NULL, values = c("Anchor (recA)" = "#B54F39", "Flank" = "#709AA6")) +
   layout_sequences(gap = 14) +
   coord_collinear(anchor = anchors, fit = "labels", clip = "off")

@@ -26,17 +26,17 @@ ggchord_fusion(list(
   fixed = base + geom_gene_label(
     aes(feature_id = feature_id, label = label),
     data = genes, layer = "genes", size = 2.8,
-    label_layout = label_fixed(orientation = "horizontal", side = "positive", offset = 5)
-  ) + labs(title = "label_fixed() (overlap)"),
+    label_layout = label_layout_fixed(orientation = "horizontal", side = "positive", offset = 5)
+  ) + labs(title = "label_layout_fixed() (overlap)"),
   repel = base + geom_gene_label(
     aes(feature_id = feature_id, label = label),
     data = genes, layer = "genes", size = 2.8,
     leader = "elbow",
-    label_layout = label_repel(
+    label_layout = label_layout_repel(
       arrangement = "local", orientation = "horizontal",
       side = "positive", offset = 10, padding = 1.6,
       fit = "wrap", wrap = 14, max_lines = 2
     )
-  ) + labs(title = 'label_repel(leader = "elbow")')
+  ) + labs(title = 'label_layout_repel(leader = "elbow")')
 )) +
   layout_fusion_grid(ncol = 2)

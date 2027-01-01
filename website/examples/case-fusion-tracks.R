@@ -357,13 +357,13 @@ chord_tracks <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     aes(seq_id = seq_id, label = seq_id),
     data = filter(seqs, seq_id != "OR222515.1"),
     size = 3.15, fontface = "bold", colour = "#1E3C47",
-    label_layout = label_fixed(orientation = "tangent", side = "positive", offset = 37.5)
+    label_layout = label_layout_fixed(orientation = "tangent", side = "positive", offset = 37.5)
   ) +
   geom_seq_label(
     aes(seq_id = seq_id, label = seq_id),
     data = filter(seqs, seq_id == "OR222515.1"),
     anchor = "end", hjust = 0.5, size = 3.15, fontface = "bold", colour = "#1E3C47",
-    label_layout = label_fixed(orientation = "tangent", side = "positive", offset = 37.5, offset_along = -22)
+    label_layout = label_layout_fixed(orientation = "tangent", side = "positive", offset = 37.5, offset_along = -22)
   ) +
   scale_seq_continuous(guide = "none") +
   layout_sequences(orientation = study$orientation, gap = c(8, 8, 8, 38)) +

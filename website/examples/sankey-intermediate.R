@@ -16,7 +16,7 @@ bank_labels <- lapply(c("left", "right"), function(col) {
     aes(seq_id = seq_id, instance_id = instance_id, label = seq_id),
     data = rows, anchor = "start",
     hjust = if (col == "left") 1 else 0,
-    label_layout = label_fixed(
+    label_layout = label_layout_fixed(
       orientation = "horizontal", offset_along = -1.5,
       side = if (col == "left") "negative" else "positive", offset = 2.5
     )

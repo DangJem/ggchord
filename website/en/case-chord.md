@@ -32,7 +32,7 @@ Verify the four selected anchors and their assigned text extension directions ri
 
 {{step:case-chord:anchors}}
 
-Every gene label layer binds directly to `layer = "genes"` with `leader = "elbow"`, `segment_linetype = "auto"` (switching any segment that crosses its own backbone cleanly to dashes), and `label_repel(arrangement = "local", orientation = "horizontal", offset = 18, padding = 2.5)`. Sequence identifiers sit tangentially along the inside face (`side = "negative", offset = 17`) so the exterior perimeter remains reserved strictly for CDS names.
+Every gene label layer binds directly to `layer = "genes"` with `leader = "elbow"`, `segment_linetype = "auto"` (switching any segment that crosses its own backbone cleanly to dashes), and `label_layout_repel(arrangement = "local", orientation = "horizontal", offset = 18, padding = 2.5)`. Sequence identifiers sit tangentially along the inside face (`side = "negative", offset = 17`) so the exterior perimeter remains reserved strictly for CDS names.
 
 ## Design breakdown: why each parameter earns its place {#design-table}
 
@@ -46,7 +46,7 @@ A flagship figure looks effortless precisely because every visual choice solves 
 | Isolated dual `fill` scales | `scale_fill_identity_pct()` + `scale_for(..., layers = "genes")` | Displays continuous identity (%) and discrete CDS strand (`+` / `-`) together without scale conflict |
 | Split left/right horizontal callouts | `text_side = "left"` / `"right"` + `leader = "elbow"` | Stops adjacent CDS labels near sequence starts from fighting for the same exterior wedge |
 | Backbone-aware leader lines | `segment_linetype = "auto"` | Switches leader segments to dashes wherever they cross their own coloured sequence stroke |
-| Inner tangent accession names | `label_fixed(side = "negative", orientation = "tangent", offset = 17)` | Keeps all four accession names visible while dedicating the full outer ring to protein product labels |
+| Inner tangent accession names | `label_layout_fixed(side = "negative", orientation = "tangent", offset = 17)` | Keeps all four accession names visible while dedicating the full outer ring to protein product labels |
 
 ## Adapting this flagship to your own genomes {#adapt}
 

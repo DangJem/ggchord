@@ -12,7 +12,7 @@ Open the saved page at its intended width and look for both sequence names. If t
 
 ## Preview labels and measure the layout {#preview}
 
-Because lane thickness, track gaps, and `label_repel()` clearances are solved in real millimetres, resizing an interactive RStudio pane does not reflect manuscript typography. Follow a consistent three-step physical workflow at the target publication size:
+Because lane thickness, track gaps, and `label_layout_repel()` clearances are solved in real millimetres, resizing an interactive RStudio pane does not reflect manuscript typography. Follow a consistent three-step physical workflow at the target publication size:
 
 1. **Preview at target dimensions:** call `view_ggchord(p, width = 180, height = 110, units = "mm")` to inspect outermost labels, axis endpoints, and legend margins at exact physical scale (and read `preview$measurement`).
 2. **Diagnose layout issues before exporting:** run `diagnose_ggchord(p, width = 180, height = 110, units = "mm")` to catch dropped, overlapping, or clipped labels before saving.

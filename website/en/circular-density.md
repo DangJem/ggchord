@@ -26,7 +26,7 @@ When upgrading from teaching rings to real 13-vector publication maps such as [p
 
 1. **`layout_annotations(preset = "circular_inside")`:** Activates coordinated interior-plus-exterior label presets tuned specifically for circular plasmid geometry.
 2. **`geom_feature_label(..., repeats = "collect")`:** Consolidates crowded identical annotations under shared brackets with exact counts instead of printing colliding duplicates.
-3. **`label_repel(region = "on_feature", fallback = c("inside", "outside"))`:** Attempts placing short names *directly on top* of their feature bar first, falling back cleanly to an interior callout or an exterior dashed leader only when the curved bar is too narrow to hold text!
+3. **`label_layout_repel(region = "on_feature", fallback = c("inside", "outside"))`:** Attempts placing short names *directly on top* of their feature bar first, falling back cleanly to an interior callout or an exterior dashed leader only when the curved bar is too narrow to hold text!
 
 ## Audit crowded rings programmatically at exact export dimensions {#size}
 
@@ -40,7 +40,7 @@ Read the exact printed output verified above: **`issues = 0`**, and querying `so
 
 - **`diagnose_ggchord()` flags unplaced or overflowing labels:** Lower `coord_circular(radius = ...)` slightly (e.g., from `0.86` to `0.78`), enable `fallback = c("inside", "outside")`, or export at slightly wider physical dimensions (`width = 10, height = 8, units = "in"`).
 - **Subset label jumps onto the wrong feature bar:** Confirm both `geom_feature()` and `geom_feature_label()` map **`feature_id`** inside `aes()` and share matching `id = "features"` / `layer = "features"`.
-- **Two short adjacent names touch along the outer top arc:** Increase `padding` inside `label_repel()` or filter non-essential regulatory marks out of the label table while keeping their bars drawn.
+- **Two short adjacent names touch along the outer top arc:** Increase `padding` inside `label_layout_repel()` or filter non-essential regulatory marks out of the label table while keeping their bars drawn.
 - **Automated script checking `status == "ok"` fails:** Check for **`status == "available"`**, the exact status string returned by `map_ggchord_position()`.
 
 ## Reading `layout_annotations(preset = "circular_inside")` options clearly {#layout-presets}
@@ -67,7 +67,7 @@ Even on otherwise uncluttered plasmids like `pUC19`, **`10` restriction sites ro
 
 Each plasmid annotation calls for the label region matching its length and surrounding density:
 
-| Feature class | Best `label_repel(region = ...)` | `fallback` order |
+| Feature class | Best `label_layout_repel(region = ...)` | `fallback` order |
 | --- | --- | --- |
 | Long CDS (`> 600 bp` on a `3–5 kb` plasmid) | `"on_feature"` | `c("inside", "outside")` |
 | Medium promoter or origin (`150–500 bp`) | `"inside"` | `c("outside")` |

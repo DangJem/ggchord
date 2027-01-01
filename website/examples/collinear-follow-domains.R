@@ -30,6 +30,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     position = position_follow(layer = "genes", by = "feature_id")
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "start",
-                 label_layout = label_fixed(side = "negative", offset = 10)) +
+                 label_layout = label_layout_fixed(side = "negative", offset = 10)) +
   scale_fill_manual(name = "Domain", values = c(ATPase = "#2A837C", HTH = "#D59B17", Catalytic = "#B54F39")) +
   coord_collinear(fit = "labels", clip = "off")

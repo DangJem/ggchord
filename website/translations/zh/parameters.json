@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d9c078ca18bb68bb6bb4c4606a5ca9b6b1f44ede6ef7143cf2b772fede154d3f",
+  "source_sha256": "d3cea15ba62bf513d1867c0c57e44310fc873b963fca7c5e7604331bb51fdc13",
   "blocks": {
     "0": {
       "source_sha256": "f02c39660399a419411d3c07fab66da94c021c4e619ecc7a36c7debf21042f7f",
@@ -77,9 +77,9 @@
       "translation": "两项设置都只指定最后一个实例。它的截断记号增大到 4 mm，标签移动到局部路径负侧。第一份副本仍使用 2 mm 记号，标签留在正侧。比较两个截断记号时，同时留意区分序列箭头所表示的方向。如果同一个窗口的两端都被裁切，两端都使用该副本的大小。\n"
     },
     "24": {
-      "source_sha256": "c10b551ec8783acc217f150b6324867aeee7355ff8966c783c7996e407ff6227",
+      "source_sha256": "753af0cd8081197c2109aa09460f8f2283d81d8c0a0ac029d41236358842b75b",
       "status": "reviewed",
-      "translation": "对于固定特征标签，`side = c(\"+\" = \"positive\", \"-\" = \"negative\")` 可以按生物链选择位置，即使翻转显示方向也按原链匹配。固定序列标签和位点标签可按参考名或实例标识设置；这些标签本身没有特征的生物链。[固定标签布局](../../man/label_fixed.Rd) · [标记截断端点](../../man/geom_seq_break.Rd)\n"
+      "translation": "对于固定特征标签，`side = c(\"+\" = \"positive\", \"-\" = \"negative\")` 可以按生物链选择位置，即使翻转显示方向也按原链匹配。固定序列标签和位点标签可按参考名或实例标识设置；这些标签本身没有特征的生物链。[固定标签布局](../../man/label_layout_fixed.Rd) · [标记截断端点](../../man/geom_seq_break.Rd)\n"
     },
     "25": {
       "source_sha256": "e862f7fa49d6f1e65361cba2067bd4c2f0e1dc56e9dd8e8a71e23a2da0cfa86f",
@@ -89,7 +89,6 @@
     "29": {
       "source_sha256": "9b42d441afc3f66f5cb4b035a898c208f150dff6838016be7cbce5c4d11ad569",
       "status": "reviewed",
-      "source_for_review": "On R, the plus-strand gene at 15–30 has an offset of 5 mm and thickness of 2 mm. The minus-strand gene at 55–75 has an offset of −9 mm and thickness of 5 mm. One gene layer does both jobs. Pass the recorded offset column to `position_offset(offset_mm)`. Set `thickness = c(\"+\" = 2, \"-\" = 5)` on that layer to give the two strands different physical widths. To select the side from strand automatically, use `position_lanes_strand()`.\n",
       "translation": "在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；负链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。一个基因图层就能完成这两件事。把记录的偏移列直接传给 `position_offset(offset_mm)` 即可。在同一层上设置 `thickness = c(\"+\" = 2, \"-\" = 5)`，便可按两种链向分别给定物理厚度。若要按链方向自动选边，可用 `position_lanes_strand()`。\n"
     },
     "31": {

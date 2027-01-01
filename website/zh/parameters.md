@@ -41,7 +41,7 @@
 
 {{example:flex-window-breaks}}
 
-对于固定特征标签，`side = c("+" = "positive", "-" = "negative")` 可以按生物链选择位置，即使翻转显示方向也按原链匹配。固定序列标签和位点标签可按参考名或实例标识设置；这些标签本身没有特征的生物链。[固定标签布局](../../man/label_fixed.Rd) · [标记截断端点](../../man/geom_seq_break.Rd)
+对于固定特征标签，`side = c("+" = "positive", "-" = "negative")` 可以按生物链选择位置，即使翻转显示方向也按原链匹配。固定序列标签和位点标签可按参考名或实例标识设置；这些标签本身没有特征的生物链。[固定标签布局](../../man/label_layout_fixed.Rd) · [标记截断端点](../../man/geom_seq_break.Rd)
 
 ## 将有符号偏移和物理厚度交给相应图层 {#strand}
 

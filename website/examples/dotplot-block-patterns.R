@@ -46,7 +46,7 @@ make_views <- function(name, order) {
       shape = shape_spec("arrow_flush", head_length = 1.5),
       position = position_offset(0), thickness = 3.5, colour = "white", linewidth = 0.25) +
     geom_feature_label(aes(label = block), layer = "blocks", size = 3.3, colour = "#152529",
-      label_layout = label_fixed(orientation = "horizontal",
+      label_layout = label_layout_fixed(orientation = "horizontal",
         side = c(Q = "positive", S = "negative"), offset = 4), leader = "none") +
     scale_fill_manual(values = block_colours, guide = "none") +
     scale_seq_continuous(guide = "none") +
@@ -59,7 +59,7 @@ make_views <- function(name, order) {
   if (name == "Baseline") {
     ribbons <- ribbons + geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1,
       size = 3.5, fontface = "bold",
-      label_layout = label_fixed(orientation = "horizontal", offset_along = -1.8, offset = 0))
+      label_layout = label_layout_fixed(orientation = "horizontal", offset_along = -1.8, offset = 0))
   }
 
   dots <- ggchord(references, aes(seq_id = seq_id, length = length)) +

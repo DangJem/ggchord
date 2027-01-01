@@ -13,5 +13,5 @@ ggchord(reference, aes(seq_id = seq_id, length = length)) +
         seq_id2 = seq_id2, start2 = start2, end2 = end2),
     data = hit_wide
   ) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 7)) +
   coord_chord(fit = "labels")

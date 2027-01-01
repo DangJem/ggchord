@@ -12,7 +12,7 @@
 - **`anchor = "center"`（中图）：** 让名称停靠在标尺中段外侧（`side = "negative", offset = 5 mm`）。适合流带稀疏、走廊开阔的概览图，但须留出足够外偏距离以免碰上刻度或外挂轨带。
 - **`anchor = "end"`（右图）：** 把名称落在 `pos = L` 箭头*下方*（`offset_along = 5 mm`）。适合上方紧挨大图标题或分面条带的情况——只需保证相邻序列 `gap` 足够宽（`>= 12 mm`），防止第 1 条底标蹭到第 2 条顶刻度！
 
-留意 `R/coord-sankey.R` 内置的一处细节：在竖排 `axis = "y"` 桑基图上若未显式设置 `orientation = "horizontal"`，投影后的序列名默认顺着竖轴平行排布。凡遇到超过 `4–5` 个字符的真实登录号（如 `MT108731.1`），务必像 `sankey-intermediate` 和 `case-sankey.R` 那样显式指定 `label_layout = label_fixed(orientation = "horizontal", ...)` 并配左列 `hjust = 1`、右列 `hjust = 0`，阅读才最为舒展！
+留意 `R/coord-sankey.R` 内置的一处细节：在竖排 `axis = "y"` 桑基图上若未显式设置 `orientation = "horizontal"`，投影后的序列名默认顺着竖轴平行排布。凡遇到超过 `4–5` 个字符的真实登录号（如 `MT108731.1`），务必像 `sankey-intermediate` 和 `case-sankey.R` 那样显式指定 `label_layout = label_layout_fixed(orientation = "horizontal", ...)` 并配左列 `hjust = 1`、右列 `hjust = 0`，阅读才最为舒展！
 
 ## 用折线引线将精选关键基因向外排布 {#subset-elbow}
 
@@ -25,14 +25,14 @@
 1. **双翼对称且中央走廊彻底留空：** **`recA`**、**`dnaN`** 与 **`parA`** 利落水平排列在双列外侧，把中间全部空间干干净净留给同源流带！
 2. **自动虚线引线诚实提示跨脊骨连接：** 留意左列的 **`recA`**、**`dnaN`** 与右列的 **`parA`**：由于它们位于骨架另一侧的基因上，`ggchord`（`segment_linetype = "auto"`）会**自动把跨过骨架的那段引线切为虚线**，让读者一眼看懂引线是绕过脊骨连向对侧箭头，而非误指近侧特征！
 
-## 带自动折行的 `label_repel()` 与手工精排 `label_fixed()` 对比 {#repel-vs-fixed}
+## 带自动折行的 `label_layout_repel()` 与手工精排 `label_layout_fixed()` 对比 {#repel-vs-fixed}
 
 | 布局策略 | 最适用场景 | 核心参数 | 取舍 |
 | --- | --- | --- | --- |
-| `label_repel(arrangement = "local", fit = "wrap", ...)` | 正式多基因桑基图（`10–30` 个 CDS，如 `case-sankey.R`） | `orientation = "horizontal"`、`wrap = 22`、`max_lines = 3`、`padding = 1` | 无需手工算坐标，自动适应画布宽度 |
-| `label_fixed(orientation = "horizontal", ...)` | 序列标题或少数精选标注 | `offset_along`、`side = "negative"` / `"positive"`、`offset` | 毫米级精确可复现 |
+| `label_layout_repel(arrangement = "local", fit = "wrap", ...)` | 正式多基因桑基图（`10–30` 个 CDS，如 `case-sankey.R`） | `orientation = "horizontal"`、`wrap = 22`、`max_lines = 3`、`padding = 1` | 无需手工算坐标，自动适应画布宽度 |
+| `label_layout_fixed(orientation = "horizontal", ...)` | 序列标题或少数精选标注 | `offset_along`、`side = "negative"` / `"positive"`、`offset` | 毫米级精确可复现 |
 
-留意 `case-sankey.R` 中 `fit = "wrap", wrap = 22, max_lines = 3` 的巧思：与其把长酶名硬压成几乎看不见的 `2 pt` 小字，`label_repel()` 会把它们自动折成工整的三行短块，并沿双翼整齐向外对齐（左侧 `hjust = 1`、右侧 `hjust = 0`）。
+留意 `case-sankey.R` 中 `fit = "wrap", wrap = 22, max_lines = 3` 的巧思：与其把长酶名硬压成几乎看不见的 `2 pt` 小字，`label_layout_repel()` 会把它们自动折成工整的三行短块，并沿双翼整齐向外对齐（左侧 `hjust = 1`、右侧 `hjust = 0`）。
 
 ## 为何 `fit = "labels", clip = "off"` 在镜像双列中格外关键 {#symmetric-margins}
 
@@ -49,12 +49,12 @@
 
 - **长基因名闯进了中央流带走廊：** 检查是否写反了 `side`（左列 `left:` 须 `"negative"`，右列 `right:` 须 `"positive"`）与 `hjust`（左 `1`、右 `0`），确保文字向走廊*外侧*展开。
 - **左右边缘长登录号被裁断：** 在 `coord_sankey()` 中补上 `fit = "labels", clip = "off"`；若总宽超限，可适当减小 `column_gap` 或增大 `ggsave(..., width = ...)`。
-- **序列标题叠在竖直脊骨线上：** 将 `label_layout` 改为 `label_fixed(orientation = "horizontal", side = if (col == "left") "negative" else "positive", offset = 2.5)` 并配左 `hjust = 1`、右 `0`。
+- **序列标题叠在竖直脊骨线上：** 将 `label_layout` 改为 `label_layout_fixed(orientation = "horizontal", side = if (col == "left") "negative" else "positive", offset = 2.5)` 并配左 `hjust = 1`、右 `0`。
 - **个别基因出现意料之外的虚线引线：** 这是 `segment_linetype = "auto"` 的正常提示，说明该基因位于骨架对侧；若希望统一实线，显式传入 `segment_linetype = "solid"` 即可。
 
 ## 横排 `axis = "x"` 模式下的外翼标签对齐规律 {#horizontal-labels}
 
-一旦把桑基图旋转成**横向双排**（`coord_sankey(axis = "x")`），外翼标签的展开方向也会随骨架同步旋转 `90°`：**上方查询排**（`"left:<seq_id>"`）应把标签*向上*推离走廊，**下方目标排**（`"right:<seq_id>"`）则应把标签*向下*推离走廊。继续在 `label_repel()` 或 `label_fixed()` 内保持 `orientation = "horizontal"` 以利从左向右阅读，并配合上排 `vjust = 0`、下排 `vjust = 1`，使多行折行描述严格朝页边空白生长，绝不侵入中央流带！
+一旦把桑基图旋转成**横向双排**（`coord_sankey(axis = "x")`），外翼标签的展开方向也会随骨架同步旋转 `90°`：**上方查询排**（`"left:<seq_id>"`）应把标签*向上*推离走廊，**下方目标排**（`"right:<seq_id>"`）则应把标签*向下*推离走廊。继续在 `label_layout_repel()` 或 `label_layout_fixed()` 内保持 `orientation = "horizontal"` 以利从左向右阅读，并配合上排 `vjust = 0`、下排 `vjust = 1`，使多行折行描述严格朝页边空白生长，绝不侵入中央流带！
 
 ## 在真实病毒蛋白组上平衡 `offset`、`padding` 与 `wrap` {#wrap-tuning}
 

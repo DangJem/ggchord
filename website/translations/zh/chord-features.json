@@ -1,5 +1,5 @@
 {
-  "source_sha256": "86a20f15f6c898392422faba781d39445ba44c3b465b48f97e448575d0572214",
+  "source_sha256": "e56b361f6981541ba6341ac96bea5b0f3be8fdee688267de3e0973e6dd77ac0b",
   "blocks": {
     "0": {
       "source_sha256": "cb2ff7f8189f62d57738ec287a537d29eb355a2415019ea41143cecd814a3c74",
@@ -237,9 +237,9 @@
       "translation": "3. **用图层 `id` 与 `scale_for()` 隔离两套填色：** 分别命名 `id = \"hits\"` 与 `id = \"genes\"`，即可让连续一致性填色（`scale_fill_identity_pct()`）和离散链向填色（`scale_fill_strand()`）各自独立生成图例、互不干扰。\n"
     },
     "52": {
-      "source_sha256": "2811d8978cda1536b7269e2d578849b374fcf8500d5f21f76eae052e49fa2f53",
+      "source_sha256": "fb9df11017a32656dc19d3dbdf619f35b4640e95168d4e222880d88291058025",
       "status": "reviewed",
-      "translation": "4. **切线标签与自动取景：** `label_fixed(orientation = \"tangent\", offset = 5)` 让序列名称沿圆弧切线优雅贴合，再配合 `coord_chord(fit = \"labels\")` 杜绝边缘裁切。\n"
+      "translation": "4. **切线标签与自动取景：** `label_layout_fixed(orientation = \"tangent\", offset = 5)` 让序列名称沿圆弧切线优雅贴合，再配合 `coord_chord(fit = \"labels\")` 杜绝边缘裁切。\n"
     },
     "53": {
       "source_sha256": "530c9e384332eb55faae02cb2c561f39859f7a5c41ac328e8c18800bd0cd111b",

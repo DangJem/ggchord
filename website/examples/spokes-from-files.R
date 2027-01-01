@@ -18,7 +18,7 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
   geom_gene(aes(fill = strand), data = genes, id = "genes", position = position_lanes_strand()) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 14)) +
+                 label_layout = label_layout_fixed(offset_along = 14)) +
   scale_colour_sequence(guide = "none") +
   scale_for(scale_fill_identity_pct(name = "Identity (%)"), layers = "hits") +
   scale_for(scale_fill_strand(name = "Strand"), layers = "genes") +

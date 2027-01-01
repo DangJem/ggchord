@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5727d66fbaa0b02c2a1f6b800de3df4b2d3954065f426ab00b916f4d7bb1087b",
+  "source_sha256": "28ae09b6a9680f5345e38ef5198a4d3555db94e0bb24bdd3d0b6f8adbf9440e1",
   "blocks": {
     "0": {
       "source_sha256": "f879dadfbbf1d3875dfad0f9773fcecd6f92afc460705ebd09405920425b8068",
@@ -57,9 +57,9 @@
       "translation": "## 升级为精致的发表级质粒图谱 {#styled}\n"
     },
     "13": {
-      "source_sha256": "52a187d35aec02b5d39655673a8915197c78f853ca2d9c10381d4f4e579b59d6",
+      "source_sha256": "9eeeeabd7a75dc20a34c074ae2d21eaab37d541129e9f321aa7c6f82a7e9a7b7",
       "status": "reviewed",
-      "translation": "只需叠加四层克制的构件，极简圆环立刻焕发印刷级质感：**`geom_seq(shape = \"double\", thickness = 1.6)`** 绘制经典双链质粒轨道；**`geom_seq_label_circle_center()`** 把分子名称与总长度端庄居中在环内；**`geom_feature_label(layer = \"feats\", label_layout = label_repel(region = \"outside\", offset = 5))`** 向环外拉出水平虚线折线标注；**`theme_ggchord_plasmid()`** 则提供专为质粒图调校的清爽白底主题：\n"
+      "translation": "只需叠加四层克制的构件，极简圆环立刻焕发印刷级质感：**`geom_seq(shape = \"double\", thickness = 1.6)`** 绘制经典双链质粒轨道；**`geom_seq_label_circle_center()`** 把分子名称与总长度端庄居中在环内；**`geom_feature_label(layer = \"feats\", label_layout = label_layout_repel(region = \"outside\", offset = 5))`** 向环外拉出水平虚线折线标注；**`theme_ggchord_plasmid()`** 则提供专为质粒图调校的清爽白底主题：\n"
     },
     "15": {
       "source_sha256": "4efb9ae82066f9294ecb2d6a35653e74257660604f0765c1a7dcd27829ced5ef",
@@ -127,9 +127,9 @@
       "translation": "| `shape`, `thickness` | `geom_seq()` | `\"line\"`、`\"band\"`、`\"double\"` / `mm` | 双链质粒轨道 vs. 简洁单线环 |\n"
     },
     "28": {
-      "source_sha256": "f69a66c25720915edb748ea56bfdda5621ca754dc07934e9e916b6186ffd1af9",
+      "source_sha256": "29425c8be0c60f3efccb4cdc5ceaada1f97d0a23bd23505e9e6f2bb9dfee5c6a",
       "status": "reviewed",
-      "translation": "| `region`, `offset` | `label_repel()` | `\"outside\"`、`\"inside\"`、`\"on_feature\"` / `mm` | 在密集质粒上灵活安放文字标注 |\n"
+      "translation": "| `region`, `offset` | `label_layout_repel()` | `\"outside\"`、`\"inside\"`、`\"on_feature\"` / `mm` | 在密集质粒上灵活安放文字标注 |\n"
     },
     "29": {
       "source_sha256": "543423e801ad62a87a8b8bdafccb4d61837e9bc226cf1af17f19185ffccb6ca3",

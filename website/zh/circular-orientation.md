@@ -58,7 +58,7 @@
 
 - **设 `start_angle = 90` 后起点跑到了 *9 点钟* 而非 *3 点钟*：** `start_angle` 自 12 点钟起**逆时针**计算。想把第 `1` 位碱基摆在 3 点钟，请传 `start_angle = -90`（或 `270`）把第 `1` 位碱基移到 3 点钟。
 - **已设 `radius = 0.75` 外圈折线标注仍被切边：** 在 `coord_circular()` 中补上 `fit = "labels", clip = "off"`，并将导出宽度略微放宽（如 `width = 9, height = 8`）。
-- **加上一条长标签后圆环突然缩得很小：** 检查是否有过长的单行注释迫使 `fit = "labels"` 猛扩横向留白；先用 `strwrap()` 或在 `label_repel()` 中设 `fit = "wrap"` 折行即可恢复饱满比例。
+- **加上一条长标签后圆环突然缩得很小：** 检查是否有过长的单行注释迫使 `fit = "labels"` 猛扩横向留白；先用 `strwrap()` 或在 `label_layout_repel()` 中设 `fit = "wrap"` 折行即可恢复饱满比例。
 - **试图把 `radius = c(1.0, 0.6)` 直接传给 `coord_circular()`：** 多环半径必须写在各自独立的 `layout_ring(id = ..., radius = ...)` 调用里（详见 `3.6.9`），不能写成向量传进 `coord_circular()`。
 
 ## 为双面板质粒对照图锁定统一的 `start_angle` {#dual-panel-angle}
@@ -71,7 +71,7 @@
 
 ## 理解 `radius` 与外圈折行宽度的互相牵制 {#radius-wrap}
 
-记住 `coord_circular(radius = ...)` 与 `label_repel(fit = "wrap")` 之间的动态平衡：**过长的单行标签会迫使 `fit = "labels"` 预留更宽的左右页边**，反过来把圆环主体压缩变小。适度对冗长元件名折行（`wrap = 20–24`、`max_lines = 2–3`），就能在标注 `20+` 个元件的复杂哺乳动物表达载体上依然维持饱满大气的圆环（`radius = 0.80–0.86`）！
+记住 `coord_circular(radius = ...)` 与 `label_layout_repel(fit = "wrap")` 之间的动态平衡：**过长的单行标签会迫使 `fit = "labels"` 预留更宽的左右页边**，反过来把圆环主体压缩变小。适度对冗长元件名折行（`wrap = 20–24`、`max_lines = 2–3`），就能在标注 `20+` 个元件的复杂哺乳动物表达载体上依然维持饱满大气的圆环（`radius = 0.80–0.86`）！
 
 ## 对齐商用质粒软件导出图时的常见小陷阱 {#commercial-align}
 

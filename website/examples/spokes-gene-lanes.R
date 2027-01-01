@@ -15,6 +15,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     data = genes, position = position_lanes_strand(clearance = 2.0, lane_gap = 1.2)
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 6)) +
+                 label_layout = label_layout_fixed(offset_along = 6)) +
   scale_fill_strand(name = "Strand") +
   coord_spokes(inner_radius = 0.25, fit = "labels", clip = "off")

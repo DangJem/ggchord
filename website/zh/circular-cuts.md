@@ -48,7 +48,7 @@
 - **报错 `cut shape must be block or diamond or arrow or lollipop or circle or tick`：** 将不支持的名称（如 `"line"`）替换为 `"tick"` 或 `"diamond"`。
 - **跨原点 `L → 1` 的酶切位点未检出：** 调用 `find_restriction_sites()` 与 `find_primer_bindings()` 时务必显式传入 **`circular = TRUE`**（并标明 `as_ggchord_seq(..., topology = "circular")`）。
 - **扫描器提示缺少 DNA 序列：** 请加 **`keep_sequence = TRUE`** 重读 FASTA——仅含 `seq_id` 与 `length` 的表绝不会暗中读盘搜索。
-- **`396–450 bp` 多克隆位点上的酶名挤作一团：** 像 `circular-workflow-files` 那样，让 `geom_cuts_label()` 使用 `label_repel(region = "inside", offset = 4)`，同时让 `geom_primer_label()` 使用 `region = "outside"`，将两类标注干脆地分到双链轨道内外两侧！
+- **`396–450 bp` 多克隆位点上的酶名挤作一团：** 像 `circular-workflow-files` 那样，让 `geom_cuts_label()` 使用 `label_layout_repel(region = "inside", offset = 4)`，同时让 `geom_primer_label()` 使用 `region = "outside"`，将两类标注干脆地分到双链轨道内外两侧！
 
 ## 在真实克隆项目中一键筛选“单酶切”位点 {#unique-cuts}
 

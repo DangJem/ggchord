@@ -27,7 +27,7 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     fill = "#4E8BA6", alpha = 0.45, colour = "#2A6B8F", linewidth = 0.6
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 16)) +
+                 label_layout = label_layout_fixed(offset_along = 16)) +
   scale_for(scale_fill_identity_pct(name = "Identity (%)"), layers = "hits") +
   scale_for(scale_y_continuous("CDS cov", limits = c(0, 1)), tracks = "gene_cov") +
   scale_seq_continuous(labels = scales::label_comma()) +

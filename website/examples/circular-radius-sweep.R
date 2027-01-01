@@ -10,7 +10,7 @@ base <- ggchord(seq_df) +
   geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = name),
                data = feats, id = "f", position = position_offset(-2.6)) +
   geom_feature_label(aes(label = name), data = feats, layer = "f",
-                     label_layout = label_repel(region = "outside", offset = 5)) +
+                     label_layout = label_layout_repel(region = "outside", offset = 5)) +
   scale_fill_manual(guide = "none", values = c(ori = "#D59B17", ampR = "#B54F39", lacZ = "#2A837C")) +
   scale_seq_continuous(guide = "none") +
   theme_ggchord_plasmid()

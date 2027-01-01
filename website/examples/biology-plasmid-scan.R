@@ -24,16 +24,16 @@ ggchord(seq_df, aes(seq_id = seq_id, length = length)) +
   ) +
   geom_primer_label(
     aes(feature_id = primer_id, label = name), data = primers, layer = "primers", size = 2.5,
-    label_layout = label_repel(region = "inside", fallback = "outside", side = "both", offset = 12, padding = 0.8, orientation = "horizontal")
+    label_layout = label_layout_repel(region = "inside", fallback = "outside", side = "both", offset = 12, padding = 0.8, orientation = "horizontal")
   ) +
   geom_site(aes(seq_id = seq_id, pos = pos, feature_id = site_id), data = sites, id = "sites") +
   geom_site_label(
     aes(feature_id = site_id, label = enzyme), data = sites, layer = "sites", size = 2.7, leader = "elbow",
-    label_layout = label_repel(side = "positive", offset = 11, orientation = "horizontal")
+    label_layout = label_layout_repel(side = "positive", offset = 11, orientation = "horizontal")
   ) +
   geom_feature_label(
     aes(feature_id = feature_id, label = label), data = feats, layer = "features", size = 2.8,
-    label_layout = label_repel(region = "on_feature", fallback = c("inside", "outside"), side = "both")
+    label_layout = label_layout_repel(region = "on_feature", fallback = c("inside", "outside"), side = "both")
   ) +
   geom_seq_label_circle_center(aes(label = paste0(seq_id, "\n", length, " bp")), size = 3.2) +
   layout_annotations(preset = "circular_inside") +

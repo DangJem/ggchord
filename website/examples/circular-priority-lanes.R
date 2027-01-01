@@ -25,7 +25,7 @@ ggchord(seq_df) +
   geom_feature_label(
     aes(feature_id = feature_id, label = feature_id),
     data = feats, layer = "feats", size = 3.1,
-    label_layout = label_repel(region = "outside", offset = 5)
+    label_layout = label_layout_repel(region = "outside", offset = 5)
   ) +
   scale_fill_manual(
     name = "Element",

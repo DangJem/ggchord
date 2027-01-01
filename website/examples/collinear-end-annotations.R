@@ -17,6 +17,6 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   annotation_seq_end_line(ends = "both", length = 4.5, colour = "grey30") +
   annotation_seq_end_label(ends = "both", labels = c(start = "5'", end = "3'"), size = 3.2) +
   geom_seq_label(aes(label = seq_id), anchor = "center",
-                 label_layout = label_fixed(side = "positive", offset = 6)) +
+                 label_layout = label_layout_fixed(side = "positive", offset = 6)) +
   scale_colour_sequence(guide = "none") +
   coord_collinear(fit = "labels", clip = "off")

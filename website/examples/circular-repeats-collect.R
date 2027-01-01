@@ -22,7 +22,7 @@ ggchord(seq_df) +
   geom_feature_label(
     aes(feature_id = feature_id, label = label),
     data = sites, layer = "sites", repeats = "collect", size = 3.2,
-    label_layout = label_repel(region = "outside", offset = 5)
+    label_layout = label_layout_repel(region = "outside", offset = 5)
   ) +
   scale_fill_manual(guide = "none", values = c(EcoRI = "#B54F39", BamHI = "#2A837C", HindIII = "#4E8BA6")) +
   coord_circular(radius = 0.84, fit = "labels", clip = "off") +

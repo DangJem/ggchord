@@ -40,7 +40,7 @@ workflow_base <- ggchord(workflow_sequences, aes(seq_id = seq_id, length = lengt
   ) +
   geom_gene_label(
     aes(label = label), layer = "genes",
-    label_layout = label_repel()
+    label_layout = label_layout_repel()
   ) +
   coord_collinear()
 

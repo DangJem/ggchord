@@ -76,13 +76,13 @@ overview <- ggchord(comparison$seq_data, aes(seq_id = seq_id, length = length)) 
 gene_names <- lapply(c("positive", "negative"), function(side) {
   geom_gene_label(aes(feature_id = feature_id, label = anno), data = filter(labels, label_side == side),
     layer = "genes", segment_colour = "#767A73", segment_linewidth = 0.18,
-    label_layout = label_repel(arrangement = "local", orientation = "horizontal",
+    label_layout = label_layout_repel(arrangement = "local", orientation = "horizontal",
       side = side, offset = 7, padding = 1.2, fit = "wrap_shrink", min_text_size = 2.7,
       wrap = 23, max_lines = 3), size = 3.35)
 })
 overview + gene_names +
   geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1,
-    label_layout = label_fixed(orientation = "horizontal", offset_along = -1.2, offset = 0),
+    label_layout = label_layout_fixed(orientation = "horizontal", offset_along = -1.2, offset = 0),
     size = 3.7) +
   annotation_seq_scalebar(length = 10000) +
   scale_seq_continuous(name = NULL, minor_breaks = NULL,

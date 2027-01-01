@@ -21,6 +21,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     data = sig, track = "signal", colour = "#185A55", linewidth = 0.7
   ) +
   scale_for(scale_y_continuous("Signal", limits = c(0, 10), breaks = c(0, 5, 10)), tracks = "signal") +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(side = "negative", offset = 6)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(side = "negative", offset = 6)) +
   scale_colour_sequence(guide = "none") +
   coord_chord(fit = "labels", clip = "off")

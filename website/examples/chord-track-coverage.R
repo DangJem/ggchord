@@ -18,6 +18,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     fill = "#C96A42", alpha = 0.8
   ) +
   scale_for(scale_y_continuous("Depth"), tracks = "cov") +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(side = "negative", offset = 6)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(side = "negative", offset = 6)) +
   scale_colour_sequence(guide = "none") +
   coord_chord(fit = "labels", clip = "off")

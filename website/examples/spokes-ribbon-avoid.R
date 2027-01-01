@@ -12,7 +12,7 @@ base <- ggchord(ref, aes(seq_id = seq_id, length = length)) +
     data = genes, position = position_lanes_strand()
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 8)) +
+                 label_layout = label_layout_fixed(offset_along = 8)) +
   scale_fill_strand(guide = "none") +
   scale_seq_continuous(guide = "none") +
   coord_spokes(inner_radius = 0.24, fit = "labels", clip = "off")

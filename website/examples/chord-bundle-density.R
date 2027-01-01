@@ -18,6 +18,6 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   ) +
   scale_alpha_continuous(range = c(0.08, 0.35)) +
   geom_seq(linewidth = 1.4) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(side = "positive", offset = 5)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(side = "positive", offset = 5)) +
   scale_seq_continuous(guide = "none") +
   coord_chord(fit = "labels", clip = "off")

@@ -21,7 +21,7 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     data = links, position = position_offset_ends(offset = 1.5, offset2 = 1.5), alpha = 0.5
   ) +
   geom_seq(aes(fill = clade), shape = "band", thickness = 2.0) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(side = "positive", offset = 4)) +
-  geom_seq_group_label(bracket = TRUE, side = "outside", label_layout = label_fixed(offset = 14)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(side = "positive", offset = 4)) +
+  geom_seq_group_label(bracket = TRUE, side = "outside", label_layout = label_layout_fixed(offset = 14)) +
   scale_seq_continuous(guide = "none") +
   coord_chord(fit = "labels", clip = "off")

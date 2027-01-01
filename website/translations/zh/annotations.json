@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5e37c13a2f797061d9ea0e4b145dd05835b89410207ce8612f46471632c9097b",
+  "source_sha256": "7a92e64e7111a561a56161a567b6a891eda7766545d2c051080f61df1675ced2",
   "blocks": {
     "0": {
       "source_sha256": "82d1a3ef1fb9cb7f6efc0da834b63c08f458f9012655fd2ea78ff49987425b1a",
@@ -59,25 +59,21 @@
     "12": {
       "source_sha256": "ae2c846e4937db70533be1e461c5d9d6a1989d91e5b57bb57c1e26f3486c46f9",
       "status": "reviewed",
-      "source_for_review": "- **`position_lanes_frame()`** maps six reading frames (`+1..+3`, `-1..-3`) supplied via `frame` onto fixed lanes.\n",
       "translation": "- **`position_lanes_frame()`** 将通过 `frame` 传入的六个阅读框（`+1..+3`、`-1..-3`）固定映射到独立轨道；\n"
     },
     "13": {
       "source_sha256": "641ae8109af3b861b542d9829961540a4e537ff8a480db6405e56f16799a3c06",
       "status": "reviewed",
-      "source_for_review": "- **`position_lanes_transcript()`** keeps exons sharing a `unit` column (`transcript_id`) on one isoform lane.\n",
       "translation": "- **`position_lanes_transcript()`** 让共享 `unit` 列（`transcript_id`）的外显子齐平排在同一转录本行；\n"
     },
     "14": {
       "source_sha256": "b29b0268ae4707c29cba0532fee92dd6d3e3454503445d0cd5796c5b7315fc74",
       "status": "reviewed",
-      "source_for_review": "- **`position_lanes_group()`** partitions features by `by` into ordered lane blocks (`Core` vs. `Accessory`).\n",
       "translation": "- **`position_lanes_group()`** 通过 `by` 按有序分组（`Core` 与 `Accessory`）划分车道区块；\n"
     },
     "15": {
       "source_sha256": "b20d075e3a23529b6235780a0767f27260f5247d97ef1672b40b2a806d71d520",
       "status": "reviewed",
-      "source_for_review": "- **`position_lanes_manual()`** honours an explicit `lane` column, **`position_follow()`** locks domain highlights onto the resolved position of a named feature layer, and **`position_spread()`** separates tight point sites without mutating `pos`.\n",
       "translation": "- **`position_lanes_manual()`** 遵守显式 `lane` 列，**`position_follow()`** 让结构域高亮自动贴附到指定特征层，**`position_spread()`** 则在不改 `pos` 的前提下散开密集位点。\n"
     },
     "17": {
@@ -106,9 +102,9 @@
       "translation": "## 控制标签布局与引线 {#placement-policy}\n"
     },
     "24": {
-      "source_sha256": "f97114721917bed8405692365969a4cc742a21a5c11e1613b35f19f375d517a9",
+      "source_sha256": "ff39c7f60b8f3b25c1c8a661f844f4e6f1f25368ea61bba1329af62bc49b408a",
       "status": "reviewed",
-      "translation": "使用 `label_fixed()` 指定精确毫米偏移，或用 `label_repel()` 将密集标签排入无重叠外围列并以 `leader = \"elbow\"` / `\"straight\"` 引线相连。高密质粒调优见[阅读密集质粒图谱](circular-density.md)，自定义轮廓见[特征形状](feature-shapes.md)。\n"
+      "translation": "使用 `label_layout_fixed()` 指定精确毫米偏移，或用 `label_layout_repel()` 将密集标签排入无重叠外围列并以 `leader = \"elbow\"` / `\"straight\"` 引线相连。高密质粒调优见[阅读密集质粒图谱](circular-density.md)，自定义轮廓见[特征形状](feature-shapes.md)。\n"
     }
   }
 }

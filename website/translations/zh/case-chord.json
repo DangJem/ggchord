@@ -1,5 +1,5 @@
 {
-  "source_sha256": "018713a5ee6697d93c15fc2beb520c85e7f2291c9bcc7be3b7de8e9ad7a9c3b3",
+  "source_sha256": "f34efb3a2222bed23a0d11649611c45b78dfce7cf1a3ee704346b064cbd3c63d",
   "blocks": {
     "0": {
       "source_sha256": "d5e342d4fbba074c86d03f3ddc2f9a018b512bf2143d4d3762cdee54c776a46b",
@@ -62,9 +62,9 @@
       "translation": "直接从准备表核对这四个选中锚点及其分配的文字延伸方向：\n"
     },
     "17": {
-      "source_sha256": "5c79a11608b873bf4f8fce12cd3ad8b4fd46ea5bafea3820817ed5e41d1d2a7d",
+      "source_sha256": "1367636024810f73fac0ca1e766480b4124d1fa92d7e895231547e32e5d1151c",
       "status": "reviewed",
-      "translation": "所有基因标签层均通过 `layer = \"genes\"` 绑定到基因实体，启用 `leader = \"elbow\"` 与 `segment_linetype = \"auto\"`（引线跨越自身骨架时自动转为虚线），配合 `label_repel(arrangement = \"local\", orientation = \"horizontal\", offset = 18, padding = 2.5)` 实现整洁避让；序列编号则沿骨架内侧切线排布（`side = \"negative\", offset = 17`），将整个外围空间完整让给 CDS 注释。\n"
+      "translation": "所有基因标签层均通过 `layer = \"genes\"` 绑定到基因实体，启用 `leader = \"elbow\"` 与 `segment_linetype = \"auto\"`（引线跨越自身骨架时自动转为虚线），配合 `label_layout_repel(arrangement = \"local\", orientation = \"horizontal\", offset = 18, padding = 2.5)` 实现整洁避让；序列编号则沿骨架内侧切线排布（`side = \"negative\", offset = 17`），将整个外围空间完整让给 CDS 注释。\n"
     },
     "18": {
       "source_sha256": "514d6bbf5da72b039dd2544b31fd81eb8b1fd8544c5676005d7f525b47b5a4d7",
@@ -117,9 +117,9 @@
       "translation": "| 感知骨架的自动线型 | `segment_linetype = \"auto\"` | 引线跨越自身彩色骨架时自动切换为虚线，不吞没骨架与刻度 |\n"
     },
     "28": {
-      "source_sha256": "763d5ca1d1bbdc992fa32dbe95e78842a8a4d1bd7717fd0f1ea36c252193e33c",
+      "source_sha256": "da452b6468e430da903fdef697eb60f9558e47172e7f50429f51a10147ac9c16",
       "status": "reviewed",
-      "translation": "| 内侧切线序列名 | `label_fixed(side = \"negative\", orientation = \"tangent\", offset = 17)` | 让四条序列编号清晰可见，同时将整个外围空间完整留给 CDS 产物注释 |\n"
+      "translation": "| 内侧切线序列名 | `label_layout_fixed(side = \"negative\", orientation = \"tangent\", offset = 17)` | 让四条序列编号清晰可见，同时将整个外围空间完整留给 CDS 产物注释 |\n"
     },
     "29": {
       "source_sha256": "545339c813207f95a1d64301b40722c789b5fb3885feca3c36a6394e8b85cc35",

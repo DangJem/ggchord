@@ -17,7 +17,7 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     position = position_spread(side = "positive", max_displacement = 22, padding = 0.6)
   ) +
   geom_seq_label(aes(label = seq_id), anchor = "end",
-                 label_layout = label_fixed(offset_along = 6)) +
+                 label_layout = label_layout_fixed(offset_along = 6)) +
   scale_fill_manual(name = NULL, values = c(Island = "#D59B17")) +
   scale_colour_manual(name = "Site", values = c(SNP = "#B54F39", Motif = "#2A837C")) +
   coord_spokes(start_angle = 45, inner_radius = 0.25, fit = "labels", clip = "off")

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "17f39f9011e427648bd0c09207b9b3e2cfd6f4b009b4e69d02ecff93f9071a36",
+  "source_sha256": "b568b0d607d611494daf85f61f5ba186e2bc4881227f8e1676da83ed21b3fa86",
   "blocks": {
     "0": {
       "source_sha256": "93ab824f3511bee007354488a3b66ec374f1c6813aa79473b652a4e87704a385",
@@ -82,9 +82,9 @@
       "translation": "- **借助 `scale_for()` 隔离两套填充标度：** 分别为连带层赋予 `id = \"hits\"`、为基因层赋予 `id = \"genes\"`，两套 `fill` 标度就能和平共存而互不覆盖：`scale_fill_identity_pct()` 按核苷酸一致性连续着色连带，`scale_fill_strand()` 则按 `+`/`-` 链方向为 CDS 箭头赋予离散配色。\n"
     },
     "18": {
-      "source_sha256": "eedab3b38a5280cb8c637802d46401e4e99e3c9497a0cb2578db20cb39d1f2d2",
+      "source_sha256": "ceee3699ec21f246fbd91e9579a2f816d4983d1986d25c157b7b25601f12edf2",
       "status": "reviewed",
-      "translation": "- **外延尖端标签与自动画布留白：** `geom_seq_label(anchor = \"end\", label_layout = label_fixed(side = \"positive\", offset = 8, offset_along = 6))` 把登录号推至箭头尖端之外，再配合 `coord_spokes(start_angle = 30, inner_radius = 0.25, fit = \"labels\", clip = \"off\")` 微旋星图并自动撑开画布边距，确保较长的登录号在导出时绝不会被边缘裁切。\n"
+      "translation": "- **外延尖端标签与自动画布留白：** `geom_seq_label(anchor = \"end\", label_layout = label_layout_fixed(side = \"positive\", offset = 8, offset_along = 6))` 把登录号推至箭头尖端之外，再配合 `coord_spokes(start_angle = 30, inner_radius = 0.25, fit = \"labels\", clip = \"off\")` 微旋星图并自动撑开画布边距，确保较长的登录号在导出时绝不会被边缘裁切。\n"
     },
     "19": {
       "source_sha256": "9fc956b91be9f3d155635f906f9396202acf2e0a162d9eba1ee77a8c4c18de9a",

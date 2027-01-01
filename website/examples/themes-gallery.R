@@ -22,7 +22,7 @@ make_card <- function(th, label) {
     scale_fill_identity_pct(guide = "none") +
     geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
     scale_colour_ggchord(guide = "none") +
-    geom_seq_label(aes(label = seq_id), size = 2.6, label_layout = label_fixed(offset = 3.5)) +
+    geom_seq_label(aes(label = seq_id), size = 2.6, label_layout = label_layout_fixed(offset = 3.5)) +
     scale_seq_continuous(guide = "none") +
     layout_sequences(gap = 18) +
     coord_chord(fit = "labels", clip = "off") +

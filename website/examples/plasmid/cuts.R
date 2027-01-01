@@ -14,5 +14,5 @@ map <- map +
     aes(seq_id = seq_id, boundary = boundary, label = label),
     data = cut_labels, layer = NULL, id = "cut_labels", size = 3,
     colour = "#383535", segment_colour = "#8A8177", segment_linewidth = 0.19,
-    label_layout = label_repel(region = "outside", orientation = "horizontal",
+    label_layout = label_layout_repel(region = "outside", orientation = "horizontal",
       offset = 2.6, fit = "none"))

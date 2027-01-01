@@ -32,5 +32,5 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
   scale_for(scale_fill_manual(
     name = "Class", values = c(Low = "#DAE9E5", Mid = "#70A9A1", High = "#1D5B5C")
   ), layers = NULL, tracks = "class") +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(side = "negative", offset = 10)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(side = "negative", offset = 10)) +
   coord_chord(fit = "labels", clip = "off")

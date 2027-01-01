@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f304b3159ab2fee29e941c2bc5ca0d148b0a446b213ec902cda3c991f632ec4d",
+  "source_sha256": "dd3b29791b4e8abcaf8835f6af9210341867c932bef81c5e0165a0f4316322b0",
   "blocks": {
     "0": {
       "source_sha256": "53c9ec328433e3546e56795e83e0379d913449f0bc14221be3217f46ceb5afdc",
@@ -72,9 +72,9 @@
       "translation": "| 相邻 vs. 跨辐条 | `route_class` 映射至 `linetype`（`solid` / `dashed`） | 一眼区分邻近扇区连接与横跨轮毂连接 |\n"
     },
     "19": {
-      "source_sha256": "fb96f7b9b9f0bed57983e296f2d08b92851edf929815a5f4be60d17447c79720",
+      "source_sha256": "ff04dc688131e6cbb38c8d297fb4f6c7778a428c8c48342d5e9dfb88f5accf65",
       "status": "reviewed",
-      "translation": "| 作用域基因标签 | 针对 `12 × 10.5 in` 画布精调的逐 CDS `label_fixed()` 偏移 | 日常探索草图可直接替换为单次 `geom_gene_label(..., label_layout = label_repel())` |\n"
+      "translation": "| 作用域基因标签 | 针对 `12 × 10.5 in` 画布精调的逐 CDS `label_layout_fixed()` 偏移 | 日常探索草图可直接替换为单次 `geom_gene_label(..., label_layout = label_layout_repel())` |\n"
     },
     "20": {
       "source_sha256": "9de63156537b2052078813e6f2fc213d3bc6ba207016f2321eb59006edb90771",

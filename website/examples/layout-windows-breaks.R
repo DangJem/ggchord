@@ -38,13 +38,13 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     aes(seq_id = seq_id, instance_id = instance_id, label = seq_id),
     data = data.frame(seq_id = "Phage_A", instance_id = "Phage_A_left"),
     anchor = "start", hjust = 1,
-    label_layout = label_fixed(offset = 0, offset_along = -4)
+    label_layout = label_layout_fixed(offset = 0, offset_along = -4)
   ) +
   geom_seq_label(
     aes(seq_id = seq_id, instance_id = instance_id, label = seq_id),
     data = data.frame(seq_id = "Phage_B", instance_id = "Phage_B"),
     anchor = "end", hjust = 1,
-    label_layout = label_fixed(offset = 0, offset_along = -4)
+    label_layout = label_layout_fixed(offset = 0, offset_along = -4)
   ) +
   scale_colour_sequence(guide = "none") +
   coord_collinear(fit = "labels", clip = "off")

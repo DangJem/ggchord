@@ -35,7 +35,7 @@ gwas_sig3 <- gwas |> filter(neglog10_t3 >= sig_cutoff)
 # @section plot
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq(shape = "band", fill = "#E2E8F0", colour = "#475569", linewidth = 0.3, thickness = 2.6) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(side = "negative", offset = 3.0), size = 2.7, fontface = "bold", colour = "#1E293B") +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(side = "negative", offset = 3.0), size = 2.7, fontface = "bold", colour = "#1E293B") +
   scale_seq_continuous(guide = "none") +
   layout_track("t1", side = "positive", thickness = 11, gap = 2.2) +
   geom_track_point(

@@ -21,7 +21,7 @@ strand_colours <- c("+" = "#CE1536", "-" = "#346B9D", "." = "#8291A6")
 # Follow the local tangent and reserve room inside each backbone.
 sequence_labels <- function(size, offset) {
   geom_seq_label(aes(label = seq_id), size = size,
-    label_layout = label_fixed(orientation = "tangent", side = "negative",
+    label_layout = label_layout_fixed(orientation = "tangent", side = "negative",
       offset = offset))
 }
 overview <- ggchord(comparison$seq_data, aes(seq_id = seq_id, length = length)) +
@@ -82,7 +82,7 @@ outside_labels <- function(records, hjust = 0.5) {
   geom_gene_label(aes(feature_id = feature_id, label = label), data = records, layer = "genes", hjust = hjust,
     leader = "elbow", segment_linetype = "auto",
     segment_colour = "#666D64", segment_linewidth = 0.23,
-    label_layout = label_repel(arrangement = "local", orientation = "horizontal",
+    label_layout = label_layout_repel(arrangement = "local", orientation = "horizontal",
       side = "positive", offset = 18, padding = 2.5, fit = "none"), size = 3.65)
 }
 # Orient the remaining text away from the left and right arcs.

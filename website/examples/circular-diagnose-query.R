@@ -15,7 +15,7 @@ p <- ggchord(seq_df) +
   geom_feature_label(
     aes(feature_id = feature_id, label = feature_id),
     data = genes, layer = "genes",
-    label_layout = label_repel(region = "outside", offset = 5)
+    label_layout = label_layout_repel(region = "outside", offset = 5)
   ) +
   coord_circular(radius = 0.82, fit = "labels", clip = "off") +
   theme_ggchord_plasmid()

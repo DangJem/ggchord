@@ -32,7 +32,7 @@ Because every CDS appears on both mirrored banks, the label loop builds explicit
 | --- | --- | --- |
 | Wide central corridor | `coord_sankey(column_gap = 145, fit = "labels", clip = "off")` | Separates 10 crossing flows cleanly on a `12 × 16 in` canvas; reduce to `45–60 mm` on `8 in` figures |
 | Mirrored outer labels | `instance_id = paste(column, seq_id, sep = ":")` | Keeps `left:` and `right:` text pointing away from ribbons using `side = "negative"` / `"positive"` |
-| Wrapped descriptions | `label_repel(fit = "wrap", wrap = 22, max_lines = 3)` | Fits full enzyme names cleanly at `3.25 pt` equivalent size without manual XY tuning |
+| Wrapped descriptions | `label_layout_repel(fit = "wrap", wrap = 22, max_lines = 3)` | Fits full enzyme names cleanly at `3.25 pt` equivalent size without manual XY tuning |
 | Shared bottom legends | `guide_coloursteps(direction = "horizontal", even.steps = FALSE)` | Displays non-uniform `50/80/90/95/100` identity breaks cleanly beneath `Strand` and `Sequence` |
 
 ## Complete runnable code {#map}

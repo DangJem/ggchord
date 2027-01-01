@@ -12,12 +12,12 @@ ggchord(seq_df) +
   geom_primer(data = primers, id = "primers", fill = "#762A83", position = position_offset(4)) +
   geom_primer_label(
     aes(label = label), layer = "primers",
-    label_layout = label_repel(region = "outside", offset = 5)
+    label_layout = label_layout_repel(region = "outside", offset = 5)
   ) +
   geom_cuts(data = cuts, id = "cuts", colour = "#B54F39") +
   geom_cuts_label(
     aes(label = label), layer = "cuts",
-    label_layout = label_repel(region = "outside", offset = 3)
+    label_layout = label_layout_repel(region = "outside", offset = 3)
   ) +
   geom_seq_label_circle_center(aes(label = paste0(seq_id, "\n", length, " bp"))) +
   coord_circular(fit = "labels")

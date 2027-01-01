@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7a7c4872b000df5b9f6a34e8b5cc3954aadccbd60cc7c5869e145b5eef08f6ba",
+  "source_sha256": "f4f996a52d81623cbc09650a1984959ef79858d93a9175057d3a3cea3ec699f8",
   "blocks": {
     "0": {
       "source_sha256": "dba2e588d3e5aefc311d4e7c3450b2dee462585e2b7945b97726ff7b20f3b2a4",
@@ -72,9 +72,9 @@
       "translation": "| 镜像双翼标签 | `instance_id = paste(column, seq_id, sep = \":\")` | 配合 `side = \"negative\"` / `\"positive\"` 让 `left:` 与 `right:` 文本始终背离走廊 |\n"
     },
     "19": {
-      "source_sha256": "1fb02605e82f3460e33b00cbf9a13f1a843f6b46e32dfce778d5945e8cb59f32",
+      "source_sha256": "7b33618a6a440f9b4c2dded3c511dafa028b5c6bdeca8a54e9899fbb0d8a0ecd",
       "status": "reviewed",
-      "translation": "| 自动折行描述 | `label_repel(fit = \"wrap\", wrap = 22, max_lines = 3)` | 无需手工计算 XY 偏移即可在 `3.25 pt` 等效字号下排布完整酶名 |\n"
+      "translation": "| 自动折行描述 | `label_layout_repel(fit = \"wrap\", wrap = 22, max_lines = 3)` | 无需手工计算 XY 偏移即可在 `3.25 pt` 等效字号下排布完整酶名 |\n"
     },
     "20": {
       "source_sha256": "f98934ed567deb24fad69b2c92a278bd4b19305c423940002e52901737df9509",

@@ -17,6 +17,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     data = sites, shape = "diamond", size = 2.6,
     position = position_spread(side = "positive", max_displacement = 16, padding = 0.8)
   ) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 7)) +
   scale_colour_manual(name = "Site", values = c(SNP = "#C84B3B", Motif = "#2B5C7A")) +
   coord_chord(fit = "labels")

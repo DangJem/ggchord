@@ -103,7 +103,7 @@ p <- ggchord(ref_seq) +
   geom_gene_label(
     aes(label = short_name),
     layer = "ref_bua",
-    label_layout = label_fixed(side = "positive", offset = 3.8, orientation = "horizontal"),
+    label_layout = label_layout_fixed(side = "positive", offset = 3.8, orientation = "horizontal"),
     size = 2.7,
     fontface = "bold"
   ) +

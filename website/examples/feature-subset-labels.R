@@ -18,7 +18,7 @@ ggchord(reference, aes(seq_id = seq_id, length = length)) +
   ) +
   geom_feature_label(
     aes(feature_id = feature_id, label = feature_id), data = named_features, layer = "features",
-    label_layout = label_repel(region = "outside", arrangement = "columns")
+    label_layout = label_layout_repel(region = "outside", arrangement = "columns")
   ) +
   scale_seq_continuous(breaks = c(1, 25, 50, 75)) +
   coord_circular(fit = "labels")

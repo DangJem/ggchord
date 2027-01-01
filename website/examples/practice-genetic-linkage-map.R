@@ -150,14 +150,14 @@ p_col <- ggchord(seqs_triad) +
   geom_seq_label(
     aes(label = bar_label),
     data = seqs_triad |> filter(species == "H. annuus"),
-    label_layout = label_fixed(side = "positive", offset = 7.2),
+    label_layout = label_layout_fixed(side = "positive", offset = 7.2),
     size = 2.9,
     fontface = "bold"
   ) +
   geom_seq_label(
     aes(label = bar_label),
     data = seqs_triad |> filter(species == "H. petiolaris"),
-    label_layout = label_fixed(side = "negative", offset = 7.6),
+    label_layout = label_layout_fixed(side = "negative", offset = 7.6),
     size = 2.9,
     fontface = "bold"
   ) +

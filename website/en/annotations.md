@@ -38,4 +38,4 @@ Now render both layers — the unlabelled middle feature still occupies its true
 
 ## Control label layout and leaders {#placement-policy}
 
-Use `label_fixed()` for exact offsets in millimetres, or `label_repel()` to push dense labels into non-overlapping exterior callout columns connected by `leader = "elbow"` or `"straight"` segments. For dense plasmid tuning see [dense circular maps](circular-density.md); for custom outlines see [Feature shapes](feature-shapes.md).
+Use `label_layout_fixed()` for exact offsets in millimetres, or `label_layout_repel()` to push dense labels into non-overlapping exterior callout columns connected by `leader = "elbow"` or `"straight"` segments. For dense plasmid tuning see [dense circular maps](circular-density.md); for custom outlines see [Feature shapes](feature-shapes.md).

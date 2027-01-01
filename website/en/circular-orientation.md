@@ -58,7 +58,7 @@ Never drop `coord_fixed()` on top of `coord_circular()`—`coord_circular()` alr
 
 - **Rotating `start_angle = 90` moves base `1` to *9 o'clock* instead of *3 o'clock*:** `start_angle` counts **counterclockwise** from 12 o'clock. Pass `start_angle = -90` (or `270`) to place base `1` at 3 o'clock.
 - **Outer elbow labels get sliced off despite `radius = 0.75`:** Add `fit = "labels", clip = "off"` inside `coord_circular()` and export slightly wider than tall (`width = 9, height = 8`).
-- **Ring shrinks unexpectedly tiny after adding a single long label:** Check whether one verbose annotation string forces `fit = "labels"` to expand horizontal margins dramatically; wrap long names with `strwrap()` or `fit = "wrap"` inside `label_repel()`.
+- **Ring shrinks unexpectedly tiny after adding a single long label:** Check whether one verbose annotation string forces `fit = "labels"` to expand horizontal margins dramatically; wrap long names with `strwrap()` or `fit = "wrap"` inside `label_layout_repel()`.
 - **Attempting to pass `radius = c(1.0, 0.6)` directly into `coord_circular()`:** Multi-ring radii belong inside separate `layout_ring(id = ..., radius = ...)` calls (covered in `3.6.9`), not as a vector inside `coord_circular()`.
 
 ## Choosing the right `start_angle` for dual-panel plasmid figures {#dual-panel-angle}
@@ -71,7 +71,7 @@ Many presentation decks use `16:9` aspect ratios (`13.3 × 7.5 in`). Because `co
 
 ## Checking how `radius` interacts with outer label wrapping {#radius-wrap}
 
-Remember the direct tug-of-war between `coord_circular(radius = ...)` and `label_repel(fit = "wrap")`: **wider single-line labels force `fit = "labels"` to leave larger side margins**, reducing the visible circle diameter proportionally. Wrapping verbose enzyme descriptions (`wrap = 20–24`, `max_lines = 2–3`) lets you keep a bold, generous plasmid ring (`radius = 0.80–0.86`) even when annotating complex mammalian expression vectors with `20+` elements!
+Remember the direct tug-of-war between `coord_circular(radius = ...)` and `label_layout_repel(fit = "wrap")`: **wider single-line labels force `fit = "labels"` to leave larger side margins**, reducing the visible circle diameter proportionally. Wrapping verbose enzyme descriptions (`wrap = 20–24`, `max_lines = 2–3`) lets you keep a bold, generous plasmid ring (`radius = 0.80–0.86`) even when annotating complex mammalian expression vectors with `20+` elements!
 
 ## Common pitfalls when aligning commercial plasmid exports {#commercial-align}
 

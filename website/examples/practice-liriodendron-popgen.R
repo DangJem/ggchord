@@ -48,7 +48,7 @@ pi_long <- bind_rows(
 # @section plot
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq(shape = "band", fill = "#E2E8F0", colour = "#475569", linewidth = 0.35, thickness = 3.2) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(side = "negative", offset = 3.0), size = 2.8, fontface = "bold", colour = "#1E293B") +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(side = "negative", offset = 3.0), size = 2.8, fontface = "bold", colour = "#1E293B") +
   scale_seq_continuous(guide = "none") +
   layout_track("fst", side = "positive", thickness = 13, gap = 3.0) +
   geom_track_area(

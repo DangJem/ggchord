@@ -9,7 +9,7 @@ links <- data.frame(
 
 base <- ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 7)) +
   scale_colour_sequence(guide = "none") +
   scale_seq_continuous(guide = "none") +
   layout_sequences(gap = 14) +

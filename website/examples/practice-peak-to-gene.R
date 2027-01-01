@@ -169,7 +169,7 @@ p <- ggchord(locus_seq) +
     aes(label = gene),
     data = genes_plot,
     layer = "hbb_genes",
-    label_layout = label_repel(side = "negative", offset = 3.5),
+    label_layout = label_layout_repel(side = "negative", offset = 3.5),
     size = 2.8,
     fontface = "bold.italic"
   ) +

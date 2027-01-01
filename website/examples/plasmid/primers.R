@@ -8,5 +8,5 @@ map <- map +
     fill = "#7852A2", colour = "#7852A2", thickness = 0.76) +
   geom_primer_label(aes(label = label), layer = "primers", size = 3, fontface = "bold",
     colour = "#7852A2", segment_colour = "#8D65BB", segment_linewidth = 0.26,
-    label_layout = label_repel(region = "outside", orientation = "horizontal",
+    label_layout = label_layout_repel(region = "outside", orientation = "horizontal",
       offset = 2.7, fit = "none"))

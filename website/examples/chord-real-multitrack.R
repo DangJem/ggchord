@@ -28,7 +28,7 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   ) +
   scale_for(scale_y_continuous("CDS cov."), tracks = "gene_cov") +
   scale_for(scale_fill_identity_pct(), layers = "hits") +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(orientation = "tangent", side = "positive", offset = 15)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(orientation = "tangent", side = "positive", offset = 15)) +
   scale_colour_sequence(guide = "none") +
   scale_seq_continuous(guide = "none") +
   coord_chord(fit = "labels", clip = "off")

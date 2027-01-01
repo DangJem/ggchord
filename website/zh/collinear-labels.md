@@ -1,4 +1,4 @@
-在平直的平行行上，清爽克制的标签排版能让读者一眼横向对比多条菌株的基因功能。`coord_collinear()` 与 `coord_chord()` 共享完全同一套标签图层与物理毫米排版策略——**`geom_seq_label()`**、**`geom_gene_label()`** / **`geom_feature_label()`**、**`label_fixed()`** 与 **`label_repel()`**——并提供了直观的水平锚点控制（`"start"`、`"center"`、`"end"`）。
+在平直的平行行上，清爽克制的标签排版能让读者一眼横向对比多条菌株的基因功能。`coord_collinear()` 与 `coord_chord()` 共享完全同一套标签图层与物理毫米排版策略——**`geom_seq_label()`**、**`geom_gene_label()`** / **`geom_feature_label()`**、**`label_layout_fixed()`** 与 **`label_layout_repel()`**——并提供了直观的水平锚点控制（`"start"`、`"center"`、`"end"`）。
 
 ## 将序列行名锚定在 `"start"`、`"center"` 或 `"end"` {#seq-anchors}
 
@@ -9,7 +9,7 @@
 将 `hjust` 与 `offset_along` 和锚点边缘搭配使用，能让文字稳稳步出骨架之外而不碰擦刻度：
 
 - **`anchor = "start"`** 配 `hjust = 1.1, offset_along = -2`：长短不一的序列编号沿左缘利落右对齐，完美避开刻度 `1`。
-- **`anchor = "center"`** 配 `label_fixed(side = "positive", offset = 4)`：序列名居中落在每条骨架正上方，适合注释稀疏的简洁面板。
+- **`anchor = "center"`** 配 `label_layout_fixed(side = "positive", offset = 4)`：序列名居中落在每条骨架正上方，适合注释稀疏的简洁面板。
 - **`anchor = "end"`** 配 `hjust = -0.1, offset_along = 2`：让名称干净避开右侧末端箭头与全长刻度（`L`）。
 
 ## 只标注精选基因子集而不删减基因本体 {#subset-binding}
@@ -20,9 +20,9 @@
 
 仔细核对两行：所有 `"hypothetical"` 基因箭头都完好保留在各自链向轨道上，而外围标签只清晰标出 `recA`、`parA` 与 `dnaN`，并通过 `feature_id` 一一精准对应本体箭头。
 
-## 用 `label_repel(leader = "elbow")` 消除固定偏移撞字 {#repel-elbow}
+## 用 `label_layout_repel(leader = "elbow")` 消除固定偏移撞字 {#repel-elbow}
 
-当五个邻近基因紧挨着挤在一段短操纵子（`10–58 bp`）上时，`label_fixed()` 必然会让名字互相重叠。切换为 **`label_repel()`** 即可启用物理毫米避让求解器，用利落的直角肘形引线梳理标签：
+当五个邻近基因紧挨着挤在一段短操纵子（`10–58 bp`）上时，`label_layout_fixed()` 必然会让名字互相重叠。切换为 **`label_layout_repel()`** 即可启用物理毫米避让求解器，用利落的直角肘形引线梳理标签：
 
 - **`leader = "elbow"`**：从基因箭头引出干净的直角折线连向文本框。
 - **`arrangement = "local"`**：将标签锁在各自锚点附近，避免漂移到行尾远端。
@@ -35,13 +35,13 @@
 
 当外围标签的引线跨越彩色骨架或刻度轨时，实线容易暂时融进骨架笔画。开启 **`segment_linetype = "auto"`** 后，引线跨越自身骨架时会自动切换为虚线，离开后恢复实线。
 
-下面将 `label_repel(leader = "elbow")`、折行与 `segment_linetype = "auto"` 联合应用于 `MT108731.1` 与 `MT118296.1` 的真实编码序列：
+下面将 `label_layout_repel(leader = "elbow")`、折行与 `segment_linetype = "auto"` 联合应用于 `MT108731.1` 与 `MT118296.1` 的真实编码序列：
 
 {{example:collinear-label-auto-linetype}}
 
-## `label_fixed()` 与 `label_repel()` 核心参数速查 {#label-reference}
+## `label_layout_fixed()` 与 `label_layout_repel()` 核心参数速查 {#label-reference}
 
-| 参数 | `label_fixed()` | `label_repel()` | 实际含义 |
+| 参数 | `label_layout_fixed()` | `label_layout_repel()` | 实际含义 |
 | --- | --- | --- | --- |
 | `offset` | 物理 `mm` | 起始 `mm` | 骨架或基因轨上下的垂直离距 |
 | `offset_along` | 物理 `mm` | — | 沿水平行向 `start` 或 `end` 外侧平移的微调距离 |
@@ -58,8 +58,8 @@
 
 - **重复或缺失 `feature_id`：** `geom_gene_label(..., layer = "genes")` 要求每一行标签唯一绑定到一支解算后的基因箭头。务必使用稳定坐标（如 `paste(seq_id, start, end, sep = "_")`）或 GFF3 基因座编号构造 `feature_id`——绝不要用 `"hypothetical protein"` 这类在真实基因组里高频重复的描述文本当主键。
 - **找不到目标图层 `layer`：** 确认父 `geom_gene()` 图层确实设置了匹配的 `id = "genes"`。重名或拼错的 `id` 会立刻报错，绝不会静默猜测挂接对象。
-- **预览窗看着舒展、导出期刊 PDF 却撞字：** `label_repel()` 按当前图形设备的物理毫米测量文字框。将 `240 × 150 mm` 的宽大预览缩到 `160 × 100 mm` PDF 后，可用空间会大幅收紧。定稿前请务必用 `view_ggchord(width = 160, height = 100, units = "mm")` 检查，并以完全相同的尺寸调用 `ggsave()`。
-- **超长单行蛋白名把整幅图一侧拉宽：** 在 `label_repel()` 中启用 `fit = "wrap"`、`wrap = 14`–`18` 与 `max_lines = 2`，或将紧邻的成对基因拆分至骨架上下异侧（`side = "positive"` 与 `side = "negative"`）。
+- **预览窗看着舒展、导出期刊 PDF 却撞字：** `label_layout_repel()` 按当前图形设备的物理毫米测量文字框。将 `240 × 150 mm` 的宽大预览缩到 `160 × 100 mm` PDF 后，可用空间会大幅收紧。定稿前请务必用 `view_ggchord(width = 160, height = 100, units = "mm")` 检查，并以完全相同的尺寸调用 `ggsave()`。
+- **超长单行蛋白名把整幅图一侧拉宽：** 在 `label_layout_repel()` 中启用 `fit = "wrap"`、`wrap = 14`–`18` 与 `max_lines = 2`，或将紧邻的成对基因拆分至骨架上下异侧（`side = "positive"` 与 `side = "negative"`）。
 
 ## 在同一行统筹行名、极性端标、基因标签与定量轨带 {#label-coexistence}
 
@@ -78,7 +78,7 @@
 
 ## 对比 `arrangement` 模式与长文本折行策略 {#label-fit-modes}
 
-在线性共线性图中，`label_repel()` 的 **`arrangement = "local"`** 是最贴合直觉的默认选项：它让每个标注框紧贴各自母箭头正上方或正下方，读者视线沿着垂直方向即可瞬间把功能名与对应 CDS 配对，而不会让标签漂移到行尾远端。面对 `"major capsid protein"`、`"tail assembly protein"` 这类较长英文产物描述，搭配 **`fit = "wrap"`**（`wrap = 14`–`18` 与 `max_lines = 2`）即可折成规整紧凑的小文本框。
+在线性共线性图中，`label_layout_repel()` 的 **`arrangement = "local"`** 是最贴合直觉的默认选项：它让每个标注框紧贴各自母箭头正上方或正下方，读者视线沿着垂直方向即可瞬间把功能名与对应 CDS 配对，而不会让标签漂移到行尾远端。面对 `"major capsid protein"`、`"tail assembly protein"` 这类较长英文产物描述，搭配 **`fit = "wrap"`**（`wrap = 14`–`18` 与 `max_lines = 2`）即可折成规整紧凑的小文本框。
 
 同时需留意字号与期刊栏宽的匹配关系：在 `180 mm` 双栏宽幅图中，`size = 2.6–3.0`（`~7.5–8.5 pt`）印刷锐利，单行可舒展容纳 `8–12` 个核心 CDS 标签而不出现急促折线。当某一区段基因超过 `20+` 个时，切忌为了全标而把字号硬压到 `2.2`（`~6 pt`）以下——更专业清晰的办法是保留全部编码箭头，仅通过 `geom_gene_label(data = key_genes, layer = "genes")` 精选标注最具诊断价值的基因，把其余假想蛋白或次要注释留在补充表格中。
 

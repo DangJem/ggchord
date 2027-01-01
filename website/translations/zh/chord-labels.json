@@ -1,5 +1,5 @@
 {
-  "source_sha256": "4e1aef5d38db11b4666bebb83ca0c51fbf8aadbf3d3795c08afec3a2e4d40ae6",
+  "source_sha256": "2f678f9130100cd6183572749bcecda55faa8b471d164d430fe6bf64bbc07c75",
   "blocks": {
     "0": {
       "source_sha256": "5204344df3222f73fc4ccce167a34c9f458d79973122facae4652803ab21baec",
@@ -7,9 +7,9 @@
       "translation": "标签是否清晰可读，往往直接决定读者能否在两秒内看懂一张弦图，还是不得不眯着眼睛反复对照图例。在弯曲的圆环周围，标签排版最常遇到三道难题：如何让文字沿着弧线保持易读方向、如何在不删掉任何基因箭头的前提下只标注核心子集，以及如何在密集注释区把引线梳理干净而不撞字。\n"
     },
     "1": {
-      "source_sha256": "d116f48fa78f7ca0a86f797bfd7ee061270a2e58a0109e2dcd317f1c2527a145",
+      "source_sha256": "99bfc4a831099f125b463658686320bbd03ac8c96aec81eef85a649afd62928c",
       "status": "reviewed",
-      "translation": "`ggchord` 通过专门的标签图层（`geom_seq_label()` 与 `geom_gene_label()` / `geom_feature_label()`）配合显式排版策略（**`label_fixed()`** 与 **`label_repel()`**）系统性解决了这三个问题。\n"
+      "translation": "`ggchord` 通过专门的标签图层（`geom_seq_label()` 与 `geom_gene_label()` / `geom_feature_label()`）配合显式排版策略（**`label_layout_fixed()`** 与 **`label_layout_repel()`**）系统性解决了这三个问题。\n"
     },
     "2": {
       "source_sha256": "ef15b5fa72f67a80d938caca418a0ae4dfd141eb871325fb6c71052aefc80846",
@@ -17,9 +17,9 @@
       "translation": "## 控制序列名沿圆弧的排布方向 {#seq-labels}\n"
     },
     "3": {
-      "source_sha256": "2fe3650f4e65276e5902496ac8c16fd2b6adf4208e0126893dc67eb21ac17ccc",
+      "source_sha256": "706235b82a83e04eaaddd90c03adeebb68e72c6f5cd2e0e4d14d75b68a60b324",
       "status": "reviewed",
-      "translation": "几乎每张弦图都需要清晰的序列编号或染色体名称。在 `geom_seq_label()` 中传入 **`label_fixed(orientation = ..., side = ..., offset = ...)`**，即可同时控制文字相对弧线的内外侧位置与旋转角度：\n"
+      "translation": "几乎每张弦图都需要清晰的序列编号或染色体名称。在 `geom_seq_label()` 中传入 **`label_layout_fixed(orientation = ..., side = ..., offset = ...)`**，即可同时控制文字相对弧线的内外侧位置与旋转角度：\n"
     },
     "4": {
       "source_sha256": "4af759fce78bff2ad8d29a7a218a976040de466e6de76eab86e538c042a536b3",
@@ -67,14 +67,14 @@
       "translation": "仔细核对序列 **A**：中间那条反链基因（`g2`，`\"hypothetical\"`）完好保留在内侧轨道上，而外围引线只清晰标出 `recA`（`g1`）、`dnaN`（`g3`）与 `parA`（`g4`），并通过 `feature_id` 一一对应各自的箭头。由于 `geom_gene_label()` 直接绑定到 `layer = \"genes\"` 的最终解算几何，即使日后调整分道策略移动了箭头位置，标签锚点也会自动跟着走。\n"
     },
     "15": {
-      "source_sha256": "b9d049ae02189bca45758e3de2c2f54779307356df5a035f7640a6ce8dd3b532",
+      "source_sha256": "daa7c801260844a41201d3dcaae0e9e03ca3fc367ac8df578cf1487737295479",
       "status": "reviewed",
-      "translation": "## 用 `label_repel()` 与肘形引线消除重叠撞字 {#repel-elbow}\n"
+      "translation": "## 用 `label_layout_repel()` 与肘形引线消除重叠撞字 {#repel-elbow}\n"
     },
     "16": {
-      "source_sha256": "b4ba80ef7d396975f367c162023c165e205101e894d4a5258e9b4d303977b2d0",
+      "source_sha256": "da0f74474c23d92060ca211c2fc8ce8461acd4bbd7c56764e13cc8c72d25d0bc",
       "status": "reviewed",
-      "translation": "当五个邻近基因紧挨着挤在一段短弧（`12–51 bp`）上时，固定偏移几乎必然会让文字叠作一团。将 `label_fixed()` 替换为 **`label_repel()`** 即可启用 `ggchord` 的物理毫米避让求解器：\n"
+      "translation": "当五个邻近基因紧挨着挤在一段短弧（`12–51 bp`）上时，固定偏移几乎必然会让文字叠作一团。将 `label_layout_fixed()` 替换为 **`label_layout_repel()`** 即可启用 `ggchord` 的物理毫米避让求解器：\n"
     },
     "17": {
       "source_sha256": "ff455f4cb803ad70f745195c8d6667e25daae1892bb5a38558ca5f57937a532e",
@@ -122,14 +122,14 @@
       "translation": "当外围注释引线需要跨越彩色骨架或刻度轨时，实线引线有时会短暂融进骨架笔画中。在 `geom_gene_label()` 上开启 **`segment_linetype = \"auto\"`** 后，渲染器会在引线跨越自身骨架时自动将其切换为虚线，离开骨架后恢复实线。\n"
     },
     "27": {
-      "source_sha256": "8d21c4981320d08dd312a20bd91c6e92e2d11e0c11da69696268619316127561",
+      "source_sha256": "5b072bc690d0a168164f9b5b3ccc52be49672e8e42b50e9efe51ff77d95bbe67",
       "status": "reviewed",
-      "translation": "下面将 `label_repel(leader = \"elbow\")`、自动换行与 `segment_linetype = \"auto\"` 联合应用于 `MT108731.1` 与 `MT118296.1` 的真实编码序列：\n"
+      "translation": "下面将 `label_layout_repel(leader = \"elbow\")`、自动换行与 `segment_linetype = \"auto\"` 联合应用于 `MT108731.1` 与 `MT118296.1` 的真实编码序列：\n"
     },
     "29": {
-      "source_sha256": "4d4aaff6720fe16acafda509f4313f9f2ad2b246d7c6c7fcfa19bcc4466b6d56",
+      "source_sha256": "594e5292b1fd8d08136b65bc04043937925b39d85f03e26d273d327e6f7d1407",
       "status": "reviewed",
-      "translation": "## `label_fixed()` 与 `label_repel()` 核心参数速查 {#label-reference}\n"
+      "translation": "## `label_layout_fixed()` 与 `label_layout_repel()` 核心参数速查 {#label-reference}\n"
     },
     "30": {
       "source_sha256": "ce5ecb4e070ddca5523b1bda45a2ddd3733439385678d9bf2881183e101b880e",
@@ -137,9 +137,9 @@
       "translation": "两种排版策略共享同一套物理毫米坐标体系，并可直接用于 `geom_seq_label()`、`geom_gene_label()` 与 `geom_feature_label()`。按图中标签密度对照下表选型：\n"
     },
     "31": {
-      "source_sha256": "5f43333bbf5a8617f0c3d5b1b625a8530776b52b12e9f4bf2eb631cc23d89bbd",
+      "source_sha256": "e3cee38b735fae979cfec581c2410cf4531d3f9ac2606a4efe6d1bb31b80cd19",
       "status": "reviewed",
-      "translation": "| 参数 | `label_fixed()` | `label_repel()` | 实际作用 |\n"
+      "translation": "| 参数 | `label_layout_fixed()` | `label_layout_repel()` | 实际作用 |\n"
     },
     "32": {
       "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
@@ -212,9 +212,9 @@
       "translation": "4. **让 `offset` 主动避开同侧刻度与轨带：** 若骨架外侧（`side = \"positive\"`）同时挂着坐标刻度（`~4 mm`）与基因轨（`~3 mm`），将避让标签起始偏移设在 `offset = 10–14`，引线就能舒展跨过两者而不挤成急折线。\n"
     },
     "46": {
-      "source_sha256": "c06e799433d9698cd5ee1c8697fb5056227d283504cd2f881198227fa29c494e",
+      "source_sha256": "373d54b4c0aef8ae9553fe760f6016a097591de2f30800e35ee24571e867fcb1",
       "status": "reviewed",
-      "translation": "5. **在最终导出尺寸下目视复核：** 由于 `label_repel()` 按当前图形设备的物理毫米测量文字框，在 `240 × 180 mm` 上舒展的标签缩到 `140 × 110 mm` 后必然变紧。定稿前请务必用 `view_ggchord(width = ..., height = ..., units = \"mm\")` 在目标尺寸下预览，再调用 `ggsave()` 导出。\n"
+      "translation": "5. **在最终导出尺寸下目视复核：** 由于 `label_layout_repel()` 按当前图形设备的物理毫米测量文字框，在 `240 × 180 mm` 上舒展的标签缩到 `140 × 110 mm` 后必然变紧。定稿前请务必用 `view_ggchord(width = ..., height = ..., units = \"mm\")` 在目标尺寸下预览，再调用 `ggsave()` 导出。\n"
     },
     "47": {
       "source_sha256": "8352daf116ff48aa8373d14821d4e59e85a6e85a24254b3144507a4903c6d810",
@@ -222,9 +222,9 @@
       "translation": "## 对比 `arrangement` 模式与多序列外围均衡排布 {#arrangements}\n"
     },
     "48": {
-      "source_sha256": "50f3984e8d96a143274d939c0767016a27f9dd45d640d873d1f2c72db2fd4564",
+      "source_sha256": "de36cebd8ae1792b6da21250a48fc500769f94a709c07428924a0fdd5cbf0f21",
       "status": "reviewed",
-      "translation": "在 `label_repel()` 中，**`arrangement`** 决定了整段弧上所有避让标签的宏观阵型：\n"
+      "translation": "在 `label_layout_repel()` 中，**`arrangement`** 决定了整段弧上所有避让标签的宏观阵型：\n"
     },
     "49": {
       "source_sha256": "5c1fde126538e867b15f5a41998a16f349d8132f0aefb26f2f497b5e2ab9f037",

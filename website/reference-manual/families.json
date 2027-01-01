@@ -129,9 +129,9 @@
     "geom_site_label",
     "geom_cuts_label"
   ],
-  "label_fixed": [
-    "label_fixed",
-    "label_repel"
+  "label_layout_fixed": [
+    "label_layout_fixed",
+    "label_layout_repel"
   ],
   "position_offset": [
     "position_offset",
@@ -368,5 +368,8 @@
   ],
   "geom_dotplot_rect": [
     "geom_dotplot_rect"
+  ],
+  "label_unit": [
+    "label_unit"
   ]
 }

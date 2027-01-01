@@ -136,7 +136,7 @@ p <- ggchord(chroms) +
   geom_site_label(
     aes(label = locus),
     layer = "loci",
-    label_layout = label_fixed(side = "positive", offset = 6.8, offset_along = 2.8),
+    label_layout = label_layout_fixed(side = "positive", offset = 6.8, offset_along = 2.8),
     hjust = 0,
     size = 2.75,
     fontface = "bold.italic",
@@ -145,7 +145,7 @@ p <- ggchord(chroms) +
   geom_seq_label(
     aes(label = seq_id),
     anchor = "start",
-    label_layout = label_fixed(side = "positive", offset = 0, offset_along = -4.5),
+    label_layout = label_layout_fixed(side = "positive", offset = 0, offset_along = -4.5),
     hjust = 1,
     size = 3.1,
     fontface = "bold",

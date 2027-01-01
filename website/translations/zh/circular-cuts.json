@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2b3202ac6fb360a26e341352acd58a21864fe9b9cf9cf7a515edc240481f7554",
+  "source_sha256": "8e02b4072f8d7528a15707972985d7598ad6db97fd261c444c9f2efc7b2cb19a",
   "blocks": {
     "0": {
       "source_sha256": "2f574c60b5b39c6d446a253ddb82c5abe65eae6156b241a5bec8f8ee3dfa5916",
@@ -132,9 +132,9 @@
       "translation": "- **扫描器提示缺少 DNA 序列：** 请加 **`keep_sequence = TRUE`** 重读 FASTA——仅含 `seq_id` 与 `length` 的表绝不会暗中读盘搜索。\n"
     },
     "30": {
-      "source_sha256": "57d6818f6f00dd03df7ad8d9fa0b36f59bdca83e211bf63d6b590aa80e84991a",
+      "source_sha256": "76d4f2f68d58275d86be3a0053c2dbee9c9b9fa1b9824b54f2d08013086002fc",
       "status": "reviewed",
-      "translation": "- **`396–450 bp` 多克隆位点上的酶名挤作一团：** 像 `circular-workflow-files` 那样，让 `geom_cuts_label()` 使用 `label_repel(region = \"inside\", offset = 4)`，同时让 `geom_primer_label()` 使用 `region = \"outside\"`，将两类标注干脆地分到双链轨道内外两侧！\n"
+      "translation": "- **`396–450 bp` 多克隆位点上的酶名挤作一团：** 像 `circular-workflow-files` 那样，让 `geom_cuts_label()` 使用 `label_layout_repel(region = \"inside\", offset = 4)`，同时让 `geom_primer_label()` 使用 `region = \"outside\"`，将两类标注干脆地分到双链轨道内外两侧！\n"
     },
     "31": {
       "source_sha256": "54a9a51e30dbd832cc946e2b1c556b09503cf6b7ddd24d115292a612c13f67b0",

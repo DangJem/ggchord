@@ -18,6 +18,6 @@ ggchord(ref, aes(seq_id = seq_id, length = length)) +
     shape = "band",
     thickness = c(Focal = 4.2, Ref1 = 1.6, Ref2 = 1.6)
   ) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 5)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 5)) +
   scale_fill_sequence(guide = "none") +
   coord_chord(radius = c(Focal = 1.10, Ref1 = 0.92, Ref2 = 0.92), fit = "labels")

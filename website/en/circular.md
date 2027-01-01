@@ -22,7 +22,7 @@ Read three foundational geometric invariants directly off this minimal plasmid:
 
 ## Graduate to a styled plasmid diagram {#styled}
 
-Three lightweight layers transform a minimal ring into a clean, publication-ready plasmid map: **`geom_seq(shape = "double", thickness = 1.6)`** draws classic double-stranded DNA rails; **`geom_seq_label_circle_center()`** centres the molecule name and total length neatly inside the empty ring; **`geom_feature_label(layer = "feats", label_layout = label_repel(region = "outside", offset = 5))`** attaches clean horizontal dashed elbow callouts outward around the perimeter; and **`theme_ggchord_plasmid()`** sets a crisp, quiet white paper canvas tuned specifically for circular vectors:
+Three lightweight layers transform a minimal ring into a clean, publication-ready plasmid map: **`geom_seq(shape = "double", thickness = 1.6)`** draws classic double-stranded DNA rails; **`geom_seq_label_circle_center()`** centres the molecule name and total length neatly inside the empty ring; **`geom_feature_label(layer = "feats", label_layout = label_layout_repel(region = "outside", offset = 5))`** attaches clean horizontal dashed elbow callouts outward around the perimeter; and **`theme_ggchord_plasmid()`** sets a crisp, quiet white paper canvas tuned specifically for circular vectors:
 
 {{example:circular-intro-styled}}
 
@@ -42,7 +42,7 @@ Look closely at the calm visual polish in `pMini` (`2,400 bp`):
 | `rings` | `coord_circular()` | `"single"`, `"groups"`, `"sequences"` | Single plasmid vs. concentric multi-ring series |
 | `fit`, `clip` | `coord_circular()` | `"geometry"` / `"labels"`, `"on"` / `"off"` | Expands margins cleanly for outer perimeter text |
 | `shape`, `thickness` | `geom_seq()` | `"line"`, `"band"`, `"double"` / `mm` | Double-stranded rails vs. slim single ring |
-| `region`, `offset` | `label_repel()` | `"outside"`, `"inside"`, `"on_feature"` / `mm` | Places callouts cleanly around dense plasmids |
+| `region`, `offset` | `label_layout_repel()` | `"outside"`, `"inside"`, `"on_feature"` / `mm` | Places callouts cleanly around dense plasmids |
 | `theme_ggchord_plasmid()` | Theme | Preset | Clean publication styling tuned for plasmid figures |
 
 ## Choosing single-ring `coord_circular()` vs. other `ggchord` views {#view-choice}

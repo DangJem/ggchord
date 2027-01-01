@@ -13,7 +13,7 @@ base <- ggchord(ref, aes(seq_id = seq_id, length = length)) +
     data = hits, alpha = 0.55
   ) +
   geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 7)) +
   scale_colour_sequence(name = "Sequence") +
   scale_fill_identity_pct(name = "Identity (%)") +
   coord_chord(fit = "labels")
@@ -30,7 +30,7 @@ ggchord_fusion(list(
       show.legend = c(fill = TRUE, colour = FALSE)
     ) +
     geom_seq_arrow(aes(colour = seq_id), linewidth = 1.2) +
-    geom_seq_label(aes(label = seq_id), label_layout = label_fixed(offset = 7)) +
+    geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(offset = 7)) +
     scale_colour_sequence(name = "Sequence") +
     scale_fill_identity_pct(name = "Identity (%)") +
     coord_chord(fit = "labels") +

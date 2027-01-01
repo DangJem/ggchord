@@ -23,6 +23,6 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   ) +
   scale_for(scale_fill_identity_pct(), layers = "hits") +
   scale_for(scale_fill_strand(), layers = "genes") +
-  geom_seq_label(aes(label = seq_id), label_layout = label_fixed(orientation = "tangent", offset = 7)) +
+  geom_seq_label(aes(label = seq_id), label_layout = label_layout_fixed(orientation = "tangent", offset = 7)) +
   scale_colour_sequence(guide = "none") +
   coord_chord(fit = "labels", clip = "off")

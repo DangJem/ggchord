@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | 对角四角构图 | `coord_spokes(start_angle = -45, inner_radius = 0.27, fit = "labels", clip = "off")` | 把四条长序列名收进方形画布四角，避开 3/9 点钟边缘 |
 | 相邻 vs. 跨辐条 | `route_class` 映射至 `linetype`（`solid` / `dashed`） | 一眼区分邻近扇区连接与横跨轮毂连接 |
-| 作用域基因标签 | 针对 `12 × 10.5 in` 画布精调的逐 CDS `label_fixed()` 偏移 | 日常探索草图可直接替换为单次 `geom_gene_label(..., label_layout = label_repel())` |
+| 作用域基因标签 | 针对 `12 × 10.5 in` 画布精调的逐 CDS `label_layout_fixed()` 偏移 | 日常探索草图可直接替换为单次 `geom_gene_label(..., label_layout = label_layout_repel())` |
 | 底部共享色条 | `guide_coloursteps(direction = "horizontal", even.steps = FALSE, show.limits = TRUE)` | 在底边呈现清晰的 `50/80/90/95/100` 非均匀一致性分档 |
 
 ## 完整可运行脚本 {#map}

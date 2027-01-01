@@ -32,7 +32,7 @@
 - **沿特征平滑避让：** `geom_link_ribbon(..., avoid = "smooth")` 在 `MT108731.1` 沿线遇上红色 CDS 箭头时自动雕出一道平滑白色避让凹槽，使黄色高一致性流带与编码基因同时清晰可辨。
 - **经 `scale_for()` 隔离两套填充标度：** 分别为连带层与基因层赋予 `id = "hits"` 和 `id = "genes"`，连续 `scale_fill_identity_pct()` 与离散 `scale_fill_strand()` 就能安全并排共存、零冲突。
 - **显式设定走廊宽度（`column_gap = 60`）：** 在 `coord_sankey()` 中以物理**毫米（`mm`）**指定 `column_gap`，给 `64 kb` 流向 `32 kb` 的宽幅弧带留足横向舒展空间，避免弯折过急。
-- **起点锚定避免撞线：** 使用 `geom_seq_label(anchor = "start", label_layout = label_fixed(offset_along = -4))` 把序列登录号干净地推离竖直骨架与刻度线。
+- **起点锚定避免撞线：** 使用 `geom_seq_label(anchor = "start", label_layout = label_layout_fixed(offset_along = -4))` 把序列登录号干净地推离竖直骨架与刻度线。
 
 ## 参数归属对照：`coord_sankey()` 与 `layout_sequences()` {#ownership}
 
