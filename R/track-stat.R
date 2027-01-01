@@ -542,13 +542,15 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       # ggplot2::GeomErrorbar defaults width to resolution(x) * 0.9, which can
       # span a large fraction of a sequence for sparse points and exceed [0, L].
       seq_len <- unname(sequences$length[match(computed$seq_id, sequences$seq_id)])
-      min_pos <- ggchord_domain_origin(computed$seq_id, sequences)
+      center <- ggchord_project_pos(computed$pos, computed$seq_id, sequences,
+        p$location_type %||% "center")
       raw_half <- (computed$end - computed$start) / 2
       cap_half <- 0.01 * seq_len
       half_w <- pmax(0, pmin(raw_half, cap_half,
-        computed$pos - min_pos, seq_len - computed$pos))
-      computed$start <- computed$pos - half_w
-      computed$end <- computed$pos + half_w
+        center, seq_len - center))
+      cap_center <- ggchord_inverse_pos(center, computed$seq_id, sequences, "center")
+      computed$start <- cap_center - half_w
+      computed$end <- cap_center + half_w
     }
     computed$track_ymin <- computed$ymin %||% if (!is.null(computed$yend)) pmin(computed$track_value, computed$yend, na.rm = TRUE) else computed$track_value
     computed$track_ymax <- computed$ymax %||% if (!is.null(computed$yend)) pmax(computed$track_value, computed$yend, na.rm = TRUE) else computed$track_value
