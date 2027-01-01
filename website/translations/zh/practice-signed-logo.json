@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7d41b2e83b710f112449ec960380c96f13c01443cb820200dfc0d76cc9626fa6",
+  "source_sha256": "40eeecbd2638217f23e3030beb64a8dc991e86b6648f958929a44e3bfd9e1a15",
   "blocks": {
     "0": {
       "source_sha256": "211f4e0924ddc6ed6f4e4647211d9bc74bfe917e6b2dd7e8e8cd21d2d95eecf9",
@@ -22,9 +22,9 @@
       "translation": "## 有符号字符堆叠与逐列能量跨度 {#plot}\n"
     },
     "6": {
-      "source_sha256": "49843a1b1e1203291a6a93ac726c2771e3771cb082489a90aa2e782b3b2405dc",
+      "source_sha256": "ea9af3993b9ebad8c10190e42df94b1b3999ebac4079106f85eb3e2545e62fb3",
       "status": "reviewed",
-      "translation": "`geom_logo(data = crp_long, method = \"weight\", alphabet = \"DNA\")` 在自动绘制的 `y = 0` 基线两侧分别堆叠正负字符，清晰展现 `TGTGA ... TCACA` 回文 CRP 半位点。配套的 `geom_track_col()` 汇总每个位点的总能量特异性跨度（`max - min`，`kcal/mol`）。\n"
+      "translation": "`geom_logo(aes(pos = column, letter = letter, weight = weight), data = crp_long, method = \"weight\", alphabet = \"DNA\")` 在覆盖所有已声明可见权重列的 `y = 0` 基线两侧分别堆叠正负字符，清晰展现 `TGTGA ... TCACA` 回文 CRP 半位点。配套的 `geom_track_col()` 汇总每个位点的总能量特异性跨度（`max - min`，`kcal/mol`）。\n"
     },
     "7": {
       "source_sha256": "a063f44fa48cc87d463491c1ca25e91f96629fae77fa20c402c7ce72b9d76c89",

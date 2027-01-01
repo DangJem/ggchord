@@ -1378,15 +1378,33 @@ ggchord_grid_project <- function(plot, space, metric) {
       data$.grid_xmax <- address$x[keep] + .45
       data$.grid_ymin <- base + (data$ymin - min_h) / span_h * 11 * metric[2L]
       data$.grid_ymax <- base + (data$ymax - min_h) / span_h * 11 * metric[2L]
-      if (min_h < 0 && nrow(data)) {
-        ublk <- sort(unique(blk))
-        blk_x <- split(address$x[keep], blk)
-        layer$geom_params$zero_lines <- data.frame(
-          x = vapply(ublk, function(b) min(blk_x[[as.character(b)]]) - 0.5, numeric(1)),
-          xend = vapply(ublk, function(b) max(blk_x[[as.character(b)]]) + 0.5, numeric(1)),
-          y = frame$content_top[ublk] - logo_index * 12 * metric[2L] + (0 - min_h) / span_h * 11 * metric[2L],
-          yend = frame$content_top[ublk] - logo_index * 12 * metric[2L] + (0 - min_h) / span_h * 11 * metric[2L]
-        )
+      if (identical(layer$grid_logo$method, "weight")) {
+        # The zero baseline follows declared visible columns, including
+        # those whose weights produce no glyphs. Split at gaps and wraps.
+        layer$geom_params$zero_lines <- NULL
+        visible <- unique(address[!is.na(address$x), c("block", "x"), drop = FALSE])
+        visible <- visible[order(visible$block, visible$x), , drop = FALSE]
+        if (nrow(visible)) {
+          runs <- cumsum(c(TRUE, diff(visible$block) != 0 | diff(visible$x) != 1))
+          spans <- split(visible, runs)
+          first <- vapply(spans, function(d) min(d$x) - .5, numeric(1))
+          last <- vapply(spans, function(d) max(d$x) + .5, numeric(1))
+          blocks <- vapply(spans, function(d) as.integer(d$block[1L]), integer(1))
+          zero <- frame$content_top[blocks] - logo_index * 12 * metric[2L] +
+            (0 - min_h) / span_h * 11 * metric[2L]
+          layer$geom_params$zero_lines <- data.frame(x = first, xend = last, y = zero, yend = zero)
+          if (!nrow(data)) {
+            # The native Layer skips empty geometry. Draw the baseline of
+            # an all-zero visible logo without introducing a dummy glyph.
+            parent <- ggchord_grid_materialized_layer(layer, data)
+            layer <- ggproto(NULL, parent, draw_geom = function(self, data, layout) {
+              lapply(layout$panel_params, function(panel)
+                self$geom$draw_panel(data, panel, layout$coord,
+                  zero_lines = self$geom_params$zero_lines))
+            })
+            return(list(layer))
+          }
+        }
       }
       return(list(ggchord_grid_materialized_layer(layer, data)))
     }

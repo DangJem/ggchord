@@ -29,7 +29,9 @@ default derives frequencies from the full registered alignment, before any displ
 \item{method}{Stack glyphs by \code{"probability"}, \code{"count"}, information
 in \code{"bits"} (uniform background), or precomputed signed \code{"weight"} values
 supplied via a \code{weight} column (positive weights stack above zero and
-negative weights stack below zero).}
+negative weights stack below zero). Weight logos draw the zero baseline
+across each run of declared visible columns, including columns with zero
+weight and wholly nonnegative or all-zero logos.}
 
 \item{correction}{For bits, subtract the small-sample term
 \code{(K - 1) / (2 * log(2) * n_canonical)} before flooring at zero.}

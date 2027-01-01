@@ -10,7 +10,7 @@
 
 ## 有符号字符堆叠与逐列能量跨度 {#plot}
 
-`geom_logo(data = crp_long, method = "weight", alphabet = "DNA")` 在自动绘制的 `y = 0` 基线两侧分别堆叠正负字符，清晰展现 `TGTGA ... TCACA` 回文 CRP 半位点。配套的 `geom_track_col()` 汇总每个位点的总能量特异性跨度（`max - min`，`kcal/mol`）。
+`geom_logo(aes(pos = column, letter = letter, weight = weight), data = crp_long, method = "weight", alphabet = "DNA")` 在覆盖所有已声明可见权重列的 `y = 0` 基线两侧分别堆叠正负字符，清晰展现 `TGTGA ... TCACA` 回文 CRP 半位点。配套的 `geom_track_col()` 汇总每个位点的总能量特异性跨度（`max - min`，`kcal/mol`）。
 
 ## 复现声明 {#reproduction}
 

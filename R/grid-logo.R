@@ -90,7 +90,7 @@ ggchord_grid_logo_data <- function(alignment, method = "probability", correction
         ggchord_stop("geom_logo(): alphabet parameter conflicts with weight table")
       x$alphabet <- rep(alphabet, nrow(x))
     }
-    if (!"alphabet" %in% names(x) || all(is.na(x$alphabet)))
+    if (!"alphabet" %in% names(x) || (nrow(x) && all(is.na(x$alphabet))))
       ggchord_stop("geom_logo(): specify alphabet = 'DNA', 'RNA', or 'AA'")
     x <- ggchord_logo_weights(x)
     if (!nrow(x)) {
@@ -271,7 +271,9 @@ ggchord_grid_logo_grob <- function(letter, xmin, xmax, ymin, ymax, fill, alpha =
 #' @param method Stack glyphs by `"probability"`, `"count"`, information
 #'   in `"bits"` (uniform background), or precomputed signed `"weight"` values
 #'   supplied via a `weight` column (positive weights stack above zero and
-#'   negative weights stack below zero).
+#'   negative weights stack below zero). Weight logos draw the zero baseline
+#'   across each run of declared visible columns, including columns with zero
+#'   weight and wholly nonnegative or all-zero logos.
 #' @param correction For bits, subtract the small-sample term
 #'   `(K - 1) / (2 * log(2) * n_canonical)` before flooring at zero.
 #' @param alphabet Optional symbol alphabet (`"DNA"`, `"RNA"`, or `"AA"`).
@@ -342,9 +344,11 @@ GeomGridLogo <- ggproto("GeomGridLogo", ggplot2::Geom,
   },
   draw_panel = function(data, panel_params, coord, na.rm = FALSE, zero_lines = NULL) {
     if (!inherits(coord, "CoordGrid")) ggchord_stop("geom_logo(): use coord_grid()")
-    projected <- coord$transform(data, panel_params)
-    glyphs <- ggchord_grid_logo_grob(projected$label, projected$xmin, projected$xmax,
-      projected$ymin, projected$ymax, projected$fill, projected$alpha)
+    glyphs <- if (nrow(data)) {
+      projected <- coord$transform(data, panel_params)
+      ggchord_grid_logo_grob(projected$label, projected$xmin, projected$xmax,
+        projected$ymin, projected$ymax, projected$fill, projected$alpha)
+    } else grid::nullGrob()
     if (is.data.frame(zero_lines) && nrow(zero_lines)) {
       zp <- coord$transform(zero_lines, panel_params)
       baseline <- grid::segmentsGrob(

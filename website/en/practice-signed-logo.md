@@ -10,7 +10,7 @@ The file `inst/extdata/practice/logomaker_crp_energy.txt` holds the original `26
 
 ## Signed glyph stacking and per-column energy span {#plot}
 
-`geom_logo(data = crp_long, method = "weight", alphabet = "DNA")` stacks positive and negative glyphs independently on either side of a rendered `y = 0` baseline, revealing the palindromic `TGTGA ... TCACA` CRP half-sites cleanly. A companion `geom_track_col()` summarizes total energetic specificity (`max - min`, `kcal/mol`) across every column.
+`geom_logo(aes(pos = column, letter = letter, weight = weight), data = crp_long, method = "weight", alphabet = "DNA")` stacks positive and negative glyphs independently on either side of a rendered `y = 0` baseline spanning all declared visible weight columns, revealing the palindromic `TGTGA ... TCACA` CRP half-sites cleanly. A companion `geom_track_col()` summarizes total energetic specificity (`max - min`, `kcal/mol`) across every column.
 
 ## Reproduction statement {#reproduction}
 
