@@ -33,10 +33,14 @@ ggchord_link_route <- function(route, dots, caller) {
 #' @param layer,layer2 Optional layer IDs (from `id = "..."` on a feature, gene,
 #'   site, or track layer) whose final laid-out element geometry anchors
 #'   endpoint 1 (`seq_id`, `pos`) and/or endpoint 2 (`seq_id2`, `pos2`). Leave
-#'   `NULL` to anchor directly on the sequence backbone.
+#'   `NULL` to anchor directly on the sequence backbone. Element anchoring
+#'   is supported on collinear and circular sequence paths; Spokes, Sankey,
+#'   Grid and Dotplot coordinates do not support it.
 #' @param anchor,anchor2 Geometric anchor point on the resolved element when
 #'   `layer` or `layer2` is supplied: `"center"`, `"positive"`, `"negative"`,
-#'   `"start"`, or `"end"`. `anchor2` defaults to `anchor`.
+#'   `"start"`, or `"end"`. `anchor2` defaults to `anchor`. The positive
+#'   and negative anchors intersect the laid-out outline at the requested
+#'   source position. A missing intersection is an error.
 #' @param crossing Policy for crossing intermediate rings on radial routes.
 #' @param shape Link geometry preset or compatible shape specification.
 #' @param arrow Optional grid arrow specification.

@@ -80,6 +80,10 @@ ggchord_register_layers <- function(plot) {
   anchor_targets <- unique(unlist(lapply(plot$layers, function(layer)
     c(layer$ggchord_params$link_anchor_layer, layer$ggchord_params$link_anchor_layer2)),
     use.names = FALSE))
+  if (length(anchor_targets) && (isTRUE(plot$coordinates$ggchord_radial) ||
+      isTRUE(plot$coordinates$ggchord_sankey) ||
+      inherits(plot$coordinates, c("CoordGrid", "CoordDotplot"))))
+    ggchord_stop("geom_link_line(): layer anchoring is unsupported in this coordinate; use collinear or circular sequence paths")
   ids <- lapply(plot$layers, function(layer)
     layer$ggchord_layer_id %||% ggchord_declared_id(layer$ggchord_params$id))
   occupied <- unlist(ids, use.names = FALSE)

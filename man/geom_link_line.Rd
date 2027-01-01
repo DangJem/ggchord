@@ -45,11 +45,15 @@ offsets along each endpoint's local reference normal.}
 \item{layer, layer2}{Optional layer IDs (from \code{id = "..."} on a feature, gene,
 site, or track layer) whose final laid-out element geometry anchors
 endpoint 1 (\code{seq_id}, \code{pos}) and/or endpoint 2 (\code{seq_id2}, \code{pos2}). Leave
-\code{NULL} to anchor directly on the sequence backbone.}
+\code{NULL} to anchor directly on the sequence backbone. Element anchoring
+is supported on collinear and circular sequence paths; Spokes, Sankey,
+Grid and Dotplot coordinates do not support it.}
 
 \item{anchor, anchor2}{Geometric anchor point on the resolved element when
 \code{layer} or \code{layer2} is supplied: \code{"center"}, \code{"positive"}, \code{"negative"},
-\code{"start"}, or \code{"end"}. \code{anchor2} defaults to \code{anchor}.}
+\code{"start"}, or \code{"end"}. \code{anchor2} defaults to \code{anchor}. The positive
+and negative anchors intersect the laid-out outline at the requested
+source position. A missing intersection is an error.}
 
 \item{route}{Choose curved or straight routes, a shared corridor where
 supported, or \code{"arc"} for pairs within a grid row. In a grid, curved
