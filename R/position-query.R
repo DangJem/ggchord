@@ -153,6 +153,17 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
       }
     }
   }
+  # Match misses against the complete source dictionary before inspecting the
+  # visible windows. Use the already resolved reference for unmeasured queries.
+  scene <- recorded_leaf %||% context
+  seq_tbl <- scene$references$source %||% scene$seq_data %||%
+    attr(reference, "ggchord_query_source", exact = TRUE) %||% leaf$ggchord$data$seq_data
+  query_bounds <- if (is.data.frame(seq_tbl) && all(c("seq_id", "length") %in% names(seq_tbl))) {
+    source <- ggchord_focus_source(seq_tbl)
+    list(seq_id = as.character(seq_tbl$seq_id), length = seq_tbl$length,
+      source_seq_id = source$seq_id, source_length = source$length,
+      origin = ggchord_domain_origin(seq_tbl$seq_id, seq_tbl))
+  }
   if (!is.null(instance))
     reference <- reference[reference$instance_id == instance, , drop = FALSE]
   measurement <- ggchord_output_measurement(request, !is.null(context), failure,
@@ -197,30 +208,20 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
         miss_reason <- if (from %in% c("source", "local")) {
           acc <- if (from == "source") input$source_seq_id else input$seq_id
           pos_q <- if (from == "source") input$source_position else input$pos
-          ids <- if (from == "source") reference$source_seq_id else reference$seq_id
-          if (!is.na(acc) && !acc %in% ids) {
+          from_source <- from == "source"
+          ids <- if (from_source) reference$source_seq_id else reference$seq_id
+          if ("is_gap" %in% names(reference) && !is.na(acc) && !acc %in% ids) {
             "unknown_reference"
-          } else {
-            seq_tbl <- (recorded_leaf %||% context)$built$plot$ggchord$data$seq_data %||%
-              leaf$ggchord$data$seq_data
-            ref_len <- if (is.data.frame(seq_tbl)) {
-              if (from == "source" && all(c(".source_seq_id", ".source_length") %in% names(seq_tbl))) {
-                m_id <- match(acc, as.character(seq_tbl$.source_seq_id))
-                if (!is.na(m_id)) seq_tbl$.source_length[m_id] else NA_real_
-              } else if (from == "source" && all(c("source_seq_id", "source_length") %in% names(seq_tbl))) {
-                m_id <- match(acc, as.character(seq_tbl$source_seq_id))
-                if (!is.na(m_id)) seq_tbl$source_length[m_id] else NA_real_
-              } else if (all(c("seq_id", "length") %in% names(seq_tbl))) {
-                m_id <- match(acc, as.character(seq_tbl$seq_id))
-                if (!is.na(m_id)) seq_tbl$length[m_id] else NA_real_
-              } else NA_real_
-            } else NA_real_
-            if (is.finite(ref_len) && is.finite(pos_q) && (pos_q < 1 || pos_q > ref_len)) {
-              "out_of_range"
-            } else {
-              "clipped"
-            }
-          }
+          } else if (!is.null(query_bounds)) {
+            bounds_ids <- if (from_source) query_bounds$source_seq_id else query_bounds$seq_id
+            at <- match(acc, bounds_ids)
+            len <- if (from_source) query_bounds$source_length[at] else query_bounds$length[at]
+            if (!is.na(acc) && is.na(at)) "unknown_reference"
+            else if (!is.na(at) && is.finite(pos_q) &&
+                (pos_q < query_bounds$origin[at] || (is.finite(len) && pos_q > len))) "out_of_range"
+            else "clipped"
+          } else if (!is.na(acc) && !acc %in% ids) "unknown_reference"
+          else "clipped"
         } else "not_present"
         value <- miss(miss_reason)
       } else {
@@ -327,10 +328,12 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   }
   at <- match(windows$seq_id, seqs$seq_id)
   original <- ggchord_focus_source(seqs)
-  data.frame(seq_id = windows$seq_id, instance_id = windows$instance_id,
+  reference <- data.frame(seq_id = windows$seq_id, instance_id = windows$instance_id,
     source_seq_id = original$seq_id[at], source_origin = original$origin[at],
     local_start = windows$start, local_end = windows$end,
     domain_type = (seqs$domain_type %||% rep("cell", nrow(seqs)))[at])
+  attr(reference, "ggchord_query_source") <- seqs
+  reference
 }
 
 ggchord_query_match <- function(reference, space, input) {
