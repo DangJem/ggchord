@@ -56,7 +56,9 @@ Each interval midpoint is assigned to a bin along its full
 reference. The query and subject bin widths determine \code{bin_area}.
 The sum of nonnegative weights in a cell gives \code{bin_weight}, with
 unit weight per row by default. \code{density_raw} is \code{bin_weight / bin_area},
-expressed in weight per product of the two source units.
+expressed in weight per product of the two source units. The
+\code{density_unit} label describes the query and subject coordinate units
+generically, since their domain types do not specify physical units.
 
 With \code{normalization = "pair_max"}, \code{density} is relative to the maximum
 in the same reference pair, orientation, group and facet. An all-zero

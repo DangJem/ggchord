@@ -65,6 +65,13 @@
 
 ## Algorithm correctness
 
+- Correct mixed-domain Fusion endpoints, source scale bars under uniform
+  piecewise scaling, and cleaning of continuous coordinates and compound
+  feature gaps.
+- Restore link bundling and density with mixed coordinate domains, including
+  terminal point bins. Use endpoint-specific interval widths for reciprocal
+  overlap deduplication and reference coverage filtering.
+
 - Protect native protein-search result vectors against R garbage collection.
   The protein scan also checks for user interrupts.
 - Preserve distinct qualifying gapped protein matches even when an ungapped

@@ -114,6 +114,7 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
     checks = c("schema", "coordinates", "units", "references"))
   ggchord_require_columns(data, ggchord_ribbon_required_columns(), caller)
   direction <- ggchord_link_orientation(data, caller)
+  domains <- ggchord_domain_types(sequences, caller)
   axis_bins <- function(side) {
     ids <- data[[ggchord_endpoint_field(side, "seq_id")]]
     source <- match(ids, sequences$seq_id)
@@ -121,28 +122,49 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
     # Promote before addition: two valid integer coordinates can overflow.
     first <- as.double(data[[ggchord_endpoint_field(side, "start")]])
     last <- as.double(data[[ggchord_endpoint_field(side, "end")]])
-    midpoint <- (first + last) / 2
-    bin_span <- length / bins[[side]]
+    count <- bins[[side]]
+    domain <- unname(domains[as.character(ids)])
+    point <- ggchord_is_point_domain(domain)
+    bin_span <- length / count
+    cell <- numeric(length(first))
+    # Continuous intervals have no preceding source cell. Locate the midpoint
+    # in the half-open bins, with the reference's final endpoint in the last bin.
+    if (any(point)) {
+      size <- length[point]
+      midpoint <- first[point] + (last[point] - first[point]) / 2
+      k <- floor(midpoint / size * count)
+      # Compare the adjacent represented boundaries to correct a quotient
+      # rounded across an integer.
+      k <- k - (midpoint < (k / count) * size)
+      k <- k + (k < count & midpoint >= ((k + 1) / count) * size)
+      cell[point] <- k
+    }
     # For integer endpoints with exact half-steps, avoid dividing by a
     # rounded cell width. Use quotient/remainder arithmetic only when needed.
-    numerator <- (midpoint - 1) * 2 * bins[[side]]
-    denominator <- 2 * length
-    exact <- is.finite(numerator) & numerator < 2^53 & midpoint < 2^52
-    cell <- floor(numerator / denominator)
-    # A floating quotient rounded up to an integer must still satisfy k*d <= n.
-    cell <- cell - (cell * denominator > numerator)
-    if (any(!exact)) {
-      cell[!exact] <- ggchord_large_link_cells(first[!exact], last[!exact],
-        length[!exact], bins[[side]])
+    discrete <- which(!point)
+    if (length(discrete)) {
+      midpoint <- (first[discrete] + last[discrete]) / 2
+      numerator <- (midpoint - 1) * 2 * count
+      denominator <- 2 * length[discrete]
+      exact <- is.finite(numerator) & numerator < 2^53 & midpoint < 2^52
+      k <- floor(numerator / denominator)
+      # A floating quotient rounded up to an integer must still satisfy k*d <= n.
+      k <- k - (k * denominator > numerator)
+      if (any(!exact)) {
+        rows <- discrete[!exact]
+        k[!exact] <- ggchord_large_link_cells(first[rows], last[rows],
+          length[rows], count)
+      }
+      cell[discrete] <- k
     }
-    index <- pmin(bins[[side]], cell + 1)
-    list(index = index, span = bin_span, domain_type = (sequences$domain_type %||% rep("cell", nrow(sequences)))[source])
+    index <- pmin(count, cell + 1)
+    list(index = index, span = bin_span, domain_type = domain)
   }
   q <- axis_bins("q")
   s <- axis_bins("s")
   pair <- ggchord_link_pair_group(data, direction, group)
   data.frame(qbin = q$index, sbin = s$index, area = q$span * s$span,
-    q_unit = q$unit, s_unit = s$unit, weight = weight, direction = direction,
+    q_domain_type = q$domain_type, s_domain_type = s$domain_type, weight = weight, direction = direction,
     # Formatting a large index with default display precision can merge adjacent cells.
     pair_group = pair, bin_group = if (nrow(data))
       paste(pair, sprintf("%.0f", q$index), sprintf("%.0f", s$index), sep = "/") else character())
@@ -448,7 +470,12 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
   if (!is.null(weight) && (!is.character(weight) || length(weight) != 1L ||
       !weight %in% names(data))) ggchord_stop(caller, ": weight must name an input column")
   groups <- ggchord_link_group_columns(data, group_by, caller)
-  links <- as_ggchord_link(data)
+  sequences <- as_ggchord_seq(sequences)
+  ggchord_require_columns(data, ggchord_ribbon_required_columns(), caller)
+  ids <- unique(c(as.character(data$seq_id), as.character(data$seq_id2)))
+  domains <- ggchord_domain_types(sequences, caller)[ids]
+  if (anyNA(domains)) ggchord_stop(caller, ": unknown source reference")
+  links <- as_ggchord_link(data, domain_type = if (length(domains)) domains)
   row_weight <- if (!is.null(weight)) data[[weight]]
   grid <- ggchord_link_bins(links, sequences, bins, row_weight, groups, caller)
   ggchord_mark_table(ggchord_bundle_binned_links(links, grid, min_bundle, input = data), "interval_link")

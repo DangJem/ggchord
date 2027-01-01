@@ -15,10 +15,22 @@ ggchord_ribbon_numeric_input <- function(data, columns, caller) {
   invisible(NULL)
 }
 
-ggchord_link_coverage_rejections <- function(start, end, reference, minimum) {
+# Without a separate reference dictionary, use the coordinate declarations
+# on the relationship table, following as_ggchord_link() for an omitted
+# second-end declaration.
+ggchord_link_widths <- function(data, caller) {
+  query <- data[["domain_type"]] %||% rep("cell", nrow(data))
+  subject <- data[["domain_type2"]] %||% query
+  ggchord_check_declared_domain(query, NULL, caller)
+  ggchord_check_declared_domain(subject, NULL, caller, "domain_type2")
+  list(q = ifelse(ggchord_is_point_domain(query), 0, 1),
+    s = ifelse(ggchord_is_point_domain(subject), 0, 1))
+}
+
+ggchord_link_coverage_rejections <- function(start, end, reference, minimum, width = 1) {
   unavailable <- is.na(reference) | reference <= 0
   if (all(unavailable)) return(which(unavailable))
-  span <- abs(end - start) + 1
+  span <- abs(as.double(end) - as.double(start)) + width
   pct <- ifelse(unavailable, NA_real_, span / reference * 100)
   below <- is.na(pct) | pct < minimum
   if (minimum <= 0 || minimum > 100) return(which(below))
@@ -28,7 +40,7 @@ ggchord_link_coverage_rejections <- function(start, end, reference, minimum) {
   scale <- 1e6
   k <- round(minimum * scale)
   if (k / scale != minimum) return(which(below))
-  rows <- which(!unavailable & reference < 2^53 & reference == floor(reference) &
+  rows <- which(width == 1 & !unavailable & reference < 2^53 & reference == floor(reference) &
     is.finite(span) & span >= 1 & span < 2^53 & span == floor(span))
 
   # Compare discrete spans to ceil(d*k/base) without forming the large product.
@@ -140,8 +152,9 @@ ggchord_filter_link_rows <- function(
       require_col("ref_length", "min_query_coverage")
       require_col("start", "min_query_coverage")
       require_col("end", "min_query_coverage")
+      widths <- ggchord_link_widths(ribbon_data, "filter_ggchord_links()")
       idx <- ggchord_link_coverage_rejections(ribbon_data$start, ribbon_data$end,
-        ribbon_data$ref_length, min_query_coverage)
+        ribbon_data$ref_length, min_query_coverage, widths$q)
     }
     if (length(idx) > 0) mark_reason(idx, "min_query_coverage")
   }
@@ -149,8 +162,9 @@ ggchord_filter_link_rows <- function(
     require_col("ref_length2", "min_subject_coverage")
     require_col("start2", "min_subject_coverage")
     require_col("end2", "min_subject_coverage")
+    widths <- ggchord_link_widths(ribbon_data, "filter_ggchord_links()")
     idx <- ggchord_link_coverage_rejections(ribbon_data$start2, ribbon_data$end2,
-      ribbon_data$ref_length2, min_subject_coverage)
+      ribbon_data$ref_length2, min_subject_coverage, widths$s)
     if (length(idx) > 0) mark_reason(idx, "min_subject_coverage")
   }
   if (isTRUE(drop_self_links)) {
@@ -353,7 +367,8 @@ ggchord_deduplicate_link_rows <- function(
     ))
   }
 
-  pair <- paste(ribbon_data$seq_id, ribbon_data$seq_id2, sep = "\r")
+  widths <- ggchord_link_widths(ribbon_data, "deduplicate_ggchord_links()")
+  pair <- paste(ribbon_data$seq_id, ribbon_data$seq_id2, widths$q, widths$s, sep = "\r")
   grp <- split(seq_len(n), pair)
   relative_direction <- ggchord_link_orientation(ribbon_data)
   keep_idx <- logical(n)
@@ -386,9 +401,9 @@ ggchord_deduplicate_link_rows <- function(
       return(d <= tolerance)
     }
     qr <- interval_recip_overlap(ribbon_data$start[a], ribbon_data$end[a],
-                                 ribbon_data$start[b], ribbon_data$end[b])
+                                 ribbon_data$start[b], ribbon_data$end[b], widths$q[a])
     sr <- interval_recip_overlap(ribbon_data$start2[a], ribbon_data$end2[a],
-                                 ribbon_data$start2[b], ribbon_data$end2[b])
+                                 ribbon_data$start2[b], ribbon_data$end2[b], widths$s[a])
     is.finite(qr) && is.finite(sr) &&
       qr >= min_reciprocal_overlap && sr >= min_reciprocal_overlap
   }
@@ -406,22 +421,12 @@ ggchord_deduplicate_link_rows <- function(
       score <- if (keep == "longest") ribbon_data$alignment_length else ribbon_data$identity_pct
       g[order(-score[g], ribbon_data$start[g], ribbon_data$start2[g])]
     }
-    # A duplicate must satisfy both endpoint constraints. Precompute a
-    # conservative range of possible starts on each axis, then inspect the
-    # smaller range in representative rank order. A positive reciprocal
-    # overlap r implies the other interval's length is at most length / r.
-    # The exact comparison below still decides all borderline cases.
-    index_axis <- function(start, end) {
-      if (by == "overlap") {
-        lo <- pmin(start, end); hi <- pmax(start, end)
-        lower <- lo - (hi - lo + 1) / min_reciprocal_overlap
-        upper <- hi + 1
-        start <- lo
-      } else {
-        reach <- if (by == "exact") 0 else tolerance
-        lower <- start - reach
-        upper <- start + reach
-      }
+    # For coordinate matching, index possible starts on both axes and look
+    # in the smaller range while retaining representative rank order.
+    index_axis <- function(start) {
+      reach <- if (by == "exact") 0 else tolerance
+      lower <- start - reach
+      upper <- start + reach
       margin <- 8 * .Machine$double.eps * pmax(1, abs(lower), abs(upper), abs(start))
       lower <- ifelse(is.finite(lower), lower - margin, -Inf)
       upper <- ifelse(is.finite(upper), upper + margin, Inf)
@@ -435,7 +440,8 @@ ggchord_deduplicate_link_rows <- function(
       res_c <- .Call(c_dedup_links_group,
         qs_d, qe_d, ss_d, se_d,
         dir_int,
-        as.integer(ord_g), by_code, as.double(tolerance), as.double(min_reciprocal_overlap))
+        as.integer(ord_g), by_code, as.double(tolerance), as.double(min_reciprocal_overlap),
+        as.double(widths$q[ord_g[1L]]), as.double(widths$s[ord_g[1L]]))
       k_c <- res_c[[1L]]; r_c <- res_c[[2L]]
       keep_idx[ord_g[k_c]] <- TRUE
       dup_at <- which(!k_c)
@@ -449,8 +455,8 @@ ggchord_deduplicate_link_rows <- function(
       next
     }
     if (indexed) {
-      q <- index_axis(as.double(ribbon_data$start[ord_g]), as.double(ribbon_data$end[ord_g]))
-      s <- index_axis(as.double(ribbon_data$start2[ord_g]), as.double(ribbon_data$end2[ord_g]))
+      q <- index_axis(as.double(ribbon_data$start[ord_g]))
+      s <- index_axis(as.double(ribbon_data$start2[ord_g]))
     }
     for (i in seq_along(ord_g)) {
       cur <- ord_g[i]

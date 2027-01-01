@@ -114,7 +114,7 @@ ggchord_link_stat_snapshot <- function(layer, plot, references, specification) {
       data$density <- ifelse(pair_max > 0, data$density_raw / pair_max, 0)
     }
     data$normalization <- rep(normalization, nrow(data))
-    data$density_unit <- if (nrow(grid)) paste0("weight/(", grid$q_unit, " \u00d7 ", grid$s_unit, ")") else character()
+    data$density_unit <- rep("weight/(query source unit \u00d7 subject source unit)", nrow(grid))
     data$source_members <- I(ggchord_link_source_members(data))
     list(data = data, groups = as.list(source_rows[rows]))
   }
@@ -338,7 +338,9 @@ stat_link_bundle <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
 #'   reference. The query and subject bin widths determine `bin_area`.
 #'   The sum of nonnegative weights in a cell gives `bin_weight`, with
 #'   unit weight per row by default. `density_raw` is `bin_weight / bin_area`,
-#'   expressed in weight per product of the two source units.
+#'   expressed in weight per product of the two source units. The
+#'   `density_unit` label describes the query and subject coordinate units
+#'   generically, since their domain types do not specify physical units.
 #'
 #'   With `normalization = "pair_max"`, `density` is relative to the maximum
 #'   in the same reference pair, orientation, group and facet. An all-zero

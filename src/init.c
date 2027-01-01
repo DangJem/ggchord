@@ -27,7 +27,7 @@ extern SEXP c_ribbon_mesh_rasterize(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SE
 extern SEXP c_iupac_scan_all(SEXP, SEXP, SEXP);
 extern SEXP c_semi_global_adist(SEXP, SEXP);
 extern SEXP c_semi_global_adist_ends(SEXP, SEXP);
-extern SEXP c_dedup_links_group(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP c_dedup_links_group(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_perimeter_line_hits_box(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP c_contour_legs_blocked(SEXP, SEXP);
 extern SEXP c_contour_fans_clear(SEXP);
@@ -58,7 +58,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"c_iupac_scan_all",          (DL_FUNC) &c_iupac_scan_all,           3},
   {"c_semi_global_adist",       (DL_FUNC) &c_semi_global_adist,        2},
   {"c_semi_global_adist_ends",  (DL_FUNC) &c_semi_global_adist_ends,   2},
-  {"c_dedup_links_group",       (DL_FUNC) &c_dedup_links_group,        9},
+  {"c_dedup_links_group",       (DL_FUNC) &c_dedup_links_group,       11},
   {"c_perimeter_line_hits_box", (DL_FUNC) &c_perimeter_line_hits_box,  8},
   {"c_contour_legs_blocked",     (DL_FUNC) &c_contour_legs_blocked,     2},
   {"c_contour_fans_clear",       (DL_FUNC) &c_contour_fans_clear,       1},

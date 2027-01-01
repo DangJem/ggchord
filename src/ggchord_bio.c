@@ -419,17 +419,17 @@ SEXP c_semi_global_adist_ends(SEXP s_ref, SEXP s_tar) {
  * 3. Fast 2D Link Deduplication Kernel (exact / coordinates / overlap)
  * ========================================================================= */
 
-static inline double c_interval_recip_ov(double a1, double a2, double b1, double b2) {
+static inline double c_interval_recip_ov(double a1, double a2, double b1, double b2,
+    double width) {
   if (!R_FINITE(a1) || !R_FINITE(a2) || !R_FINITE(b1) || !R_FINITE(b2)) return 0.0;
   double lo1 = a1 < a2 ? a1 : a2, hi1 = a1 > a2 ? a1 : a2;
   double lo2 = b1 < b2 ? b1 : b2, hi2 = b1 > b2 ? b1 : b2;
-  double ov = (hi1 < hi2 ? hi1 : hi2) - (lo1 > lo2 ? lo1 : lo2) + 1.0;
-  if (!R_FINITE(ov) || ov <= 0.0) return 0.0;
-  double l1 = hi1 - lo1 + 1.0;
-  double l2 = hi2 - lo2 + 1.0;
-  double r1 = ov / l1;
-  double r2 = ov / l2;
-  return r1 < r2 ? r1 : r2;
+  double lo = fmax(lo1, lo2), hi = fmin(hi1, hi2);
+  if (hi < lo) return 0.0;
+  double ov = hi - lo + width;
+  double denom = fmax(hi1 - lo1 + width, hi2 - lo2 + width);
+  /* Coincident zero-width point intervals describe the same position. */
+  return denom == 0.0 ? 1.0 : ov / denom;
 }
 
 typedef struct {
@@ -458,9 +458,9 @@ static int c_link_start_bound(const LinkStart *index, int n, double value, int i
 /* For positive reciprocal overlap, a matching interval cannot start farther
  * away than its maximum admissible length. Pad the bounds for roundoff. */
 static void c_link_start_range(const LinkStart *index, int n, double lo, double hi,
-    double ratio, int *first, int *last) {
-  double lower = lo - (hi - lo + 1.0) / ratio;
-  double upper = hi + 1.0;
+    double ratio, double width, int *first, int *last) {
+  double lower = lo - (hi - lo + width) / ratio;
+  double upper = hi + width;
   double margin = 8.0 * DBL_EPSILON * fmax(1.0, fmax(fabs(lower), fmax(fabs(upper), fabs(lo))));
   lower = R_FINITE(lower) ? lower - margin : R_NegInf;
   upper = R_FINITE(upper) ? upper + margin : R_PosInf;
@@ -470,9 +470,16 @@ static void c_link_start_range(const LinkStart *index, int n, double lo, double 
 
 SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
                          SEXP s_dir, SEXP s_ord, SEXP s_by,
-                         SEXP s_tol, SEXP s_min_ov) {
+                         SEXP s_tol, SEXP s_min_ov, SEXP s_q_width, SEXP s_s_width) {
+  if (TYPEOF(s_qs) != REALSXP || TYPEOF(s_qe) != REALSXP ||
+      TYPEOF(s_ss) != REALSXP || TYPEOF(s_se) != REALSXP ||
+      TYPEOF(s_dir) != INTSXP || TYPEOF(s_ord) != INTSXP)
+    Rf_error("c_dedup_links_group(): invalid coordinate or index type");
   int m = LENGTH(s_ord);
   int n_total = LENGTH(s_qs);
+  if (LENGTH(s_qe) != n_total || LENGTH(s_ss) != n_total ||
+      LENGTH(s_se) != n_total || LENGTH(s_dir) != n_total)
+    Rf_error("c_dedup_links_group(): mismatched coordinate lengths");
   const double *qs = REAL(s_qs), *qe = REAL(s_qe);
   const double *ss = REAL(s_ss), *se = REAL(s_se);
   const int *dir = INTEGER(s_dir);
@@ -480,6 +487,10 @@ SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
   int by = asInteger(s_by); /* 1=exact, 2=coordinates, 3=overlap */
   double tol = asReal(s_tol);
   double min_ov = asReal(s_min_ov);
+  double q_width = asReal(s_q_width), s_width = asReal(s_s_width);
+  if ((q_width != 0.0 && q_width != 1.0) ||
+      (s_width != 0.0 && s_width != 1.0))
+    Rf_error("c_dedup_links_group(): invalid domain width");
 
   SEXP s_keep = PROTECT(allocVector(LGLSXP, m));
   SEXP s_rep = PROTECT(allocVector(INTSXP, m));
@@ -525,8 +536,8 @@ SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
     int first = 0, last = 0;
     if (qindex && R_FINITE(qlo) && R_FINITE(qhi) && R_FINITE(slo) && R_FINITE(shi)) {
       int qfirst, qlast, sfirst, slast;
-      c_link_start_range(qindex, m, qlo, qhi, min_ov, &qfirst, &qlast);
-      c_link_start_range(sindex, m, slo, shi, min_ov, &sfirst, &slast);
+      c_link_start_range(qindex, m, qlo, qhi, min_ov, q_width, &qfirst, &qlast);
+      c_link_start_range(sindex, m, slo, shi, min_ov, s_width, &sfirst, &slast);
       if (qlast - qfirst <= slast - sfirst) {
         search = qindex; first = qfirst; last = qlast;
       } else {
@@ -543,8 +554,8 @@ SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
         if (rank >= best || !keep[rank]) continue;
         int prev = ord[rank] - 1;
         if (cd == NA_INTEGER || dir[prev] == NA_INTEGER || dir[prev] != cd) continue;
-        if (c_interval_recip_ov(qs[prev], qe[prev], a1, a2) >= min_ov &&
-            c_interval_recip_ov(ss[prev], se[prev], b1, b2) >= min_ov) {
+        if (c_interval_recip_ov(qs[prev], qe[prev], a1, a2, q_width) >= min_ov &&
+            c_interval_recip_ov(ss[prev], se[prev], b1, b2, s_width) >= min_ov) {
           best = rank;
           dup_of = prev + 1;
         }
@@ -554,11 +565,12 @@ SEXP c_dedup_links_group(SEXP s_qs, SEXP s_qe, SEXP s_ss, SEXP s_se,
       if (by == 3) {
         if (!R_FINITE(qlo) || !R_FINITE(qhi) || !R_FINITE(slo) || !R_FINITE(shi)) continue;
         if (!R_FINITE(k_qlo[j]) || !R_FINITE(k_qhi[j]) || !R_FINITE(k_slo[j]) || !R_FINITE(k_shi[j])) continue;
-        if (qhi < k_qlo[j] || qlo > k_qhi[j] || shi < k_slo[j] || slo > k_shi[j]) continue;
+        if (min_ov > 0.0 &&
+            (qhi < k_qlo[j] || qlo > k_qhi[j] || shi < k_slo[j] || slo > k_shi[j])) continue;
         int prev = kept_idx[j];
-        double qr = c_interval_recip_ov(qs[prev], qe[prev], a1, a2);
+        double qr = c_interval_recip_ov(qs[prev], qe[prev], a1, a2, q_width);
         if (qr < min_ov) continue;
-        double sr = c_interval_recip_ov(ss[prev], se[prev], b1, b2);
+        double sr = c_interval_recip_ov(ss[prev], se[prev], b1, b2, s_width);
         if (sr >= min_ov) { dup_of = prev + 1; break; }
       } else if (by == 2) {
         int prev = kept_idx[j];

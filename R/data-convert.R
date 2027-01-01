@@ -702,8 +702,8 @@ as_ggchord_link <- function(x, columns = NULL, kind = "interval", domain_type = 
   out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
   out$seq_id2 <- ggchord_conversion_ids(out$seq_id2, caller)
   out <- ggchord_declare_domain_type(out, domain_type, caller, paired = TRUE)
-  pt1 <- ggchord_is_point_domain(out$domain_type)
-  pt2 <- if ("domain_type2" %in% names(out)) ggchord_is_point_domain(out$domain_type2) else pt1
+  pt1 <- ggchord_is_point_domain(out[["domain_type"]])
+  pt2 <- if ("domain_type2" %in% names(out)) ggchord_is_point_domain(out[["domain_type2"]]) else pt1
   ep1 <- if (kind == "interval") c("start", "end") else "pos"
   ep2 <- if (kind == "interval") c("start2", "end2") else "pos2"
   for (pair in list(list(ep = ep1, pt = pt1), list(ep = ep2, pt = pt2))) {
