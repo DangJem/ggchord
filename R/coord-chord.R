@@ -46,7 +46,7 @@ new_coord_chord <- function(rotation, ratio, xlim, ylim, expand, clip, fit,
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(

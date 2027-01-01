@@ -15,7 +15,7 @@ The bundled tables `inst/extdata/practice/clinker_bua_clusters.tsv`, `clinker_bu
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R2` (original `clinker` MIT fungal GenBank records with recomputed pairwise amino-acid sequence identities; *A. burnettii* uses its primary `buaA` scaffold `scaffold_377`).
-- **Coordinate domain**: 1-based closed genomic intervals (`seq_unit = "bp"`, `22.1–27.6 kb` single-contig loci).
+- **Coordinate domain**: 1-based closed genomic intervals (`domain_type = "cell"`, `22.1–27.6 kb` single-contig loci).
 - **Related guides**: [Collinear synteny](collinear.md), [Six endogenous virophage genomes](practice-virophage-microsynteny.md), and [Scales and legends](scale-scope.md).
 
 ## Complete code and figure {#complete}

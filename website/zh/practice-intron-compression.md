@@ -15,7 +15,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R1`（原始 `ggtranscript` v1.0.0 MIT `pknox1_annotation`；Zhang et al. 2022）。
-- **坐标域**：一基闭区间基因组坐标（`seq_unit = "bp"`，人类 `chr21` 上 `59,422 bp` 基因座）配合分段线性显示变换（共享内含子 `> 400 bp` 取 `scale = 0.05`）。
+- **坐标域**：一基闭区间基因组坐标（`domain_type = "cell"`，人类 `chr21` 上 `59,422 bp` 基因座）配合分段线性显示变换（共享内含子 `> 400 bp` 取 `scale = 0.05`）。
 - **关联指南**：[直线共线性](collinear.md)、[人类 SOD1 多转录本结构与剪接连接](practice-transcript-isoforms.md) 与 [Fusion 组合布局](fusion.md)。
 
 ## 完整代码与图形 {#complete}

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "939b4a5593391fc0d06c76d5c1468e92350a3be9f79be2551385ce803320812b",
+  "source_sha256": "481d056abc4d9a5f56450bc205bce6003720c8e53d06d8100ce2b15f6b1fdf3a",
   "blocks": {
     "0": {
       "source_sha256": "92b2f2b7a064caa53a212f93327df4c2c5eb765a3b6dcbd4d06a0c937569e69f",
@@ -17,9 +17,9 @@
       "translation": "随包数据 `genome_comparison_example$sequences` 保存了 `OQ646790.1` 完整的 57,367 bp DNA 字符串。提取目标残基时请保留 `sequence` 列并显式声明 `\"DNA\"`；打印摘要会自动省略过长的碱基串以保持输出整洁。\n"
     },
     "4": {
-      "source_sha256": "bfab44148576cd019f4741835ee2c53f744323620744ae0285016c7107efa0fe",
+      "source_sha256": "8e5e164e04bb25ab5faa109fa3e855dcba4ed2d529296906ab2f419e30ab686d",
       "status": "reviewed",
-      "translation": "读取自己的 FASTA 文件时，给 `read_fasta_lengths()` 传入 `keep_sequence = TRUE` 与 `seq_unit = \"bp\"`。接着用 `as_ggchord_residues(reference, \"DNA\")` 提取 `11,014–11,021` 这八个碱基，并通过 `geom_residue_tile(data = observations, alphabet = \"DNA\")` 注册到全基因组总览图上。在全基因组尺度下，这八个碱基在标尺上只是一条极细的刻度线，但显式注册后 `fusion_magnify_auto()` 就知道已核验的碱基证据在哪里。\n"
+      "translation": "读取自己的 FASTA 文件时，给 `read_fasta_lengths()` 传入 `keep_sequence = TRUE` 与 `alphabet = \"DNA\"`。接着用 `as_ggchord_residues(reference, \"DNA\")` 提取 `11,014–11,021` 这八个碱基，并通过 `geom_residue_tile(data = observations, alphabet = \"DNA\")` 注册到全基因组总览图上。在全基因组尺度下，这八个碱基在标尺上只是一条极细的刻度线，但显式注册后 `fusion_magnify_auto()` 就知道已核验的碱基证据在哪里。\n"
     },
     "6": {
       "source_sha256": "76ad6bf3b95b6b07ebd62a6e225dea2fc2c636b82b5ef09506e21173e8b5a12a",

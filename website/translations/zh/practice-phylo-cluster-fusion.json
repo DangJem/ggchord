@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8b0b5b96f6b6196ec0e33a39a4355149913651aab2719a2d7bfd4916ef49bef5",
+  "source_sha256": "ea1e7b8577f1d27b3ffbc30b4c82347c9b8f5cbcaed9956a843014c09968c47b",
   "blocks": {
     "0": {
       "source_sha256": "a8258dff9d8f9ae2e1f112e7ff32e7ad2da32e955f457a332adc3c3c551a4a0d",
@@ -37,9 +37,9 @@
       "translation": "- **复现等级**：`R2`（基于 `clinker/examples/` 中五份 MIT 许可真菌 GenBank 记录直接提取蛋白长度与成对同源相似度）。\n"
     },
     "9": {
-      "source_sha256": "80abe2ba47dc14f523cc6ed4afbe8c9c1cea3da96eaa3c14f4789c70f314040e",
+      "source_sha256": "8248aa24fbd399408178e3093450a256ca4b7e85718208cc9c8f99aa0b27db57",
       "status": "reviewed",
-      "translation": "- **坐标域**：面板 A 为连续系统树距离（`tree`），面板 B 为 1-based 闭区间基因组坐标（`clusters`，`seq_unit = \"bp\"`），面板 C 为离散物种 × 基因家族矩阵（`heat`），通过 `layout_fusion_grid(align_rows = ...)` 在物理毫米坐标系中融合对齐。\n"
+      "translation": "- **坐标域**：面板 A 为连续系统树距离（`tree`），面板 B 为 1-based 闭区间基因组坐标（`clusters`，`domain_type = \"cell\"`），面板 C 为离散物种 × 基因家族矩阵（`heat`），通过 `layout_fusion_grid(align_rows = ...)` 在物理毫米坐标系中融合对齐。\n"
     },
     "10": {
       "source_sha256": "547a6d5d5f9061880f95051551165f77649b781dc5798eb97bfae9b786b8c35a",

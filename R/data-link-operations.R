@@ -447,7 +447,7 @@ ggchord_bundle_binned_links <- function(data, grid, min_bundle, input = data) {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
@@ -493,7 +493,7 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
@@ -656,7 +656,7 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' links <- data.frame(

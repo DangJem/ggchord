@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b62b9de3d0d118c849b88950afb4a8fd4c111f72cc547f23e6b6289c2aac5475",
+  "source_sha256": "05a9a95e490604b7b1b8883c1538fd9e89f059c053c2c6295feae93d5b1ecdfa",
   "topic_sha256": {
     "ggchord": "53630d92bae66903a4b3906afe829b07410012697225839f4bfc05ed303a5a91",
     "ggchord_data": "ca997d56c039f2a635c378586058c2a289e5822a28174ca7620e804c1eb272f8",
@@ -20,8 +20,8 @@
     "suggest_sequence_layout": "1847861b1f5e96bfa6139be1a228771c117b007b05d096d47287822a55398e06",
     "seq_groups": "55d94a95585a57aa3c27ab22f35e69efeb4a7e58b0a2e6eed7eef043a2ce9628",
     "layout_dotplot": "78eb4220d177ab9069d5e799bb123a55de2d96695985bf68db15824b0b8532f2",
-    "geom_seq": "b635feb0607d27845c1d6d70f2adff2ae44a6f0d494a86a0fd2676c6d1431d81",
-    "geom_seq_arrow": "e3be6052649eec95882c08e16d733d1e84fb659188c249f01ba45743a5373088",
+    "geom_seq": "2d6efbab2339062f0ff476918e46ef0d8cf17c191da870179070c99f3a2df1db",
+    "geom_seq_arrow": "227a4a404452a75ccdd1be6dd6223a1efc9734a4a22bf76516ecad94e0b3a7cd",
     "geom_seq_label": "fcf54d8a9f8ab3b1e1c2e768af406839f8f9ba22602a0df8bd9b460353548015",
     "geom_seq_label_circle_center": "28227382155a6130a8f72be72298fb71b40ec79d58441b318cf441f22f5559ef",
     "geom_seq_group_label": "e94fb492bb9e98515af834c3b92164b6f4fe954285ea4a3b675a5e12551a3802",
@@ -40,7 +40,7 @@
     "geom_site_label": "bfa4330c45c205dcd8efe9b6af49268151ca75bb737ea79b05110cd86dca9008",
     "geom_cuts_label": "76849553520c47cf60dd7f15203f6aff93bee3fbf0ad1c11b9282d458b41e1fc",
     "geom_labels": "e14f617b711e8a8b35df71db047638f0a769b7fef1cf6b926702451942a7ef93",
-    "geom_link_line": "5a2c992359b09c5d36ef5d677d7fc7e9f7f2f673df753ed963ae724385f34d03",
+    "geom_link_line": "0d3bb2ccc3ec0ab849cab76c6afd1b97dbdce3b521df47bd28188bb0bad1e50b",
     "geom_link_ribbon": "3a5487570566a055671d04eaebca1899c2171943c9ac33697a563f0941de90e2",
     "stat_link_bundle": "911779f0b02607b6a120b4b1e1aceee565753ae568e125555e5084c74dfce906",
     "stat_link_density": "a73c7ceb7ba222f62fcf4378398073a2f1f28018c301a3123c9505833017f111",
@@ -73,7 +73,7 @@
     "position_lanes_frame": "851b3e003529a5f88ba8b15a3a539988c2a66296c7fe978186c4481b4795b6c5",
     "position_spread": "140bc317005e2ca2604c38a0956d4de18cbd2acdbdcf82f5bdfee2ae17296886",
     "position_offset_ends": "a89a5a37080cd004f150261b6fd387142ee4be13fa388e85726d7b4fbd0ac0c2",
-    "stat_coverage": "d93dc9fda3cbdb8ee04e5f8d6e9b46620b33110609c619f7e8621c99ec4b603f",
+    "stat_coverage": "51fc2ebb09b830bb4d981687c8c246857dce883fedc1ce734c308571766c7044",
     "scale_for": "4eb992cfdefba37047f5e94fe66d739ea8779f9497edc69206a1d91394a759b8",
     "scale_colour_sequence": "59d4405c5946e9104bfa36095214ab773c404c37606d2e51736aaa3fd3c57fc2",
     "scale_fill_strand": "dc8d59cbde494944e4c188b871ca391670482b25e0caf1f90ad331833d120c0d",
@@ -89,9 +89,9 @@
     "theme_ggchord_dark": "2bc9841c9f90bb203ec489aefdc35c11d3cad2c0fce60296ba07c040b7496e12",
     "theme_ggchord_publication": "3d6b350ad9e4f52f371e2111a10e38ee5efc15a23baf7f3e35af62b11ddbca3f",
     "theme_ggchord_plasmid": "32c6c4aedfa33439cf8f20b736518f18866ff07a77378585255e758d0647938b",
-    "as_ggchord_seq": "22a42087c92dd15b759f5cb1210620dadbe423f8cfe805b2873fb71c6533eb46",
-    "as_ggchord_feature": "6acfb45476553d4d8dedf2986297772c63ffca9511612d9773b98ae06e9b00cc",
-    "as_ggchord_link": "e6f93a03612005863a864b0200e2af55b04b473d92252e5d68902e240fdd29cb",
+    "as_ggchord_seq": "77e87d09efceed873add83522e45a97e1b427bdd7e2e2c6a91c1acf982dca713",
+    "as_ggchord_feature": "da78f2f865d805d7e2c979413020afe71df7708dabc4440eaed7cf07f737c633",
+    "as_ggchord_link": "3c6796fd51dbd6c94712483c1766bb8c1c69e0597e9c9ea94d076e593e6e177e",
     "as_ggchord_alignment": "89cb5b6a8dec6258cfa422e3c2cd64160ef44a28f22a85e68a8cde67f8631749",
     "as_ggchord_residues": "89d95b56c0a5ead4e947e770e63bf67fea9a7da07f0854ae8fae77ff7365cb12",
     "alignment_cells": "9862300f3bf6a9f3ec4c4ae6335b38de51cec0729864636db18eff1f406f48f7",
@@ -117,15 +117,15 @@
     "translate_ggchord_cds": "09be84a9009ef3fbf1d8fddd87968b05897ec2692b57a1f0dd0ca290e4d21928",
     "project_ggchord_features": "7292fae60450f37b0656cfaee5742ab8f6501e16c810de6615aa94ec07e35e92",
     "project_ggchord_links": "e51e0ca29bf1c0ac5948fd47983383aa1a4758c9d32efc1269e4cc7549c73348",
-    "read_fasta_lengths": "d3a1596fa918521396d97df36a415c23ecae4c4d1e89761cbfe5bf16bc74e920",
+    "read_fasta_lengths": "d23ada73eb6d45e6a96cff0465cdf358e7f3e2a881e56f1d5030645ef8682e49",
     "read_aligned_fasta": "f11441e6c1a897f363f187d5edd88a68be8e8851b74acd9150373b72c5d0683b",
     "read_bed": "fe52b3089582619d4a53260c2fc14ee3aededa97a6842273c03ee5c71d482351",
-    "read_bedpe": "69d8ea54464e15a7c1a0c07eb48d6f5a972b9ac12cab7c7c5792b6615b064d7d",
+    "read_bedpe": "9292e22328ef65f703a8f88db1b8ad69655e84261e53fcbe98d6a88231baf3e1",
     "read_bedgraph": "309f9f8e4324d1521e26970f157bbd87debb09bc942f8d3b0e1cb3c78705def2",
     "read_bigwig": "196c9013b1b73d6f027f5e5085251162a0ba7f4d282633323a3a08975add6ed6",
     "read_blast": "f7ecb8ab49f513913d88a9ce0bd84290e6eb3b6b595acd6cbb7e9003e1dfc8e2",
     "read_paf": "cffb2621324888231d7414e487b4ee6f621ebf0c41b2badde1c6f2715c29b602",
-    "read_chain": "2fb3ee8b8fc125184498872c962318fad8cbd2d0072a40284142563079efa79f",
+    "read_chain": "28999ab7ece63bac30e286ee21749dce62fe7d599348ac412b95908e86e6c2a8",
     "read_delta": "b1dd45817d9c289553756d636f50bc2a99f881111cdeb5ce46d5466c8d51a891",
     "read_maf": "e74982b0e0655c521fb79dec569097606aa86ee00851bf80f3de41ce13430e95",
     "read_genbank": "861a3c86bc86cab76b65e4e8bec391c4c3e63b8b07250c86389eceaff9bc3239",
@@ -135,7 +135,7 @@
     "read_vcf": "4416682a39f5f0d517206cec530acdb8cf976ba77fcb2211f895431fc7f6e5c5",
     "ggchord_fusion": "991e63695d3afd0ec123d81eae58a167290c62027a5adfc69995ea0744991fbf",
     "layout_fusion": "4ba82578deafe0d283ec461fe9c8f07443ba92c14665d7f711cb7ed9f5ac81da",
-    "layout_fusion_grid": "8901182bb763d81cdfab6641af6ebc91f17ed46c036d6bbd19e67ea50156fc21",
+    "layout_fusion_grid": "2c5537d64dc625da844f97507e9fe196b63d2d48d0ac2b5ab1d131485c0ca189",
     "register_ggchord_alignment": "698275bb228cd461cd393bc6126cad22ab7e43df23bf8ddafe01320853f2fe3d",
     "map_alignment_position": "0f6c762f72cf1522f584f3f6e00ce9457dddb8774e13c839c28d534a25e50df2",
     "view_ggchord": "239248d1c37acbc0f3cf8b5ee4ea9d706f9e514d858bc30e8d591af356067567",
@@ -1260,7 +1260,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。"
+          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、domain_type 或 topology。"
         },
         {
           "format": "\"identity\" 或 StatIdentity 对象",
@@ -1299,8 +1299,8 @@
           "in_prose": []
         },
         {
-          "format": "character / 命名向量 / NULL",
-          "description": "坐标单位：`\"bp\"` 或 `\"aa\"`（单值或按 `seq_id` 命名）。",
+          "format": "字符 / 按参考灵活指定",
+          "description": "坐标域：`\"cell\"` 表示一基离散位置，`\"point\"` 表示零起点连续位置。参考默认采用 `\"cell\"`，观测声明须与参考一致。",
           "in_prose": []
         },
         {
@@ -1328,7 +1328,7 @@
       "details": "1. 有图级参考时，本层只可画相同参考或一致子集；不能用新的长度、单位或 topology 覆盖。无图级参考时，所有显式参考声明必须在规范字段和成员集合上等价，不自动合并或按添加顺序覆盖。\n\n2. 多个 geom_seq 可描绘同一套参考；图层数量不等于参考数量。骨架样式叠加不会重复训练源参考或重新计算其他层布局。\n\n3. 参考解析先于统计与图层绘制；geom_seq 的显式 data 不回填 plot$data。只有显式完整表可以成为参考种子，函数式 data 需要已存在的参考。\n\n4. aes 只提供骨架视觉映射；不能用 aes(length=...) 或 aes(seq_id=...) 改写规范参考身份和完整长度。全局视觉映射仍按 inherit.aes 规则求值。\n\n5. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。",
       "errors": "- 没有任何完整参考种子。\n\n- 两个声明的身份/完整长度/单位/拓扑或成员集合不一致。\n\n- 在有权威参考时局部表引入新参考，或给 line 设置 band 专用属性。",
       "roles": [
-        "骨架外观；规范 seq_id/length/seq_unit 不作为可重映射的身份字段。",
+        "骨架外观；规范 seq_id/length/domain_type 不作为可重映射的身份字段。",
         "仅 band 使用的带填充。"
       ],
       "example_setup": "",
@@ -1351,7 +1351,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。"
+          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、domain_type 或 topology。"
         },
         {
           "format": "\"identity\" 或 StatIdentity 对象",
@@ -1389,8 +1389,8 @@
           "description": "当序列表未提供 `topology` 列时使用的默认拓扑类型（`\"linear\"` 或 `\"circular\"`）。"
         },
         {
-          "format": "character / NULL",
-          "description": "当序列表未提供 `seq_unit` 列时使用的默认序列单位（`\"bp\"` 或 `\"aa\"`）。"
+          "format": "字符 / 按参考灵活指定",
+          "description": "坐标域：`\"cell\"` 表示一基离散位置，`\"point\"` 表示零起点连续位置。参考默认采用 `\"cell\"`，观测声明须与参考一致。"
         },
         {
           "format": "逻辑值",
@@ -1417,7 +1417,7 @@
       "details": "箭头沿参考序列的显示方向绘制。可像 geom_seq() 一样声明参考、映射颜色和指定图层 ID。",
       "errors": "带状或双线骨架使用 geom_seq()。",
       "roles": [
-        "骨架外观；规范 seq_id/length/seq_unit 不作为可重映射的身份字段。"
+        "骨架外观；规范 seq_id/length/domain_type 不作为可重映射的身份字段。"
       ],
       "example_setup": "",
       "example_steps": [
@@ -1674,7 +1674,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。 此处数据仅选择参考或 instance_id；断点来自 Layout 的窗口边界，不从任意 start/end 列重新建立。"
+          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、domain_type 或 topology。 此处数据仅选择参考或 instance_id；断点来自 Layout 的窗口边界，不从任意 start/end 列重新建立。"
         },
         {
           "format": "identity / position_offset",
@@ -3224,7 +3224,7 @@
         }
       ],
       "value": "一个点连接层；每条路径保留两端源点与 link_id。",
-      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Spokes 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。连接已登记的 Grid 单元格时，线端落在朝向另一端的色块边缘。\n\n在 `coord_grid()` 中用 `\"straight\"` 或 `\"curve\"` 连接不同行单元格的相向边缘。相邻行之间的空隙不足时会自动留出连线空间。`space = \"source\"` 使用原始序列位置，`space = \"column\"` 使用原始列号。两个端点都必须在单个面板的同一换行块内可见。使用恒等 Stat 和 Position。行内配对用 `route = \"arc\"`，须显式设置 `space`。`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。每条记录独立绘制，弧线可以相交。\n\n查询端相同且样式相容的连接可以共用一段走廊，各条来源记录仍独立。单序列圆图在其唯一参考上使用适用的行内路由。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，默认使用来源位置；使用原始列号时指定 `space = \"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
+      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Spokes 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Spokes、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。连接已登记的 Grid 单元格时，线端落在朝向另一端的色块边缘。\n\n在 `coord_grid()` 中用 `\"straight\"` 或 `\"curve\"` 连接不同行单元格的相向边缘。相邻行之间的空隙不足时会自动留出连线空间。`space = \"source\"` 使用原始序列位置，`space = \"column\"` 使用原始列号。两个端点都必须在单个面板的同一换行块内可见。使用恒等 Stat 和 Position。行内配对用 `route = \"arc\"`，须显式设置 `space`。`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。每条记录独立绘制，弧线可以相交。\n\n查询端相同且样式相容的连接可以共用一段走廊，各条来源记录仍独立。单序列圆图在其唯一参考上使用适用的行内路由。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，默认使用来源位置；使用原始列号时指定 `space = \"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 | 正负侧图层锚点采用请求位置处的真实轮廓。图层锚定适用于直线共线与环形路径，其他不支持的坐标系会报错。",
       "errors": "- 缺少 pos/pos2；仅提供 HSP 区间却未选择点代表。\n\n- 未知端点参考或位置超界；不兼容 Stat/Position/route。\n\n网格弧线只能连接同一行、同一换行区块中的两个可见端点。\n\n跨行连接的端点若缺失、被行列筛选隐藏、落在坐标范围外或分处不同换行块，都会报错。",
       "roles": [
         "`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。",
@@ -5742,7 +5742,7 @@
       ],
       "value": "返回轨道图层。导出 statistic 阶段可查到每个窗口的区间、实际分母和 `source_rows` 中的输入行号。 `domain_status` 为 `\"observed\"`、`\"zero\"` 或 `\"missing\"`。",
       "details": "1. 输出包含seq_id、window_id、window_start/window_end、denominator、covered、depth_sum、coverage、mean_depth、n_interval和source_rows。covered为区间并集长度；depth_sum为各覆盖区间相交长度之和；coverage=covered/denominator，mean_depth=depth_sum/denominator。两者分别记录measure元数据，不能因都无量纲而混为同一量。 同时提供规范几何角色：x=(window_start+window_end)/2、start=window_start、end=window_end、width=denominator（源单位）；窗口元数据仍保留。\n\n2. 数值型 Track 的默认 y=after_stat(coverage)，不默认映射 fill；可显式 aes(y=after_stat(mean_depth))。点/线/列等数值几何使用计算后的 x；用于 track_interval 时使用 start/end，既不生成默认 y 映射，也不训练 y，颜色必须显式映射计算变量。\n\n3. 源位置保持线性bp/aa。分母由真实窗口长度确定；显示变换、Coord、Layout windows或重复显示都不重算它。计算后的y只通过相应Scale变换一次。\n\n4. 离散输入样式（如 `aes(fill = category)`）仍对已观测区间分组。若面板中某条参考没有任何输入区间，`\"zero\"` 和 `\"na\"` 为该参考输出一组窗口，输入样式为缺测，来源成员为空。统计不会推定样式类别，也不会为已有观测的参考补出未出现的组。已观测组内没有命中的窗口覆盖为零。\n\n5. 复合segments逐真实片段参与覆盖：covered按片段并集合并，depth_sum保留不同来源记录重叠；同一实体内部重叠片段先去重复，避免一条记录重复计数。\n\n`stat_coverage()` 和 `stat = \"coverage\"` 均使用恒等位置调整。不同组可能覆盖相同位置，堆叠会重复计入这些位置。请分面比较各组。 `stat_coverage(geom = \"track_interval\")` 与 `geom_track_interval(stat = \"coverage\")` 都填满轨带，不训练数值 Y 标度。用 `aes(fill = after_stat(coverage))` 映射填色。`\"track_tile\"` 的高度则使用数值单位。",
-      "errors": "- binwidth/windows同时给出或同时缺失。\n\n- 参考长度/计数端点非正整数、窗口越界或重复ID。\n\n- 单位不一致、缺少source关系、bounds非法。\n\n- 将coverage与mean_depth强行放入同一已知度量的轨道域。",
+      "errors": "- binwidth/windows同时给出或同时缺失。\n\n- 参考长度或端点不符合声明坐标域、窗口越界或重复ID。\n\n- 坐标域不一致、缺少source关系、bounds非法。\n\n- 将coverage与mean_depth强行放入同一已知度量的轨道域。",
       "roles": [
         "每行提供一个区间，包含 `seq_id`、`start` 和 `end`。绘图前准备好这三列，不能通过 `aes()` 改名。",
         "在参考和分面必要分区之内继续分组。",
@@ -6227,7 +6227,7 @@
     },
     "as_ggchord_seq": {
       "title": "适配完整参考序列表",
-      "intro": "将外部参考对象转换为唯一身份、完整长度和明确单位的序列表，为 ggchord(data=...) 或 geom_seq(data=...) 提供权威参考。它不读取注释范围来推断长度，也不决定显示顺序。",
+      "intro": "将外部参考对象转换为唯一身份、完整长度和明确坐标域的序列表，为 ggchord(data=...) 或 geom_seq(data=...) 提供权威参考。它不读取注释范围来推断长度，也不决定显示顺序。",
       "arguments": [
         {
           "format": "data.frame / 具名数值向量 / 支持的序列对象",
@@ -6246,8 +6246,8 @@
           "description": "为没有名称的输入明确提供 ID，长度须与参考数一致；不覆盖已存在的不同身份。"
         },
         {
-          "format": "character / NULL",
-          "description": "bp 或 aa。NULL 优先保留输入的单位；参数和输入都未声明时采用公开默认 bp，并记录 default 来源。显式参数与已有单位冲突时报错。"
+          "format": "字符 / 按参考灵活指定",
+          "description": "坐标域：`\"cell\"` 表示一基离散位置，`\"point\"` 表示零起点连续位置。参考默认采用 `\"cell\"`，观测声明须与参考一致。"
         },
         {
           "format": "character / NULL",
@@ -6258,11 +6258,11 @@
           "description": "原始字符串须指定 `DNA`、`RNA` 或 `AA`，辅助函数会检查字母并计算完整长度。"
         }
       ],
-      "value": "规范 data.frame，至少含 seq_id、length、seq_unit、topology；保留可对应的元数据及统一转换 provenance，可用 data_report() 查询。",
+      "value": "规范 data.frame，至少含 seq_id、length、domain_type、topology；保留可对应的元数据及统一转换 provenance，可用 data_report() 查询。",
       "details": "1. seq_id 为稳定字符串；同名多条参考必须先由用户消歧，函数不自动加前缀。length 必须为正、有限且精确可表示的整数量。\n\n2. 支持的 S4/序列对象只使用其公开、完整的序列字典；只有片段范围、无完整长度时要求 lengths。转换不会把显示窗口的长度伪装成原始完整长度。",
       "errors": "- 参考 ID 重复、长度非正/缺失、单位冲突或只有区间端点且未给完整长度。",
       "roles": [],
-      "example_setup": "输入列名为 chrom 和 size。转换后，可在 seq_id 和 length 两列中找到原先的两个标识和长度，单位为 bp。",
+      "example_setup": "输入列名为 chrom 和 size。转换后，可在 seq_id 和 length 两列中找到原先的两个标识和长度，坐标域为 cell。",
       "example_steps": [
         "把普通数据框转换为带类型的序列参考表。"
       ]
@@ -6280,8 +6280,8 @@
           "description": "标准字段名到输入列名的对应，例如 c(seq_id=\"chrom\",start=\"begin\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
         },
         {
-          "format": "character / NULL",
-          "description": "可明确声明 bp 或 aa；NULL 保留输入的单位声明，缺少时保持未声明直到与权威参考绑定。已有声明与参数冲突时报错，不执行 bp/aa 换算。"
+          "format": "字符 / 按参考灵活指定",
+          "description": "坐标域：`\"cell\"` 表示一基离散位置，`\"point\"` 表示零起点连续位置。参考默认采用 `\"cell\"`，观测声明须与参考一致。"
         },
         {
           "format": "character(1)",
@@ -6315,8 +6315,8 @@
           "description": "interval 要求 seq_id/start/end/seq_id2/start2/end2；point 要求 seq_id/pos/seq_id2/pos2。选项不同不能自动互换。"
         },
         {
-          "format": "character / NULL",
-          "description": "可明确声明 bp 或 aa；NULL 保留输入的单位声明，缺少时保持未声明直到与权威参考绑定。已有声明与参数冲突时报错，不执行 bp/aa 换算。"
+          "format": "字符 / 按参考灵活指定",
+          "description": "坐标域：`\"cell\"` 表示一基离散位置，`\"point\"` 表示零起点连续位置。参考默认采用 `\"cell\"`，观测声明须与参考一致。"
         },
         {
           "format": "字符 / NULL",
@@ -6471,7 +6471,7 @@
       "arguments": [
         {
           "format": "data.frame",
-          "description": "权威参考表，含唯一 seq_id、完整正长度 length 和 seq_unit。长度不能由所选记录的最大端点代替。"
+          "description": "权威参考表，含唯一 seq_id、完整正长度 length 和 domain_type。长度不能由所选记录的最大端点代替。"
         },
         {
           "format": "data.frame",
@@ -7243,8 +7243,8 @@
           "in_prose": []
         },
         {
-          "format": "character",
-          "description": "明确声明 bp 或 aa；不根据扩展名或字符集合猜测。"
+          "format": "character(1) / NULL",
+          "description": "可选字符表（`\"DNA\"`、`\"RNA\"` 或 `\"AA\"`），用于校验 FASTA 字符。"
         },
         {
           "format": "character / NULL",
@@ -7260,7 +7260,7 @@
           "in_prose": []
         }
       ],
-      "value": "seq_id/length/seq_unit 参考 data.frame；keep_sequence=TRUE 时有 sequence；报告保存文件与原标题。",
+      "value": "返回含 seq_id、length、domain_type = \"cell\" 及可选 alphabet、sequence 的参考表，保留文件来源与原始标题。",
       "details": "1. 面向未加 gap 的来源 FASTA；含 gap 的输入明确报错并提示 read_aligned_fasta()，不能把 gap 当真实残基计入生物学长度。\n\n2. 输入文件可能是用户准备的局部片段，函数只断言其完整输入记录长度，不宣称它是完整染色体。片段到更早来源的映射须显式声明。",
       "errors": "",
       "roles": [],
@@ -7337,10 +7337,6 @@
           "format": "character",
           "description": "待读取的一个或多个本地 BEDPE 成对区间 文件路径。",
           "in_prose": []
-        },
-        {
-          "format": "character",
-          "description": "端点单位，默认 bp；明确的蛋白坐标输入可声明 aa，但不改变 BEDPE 的零基半开约定。"
         },
         {
           "format": "logical(1)",
@@ -7485,10 +7481,6 @@
         {
           "format": "具名字符向量 / NULL",
           "description": "原 target ID 到来源 ID 的映射。两端组装若重用同名 contig，应显式消歧。"
-        },
-        {
-          "format": "character",
-          "description": "bp 或 aa；格式数值本身不保证生物学单位。"
         },
         {
           "format": "character",
@@ -7742,7 +7734,7 @@
         }
       ],
       "value": "固定 ggchord_import：features$variant、links$structural（未请求时为空）及 report 可用；breakends 存 report$breakends。sequences 保存头部字典，未声明的 length 保持 NA。",
-      "details": "1. 带缺失长度的 sequences 是部分导入字典，尚不是合法权威参考；先用 as_ggchord_seq(lengths=..., seq_unit=\"bp\") 明确补全再起图。\n\n2. 多等位记录保持一条来源记录与 ALT 列表，不静默归一化/拆分样本。结构端点的导数链方向与同源比对方向不同，不赋造 q/s 同源 strand 或 identity。\n\n3. BCF 通过指定环境的现有解码器转换；文本行号不冒充原二进制物理位置。不可定位/越界记录保留在 report，不夹到边界制造精确位点。",
+      "details": "1. 带缺失长度的 sequences 是部分导入字典，尚不是合法权威参考；先用 as_ggchord_seq(lengths=..., domain_type=\"cell\") 明确补全再起图。\n\n2. 多等位记录保持一条来源记录与 ALT 列表，不静默归一化/拆分样本。结构端点的导数链方向与同源比对方向不同，不赋造 q/s 同源 strand 或 identity。\n\n3. BCF 通过指定环境的现有解码器转换；文本行号不冒充原二进制物理位置。不可定位/越界记录保留在 report，不夹到边界制造精确位点。",
       "errors": "",
       "roles": [],
       "example_setup": "本例使用可选的 Bioconductor 包 VariantAnnotation。一行输入含两个替代等位基因。",
@@ -7847,7 +7839,7 @@
         }
       ],
       "value": "解析后等价于 layout_fusion(areas, units=\"relative\") 的网格布局声明。",
-      "details": "1. 第一个矩阵行在画布上方；转换到区域表时保持这个阅读顺序。\n\n2. 按权重分配整个可用画布；子图 margin 决定内容留白。\n\n最终绘制时解析网格，先扣除物理间距再分配权重。",
+      "details": "1. 第一个矩阵行在画布上方；转换到区域表时保持这个阅读顺序。\n\n2. 按权重分配整个可用画布；子图 margin 决定内容留白。\n\n最终绘制时解析网格，先扣除物理间距再分配权重。 行对齐要求单一笛卡尔目标面板，y 轴为参考标识或 1 至参考行数的数值行中心。不支持或实测未对齐时明确报告。",
       "errors": "- L形/不连续同名区域、权重非正、向量长度不匹配、面板未分配或引用不存在。",
       "roles": [],
       "example_setup": "",
@@ -10634,7 +10626,7 @@
       }
     },
     "geom_seq": {
-      "intro": "本页包含 2 个用于绘制序列骨架的图层，后续特征、轨带和连接都会依附在骨架上：\n\n- `geom_seq()`：绘制单线（默认）、双线、实心带或隐藏骨架（`shape = \"none\"`），也可直接声明 `topology` 与 `seq_unit`。\n- `geom_seq_arrow()`：`geom_seq(shape = \"line\", arrow = ...)` 的快捷入口，沿每条序列的显示方向添加箭头（及可选的重复方向标记）。",
+      "intro": "本页包含 2 个用于绘制序列骨架的图层，后续特征、轨带和连接都会依附在骨架上：\n\n- `geom_seq()`：绘制单线（默认）、双线、实心带或隐藏骨架（`shape = \"none\"`），也可直接声明 `topology` 与 `domain_type`。\n- `geom_seq_arrow()`：`geom_seq(shape = \"line\", arrow = ...)` 的快捷入口，沿每条序列的显示方向添加箭头（及可选的重复方向标记）。",
       "arguments": {
         "data": "默认 `NULL`，使用 [`ggchord()`](ggchord.html#api-ggchord) 或其他骨架层登记的参考。也可提供参考表，或传入从已声明的序列参考表中选择行的函数。",
         "shape": "仅用于 `geom_seq()`。默认 `\"auto\"` 在 [`coord_circular()`](coord_circular.html#api-coord_circular) 中使用双线，在其他支持的投影中使用单线。可指定 `\"line\"`、`\"double\"` 或 `\"band\"` 来固定骨架样式。",
@@ -10645,7 +10637,7 @@
         "arrow": "`geom_seq_arrow()` 的显式参数。传入 `grid::arrow()` 声明，或用 `NULL` 绘制普通单线。箭头随 [`layout_sequences()`](layout_sequences.html#parameter-orientation) 的参考显示方向转向。 如需在基本骨架中直接设置箭头，可在 `geom_seq(geometry = \"line\")` 中通过 `...` 传入 `arrow`。"
       },
       "roles": "必填角色：`seq_id` 和 `length`（默认继承自 `ggchord()`，也可在本层 `data` 中提供）。\n\n- `geom_seq()` 在所有可见样式上支持 `colour`、`linewidth`、`linetype`、`alpha`，在 `shape = \"band\"` 或区间预设下还支持 `fill`。\n- `geom_seq_arrow()` 通过 `colour` 同时为线身和箭头着色（如需实心带填充 `fill`，请改用 `geom_seq(shape = \"band\")`）。",
-      "details": "- `thickness` 控制 `\"double\"` 或 `\"band\"` 的物理宽度（mm）；单线骨架请用 `linewidth`（给单线传 `thickness` 会报错）。\n- `arrow`（`grid::arrow()`）仅适用于 `\"line\"` 或 `\"arrow\"` 形状。`topology` 仅接受 `\"linear\"`/`\"circular\"`，`seq_unit` 仅接受 `\"bp\"`/`\"aa\"`（单值或按 `seq_id` 命名）。",
+      "details": "- `thickness` 控制 `\"double\"` 或 `\"band\"` 的物理宽度（mm）；单线骨架请用 `linewidth`（给单线传 `thickness` 会报错）。\n- `arrow`（`grid::arrow()`）仅适用于 `\"line\"` 或 `\"arrow\"` 形状。`topology` 仅接受 `\"linear\"`/`\"circular\"`，`domain_type` 仅接受 `\"cell\"`/`\"point\"`（单值或按 `seq_id` 命名）。",
       "example_intro": "先用 `geom_seq()` 绘制基础与叠层骨架，再用 `geom_seq_arrow()` 展示翻转后的序列方向。",
       "examples": {
         "geom_seq": {

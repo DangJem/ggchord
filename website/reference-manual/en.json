@@ -1104,8 +1104,8 @@
           "in_prose": []
         },
         {
-          "format": "character / named vector / NULL",
-          "description": "Coordinate unit: `\"bp\"` or `\"aa\"` (scalar or named by `seq_id`).",
+          "format": "character / flexible by reference",
+          "description": "Coordinate domain: `\"cell\"` for one-based discrete positions or `\"point\"` for zero-based continuous positions. Reference declarations default to `\"cell\"`; observation declarations must agree with their reference.",
           "in_prose": []
         },
         {
@@ -1193,8 +1193,8 @@
           "description": "Optional default sequence topology (`\"linear\"` or `\"circular\"`) when not provided by a column in the sequence table."
         },
         {
-          "format": "character / NULL",
-          "description": "Optional default sequence unit (`\"bp\"` or `\"aa\"`) when not provided by a column in the sequence table."
+          "format": "character / flexible by reference",
+          "description": "Coordinate domain: `\"cell\"` for one-based discrete positions or `\"point\"` for zero-based continuous positions. Reference declarations default to `\"cell\"`; observation declarations must agree with their reference."
         },
         {
           "format": "logical",
@@ -3004,7 +3004,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use `seq_id/pos` and `seq_id2/pos2` for the endpoints. Curved and straight paths retain the exact point origins. A shared route uses a physical corridor and retains the source members.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing. A link meets a registered Grid cell at the edge facing the other endpoint.\n\nIn `coord_grid()`, use `\"straight\"` or `\"curve\"` to join the facing edges of cells on different rows. Linked adjacent rows get a visible gap when needed. Supply `space = \"source\"` for original positions or `space = \"column\"` for original column IDs. Both endpoints must be visible in a single panel and the same wrapped block. Use identity Stat and Position. Use `route = \"arc\"` for a pair on one row. Specify `space` explicitly for an arc. `seq_id` and `seq_id2` identify sources. If a source appears in several rows, select the intended rows with `row_id` and `row_id2`. Arcs can cross and each record draws a separate path.\n\nA shared corridor can join links with the same query origin and compatible styles without aggregating their source records. Circular maps use supported same-reference routes on their one sequence.\n\n| View | Point links | Interval ribbons |\n| --- | --- | --- |\n| Chord and Collinear | Curved, straight or shared routes | Curved, straight or shared routes. Use a curve to connect two intervals on the same Collinear row. |\n| Spokes and Sankey | Curved or straight routes | Curved or straight routes |\n| Character Grid | Straight or curved links between rows, or arcs within a row. Endpoints share one wrapped block. | Between two rows in the same wrapped block. Use source positions by default, or `space = \"column\"` for column IDs. |\n| Fusion | Straight or curved route on the composition, with a unique panel or instance at each end | Straight or curved route on the composition, with two visible source intervals |\n| Dotplot | [geom_dotplot_point()](geom_dotplot_point.html) marks a pair of coordinates on its two axes. | [geom_dotplot_segment()](geom_dotplot_segment.html) represents a pair of alignment intervals on the two axes. |",
+      "details": "Use `seq_id/pos` and `seq_id2/pos2` for the endpoints. Curved and straight paths retain the exact point origins. A shared route uses a physical corridor and retains the source members.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing. A link meets a registered Grid cell at the edge facing the other endpoint.\n\nIn `coord_grid()`, use `\"straight\"` or `\"curve\"` to join the facing edges of cells on different rows. Linked adjacent rows get a visible gap when needed. Supply `space = \"source\"` for original positions or `space = \"column\"` for original column IDs. Both endpoints must be visible in a single panel and the same wrapped block. Use identity Stat and Position. Use `route = \"arc\"` for a pair on one row. Specify `space` explicitly for an arc. `seq_id` and `seq_id2` identify sources. If a source appears in several rows, select the intended rows with `row_id` and `row_id2`. Arcs can cross and each record draws a separate path.\n\nA shared corridor can join links with the same query origin and compatible styles without aggregating their source records. Circular maps use supported same-reference routes on their one sequence.\n\n| View | Point links | Interval ribbons |\n| --- | --- | --- |\n| Chord and Collinear | Curved, straight or shared routes | Curved, straight or shared routes. Use a curve to connect two intervals on the same Collinear row. |\n| Spokes and Sankey | Curved or straight routes | Curved or straight routes |\n| Character Grid | Straight or curved links between rows, or arcs within a row. Endpoints share one wrapped block. | Between two rows in the same wrapped block. Use source positions by default, or `space = \"column\"` for column IDs. |\n| Fusion | Straight or curved route on the composition, with a unique panel or instance at each end | Straight or curved route on the composition, with two visible source intervals |\n| Dotplot | [geom_dotplot_point()](geom_dotplot_point.html) marks a pair of coordinates on its two axes. | [geom_dotplot_segment()](geom_dotplot_segment.html) represents a pair of alignment intervals on the two axes. | Positive and negative layer anchors use the actual outline at the requested source position. Element anchoring supports collinear and circular paths; unsupported coordinates report an error.",
       "errors": "Interval-only input needs an explicit choice of representative point. Unknown references, invalid endpoints and unsupported route options are errors.\n\nGrid arcs cannot connect different rows or two visible endpoints in different wrapped blocks.\n\nA cross-row Grid link raises an error if an endpoint is missing, hidden by a row or column selection, clipped by coordinate limits, or in another wrapped block.",
       "roles": [
         "`seq_id` and `seq_id2` identify sources. If a source appears in several rows, select the intended rows with `row_id` and `row_id2`.",
@@ -5480,7 +5480,7 @@
         },
         {
           "format": "data.frame / NULL",
-          "description": "A data frame of `seq_id`, `start`, `end` and optional unique `window_id` and `seq_unit`. Windows may overlap. Each independently records its contributing interval rows. Window coordinates refer to the input reference, including the local coordinates of a focused reference."
+          "description": "A data frame of `seq_id`, `start`, `end` and optional unique `window_id` and `domain_type`. Windows may overlap. Each independently records its contributing interval rows. Window coordinates refer to the input reference, including the local coordinates of a focused reference."
         },
         {
           "format": "character",
@@ -5511,7 +5511,7 @@
           "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
         }
       ],
-      "value": "A track layer. Exported statistics include `window_id`, local `window_start` and `window_end`, original `source_seq_id`, `source_start`, `source_end`, `seq_unit`, and the actual window length `denominator`. The exported `domain_status` is `\"observed\"`, `\"zero\"`, or `\"missing\"`. `covered` counts the interval union, `depth_sum` counts overlapping lengths with multiplicity, and `source_rows` indexes the layer source table. Dividing the two counts by `denominator` gives `coverage` and `mean_depth`. Windows without a hit in an observed group have zero counts.",
+      "value": "A track layer. Exported statistics include `window_id`, local `window_start` and `window_end`, original `source_seq_id`, `source_start`, `source_end`, `domain_type`, and the actual window length `denominator`. The exported `domain_status` is `\"observed\"`, `\"zero\"`, or `\"missing\"`. `covered` counts the interval union, `depth_sum` counts overlapping lengths with multiplicity, and `source_rows` indexes the layer source table. Dividing the two counts by `denominator` gives `coverage` and `mean_depth`. Windows without a hit in an observed group have zero counts.",
       "details": "Supply closed source intervals and exactly one of a bin width or explicit windows. The union length gives covered bases. Summed intersections give depth. The window's actual length is the denominator.\n\n`stat_coverage()` and `stat = \"coverage\"` use identity placement. Fractions for different groups may cover the same bases, so stacking would double count them. Compare groups in separate facets. `stat_coverage(geom = \"track_interval\")` and `geom_track_interval(stat = \"coverage\")` fill the entire band without training a numerical Y scale. Use `aes(fill = after_stat(coverage))` for the colour. A `\"track_tile\"` has a numerical height instead.\n\nA discrete input style such as `aes(fill = category)` still groups observed intervals. If the reference has no intervals in that panel, `\"zero\"` and `\"na\"` add one series with missing input styles and no source members. They do not infer a style category or add missing groups to observed references. A window without hits in an observed group has zero coverage.",
       "errors": "Invalid windows, unsupported geometry choices and incompatible units are rejected. An explicit clipping policy can trim supported out-of-range inputs.",
       "roles": [
@@ -6017,8 +6017,8 @@
           "description": "Explicit reference IDs for unnamed input. Established source IDs retain their original identity."
         },
         {
-          "format": "character / NULL",
-          "description": "Native `\"bp\"` or `\"aa\"`. The input declaration takes precedence over the documented default of `\"bp\"`. Explicit declarations must agree."
+          "format": "character / flexible by reference",
+          "description": "Coordinate domain: `\"cell\"` for one-based discrete positions or `\"point\"` for zero-based continuous positions. Reference declarations default to `\"cell\"`; observation declarations must agree with their reference."
         },
         {
           "format": "character / NULL",
@@ -6029,11 +6029,11 @@
           "description": "Set `DNA`, `RNA` or `AA` for raw strings. The helper checks letters and calculates complete lengths."
         }
       ],
-      "value": "An ordinary data frame with `seq_id`, `length`, `seq_unit`, and `topology`. `data_report()` records source metadata and defaults.",
-      "details": "Map input columns to accession, full length, unit and topology using `columns`. Supported native range objects can provide reliable reference metadata.",
+      "value": "An ordinary data frame with `seq_id`, `length`, `domain_type`, and `topology`. `data_report()` records source metadata and defaults.",
+      "details": "Map input columns to accession, full length, coordinate domain and topology using `columns`. Supported native range objects can provide reliable reference metadata.",
       "errors": "Do not derive complete lengths from observation extents. Identifiers and lengths must be valid and unique.",
       "roles": [],
-      "example_setup": "The input calls its columns chrom and size. In the result, find the same two IDs and lengths under the names seq_id and length, with bp as their unit.",
+      "example_setup": "The input calls its columns chrom and size. In the result, find the same two IDs and lengths under the names seq_id and length, with a discrete cell coordinate domain.",
       "example_steps": [
         "Converts an ordinary data frame into a typed sequence reference table."
       ]
@@ -6051,8 +6051,8 @@
           "description": "Named mapping from standard roles to input column names."
         },
         {
-          "format": "character / NULL",
-          "description": "Optional native `\"bp\"` or `\"aa\"` declaration. An existing declaration must agree. Undeclared observation units can be resolved against a reference later."
+          "format": "character / flexible by reference",
+          "description": "Coordinate domain: `\"cell\"` for one-based discrete positions or `\"point\"` for zero-based continuous positions. Reference declarations default to `\"cell\"`; observation declarations must agree with their reference."
         },
         {
           "format": "character(1)",
@@ -6086,8 +6086,8 @@
           "description": "`\"interval\"` consumes start/end and start2/end2. `\"point\"` consumes pos and pos2. Both require seq_id and seq_id2."
         },
         {
-          "format": "character / NULL",
-          "description": "Optional declaration of native `\"bp\"` or `\"aa\"`. This operation preserves the scientific meaning of existing units."
+          "format": "character / flexible by reference",
+          "description": "Coordinate domain: `\"cell\"` for one-based discrete positions or `\"point\"` for zero-based continuous positions. Reference declarations default to `\"cell\"`; observation declarations must agree with their reference."
         },
         {
           "format": "character / NULL",
@@ -7014,8 +7014,8 @@
           "in_prose": []
         },
         {
-          "format": "character",
-          "description": "Explicit `\"bp\"` or `\"aa\"` coordinate unit."
+          "format": "character(1) / NULL",
+          "description": "Optional symbol alphabet (`\"DNA\"`, `\"RNA\"` or `\"AA\"`) used to validate FASTA letters."
         },
         {
           "format": "character / NULL",
@@ -7031,7 +7031,7 @@
           "in_prose": []
         }
       ],
-      "value": "A reference data frame with seq_id, length and seq_unit, and optional sequence. Headers and file provenance are retained.",
+      "value": "A reference data frame with seq_id, length, domain_type = \"cell\", optional alphabet and sequence. Headers and file provenance are retained.",
       "details": "Count complete sequences from the actual FASTA records. Use `keep_sequence = TRUE` to retain real characters for later annotation work.",
       "errors": "",
       "roles": [],
@@ -7108,10 +7108,6 @@
           "format": "character",
           "description": "One or more local BEDPE paired-end interval file paths to read.",
           "in_prose": []
-        },
-        {
-          "format": "character",
-          "description": "The native coordinate unit, `\"bp\"` or `\"aa\"`."
         },
         {
           "format": "logical(1)",
@@ -7256,10 +7252,6 @@
         {
           "format": "named character / NULL",
           "description": "Optional named source ID translations. Renamed IDs must refer to distinct, consistent reference sequences."
-        },
-        {
-          "format": "character",
-          "description": "Native coordinate unit."
         },
         {
           "format": "character",
@@ -7618,7 +7610,7 @@
         }
       ],
       "value": "A Fusion layout declaration.",
-      "details": "Translate the grid and relative row or column weights into the same region table used by the explicit layout. Rectangular areas can span adjacent cells.\n\nResolve the grid at final rendering and reserve physical gaps before applying weights.",
+      "details": "Translate the grid and relative row or column weights into the same region table used by the explicit layout. Rectangular areas can span adjacent cells.\n\nResolve the grid at final rendering and reserve physical gaps before applying weights. Row alignment requires single Cartesian target panels with discrete reference IDs or numeric row centres from 1 to the reference row count. Unsupported or unsuccessful alignment is reported.",
       "errors": "Unknown panel names, nonrectangular regions or incompatible weight lengths are errors.",
       "roles": [],
       "example_setup": "",
@@ -10402,7 +10394,7 @@
       }
     },
     "geom_seq": {
-      "intro": "Two layers draw the sequence backbones that features, tracks, and links attach to:\n\n- `geom_seq()` draws a single line (default), double-stranded line, filled band, or hidden backbone (`shape = \"none\"`). It can also declare `topology` and `seq_unit`.\n- `geom_seq_arrow()` is a shortcut for `geom_seq(shape = \"line\", arrow = ...)` that adds directional arrowheads (and optional repeating markers) following each sequence's displayed orientation.",
+      "intro": "Two layers draw the sequence backbones that features, tracks, and links attach to:\n\n- `geom_seq()` draws a single line (default), double-stranded line, filled band, or hidden backbone (`shape = \"none\"`). It can also declare `topology` and `domain_type`.\n- `geom_seq_arrow()` is a shortcut for `geom_seq(shape = \"line\", arrow = ...)` that adds directional arrowheads (and optional repeating markers) following each sequence's displayed orientation.",
       "arguments": {
         "data": "With `NULL` (the default), use the reference registered by [`ggchord()`](ggchord.html#api-ggchord) or another backbone layer. Supply a reference table or a function that selects rows from the sequence reference table.",
         "shape": "Only in `geom_seq()`. With `\"auto\"`, use a double path in [`coord_circular()`](coord_circular.html#api-coord_circular) and a single line in other supported projections. Set `\"line\"`, `\"double\"` or `\"band\"` explicitly when the backbone style matters.",
@@ -10413,7 +10405,7 @@
         "arrow": "An explicit argument to `geom_seq_arrow()`. Supply a `grid::arrow()` specification or use `NULL` for a plain line. The arrow follows the reference orientation shown by [`layout_sequences()`](layout_sequences.html#parameter-orientation). For explicit control on the basic backbone, pass `arrow` through `...` with `geom_seq(geometry = \"line\")`."
       },
       "roles": "Required columns: `seq_id` and `length` (inherited from `ggchord()` or supplied in `data`).\n\n- `geom_seq()` supports `colour`, `linewidth`, `linetype`, and `alpha` on all visible styles, plus `fill` when `shape = \"band\"` or an interval preset.\n- `geom_seq_arrow()` colours both the line and arrowhead via `colour` (use `geom_seq(shape = \"band\")` if you want a filled body with `fill`).",
-      "details": "- `thickness` controls the physical width (mm) of `\"double\"` or `\"band\"` backbones; line backbones use `linewidth` instead (passing `thickness` to a line errors).\n- `arrow` (`grid::arrow()`) applies only to `\"line\"` or `\"arrow\"` shapes. `topology` accepts `\"linear\"`/`\"circular\"` and `seq_unit` accepts `\"bp\"`/`\"aa\"` (scalar or named by `seq_id`).",
+      "details": "- `thickness` controls the physical width (mm) of `\"double\"` or `\"band\"` backbones; line backbones use `linewidth` instead (passing `thickness` to a line errors).\n- `arrow` (`grid::arrow()`) applies only to `\"line\"` or `\"arrow\"` shapes. `topology` accepts `\"linear\"`/`\"circular\"` and `domain_type` accepts `\"cell\"`/`\"point\"` (scalar or named by `seq_id`).",
       "example_intro": "Draw basic and layered backbones with `geom_seq()`, then show displayed sequence orientation with `geom_seq_arrow()`.",
       "examples": {
         "geom_seq": {

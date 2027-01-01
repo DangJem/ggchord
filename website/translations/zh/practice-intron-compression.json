@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b736208f19152ef9a9244271b7380f5486fc651f5cce6cef1eec012d0033044b",
+  "source_sha256": "8111c183f8cc9a3698cea3b60e86dbb7ba905f13577670136aa00daa0dc4c141",
   "blocks": {
     "0": {
       "source_sha256": "1bfc8a42592225e4f5bbc49f642cedce3e0cbd0f891d64c275eebd632cf5a255",
@@ -37,9 +37,9 @@
       "translation": "- **复现等级**：`R1`（原始 `ggtranscript` v1.0.0 MIT `pknox1_annotation`；Zhang et al. 2022）。\n"
     },
     "9": {
-      "source_sha256": "c364a9470e50c3fe457a2f438ef3531ee70961f140a0ae9772d6e956e0f109bd",
+      "source_sha256": "c358e7ff730805c1baf558b840f4832ca8dac7aedbedc6e284729ed68aad1ab4",
       "status": "reviewed",
-      "translation": "- **坐标域**：一基闭区间基因组坐标（`seq_unit = \"bp\"`，人类 `chr21` 上 `59,422 bp` 基因座）配合分段线性显示变换（共享内含子 `> 400 bp` 取 `scale = 0.05`）。\n"
+      "translation": "- **坐标域**：一基闭区间基因组坐标（`domain_type = \"cell\"`，人类 `chr21` 上 `59,422 bp` 基因座）配合分段线性显示变换（共享内含子 `> 400 bp` 取 `scale = 0.05`）。\n"
     },
     "10": {
       "source_sha256": "2718e952f2e53f36b08454d4aa96d0c3e2fa6dc773287984e2a305f719225054",

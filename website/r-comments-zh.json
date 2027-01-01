@@ -293,5 +293,9 @@
   "Identify exact rearrangement breakpoint sites on BVI_008A": "标注 BVI_008A 上精确的结构重排断点位点",
   "Panel A: Genome-wide structural variation overview across the 3 viral assemblies": "面板 A：三个病毒组装的全基因组结构变异总览",
   "Panel B: Local breakpoint zoom across BVI_008A (7.5-22.5 kb) and E4-10_112": "面板 B：BVI_008A（7.5-22.5 kb）与 E4-10_112 局部断点放大视图",
-  "Fuse overview and local breakpoint detail with explicit magnification connector": "使用显式放大连接带融合总览面板与局部断点细节面板"
+  "Fuse overview and local breakpoint detail with explicit magnification connector": "使用显式放大连接带融合总览面板与局部断点细节面板",
+  "Fixed unit without scaling": "固定单位，不缩放数值",
+  "Automatic SI prefixes on any base unit": "为任意基础单位自动选择 SI 前缀",
+  "Custom unit ladder (e.g. genomics bp/kb/Mb/Gb shorthand or time)": "自定义单位阶梯（如基因组 bp/kb/Mb/Gb 缩写或时间单位）",
+  "Single fixed scaled unit with explicit rounding accuracy": "单一固定缩放单位，指定舍入步长"
 }

@@ -1858,8 +1858,8 @@
     "dpi": 144,
     "background": "#FFFCF5",
     "caption": {
-      "zh": "使用氨基酸残基坐标（seq_unit = \"aa\"）的原生蛋白质弦图。",
-      "en": "Native protein chord diagram using amino-acid residue coordinates (seq_unit = \"aa\")."
+      "zh": "使用氨基酸残基坐标（domain_type = \"cell\"）的原生蛋白质弦图。",
+      "en": "Native protein chord diagram using amino-acid residue coordinates (domain_type = \"cell\")."
     }
   },
   "chord-facets": {
@@ -2327,8 +2327,8 @@
     "dpi": 144,
     "background": "#FFFCF5",
     "caption": {
-      "zh": "使用氨基酸残基坐标（seq_unit = \"aa\"）的原生蛋白质结构域共线性图。",
-      "en": "Native protein domain synteny using amino-acid residue coordinates (seq_unit = \"aa\")."
+      "zh": "使用氨基酸残基坐标（domain_type = \"cell\"）的原生蛋白质结构域共线性图。",
+      "en": "Native protein domain synteny using amino-acid residue coordinates (domain_type = \"cell\")."
     }
   },
   "collinear-facets": {

@@ -15,7 +15,7 @@ From the `NC_000932.1` reference sequence and GenBank annotation, the `154,478 b
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R1` (gene coordinates, inverted-repeat boundaries, and `1 kb` GC% / GC skew windows derived directly from NCBI RefSeq `NC_000932.1` [Public Domain]; Sato et al. 1999 *DNA Research* 6:283-290).
-- **Coordinate domain**: 1-based closed circular genomic intervals (`seq_unit = "bp"`, `154,478 bp`, starting at `12` o'clock via `coord_circular(start_angle = 0)`).
+- **Coordinate domain**: 1-based closed circular genomic intervals (`domain_type = "cell"`, `154,478 bp`, starting at `12` o'clock via `coord_circular(start_angle = 0)`).
 - **Related guides**: [Human mitochondrial genome (rCRS)](practice-human-mtdna.md), [Circular maps](circular.md), and [Scales and legends](scale-scope.md).
 
 ## Complete code and figure {#complete}

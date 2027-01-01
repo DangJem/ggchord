@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cdf4d38679fc89ae671fc28410251bc18453bc42784b7c9c4f2e7ba3ca57c338",
+  "source_sha256": "2d8bf0023e906e58ec2ed75696cc0f67d280951d88304ee6d84d5725ac15ad9a",
   "blocks": {
     "0": {
       "source_sha256": "9539803d4ef4b46c23fc19d5d1ce18c8d34ff4c828944df1c91c9b1d80cb93b3",
@@ -47,9 +47,9 @@
       "translation": "- **复现等级**：`R2`（真实 GRCh38 坐标与信号得分来自 NCBI RefSeq `ncbiRefSeqCurated`［公有领域］与 ENCODE Phase 3 `encodeCcreCombined` / `wgEncodeRegDnaseClustered`［CC-BY-4.0］，配合 Carter et al. 2002 与 Palstra et al. 2003 报道的经典 3C/Capture-C 活性染色质枢纽互作）。\n"
     },
     "11": {
-      "source_sha256": "8a0512d0232cf83926865eeb9a7932f5024197a9b69a0019138644129b622395",
+      "source_sha256": "224ef2ca458442c5c8363bdad821de13fcf4cef8d618365b3cc178f440d9c8b0",
       "status": "reviewed",
-      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = \"bp\"`，起自 GRCh38 `chr11:5,224,001` 的 `79,000 bp` 窗口）。\n"
+      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`domain_type = \"cell\"`，起自 GRCh38 `chr11:5,224,001` 的 `79,000 bp` 窗口）。\n"
     },
     "12": {
       "source_sha256": "11de922c74fedc818ed01c72cf210ef9a455651178b20efd07fbc5d07eeebcfa",

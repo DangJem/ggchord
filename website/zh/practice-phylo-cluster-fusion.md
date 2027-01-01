@@ -15,7 +15,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R2`（基于 `clinker/examples/` 中五份 MIT 许可真菌 GenBank 记录直接提取蛋白长度与成对同源相似度）。
-- **坐标域**：面板 A 为连续系统树距离（`tree`），面板 B 为 1-based 闭区间基因组坐标（`clusters`，`seq_unit = "bp"`），面板 C 为离散物种 × 基因家族矩阵（`heat`），通过 `layout_fusion_grid(align_rows = ...)` 在物理毫米坐标系中融合对齐。
+- **坐标域**：面板 A 为连续系统树距离（`tree`），面板 B 为 1-based 闭区间基因组坐标（`clusters`，`domain_type = "cell"`），面板 C 为离散物种 × 基因家族矩阵（`heat`），通过 `layout_fusion_grid(align_rows = ...)` 在物理毫米坐标系中融合对齐。
 - **相关指南**：[真菌 burnettramic acid 生物合成基因簇比较](practice-bgc-clusters.md)、[融合多面板布局](fusion.md)与[标度与图例](scale-scope.md)。
 
 ## 完整代码与成图 {#complete}

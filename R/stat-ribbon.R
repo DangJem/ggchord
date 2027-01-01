@@ -287,7 +287,7 @@ ggchord_prepare_link_statistics <- function(plot, references) {
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
@@ -352,7 +352,7 @@ stat_link_bundle <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' links <- data.frame(

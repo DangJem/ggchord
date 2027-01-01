@@ -18,7 +18,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R2`（真实 GRCh38 坐标与信号得分来自 NCBI RefSeq `ncbiRefSeqCurated`［公有领域］与 ENCODE Phase 3 `encodeCcreCombined` / `wgEncodeRegDnaseClustered`［CC-BY-4.0］，配合 Carter et al. 2002 与 Palstra et al. 2003 报道的经典 3C/Capture-C 活性染色质枢纽互作）。
-- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = "bp"`，起自 GRCh38 `chr11:5,224,001` 的 `79,000 bp` 窗口）。
+- **坐标域**：1-based 闭区间基因组坐标（`domain_type = "cell"`，起自 GRCh38 `chr11:5,224,001` 的 `79,000 bp` 窗口）。
 - **相关指南**：[共线定量轨带](collinear-tracks.md)、[转录本异构体与剪接连接](practice-transcript-isoforms.md)与[标度与图例](scale-scope.md)。
 
 ## 完整代码与成图 {#complete}

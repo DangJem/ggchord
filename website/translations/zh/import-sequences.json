@@ -1,5 +1,5 @@
 {
-  "source_sha256": "61083070f029286dcbdcfe48a78a1d597f7eb935c34699afc7bb288435ab1543",
+  "source_sha256": "17ba8c56d6b5483c490c7c3cf855487de56538be55b0ffd60f51c8a51adce606",
   "blocks": {
     "0": {
       "source_sha256": "0e28c5e1761b04deffc62e94b5438f6a87b19f96619cdf8e5f48f183fff20d9b",
@@ -52,9 +52,9 @@
       "translation": "## 读取 FASTA 长度、GenBank 注释包与蛋白质结构域特征 {#genbank-signatures}\n"
     },
     "15": {
-      "source_sha256": "5e9e1249284e24d3d8cf592d525dda7d22f364ea5fb2f58f49361ef66c85f42c",
+      "source_sha256": "faf8a4a9b0cebd684ee780998a8418086e3465b70a57da6459782032687b31d1",
       "status": "reviewed",
-      "translation": "除 GFF3 外，还有三类常用序列与注释读取器可直接读取随包示例文件并返回规范 `ggchord` 表格：**`read_fasta_lengths()`**（须显式声明 `seq_unit = \"bp\"` 或 `\"aa\"`）、**`read_genbank()`**（返回同时包含 `$sequences` 与 `$features` 的 `ggchord_import` 集合）以及 **`read_signature_matches()`**（用于 InterProScan / Pfam 蛋白质结构域命中记录）。\n"
+      "translation": "除 GFF3 外，还有三类常用序列与注释读取器可直接读取随包示例文件并返回规范 `ggchord` 表格：**`read_fasta_lengths()`**（可声明 `alphabet = \"DNA\"` 或 `\"AA\"`）、**`read_genbank()`**（返回同时包含 `$sequences` 与 `$features` 的 `ggchord_import` 集合）以及 **`read_signature_matches()`**（用于 InterProScan / Pfam 蛋白质结构域命中记录）。\n"
     },
     "17": {
       "source_sha256": "7b144cb18522d4c57ccc3be5f2c2bfa8b0d2a2fb36753f836db481333cb91b6a",

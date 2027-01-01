@@ -1,7 +1,7 @@
 library(ggplot2)
 library(ggchord)
 
-ref <- data.frame(seq_id = "Oligo", length = 14, seq_unit = "bp", topology = "linear")
+ref <- data.frame(seq_id = "Oligo", length = 14, domain_type = "cell", topology = "linear")
 bases <- as_ggchord_residues(c(Oligo = "ATGCGAATTCGTAC"), alphabet = "DNA", pair = "complement")
 
 base <- ggchord(ref, aes(seq_id = seq_id, length = length, topology = topology)) +

@@ -10,7 +10,7 @@ This closing lesson brings all four production workflows together for `coord_col
 
 ## Compare protein domains natively in amino-acid units (`aa`) {#protein}
 
-Linear synteny is equally effective for protein domains and homologous polypeptides. Provide lengths and residue intervals in amino acids (`aa`), set **`seq_unit = "aa"`** on `geom_seq_arrow()`, and name the ruler clearly via `scale_seq_continuous("Position (aa)")`:
+Linear synteny is equally effective for protein domains and homologous polypeptides. Provide lengths and residue intervals in amino acids (`aa`), set **`domain_type = "cell"`** on `geom_seq_arrow()`, and name the ruler clearly via `scale_seq_continuous("Position (aa)")`:
 
 {{example:collinear-protein-aa}}
 
@@ -78,7 +78,7 @@ Before shipping a real-data pipeline to collaborators, watch out for four subtle
 
 ## Working cleanly with protein and multi-source evidence {#workflow-protein-tips}
 
-When applying `coord_collinear()` to protein domain comparisons (`seq_unit = "aa"`), remember that alignment tools such as BLASTP or HMMER emit coordinates directly in amino-acid residues rather than nucleotide bases. Declare `seq_unit = "aa"` on both your sequence metadata table and `geom_seq_arrow()`, keep axis titles explicit (`"Position (aa)"`), and attach Pfam or InterPro domain blocks with `geom_feature()` and `position_lanes()` (or `position_follow()` when nesting motifs inside longer domains).
+When applying `coord_collinear()` to protein domain comparisons (`domain_type = "cell"`), remember that alignment tools such as BLASTP or HMMER emit coordinates directly in amino-acid residues rather than nucleotide bases. Declare `domain_type = "cell"` on both your sequence metadata table and `geom_seq_arrow()`, keep axis titles explicit (`"Position (aa)"`), and attach Pfam or InterPro domain blocks with `geom_feature()` and `position_lanes()` (or `position_follow()` when nesting motifs inside longer domains).
 
 If a downstream reviewer asks how a protein figure relates to its underlying nucleotide operon, build both panels cleanly in one script—one `coord_collinear()` plot in `bp` and one in `aa`—and link or arrange them side by side via `ggchord_fusion()` without ever mixing incompatible units on the same ruler.
 

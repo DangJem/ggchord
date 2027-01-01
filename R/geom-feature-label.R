@@ -27,7 +27,7 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
@@ -143,7 +143,7 @@ ggchord_fixed_label_side <- function(side) {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
@@ -451,7 +451,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(

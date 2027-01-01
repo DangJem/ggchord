@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d04b0c03eb97064f59b8051436e9d2ef3ad4a3f0301c73c049a6d07ed60f91dd",
+  "source_sha256": "abe333d4f5d66f91d59c794476ab1426afac23d84203dc5fec658d7bb298649a",
   "blocks": {
     "0": {
       "source_sha256": "25f36762c045695b1a5cc1f821f3fdbbed630c89f3c451155e4760d80db0bc70",
@@ -37,9 +37,9 @@
       "translation": "- **复现等级**：`R1`（精确 GRCh38 条带坐标与 Giemsa 染色类别源自 UCSC `cytoBandIdeo`［公有领域］，搭配 GRCh38 RefSeq 地标基因中点坐标）。\n"
     },
     "9": {
-      "source_sha256": "54622dc3c261c38f98f677b4758d6baf73a979c6479dafb21ec81801fd00e42c",
+      "source_sha256": "3516548f0db22e42795ae5b63eba3a8648639616aff1dc389953d2ebe6ceca6b",
       "status": "reviewed",
-      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = \"bp\"`，覆盖六条人类染色体 `83.3`-`248.96 Mb`）。\n"
+      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`domain_type = \"cell\"`，覆盖六条人类染色体 `83.3`-`248.96 Mb`）。\n"
     },
     "10": {
       "source_sha256": "c8244000229bd9eda1daf79b64e0cf4ff7bc4a1d62704c882e82687e6be85ae9",

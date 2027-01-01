@@ -37,7 +37,7 @@
 
 | 函数 | 关键参数 | 输出 / 用途 |
 | --- | --- | --- |
-| `read_fasta_lengths()` | `keep_sequence = TRUE`、`seq_unit = "bp"` | 保留原始 DNA 字符串供扫描器读取 |
+| `read_fasta_lengths()` | `keep_sequence = TRUE`、`alphabet = "DNA"` | 保留原始 DNA 字符串供扫描器读取 |
 | `find_restriction_sites()` | `enzymes = c(...)`、`circular = TRUE` | 返回含 `cut_top`/`cut_bottom` 的规范 `cuts` 表 |
 | `find_primer_bindings()` | `primers = primer_catalog()`、`circular = TRUE` | 返回带链极性的规范 `primers` 表 |
 | `geom_cuts()` | `shape`（`"tick"`、`"diamond"`、`"lollipop"`、`"block"`、`"arrow"`、`"circle"`） | 精准渲染双链酶切边界 |

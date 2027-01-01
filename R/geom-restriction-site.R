@@ -188,7 +188,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #'
 #' # Site shapes are anchored at recorded residue positions.
 #' site_reference <- data.frame(
-#'   seq_id = "demo", length = 2200L, seq_unit = "bp", topology = "circular"
+#'   seq_id = "demo", length = 2200L, domain_type = "cell", topology = "circular"
 #' )
 #' site_kinds <- c("tick", "circle", "diamond", "block", "lollipop")
 #' position_sites <- data.frame(
@@ -320,7 +320,7 @@ geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]

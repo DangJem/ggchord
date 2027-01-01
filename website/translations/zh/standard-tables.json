@@ -1,5 +1,5 @@
 {
-  "source_sha256": "1d0b2150c506f3acab5d7f90aa01ff15bfffdbe37a41f642f189916c3c6c5809",
+  "source_sha256": "cb6c33231a566ae5190082ce199e0d4f23625a610410495346a09e00e804d193",
   "blocks": {
     "0": {
       "source_sha256": "608419fcde726b114bb5cbe6f2dc39afabcd987056ae898bb9ee6bb55aa34380",
@@ -42,9 +42,9 @@
       "translation": "| --- | --- | --- | --- |\n"
     },
     "9": {
-      "source_sha256": "339925801d637fe2856abf9aab542f7f117df305424a9c901f012d3909258775",
+      "source_sha256": "73713861d1d41391e15ecb3afefcf0349f5888b39a3d362ea39da81cd269de79",
       "status": "reviewed",
-      "translation": "| 参考序列长度 / FASTA | `read_fasta_lengths()` / `as_ggchord_seq()` | `ggchord_seq_df` | `seq_id`、`length`、`seq_unit`、`topology` |\n"
+      "translation": "| 参考序列长度 / FASTA | `read_fasta_lengths()` / `as_ggchord_seq()` | `ggchord_seq_df` | `seq_id`、`length`、`domain_type`、`topology` |\n"
     },
     "10": {
       "source_sha256": "bc6fe9da4fe860038a497f826b983b80b18e023551f6663c3847646e977ca9ad",
@@ -92,9 +92,9 @@
       "translation": "| --- | --- | --- | --- |\n"
     },
     "19": {
-      "source_sha256": "1ce877d1c368fe3e77810321bffc761b6a463871332583a9d9e0a9068c40f2f5",
+      "source_sha256": "7872f7e55c39bee391f11561f39ddb529d2b95fc6fdb76b703e8ee775735c347",
       "status": "reviewed",
-      "translation": "| `reference` | `seq_id length` | `seq_unit topology alphabet sequence` | 唯一非空字符串和正的精确整数。全长不是显示宽度。 |\n"
+      "translation": "| `reference` | `seq_id length` | `domain_type topology alphabet sequence` | 唯一非空标识与正长度（单元域为精确整数，点域为实数）。记录完整来源长度。 |\n"
     },
     "20": {
       "source_sha256": "7be8bdce51bd61b8f15e8a7e1ec1cc9c0e87af1265b8459c7318b46a59534b0f",
@@ -134,20 +134,17 @@
     "27": {
       "source_sha256": "87ea592cfb5a40f84cea6c9c67174174b387cc1ceefa2c3a9bd886b7c494966a",
       "status": "reviewed",
-      "source_for_review": "| `residue` | `seq_id pos letter` | `instance_id` | One nongap symbol per source position; pass `alphabet` as a layer parameter when needed. |\n",
       "translation": "| `residue` | `seq_id pos letter` | `instance_id` | 每个来源位置一个非空位字符；按需将 `alphabet` 作为图层参数传入。 |\n"
     },
     "28": {
       "source_sha256": "fae8a785675e6aca2d7db17aa3bf1f16b3703f7d1d0024b1a905e5a079d5a4ef",
       "status": "reviewed",
-      "source_for_review": "| `grid` | `seq_id pos letter` | `instance_id source_pos strand` | Local grid positions; pass `alphabet` / `gap_chars` / `aligned` as layer parameters when needed. |\n",
       "translation": "| `grid` | `seq_id pos letter` | `instance_id source_pos strand` | 局部网格位置；按需将 `alphabet` / `gap_chars` / `aligned` 作为图层参数传入。 |\n"
     },
     "29": {
-      "source_sha256": "1387e755ed60356dccbff974842cc0cf7e3878c9d88135e3e153cb6790b6124a",
+      "source_sha256": "fc7e1a911a4ffcd0045fca2e21d115e3c256cc75a4702fab74ec6e0bf9ae1560",
       "status": "reviewed",
-      "source_for_review": "| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | Prepared by `as_ggchord_alignment()`; one cell per row and column, with `pos = NA` on gaps. |\n",
-      "translation": "| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | 由 `as_ggchord_alignment()` 生成；行列交点各一个单元，空位处 `pos = NA`。 |\n"
+      "translation": "| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand domain_type source_scope` | 由 `as_ggchord_alignment()` 生成；行列交点各一个单元，空位处 `pos = NA`。 |\n"
     },
     "30": {
       "source_sha256": "e4f9001f551742fc6009b9d62e1c013d262666625bdfbc1f024ebb75e0b34c9f",
@@ -172,7 +169,6 @@
     "34": {
       "source_sha256": "afe19549d7fdf7bce659bcdc8d56016d73375c0b7ac944407862948a92fef4c8",
       "status": "reviewed",
-      "source_for_review": "On a signal table, `value_unit` is a nonempty measurement unit or `NA`, not a track height. On a Grid, `display_col` and `display_row` are reserved for geometry. Gap characters (default `\"-\"` and `\".\"`) keep their grid column and receive `pos = NA` when ungapped source coordinates are derived.\n",
       "translation": "信号表的 `value_unit` 为非空的观测单位字符串或 `NA`，与轨道高度无关。Grid 中的 `display_col` 和 `display_row` 是几何保留字段。缺口字符（默认 `\"-\"` 与 `\".\"`）保留所在网格列，并在推导去缺口来源坐标时记为 `pos = NA`。\n"
     },
     "35": {

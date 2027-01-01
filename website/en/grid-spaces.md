@@ -79,7 +79,7 @@ Structural papers routinely quote canonical numbering from one flagship crystal 
 
 ## Comparing `alignment_cells()` across `DNA`, `RNA`, and `AA` inputs {#cells-alphabets}
 
-Regardless of whether your alignment holds DNA bases (`seq_unit = "bp"`), RNA bases, or amino acids (`seq_unit = "aa"`), `alignment_cells(aln)` guarantees the exact same tidy column schema (`row_id`, `column`, `seq_id`, `pos`, `is_gap`, `letter`, `alphabet`, `alignment_id`). Writing helper QC functions once against `alignment_cells()` lets your lab reuse identical scripts across gene promoters, ribozymes, and enzyme active sites alike.
+Regardless of whether your alignment holds DNA bases (`alphabet = "DNA"`), RNA bases, or amino acids (`alphabet = "AA"`), `alignment_cells(aln)` guarantees the exact same tidy column schema (`row_id`, `column`, `seq_id`, `pos`, `is_gap`, `letter`, `alphabet`, `alignment_id`). Writing helper QC functions once against `alignment_cells()` lets your lab reuse identical scripts across gene promoters, ribozymes, and enzyme active sites alike.
 
 ## Handling duplicate `seq_id` occurrences via explicit `row_id` {#space-dup-rowid}
 

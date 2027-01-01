@@ -65,6 +65,15 @@
 
 ## Algorithm correctness
 
+- Validate each reference and track input against its own coordinate domain,
+  including inherited compound segments and native coverage centres.
+- Insert track path vertices at changes in piecewise scale and interpolate
+  clipped segments at their actual boundary intersections.
+- Resolve link anchors using explicit identifiers and intersections with
+  laid-out outlines. Explicitly reject unsupported layer anchoring.
+- Preserve fractional Dotplot ticks and decimal rounding increments in
+  `label_unit()`. Synchronize the current API examples and data generators.
+
 - Preserve external panel coordinates during Fusion row alignment and report
   unsupported or unsuccessful measured alignment explicitly.
 

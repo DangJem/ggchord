@@ -39,7 +39,7 @@
 library(ggplot2)
 library(ggchord)
 
-reference <- data.frame(seq_id = "A", length = 100, seq_unit = "bp")
+reference <- data.frame(seq_id = "A", length = 100, domain_type = "cell")
 features <- data.frame(
   seq_id = "A", start = c(15, 62), end = c(45, 81),
   strand = c("+", "."), kind = c("Coding", "Region")

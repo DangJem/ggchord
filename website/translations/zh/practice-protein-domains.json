@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0367f69232a6465bdd38f5338429e15145fbe631efba13c51f431d1c0a6948bf",
+  "source_sha256": "237df04209f33d232c5eb34f4c51aa83bf3964865c994ca6b294bb3ed1cce7dd",
   "blocks": {
     "0": {
       "source_sha256": "7ca059c69f1ba320e5f9b40eedeb5b6f94cd10f3b2e77aa09e35acef698004fc",
@@ -12,9 +12,9 @@
       "translation": "## 原生 `aa` 坐标下的源注释 {#inputs}\n"
     },
     "3": {
-      "source_sha256": "1f12f5e7ebcadfc2dccbddf7f12b1c154c88d95ebc15e32f88b4419ec599e0e8",
+      "source_sha256": "3b01ff9af7d3ea295c9ebf37fd4ba18f7a64e0f766d9e83dced06d9c8d832774",
       "status": "reviewed",
-      "translation": "`read_signature_matches()` 将 `P51587-signatures.tsv`（`13` 个 Pfam 命中：七个 `PF00634` BRC 重复单元、螺旋区、`OB1`、Tower、`OB2`、`OB3` 与 `TR2`）与 `P00517-signatures.tsv`（蛋白激酶结构域）直接读入 `seq_unit = \"aa\"` 区间表，无需转换为核苷酸坐标。各结构域的 Pfam E-value（`source_score`）转换为 `-log10(E)` 用于上方置信度轨带。\n"
+      "translation": "`read_signature_matches()` 将 `P51587-signatures.tsv`（`13` 个 Pfam 命中：七个 `PF00634` BRC 重复单元、螺旋区、`OB1`、Tower、`OB2`、`OB3` 与 `TR2`）与 `P00517-signatures.tsv`（蛋白激酶结构域）直接读入 `domain_type = \"cell\"` 区间表，无需转换为核苷酸坐标。各结构域的 Pfam E-value（`source_score`）转换为 `-log10(E)` 用于上方置信度轨带。\n"
     },
     "5": {
       "source_sha256": "d6127d6d81cbbc0b66ca918faff53b6f224fa8e31f0ac746d2d00d1d390a345c",

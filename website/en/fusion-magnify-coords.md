@@ -61,9 +61,9 @@ To protect source integrity, `fusion_magnify_auto()` compares five invariants im
 
 Safe customizations include `labs()`, `theme()`, `guides()`, `scale_seq_continuous()` (for custom tick breaks/labels), and overriding a visual scale with `scale_fill_manual()` or `scale_for()`. Whenever you need to introduce a different `Coord`, facet by group, or swap in a filtered gene data frame, switch to `fusion_magnify_manual()` so the new plot declares its own explicit contract.
 
-## Handling multi-window `region` tables and `seq_unit` mismatches {#multi-window}
+## Handling multi-window `region` tables and `domain_type` mismatches {#multi-window}
 
-When passing a multi-row `region` table to `fusion_magnify_auto()`, include an optional `seq_unit` column (`"bp"` or `"aa"`) whenever your pipeline handles both nucleotide and protein references. Fusion verifies that every row's claimed unit matches the source sequence's registered unit and stops immediately on mismatch (`region unit differs from the source reference`). If you omit `to_instance`, derived detail windows automatically receive `"window-1"`, `"window-2"`, and so on; supplying explicit `to_instance` names (e.g., `c("locus_A", "locus_B")`) makes axis labels and export tables far easier to read.
+When passing a multi-row `region` table to `fusion_magnify_auto()`, include an optional `domain_type` column (`"cell"` or `"point"`) whenever your pipeline handles both discrete and continuous references. Fusion verifies that every row's declared domain matches the source sequence's registered domain and stops immediately on mismatch (`region domain_type differs from the source reference`). If you omit `to_instance`, derived detail windows automatically receive `"window-1"`, `"window-2"`, and so on; supplying explicit `to_instance` names (e.g., `c("locus_A", "locus_B")`) makes axis labels and export tables far easier to read.
 
 Also remember that when `expand` pushes one end below `1` or past `L`, Fusion clips safely at the visible boundary and sets `expand_clipped = TRUE` rather than throwing an error — making `expand` safe to use in automated batch pipelines across genes sitting near genome starts or ends.
 

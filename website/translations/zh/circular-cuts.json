@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8e02b4072f8d7528a15707972985d7598ad6db97fd261c444c9f2efc7b2cb19a",
+  "source_sha256": "18f65321651a2ae2a0ca9aefb167428c0c4f7eb8424ab98f37b9fe8ca82c60c1",
   "blocks": {
     "0": {
       "source_sha256": "2f574c60b5b39c6d446a253ddb82c5abe65eae6156b241a5bec8f8ee3dfa5916",
@@ -87,9 +87,9 @@
       "translation": "| --- | --- | --- |\n"
     },
     "21": {
-      "source_sha256": "a10eaad5fd41ef2922204d25d998dd75ab62741a2d6cb917b2613b92a92e0802",
+      "source_sha256": "38408ee5cd763c22c168421e5a06ea34d3c30087cffff14854ad04098c9e8a82",
       "status": "reviewed",
-      "translation": "| `read_fasta_lengths()` | `keep_sequence = TRUE`、`seq_unit = \"bp\"` | 保留原始 DNA 字符串供扫描器读取 |\n"
+      "translation": "| `read_fasta_lengths()` | `keep_sequence = TRUE`、`alphabet = \"DNA\"` | 保留原始 DNA 字符串供扫描器读取 |\n"
     },
     "22": {
       "source_sha256": "90443e9c6b519f20d226550b6b8d760892b03e1c3a47e2304847a7f4d1ef1f46",

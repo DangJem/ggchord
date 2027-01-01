@@ -24,7 +24,7 @@ TCGCGCGTTTCGGTGA
 ```{.r}
 library(ggchord)
 file <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
-read_fasta_lengths(file, seq_unit = "bp")
+read_fasta_lengths(file, alphabet = "DNA")
 ```
 
 ## Draw the annotations on their own reference {#file-to-plot}
@@ -37,7 +37,7 @@ Find the arrow near 13,000 bp. It starts at 13,064 and ends at 14,554, just as i
 
 ## Read FASTA lengths, GenBank bundles and protein signatures {#genbank-signatures}
 
-Beyond GFF3, three common sequence-and-annotation readers return canonical `ggchord` tables directly from bundled tutorial files: **`read_fasta_lengths()`** (always declare `seq_unit = "bp"` or `"aa"`), **`read_genbank()`** (returning a `ggchord_import` bundle containing both `$sequences` and `$features`), and **`read_signature_matches()`** (for InterProScan / Pfam protein domain hits).
+Beyond GFF3, three common sequence-and-annotation readers return canonical `ggchord` tables directly from bundled tutorial files: **`read_fasta_lengths()`** (optionally declare `alphabet = "DNA"` or `"AA"`), **`read_genbank()`** (returning a `ggchord_import` bundle containing both `$sequences` and `$features`), and **`read_signature_matches()`** (for InterProScan / Pfam protein domain hits).
 
 {{example:import-genbank-fasta}}
 

@@ -24,7 +24,7 @@ TCGCGCGTTTCGGTGA
 ```{.r}
 library(ggchord)
 file <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
-read_fasta_lengths(file, seq_unit = "bp")
+read_fasta_lengths(file, alphabet = "DNA")
 ```
 
 ## 把读出的注释放回它所属的参考序列 {#file-to-plot}
@@ -37,7 +37,7 @@ read_fasta_lengths(file, seq_unit = "bp")
 
 ## 读取 FASTA 长度、GenBank 注释包与蛋白质结构域特征 {#genbank-signatures}
 
-除 GFF3 外，还有三类常用序列与注释读取器可直接读取随包示例文件并返回规范 `ggchord` 表格：**`read_fasta_lengths()`**（须显式声明 `seq_unit = "bp"` 或 `"aa"`）、**`read_genbank()`**（返回同时包含 `$sequences` 与 `$features` 的 `ggchord_import` 集合）以及 **`read_signature_matches()`**（用于 InterProScan / Pfam 蛋白质结构域命中记录）。
+除 GFF3 外，还有三类常用序列与注释读取器可直接读取随包示例文件并返回规范 `ggchord` 表格：**`read_fasta_lengths()`**（可声明 `alphabet = "DNA"` 或 `"AA"`）、**`read_genbank()`**（返回同时包含 `$sequences` 与 `$features` 的 `ggchord_import` 集合）以及 **`read_signature_matches()`**（用于 InterProScan / Pfam 蛋白质结构域命中记录）。
 
 {{example:import-genbank-fasta}}
 

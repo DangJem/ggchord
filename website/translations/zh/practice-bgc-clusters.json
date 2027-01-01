@@ -1,5 +1,5 @@
 {
-  "source_sha256": "36683524c81f6d36a3fcb73c3d461954d58124f6ce46aecddb3d4ca052be4cf7",
+  "source_sha256": "adcf67a1489523559c0e425c057eb87cafe487ac78230c749d768d6eda033202",
   "blocks": {
     "0": {
       "source_sha256": "a358b491e4f98c41529e78059830806edddb33a0cce3db1588255f373fd8503e",
@@ -37,9 +37,9 @@
       "translation": "- **复现等级**：`R2`（原始 `clinker` MIT 真菌 GenBank 记录并重算两两氨基酸序列一致性；*A. burnettii* 使用其主 `buaA` 重叠群 `scaffold_377`）。\n"
     },
     "9": {
-      "source_sha256": "91a93d0927a879d19391cc496645e35ec767fec7f22ddaed398efdbc77ebb4e6",
+      "source_sha256": "8954fd67fcfb702ea7ea44efd1d9ac831d66691f2dbe7d2da76726c19606eff4",
       "status": "reviewed",
-      "translation": "- **坐标域**：一基闭区间基因组坐标（`seq_unit = \"bp\"`，`22.1–27.6 kb` 单重叠群基因座）。\n"
+      "translation": "- **坐标域**：一基闭区间基因组坐标（`domain_type = \"cell\"`，`22.1–27.6 kb` 单重叠群基因座）。\n"
     },
     "10": {
       "source_sha256": "3a6becc2be5ce23ed6eb506a7f3bffe9112a04d0f06b9bf5cf1afa0e1cb92a16",

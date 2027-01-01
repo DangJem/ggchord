@@ -6,7 +6,7 @@ The package's `genome_comparison_example$sequences` stores the complete 57,367 b
 
 {{step:fusion-character-window:source}}
 
-For your own FASTA file, pass `keep_sequence = TRUE` and `seq_unit = "bp"` to `read_fasta_lengths()`. Next, extract the eight bases `11,014–11,021` with `as_ggchord_residues(reference, "DNA")` and register them on the whole-genome overview via `geom_residue_tile(data = observations, alphabet = "DNA")`. At whole-genome scale those eight bases shrink to a hairline mark on the ruler, yet registering them explicitly tells `fusion_magnify_auto()` where verified base observations live.
+For your own FASTA file, pass `keep_sequence = TRUE` and `alphabet = "DNA"` to `read_fasta_lengths()`. Next, extract the eight bases `11,014–11,021` with `as_ggchord_residues(reference, "DNA")` and register them on the whole-genome overview via `geom_residue_tile(data = observations, alphabet = "DNA")`. At whole-genome scale those eight bases shrink to a hairline mark on the ruler, yet registering them explicitly tells `fusion_magnify_auto()` where verified base observations live.
 
 {{step:fusion-character-window:overview}}
 

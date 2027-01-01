@@ -23,7 +23,7 @@ GGChordFusion <- S7::new_class("GGChordFusion", package = "ggchord",
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
@@ -102,7 +102,7 @@ ggchord_fusion <- function(panels, layout = NULL, guides = "auto") {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
@@ -168,7 +168,7 @@ layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(

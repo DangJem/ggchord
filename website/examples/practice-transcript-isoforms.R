@@ -32,7 +32,7 @@ iso_labels <- c(
 seqs <- data.frame(
   seq_id = isoforms,
   length = rep(locus_len, length(isoforms)),
-  seq_unit = "bp",
+  domain_type = "cell",
   topology = "linear",
   display_label = unname(iso_labels[isoforms]),
   stringsAsFactors = FALSE

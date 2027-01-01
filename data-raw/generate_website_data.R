@@ -5,8 +5,8 @@
 pkgload::load_all(".", quiet = TRUE)
 library(dplyr)
 # Unchanged repository inputs; the full tables and display subsets are saved separately.
-show_sequences <- read_fasta_lengths("examples/fasta/*.fna", seq_unit = "bp") |>
-  select(seq_id, length)
+show_sequences <- read_fasta_lengths("examples/fasta/*.fna", alphabet = "DNA") |>
+  select(seq_id, length, domain_type)
 show_annotations <- read_gff3("examples/gff3/*.gff3", unstranded = "keep")
 show_genes <- show_annotations |>
   filter(type == "CDS") |>
@@ -84,33 +84,33 @@ show_cross <- show_pair_rows |>
   ungroup()
 
 genome_comparison_example <- list(
-  sequences = read_fasta_lengths("examples/fasta/*.fna", seq_unit = "bp", keep_sequence = TRUE),
+  sequences = read_fasta_lengths("examples/fasta/*.fna", alphabet = "DNA", keep_sequence = TRUE),
   seq_data = show_sequences,
   annotations = show_annotations,
   alignments = show_alignments,
-  source_alignments = read_blast("examples/blastn-standard/*.tsv", source_file = TRUE) |>
+  source_alignments = read_blast("examples/blastn-standard/*.tsv", keep_source_file = TRUE) |>
     mutate(source_hsp_id = paste0("source-HSP-", row_number())),
   genes = show_genes, links = show_links, features = show_features,
   chord_features = chord_genes, linear_features = show_linear_features,
   adjacent_links = show_adjacent, cross_links = show_cross
 )
-aligned_dna <- read_aligned_fasta("examples/alignment/opuntia-aligned.fasta", "DNA", source_file = TRUE)
+aligned_dna <- read_aligned_fasta("examples/alignment/opuntia-aligned.fasta", "DNA", keep_source_file = TRUE)
 aligned_strings <- data.frame(seq_id = rownames(aligned_dna), length = ncol(aligned_dna),
   sequence = unname(as.character(aligned_dna)))
 sequence_detail_example <- list(
-  plasmid_source = read_fasta_lengths("examples/plasmid/pUC19.fna", seq_unit = "bp",
-    keep_sequence = TRUE, source_file = TRUE),
+  plasmid_source = read_fasta_lengths("examples/plasmid/pUC19.fna", alphabet = "DNA",
+    keep_sequence = TRUE, keep_source_file = TRUE),
   paf = read_paf("examples/format-inputs/emales-pair.paf"),
   dna_alignment = aligned_dna,
   protein_alignment = read_aligned_fasta("examples/alignment/protein-aligned.fasta", "AA"),
   aligned_strings = aligned_strings,
-  protein_hits = read_blast("examples/format-inputs/emales-mavirus-blastp.tsv", source_file = TRUE),
-  source_coding_features = read_gff3("examples/format-inputs/emales-BVI_023A.gff3", unstranded = "keep", source_file = TRUE),
+  protein_hits = read_blast("examples/format-inputs/emales-mavirus-blastp.tsv", keep_source_file = TRUE),
+  source_coding_features = read_gff3("examples/format-inputs/emales-BVI_023A.gff3", unstranded = "keep", keep_source_file = TRUE),
   coding_genome = read_fasta_lengths("examples/format-inputs/emales-BVI_023A.fna",
-    seq_unit = "bp", keep_sequence = TRUE),
+    alphabet = "DNA", keep_sequence = TRUE),
   coding_features = read_gff3("examples/format-inputs/emales-BVI_023A.gff3", unstranded = "keep"),
   coding_proteins = read_fasta_lengths("examples/format-inputs/protein-pair.faa",
-    seq_unit = "aa", keep_sequence = TRUE)
+    alphabet = "AA", keep_sequence = TRUE)
 )
 # Import provenance retains source file names and coordinate conventions.
 # A separate manifest fingerprints the unchanged source files for rebuilding.

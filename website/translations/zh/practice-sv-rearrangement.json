@@ -1,5 +1,5 @@
 {
-  "source_sha256": "e9735473b7faffc08ebc9737f2b3f3e0ec65bda70b2e82756bd1fee3e284226b",
+  "source_sha256": "58e4bb9565600df2a48259f77cfb6013c019749bafdf283370b1f3bde3b94398",
   "blocks": {
     "0": {
       "source_sha256": "8c66a616f9f59244ef10457f703cf6c845bea727c18325349ea6585ede0ba8ba",
@@ -37,9 +37,9 @@
       "translation": "- **复现等级**：`R1`（原始成对比对、基因注释与 Ngaro 逆转座子区间均源自 `gggenomes` `emale` MIT 数据集；Hackl et al. 2021 *eLife* 10:e62622）。\n"
     },
     "9": {
-      "source_sha256": "248c128b657a26169d5f53ce10c0821c1a2711b03b56feeae7b6b2bcf3775e57",
+      "source_sha256": "c75e8b51fc8d98a54f11c35d9ab1aafa148fdb2bdbdec234e09eda086e92b8e5",
       "status": "reviewed",
-      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = \"bp\"`，`26.8 kb` 病毒全长及 `15`-`17 kb` 窗口放大）。\n"
+      "translation": "- **坐标域**：1-based 闭区间基因组坐标（`domain_type = \"cell\"`，`26.8 kb` 病毒全长及 `15`-`17 kb` 窗口放大）。\n"
     },
     "10": {
       "source_sha256": "c92c3bdb63f6c744c7cdd2cf16f16a2df94d19cf9d9adfd88635c7d7af01466e",

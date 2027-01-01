@@ -3,8 +3,8 @@
 pkgload::load_all(quiet = TRUE)
 library(dplyr)
 fasta_file <- "examples/protein/four-proteins.faa"
-protein_seq_data_example <- read_fasta_lengths(fasta_file, seq_unit = "aa") |>
-  select(seq_id, length, seq_unit)
+protein_seq_data_example <- read_fasta_lengths(fasta_file, alphabet = "AA") |>
+  select(seq_id, length, domain_type, alphabet)
 fasta <- readLines(fasta_file)
 records <- split(fasta, cumsum(startsWith(fasta, ">")))
 protein_seq_data_example$sequence <- vapply(records,
@@ -16,7 +16,7 @@ protein_ribbon_data_example <- read_blast("examples/protein/all-vs-all-blastp.ts
          srank = match(seq_id2, protein_seq_data_example$seq_id)) |>
   filter(qrank < srank) |>
   select(-qrank, -srank) |>
-  mutate(seq_unit = "aa")
+  mutate(domain_type = "cell", domain_type2 = "cell")
 stopifnot(nrow(protein_seq_data_example) == 4L,
           nrow(protein_ribbon_data_example) == choose(4, 2))
 stopifnot(validate_ggchord_data(protein_ribbon_data_example, role = "interval_link",

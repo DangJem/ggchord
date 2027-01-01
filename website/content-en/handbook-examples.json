@@ -1676,7 +1676,7 @@
     "dpi": 144,
     "background": "#FFFCF5",
     "caption": {
-      "en": "Native protein chord diagram using amino-acid residue coordinates (seq_unit = \"aa\")."
+      "en": "Native protein chord diagram using amino-acid residue coordinates (domain_type = \"cell\")."
     }
   },
   "chord-facets": {
@@ -2102,7 +2102,7 @@
     "dpi": 144,
     "background": "#FFFCF5",
     "caption": {
-      "en": "Native protein domain synteny using amino-acid residue coordinates (seq_unit = \"aa\")."
+      "en": "Native protein domain synteny using amino-acid residue coordinates (domain_type = \"cell\")."
     }
   },
   "collinear-facets": {

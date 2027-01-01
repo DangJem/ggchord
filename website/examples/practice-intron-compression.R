@@ -33,7 +33,7 @@ locus_len   <- locus_end - locus_start + 1L
 seqs <- data.frame(
   seq_id = isoforms,
   length = rep(locus_len, length(isoforms)),
-  seq_unit = "bp",
+  domain_type = "cell",
   topology = "linear",
   display_label = unname(iso_labels[isoforms]),
   stringsAsFactors = FALSE

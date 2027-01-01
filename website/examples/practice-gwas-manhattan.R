@@ -21,7 +21,7 @@ gwas <- pig |>
 seqs <- gwas |>
   group_by(seq_id) |>
   summarise(length = max(Position), .groups = "drop") |>
-  mutate(seq_id = as.character(seq_id), seq_unit = "bp")
+  mutate(seq_id = as.character(seq_id), domain_type = "cell")
 
 gwas <- gwas |> mutate(seq_id = as.character(seq_id))
 sig_cutoff <- -log10(5e-8)

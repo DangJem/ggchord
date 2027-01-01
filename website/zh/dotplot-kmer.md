@@ -63,7 +63,7 @@
 
 ## 正确区分带空位与无空位 FASTA 的读入方式 {#fasta-loading}
 
-日常拿到的 FASTA 文件分为两类：**原始未比对序列**（如 `pUC19.fna`）与**包含 `"-"` 空位的多序列比对文件**（如 `opuntia-aligned.fasta`）。前者直接交给 `read_fasta_lengths(file, seq_unit = "bp", keep_sequence = TRUE)`；后者会被 `ggchord` 的 `read_fasta_lengths()` 主动拦截并提示改用 `read_aligned_fasta(file, alphabet = "DNA")`（蛋白用 `"AA"`）。将返回的 `$strings` 去掉 `"-"` 后，即可得到完全真实的未比对坐标并安全送入 `find_kmer_matches()`。
+日常拿到的 FASTA 文件分为两类：**原始未比对序列**（如 `pUC19.fna`）与**包含 `"-"` 空位的多序列比对文件**（如 `opuntia-aligned.fasta`）。前者直接交给 `read_fasta_lengths(file, alphabet = "DNA", keep_sequence = TRUE)`；后者会被 `ggchord` 的 `read_fasta_lengths()` 主动拦截并提示改用 `read_aligned_fasta(file, alphabet = "DNA")`（蛋白用 `"AA"`）。将返回的 `$strings` 去掉 `"-"` 后，即可得到完全真实的未比对坐标并安全送入 `find_kmer_matches()`。
 
 ## 从精确 k-mer 对角线读出 SNP 缺口与微重复 {#snp-gaps}
 

@@ -14,7 +14,7 @@ Notice how short and readable the plotting pipeline becomes when using dedicated
 
 ## Draw native protein chord diagrams in amino-acid units (`aa`) {#protein}
 
-Chord diagrams are not restricted to nucleotide coordinates. When comparing protein domains or homologous peptide regions, supply protein lengths and aligned residue intervals in amino acids (`aa`) and pass **`seq_unit = "aa"`** onto `geom_seq_arrow()` so coordinate checks and exported metadata preserve the exact unit:
+Chord diagrams are not restricted to nucleotide coordinates. When comparing protein domains or homologous peptide regions, supply protein lengths and aligned residue intervals in amino acids (`aa`) and pass **`domain_type = "cell"`** onto `geom_seq_arrow()` to declare one-based inclusive residue positions:
 
 {{example:chord-protein-aa}}
 
@@ -41,7 +41,7 @@ Faceting eliminates the visual competition between faint divergent ribbons and b
 
 ### Keeping molecular units (`bp` vs. `aa`) and facets honest
 
-- **Never mix coordinate units silently:** Nucleotide lengths (`bp`) and protein lengths (`aa`) carry incompatible coordinate scales. Declare `seq_unit = "aa"` explicitly on protein backbones (`geom_seq_arrow(seq_unit = "aa")`) and label the ruler clearly (`scale_seq_continuous("Position (aa)")`) so readers never misread residue positions as DNA bases.
+- **Never mix coordinate units silently:** Nucleotide lengths (`bp`) and protein lengths (`aa`) carry incompatible coordinate scales. Use `domain_type = "cell"` explicitly on protein backbones (`geom_seq_arrow(domain_type = "cell")`) and label the ruler clearly (`scale_seq_continuous("Position (aa)")`) so readers never misread residue positions as DNA bases.
 - **Choose `by = "shared"` or `by = "panel"` deliberately when faceting tracks:** Under `facet_wrap()`, `scale_for(..., by = "shared")` locks track Y axes across every facet for faithful peak-height comparison, while `by = "panel"` adapts each facet's Y axis independently when comparing regimes separated by orders of magnitude.
 
 ## End-to-end pre-submission export checklist {#export-checklist}

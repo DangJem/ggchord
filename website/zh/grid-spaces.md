@@ -79,7 +79,7 @@
 
 ## 认识 `alignment_cells()` 在 `DNA`、`RNA` 与 `AA` 中的统一结构 {#cells-alphabets}
 
-无论你的比对装的是 DNA 碱基（`seq_unit = "bp"`）、RNA 碱基还是氨基酸（`seq_unit = "aa"`），`alignment_cells(aln)` 始终保证完全统一的列名契约（`row_id`、`column`、`seq_id`、`pos`、`is_gap`、`letter`、`alphabet`、`alignment_id`）。基于 `alignment_cells()` 编写的质控函数，可以在启动子、核酶与酶活性中心项目之间直接复用。
+无论你的比对装的是 DNA 碱基（`alphabet = "DNA"`）、RNA 碱基还是氨基酸（`alphabet = "AA"`），`alignment_cells(aln)` 始终保证完全统一的列名契约（`row_id`、`column`、`seq_id`、`pos`、`is_gap`、`letter`、`alphabet`、`alignment_id`）。基于 `alignment_cells()` 编写的质控函数，可以在启动子、核酶与酶活性中心项目之间直接复用。
 
 ## 出现重复 `seq_id` 行时用 `row_id` 精确区分锚点 {#space-dup-rowid}
 

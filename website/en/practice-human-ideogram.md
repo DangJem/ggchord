@@ -15,7 +15,7 @@ Ordinary Giemsa bands use `geom_feature(shape = "block", position = position_off
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R1` (exact GRCh38 band coordinates and Giemsa stains from UCSC `cytoBandIdeo` [Public Domain] paired with GRCh38 RefSeq landmark gene midpoints).
-- **Coordinate domain**: 1-based closed genomic intervals (`seq_unit = "bp"`, `83.3`-`248.96 Mb` across six human chromosomes).
+- **Coordinate domain**: 1-based closed genomic intervals (`domain_type = "cell"`, `83.3`-`248.96 Mb` across six human chromosomes).
 - **Related guides**: [Collinear layouts](collinear.md), [Features and shapes](feature-shapes.md), and [Scales and legends](scale-scope.md).
 
 ## Complete code and figure {#complete}

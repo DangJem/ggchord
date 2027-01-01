@@ -63,7 +63,7 @@ ggchord(cells) +
 
 | 生物信息输入 | 读取器 / 准备器 | 规范表类型 | 自动携带的结构列 |
 | --- | --- | --- | --- |
-| 参考序列长度 / FASTA | `read_fasta_lengths()` / `as_ggchord_seq()` | `ggchord_seq_df` | `seq_id`、`length`、`seq_unit`、`topology` |
+| 参考序列长度 / FASTA | `read_fasta_lengths()` / `as_ggchord_seq()` | `ggchord_seq_df` | `seq_id`、`length`、`domain_type`、`topology` |
 | 基因 / 特征注释 | `read_gff3()` / `read_genbank()` / `read_bed()` | `ggchord_feature_df` | `seq_id`、`start`、`end`、`strand`、`feature_id` |
 | 成对比对关系 | `read_blast()` / `read_paf()` / `read_delta()` | `ggchord_link_df` | `seq_id`、`start`、`end`、`seq_id2`、`start2`、`end2`、`strand`、`strand2` |
 | 定量信号 | `read_bedgraph()` / `read_bigwig()` | `ggchord_signal_df` | `seq_id`、`start`、`end`、`value` |
@@ -77,7 +77,7 @@ ggchord(cells) +
 
 | 角色 | 必需字段 | 可选字段示例 | 约束 |
 | --- | --- | --- | --- |
-| `reference` | `seq_id length` | `seq_unit topology alphabet sequence` | 唯一非空字符串和正的精确整数。全长不是显示宽度。 |
+| `reference` | `seq_id length` | `domain_type topology alphabet sequence` | 唯一非空标识与正长度（单元域为精确整数，点域为实数）。记录完整来源长度。 |
 | `feature` | `seq_id start end` | `strand feature_id type label segments` | 有序闭区间；分段特征用分段表。 |
 | `site` | `seq_id pos` | `feature_id strand label` | 一个来源残基位置。 |
 | `cut` | `seq_id pos` | `cut_top cut_bottom cut_status` | 锚点是残基。切口是 0…L 之间的边界，也可未知。 |
@@ -87,7 +87,7 @@ ggchord(cells) +
 | `interval_signal` | `seq_id start end` | `value value_unit` | 窗口观测，不等同于窗口内残基数。 |
 | `residue` | `seq_id pos letter` | `instance_id` | 每个来源位置一个非空位字符；按需将 `alphabet` 作为图层参数传入。 |
 | `grid` | `seq_id pos letter` | `instance_id source_pos strand` | 局部网格位置；按需将 `alphabet` / `gap_chars` / `aligned` 作为图层参数传入。 |
-| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | 由 `as_ggchord_alignment()` 生成；行列交点各一个单元，空位处 `pos = NA`。 |
+| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand domain_type source_scope` | 由 `as_ggchord_alignment()` 生成；行列交点各一个单元，空位处 `pos = NA`。 |
 | `window` | `instance_id seq_id start end` | `orientation` | 每个窗口须有独立显示实例。 |
 
 ## 区分三类身份 {#identity}

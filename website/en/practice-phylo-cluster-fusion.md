@@ -15,7 +15,7 @@ The five fungal clusters (*A. burnettii*, *A. alliaceus*, *A. mulundensis*, *A. 
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R2` (derived from the five MIT fungal GenBank records in `clinker/examples/` with protein lengths and pairwise identity extracted directly from the bundled records).
-- **Coordinate domain**: Continuous cladogram distance (`tree`), 1-based closed genomic intervals (`clusters`, `seq_unit = "bp"`), and discrete species × gene-family matrix (`heat`) fused in physical millimetres via `layout_fusion_grid(align_rows = ...)`.
+- **Coordinate domain**: Continuous cladogram distance (`tree`), 1-based closed genomic intervals (`clusters`, `domain_type = "cell"`), and discrete species × gene-family matrix (`heat`) fused in physical millimetres via `layout_fusion_grid(align_rows = ...)`.
 - **Related guides**: [Fungal burnettramic acid BGC comparison](practice-bgc-clusters.md), [Fusion layouts](fusion.md), and [Scales and legends](scale-scope.md).
 
 ## Complete code and figure {#complete}

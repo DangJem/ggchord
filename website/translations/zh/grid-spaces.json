@@ -1,5 +1,5 @@
 {
-  "source_sha256": "58fb172d9caa669c1877b7f501a4261615fd5e5044ea02564b18fcdb37484231",
+  "source_sha256": "96f143bbdb755f3bdee2a22cd3f4874995c050a1784da4a85ef38049bb72b1a3",
   "blocks": {
     "0": {
       "source_sha256": "65181d83d602fe8965af40a605452ceb2bf6dc9390fc3a2ecd46e9a65fe6e876",
@@ -217,9 +217,9 @@
       "translation": "## 认识 `alignment_cells()` 在 `DNA`、`RNA` 与 `AA` 中的统一结构 {#cells-alphabets}\n"
     },
     "45": {
-      "source_sha256": "f14c3c036c908722d385064086d3b3e284c19ffe94a58efc3ab0c3f44e074713",
+      "source_sha256": "80ef0b89fd2d4bc8cfe7aa31e69666108918e19585b80ed48602ffebec19247c",
       "status": "reviewed",
-      "translation": "无论你的比对装的是 DNA 碱基（`seq_unit = \"bp\"`）、RNA 碱基还是氨基酸（`seq_unit = \"aa\"`），`alignment_cells(aln)` 始终保证完全统一的列名契约（`row_id`、`column`、`seq_id`、`pos`、`is_gap`、`letter`、`alphabet`、`alignment_id`）。基于 `alignment_cells()` 编写的质控函数，可以在启动子、核酶与酶活性中心项目之间直接复用。\n"
+      "translation": "无论你的比对装的是 DNA 碱基（`alphabet = \"DNA\"`）、RNA 碱基还是氨基酸（`alphabet = \"AA\"`），`alignment_cells(aln)` 始终保证完全统一的列名契约（`row_id`、`column`、`seq_id`、`pos`、`is_gap`、`letter`、`alphabet`、`alignment_id`）。基于 `alignment_cells()` 编写的质控函数，可以在启动子、核酶与酶活性中心项目之间直接复用。\n"
     },
     "46": {
       "source_sha256": "0b0648a82bbb625a183254481c9976249145d289ac715d5f6f8a2dd60c297623",

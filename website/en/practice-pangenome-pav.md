@@ -15,7 +15,7 @@ Using the complete `27,584 bp` *A. alliaceus* locus (`9` conserved gene families
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R2` (derived from the five MIT fungal GenBank records in `clinker/examples/` with explicit three-state `Present` / `Absent` / `NA` provenance).
-- **Coordinate domain**: 1-based closed genomic intervals (`seq_unit = "bp"`, `27,584 bp` *A. alliaceus* `NW_022474703` reference).
+- **Coordinate domain**: 1-based closed genomic intervals (`domain_type = "cell"`, `27,584 bp` *A. alliaceus* `NW_022474703` reference).
 - **Related guides**: [Fungal burnettramic acid BGC comparison](practice-bgc-clusters.md), [Collinear tracks](collinear-tracks.md), and [Scales and legends](scale-scope.md).
 
 ## Complete code and figure {#complete}

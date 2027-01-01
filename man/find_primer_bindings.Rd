@@ -55,7 +55,7 @@ bindings <- find_primer_bindings(target, primers=c(test="ACGTTGCA"),
                                 circular=TRUE, min_annealed_bases=8)
 ref <- as_ggchord_seq(
   data.frame(seq_id = "A", length = nchar(target)),
-  seq_unit = "bp", topology = "circular"
+  domain_type = "cell", topology = "circular"
 )
 ggchord(ref, aes(seq_id = seq_id, length = length, topology = topology)) +
   geom_primer(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = bindings) +

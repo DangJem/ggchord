@@ -9,7 +9,8 @@ A data frame with four rows and columns:
 \describe{
 \item{seq_id}{Unchanged protein identifier.}
 \item{length}{Full length in amino acids.}
-\item{seq_unit}{The declared coordinate unit, \code{"aa"}.}
+\item{domain_type}{The discrete residue coordinate domain, \code{"cell"}.}
+\item{alphabet}{The protein alphabet, \code{"AA"}.}
 \item{sequence}{Complete protein residues retained from the source FASTA.}
 }
 }

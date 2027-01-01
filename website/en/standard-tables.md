@@ -63,7 +63,7 @@ Dedicated file readers (`read_*()`) and preparers (`as_ggchord_*()`) validate co
 
 | Bioinformatics input | Reader / preparer | Canonical class | Automatic structural columns |
 | --- | --- | --- | --- |
-| Reference lengths / FASTA | `read_fasta_lengths()` / `as_ggchord_seq()` | `ggchord_seq_df` | `seq_id`, `length`, `seq_unit`, `topology` |
+| Reference lengths / FASTA | `read_fasta_lengths()` / `as_ggchord_seq()` | `ggchord_seq_df` | `seq_id`, `length`, `domain_type`, `topology` |
 | Gene / feature annotations | `read_gff3()` / `read_genbank()` / `read_bed()` | `ggchord_feature_df` | `seq_id`, `start`, `end`, `strand`, `feature_id` |
 | Pairwise alignments | `read_blast()` / `read_paf()` / `read_delta()` | `ggchord_link_df` | `seq_id`, `start`, `end`, `seq_id2`, `start2`, `end2`, `strand`, `strand2` |
 | Quantitative signals | `read_bedgraph()` / `read_bigwig()` | `ggchord_signal_df` | `seq_id`, `start`, `end`, `value` |
@@ -77,7 +77,7 @@ Scientific IDs are strings. Reference ID and length are never missing. Coordinat
 
 | Role | Required fields | Selected optional fields | Rule |
 | --- | --- | --- | --- |
-| `reference` | `seq_id length` | `seq_unit topology alphabet sequence` | A unique nonblank string and a positive exact integer. Full length, not the displayed width. |
+| `reference` | `seq_id length` | `domain_type topology alphabet sequence` | A unique nonblank ID and positive length (exact integer for cells, real value for points). Full source length. |
 | `feature` | `seq_id start end` | `strand feature_id type label segments` | Ordered closed bounds; use segments for a split feature. |
 | `site` | `seq_id pos` | `feature_id strand label` | One observed source position. |
 | `cut` | `seq_id pos` | `cut_top cut_bottom cut_status` | The anchor is a residue. Cuts are boundaries in 0…L or unknown. |
@@ -87,7 +87,7 @@ Scientific IDs are strings. Reference ID and length are never missing. Coordinat
 | `interval_signal` | `seq_id start end` | `value value_unit` | A window observation, not the count of its residues. |
 | `residue` | `seq_id pos letter` | `instance_id` | One nongap symbol per source position; pass `alphabet` as a layer parameter when needed. |
 | `grid` | `seq_id pos letter` | `instance_id source_pos strand` | Local grid positions; pass `alphabet` / `gap_chars` / `aligned` as layer parameters when needed. |
-| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | Prepared by `as_ggchord_alignment()`; one cell per row and column, with `pos = NA` on gaps. |
+| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand domain_type source_scope` | Prepared by `as_ggchord_alignment()`; one cell per row and column, with `pos = NA` on gaps. |
 | `window` | `instance_id seq_id start end` | `orientation` | One unique display instance per window. |
 
 ## Keep identities separate {#identity}

@@ -4,7 +4,7 @@ How do you compare multi-domain protein architectures directly in native amino-a
 
 ## Source signatures in native `aa` coordinates {#inputs}
 
-`read_signature_matches()` imports `P51587-signatures.tsv` (`13` Pfam matches: seven `PF00634` BRC repeats, helical, `OB1`, Tower, `OB2`, `OB3`, and `TR2`) and `P00517-signatures.tsv` (protein kinase domain) directly into `seq_unit = "aa"` interval tables without converting amino-acid coordinates to nucleotide coordinates. Each domain's Pfam E-value (`source_score`) is transformed to `-log10(E)` for the companion confidence track.
+`read_signature_matches()` imports `P51587-signatures.tsv` (`13` Pfam matches: seven `PF00634` BRC repeats, helical, `OB1`, Tower, `OB2`, `OB3`, and `TR2`) and `P00517-signatures.tsv` (protein kinase domain) directly into `domain_type = "cell"` interval tables without converting amino-acid coordinates to nucleotide coordinates. Each domain's Pfam E-value (`source_score`) is transformed to `-log10(E)` for the companion confidence track.
 
 {{step:practice-protein-domains:inputs}}
 

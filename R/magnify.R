@@ -93,7 +93,7 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #'   two columns, in a 2:1 ratio.
 #' @name fusion_magnify
 #' @examples
-#' seqs <- data.frame(seq_id = "A", length = 1000, seq_unit = "bp")
+#' seqs <- data.frame(seq_id = "A", length = 1000, domain_type = "cell")
 #' overview <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   coord_collinear()

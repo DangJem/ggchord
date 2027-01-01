@@ -9,7 +9,7 @@ set.seed(2026)
 seqs <- data.frame(
   seq_id = c("Chr1", "Chr7", "Chr17"),
   length = c(120000000L, 100000000L, 80000000L),
-  seq_unit = "bp",
+  domain_type = "cell",
   stringsAsFactors = FALSE
 )
 

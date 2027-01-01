@@ -5,8 +5,8 @@ library(dplyr)
 
 reference <- genome_comparison_example$sequences |>
   filter(seq_id == "OQ646790.1") |>
-  select(seq_id, length, seq_unit, sequence)
-# @step source data select(reference, seq_id, length, seq_unit)
+  select(seq_id, length, domain_type, sequence)
+# @step source data select(reference, seq_id, length, domain_type)
 
 # @section overview
 observations <- as_ggchord_residues(reference, "DNA") |>

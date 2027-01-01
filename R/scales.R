@@ -271,7 +271,7 @@ scale_region_fill_manual <- function(..., values) {
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
@@ -369,7 +369,7 @@ ggchord_check_axis_theme <- function(theme, overlap) {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
@@ -488,7 +488,7 @@ ggchord_prepare_position_scales <- function(plot) {
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),

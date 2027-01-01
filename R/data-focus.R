@@ -233,7 +233,7 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
@@ -355,7 +355,7 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(

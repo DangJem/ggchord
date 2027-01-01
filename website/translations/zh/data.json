@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cc75db4a192bee4a930b0dffc9d0d830619489dcac396540123279b0a640e07b",
+  "source_sha256": "66f525ad93652b62c01187a3deb757271d024fcf649eb92ce764d0d24d633b19",
   "blocks": {
     "0": {
       "source_sha256": "8bd20def06c7bb1c009ecf3118e77d3c6e52df417ac9c37909ce4fb299872a63",
@@ -67,9 +67,9 @@
       "translation": "| `length` | 必需 | 参考序列全长，采用声明的单位。 |\n"
     },
     "14": {
-      "source_sha256": "c02902c2c3708e9703ea07055064298861a539234ccc15cfcc3ae66562802692",
+      "source_sha256": "acee05b306fb957feb1d47558f8b19933b7564f5f34b43dd4fe4a84165d26799",
       "status": "reviewed",
-      "translation": "| `seq_unit` | 原生蛋白坐标需要 | `\"aa\"` 按氨基酸计数；核酸默认单位为 `\"bp\"`。 |\n"
+      "translation": "| `domain_type` | 可选坐标域 | `\"cell\"`（默认）按一基单元计数，`\"point\"` 使用零起点连续位置。 |\n"
     },
     "16": {
       "source_sha256": "ba7f8b929242b4c21e0bc7e3e9b2f4b9eb40ebbea9739557eee20ca7ba61110d",

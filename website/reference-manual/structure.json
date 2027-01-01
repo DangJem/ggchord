@@ -485,7 +485,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nggchord() +\n  geom_seq(aes(seq_id, length), data = seqs) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_chord()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\naln <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\nggchord(aln) +\n  geom_grid() +\n  coord_grid()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nggchord() +\n  geom_seq(aes(seq_id, length), data = seqs) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_chord()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\naln <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\nggchord(aln) +\n  geom_grid() +\n  coord_grid()",
       "related": [
         "aes",
         "geom_seq",
@@ -521,7 +521,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nd <- ggchord_data(seqs,\n  features = list(genes = genes), links = list(blast = links))\nggchord(d$sequences, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = d$features$genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = d$links$blast\n  )",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nd <- ggchord_data(seqs,\n  features = list(genes = genes), links = list(blast = links))\nggchord(d$sequences, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = d$features$genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = d$links$blast\n  )",
       "related": [
         "as_ggchord_seq",
         "validate_ggchord_data",
@@ -549,7 +549,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  layer_id(geom_point(data = data.frame(x = 0, y = 0),\n    aes(x, y), inherit.aes = FALSE), \"canvas_points\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  layer_id(geom_point(data = data.frame(x = 0, y = 0),\n    aes(x, y), inherit.aes = FALSE), \"canvas_points\")",
       "related": [
         "auto_id",
         "scale_for",
@@ -632,7 +632,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand, fill = type), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  coord_chord(start_angle = 90)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand, fill = type), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  coord_chord(start_angle = 90)",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -689,7 +689,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id, start, end, strand, fill = type),\n    data = subset(genes, seq_id == \"A\")\n  ) +\n  layout_sequences(gap = 12) +\n  coord_circular()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id, start, end, strand, fill = type),\n    data = subset(genes, seq_id == \"A\")\n  ) +\n  layout_sequences(gap = 12) +\n  coord_circular()",
       "related": [
         "layout_ring",
         "layout_sequences",
@@ -749,7 +749,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  layout_sequences(orientation = c(A = 1, B = -1)) +\n  layout_sequences(gap = 8) +\n  coord_collinear(axis = \"x\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  layout_sequences(orientation = c(A = 1, B = -1)) +\n  layout_sequences(gap = 8) +\n  coord_collinear(axis = \"x\")",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -807,7 +807,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  coord_spokes(start_angle = 90, inner_radius = 0.3)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  coord_spokes(start_angle = 90, inner_radius = 0.3)",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -864,7 +864,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  coord_sankey(column_gap = 25)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  coord_sankey(column_gap = 25)",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -909,7 +909,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_dotplot_segment(\n    aes(seq_id, start, end, seq_id2, start2, end2,\n        strand = strand, strand2 = strand2, colour = identity_pct),\n    data = links\n  ) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(ratio = 1)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_dotplot_segment(\n    aes(seq_id, start, end, seq_id2, start2, end2,\n        strand = strand, strand2 = strand2, colour = identity_pct),\n    data = links\n  ) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(ratio = 1)",
       "related": [
         "layout_dotplot",
         "geom_dotplot_segment",
@@ -1173,7 +1173,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nwindows <- data.frame(seq_id = \"A\", start = 1, end = 500, window_id = \"w1\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  layout_sequences(\n    order = c(\"B\", \"A\"), orientation = c(A = 1, B = -1), gap = 8\n  ) +\n  coord_collinear(align = \"center\")\n\nw <- data.frame(instance_id = c(\"A_left\", \"A_right\"),\n                seq_id = \"A\", start = c(1, 501), end = c(500, 1000),\n                row_id = \"A_split\")\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  layout_sequences(windows = w, segment_gap = 3) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear(curvature = c(A = 0.6, B = -0.4))",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nwindows <- data.frame(seq_id = \"A\", start = 1, end = 500, window_id = \"w1\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  layout_sequences(\n    order = c(\"B\", \"A\"), orientation = c(A = 1, B = -1), gap = 8\n  ) +\n  coord_collinear(align = \"center\")\n\nw <- data.frame(instance_id = c(\"A_left\", \"A_right\"),\n                seq_id = \"A\", start = c(1, 501), end = c(500, 1000),\n                row_id = \"A_split\")\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  layout_sequences(windows = w, segment_gap = 3) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear(curvature = c(A = 0.6, B = -0.4))",
       "related": [
         "layout_dotplot",
         "suggest_sequence_layout",
@@ -1220,7 +1220,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nsuggestion <- suggest_sequence_layout(seqs, links, weight = \"count\")\nsuggestion$evidence\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  do.call(layout_sequences, suggestion$layout) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nsuggestion <- suggest_sequence_layout(seqs, links, weight = \"count\")\nsuggestion$evidence\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  do.call(layout_sequences, suggestion$layout) +\n  coord_collinear()",
       "related": [
         "layout_sequences",
         "coord_collinear",
@@ -1302,7 +1302,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_dotplot_segment(\n    aes(seq_id, start, end, seq_id2, start2, end2,\n        strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\", y_orientation = -1) +\n  coord_dotplot()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_dotplot_segment(\n    aes(seq_id, start, end, seq_id2, start2, end2,\n        strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\", y_orientation = -1) +\n  coord_dotplot()",
       "related": [
         "coord_dotplot",
         "geom_dotplot_segment",
@@ -1326,7 +1326,7 @@
       "example_fixtures": []
     },
     "geom_seq": {
-      "usage": "geom_seq(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  shape = \"auto\",\n  thickness = 1,\n  arrow = NULL,\n  topology = NULL,\n  seq_unit = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_seq(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  shape = \"auto\",\n  thickness = 1,\n  arrow = NULL,\n  topology = NULL,\n  domain_type = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1359,7 +1359,7 @@
           "topology"
         ],
         [
-          "seq_unit"
+          "domain_type"
         ],
         [
           "na.rm"
@@ -1378,7 +1378,7 @@
         "`colour, linewidth, linetype, alpha`",
         "`fill`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord() +\n  geom_seq(aes(seq_id, length), data = seqs, colour = \"#187B77\") +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq(linewidth = 2, colour = \"white\") +\n  geom_seq(linewidth = 0.5, colour = \"black\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord() +\n  geom_seq(aes(seq_id, length), data = seqs, colour = \"#187B77\") +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq(linewidth = 2, colour = \"white\") +\n  geom_seq(linewidth = 0.5, colour = \"black\") +\n  coord_collinear()",
       "related": [
         "geom_seq_arrow",
         "ggchord",
@@ -1398,7 +1398,7 @@
         "thickness": "1",
         "arrow": "NULL",
         "topology": "NULL",
-        "seq_unit": "NULL",
+        "domain_type": "NULL",
         "na.rm": "FALSE",
         "show.legend": "NA",
         "inherit.aes": "TRUE",
@@ -1407,7 +1407,7 @@
       "example_fixtures": []
     },
     "geom_seq_arrow": {
-      "usage": "geom_seq_arrow(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  arrow = grid::arrow(length = grid::unit(2, \"mm\"), type = \"closed\"),\n  marker_at = NULL,\n  marker_count = NULL,\n  topology = NULL,\n  seq_unit = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_seq_arrow(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  pair_member = NULL,\n  arrow = grid::arrow(length = grid::unit(2, \"mm\"), type = \"closed\"),\n  marker_at = NULL,\n  marker_count = NULL,\n  topology = NULL,\n  domain_type = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1440,7 +1440,7 @@
           "topology"
         ],
         [
-          "seq_unit"
+          "domain_type"
         ],
         [
           "na.rm"
@@ -1458,7 +1458,7 @@
       "roles": [
         "`colour, linewidth, linetype, alpha`"
       ],
-      "examples": "seqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\")\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow(aes(colour = seq_id)) +\n  layout_sequences(orientation = c(A = 1, B = -1)) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\")\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow(aes(colour = seq_id)) +\n  layout_sequences(orientation = c(A = 1, B = -1)) +\n  coord_collinear()",
       "related": [
         "geom_seq",
         "layout_sequences",
@@ -1476,7 +1476,7 @@
         "marker_at": "NULL",
         "marker_count": "NULL",
         "topology": "NULL",
-        "seq_unit": "NULL",
+        "domain_type": "NULL",
         "na.rm": "FALSE",
         "show.legend": "NA",
         "inherit.aes": "TRUE",
@@ -1531,7 +1531,7 @@
         "`label`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_seq_label(\n    aes(label = seq_id), anchor = \"start\",\n    label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 6, offset_along = 4)\n  ) +\n  coord_collinear(fit = \"labels\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_seq_label(\n    aes(label = seq_id),\n    label_layout = label_layout_fixed(orientation = \"tangent\", offset = 4)\n  ) +\n  coord_chord(start_angle = 40)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_seq_label(\n    aes(label = seq_id), anchor = \"start\",\n    label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 6, offset_along = 4)\n  ) +\n  coord_collinear(fit = \"labels\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_arrow() +\n  geom_seq_label(\n    aes(label = seq_id),\n    label_layout = label_layout_fixed(orientation = \"tangent\", offset = 4)\n  ) +\n  coord_chord(start_angle = 40)",
       "related": [
         "geom_seq",
         "geom_seq_label_circle_center",
@@ -1596,7 +1596,7 @@
         "`label`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_seq_label_circle_center(aes(label = seq_id), size = 5) +\n  coord_circular()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_seq_label_circle_center(aes(label = seq_id), size = 5) +\n  coord_circular()",
       "related": [
         "geom_seq",
         "geom_seq_label",
@@ -1731,7 +1731,7 @@
       "roles": [
         "`colour, linewidth, linetype, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ndisplay_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), seq_id = \"A\",\n  start = c(1, 600), end = c(300, 1000), row_id = \"A\"\n)\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  layout_sequences(windows = display_windows, segment_gap = 3) +\n  geom_seq() +\n  geom_seq_break(shape = \"double_slash\", size = c(A = 2, A_right = 4)) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ndisplay_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), seq_id = \"A\",\n  start = c(1, 600), end = c(300, 1000), row_id = \"A\"\n)\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  layout_sequences(windows = display_windows, segment_gap = 3) +\n  geom_seq() +\n  geom_seq_break(shape = \"double_slash\", size = c(A = 2, A_right = 4)) +\n  coord_collinear()",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -1911,7 +1911,7 @@
         "`fill, colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\ngene_colours <- c(CDS = \"#187B77\", tRNA = \"#CC7D3A\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),\n    data = genes, id = \"genes\", location_type = c(\"start\", \"end\")\n  ) +\n  scale_fill_manual(values = gene_colours) +\n  coord_collinear(fit = \"labels\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\ngene_colours <- c(CDS = \"#187B77\", tRNA = \"#CC7D3A\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),\n    data = genes, id = \"genes\", location_type = c(\"start\", \"end\")\n  ) +\n  scale_fill_manual(values = gene_colours) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "geom_feature",
         "geom_primer",
@@ -1998,7 +1998,7 @@
         "`fill, colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\nprimers <- data.frame(\n  seq_id = \"A\", feature_id = c(\"p1\", \"p2\"),\n  start = c(80, 700), end = c(100, 720),\n  strand = c(\"+\", \"-\"), label = c(\"Forward\", \"Reverse\")\n)\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq(shape = \"double\", thickness = 3) +\n  geom_primer(aes(seq_id, start, end, strand), data = primers, thickness = 0.6, id = \"primers\") +\n  coord_circular()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\nprimers <- data.frame(\n  seq_id = \"A\", feature_id = c(\"p1\", \"p2\"),\n  start = c(80, 700), end = c(100, 720),\n  strand = c(\"+\", \"-\"), label = c(\"Forward\", \"Reverse\")\n)\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq(shape = \"double\", thickness = 3) +\n  geom_primer(aes(seq_id, start, end, strand), data = primers, thickness = 0.6, id = \"primers\") +\n  coord_circular()",
       "related": [
         "geom_feature",
         "geom_gene",
@@ -2079,7 +2079,7 @@
         "`fill, colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_region(\n    aes(seq_id, start, end, strand = strand),\n    data = genes, fill = \"#E5B66A\", thickness = 4\n  ) +\n  geom_seq() +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq_region(\n    aes(seq_id, start, end, strand = strand),\n    data = genes, fill = \"#E5B66A\", thickness = 4\n  ) +\n  geom_seq() +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_gene",
@@ -2165,7 +2165,7 @@
         "`shape`",
         "`colour, fill, alpha, size, linewidth, linetype`"
       ],
-      "examples": "# Site shapes are anchored at recorded residue positions.\nsite_reference <- data.frame(\n  seq_id = \"demo\", length = 2200L, seq_unit = \"bp\", topology = \"circular\"\n)\nsite_kinds <- c(\"tick\", \"circle\", \"diamond\", \"block\", \"lollipop\")\nposition_sites <- data.frame(\n  seq_id = \"demo\",\n  pos = c(300L, 700L, 1100L, 1500L, 1900L),\n  kind = factor(site_kinds, levels = site_kinds),\n  label = c(\"300\", \"700\", \"1100\", \"1500\", \"1900\")\n)\nsite_comparison <- ggchord(\n  site_reference,\n  aes(seq_id = seq_id, length = length, topology = topology)\n) +\n  geom_seq(shape = \"line\", colour = \"#89979A\", show.legend = FALSE) +\n  geom_site(\n    aes(seq_id = seq_id, pos = pos, shape = kind),\n    data = position_sites, id = \"position_marks\", size = 3, colour = \"#24474A\"\n  ) +\n  geom_site_label(aes(label = label), layer = \"position_marks\",\n    label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 13),\n    leader = \"none\", size = 3.2) +\n  scale_shape_manual(name = \"Site shape\", values = stats::setNames(site_kinds, site_kinds),\n    breaks = site_kinds, guide = guide_legend(nrow = 1)) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular(fit = \"labels\") +\n  theme_ggchord_minimal() +\n  theme(legend.position = \"bottom\", legend.key.size = grid::unit(7, \"mm\"),\n    plot.margin = margin(9, 12, 9, 12)) +\n  labs(title = \"Site shapes anchor at recorded positions\")\nsite_comparison",
+      "examples": "# Site shapes are anchored at recorded residue positions.\nsite_reference <- data.frame(\n  seq_id = \"demo\", length = 2200L, domain_type = \"cell\", topology = \"circular\"\n)\nsite_kinds <- c(\"tick\", \"circle\", \"diamond\", \"block\", \"lollipop\")\nposition_sites <- data.frame(\n  seq_id = \"demo\",\n  pos = c(300L, 700L, 1100L, 1500L, 1900L),\n  kind = factor(site_kinds, levels = site_kinds),\n  label = c(\"300\", \"700\", \"1100\", \"1500\", \"1900\")\n)\nsite_comparison <- ggchord(\n  site_reference,\n  aes(seq_id = seq_id, length = length, topology = topology)\n) +\n  geom_seq(shape = \"line\", colour = \"#89979A\", show.legend = FALSE) +\n  geom_site(\n    aes(seq_id = seq_id, pos = pos, shape = kind),\n    data = position_sites, id = \"position_marks\", size = 3, colour = \"#24474A\"\n  ) +\n  geom_site_label(aes(label = label), layer = \"position_marks\",\n    label_layout = label_layout_fixed(orientation = \"horizontal\", offset = 13),\n    leader = \"none\", size = 3.2) +\n  scale_shape_manual(name = \"Site shape\", values = stats::setNames(site_kinds, site_kinds),\n    breaks = site_kinds, guide = guide_legend(nrow = 1)) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular(fit = \"labels\") +\n  theme_ggchord_minimal() +\n  theme(legend.position = \"bottom\", legend.key.size = grid::unit(7, \"mm\"),\n    plot.margin = margin(9, 12, 9, 12)) +\n  labs(title = \"Site shapes anchor at recorded positions\")\nsite_comparison",
       "related": [
         "geom_cuts",
         "geom_site_label",
@@ -2519,7 +2519,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(seq_id = \"p\", start = c(10, 44, 78),\n  end = c(28, 62, 96), strand = \".\", label = \"repeat\")\nggchord(\n  data.frame(seq_id = \"p\", length = 2400, topology = \"circular\"),\n  aes(seq_id = seq_id, length = length, topology = topology)\n) +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = repeats, id = \"features\", position = position_lanes(side = \"inside\")\n  ) +\n  geom_feature_label(aes(label = label), layer = \"features\",\n    repeats = \"collect\", label_layout = label_layout_repel(region = \"inside\")) +\n  coord_circular()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(seq_id = \"p\", start = c(10, 44, 78),\n  end = c(28, 62, 96), strand = \".\", label = \"repeat\")\nggchord(\n  data.frame(seq_id = \"p\", length = 2400, topology = \"circular\"),\n  aes(seq_id = seq_id, length = length, topology = topology)\n) +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = repeats, id = \"features\", position = position_lanes(side = \"inside\")\n  ) +\n  geom_feature_label(aes(label = label), layer = \"features\",\n    repeats = \"collect\", label_layout = label_layout_repel(region = \"inside\")) +\n  coord_circular()",
       "related": [
         "auto_layer",
         "geom_gene_label",
@@ -2607,7 +2607,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_gene_label(aes(label = label), layer = \"genes\") +\n  coord_collinear(fit = \"labels\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_gene_label(aes(label = label), layer = \"genes\") +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "auto_layer",
         "geom_feature_label",
@@ -2695,7 +2695,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nprimers <- transform(genes, label = paste0(\"primer_\", feature_id))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_primer(aes(seq_id, start, end, strand), data = primers, id = \"primers\") +\n  geom_primer_label(aes(label = label), layer = \"primers\") +\n  coord_collinear(fit = \"labels\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nprimers <- transform(genes, label = paste0(\"primer_\", feature_id))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_primer(aes(seq_id, start, end, strand), data = primers, id = \"primers\") +\n  geom_primer_label(aes(label = label), layer = \"primers\") +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "auto_layer",
         "geom_feature_label",
@@ -2783,7 +2783,7 @@
         "`cut_top, cut_bottom`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\nsites <- data.frame(seq_id = \"A\", pos = 300, site_id = \"s1\", label = \"Variant 300\")\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_site(aes(seq_id, pos), data = sites, id = \"sites\") +\n  geom_site_label(aes(label = label), layer = \"sites\") +\n  coord_circular()\n\nstandalone <- data.frame(seq_id = \"A\", pos = 300L, label = \"Site at 300\")\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_site_label(aes(seq_id = seq_id, pos = pos, label = label), data = standalone, layer = NULL) +\n  coord_circular()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\nsites <- data.frame(seq_id = \"A\", pos = 300, site_id = \"s1\", label = \"Variant 300\")\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_site(aes(seq_id, pos), data = sites, id = \"sites\") +\n  geom_site_label(aes(label = label), layer = \"sites\") +\n  coord_circular()\n\nstandalone <- data.frame(seq_id = \"A\", pos = 300L, label = \"Site at 300\")\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_site_label(aes(seq_id = seq_id, pos = pos, label = label), data = standalone, layer = NULL) +\n  coord_circular()",
       "related": [
         "auto_layer",
         "geom_site",
@@ -3266,7 +3266,7 @@
         "`group`",
         "`fill, colour, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  stat_link_bundle(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2,\n        fill = after_stat(n_members)),\n    data = links, bins = c(q = 20, s = 20), min_bundle = 2\n  ) +\n  scale_fill_viridis_c(name = \"Members\") + coord_chord()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  stat_link_bundle(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2,\n        fill = after_stat(n_members)),\n    data = links, bins = c(q = 20, s = 20), min_bundle = 2\n  ) +\n  scale_fill_viridis_c(name = \"Members\") + coord_chord()",
       "related": [
         "bundle_ggchord_links",
         "stat_link_density",
@@ -3333,7 +3333,7 @@
         "`weight, group`",
         "`fill, colour, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  stat_link_density(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2,\n        fill = after_stat(density)),\n    data = links, bins = 20, normalization = \"pair_max\"\n  ) +\n  scale_fill_viridis_c(name = \"Relative density\", limits = c(0, 1)) +\n  coord_chord()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  stat_link_density(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2,\n        fill = after_stat(density)),\n    data = links, bins = 20, normalization = \"pair_max\"\n  ) +\n  scale_fill_viridis_c(name = \"Relative density\", limits = c(0, 1)) +\n  coord_chord()",
       "related": [
         "stat_link_bundle",
         "geom_link_ribbon",
@@ -3400,7 +3400,7 @@
         "`strand, strand2, direction`",
         "`colour, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_dotplot_segment(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2,\n        strand = strand, strand2 = strand2, colour = identity_pct),\n    data = links\n  ) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(ratio = 1) +\n  scale_colour_gradient(limits = c(0, 100))",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_dotplot_segment(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2,\n        strand = strand, strand2 = strand2, colour = identity_pct),\n    data = links\n  ) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(ratio = 1) +\n  scale_colour_gradient(limits = c(0, 100))",
       "related": [
         "coord_dotplot",
         "layout_dotplot",
@@ -3947,7 +3947,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_point(aes(seq_id = seq_id, pos = pos, y = value), data = signal, size = 2) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_point(aes(seq_id = seq_id, pos = pos, y = value), data = signal, size = 2) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4028,7 +4028,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4110,7 +4110,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_path(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_path(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4192,7 +4192,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_step(aes(seq_id = seq_id, pos = pos, y = value), data = signal, direction = \"hv\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_step(aes(seq_id = seq_id, pos = pos, y = value), data = signal, direction = \"hv\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4274,7 +4274,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal, width = 40) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_col(aes(seq_id = seq_id, pos = pos, y = value), data = signal, width = 40) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4356,7 +4356,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_bar(aes(seq_id = seq_id, pos = pos), data = signal, width = 40) +\n  scale_y_continuous(name = \"Count\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_bar(aes(seq_id = seq_id, pos = pos), data = signal, width = 40) +\n  scale_y_continuous(name = \"Count\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4441,7 +4441,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_area(aes(seq_id = seq_id, pos = pos, y = value), data = signal, position = \"identity\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_area(aes(seq_id = seq_id, pos = pos, y = value), data = signal, position = \"identity\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4521,7 +4521,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_tile(aes(seq_id = seq_id, pos = pos, y = value, fill = value), data = signal, width = 40, height = 0.5) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_tile(aes(seq_id = seq_id, pos = pos, y = value, fill = value), data = signal, width = 40, height = 0.5) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4596,7 +4596,7 @@
         "`seq_id, start, end`",
         "`fill, colour, alpha, linewidth, linetype`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nstates <- genes[c(\"seq_id\", \"start\", \"end\", \"type\")]\n\ngene_colours <- c(CDS = \"#187B77\", tRNA = \"#CC7D3A\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_interval(aes(seq_id = seq_id, start = start, end = end, fill = type), data = states) +\n  scale_fill_manual(values = gene_colours) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nstates <- genes[c(\"seq_id\", \"start\", \"end\", \"type\")]\n\ngene_colours <- c(CDS = \"#187B77\", tRNA = \"#CC7D3A\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_track_interval(aes(seq_id = seq_id, start = start, end = end, fill = type), data = states) +\n  scale_fill_manual(values = gene_colours) +\n  coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -4656,7 +4656,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  coord_collinear() +\n  annotation_seq_scalebar(length = 100, sequence = \"A\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  coord_collinear() +\n  annotation_seq_scalebar(length = 100, sequence = \"A\")",
       "related": [
         "geom_seq",
         "coord_collinear",
@@ -4702,7 +4702,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(\n    aes(label = label), layer = \"genes\",\n    label_layout = label_layout_fixed(\n      orientation = \"horizontal\", side = c(\"+\" = \"positive\", \"-\" = \"negative\"),\n      offset = 6\n    )\n  ) +\n  coord_collinear(fit = \"labels\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = genes, id = \"genes\") +\n  geom_feature_label(\n    aes(label = label), layer = \"genes\",\n    label_layout = label_layout_fixed(\n      orientation = \"horizontal\", side = c(\"+\" = \"positive\", \"-\" = \"negative\"),\n      offset = 6\n    )\n  ) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "label_layout_repel",
         "geom_feature_label",
@@ -4761,7 +4761,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = subset(genes, seq_id == \"A\"), id = \"features\"\n  ) +\n  geom_feature_label(\n    aes(label = label), layer = \"features\", outside_size = 3.3,\n    label_layout = label_layout_repel(\n      region = \"outside\", arrangement = \"columns\", padding = 1.5\n    )\n  ) +\n  coord_circular(fit = \"labels\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_feature(\n    aes(seq_id, start, end, strand = strand),\n    data = subset(genes, seq_id == \"A\"), id = \"features\"\n  ) +\n  geom_feature_label(\n    aes(label = label), layer = \"features\", outside_size = 3.3,\n    label_layout = label_layout_repel(\n      region = \"outside\", arrangement = \"columns\", padding = 1.5\n    )\n  ) +\n  coord_circular(fit = \"labels\")",
       "related": [
         "label_layout_fixed",
         "geom_feature_label",
@@ -5348,7 +5348,7 @@
         "`y`",
         "`fill, colour, alpha`"
       ],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nintervals <- genes[c(\"seq_id\", \"start\", \"end\")]\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  layout_track(\"coverage\", thickness = 5) +\n  stat_coverage(\n    aes(seq_id = seq_id, start = start, end = end),\n    data = intervals, binwidth = 100, track = \"coverage\"\n  ) +\n  scale_y_continuous(limits = c(0, 1),\n                    labels = scales::label_percent()) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(\n    aes(seq_id = seq_id, start = start, end = end, y = after_stat(mean_depth)),\n    data = intervals, stat = \"coverage\", binwidth = 100\n  ) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nintervals <- genes[c(\"seq_id\", \"start\", \"end\")]\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  layout_track(\"coverage\", thickness = 5) +\n  stat_coverage(\n    aes(seq_id = seq_id, start = start, end = end),\n    data = intervals, binwidth = 100, track = \"coverage\"\n  ) +\n  scale_y_continuous(limits = c(0, 1),\n                    labels = scales::label_percent()) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(\n    aes(seq_id = seq_id, start = start, end = end, y = after_stat(mean_depth)),\n    data = intervals, stat = \"coverage\", binwidth = 100\n  ) +\n  coord_collinear()",
       "related": [
         "geom_track",
         "geom_track_col",
@@ -5394,7 +5394,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\ngene_colours <- c(CDS = \"#187B77\", tRNA = \"#CC7D3A\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),\n    data = genes, id = \"genes\"\n  ) +\n  geom_link_ribbon(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2, fill = identity_pct),\n    data = links, id = \"matches\"\n  ) +\n  scale_for(scale_fill_manual(values = gene_colours, name = \"Type\"), layers = \"genes\") +\n  scale_for(scale_fill_gradient(limits = c(0, 100), name = \"Identity (%)\"),\n    layers = \"matches\") +\n  coord_chord()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq(aes(colour = seq_id)) +\n  scale_for(scale_colour_viridis_d()) +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = seq_id),\n    data = genes, alpha = 0.5\n  )",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\ngene_colours <- c(CDS = \"#187B77\", tRNA = \"#CC7D3A\")\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),\n    data = genes, id = \"genes\"\n  ) +\n  geom_link_ribbon(\n    aes(seq_id = seq_id, start = start, end = end,\n        seq_id2 = seq_id2, start2 = start2, end2 = end2, fill = identity_pct),\n    data = links, id = \"matches\"\n  ) +\n  scale_for(scale_fill_manual(values = gene_colours, name = \"Type\"), layers = \"genes\") +\n  scale_for(scale_fill_gradient(limits = c(0, 100), name = \"Identity (%)\"),\n    layers = \"matches\") +\n  coord_chord()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq(aes(colour = seq_id)) +\n  scale_for(scale_colour_viridis_d()) +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = seq_id),\n    data = genes, alpha = 0.5\n  )",
       "related": [
         "scales_ggchord",
         "layout_track",
@@ -5695,7 +5695,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  scale_seq_continuous(breaks = scales::breaks_width(200),\n    guide = guide_seq_axis(sequences = \"A\", side = \"negative\",\n      gap = grid::unit(1, \"mm\"), orientation = \"horizontal\",\n      theme = theme(axis.text = element_text(size = 8)))) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  scale_seq_continuous(guide = guide_seq_axis(placement = \"shared\")) +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  scale_seq_continuous(breaks = scales::breaks_width(200),\n    guide = guide_seq_axis(sequences = \"A\", side = \"negative\",\n      gap = grid::unit(1, \"mm\"), orientation = \"horizontal\",\n      theme = theme(axis.text = element_text(size = 8)))) +\n  coord_collinear()\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  scale_seq_continuous(guide = guide_seq_axis(placement = \"shared\")) +\n  coord_collinear()",
       "related": [
         "scale_seq_continuous",
         "coord_collinear",
@@ -5729,7 +5729,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand),\n    data = genes\n  ) +\n  coord_collinear()\n\np_basic + theme_ggchord(base_size = 12) +\n  theme(legend.position = \"bottom\",\n  ggchord.axis.text = element_text(colour = \"#40545A\"))",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand),\n    data = genes\n  ) +\n  coord_collinear()\n\np_basic + theme_ggchord(base_size = 12) +\n  theme(legend.position = \"bottom\",\n  ggchord.axis.text = element_text(colour = \"#40545A\"))",
       "related": [
         "theme_ggchord_minimal",
         "theme_ggchord_dark",
@@ -5758,7 +5758,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand),\n    data = genes\n  ) +\n  coord_collinear()\n\np_basic + theme_ggchord_minimal(base_size = 11)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand),\n    data = genes\n  ) +\n  coord_collinear()\n\np_basic + theme_ggchord_minimal(base_size = 11)",
       "related": [
         "theme_ggchord",
         "guide_seq_axis"
@@ -5781,7 +5781,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand),\n    data = genes\n  ) +\n  coord_collinear()\n\np_basic + theme_ggchord_dark(base_size = 11)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand),\n    data = genes\n  ) +\n  coord_collinear()\n\np_basic + theme_ggchord_dark(base_size = 11)",
       "related": [
         "theme_ggchord",
         "guide_seq_axis"
@@ -5804,7 +5804,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand),\n    data = genes\n  ) +\n  coord_collinear()\n\np_basic + theme_ggchord_publication(base_size = 10)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id = seq_id, start = start, end = end, strand = strand),\n    data = genes\n  ) +\n  coord_collinear()\n\np_basic + theme_ggchord_publication(base_size = 10)",
       "related": [
         "theme_ggchord",
         "guide_seq_axis"
@@ -5827,7 +5827,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id, start, end, strand),\n    data = subset(genes, seq_id == \"A\")\n  ) +\n  coord_circular() +\n  theme_ggchord_plasmid()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\none_seq <- seqs[1, , drop = FALSE]\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nggchord(one_seq, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(\n    aes(seq_id, start, end, strand),\n    data = subset(genes, seq_id == \"A\")\n  ) +\n  coord_circular() +\n  theme_ggchord_plasmid()",
       "related": [
         "theme_ggchord",
         "guide_seq_axis"
@@ -5840,7 +5840,7 @@
       "example_fixtures": []
     },
     "as_ggchord_seq": {
-      "usage": "as_ggchord_seq(\n  x,\n  columns = NULL,\n  lengths = NULL,\n  ids = NULL,\n  seq_unit = NULL,\n  topology = NULL,\n  alphabet = NULL\n)",
+      "usage": "as_ggchord_seq(\n  x,\n  columns = NULL,\n  lengths = NULL,\n  ids = NULL,\n  domain_type = NULL,\n  topology = NULL,\n  alphabet = NULL\n)",
       "arguments": [
         [
           "x"
@@ -5855,7 +5855,7 @@
           "ids"
         ],
         [
-          "seq_unit"
+          "domain_type"
         ],
         [
           "topology"
@@ -5865,7 +5865,7 @@
         ]
       ],
       "roles": [],
-      "examples": "raw <- data.frame(chrom = c(\"A\", \"B\"), size = c(1000, 800))\nref <- as_ggchord_seq(raw, columns = c(seq_id = \"chrom\", length = \"size\"),\n                       seq_unit = \"bp\")\nggchord(ref, aes(seq_id = seq_id, length = length)) + geom_seq()",
+      "examples": "raw <- data.frame(chrom = c(\"A\", \"B\"), size = c(1000, 800))\nref <- as_ggchord_seq(raw, columns = c(seq_id = \"chrom\", length = \"size\"),\n                       domain_type = \"cell\")\nggchord(ref, aes(seq_id = seq_id, length = length)) + geom_seq()",
       "related": [
         "ggchord",
         "geom_seq",
@@ -5878,14 +5878,14 @@
         "columns": "NULL",
         "lengths": "NULL",
         "ids": "NULL",
-        "seq_unit": "NULL",
+        "domain_type": "NULL",
         "topology": "NULL",
         "alphabet": "NULL"
       },
       "example_fixtures": []
     },
     "as_ggchord_feature": {
-      "usage": "as_ggchord_feature(x, columns = NULL, seq_unit = NULL, location_type = NULL)",
+      "usage": "as_ggchord_feature(\n  x,\n  columns = NULL,\n  domain_type = NULL,\n  location_type = NULL\n)",
       "arguments": [
         [
           "x"
@@ -5894,14 +5894,14 @@
           "columns"
         ],
         [
-          "seq_unit"
+          "domain_type"
         ],
         [
           "location_type"
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nraw <- data.frame(chrom = \"A\", begin = 100, finish = 240, direction = \"+\")\nfeatures <- as_ggchord_feature(raw, columns = c(\n  seq_id = \"chrom\", start = \"begin\", end = \"finish\", strand = \"direction\"))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_feature(aes(seq_id, start, end), data = features)\n\nas_ggchord_feature(data.frame(seq_id = \"A\", pos = 120), location_type = \"center\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nraw <- data.frame(chrom = \"A\", begin = 100, finish = 240, direction = \"+\")\nfeatures <- as_ggchord_feature(raw, columns = c(\n  seq_id = \"chrom\", start = \"begin\", end = \"finish\", strand = \"direction\"))\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_feature(aes(seq_id, start, end), data = features)\n\nas_ggchord_feature(data.frame(seq_id = \"A\", pos = 120), location_type = \"center\")",
       "related": [
         "geom_feature",
         "geom_gene",
@@ -5912,13 +5912,13 @@
       "defaults": {
         "x": "",
         "columns": "NULL",
-        "seq_unit": "NULL",
+        "domain_type": "NULL",
         "location_type": "NULL"
       },
       "example_fixtures": []
     },
     "as_ggchord_link": {
-      "usage": "as_ggchord_link(\n  x,\n  columns = NULL,\n  kind = \"interval\",\n  seq_unit = NULL,\n  location_type = NULL,\n  location_type2 = NULL\n)",
+      "usage": "as_ggchord_link(\n  x,\n  columns = NULL,\n  kind = \"interval\",\n  domain_type = NULL,\n  location_type = NULL,\n  location_type2 = NULL\n)",
       "arguments": [
         [
           "x"
@@ -5930,7 +5930,7 @@
           "kind"
         ],
         [
-          "seq_unit"
+          "domain_type"
         ],
         [
           "location_type"
@@ -5940,7 +5940,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\npaired <- as_ggchord_link(links, kind = \"interval\", seq_unit = \"bp\")\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = paired\n  )",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\npaired <- as_ggchord_link(links, kind = \"interval\", domain_type = \"cell\")\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = paired\n  )",
       "related": [
         "geom_link_line",
         "geom_link_ribbon",
@@ -5952,7 +5952,7 @@
         "x": "",
         "columns": "NULL",
         "kind": "\"interval\"",
-        "seq_unit": "NULL",
+        "domain_type": "NULL",
         "location_type": "NULL",
         "location_type2": "NULL"
       },
@@ -6068,7 +6068,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nbad_genes <- transform(genes, end = c(240, 1100, 380))\nbundle <- ggchord_data(seqs, features = list(genes = bad_genes))\nvalidate_ggchord_data(bundle)$issues\n\nvalidate_ggchord_data(genes, role = \"feature\", sequences = seqs, action = \"error\")\n\ngrid <- as_ggchord_grid(c(A = \"ACT\", B = \"AC\"), alphabet = \"DNA\")\nvalidate_ggchord_data(grid, role = \"grid\", sequences = seqs)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nbad_genes <- transform(genes, end = c(240, 1100, 380))\nbundle <- ggchord_data(seqs, features = list(genes = bad_genes))\nvalidate_ggchord_data(bundle)$issues\n\nvalidate_ggchord_data(genes, role = \"feature\", sequences = seqs, action = \"error\")\n\ngrid <- as_ggchord_grid(c(A = \"ACT\", B = \"AC\"), alphabet = \"DNA\")\nvalidate_ggchord_data(grid, role = \"grid\", sequences = seqs)",
       "related": [
         "validate_ggchord_hierarchy",
         "clean_ggchord_data",
@@ -6098,7 +6098,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nref <- seqs\nref$genome_id <- c(\"genomeA\", \"genomeB\")\ngenomes <- data.frame(genome_id=c(\"genomeA\", \"genomeB\"))\nvalidate_ggchord_hierarchy(ref, genomes)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nref <- seqs\nref$genome_id <- c(\"genomeA\", \"genomeB\")\ngenomes <- data.frame(genome_id=c(\"genomeA\", \"genomeB\"))\nvalidate_ggchord_hierarchy(ref, genomes)",
       "related": [
         "validate_ggchord_data",
         "layout_sequences"
@@ -6137,7 +6137,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 850, 150), end = c(240, 1100, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nbundle <- ggchord_data(seqs, features = list(genes = genes))\ncleaned <- clean_ggchord_data(bundle, out_of_range = \"clip\")\ndata_report(cleaned)$changes",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 850, 150), end = c(240, 1100, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nbundle <- ggchord_data(seqs, features = list(genes = genes))\ncleaned <- clean_ggchord_data(bundle, out_of_range = \"clip\")\ndata_report(cleaned)$changes",
       "related": [
         "validate_ggchord_data",
         "focus_ggchord_data",
@@ -6220,7 +6220,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nstrong <- filter_ggchord_links(links, min_identity_pct = 95, drop_self_links = TRUE)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = strong\n  )\ndata_report(strong)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nstrong <- filter_ggchord_links(links, min_identity_pct = 95, drop_self_links = TRUE)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = strong\n  )\ndata_report(strong)",
       "related": [
         "deduplicate_ggchord_links",
         "merge_ggchord_links",
@@ -6302,7 +6302,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nsummaries <- merge_ggchord_links(links, max_gap = 20, extra_columns = \"consistent\")\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = summaries\n  )\ndata_report(summaries)$lineage",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nsummaries <- merge_ggchord_links(links, max_gap = 20, extra_columns = \"consistent\")\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = summaries\n  )\ndata_report(summaries)$lineage",
       "related": [
         "bundle_ggchord_links",
         "deduplicate_ggchord_links",
@@ -6342,7 +6342,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nbundled <- bundle_ggchord_links(links, seqs, bins = c(q = 20, s = 20), min_bundle = 2)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = bundled\n  )",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nbundled <- bundle_ggchord_links(links, seqs, bins = c(q = 20, s = 20), min_bundle = 2)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = bundled\n  )",
       "related": [
         "stat_link_bundle",
         "merge_ggchord_links",
@@ -6385,7 +6385,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nmembership <- data.frame(feature_id=c(\"g1\",\"g3\"), cluster_id=\"cluster1\")\npairs <- data.frame(seq_id=\"A\", seq_id2=\"B\")\ncluster_links <- link_ggchord_clusters(genes, membership, pairs)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = cluster_links\n  )",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nmembership <- data.frame(feature_id=c(\"g1\",\"g3\"), cluster_id=\"cluster1\")\npairs <- data.frame(seq_id=\"A\", seq_id2=\"B\")\ncluster_links <- link_ggchord_clusters(genes, membership, pairs)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = cluster_links\n  )",
       "related": [
         "read_feature_relations",
         "find_common_features",
@@ -6423,7 +6423,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nloci <- find_ggchord_loci(seqs, genes, targets=\"g1\", upstream=50, downstream=100)\nloci",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nloci <- find_ggchord_loci(seqs, genes, targets=\"g1\", upstream=50, downstream=100)\nloci",
       "related": [
         "focus_ggchord_data",
         "segment_ggchord_data",
@@ -6456,7 +6456,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nbundle <- ggchord_data(seqs, features=list(genes=genes), links=list(matches=links))\nloci <- data.frame(seq_id=c(\"A\",\"B\"), start=c(50,100), end=c(700,700),\n                   locus_id=c(\"A_window\",\"B_window\"))\nlocal <- focus_ggchord_data(bundle, loci)\nggchord(local$sequences, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = local$features$genes)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nbundle <- ggchord_data(seqs, features=list(genes=genes), links=list(matches=links))\nloci <- data.frame(seq_id=c(\"A\",\"B\"), start=c(50,100), end=c(700,700),\n                   locus_id=c(\"A_window\",\"B_window\"))\nlocal <- focus_ggchord_data(bundle, loci)\nggchord(local$sequences, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = local$features$genes)",
       "related": [
         "find_ggchord_loci",
         "focus_ggchord_track",
@@ -6492,7 +6492,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nloci <- data.frame(seq_id = \"A\", start = 50, end = 500, locus_id = \"A_local\")\nlocal_signal <- focus_ggchord_track(signal, seqs, loci, kind = \"point\")\ndata_report(local_signal)$lineage",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\nloci <- data.frame(seq_id = \"A\", start = 50, end = 500, locus_id = \"A_local\")\nlocal_signal <- focus_ggchord_track(signal, seqs, loci, kind = \"point\")\ndata_report(local_signal)$lineage",
       "related": [
         "focus_ggchord_data",
         "geom_track_line",
@@ -6525,7 +6525,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nbundle <- ggchord_data(seqs, features=list(genes=genes))\nloci <- data.frame(seq_id=c(\"A\",\"A\"), start=c(1,400), end=c(300,700),\n                   locus_id=c(\"left\",\"right\"), row_id=\"row1\")\nseg <- segment_ggchord_data(bundle, loci)\nggchord(seg$data$sequences, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = seg$data$features$genes) +\n  seg$layout +\n  coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nbundle <- ggchord_data(seqs, features=list(genes=genes))\nloci <- data.frame(seq_id=c(\"A\",\"A\"), start=c(1,400), end=c(300,700),\n                   locus_id=c(\"left\",\"right\"), row_id=\"row1\")\nseg <- segment_ggchord_data(bundle, loci)\nggchord(seg$data$sequences, aes(seq_id = seq_id, length = length)) +\n  geom_gene(aes(seq_id, start, end, strand), data = seg$data$features$genes) +\n  seg$layout +\n  coord_collinear()",
       "related": [
         "focus_ggchord_data",
         "layout_sequences",
@@ -6590,7 +6590,7 @@
         ]
       ],
       "roles": [],
-      "examples": "target <- c(A=\"TTGCAAAAACG\")\nbindings <- find_primer_bindings(target, primers=c(test=\"ACGTTGCA\"),\n                                circular=TRUE, min_annealed_bases=8)\nref <- as_ggchord_seq(data.frame(seq_id = \"A\", length = nchar(target)), seq_unit = \"bp\", topology = \"circular\")\nggchord(ref, aes(seq_id = seq_id, length = length, topology = topology)) +\n  geom_primer(aes(seq_id, start, end, strand), data = bindings) +\n  coord_circular()",
+      "examples": "target <- c(A=\"TTGCAAAAACG\")\nbindings <- find_primer_bindings(target, primers=c(test=\"ACGTTGCA\"),\n                                circular=TRUE, min_annealed_bases=8)\nref <- as_ggchord_seq(data.frame(seq_id = \"A\", length = nchar(target)), domain_type = \"cell\", topology = \"circular\")\nggchord(ref, aes(seq_id = seq_id, length = length, topology = topology)) +\n  geom_primer(aes(seq_id, start, end, strand), data = bindings) +\n  coord_circular()",
       "related": [
         "primer_catalog",
         "geom_primer",
@@ -6631,7 +6631,7 @@
         ]
       ],
       "roles": [],
-      "examples": "target <- c(A = \"ACGGAATTCGTT\")\nfound <- find_restriction_sites(target, enzymes = \"EcoRI\", circular = FALSE)\nref <- as_ggchord_seq(data.frame(seq_id = \"A\", length = nchar(target)), seq_unit = \"bp\")\nggchord(ref, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_cuts(aes(seq_id, boundary = cut_top, boundary2 = cut_bottom), data = found) +\n  coord_collinear()",
+      "examples": "target <- c(A = \"ACGGAATTCGTT\")\nfound <- find_restriction_sites(target, enzymes = \"EcoRI\", circular = FALSE)\nref <- as_ggchord_seq(data.frame(seq_id = \"A\", length = nchar(target)), domain_type = \"cell\")\nggchord(ref, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_cuts(aes(seq_id, boundary = cut_top, boundary2 = cut_bottom), data = found) +\n  coord_collinear()",
       "related": [
         "filter_restriction_sites",
         "geom_cuts",
@@ -6878,13 +6878,13 @@
       "example_fixtures": []
     },
     "read_fasta_lengths": {
-      "usage": "read_fasta_lengths(\n  file,\n  seq_unit,\n  header_delim = NULL,\n  keep_sequence = FALSE,\n  keep_source_file = FALSE\n)",
+      "usage": "read_fasta_lengths(\n  file,\n  alphabet = NULL,\n  header_delim = NULL,\n  keep_sequence = FALSE,\n  keep_source_file = FALSE\n)",
       "arguments": [
         [
           "file"
         ],
         [
-          "seq_unit"
+          "alphabet"
         ],
         [
           "header_delim"
@@ -6897,7 +6897,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"ACGTACGT\"), f)\nref <- read_fasta_lengths(f, seq_unit = \"bp\", keep_sequence = TRUE)\nunlink(f)\nref",
+      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"ACGTACGT\"), f)\nref <- read_fasta_lengths(f, alphabet = \"DNA\", keep_sequence = TRUE)\nunlink(f)\nref",
       "related": [
         "as_ggchord_seq",
         "read_aligned_fasta",
@@ -6906,7 +6906,7 @@
       "native": false,
       "defaults": {
         "file": "",
-        "seq_unit": "",
+        "alphabet": "NULL",
         "header_delim": "NULL",
         "keep_sequence": "FALSE",
         "keep_source_file": "FALSE"
@@ -6961,7 +6961,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nf <- tempfile(fileext = \".bed\")\nwriteLines(\"A\\t99\\t240\\tregion1\\t0\\t+\", f)\nbed <- read_bed(f)\nunlink(f)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_feature(aes(seq_id, start, end, strand = strand), data = bed)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nf <- tempfile(fileext = \".bed\")\nwriteLines(\"A\\t99\\t240\\tregion1\\t0\\t+\", f)\nbed <- read_bed(f)\nunlink(f)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_feature(aes(seq_id, start, end, strand = strand), data = bed)",
       "related": [
         "as_ggchord_feature",
         "read_gff3",
@@ -6975,13 +6975,10 @@
       "example_fixtures": []
     },
     "read_bedpe": {
-      "usage": "read_bedpe(file, seq_unit = \"bp\", keep_source_file = FALSE)",
+      "usage": "read_bedpe(file, keep_source_file = FALSE)",
       "arguments": [
         [
           "file"
-        ],
-        [
-          "seq_unit"
         ],
         [
           "keep_source_file"
@@ -6997,7 +6994,6 @@
       "native": false,
       "defaults": {
         "file": "",
-        "seq_unit": "\"bp\"",
         "keep_source_file": "FALSE"
       },
       "example_fixtures": []
@@ -7115,7 +7111,7 @@
       "example_fixtures": []
     },
     "read_chain": {
-      "usage": "read_chain(\n  file,\n  query_ids = NULL,\n  subject_ids = NULL,\n  seq_unit = \"bp\",\n  python = \"python3\",\n  keep_source_file = FALSE\n)",
+      "usage": "read_chain(\n  file,\n  query_ids = NULL,\n  subject_ids = NULL,\n  python = \"python3\",\n  keep_source_file = FALSE\n)",
       "arguments": [
         [
           "file"
@@ -7125,9 +7121,6 @@
         ],
         [
           "subject_ids"
-        ],
-        [
-          "seq_unit"
         ],
         [
           "python"
@@ -7148,7 +7141,6 @@
         "file": "",
         "query_ids": "NULL",
         "subject_ids": "NULL",
-        "seq_unit": "\"bp\"",
         "python": "\"python3\"",
         "keep_source_file": "FALSE"
       },
@@ -7318,7 +7310,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nf <- tempfile(fileext=\".txt\")\nwriteLines(\"g1 g3\", f)\nrelations <- read_feature_relations(f, features = genes)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = relations$links$feature_relations\n  )\nunlink(f)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\nf <- tempfile(fileext=\".txt\")\nwriteLines(\"g1 g3\", f)\nrelations <- read_feature_relations(f, features = genes)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2),\n    data = relations$links$feature_relations\n  )\nunlink(f)",
       "related": [
         "link_ggchord_clusters",
         "as_ggchord_link",
@@ -7408,7 +7400,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\np_over <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  coord_chord()\np_detail <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\nggchord_fusion(list(overview = p_over, detail = p_detail))",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\nlinks <- data.frame(\n  seq_id = \"A\", seq_id2 = \"B\", start = c(100, 400),\n  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),\n  strand = \"+\", strand2 = c(\"+\", \"-\"),\n  identity_pct = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\n\np_over <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_link_ribbon(\n    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),\n    data = links\n  ) +\n  coord_chord()\np_detail <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\nggchord_fusion(list(overview = p_over, detail = p_detail))",
       "related": [
         "layout_fusion",
         "layout_fusion_grid",
@@ -7437,7 +7429,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nareas <- data.frame(panel = c(\"left\", \"right\"),\n  xmin = c(0, .65), xmax = c(.6, 1), ymin = 0, ymax = 1)\nggchord_fusion(list(left = p_basic, right = p_basic),\n  layout = layout_fusion(areas))",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nareas <- data.frame(panel = c(\"left\", \"right\"),\n  xmin = c(0, .65), xmax = c(.6, 1), ymin = 0, ymax = 1)\nggchord_fusion(list(left = p_basic, right = p_basic),\n  layout = layout_fusion(areas))",
       "related": [
         "layout_fusion_grid",
         "ggchord_fusion"
@@ -7476,7 +7468,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nggchord_fusion(list(a = p_basic, b = p_basic),\n  layout = layout_fusion_grid(matrix(c(\"a\", \"b\"), nrow = 1),\n                             widths = c(2, 1)))",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nggchord_fusion(list(a = p_basic, b = p_basic),\n  layout = layout_fusion_grid(matrix(c(\"a\", \"b\"), nrow = 1),\n                             widths = c(2, 1)))",
       "related": [
         "layout_fusion"
       ],
@@ -7580,7 +7572,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\npreview <- view_ggchord(p_basic, width = 180, height = 100, units = \"mm\")\npreview$plot\npreview$measurement",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\npreview <- view_ggchord(p_basic, width = 180, height = 100, units = \"mm\")\npreview$plot\npreview$measurement",
       "related": [
         "measure_ggchord_layout",
         "render_policy",
@@ -7617,7 +7609,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\np_basic + render_policy(mode = \"adaptive\", text_scale_range = c(.9, 1.1))",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\np_basic + render_policy(mode = \"adaptive\", text_scale_range = c(.9, 1.1))",
       "related": [
         "ggchord",
         "view_ggchord",
@@ -7662,7 +7654,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nexport_ggchord_layout(p_basic, stages = c(\"source\", \"statistic\"))\nexport_ggchord_layout(p_basic, stages = c(\"position\", \"geometry\"),\n  width = 8, height = 5, units = \"in\", device = \"pdf\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nexport_ggchord_layout(p_basic, stages = c(\"source\", \"statistic\"))\nexport_ggchord_layout(p_basic, stages = c(\"position\", \"geometry\"),\n  width = 8, height = 5, units = \"in\", device = \"pdf\")",
       "related": [
         "map_ggchord_position",
         "diagnose_ggchord",
@@ -7725,7 +7717,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nmap_ggchord_position(p_basic,\n  data.frame(source_seq_id = \"A\", source_position = 150),\n  width = 8, height = 5, device = \"pdf\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nmap_ggchord_position(p_basic,\n  data.frame(source_seq_id = \"A\", source_position = 150),\n  width = 8, height = 5, device = \"pdf\")",
       "related": [
         "export_ggchord_layout",
         "map_alignment_position"
@@ -7774,7 +7766,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\ndiagnose_ggchord(p_basic, width = 8, height = 4, device = \"pdf\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\ndiagnose_ggchord(p_basic, width = 8, height = 4, device = \"pdf\")",
       "related": [
         "validate_ggchord_data",
         "render_policy",
@@ -7971,7 +7963,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  scale_seq_continuous(\n    breaks = scales::breaks_width(200),\n    labels = scales::label_number(suffix = \" bp\")\n  ) + coord_collinear()",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +\n  scale_seq_continuous(\n    breaks = scales::breaks_width(200),\n    labels = scales::label_number(suffix = \" bp\")\n  ) + coord_collinear()",
       "related": [
         "guide_seq_axis",
         "scale_seq_discrete",
@@ -7999,7 +7991,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\np1 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  coord_collinear()\nsignal2 <- transform(signal, value = value * 2)\np2 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal2) +\n  coord_collinear()\nrng <- track_limits(list(first = p1, second = p2))\np1 + scale_y_continuous(limits = rng$limits[[1]])\np2 + scale_y_continuous(limits = rng$limits[[1]])",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  domain_type = \"cell\", topology = \"linear\"\n)\n\nsignal <- data.frame(seq_id = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\n\np1 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal) +\n  coord_collinear()\nsignal2 <- transform(signal, value = value * 2)\np2 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_track_line(aes(seq_id = seq_id, pos = pos, y = value), data = signal2) +\n  coord_collinear()\nrng <- track_limits(list(first = p1, second = p2))\np1 + scale_y_continuous(limits = rng$limits[[1]])\np2 + scale_y_continuous(limits = rng$limits[[1]])",
       "related": [
         "layout_track",
         "geom_track",
@@ -8339,7 +8331,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 1000, seq_unit = \"bp\")\noverview <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  coord_collinear()\nregion <- data.frame(seq_id = \"A\", start = 100, end = 240)\nfusion_magnify_auto(overview, region, expand = 40,\n                    layout = layout_fusion_grid(ncol = 1))\n\naln <- as_ggchord_alignment(\n  c(A = \"ACGTACTG\"), alphabet = \"DNA\",\n  source_data = data.frame(row_id = \"A\", start = 1, strand = \"+\", source_length = 8)\n)\ncharacters <- ggchord(aln) + geom_grid() + coord_grid()\nbases <- data.frame(seq_id = \"A\", start = 3, end = 6)\nfusion_magnify_auto(characters, bases, level = \"residue\",\n                    layout = layout_fusion_grid(ncol = 1))",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 1000, domain_type = \"cell\")\noverview <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  coord_collinear()\nregion <- data.frame(seq_id = \"A\", start = 100, end = 240)\nfusion_magnify_auto(overview, region, expand = 40,\n                    layout = layout_fusion_grid(ncol = 1))\n\naln <- as_ggchord_alignment(\n  c(A = \"ACGTACTG\"), alphabet = \"DNA\",\n  source_data = data.frame(row_id = \"A\", start = 1, strand = \"+\", source_length = 8)\n)\ncharacters <- ggchord(aln) + geom_grid() + coord_grid()\nbases <- data.frame(seq_id = \"A\", start = 3, end = 6)\nfusion_magnify_auto(characters, bases, level = \"residue\",\n                    layout = layout_fusion_grid(ncol = 1))",
       "related": [
         "fusion_magnify_manual",
         "ggchord_fusion",
@@ -8391,7 +8383,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(seq_id = \"A\", length = 1000, seq_unit = \"bp\")\noverview <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  coord_collinear()\nregion <- data.frame(seq_id = \"A\", start = 100, end = 240)\ndetail <- overview + layout_sequences(windows = data.frame(\n  instance_id = \"A_window\", seq_id = \"A\", start = 60, end = 280\n))\nfusion_magnify_manual(overview, detail, region, connector = \"border\")",
+      "examples": "seqs <- data.frame(seq_id = \"A\", length = 1000, domain_type = \"cell\")\noverview <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  coord_collinear()\nregion <- data.frame(seq_id = \"A\", start = 100, end = 240)\ndetail <- overview + layout_sequences(windows = data.frame(\n  instance_id = \"A_window\", seq_id = \"A\", start = 60, end = 280\n))\nfusion_magnify_manual(overview, detail, region, connector = \"border\")",
       "related": [
         "fusion_magnify_auto",
         "ggchord_fusion",
@@ -8942,7 +8934,7 @@
         ]
       ],
       "roles": [],
-      "examples": "refs <- data.frame(seq_id = \"A\", length = 8, seq_unit = \"bp\")\nbases <- as_ggchord_residues(c(A = \"ATGCGTAC\"), \"DNA\", pair = \"complement\")\nggchord(refs, aes(seq_id = seq_id, length = length)) +\n  layout_pair() +\n  geom_seq(shape = \"none\") +\n  geom_residue_text(data = bases, inherit.aes = FALSE) +\n  annotation_seq_ends() +\n  coord_collinear(fit = \"labels\")",
+      "examples": "refs <- data.frame(seq_id = \"A\", length = 8, domain_type = \"cell\")\nbases <- as_ggchord_residues(c(A = \"ATGCGTAC\"), \"DNA\", pair = \"complement\")\nggchord(refs, aes(seq_id = seq_id, length = length)) +\n  layout_pair() +\n  geom_seq(shape = \"none\") +\n  geom_residue_text(data = bases, inherit.aes = FALSE) +\n  annotation_seq_ends() +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "annotation_seq_end_line",
         "annotation_seq_end_label",

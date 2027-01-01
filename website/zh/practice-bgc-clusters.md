@@ -15,7 +15,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R2`（原始 `clinker` MIT 真菌 GenBank 记录并重算两两氨基酸序列一致性；*A. burnettii* 使用其主 `buaA` 重叠群 `scaffold_377`）。
-- **坐标域**：一基闭区间基因组坐标（`seq_unit = "bp"`，`22.1–27.6 kb` 单重叠群基因座）。
+- **坐标域**：一基闭区间基因组坐标（`domain_type = "cell"`，`22.1–27.6 kb` 单重叠群基因座）。
 - **关联指南**：[直线共线性](collinear.md)、[六个内源病毒基因组微共线性与多轨比较](practice-virophage-microsynteny.md) 与 [标度与图例](scale-scope.md)。
 
 ## 完整代码与图形 {#complete}

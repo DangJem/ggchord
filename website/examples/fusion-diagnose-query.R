@@ -1,6 +1,6 @@
 library(ggchord)
 
-seqs <- data.frame(seq_id = "A", length = 1000, seq_unit = "bp")
+seqs <- data.frame(seq_id = "A", length = 1000, domain_type = "cell")
 genes <- data.frame(
   seq_id = "A",
   start = c(180, 320, 740),

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d9bef59f266ab6dd2f1b5cf33d9f86add81ae91a9feb77c5574b76fd2afc1eaf",
+  "source_sha256": "b3aa213f18b8ff23d3a287c672e404236f532b23975a043f8dbee2736fdae356",
   "blocks": {
     "0": {
       "source_sha256": "26e822c5866c45ee620f3f5303e4672db0a43699b6134f08e6d368205c09a25d",
@@ -182,14 +182,14 @@
       "translation": "安全的自定义操作包括 `labs()`、`theme()`、`guides()`、`scale_seq_continuous()`（定制刻度与标签），以及用 `scale_fill_manual()` 或 `scale_for()` 覆盖某条视觉标度。只要确实需要更换不同 `Coord`、启用分面或换入重新过滤的基因表，就请切换至 `fusion_magnify_manual()` 显式声明新视图契约。\n"
     },
     "38": {
-      "source_sha256": "3a02411d1be3b1c3b476287d6f7c2eb88977d50c6b4419c624ee2f9018e2e6aa",
+      "source_sha256": "67e0546d228c125ec8ded8f2a49d14eaa62687eb249d6d7dbcb898ad1967152d",
       "status": "reviewed",
-      "translation": "## 多窗口 `region` 表与 `seq_unit` 单位校验 {#multi-window}\n"
+      "translation": "## 多窗口 `region` 表与 `domain_type` 坐标域校验 {#multi-window}\n"
     },
     "39": {
-      "source_sha256": "50ba68cf5da97b1b627c499f2e1093e9c4e7b846b3b477b67d7b3902c1b9d742",
+      "source_sha256": "a7a48e87498a86996aef19c654518405750bc00d5acfd90d00a26db457b5301f",
       "status": "reviewed",
-      "translation": "当你的分析流水线同时处理核酸与蛋白序列时，建议在向 `fusion_magnify_auto()` 传入的多行 `region` 表中顺带附上可选的 `seq_unit` 列（`\"bp\"` 或 `\"aa\"`）。Fusion 会逐行核验声明单位是否与源序列注册单位一致，若冲突则立即停止（`region unit differs from the source reference`）。如果省略 `to_instance`，派生细节窗口会自动命名为 `\"window-1\"`、`\"window-2\"` 等；显式给出可读 `to_instance` 名称（如 `c(\"locus_A\", \"locus_B\")`）会让坐标轴标签与导出表清晰得多。\n"
+      "translation": "当你的分析流水线同时处理离散与连续参考时，建议在向 `fusion_magnify_auto()` 传入的多行 `region` 表中顺带附上可选的 `domain_type` 列（`\"cell\"` 或 `\"point\"`）。Fusion 会逐行核验声明坐标域是否与源参考注册坐标域一致，若冲突则立即停止（`region domain_type differs from the source reference`）。如果省略 `to_instance`，派生细节窗口会自动命名为 `\"window-1\"`、`\"window-2\"` 等；显式给出可读 `to_instance` 名称（如 `c(\"locus_A\", \"locus_B\")`）会让坐标轴标签与导出表清晰得多。\n"
     },
     "40": {
       "source_sha256": "beaa85ce9b96d11e1482a4e69105463ae7eaea17a3478554477494e527fa43df",

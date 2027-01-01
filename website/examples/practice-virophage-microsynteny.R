@@ -8,7 +8,7 @@ p_dir <- function(name) {
 }
 
 seqs <- read.delim(p_dir("gggenomes_emale_seqs.tsv.gz"), stringsAsFactors = FALSE) |>
-  mutate(seq_unit = "bp")
+  mutate(domain_type = "cell")
 
 genes <- read.delim(p_dir("gggenomes_emale_genes.tsv.gz"), stringsAsFactors = FALSE) |>
   mutate(

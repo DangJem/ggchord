@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ccdd51d87e00f28966537af81c00e5347b38fe215773ea369af05797b8e9558a",
+  "source_sha256": "6a9e6dcd1b42b59dbd851c3504e1dcdb0702e364fd3942750b174f446b63826c",
   "blocks": {
     "0": {
       "source_sha256": "a574af3a613243ec45fe82fb50510f04a5afabcd75183fb2f480b26cca957cf8",
@@ -37,9 +37,9 @@
       "translation": "## 绘制原生氨基酸单位（`aa`）的蛋白质弦图 {#protein}\n"
     },
     "8": {
-      "source_sha256": "3227b4b14a090914a22505c48c3f9fb969716db25fa6d015ab9beb0f783a10ce",
+      "source_sha256": "c58184e9d1cef0088ad5cdd5b2de2d18286d3ab89ec1c2093e6be978884c3a63",
       "status": "reviewed",
-      "translation": "弦图绝不仅限于核酸序列。比较蛋白结构域或同源多肽区段时，只需提供以氨基酸（`aa`）计量的全长和区间表，并在 `geom_seq_arrow()` 上显式声明 **`seq_unit = \"aa\"`**，让校验与导出元数据忠实记录分子单位：\n"
+      "translation": "弦图绝不仅限于核酸序列。比较蛋白结构域或同源多肽区段时，只需提供以氨基酸（`aa`）计量的全长和区间表，并在 `geom_seq_arrow()` 上显式声明 **`domain_type = \"cell\"`**，声明一基闭区间残基坐标：\n"
     },
     "10": {
       "source_sha256": "fbc04551c5d8046e2ba6670a7a7a495f919c697a19b2de2997bf34c7ecc2f11d",
@@ -107,9 +107,9 @@
       "translation": "### 守住分子单位（`bp` 与 `aa`）与分面标度一致性\n"
     },
     "24": {
-      "source_sha256": "67a75cc7da9f16ed6ac0d42e35637aed45ec1aa5ec96c9a0867c00ba8ec568d8",
+      "source_sha256": "c2e45d1af31d67f9a7fc0de144078da7150d500dcbdc987af79f1531367191ef",
       "status": "reviewed",
-      "translation": "- **绝不静默混用坐标单位：** 核酸碱基（`bp`）与蛋白残基（`aa`）处于完全不同的物理尺度。绘制蛋白弦图时请在骨架层显式声明 `seq_unit = \"aa\"`（`geom_seq_arrow(seq_unit = \"aa\")`），并用 `scale_seq_continuous(\"Position (aa)\")` 标明单位，防止读者误把残基编号读成碱基位置。\n"
+      "translation": "- **绝不静默混用坐标单位：** 核酸碱基（`bp`）与蛋白残基（`aa`）处于完全不同的物理尺度。绘制蛋白弦图时请在骨架层显式声明 `domain_type = \"cell\"`（`geom_seq_arrow(domain_type = \"cell\")`），并用 `scale_seq_continuous(\"Position (aa)\")` 标明单位，防止读者误把残基编号读成碱基位置。\n"
     },
     "25": {
       "source_sha256": "ff99129dde9aa5efc840084fa84aac2f6f653cd95defd75148ab08869232e679",

@@ -82,7 +82,7 @@ library(ggplot2)
 
 # Site shapes are anchored at recorded residue positions.
 site_reference <- data.frame(
-  seq_id = "demo", length = 2200L, seq_unit = "bp", topology = "circular"
+  seq_id = "demo", length = 2200L, domain_type = "cell", topology = "circular"
 )
 site_kinds <- c("tick", "circle", "diamond", "block", "lollipop")
 position_sites <- data.frame(

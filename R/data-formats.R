@@ -91,7 +91,7 @@ ggchord_canonical_read_links <- function(parts, caller, directional_order = FALS
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' f <- tempfile(fileext = ".bed")

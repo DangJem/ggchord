@@ -10,7 +10,7 @@
 
 ## 以原生氨基酸单位（`aa`）比较蛋白结构域 {#protein}
 
-线性共线性图同样适合展示蛋白结构域与同源多肽。提供氨基酸（`aa`）单位的全长和区间，在 `geom_seq_arrow()` 上显式设置 **`seq_unit = "aa"`**，并用 `scale_seq_continuous("Position (aa)")` 标明单位：
+线性共线性图同样适合展示蛋白结构域与同源多肽。提供氨基酸（`aa`）单位的全长和区间，在 `geom_seq_arrow()` 上显式设置 **`domain_type = "cell"`**，并用 `scale_seq_continuous("Position (aa)")` 标明单位：
 
 {{example:collinear-protein-aa}}
 
@@ -78,7 +78,7 @@
 
 ## 蛋白质结构域与多源证据协同实战要点 {#workflow-protein-tips}
 
-当使用 `coord_collinear()` 比较蛋白结构域（`seq_unit = "aa"`）时，BLASTP 或 HMMER 输出的坐标天然以氨基酸残基计数。请在序列登记表与 `geom_seq_arrow()` 上同时显式声明 `seq_unit = "aa"`，在标尺标题中写明 `"Position (aa)"`，并用 `geom_feature()` 配合 `position_lanes()`（或用 `position_follow()` 嵌套催化基序）整齐呈现 Pfam / InterPro 结构域块。
+当使用 `coord_collinear()` 比较蛋白结构域（`domain_type = "cell"`）时，BLASTP 或 HMMER 输出的坐标天然以氨基酸残基计数。请在序列登记表与 `geom_seq_arrow()` 上同时显式声明 `domain_type = "cell"`，在标尺标题中写明 `"Position (aa)"`，并用 `geom_feature()` 配合 `position_lanes()`（或用 `position_follow()` 嵌套催化基序）整齐呈现 Pfam / InterPro 结构域块。
 
 若审稿人希望同时对照上游核酸操纵子与下游蛋白结构域，最严谨优雅的做法是在同一份脚本里分别构建一张 `bp` 单位图和一张 `aa` 单位图（各自使用 `coord_collinear()`），再通过 `ggchord_fusion()` 并排组合展示——绝不把两种互不兼容的分子单位混塞进同一条标尺上。
 

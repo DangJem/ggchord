@@ -6,7 +6,7 @@
 
 {{step:fusion-character-window:source}}
 
-读取自己的 FASTA 文件时，给 `read_fasta_lengths()` 传入 `keep_sequence = TRUE` 与 `seq_unit = "bp"`。接着用 `as_ggchord_residues(reference, "DNA")` 提取 `11,014–11,021` 这八个碱基，并通过 `geom_residue_tile(data = observations, alphabet = "DNA")` 注册到全基因组总览图上。在全基因组尺度下，这八个碱基在标尺上只是一条极细的刻度线，但显式注册后 `fusion_magnify_auto()` 就知道已核验的碱基证据在哪里。
+读取自己的 FASTA 文件时，给 `read_fasta_lengths()` 传入 `keep_sequence = TRUE` 与 `alphabet = "DNA"`。接着用 `as_ggchord_residues(reference, "DNA")` 提取 `11,014–11,021` 这八个碱基，并通过 `geom_residue_tile(data = observations, alphabet = "DNA")` 注册到全基因组总览图上。在全基因组尺度下，这八个碱基在标尺上只是一条极细的刻度线，但显式注册后 `fusion_magnify_auto()` 就知道已核验的碱基证据在哪里。
 
 {{step:fusion-character-window:overview}}
 

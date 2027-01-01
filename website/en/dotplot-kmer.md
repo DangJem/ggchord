@@ -63,7 +63,7 @@ Exact k-mers capture *unbiased exact identity* with zero gap penalties or E-valu
 
 ## Exact workflow when loading gapped versus ungapped FASTAs {#fasta-loading}
 
-In practice, FASTA files come in two flavours: **raw unaligned records** (like `pUC19.fna`) and **multiple-sequence alignments** padded with `"-"` gap characters (like `opuntia-aligned.fasta`). Pass raw unaligned files straight to `read_fasta_lengths(file, seq_unit = "bp", keep_sequence = TRUE)`. Whenever a file holds alignment gaps, `ggchord` refuses it loudly in `read_fasta_lengths()` and guides you to `read_aligned_fasta(file, alphabet = "DNA")` (or `"AA"` for proteins). Stripping `"-"` from `$strings` cleanly restores true ungapped coordinates before calling `find_kmer_matches()`.
+In practice, FASTA files come in two flavours: **raw unaligned records** (like `pUC19.fna`) and **multiple-sequence alignments** padded with `"-"` gap characters (like `opuntia-aligned.fasta`). Pass raw unaligned files straight to `read_fasta_lengths(file, alphabet = "DNA", keep_sequence = TRUE)`. Whenever a file holds alignment gaps, `ggchord` refuses it loudly in `read_fasta_lengths()` and guides you to `read_aligned_fasta(file, alphabet = "DNA")` (or `"AA"` for proteins). Stripping `"-"` from `$strings` cleanly restores true ungapped coordinates before calling `find_kmer_matches()`.
 
 ## Reading exact SNP gaps and repeat islands inside a k-mer dot plot {#snp-gaps}
 

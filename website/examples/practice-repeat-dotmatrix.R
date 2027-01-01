@@ -68,7 +68,7 @@ wins <- grid_idx |>
     similarity_pct = jaccard_pct
   )
 
-seqs <- data.frame(seq_id = "Repeat_locus", length = locus_len, seq_unit = "bp")
+seqs <- data.frame(seq_id = "Repeat_locus", length = locus_len, domain_type = "cell")
 # @step inputs data head(wins[wins$start != wins$start2 & wins$similarity_pct > 25, ], 6)
 
 # @section plot

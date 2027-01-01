@@ -13,7 +13,7 @@ seqs <- data.frame(
   seq_id = "NC_012920.1",
   length = 16569L,
   topology = "circular",
-  seq_unit = "bp",
+  domain_type = "cell",
   stringsAsFactors = FALSE
 )
 

@@ -452,7 +452,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
@@ -529,7 +529,7 @@ validate_ggchord_data <- function(x, role = NULL, sequences = NULL, action = "re
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' ref <- seqs

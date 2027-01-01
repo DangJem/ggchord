@@ -15,7 +15,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R2`（源自 `clinker/examples/` 五份 MIT 真菌 GenBank 记录，显式保留三态 `Present` / `Absent` / `NA` 溯源语义）。
-- **坐标域**：一基闭区间基因组坐标（`seq_unit = "bp"`，`27,584 bp` *A. alliaceus* `NW_022474703` 参考基因座）。
+- **坐标域**：一基闭区间基因组坐标（`domain_type = "cell"`，`27,584 bp` *A. alliaceus* `NW_022474703` 参考基因座）。
 - **关联指南**：[真菌 burnettramic acid 生物合成基因簇比较](practice-bgc-clusters.md)、[直线轨道](collinear-tracks.md) 与 [标度与图例](scale-scope.md)。
 
 ## 完整代码与图形 {#complete}

@@ -1,7 +1,7 @@
 library(ggplot2)
 library(ggchord)
 
-ref <- data.frame(seq_id = "Hybrid", length = 12, seq_unit = "bp", topology = "linear")
+ref <- data.frame(seq_id = "Hybrid", length = 12, domain_type = "cell", topology = "linear")
 bases <- as_ggchord_residues(
   c(Hybrid = "ATGCCGAATTCG"),
   alphabet = "DNA",

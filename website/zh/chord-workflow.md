@@ -14,7 +14,7 @@
 
 ## 绘制原生氨基酸单位（`aa`）的蛋白质弦图 {#protein}
 
-弦图绝不仅限于核酸序列。比较蛋白结构域或同源多肽区段时，只需提供以氨基酸（`aa`）计量的全长和区间表，并在 `geom_seq_arrow()` 上显式声明 **`seq_unit = "aa"`**，让校验与导出元数据忠实记录分子单位：
+弦图绝不仅限于核酸序列。比较蛋白结构域或同源多肽区段时，只需提供以氨基酸（`aa`）计量的全长和区间表，并在 `geom_seq_arrow()` 上显式声明 **`domain_type = "cell"`**，声明一基闭区间残基坐标：
 
 {{example:chord-protein-aa}}
 
@@ -41,7 +41,7 @@
 
 ### 守住分子单位（`bp` 与 `aa`）与分面标度一致性
 
-- **绝不静默混用坐标单位：** 核酸碱基（`bp`）与蛋白残基（`aa`）处于完全不同的物理尺度。绘制蛋白弦图时请在骨架层显式声明 `seq_unit = "aa"`（`geom_seq_arrow(seq_unit = "aa")`），并用 `scale_seq_continuous("Position (aa)")` 标明单位，防止读者误把残基编号读成碱基位置。
+- **绝不静默混用坐标单位：** 核酸碱基（`bp`）与蛋白残基（`aa`）处于完全不同的物理尺度。绘制蛋白弦图时请在骨架层显式声明 `domain_type = "cell"`（`geom_seq_arrow(domain_type = "cell")`），并用 `scale_seq_continuous("Position (aa)")` 标明单位，防止读者误把残基编号读成碱基位置。
 - **分面轨带有意识选择 `by = "shared"` 或 `by = "panel"`：** 在 `facet_wrap()` 下，跨分面比较相同信号的绝对高低时使用 `scale_for(..., by = "shared")` 锁定统一纵轴；若各分面信号跨越多个数量级，则显式使用 `by = "panel"` 允许各面板独立训练范围。
 
 ## 投稿导出前的四步自检清单 {#export-checklist}

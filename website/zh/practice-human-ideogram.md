@@ -15,7 +15,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R1`（精确 GRCh38 条带坐标与 Giemsa 染色类别源自 UCSC `cytoBandIdeo`［公有领域］，搭配 GRCh38 RefSeq 地标基因中点坐标）。
-- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = "bp"`，覆盖六条人类染色体 `83.3`-`248.96 Mb`）。
+- **坐标域**：1-based 闭区间基因组坐标（`domain_type = "cell"`，覆盖六条人类染色体 `83.3`-`248.96 Mb`）。
 - **相关指南**：[共线布局](collinear.md)、[特征与形状](feature-shapes.md)与[标度与图例](scale-scope.md)。
 
 ## 完整代码与成图 {#complete}

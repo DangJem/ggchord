@@ -15,7 +15,7 @@ Panel A pairs `geom_seq_region()` Ngaro highlights, `geom_link_ribbon()` colored
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R1` (original pairwise alignments, gene annotations, and Ngaro retrotransposon intervals from `gggenomes` `emale` MIT dataset; Hackl et al. 2021 *eLife* 10:e62622).
-- **Coordinate domain**: 1-based closed genomic intervals (`seq_unit = "bp"`, `26.8 kb` viral assemblies and `15`-`17 kb` windowed zoom).
+- **Coordinate domain**: 1-based closed genomic intervals (`domain_type = "cell"`, `26.8 kb` viral assemblies and `15`-`17 kb` windowed zoom).
 - **Related guides**: [Six endogenous virophage genomes](practice-virophage-microsynteny.md), [Fusion layouts](fusion.md), and [Collinear layouts](collinear.md).
 
 ## Complete code and figure {#complete}

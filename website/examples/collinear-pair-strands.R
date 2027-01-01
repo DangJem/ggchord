@@ -2,7 +2,7 @@ library(ggplot2)
 library(ggchord)
 
 # Draw antiparallel DNA duplex strands with a staggered EcoRI cut
-ref <- data.frame(seq_id = "Oligo", length = 18, seq_unit = "bp", topology = "linear")
+ref <- data.frame(seq_id = "Oligo", length = 18, domain_type = "cell", topology = "linear")
 bases <- as_ggchord_residues(c(Oligo = "ATGCCGGAATTCGTACGA"), alphabet = "DNA", pair = "complement")
 cuts <- data.frame(seq_id = "Oligo", b1 = 7, b2 = 11)
 

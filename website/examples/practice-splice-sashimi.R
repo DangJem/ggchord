@@ -7,7 +7,7 @@ library(dplyr)
 seqs <- data.frame(
   seq_id = c("Control", "SRSF1_KD"),
   length = c(12000L, 12000L),
-  seq_unit = "bp",
+  domain_type = "cell",
   stringsAsFactors = FALSE
 )
 

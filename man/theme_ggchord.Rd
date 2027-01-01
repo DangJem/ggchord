@@ -34,7 +34,7 @@ geometry. To enable the ggchord palettes, add \code{\link[=scales_ggchord]{scale
 library(ggplot2)
 seqs <- data.frame(
   seq_id = c("A", "B"), length = c(1000, 800),
-  seq_unit = "bp", topology = "linear"
+  domain_type = "cell", topology = "linear"
 )
 
 genes <- data.frame(

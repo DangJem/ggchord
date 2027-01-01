@@ -61,9 +61,9 @@
 
 安全的自定义操作包括 `labs()`、`theme()`、`guides()`、`scale_seq_continuous()`（定制刻度与标签），以及用 `scale_fill_manual()` 或 `scale_for()` 覆盖某条视觉标度。只要确实需要更换不同 `Coord`、启用分面或换入重新过滤的基因表，就请切换至 `fusion_magnify_manual()` 显式声明新视图契约。
 
-## 多窗口 `region` 表与 `seq_unit` 单位校验 {#multi-window}
+## 多窗口 `region` 表与 `domain_type` 坐标域校验 {#multi-window}
 
-当你的分析流水线同时处理核酸与蛋白序列时，建议在向 `fusion_magnify_auto()` 传入的多行 `region` 表中顺带附上可选的 `seq_unit` 列（`"bp"` 或 `"aa"`）。Fusion 会逐行核验声明单位是否与源序列注册单位一致，若冲突则立即停止（`region unit differs from the source reference`）。如果省略 `to_instance`，派生细节窗口会自动命名为 `"window-1"`、`"window-2"` 等；显式给出可读 `to_instance` 名称（如 `c("locus_A", "locus_B")`）会让坐标轴标签与导出表清晰得多。
+当你的分析流水线同时处理离散与连续参考时，建议在向 `fusion_magnify_auto()` 传入的多行 `region` 表中顺带附上可选的 `domain_type` 列（`"cell"` 或 `"point"`）。Fusion 会逐行核验声明坐标域是否与源参考注册坐标域一致，若冲突则立即停止（`region domain_type differs from the source reference`）。如果省略 `to_instance`，派生细节窗口会自动命名为 `"window-1"`、`"window-2"` 等；显式给出可读 `to_instance` 名称（如 `c("locus_A", "locus_B")`）会让坐标轴标签与导出表清晰得多。
 
 另外，当 `expand` 把某端外扩到小于 `1` 或超过 `L` 时，Fusion 会安全截断至可见边界并标记 `expand_clipped = TRUE` 而不是直接报错——这让 `expand` 可以放心用于批量自动化脚本，即便目标基因紧贴基因组起点或末端也不会中断。
 

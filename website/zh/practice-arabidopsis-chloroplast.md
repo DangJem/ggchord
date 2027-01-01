@@ -15,7 +15,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R1`（基因坐标、反向重复边界与 `1 kb` GC% / GC 偏斜率均直接由 NCBI RefSeq `NC_000932.1`［公有领域］原始序列计算得到；Sato et al. 1999 *DNA Research* 6:283-290）。
-- **坐标域**：1-based 闭区间环形基因组坐标（`seq_unit = "bp"`，`154,478 bp`，通过 `coord_circular(start_angle = 0)` 从 12 点钟方向起算）。
+- **坐标域**：1-based 闭区间环形基因组坐标（`domain_type = "cell"`，`154,478 bp`，通过 `coord_circular(start_angle = 0)` 从 12 点钟方向起算）。
 - **相关指南**：[人类线粒体基因组（rCRS）](practice-human-mtdna.md)、[环形图谱](circular.md)与[标度与图例](scale-scope.md)。
 
 ## 完整代码与成图 {#complete}

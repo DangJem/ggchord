@@ -140,7 +140,8 @@ NULL
 #' \describe{
 #'   \item{seq_id}{Unchanged protein identifier.}
 #'   \item{length}{Full length in amino acids.}
-#'   \item{seq_unit}{The declared coordinate unit, `"aa"`.}
+#'   \item{domain_type}{The discrete residue coordinate domain, `"cell"`.}
+#'   \item{alphabet}{The protein alphabet, `"AA"`.}
 #'   \item{sequence}{Complete protein residues retained from the source FASTA.}
 #' }
 #' @source Public EMALE/Mavirus FASTA records. Selection, source hashes,
@@ -158,7 +159,7 @@ NULL
 #' table retains one direction per pair, ordered by the sequence table.
 #'
 #' @format A data frame with six rows containing the twelve standard BLAST
-#'   fields, physical `.source_line` provenance and `seq_unit = "aa"`.
+#'   fields, physical `.source_line` provenance and `domain_type = "cell"` / `domain_type2 = "cell"`.
 #'   Endpoints are one-based inclusive amino-acid positions.
 #' @source `examples/protein/all-vs-all-blastp.tsv`, generated with NCBI
 #'   BLASTp 2.17.0+ from unchanged complete protein records. The command,

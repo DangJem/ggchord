@@ -20,7 +20,7 @@ seqs <- read.delim(karyo_path, stringsAsFactors = FALSE) |>
   transmute(
     seq_id = paste0("Chr", Chr),
     length = End,
-    seq_unit = "bp"
+    domain_type = "cell"
   )
 
 # Compute integer 1-based window midpoints for sliding-window population statistics

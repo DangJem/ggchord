@@ -1,5 +1,5 @@
 {
-  "source_sha256": "894a36db4a70f149e3a481cef88c6657167a61f06e15063204a1701a407b5b16",
+  "source_sha256": "a9ab706a5bcbb373d861983267b7afb5fd4e3ef38e933f1b30408ea3b456265d",
   "blocks": {
     "0": {
       "source_sha256": "1d8f5a0c3263b90ce328190ddc3e6b6bac8ee96087a045a0d07b7fdf98c60e6a",
@@ -37,9 +37,9 @@
       "translation": "- **复现等级**：`R2`（源自 `clinker/examples/` 五份 MIT 真菌 GenBank 记录，显式保留三态 `Present` / `Absent` / `NA` 溯源语义）。\n"
     },
     "9": {
-      "source_sha256": "2c043298490511d340ec7e617d732785b12dc31e9668f71480af7f1ddb4f9126",
+      "source_sha256": "a2aa6c59c885a18532ac5ec6ac45593ddcce78a7e6b043b908f069caaff9c5e3",
       "status": "reviewed",
-      "translation": "- **坐标域**：一基闭区间基因组坐标（`seq_unit = \"bp\"`，`27,584 bp` *A. alliaceus* `NW_022474703` 参考基因座）。\n"
+      "translation": "- **坐标域**：一基闭区间基因组坐标（`domain_type = \"cell\"`，`27,584 bp` *A. alliaceus* `NW_022474703` 参考基因座）。\n"
     },
     "10": {
       "source_sha256": "3289ee16d48c2816b4039d260922737327d53fd5e84d1d86f9d6f9d962f26a87",

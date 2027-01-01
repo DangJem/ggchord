@@ -321,7 +321,7 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
@@ -368,7 +368,7 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
@@ -416,7 +416,7 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
@@ -464,7 +464,7 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
@@ -513,7 +513,7 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
@@ -562,7 +562,7 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity", posit
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
@@ -611,7 +611,7 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count", position
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
@@ -660,7 +660,7 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity", posi
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
@@ -709,7 +709,7 @@ geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
+#'   domain_type = "cell", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(

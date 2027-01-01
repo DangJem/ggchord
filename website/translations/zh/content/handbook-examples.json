@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cd9a9abb1afd2dffc101a0811a5fc49c2a728b5332a6936c647106ea7a0233c0",
+  "source_sha256": "7cfb6ef5f74677d78d4d11da7d41e8061f7b900abda8584a18f495502c06ee52",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -912,9 +912,9 @@
       "translation": "直接从随包 GFF3 与 BLAST 文件读取并构建的弦图。"
     },
     "chord-protein-aa/caption": {
-      "source_sha256": "53a9aebc8fa8679b51d9d2df26ef52c3e826d60dd3245a6653e83eba789fd36c",
+      "source_sha256": "3da6026374a272d48844796cb047ee121ccc396fa245d965d8ac12e41f155153",
       "status": "reviewed",
-      "translation": "使用氨基酸残基坐标（seq_unit = \"aa\"）的原生蛋白质弦图。"
+      "translation": "使用氨基酸残基坐标（domain_type = \"cell\"）的原生蛋白质弦图。"
     },
     "chord-facets/caption": {
       "source_sha256": "606c4cee72449b97c18c1fe67407f1c347b92faea0a0440ddcccfa7954403f42",
@@ -1127,9 +1127,9 @@
       "translation": "直接从随包 GFF3 与 BLAST 文件构建的线性共线性图。"
     },
     "collinear-protein-aa/caption": {
-      "source_sha256": "f3aa02a755dd206b6c6d65ffc8691c8ad1d0b64db76abcc9ef6535d8a7a34b96",
+      "source_sha256": "933bfde8b78229ab8fa4b521f16db281467b0dfe254034b83630044eac92f70e",
       "status": "reviewed",
-      "translation": "使用氨基酸残基坐标（seq_unit = \"aa\"）的原生蛋白质结构域共线性图。"
+      "translation": "使用氨基酸残基坐标（domain_type = \"cell\"）的原生蛋白质结构域共线性图。"
     },
     "collinear-facets/caption": {
       "source_sha256": "606c4cee72449b97c18c1fe67407f1c347b92faea0a0440ddcccfa7954403f42",

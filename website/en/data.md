@@ -19,7 +19,7 @@ The fields below identify a reference and give the units for its length.
 | --- | --- | --- |
 | `seq_id` | Yes | Exact sequence identifier, including the accession version where supplied. |
 | `length` | Yes | Full reference length in the declared unit. |
-| `seq_unit` | For protein coordinates | `"aa"` counts amino acids. The nucleotide default is `"bp"`. |
+| `domain_type` | Optional coordinate domain | `"cell"` (default) counts one-based cells; `"point"` uses continuous zero-based positions. |
 
 </div>
 

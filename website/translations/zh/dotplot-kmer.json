@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cb8527bcb5b5896b585204a9eddf84b429510bbf9d6360bb2730a17de5655018",
+  "source_sha256": "bff6661d308e9ff3870b71ed78eb5198302f2a66be81a1db1e850a01ae76e5b2",
   "blocks": {
     "0": {
       "source_sha256": "178e203714dc78da94766aa1fe87702e4e878f5d77256fec3a16b7732bf7b7b0",
@@ -192,9 +192,9 @@
       "translation": "## 正确区分带空位与无空位 FASTA 的读入方式 {#fasta-loading}\n"
     },
     "40": {
-      "source_sha256": "ccfd615749f0060872ec8885323d313edb23e3049d5494e68597b9c51c30b850",
+      "source_sha256": "60215f3fc18bf33cf3eec9cb6f8a2145d0a47c9cfea0b73654bb6cae8fb512af",
       "status": "reviewed",
-      "translation": "日常拿到的 FASTA 文件分为两类：**原始未比对序列**（如 `pUC19.fna`）与**包含 `\"-\"` 空位的多序列比对文件**（如 `opuntia-aligned.fasta`）。前者直接交给 `read_fasta_lengths(file, seq_unit = \"bp\", keep_sequence = TRUE)`；后者会被 `ggchord` 的 `read_fasta_lengths()` 主动拦截并提示改用 `read_aligned_fasta(file, alphabet = \"DNA\")`（蛋白用 `\"AA\"`）。将返回的 `$strings` 去掉 `\"-\"` 后，即可得到完全真实的未比对坐标并安全送入 `find_kmer_matches()`。\n"
+      "translation": "日常拿到的 FASTA 文件分为两类：**原始未比对序列**（如 `pUC19.fna`）与**包含 `\"-\"` 空位的多序列比对文件**（如 `opuntia-aligned.fasta`）。前者直接交给 `read_fasta_lengths(file, alphabet = \"DNA\", keep_sequence = TRUE)`；后者会被 `ggchord` 的 `read_fasta_lengths()` 主动拦截并提示改用 `read_aligned_fasta(file, alphabet = \"DNA\")`（蛋白用 `\"AA\"`）。将返回的 `$strings` 去掉 `\"-\"` 后，即可得到完全真实的未比对坐标并安全送入 `find_kmer_matches()`。\n"
     },
     "41": {
       "source_sha256": "84c74d4e390335c9f12061a0c7a99624d0fbc8f530e9bdef00609541e138eec1",

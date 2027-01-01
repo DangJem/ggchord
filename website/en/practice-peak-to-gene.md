@@ -18,7 +18,7 @@ Instead of guessing manual backbone offsets that break whenever track thickness,
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R2` (real GRCh38 coordinates and scores from NCBI RefSeq `ncbiRefSeqCurated` [Public Domain] and ENCODE Phase 3 `encodeCcreCombined` / `wgEncodeRegDnaseClustered` [CC-BY-4.0], paired with canonical 3C/Capture-C active chromatin hub loops from Carter et al. 2002 and Palstra et al. 2003).
-- **Coordinate domain**: 1-based closed genomic intervals (`seq_unit = "bp"`, `79,000 bp` window starting at GRCh38 `chr11:5,224,001`).
+- **Coordinate domain**: 1-based closed genomic intervals (`domain_type = "cell"`, `79,000 bp` window starting at GRCh38 `chr11:5,224,001`).
 - **Related guides**: [Collinear tracks](collinear-tracks.md), [Transcript isoforms and splice junctions](practice-transcript-isoforms.md), and [Scales and legends](scale-scope.md).
 
 ## Complete code and figure {#complete}

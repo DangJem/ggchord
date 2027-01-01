@@ -1,7 +1,7 @@
 library(ggplot2)
 library(ggchord)
 
-ref <- data.frame(seq_id = "Duplex", length = 24, seq_unit = "bp", topology = "linear")
+ref <- data.frame(seq_id = "Duplex", length = 24, domain_type = "cell", topology = "linear")
 bases <- as_ggchord_residues(c(Duplex = "ATGCCCGGGAATTCGATATCACGT"), alphabet = "DNA", pair = "complement")
 primers <- data.frame(
   seq_id = c("Duplex", "Duplex"),

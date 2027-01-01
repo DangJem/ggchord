@@ -15,7 +15,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R1`（原始 `ggtranscript` v1.0.0 MIT `sod1_annotation` 与 `sod1_junctions`；Zhang et al. 2022）。
-- **坐标域**：一基闭区间基因组坐标（`seq_unit = "bp"`，人类 `chr21` 上 `9,266 bp` 区段）。
+- **坐标域**：一基闭区间基因组坐标（`domain_type = "cell"`，人类 `chr21` 上 `9,266 bp` 区段）。
 - **关联指南**：[直线共线性](collinear.md)、[可变外显子跳跃双向剪接弧线图](practice-splice-sashimi.md) 与 [人类 BRCA2 与 PKA 的 Pfam 结构域架构](practice-protein-domains.md)。
 
 ## 完整代码与图形 {#complete}

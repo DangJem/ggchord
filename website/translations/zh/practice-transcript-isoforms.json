@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2d81214d733120a9138cfd02dea82cf3c2dc4d784e8e652d722a9b65c98efa4f",
+  "source_sha256": "2eadf7bcdbb8629beac6872de2f17561580d607edde063e6ecef183bad22b870",
   "blocks": {
     "0": {
       "source_sha256": "911d71b4666a11540d917f7bd7e0e932bb297ad2af28f4f8f4ef461b30a02bbd",
@@ -37,9 +37,9 @@
       "translation": "- **复现等级**：`R1`（原始 `ggtranscript` v1.0.0 MIT `sod1_annotation` 与 `sod1_junctions`；Zhang et al. 2022）。\n"
     },
     "9": {
-      "source_sha256": "9431b9b4e6d779d54e3188fd358d1acede323f6a9deee9fe33a57ce392b9530b",
+      "source_sha256": "c5eedbbf9b9d763b1f159ba0b1e38f5fd1f902d00cd7b041af0ed708378a07e3",
       "status": "reviewed",
-      "translation": "- **坐标域**：一基闭区间基因组坐标（`seq_unit = \"bp\"`，人类 `chr21` 上 `9,266 bp` 区段）。\n"
+      "translation": "- **坐标域**：一基闭区间基因组坐标（`domain_type = \"cell\"`，人类 `chr21` 上 `9,266 bp` 区段）。\n"
     },
     "10": {
       "source_sha256": "9b27520a887106ff8ba9fcc2058f74e3760e44fd43645c93ad74f0362f70987c",

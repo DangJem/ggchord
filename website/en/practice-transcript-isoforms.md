@@ -15,7 +15,7 @@ Each isoform row uses `geom_seq(shape = "line")` as its intronic backbone. Two o
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R1` (original `ggtranscript` v1.0.0 MIT `sod1_annotation` and `sod1_junctions`; Zhang et al. 2022).
-- **Coordinate domain**: 1-based closed genomic intervals (`seq_unit = "bp"`, `9,266 bp` span on human `chr21`).
+- **Coordinate domain**: 1-based closed genomic intervals (`domain_type = "cell"`, `9,266 bp` span on human `chr21`).
 - **Related guides**: [Collinear synteny](collinear.md), [Alternative exon skipping with directional splice arcs](practice-splice-sashimi.md), and [Human BRCA2 and PKA Pfam domain architectures](practice-protein-domains.md).
 
 ## Complete code and figure {#complete}

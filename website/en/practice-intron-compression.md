@@ -15,7 +15,7 @@ Panel A shows the unmodified linear coordinate system, where long introns consum
 ## Reproduction statement {#reproduction}
 
 - **Reproduction grade**: `R1` (original `ggtranscript` v1.0.0 MIT `pknox1_annotation`; Zhang et al. 2022).
-- **Coordinate domain**: 1-based closed genomic intervals (`seq_unit = "bp"`, `59,422 bp` locus on human `chr21`) with piecewise linear display transform (`scale = 0.05` on shared introns `> 400 bp`).
+- **Coordinate domain**: 1-based closed genomic intervals (`domain_type = "cell"`, `59,422 bp` locus on human `chr21`) with piecewise linear display transform (`scale = 0.05` on shared introns `> 400 bp`).
 - **Related guides**: [Collinear synteny](collinear.md), [Human SOD1 transcript isoforms and splice junctions](practice-transcript-isoforms.md), and [Fusion layouts](fusion.md).
 
 ## Complete code and figure {#complete}

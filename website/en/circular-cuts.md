@@ -37,7 +37,7 @@ Use **`shape = "tick"`** whenever inspecting **staggered overhangs** at single-b
 
 | Function | Key arguments | Output / purpose |
 | --- | --- | --- |
-| `read_fasta_lengths()` | `keep_sequence = TRUE`, `seq_unit = "bp"` | Retains raw DNA for scanning functions |
+| `read_fasta_lengths()` | `keep_sequence = TRUE`, `alphabet = "DNA"` | Retains raw DNA for scanning functions |
 | `find_restriction_sites()` | `enzymes = c(...)`, `circular = TRUE` | Returns canonical `cuts` table with `cut_top`/`cut_bottom` |
 | `find_primer_bindings()` | `primers = primer_catalog()`, `circular = TRUE` | Returns canonical `primers` table with strand polarity |
 | `geom_cuts()` | `shape` (`"tick"`, `"diamond"`, `"lollipop"`, `"block"`, `"arrow"`, `"circle"`) | Renders cleavage boundaries cleanly |

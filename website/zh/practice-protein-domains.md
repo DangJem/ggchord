@@ -4,7 +4,7 @@
 
 ## 原生 `aa` 坐标下的源注释 {#inputs}
 
-`read_signature_matches()` 将 `P51587-signatures.tsv`（`13` 个 Pfam 命中：七个 `PF00634` BRC 重复单元、螺旋区、`OB1`、Tower、`OB2`、`OB3` 与 `TR2`）与 `P00517-signatures.tsv`（蛋白激酶结构域）直接读入 `seq_unit = "aa"` 区间表，无需转换为核苷酸坐标。各结构域的 Pfam E-value（`source_score`）转换为 `-log10(E)` 用于上方置信度轨带。
+`read_signature_matches()` 将 `P51587-signatures.tsv`（`13` 个 Pfam 命中：七个 `PF00634` BRC 重复单元、螺旋区、`OB1`、Tower、`OB2`、`OB3` 与 `TR2`）与 `P00517-signatures.tsv`（蛋白激酶结构域）直接读入 `domain_type = "cell"` 区间表，无需转换为核苷酸坐标。各结构域的 Pfam E-value（`source_score`）转换为 `-log10(E)` 用于上方置信度轨带。
 
 {{step:practice-protein-domains:inputs}}
 

@@ -91,7 +91,7 @@ interval in both views. A standalone composition gives overview and detail
 two columns, in a 2:1 ratio.
 }
 \examples{
-seqs <- data.frame(seq_id = "A", length = 1000, seq_unit = "bp")
+seqs <- data.frame(seq_id = "A", length = 1000, domain_type = "cell")
 overview <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   coord_collinear()

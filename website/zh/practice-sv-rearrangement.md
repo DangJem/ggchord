@@ -15,7 +15,7 @@
 ## 复现声明 {#reproduction}
 
 - **复现等级**：`R1`（原始成对比对、基因注释与 Ngaro 逆转座子区间均源自 `gggenomes` `emale` MIT 数据集；Hackl et al. 2021 *eLife* 10:e62622）。
-- **坐标域**：1-based 闭区间基因组坐标（`seq_unit = "bp"`，`26.8 kb` 病毒全长及 `15`-`17 kb` 窗口放大）。
+- **坐标域**：1-based 闭区间基因组坐标（`domain_type = "cell"`，`26.8 kb` 病毒全长及 `15`-`17 kb` 窗口放大）。
 - **相关指南**：[六个内源病毒基因组微共线性](practice-virophage-microsynteny.md)、[融合多面板布局](fusion.md)与[共线布局](collinear.md)。
 
 ## 完整代码与成图 {#complete}

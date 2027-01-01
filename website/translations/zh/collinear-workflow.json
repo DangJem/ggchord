@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c00f0cf6421942101a92f90da3949fc243f6f66c0c22ab5ccba75ff3ada08f5b",
+  "source_sha256": "cd5e9385fedaa603f9fc850ede9d963d08470b19b4caf86cec4dc8953f7c2341",
   "blocks": {
     "0": {
       "source_sha256": "0c5d077b94e220902a4f3f19e9c542df2980c0421572d91ba9f80098ecc0fcea",
@@ -27,9 +27,9 @@
       "translation": "## 以原生氨基酸单位（`aa`）比较蛋白结构域 {#protein}\n"
     },
     "6": {
-      "source_sha256": "53d9d143169d6bf89e411592c973d80cc96d17732c356a73699da1af9eccf513",
+      "source_sha256": "422246c043a7196adb65b3849e62d1ec2861804931b13d655f174733e59c8b98",
       "status": "reviewed",
-      "translation": "线性共线性图同样适合展示蛋白结构域与同源多肽。提供氨基酸（`aa`）单位的全长和区间，在 `geom_seq_arrow()` 上显式设置 **`seq_unit = \"aa\"`**，并用 `scale_seq_continuous(\"Position (aa)\")` 标明单位：\n"
+      "translation": "线性共线性图同样适合展示蛋白结构域与同源多肽。提供氨基酸（`aa`）单位的全长和区间，在 `geom_seq_arrow()` 上显式设置 **`domain_type = \"cell\"`**，并用 `scale_seq_continuous(\"Position (aa)\")` 标明单位：\n"
     },
     "8": {
       "source_sha256": "99874cdb84f9592a9c35ea42d4ad431feee4aa1ecca2486d2a7e142e934329f7",
@@ -222,9 +222,9 @@
       "translation": "## 蛋白质结构域与多源证据协同实战要点 {#workflow-protein-tips}\n"
     },
     "48": {
-      "source_sha256": "aeed6479b18a3842c7ea44a42af67b7f99c1a7baf468b3b6bdd71f5f358aa2b7",
+      "source_sha256": "b7bc2a1b78089a28a2c78714e4acf8f7f1ae88d84fd84ab65ad106b1388e9321",
       "status": "reviewed",
-      "translation": "当使用 `coord_collinear()` 比较蛋白结构域（`seq_unit = \"aa\"`）时，BLASTP 或 HMMER 输出的坐标天然以氨基酸残基计数。请在序列登记表与 `geom_seq_arrow()` 上同时显式声明 `seq_unit = \"aa\"`，在标尺标题中写明 `\"Position (aa)\"`，并用 `geom_feature()` 配合 `position_lanes()`（或用 `position_follow()` 嵌套催化基序）整齐呈现 Pfam / InterPro 结构域块。\n"
+      "translation": "当使用 `coord_collinear()` 比较蛋白结构域（`domain_type = \"cell\"`）时，BLASTP 或 HMMER 输出的坐标天然以氨基酸残基计数。请在序列登记表与 `geom_seq_arrow()` 上同时显式声明 `domain_type = \"cell\"`，在标尺标题中写明 `\"Position (aa)\"`，并用 `geom_feature()` 配合 `position_lanes()`（或用 `position_follow()` 嵌套催化基序）整齐呈现 Pfam / InterPro 结构域块。\n"
     },
     "49": {
       "source_sha256": "9b82ff39938cd6a0e4cc07cc8f83f125d70d794e6067b208b55ac2ac74bb3860",
