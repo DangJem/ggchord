@@ -251,8 +251,9 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     d$seq_id <- ggchord_conversion_ids(d$seq_id, "track layer")
     if (any(!d$seq_id %in% seqs)) ggchord_stop("Track input contains an unknown displayed accession; focus to window IDs explicitly")
     for (name in cols) if (!is.numeric(d[[name]]) || any(!is.finite(d[[name]])) ||
-        (is.null(p$native_geom) && any(d[[name]] != floor(d[[name]]))))
-      ggchord_stop("Track genomic coordinates must be finite integers")
+        (is.null(p$native_geom) && any(ggchord_cell_width(d$seq_id, ref) == 1 &
+          d[[name]] != floor(d[[name]]))))
+      ggchord_stop("Track coordinates must be finite and exact integers on cell domains")
     if (p$track_kind != "tile") {
       ggchord_require_columns(d, "track_value", "quantitative track")
       if (!is.numeric(d$track_value) || any(is.infinite(d$track_value))) ggchord_stop("Track values must be numeric; NA is allowed but Inf is not")
@@ -474,13 +475,22 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     draw_data <- d
     is_pt <- ggchord_cell_width(d$seq_id, ref) == 0
     min_pos <- ifelse(is_pt, 0, 1)
+    # Coverage centres are already physical edge coordinates. Other computed
+    # positions can legitimately lie between source cells.
+    if (identical(p$native_stat, "coverage")) min_pos[] <- 0
     if (!is.null(p$native_geom)) {
       if (p$native_geom %in% c("point", "line", "path", "step", "area", "ribbon", "linerange", "errorbar", "text")) {
         sequence_length <- unname(ref$lens[d$seq_id])
-        outside <- is.finite(mapped) & (d$pos < min_pos | d$pos > sequence_length)
+        lower <- min_pos; upper <- sequence_length
+        if (!p$native_stat %in% c("coverage", "identity")) {
+          shift <- ggchord_cell_edge(rep(0, nrow(d)), p$location_type %||% "center", continuous = is_pt)
+          lower <- -shift
+          upper <- sequence_length - shift
+        }
+        outside <- is.finite(mapped) & (d$pos < lower | d$pos > upper)
         if (any(outside)) {
           if (p$bounds == "error") ggchord_stop("Track sample coordinate outside sequence length")
-          draw_data$pos[outside] <- pmax(min_pos[outside], pmin(d$pos[outside], sequence_length[outside]))
+          draw_data$pos[outside] <- pmax(lower[outside], pmin(d$pos[outside], upper[outside]))
         }
       }
       if (identical(p$native_geom, "rect")) {

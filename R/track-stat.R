@@ -216,7 +216,6 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     mapping$xmin <- quo(.coverage_start)
     mapping$xmax <- quo(.coverage_end)
   }
-  interval_x <- is_rect
   if (!coverage && !is_rect) ggchord_required_mapping(mapping, "x", caller)
   if (!p$native_stat %in% c("coverage", "count", "bin", "density", "ecdf", "custom")) {
     if (is_range_geom || is_rect) {
@@ -296,6 +295,20 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   }
   source <- source_data
   start_aes <- ggchord_track_start_aesthetics(mapping, native_roles, source, raw, caller)
+  if (!coverage) {
+    cell <- ggchord_cell_width(reference_data$seq_id, sequences) == 1
+    fields <- intersect(paste0(".ggchord_start_", c("x", "xmin", "xmax", "xend")),
+      names(start_aes$data))
+    for (field in fields) {
+      values <- start_aes$data[[field]]
+      if (!is.numeric(values) || !is.null(dim(values)) || any(is.infinite(values)))
+        ggchord_stop("geom_track(): source positions must be finite numeric values or NA")
+      if (any(cell & (values != floor(values) | abs(values) > 2^53 - 1), na.rm = TRUE))
+        ggchord_stop("geom_track(): cell source positions must be exact integers")
+      if (identical(p$bounds, "error") && any(values < as.integer(cell), na.rm = TRUE))
+        ggchord_stop("geom_track(): source positions must be within their reference domain")
+    }
+  }
   if (transformed_height) {
     fields <- intersect(paste0(".ggchord_start_", value_scale$aesthetics), names(start_aes$data))
     for (field in fields) {
@@ -486,8 +499,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     if (p$native_stat %in% c("count", "summary"))
       native$stat <- ggchord_track_x_stat(native$stat)
     failures <- capture %||% new.env(parent = emptyenv())
-    is_cont <- any(ggchord_is_point_domain(ggchord_domain_types(sequences, "geom_track()")))
-    native <- ggchord_track_source_layer(native, failures, implicit_group, interval_x, p$bounds, continuous = is_cont)
+    native <- ggchord_track_source_layer(native, failures, implicit_group)
     # Preserve source types through the temporary ggplot build. Only the
     # final plot trains these data-driven visual scales.
     visual <- ggplot2::scale_discrete_identity(
@@ -679,7 +691,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
 
 # Inspect the native mapping result before scales and statistics. Catch Stat
 # errors at their source, including failures ggplot2 turns into panel warnings.
-ggchord_track_source_layer <- function(layer, capture, implicit_group, interval_x, bounds, continuous = FALSE) {
+ggchord_track_source_layer <- function(layer, capture, implicit_group) {
   record <- function(error) {
     capture$statistic_errors <- union(capture$statistic_errors, conditionMessage(error))
   }
@@ -697,17 +709,6 @@ ggchord_track_source_layer <- function(layer, capture, implicit_group, interval_
   ggproto(NULL, layer,
     compute_aesthetics = function(self, data, plot) {
       mapped <- ggproto_parent(layer, self)$compute_aesthetics(data, plot)
-      x <- mapped[["x"]]
-      if (!is.null(x)) {
-        if (!is.numeric(x)) ggchord_stop("geom_track(): x must contain numeric source positions; convert factor labels explicitly")
-        if (any(is.infinite(x))) ggchord_stop("geom_track(): source positions must be finite")
-        if (!interval_x && identical(bounds, "error")) {
-          if (isTRUE(continuous) && any(x < 0, na.rm = TRUE))
-            ggchord_stop("geom_track(): continuous source positions must be at least 0")
-          if (!isTRUE(continuous) && any(x < 1, na.rm = TRUE))
-            ggchord_stop("geom_track(): source positions are one-based; x/pos must be at least 1")
-        }
-      }
       if (implicit_group) {
         styles <- mapped[intersect(c("fill", "colour", "linetype", "shape"), names(mapped))]
         discrete <- Filter(function(value) !is.numeric(value), styles)
