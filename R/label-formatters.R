@@ -86,6 +86,18 @@ label_unit <- function(unit = "", prefix = c("none", "auto", "k", "M", "G", "T")
   }
 
   K <- length(divisors)
+  if (!is.null(accuracy)) {
+    # The increment can have a fractional mantissa (e.g. .125 or 2.5).
+    parts <- strsplit(sprintf("%.14e", accuracy), "e", fixed = TRUE)[[1L]]
+    mantissa <- sub("0+$", "", sub("^[^.]+\\.", "", parts[1L]))
+    digits <- min(324L, max(0L, nchar(mantissa) - as.integer(parts[2L])))
+    round_increment <- function(value) {
+      ratio <- value / accuracy
+      finite <- is.finite(ratio)
+      value[finite] <- round(ratio[finite]) * accuracy
+      value
+    }
+  }
   function(x) {
     if (!length(x)) return(character(0))
     if (!is.numeric(x)) ggchord_stop("label_unit(): breaks must be numeric")
@@ -101,17 +113,16 @@ label_unit <- function(unit = "", prefix = c("none", "auto", "k", "M", "G", "T")
     }
     scaled <- vals / divisors[idx]
     if (!is.null(accuracy)) {
-      scaled <- round(scaled / accuracy) * accuracy
+      scaled <- round_increment(scaled)
       if (multi_tier && K > 1L) {
         repeat {
           step_up <- idx < K & (abs(scaled) * divisors[idx] >= divisors[pmin(K, idx + 1L)] * (1 - 1e-12))
           if (!any(step_up)) break
           idx[step_up] <- idx[step_up] + 1L
-          scaled[step_up] <- round((vals[step_up] / divisors[idx[step_up]]) / accuracy) * accuracy
+          scaled[step_up] <- round_increment(vals[step_up] / divisors[idx[step_up]])
         }
       }
       scaled[scaled == 0] <- 0
-      digits <- max(0L, ceiling(-log10(accuracy) - 1e-12))
       num_str <- formatC(scaled, format = "f", digits = digits, big.mark = big.mark)
     } else {
       scaled <- round(scaled, 6)
