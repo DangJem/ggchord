@@ -28,7 +28,10 @@ horizontal \code{\link[=coord_collinear]{coord_collinear()}} reference panels: e
 vector \code{c(target = "reference", ...)} or a list of character vectors
 \code{list(c("reference", "target1", "target2"))}. Each target ggplot2 panel's
 vertical row centers are matched in physical millimetres to the reference
-panel's sequence backbones.}
+panel's sequence backbones. Targets must be single Cartesian panels with
+sequence IDs on a discrete y axis or numeric row centres from 1 to the
+reference row count (top to bottom in descending order). Incompatible
+coordinates or unsuccessful measured alignment are reported and skipped.}
 }
 \value{
 A Fusion layout declaration.

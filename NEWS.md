@@ -65,6 +65,9 @@
 
 ## Algorithm correctness
 
+- Preserve external panel coordinates during Fusion row alignment and report
+  unsupported or unsuccessful measured alignment explicitly.
+
 - Correct mixed-domain Fusion endpoints, source scale bars under uniform
   piecewise scaling, and cleaning of continuous coordinates and compound
   feature gaps.

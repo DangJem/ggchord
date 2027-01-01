@@ -449,6 +449,59 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
   if (inherits(x$fusion_areas, "ggchord_fusion_grid") && !is.null(x$fusion_areas$align_rows)) {
     align_map <- x$fusion_areas$align_rows
     ggchord_check_fusion_align_rows(align_map, names(x$panels))
+    # A successful row alignment requires a single straight reference frame
+    # and a single external Cartesian panel whose row centres are identifiable.
+    alignment_skip <- function(target_id, ref_id, reason) {
+      warning("Fusion align_rows: cannot align '", target_id, "' to '", ref_id,
+        "': ", reason, call. = FALSE)
+      diagnostics[[target_id]]$alignment_status <<- "skipped"
+      diagnostics[[target_id]]$alignment_reason <<- reason
+      FALSE
+    }
+    eligible <- vapply(names(align_map), function(target_id) {
+      ref_id <- unname(align_map[[target_id]])
+      ref_panel <- panels[[ref_id]]
+      target_panel <- panels[[target_id]]
+      if (is.null(ref_panel) || is.null(target_panel) ||
+          !target_id %in% names(rectangles) || !ref_id %in% names(rectangles))
+        return(alignment_skip(target_id, ref_id, "panel measurements are unavailable"))
+      if (!isTRUE(ref_panel$layout$collinear) || isTRUE(ref_panel$layout$curved_backbone) ||
+          !is.null(ref_panel$layout$facet_layout) ||
+          !identical(ref_panel$layout$seq_axis %||%
+            x$panels[[ref_id]]$plot$coordinates$collinear_seq_axis %||% "horizontal", "horizontal"))
+        return(alignment_skip(target_id, ref_id, "reference must use un-faceted straight horizontal sequences"))
+      if (inherits(x$panels[[target_id]]$plot, "ggchord") ||
+          length(target_panel$context$facet_contexts) ||
+          length(target_panel$built$layout$panel_params) != 1L)
+        return(alignment_skip(target_id, ref_id, "target must be a single external ggplot2 panel"))
+      coord <- x$panels[[target_id]]$plot$coordinates
+      # A fixed aspect or a transformed/reversed y coordinate can make a
+      # simple vertical range incompatible with the requested row positions.
+      if (!identical(class(coord)[1L], "CoordCartesian") || !is.null(coord$ratio) ||
+          (coord$reverse %||% "none") %in% c("y", "xy") ||
+          !is.null(coord$limits$y))
+        return(alignment_skip(target_id, ref_id, "target y coordinate or fixed aspect cannot be changed safely"))
+      seqs <- ref_panel$layout$seqs
+      if (length(seqs) < 2L)
+        return(alignment_skip(target_id, ref_id, "reference must contain at least two rows"))
+      sc <- target_panel$built$layout$panel_scales_y[[1L]]
+      if (is.null(sc))
+        return(alignment_skip(target_id, ref_id, "target has no y scale"))
+      if (inherits(sc, "ScaleDiscretePosition")) {
+        if (length(setdiff(sc$get_limits(), seqs)))
+          return(alignment_skip(target_id, ref_id, "target contains categories absent from reference"))
+      } else {
+        if (!identical(sc$get_transformation()$name, "identity"))
+          return(alignment_skip(target_id, ref_id, "target uses a non-identity y scale"))
+        centres <- unlist(lapply(target_panel$built$data, function(d)
+          c(d$y, d$yend)), use.names = FALSE)
+        centres <- centres[is.finite(centres)]
+        if (!all(vapply(seq_along(seqs), function(y) any(abs(centres - y) < 1e-8), logical(1))))
+          return(alignment_skip(target_id, ref_id, "numeric target must contain row centres 1 through the reference row count"))
+      }
+      TRUE
+    }, logical(1))
+    align_map <- align_map[eligible]
     # First harmonize reference panel top/bottom margins when a target panel has
     # taller x-axis labels or headers, so reference rows always fit inside every
     # target panel's inner plot region.
@@ -532,48 +585,35 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       ref_id <- unname(align_map[[target_id]])
       ref_panel <- panels[[ref_id]]
       target_panel <- panels[[target_id]]
-      if (is.null(ref_panel) || is.null(target_panel) ||
-          !target_id %in% names(rectangles) || !ref_id %in% names(rectangles)) next
-      if (!isTRUE(ref_panel$layout$collinear) || isTRUE(ref_panel$layout$curved_backbone) ||
-          !is.null(ref_panel$layout$facet_layout)) {
-        warning("Fusion align_rows: reference panel '", ref_id,
-          "' must be an un-faceted straight horizontal coord_collinear() plot; skipping '",
-          target_id, "'", call. = FALSE)
-        next
-      }
-      ref_seq_axis <- ref_panel$layout$seq_axis %||%
-        x$panels[[ref_id]]$plot$coordinates$collinear_seq_axis %||% "horizontal"
-      if (!identical(ref_seq_axis, "horizontal")) {
-        warning("Fusion align_rows: reference panel '", ref_id,
-          "' must use horizontal sequences (axis = 'x'); skipping '", target_id, "'",
-          call. = FALSE)
-        next
-      }
       seqs <- ref_panel$layout$seqs
       n_seq <- length(seqs)
-      if (n_seq < 2L) next
       y_data <- unname(ref_panel$layout$sequence_reference$y[seqs])
       ref_yr <- ref_panel$context$y_range
       ref_pb <- ref_panel$context$panel_bounds_mm[3:4]
-      if (!all(is.finite(c(y_data, ref_yr, ref_pb))) || diff(ref_yr) <= 0 || diff(ref_pb) <= 0) next
+      if (!all(is.finite(c(y_data, ref_yr, ref_pb))) || diff(ref_yr) <= 0 || diff(ref_pb) <= 0) {
+        alignment_skip(target_id, ref_id, "reference row measurements are unavailable")
+        next
+      }
       row_mm <- ref_pb[1L] + (y_data - ref_yr[1L]) / diff(ref_yr) * diff(ref_pb)
       # Verify uniform linear spacing across rows so a Cartesian y-axis can match every row
       lin_mm <- seq(row_mm[1L], row_mm[n_seq], length.out = n_seq)
       if (max(abs(row_mm - lin_mm)) > 0.25) {
-        warning("Fusion align_rows: reference panel '", ref_id,
-          "' has non-uniform row spacing; cannot align linear y-axis of '", target_id,
-          "' exactly", call. = FALSE)
+        alignment_skip(target_id, ref_id, "reference rows are not uniformly spaced")
         next
       }
       tgt_pb <- target_panel$context$panel_bounds_mm[3:4]
-      if (!all(is.finite(tgt_pb)) || diff(tgt_pb) <= 0) next
+      if (!all(is.finite(tgt_pb)) || diff(tgt_pb) <= 0) {
+        alignment_skip(target_id, ref_id, "target row measurements are unavailable")
+        next
+      }
       u_top <- (row_mm[1L] - tgt_pb[1L]) / diff(tgt_pb)
       u_bot <- (row_mm[n_seq] - tgt_pb[1L]) / diff(tgt_pb)
-      if (!all(is.finite(c(u_top, u_bot))) || abs(u_top - u_bot) < 1e-4) next
+      if (!all(is.finite(c(u_top, u_bot))) || abs(u_top - u_bot) < 1e-4) {
+        alignment_skip(target_id, ref_id, "reference row span cannot be measured in target")
+        next
+      }
       if (u_bot < -0.02 || u_top > 1.02) {
-        warning("Fusion align_rows: reference rows of '", ref_id,
-          "' fall outside the measured inner plot region of '", target_id,
-          "'; match plot titles/margins across panels", call. = FALSE)
+        alignment_skip(target_id, ref_id, "reference rows fall outside the target inner plot region")
         next
       }
       y_lo <- 1
@@ -581,25 +621,11 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       slope <- (y_hi - y_lo) / (u_top - u_bot)
       ylim_new <- c(y_lo - u_bot * slope, y_lo + (1 - u_bot) * slope)
       spec_plot <- x$panels[[target_id]]$plot
-      if (inherits(spec_plot, "ggchord")) {
-        warning("Fusion align_rows: target panel '", target_id,
-          "' is a ggchord panel; align_rows currently targets external ggplot2 panels",
-          call. = FALSE)
-        next
-      }
       aligned_plot <- ggchord_fusion_clone_layers(spec_plot)
       aligned_plot$scales <- aligned_plot$scales$clone()
       tgt_y_scale <- target_panel$built$layout$panel_scales_y[[1L]]
       is_disc <- inherits(tgt_y_scale, "ScaleDiscretePosition")
       if (is_disc) {
-        present_levels <- tgt_y_scale$get_limits()
-        unknown_lvl <- setdiff(present_levels, seqs)
-        if (length(unknown_lvl)) {
-          warning("Fusion align_rows: target panel '", target_id,
-            "' contains y categories absent from '", ref_id, "': ",
-            paste(unknown_lvl, collapse = ", "), call. = FALSE)
-          next
-        }
         new_y_sc <- if (aligned_plot$scales$has_scale("y")) {
           sc_y <- aligned_plot$scales$get_scales("y")$clone()
           sc_y$limits <- rev(seqs)
@@ -619,14 +645,13 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         }
         aligned_plot$scales$add(new_y_sc)
       }
+      # Keep the target's declared x limits, reversal, clipping and expansion
+      # when assigning the measured y limits.
       orig_coord <- aligned_plot$coordinates
-      orig_xlim <- orig_coord$limits$x
-      orig_clip <- orig_coord$clip %||% "on"
       aligned_plot$coordinates <- ggplot2::coord_cartesian(
-        xlim = orig_xlim, ylim = ylim_new,
-        expand = if (is.null(orig_coord$expand)) TRUE else orig_coord$expand,
-        clip = orig_clip
-      )
+        xlim = orig_coord$limits$x, ylim = ylim_new,
+        expand = orig_coord$expand %||% TRUE, clip = orig_coord$clip %||% "on",
+        reverse = orig_coord$reverse %||% "none")
       tgt_rect <- rectangles[[target_id]]
       dimensions <- c(diff(tgt_rect[1:2]), diff(tgt_rect[3:4])) * area
       center <- c(mean(tgt_rect[1:2]), mean(tgt_rect[3:4])) * area + shift
@@ -639,13 +664,32 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         ggchord_with_render_context(list(available_canvas_mm = dimensions),
           ggchord_fusion_native_table(aligned_plot))
       }), error = function(e) NULL)
-      if (is.null(rebuilt_table)) next
+      if (is.null(rebuilt_table)) {
+        alignment_skip(target_id, ref_id, "target rebuild failed")
+        next
+      }
       new_ctx <- attr(rebuilt_table, "ggchord_render_context")
-      if (!identical(new_ctx$status, "measured")) next
+      if (!identical(new_ctx$status, "measured")) {
+        alignment_skip(target_id, ref_id, "target panel could not be measured")
+        next
+      }
       new_ctx$device_panel_bounds_mm <- new_ctx$panel_bounds_mm
       new_ctx$panel_bounds_mm <- new_ctx$panel_bounds_mm - rep(origin, each = 2L)
       new_layout <- attr(rebuilt_table, "ggchord_render_layout")
       new_built <- attr(rebuilt_table, "ggchord_render_built")
+      # Check actual rendered row positions after the final table was measured.
+      # A changed axis or panel size can invalidate the initial affine estimate.
+      aligned_scale <- new_built$layout$panel_scales_y[[1L]]
+      row_y <- if (is_disc) aligned_scale$map(seqs) else rev(seq_len(n_seq))
+      projected <- new_built$plot$coordinates$transform(
+        data.frame(x = rep(mean(new_ctx$x_range), n_seq), y = row_y),
+        new_built$layout$panel_params[[1L]])
+      pb <- new_ctx$panel_bounds_mm[3:4]
+      actual_mm <- pb[1L] + projected$y * diff(pb)
+      if (!all(is.finite(actual_mm)) || max(abs(actual_mm - row_mm)) > .25) {
+        alignment_skip(target_id, ref_id, "final measured row centres do not align")
+        next
+      }
       attr(rebuilt_table, "ggchord_render_built") <- NULL
       panels[[target_id]] <- ggchord_scene(new_built, new_layout, new_ctx)
       panels[[target_id]]$guides <- ggchord_diagnostic_guides(rebuilt_table, dimensions)
@@ -666,6 +710,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       panel_rows[[target_id]]$panel_ymax <- new_bounds[4L]
       diagnostics[[target_id]]$render_context <- new_ctx
       diagnostics[[target_id]]$aligned_to <- ref_id
+      diagnostics[[target_id]]$alignment_status <- "aligned"
     }
   }
   containers <- lapply(render_events, function(e) {
