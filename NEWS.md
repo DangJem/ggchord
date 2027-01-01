@@ -65,6 +65,10 @@
 
 ## Algorithm correctness
 
+- Draw signed-weight Logo zero baselines over every declared visible column,
+  including folded, all-positive and all-zero weight data. Require mapped
+  layer-anchor identifiers to agree with the requested source position.
+
 - Recover compatible independent protein matches when another retained
   annotation conflicts with the unconstrained preferred set.
 
@@ -197,8 +201,9 @@
 ## Universal plotting capabilities (G01, G02, G03, G04, G05, G06, G08, G10)
 
 - **Layer-element geometric anchoring (`G05`)**: added `layer`, `layer2`,
-  `anchor`, and `anchor2` to `geom_link_line()` (plus optional `anchor_id` /
-  `anchor_id2` roles for disambiguating overlapping elements) so point-link
+  `anchor`, and `anchor2` to `geom_link_line()` (with mapped `feature_id`,
+  `site_id`, `entity_id` and second-end roles for disambiguating elements at
+  the requested source position) so point-link
   endpoints bind directly to the final laid-out geometry of named feature,
   gene, site, or track layers (`"center"`, `"positive"`, `"negative"`,
   `"start"`, or `"end"`) across both collinear and circular layouts. Layer
