@@ -76,10 +76,11 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
           record(bad, id, table[[id]][bad], NA_character_, "drop", "unknown_id")
           live[bad] <- FALSE
         }
+        origin <- ggchord_domain_origin(table[[id]], references)
         for (column in columns) {
           values <- table[[column]]
           if (!is.numeric(values)) ggchord_stop(caller, ": ", path, "$", column, " must be numeric")
-          bad <- which(live & (!is.finite(values) | values != floor(values)))
+          bad <- which(live & (!is.finite(values) | (origin == 1 & values != floor(values))))
           if (length(bad)) fail(bad, "nonfinite or nonintegral coordinates")
         }
         if (length(columns) == 2L) {
@@ -132,17 +133,17 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
             live[outside] <- FALSE
           }
         }
-        outside <- which(live & (start < 1 | end > limit))
+        outside <- which(live & (start < origin | end > limit))
         if (!length(outside)) next
         if (out_of_range == "error") fail(outside, "out-of-range endpoints")
-        no_overlap <- outside[start[outside] > limit[outside] | end[outside] < 1]
+        no_overlap <- outside[start[outside] > limit[outside] | end[outside] < origin[outside]]
         dropped <- if (out_of_range == "drop" || length(columns) == 1L) outside else no_overlap
         record(dropped, id, table[[id]][dropped], NA_character_, "drop", "out_of_range")
         live[dropped] <- FALSE
         clipped <- setdiff(outside, dropped)
         for (column in columns) {
           before <- table[[column]][clipped]
-          adjusted <- pmax(1, pmin(before, limit[clipped]))
+          adjusted <- pmax(origin[clipped], pmin(before, limit[clipped]))
           different <- before != adjusted
           record(clipped[different], column, before[different], adjusted[different], "clip", "out_of_range")
           if (any(different)) {
@@ -164,7 +165,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
           for (index in clipped) {
             parts <- table$segments[[index]]
             if (!is.data.frame(parts)) next
-            parts$start <- pmax(parts$start, 1)
+            parts$start <- pmax(parts$start, origin[index])
             parts$end <- pmin(parts$end, limit[index])
             parts <- parts[parts$start <= parts$end, , drop = FALSE]
             if (!nrow(parts)) {

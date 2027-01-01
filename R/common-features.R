@@ -1159,8 +1159,12 @@ ggchord_expand_feature_segments <- function(data) {
   if (!"segments" %in% names(data) || !is.list(data$segments) || !nrow(data)) {
     return(data)
   }
-  cell <- if (isTRUE(attr(data, "ggchord_continuous_domain")) ||
-    ("domain_type" %in% names(data) && all(ggchord_is_point_domain(data$domain_type)))) 0 else 1
+  domain_map <- attr(data, "ggchord_domain_map", exact = TRUE)
+  cell <- if (!is.null(domain_map)) {
+    ggchord_cell_width(data$seq_id, domain_map)
+  } else if ("domain_type" %in% names(data)) {
+    as.integer(!ggchord_is_point_domain(data$domain_type))
+  } else rep.int(as.integer(!isTRUE(attr(data, "ggchord_continuous_domain"))), nrow(data))
   rows <- list()
   for (i in seq_len(nrow(data))) {
     segments <- data$segments[[i]]
@@ -1235,7 +1239,7 @@ ggchord_expand_feature_segments <- function(data) {
       } else NA_character_
       colour_changed <- length(current) && !is.na(colour) &&
         !is.na(previous_colour) && !identical(colour, previous_colour)
-      disconnected <- length(current) && segments$.lo[j] > previous_hi + cell
+      disconnected <- length(current) && segments$.lo[j] > previous_hi + cell[i]
       if (length(current) && (colour_changed || disconnected)) {
         runs[[length(runs) + 1L]] <- current
         current <- integer()
