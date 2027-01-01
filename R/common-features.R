@@ -874,8 +874,14 @@ ggchord_resolve_common_candidates <- function(candidates, lengths) {
       if (nrow(preferred) <= nrow(retained)) next
       rivals <- setdiff(which(keep & candidates$seq_id == candidates$seq_id[cluster[1L]] &
         candidates$type == candidates$type[cluster[1L]]), cluster)
-      if (any(vapply(preferred$index, function(i)
-        any(reciprocal_overlap(i, rivals) >= .40), logical(1)))) next
+      conflicts <- function(i) any(reciprocal_overlap(i, rivals) >= .40)
+      if (any(vapply(preferred$index, conflicts, logical(1)))) {
+        # Competing annotations are fixed. Find the best independent set
+        # among all candidates compatible with those annotations.
+        eligible <- intervals[!vapply(intervals$index, conflicts, logical(1)), , drop = FALSE]
+        preferred <- ggchord_common_independent_hits(eligible, eligible$end)
+        if (nrow(preferred) <= nrow(retained)) next
+      }
       keep[cluster] <- FALSE
       keep[preferred$index] <- TRUE
     }

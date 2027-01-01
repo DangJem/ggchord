@@ -65,6 +65,9 @@
 
 ## Algorithm correctness
 
+- Recover compatible independent protein matches when another retained
+  annotation conflicts with the unconstrained preferred set.
+
 - Distinguish source-domain bounds from clipped display windows in position
   queries, restore default error-bar caps at terminal cell centres, and
   report same-row arc controls supplied to cross-row links.
