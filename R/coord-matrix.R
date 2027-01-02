@@ -374,20 +374,24 @@ ggchord_matrix_finalize_axes <- function(x_frame, y_frame, ratio = 1,
 }
 
 # Unified 1D projection & closed-form inverse for Matrix axes (consumes Pack 1B core).
+# Accepts optional precomputed integer `idx` to eliminate redundant character matching
+# in high-frequency Matrix link/track projection paths.
 ggchord_matrix_project_1d <- function(frame, instance_id, pos, inverse = FALSE,
-    location_type = "center", boundary = FALSE) {
+    location_type = "center", boundary = FALSE, idx = NULL) {
   if (!length(pos)) return(numeric())
-  idx <- match(as.character(instance_id), frame$instance_id)
-  if (anyNA(idx)) ggchord_stop("Matrix projection: reference instance is not on this axis")
+  if (is.null(idx)) {
+    idx <- match(as.character(instance_id), frame$instance_id)
+    if (anyNA(idx)) ggchord_stop("Matrix projection: reference instance is not on this axis")
+  }
   pw <- attr(frame, "piecewise", exact = TRUE)
   dmin <- frame$data_min[idx]
   sc <- frame$scale[idx]
   dlen <- frame$display_len[idx]
   len <- frame$length[idx]
   dir <- frame$orientation[idx]
-  inst <- frame$instance_id[idx]
 
   if (inverse) {
+    inst <- frame$instance_id[idx]
     d_raw <- (pos - dmin) / sc
     d <- ifelse(dir == 1, d_raw, dlen - d_raw)
     out_bounds <- !is.finite(d) | d < -1e-9 * pmax(1, dlen) | d > dlen + 1e-9 * pmax(1, dlen)
@@ -408,10 +412,14 @@ ggchord_matrix_project_1d <- function(frame, instance_id, pos, inverse = FALSE,
 
   # Forward: source coordinate -> local [0, L] -> piecewise [0, display_len] -> layout
   u <- if (isTRUE(boundary)) {
-    # boundary = TRUE assumes pos is already in local 0-based [0, L] space
     pos
   } else {
-    ggchord_project_pos(pos, inst, frame, location_type = location_type, boundary = FALSE)
+    q <- if (length(location_type) == 1L) {
+      ggchord_anchor_fraction(location_type)
+    } else {
+      ifelse(location_type == "start", 0, ifelse(location_type == "end", 1, 0.5))
+    }
+    pos - frame$.domain_start[idx] + frame$cell_width[idx] * q
   }
   tol_u <- 1e-9 * pmax(1, len)
   if (any(!is.finite(u)) || any(u < -tol_u | u > len + tol_u)) {
@@ -419,6 +427,7 @@ ggchord_matrix_project_1d <- function(frame, instance_id, pos, inverse = FALSE,
   }
   u <- pmax(0, pmin(len, u))
   d <- if (!is.null(pw)) {
+    inst <- frame$instance_id[idx]
     res_d <- u
     for (id in unique(inst)) {
       if (is.null(pw[[id]])) next
@@ -513,7 +522,7 @@ ggchord_matrix_cell_mask <- function(x_frame, y_frame, config) {
 
 ggchord_is_matrix_layer <- function(layer) {
   !is.null(layer$ggchord_type) &&
-    layer$ggchord_type %in% c("link_point", "link", "link_segment", "ribbon")
+    layer$ggchord_type %in% c("link_point", "link", "link_segment", "ribbon", "track")
 }
 
 # Lightweight per-layer capability diagnostic for Matrix coordinates (Section 4.3 & 8.2):
@@ -614,18 +623,19 @@ ggchord_matrix_segment_project <- function(d, rows_in, x_frame, y_frame, mask,
       ifelse(!in_region, "outside_matrix_region", "retained"))
     rep_df <- data.frame(layer_id = rep(layer_id, nrow(d)), source_row = rows_in,
       PANEL = rep(panel_idx, nrow(d)), retained = keep, reason = reason, stringsAsFactors = FALSE)
-    dk <- d[keep, , drop = FALSE]
+    all_keep <- all(keep)
+    dk <- if (all_keep) d else d[keep, , drop = FALSE]
     if (!nrow(dk)) return(list(geom_df = data.frame(), is_path = FALSE, report = rep_df))
-    slope <- direction[keep]
-    x_inst <- x_frame$instance_id[xi[keep]]
-    y_inst <- y_frame$instance_id[yi[keep]]
-    dk$x <- ggchord_matrix_project_1d(x_frame, x_inst, dk$start, location_type = loc1[1L])
-    dk$xend <- ggchord_matrix_project_1d(x_frame, x_inst, dk$end, location_type = loc1[2L])
-    dk$y <- ggchord_matrix_project_1d(y_frame, y_inst, ifelse(slope > 0, dk$start2, dk$end2),
-      location_type = ifelse(slope > 0, loc2[1L], loc2[2L]))
-    dk$yend <- ggchord_matrix_project_1d(y_frame, y_inst, ifelse(slope > 0, dk$end2, dk$start2),
-      location_type = ifelse(slope > 0, loc2[2L], loc2[1L]))
-    dk$source_row <- rows_in[keep]
+    slope <- if (all_keep) direction else direction[keep]
+    xi_k <- if (all_keep) xi else xi[keep]
+    yi_k <- if (all_keep) yi else yi[keep]
+    dk$x <- ggchord_matrix_project_1d(x_frame, NULL, dk$start, location_type = loc1[1L], idx = xi_k)
+    dk$xend <- ggchord_matrix_project_1d(x_frame, NULL, dk$end, location_type = loc1[2L], idx = xi_k)
+    dk$y <- ggchord_matrix_project_1d(y_frame, NULL, ifelse(slope > 0, dk$start2, dk$end2),
+      location_type = ifelse(slope > 0, loc2[1L], loc2[2L]), idx = yi_k)
+    dk$yend <- ggchord_matrix_project_1d(y_frame, NULL, ifelse(slope > 0, dk$end2, dk$start2),
+      location_type = ifelse(slope > 0, loc2[2L], loc2[1L]), idx = yi_k)
+    dk$source_row <- if (all_keep) rows_in else rows_in[keep]
     dk$layer_id <- rep(layer_id, nrow(dk))
     dk$component <- rep("link_segment", nrow(dk))
     dk$PANEL <- rep(panel_idx, nrow(dk))
@@ -635,45 +645,67 @@ ggchord_matrix_segment_project <- function(d, rows_in, x_frame, y_frame, mask,
   # General path: handles windows (synchronized t-clipping), duplicate instances,
   # single/dual-axis piecewise interval_scale knot union P(t) = (T_x(a(t)), T_y(b(t))),
   # single-end and dual-end zero-span point intervals, and single-cell intervals.
+  # Hoists frame vectors and batches 1D projection to eliminate per-row overhead.
   q1 <- ggchord_anchor_fraction(loc1[1L]); q2 <- ggchord_anchor_fraction(loc1[2L])
   r1 <- ggchord_anchor_fraction(loc2[1L]); r2 <- ggchord_anchor_fraction(loc2[2L])
 
-  out_rows <- list()
-  rep_list <- list()
-  any_multi_knot <- FALSE
-  grp_counter <- 0L
+  x_ws <- x_frame$window_start; x_cw <- x_frame$cell_width; x_L <- x_frame$length; x_id <- x_frame$instance_id
+  y_ws <- y_frame$window_start; y_cw <- y_frame$cell_width; y_L <- y_frame$length; y_id <- y_frame$instance_id
+  x_knots <- if (!is.null(pw_x)) lapply(x_id, function(nm) if (!is.null(pw_x[[nm]])) pw_x[[nm]]$u else NULL) else NULL
+  y_knots <- if (!is.null(pw_y)) lapply(y_id, function(nm) if (!is.null(pw_y[[nm]])) pw_y[[nm]]$u else NULL) else NULL
 
-  for (k in seq_len(nrow(d))) {
+  d_seq1 <- as.character(d$seq_id); d_seq2 <- as.character(d$seq_id2)
+  d_st1 <- d$start; d_en1 <- d$end; d_st2 <- d$start2; d_en2 <- d$end2
+
+  n_in <- nrow(d)
+  cap <- max(16L, n_in)
+  out_k <- integer(cap); out_sr <- integer(cap); out_grp <- integer(cap)
+  out_xi <- integer(cap); out_yi <- integer(cap)
+  out_ua <- vector("list", cap); out_ub <- vector("list", cap)
+  out_nv <- integer(cap)
+  n_out <- 0L
+  any_multi_knot <- FALSE
+
+  rep_cap <- cap
+  rep_sr <- integer(rep_cap); rep_ret <- logical(rep_cap); rep_rea <- character(rep_cap)
+  n_rep <- 0L
+
+  add_rep <- function(sr, ret, rea) {
+    n_rep <<- n_rep + 1L
+    if (n_rep > rep_cap) {
+      rep_cap <<- rep_cap * 2L
+      length(rep_sr) <<- rep_cap; length(rep_ret) <<- rep_cap; length(rep_rea) <<- rep_cap
+    }
+    rep_sr[n_rep] <<- sr; rep_ret[n_rep] <<- ret; rep_rea[n_rep] <<- rea
+  }
+
+  for (k in seq_len(n_in)) {
     sr <- rows_in[k]
-    xis <- find_instances(as.character(d$seq_id[k]), x_by_inst, x_by_ref)
-    yis <- find_instances(as.character(d$seq_id2[k]), y_by_inst, y_by_ref)
+    xis <- find_instances(d_seq1[k], x_by_inst, x_by_ref)
+    yis <- find_instances(d_seq2[k], y_by_inst, y_by_ref)
     if (!length(xis) || !length(yis)) {
-      rep_list[[length(rep_list) + 1L]] <- data.frame(layer_id = layer_id, source_row = sr,
-        PANEL = panel_idx, retained = FALSE, reason = "outside_axis_selection", stringsAsFactors = FALSE)
+      add_rep(sr, FALSE, "outside_axis_selection")
       next
     }
     s_dir <- direction[k]
+    st1 <- d_st1[k]; en1 <- d_en1[k]; st2 <- d_st2[k]; en2 <- d_en2[k]
     for (xi in xis) {
+      ax <- x_ws[xi]; wx <- x_cw[xi]; Lx <- x_L[xi]
+      ux0 <- st1 - ax + wx * q1; ux1 <- en1 - ax + wx * q2
+      dx <- ux1 - ux0; tol_x <- 1e-10 * max(1, Lx)
+      kx_all <- if (!is.null(x_knots)) x_knots[[xi]] else NULL
       for (yi in yis) {
         if (!isTRUE(mask[yi, xi])) {
-          rep_list[[length(rep_list) + 1L]] <- data.frame(layer_id = layer_id, source_row = sr,
-            PANEL = panel_idx, retained = FALSE, reason = "outside_matrix_region", stringsAsFactors = FALSE)
+          add_rep(sr, FALSE, "outside_matrix_region")
           next
         }
-        # Continuous boundary coordinates relative to window local [0, L]
-        ax <- x_frame$window_start[xi]; wx <- x_frame$cell_width[xi]; Lx <- x_frame$length[xi]
-        ay <- y_frame$window_start[yi]; wy <- y_frame$cell_width[yi]; Ly <- y_frame$length[yi]
-        ux0 <- d$start[k] - ax + wx * q1
-        ux1 <- d$end[k] - ax + wx * q2
-        uy_lo <- d$start2[k] - ay + wy * r1
-        uy_hi <- d$end2[k] - ay + wy * r2
+        ay <- y_ws[yi]; wy <- y_cw[yi]; Ly <- y_L[yi]
+        uy_lo <- st2 - ay + wy * r1; uy_hi <- en2 - ay + wy * r2
         uy0 <- if (s_dir > 0) uy_lo else uy_hi
         uy1 <- if (s_dir > 0) uy_hi else uy_lo
 
-        # Synchronized parameter-space clipping t in [0, 1] against [0, Lx] x [0, Ly]
-        dx <- ux1 - ux0; dy <- uy1 - uy0
+        dy <- uy1 - uy0; tol_y <- 1e-10 * max(1, Ly)
         t_lo <- 0; t_hi <- 1
-        tol_x <- 1e-10 * max(1, Lx); tol_y <- 1e-10 * max(1, Ly)
         if (abs(dx) <= 1e-15) {
           if (ux0 < -tol_x || ux0 > Lx + tol_x) { t_lo <- 2; t_hi <- -1 }
         } else {
@@ -689,74 +721,85 @@ ggchord_matrix_segment_project <- function(d, rows_in, x_frame, y_frame, mask,
           }
         }
         if (t_lo > t_hi + 1e-12) {
-          rep_list[[length(rep_list) + 1L]] <- data.frame(layer_id = layer_id, source_row = sr,
-            PANEL = panel_idx, retained = FALSE, reason = "outside_window", stringsAsFactors = FALSE)
+          add_rep(sr, FALSE, "outside_window")
           next
         }
         t_lo <- max(0, min(1, t_lo)); t_hi <- max(t_lo, min(1, t_hi))
-        rep_list[[length(rep_list) + 1L]] <- data.frame(layer_id = layer_id, source_row = sr,
-          PANEL = panel_idx, retained = TRUE, reason = "retained", stringsAsFactors = FALSE)
+        add_rep(sr, TRUE, "retained")
 
-        # Merge interior piecewise knots from both X and Y into unified parameter space T
         t_knots <- c(t_lo, t_hi)
-        inst_x <- x_frame$instance_id[xi]; inst_y <- y_frame$instance_id[yi]
-        if (!is.null(pw_x) && !is.null(pw_x[[inst_x]]) && abs(dx) > 1e-15) {
+        if (!is.null(kx_all) && abs(dx) > 1e-15) {
           ux_a <- ux0 + t_lo * dx; ux_b <- ux0 + t_hi * dx
-          kx <- pw_x[[inst_x]]$u
-          kx <- kx[kx > min(ux_a, ux_b) + 1e-10 & kx < max(ux_a, ux_b) - 1e-10]
+          kx <- kx_all[kx_all > min(ux_a, ux_b) + 1e-10 & kx_all < max(ux_a, ux_b) - 1e-10]
           if (length(kx)) t_knots <- c(t_knots, (kx - ux0) / dx)
         }
-        if (!is.null(pw_y) && !is.null(pw_y[[inst_y]]) && abs(dy) > 1e-15) {
+        ky_all <- if (!is.null(y_knots)) y_knots[[yi]] else NULL
+        if (!is.null(ky_all) && abs(dy) > 1e-15) {
           uy_a <- uy0 + t_lo * dy; uy_b <- uy0 + t_hi * dy
-          ky <- pw_y[[inst_y]]$u
-          ky <- ky[ky > min(uy_a, uy_b) + 1e-10 & ky < max(uy_a, uy_b) - 1e-10]
+          ky <- ky_all[ky_all > min(uy_a, uy_b) + 1e-10 & ky_all < max(uy_a, uy_b) - 1e-10]
           if (length(ky)) t_knots <- c(t_knots, (ky - uy0) / dy)
         }
-        t_knots <- sort(t_knots)
         if (length(t_knots) > 2L) {
+          t_knots <- sort(t_knots)
           keep_t <- c(TRUE, diff(t_knots) > 1e-12)
           keep_t[length(keep_t)] <- TRUE
           t_knots <- t_knots[keep_t]
+          if (length(t_knots) > 2L) any_multi_knot <- TRUE
         }
-        if (length(t_knots) > 2L) any_multi_knot <- TRUE
         ua <- pmax(0, pmin(Lx, ux0 + t_knots * dx))
         ub <- pmax(0, pmin(Ly, uy0 + t_knots * dy))
-        px <- ggchord_matrix_project_1d(x_frame, rep(inst_x, length(ua)), ua, boundary = TRUE)
-        py <- ggchord_matrix_project_1d(y_frame, rep(inst_y, length(ub)), ub, boundary = TRUE)
-        grp_counter <- grp_counter + 1L
-        out_rows[[length(out_rows) + 1L]] <- list(
-          k = k, sr = sr, grp = grp_counter, px = px, py = py
-        )
+        n_out <- n_out + 1L
+        if (n_out > cap) {
+          cap <- cap * 2L
+          length(out_k) <- cap; length(out_sr) <- cap; length(out_grp) <- cap
+          length(out_xi) <- cap; length(out_yi) <- cap; length(out_nv) <- cap
+          length(out_ua) <- cap; length(out_ub) <- cap
+        }
+        out_k[n_out] <- k; out_sr[n_out] <- sr; out_grp[n_out] <- n_out
+        out_xi[n_out] <- xi; out_yi[n_out] <- yi
+        out_ua[[n_out]] <- ua; out_ub[[n_out]] <- ub
+        out_nv[n_out] <- length(ua)
       }
     }
   }
-  rep_df <- if (length(rep_list)) do.call(rbind, rep_list) else
+  rep_df <- if (n_rep > 0L) {
+    idx_r <- seq_len(n_rep)
+    data.frame(layer_id = rep(layer_id, n_rep), source_row = rep_sr[idx_r],
+      PANEL = rep(panel_idx, n_rep), retained = rep_ret[idx_r],
+      reason = rep_rea[idx_r], stringsAsFactors = FALSE)
+  } else {
     data.frame(layer_id = character(), source_row = integer(), PANEL = integer(),
       retained = logical(), reason = character(), stringsAsFactors = FALSE)
-  if (!length(out_rows)) return(list(geom_df = data.frame(), is_path = FALSE, report = rep_df))
+  }
+  if (n_out == 0L) return(list(geom_df = data.frame(), is_path = FALSE, report = rep_df))
+
+  idx_o <- seq_len(n_out)
+  lens_v <- out_nv[idx_o]
+  all_ua <- unlist(out_ua[idx_o], use.names = FALSE)
+  all_ub <- unlist(out_ub[idx_o], use.names = FALSE)
+  all_xi <- rep(out_xi[idx_o], lens_v)
+  all_yi <- rep(out_yi[idx_o], lens_v)
+  all_px <- ggchord_matrix_project_1d(x_frame, NULL, all_ua, boundary = TRUE, idx = all_xi)
+  all_py <- ggchord_matrix_project_1d(y_frame, NULL, all_ub, boundary = TRUE, idx = all_yi)
 
   if (!any_multi_knot) {
-    ks <- vapply(out_rows, `[[`, integer(1L), "k")
-    res <- d[ks, , drop = FALSE]
-    res$x <- vapply(out_rows, function(z) z$px[1L], numeric(1L))
-    res$xend <- vapply(out_rows, function(z) z$px[length(z$px)], numeric(1L))
-    res$y <- vapply(out_rows, function(z) z$py[1L], numeric(1L))
-    res$yend <- vapply(out_rows, function(z) z$py[length(z$py)], numeric(1L))
-    res$source_row <- vapply(out_rows, `[[`, integer(1L), "sr")
-    res$layer_id <- rep(layer_id, nrow(res))
-    res$component <- rep("link_segment", nrow(res))
-    res$PANEL <- rep(panel_idx, nrow(res))
+    starts_v <- cumsum(c(1L, head(lens_v, -1L)))
+    ends_v <- cumsum(lens_v)
+    res <- d[out_k[idx_o], , drop = FALSE]
+    res$x <- all_px[starts_v]; res$xend <- all_px[ends_v]
+    res$y <- all_py[starts_v]; res$yend <- all_py[ends_v]
+    res$source_row <- out_sr[idx_o]
+    res$layer_id <- rep(layer_id, n_out)
+    res$component <- rep("link_segment", n_out)
+    res$PANEL <- rep(panel_idx, n_out)
     return(list(geom_df = res, is_path = FALSE, report = rep_df))
   }
 
-  # Piecewise polyline output (GeomPath)
-  lens_v <- vapply(out_rows, function(z) length(z$px), integer(1L))
-  ks <- rep(vapply(out_rows, `[[`, integer(1L), "k"), lens_v)
+  ks <- rep(out_k[idx_o], lens_v)
   res <- d[ks, , drop = FALSE]
-  res$x <- unlist(lapply(out_rows, `[[`, "px"), use.names = FALSE)
-  res$y <- unlist(lapply(out_rows, `[[`, "py"), use.names = FALSE)
-  res$group <- rep(vapply(out_rows, `[[`, integer(1L), "grp"), lens_v)
-  res$source_row <- rep(vapply(out_rows, `[[`, integer(1L), "sr"), lens_v)
+  res$x <- all_px; res$y <- all_py
+  res$group <- rep(out_grp[idx_o], lens_v)
+  res$source_row <- rep(out_sr[idx_o], lens_v)
   res$layer_id <- rep(layer_id, nrow(res))
   res$component <- rep("link_segment", nrow(res))
   res$PANEL <- rep(panel_idx, nrow(res))
@@ -795,17 +838,18 @@ ggchord_matrix_ribbon_project <- function(d, rows_in, x_frame, y_frame, mask,
       ifelse(!in_region, "outside_matrix_region", "retained"))
     rep_df <- data.frame(layer_id = rep(layer_id, nrow(d)), source_row = rows_in,
       PANEL = rep(panel_idx, nrow(d)), retained = keep, reason = reason, stringsAsFactors = FALSE)
-    dk <- d[keep, , drop = FALSE]
+    all_keep <- all(keep)
+    dk <- if (all_keep) d else d[keep, , drop = FALSE]
     if (!nrow(dk)) return(list(geom_df = data.frame(), report = rep_df))
-    x_inst <- x_frame$instance_id[xi[keep]]
-    y_inst <- y_frame$instance_id[yi[keep]]
-    px1 <- ggchord_matrix_project_1d(x_frame, x_inst, dk$start, location_type = loc1[1L])
-    px2 <- ggchord_matrix_project_1d(x_frame, x_inst, dk$end, location_type = loc1[2L])
-    py1 <- ggchord_matrix_project_1d(y_frame, y_inst, dk$start2, location_type = loc2[1L])
-    py2 <- ggchord_matrix_project_1d(y_frame, y_inst, dk$end2, location_type = loc2[2L])
+    xi_k <- if (all_keep) xi else xi[keep]
+    yi_k <- if (all_keep) yi else yi[keep]
+    px1 <- ggchord_matrix_project_1d(x_frame, NULL, dk$start, location_type = loc1[1L], idx = xi_k)
+    px2 <- ggchord_matrix_project_1d(x_frame, NULL, dk$end, location_type = loc1[2L], idx = xi_k)
+    py1 <- ggchord_matrix_project_1d(y_frame, NULL, dk$start2, location_type = loc2[1L], idx = yi_k)
+    py2 <- ggchord_matrix_project_1d(y_frame, NULL, dk$end2, location_type = loc2[2L], idx = yi_k)
     dk$xmin <- pmin(px1, px2); dk$xmax <- pmax(px1, px2)
     dk$ymin <- pmin(py1, py2); dk$ymax <- pmax(py1, py2)
-    dk$source_row <- rows_in[keep]
+    dk$source_row <- if (all_keep) rows_in else rows_in[keep]
     dk$layer_id <- rep(layer_id, nrow(dk))
     dk$component <- rep("ribbon", nrow(dk))
     dk$PANEL <- rep(panel_idx, nrow(dk))
@@ -897,11 +941,14 @@ ggchord_matrix_point_project <- function(d, rows_in, x_frame, y_frame, mask,
       ifelse(!in_region, "outside_matrix_region", "retained"))
     rep_df <- data.frame(layer_id = rep(layer_id, nrow(d)), source_row = rows_in,
       PANEL = rep(panel_idx, nrow(d)), retained = keep, reason = reason, stringsAsFactors = FALSE)
-    dk <- d[keep, , drop = FALSE]
+    all_keep <- all(keep)
+    dk <- if (all_keep) d else d[keep, , drop = FALSE]
     if (!nrow(dk)) return(list(geom_df = data.frame(), report = rep_df))
-    dk$x <- ggchord_matrix_project_1d(x_frame, x_frame$instance_id[xi[keep]], dk$pos, location_type = loc1)
-    dk$y <- ggchord_matrix_project_1d(y_frame, y_frame$instance_id[yi[keep]], dk$pos2, location_type = loc2)
-    dk$source_row <- rows_in[keep]
+    xi_k <- if (all_keep) xi else xi[keep]
+    yi_k <- if (all_keep) yi else yi[keep]
+    dk$x <- ggchord_matrix_project_1d(x_frame, NULL, dk$pos, location_type = loc1, idx = xi_k)
+    dk$y <- ggchord_matrix_project_1d(y_frame, NULL, dk$pos2, location_type = loc2, idx = yi_k)
+    dk$source_row <- if (all_keep) rows_in else rows_in[keep]
     dk$layer_id <- rep(layer_id, nrow(dk))
     dk$component <- rep(comp_name, nrow(dk))
     dk$PANEL <- rep(panel_idx, nrow(dk))
@@ -969,14 +1016,20 @@ ggchord_matrix_geometry <- function(plot, for_drawing = FALSE) {
     ggchord_stop("coord_matrix(): reference IDs must be unique with positive finite lengths")
   }
   inputs <- list()
-  for (layer in plot$layers) {
+  track_layer_indices <- integer()
+  for (li in seq_along(plot$layers)) {
+    layer <- plot$layers[[li]]
     if (is.null(layer$ggchord_type) || identical(layer$ggchord_type, "seq_group_label")) next
     if (identical(layer$ggchord_type, "seq")) {
       seq_shape <- layer$ggchord_params$seq_profile$name %||% "auto"
       if (seq_shape %in% c("auto", "none")) next
     }
     if (!ggchord_is_matrix_layer(layer)) {
-      ggchord_stop("coord_matrix(): use geom_link_point(), geom_link_line(), geom_link_segment(), or geom_link_ribbon(); unsupported layer: ", layer$ggchord_type)
+      ggchord_stop("coord_matrix(): use geom_link_point(), geom_link_line(), geom_link_segment(), geom_link_ribbon(), or geom_track_*(); unsupported layer: ", layer$ggchord_type)
+    }
+    if (identical(layer$ggchord_type, "track")) {
+      track_layer_indices <- c(track_layer_indices, li)
+      next
     }
     fallback <- ggchord_layer_fallback(layer, plot$ggchord$data)
     source <- ggchord_layer_source(layer, fallback)
@@ -1042,14 +1095,27 @@ ggchord_matrix_geometry <- function(plot, for_drawing = FALSE) {
   y_specs <- build_panel_axis("y")
   x <- vector("list", count); y <- vector("list", count)
   masks <- vector("list", count)
+  mm_x_list <- vector("list", count); mm_y_list <- vector("list", count)
   for (i in seq_len(count)) {
     fin <- ggchord_matrix_finalize_axes(x_specs[[i]], y_specs[[i]],
       ratio = plot$coordinates$ratio, y_direction = config$y_direction %||% "bottom_to_top")
     x[[i]] <- fin$x; y[[i]] <- fin$y
+    mm_x_list[[i]] <- fin$mm_per_ux; mm_y_list[[i]] <- fin$mm_per_uy
     masks[[i]] <- ggchord_matrix_cell_mask(x[[i]], y[[i]], config)
   }
 
-  matrix_layers <- setNames(Filter(ggchord_is_matrix_layer, plot$layers), names(inputs))
+  # Prepare & project Matrix Track layers (reusing ggchord_prepare_track_layers on source domains)
+  track_result <- NULL
+  if (length(track_layer_indices)) {
+    track_seqs <- ggchord_matrix_track_sequences(plot, seqs, x, y)
+    plot <- ggchord_prepare_track_layers(plot, track_seqs)
+    track_result <- ggchord_matrix_project_tracks(plot, track_layer_indices, x, y, masks,
+      mm_x_list, mm_y_list)
+  }
+
+  link_layers <- Filter(function(l) !is.null(l$ggchord_type) &&
+    l$ggchord_type %in% c("link_point", "link", "link_segment", "ribbon"), plot$layers)
+  matrix_layers <- setNames(link_layers, names(inputs))
   geometries <- list(); geom_is_path <- list(); reports <- list()
   for (id in names(inputs)) {
     input <- inputs[[id]]$alignment
@@ -1116,26 +1182,37 @@ ggchord_matrix_geometry <- function(plot, for_drawing = FALSE) {
     out$PANEL <- NULL
     out
   }
+  matrix_xlim <- c(min(vapply(x, function(d) min(d$min), numeric(1))),
+                   max(vapply(x, function(d) max(d$max), numeric(1))))
+  matrix_ylim <- c(min(vapply(y, function(d) min(d$min), numeric(1))),
+                   max(vapply(y, function(d) max(d$max), numeric(1))))
+  xlim <- if (!is.null(track_result)) track_result$xlim else matrix_xlim
+  ylim <- if (!is.null(track_result)) track_result$ylim else matrix_ylim
   list(
     matrix = TRUE,
     axis_layout = axis,
     x_frames = x,
     y_frames = y,
     cell_masks = masks,
+    mm_per_ux = mm_x_list[[1L]],
+    mm_per_uy = mm_y_list[[1L]],
     alignment = geometries,
     geom_is_path = geom_is_path,
     layer_inputs = inputs,
     connection_report = report,
+    track_result = track_result,
+    prepared_track_layers = if (length(track_layer_indices)) setNames(plot$layers[track_layer_indices],
+      vapply(plot$layers[track_layer_indices], function(l) l$ggchord_layer_id, character(1L))) else NULL,
     facet_layout = facet$panels,
     domain_type = dom_map,
     seqs = as.character(seqs$seq_id),
     axis_panels = axis_panels,
     free_axes = free,
     scale_labels = scale_labels,
-    xlim = c(min(vapply(x, function(d) min(d$min), numeric(1))),
-             max(vapply(x, function(d) max(d$max), numeric(1)))),
-    ylim = c(min(vapply(y, function(d) min(d$min), numeric(1))),
-             max(vapply(y, function(d) max(d$max), numeric(1)))),
+    matrix_xlim = matrix_xlim,
+    matrix_ylim = matrix_ylim,
+    xlim = xlim,
+    ylim = ylim,
     rotation = 0,
     ratio = plot$coordinates$ratio
   )
@@ -1145,8 +1222,10 @@ ggchord_prepare_matrix <- function(plot) {
   plot <- ggchord_prepare_position_scales(ggchord_register_layers(plot))
   plot$scales <- plot$scales$clone()
   layout <- ggchord_matrix_geometry(plot, for_drawing = TRUE)
+  config <- plot$ggchord$matrix_layout %||% layout_matrix()
   group_sides <- character()
   diagnostics <- list()
+  track_drawn_owners <- list()
 
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
@@ -1160,6 +1239,18 @@ ggchord_prepare_matrix <- function(plot) {
       group_sides <- unique(c(group_sides, attr(geometry, "ggchord_matrix_group_sides")))
       plot$layers[[i]] <- reconstruct_layer(layer, geometry, ggchord_effective_mapping(layer))
       layout$layer_geometry[[layer$ggchord_layer_id]] <- list(seq_group_label = geometry)
+      next
+    }
+    if (identical(layer$ggchord_type, "track")) {
+      owner <- layer$ggchord_layer_id
+      prep_layer <- layout$prepared_track_layers[[owner]] %||% layer
+      prep_layer <- ggchord_bind_visual_mapping(prep_layer, plot)
+      t_geom <- layout$track_result$layer_geoms[[owner]] %||% ggchord_empty_track_geometry()
+      t_data <- prep_layer$ggchord_input_data
+      drawn_l <- ggchord_draw_layer(prep_layer, ggchord_attach_input_columns(t_geom, t_data), t_data)
+      if (!is.null(layout$facet_layout) && nrow(t_geom)) drawn_l$data$.ggchord_panel <- t_geom$PANEL
+      plot$layers[[i]] <- drawn_l
+      track_drawn_owners[[owner]] <- drawn_l
       next
     }
     layer <- ggchord_resolve_style_defaults(layer, plot$mapping)
@@ -1190,7 +1281,6 @@ ggchord_prepare_matrix <- function(plot) {
 
     is_path_seg <- identical(ltype, "link_segment") && isTRUE(layout$geom_is_path[[layer$ggchord_layer_id]])
     if (identical(ltype, "ribbon")) {
-      # True 2D interval Cartesian rectangle: native GeomRect preserving fill!
       layer$geom <- ggplot2::GeomRect
       layer$geom_params <- layer$geom_params[intersect(names(layer$geom_params),
         c(layer$geom$parameters(TRUE), "na.rm"))]
@@ -1198,7 +1288,6 @@ ggchord_prepare_matrix <- function(plot) {
         layer$geom$aesthetics())]
       mapping[intersect(names(mapping), c("x", "y", "group"))] <- NULL
     } else if (identical(ltype, "link")) {
-      # Degraded 0D point: preserve colour & alpha; NEVER convert linewidth to size!
       layer$geom <- ggplot2::GeomPoint
       layer$geom_params <- layer$geom_params[intersect(names(layer$geom_params),
         c(layer$geom$parameters(TRUE), "na.rm"))]
@@ -1234,30 +1323,63 @@ ggchord_prepare_matrix <- function(plot) {
     plot$layers[[i]] <- reconstruct_layer(layer, drawing, mapping)
     if (!is.null(layout$facet_layout)) plot$layers[[i]]$layout <- NULL
   }
+
+  # Append Track numerical axis layers if any
+  if (!is.null(layout$track_result) && length(layout$track_result$axes)) {
+    style_fields <- c("axis_line_params", "axis_tick_params", "axis_text_params",
+      "axis_title_params", "axis_check_overlap")
+    for (ax_spec in layout$track_result$axes) {
+      owner_layer <- track_drawn_owners[[ax_spec$owner]]
+      if (is.null(owner_layer)) next
+      owner_copy <- ggproto(NULL, owner_layer)
+      owner_copy$geom_params[style_fields] <- ax_spec$style[style_fields]
+      plot$layers[[length(plot$layers) + 1L]] <- ggchord_track_axis_layer(owner_copy, ax_spec$data)
+    }
+  }
+
   if (length(diagnostics)) {
     layout$diagnostics <- ggchord_rbind_fill(c(list(layout$diagnostics), diagnostics))
   }
 
   plot <- ggchord_add_link_scales(plot)
-  # Build X & Y continuous scales (respecting native scale overrides and scale_seq_continuous labels)
+  plot <- ggchord_track_mapping_titles(plot)
+
+  # Adaptive point-domain formatter (prevents duplicate ticks & duplicate header bounds)
+  fmt_pt_vals <- function(v) {
+    if (!length(v)) return(character())
+    for (dg in c(4L, 7L, 12L, 15L)) {
+      s <- format(signif(v, dg), trim = TRUE, scientific = FALSE, digits = dg)
+      if (!anyDuplicated(s) || length(unique(v)) < length(v)) return(s)
+    }
+    format(v, trim = TRUE, scientific = FALSE, digits = 15L)
+  }
+
+  axis_display <- config$axis_display %||% "default"
+  xf <- layout$x_frames[[1L]]; yf <- layout$y_frames[[1L]]
+  mask <- layout$cell_masks[[1L]]
+  has_diag_track <- isTRUE(layout$track_result$has_diag)
+  n_diag_tr <- if (has_diag_track) length(layout$track_result$diag_cols) else 0L
+
+  # Determine which Y rows actually need reference Y ticks in "outer" mode:
+  # any row whose ONLY occupied cell is a diagonal reuse Track skips the reference Y axis.
+  y_row_needs_ref_axis <- vapply(seq_len(nrow(yf)), function(r) {
+    other_cols <- setdiff(seq_len(nrow(xf)), r)
+    has_offdiag <- length(other_cols) > 0L && any(mask[r, other_cols])
+    if (has_offdiag) return(TRUE)
+    is_diag_track_cell <- has_diag_track && r <= n_diag_tr
+    if (is_diag_track_cell) return(FALSE)
+    r <= nrow(xf) && isTRUE(mask[r, r])
+  }, logical(1L))
+  x_col_needs_ref_axis <- vapply(seq_len(nrow(xf)), function(c_i) {
+    any(mask[, c_i]) || (has_diag_track && c_i <= n_diag_tr)
+  }, logical(1L))
+
+  # Compute per-segment tick positions (shared between reference axes and cell gridlines!)
+  axis_ticks_proj <- list(x = vector("list", nrow(xf)), y = vector("list", nrow(yf)))
+  axis_ticks_lbl <- list(x = vector("list", nrow(xf)), y = vector("list", nrow(yf)))
+
   for (axis in c("x", "y")) {
-    frame <- if (axis == "x") layout$x_frames[[1L]] else layout$y_frames[[1L]]
-    if (plot$scales$has_scale(axis)) {
-      if (is_waiver(plot$scales$get_scales(axis)$name) && !axis %in% names(plot$labels)) {
-        role <- if (axis == "x") "Query" else "Subject"
-        what <- if (nrow(frame) == 1L && !isTRUE(layout$free_axes[[axis]]))
-          paste0(": ", frame$instance_id) else " position"
-        plot$labels[[axis]] <- paste0(role, what)
-      }
-      next
-    }
-    if (isTRUE(layout$free_axes[[axis]])) {
-      scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
-      name <- if (axis == "x") "Query position" else "Subject position"
-      plot$scales$add(scale(name = name))
-      next
-    }
-    breaks <- labels <- vector("list", nrow(frame))
+    frame <- if (axis == "x") xf else yf
     total_span <- max(frame$max) - min(frame$min)
     is_pt_vec <- ggchord_is_point_domain(frame$domain_type)
     axis_origins <- frame$window_start
@@ -1265,7 +1387,14 @@ ggchord_prepare_matrix <- function(plot) {
     for (k in seq_len(nrow(frame))) {
       is_pt_k <- is_pt_vec[k]
       extent <- c(axis_origins[k], axis_ends[k])
-      if (nrow(frame) > 1L) {
+      if (identical(axis_display, "outer")) {
+        pos <- pretty(extent, n = 4L)
+        pos <- pos[pos >= extent[1L] - 1e-10 * max(1, frame$length[k]) &
+                   pos <= extent[2L] + 1e-10 * max(1, frame$length[k])]
+        pos <- pmax(extent[1L], pmin(extent[2L], pos))
+        pos <- sort(unique(pos))
+        if (length(pos) < 2L) pos <- sort(unique(extent))
+      } else if (nrow(frame) > 1L) {
         pos <- pretty(extent, n = 2)
         min_edge <- max(0.28 * frame$length[k], 0.08 * total_span / max(frame$scale[k], 1e-12))
         interior <- pos[pos >= extent[1L] + min_edge & pos <= extent[2L] - min_edge]
@@ -1278,40 +1407,99 @@ ggchord_prepare_matrix <- function(plot) {
         pos <- pretty(extent, n = 3)
         pos <- sort(unique(c(extent, pos[pos >= extent[1L] & pos <= extent[2L]])))
       }
-      breaks[[k]] <- ggchord_matrix_project_1d(frame, rep(frame$instance_id[k], length(pos)), pos)
-      if (is.function(layout$scale_labels)) {
-        labels[[k]] <- ggchord_axis_label_text(layout$scale_labels(pos))
+      axis_ticks_proj[[axis]][[k]] <- ggchord_matrix_project_1d(frame, NULL, pos, idx = rep(k, length(pos)))
+      axis_ticks_lbl[[axis]][[k]] <- if (is.function(layout$scale_labels)) {
+        ggchord_axis_label_text(layout$scale_labels(pos))
+      } else if (is_pt_k) {
+        fmt_pt_vals(pos)
       } else {
-        fmt_pt_vals <- function(v) {
-          for (dg in c(4L, 7L, 12L, 15L)) {
-            s <- format(signif(v, dg), trim = TRUE, scientific = FALSE, digits = dg)
-            if (!anyDuplicated(s) || length(unique(v)) < length(v)) return(s)
-          }
-          format(v, trim = TRUE, scientific = FALSE, digits = 15L)
-        }
-        labels[[k]] <- if (is_pt_k) {
-          fmt_pt_vals(pos)
-        } else {
-          format(pos, trim = TRUE, scientific = FALSE,
-            big.mark = if (nrow(frame) > 1L) "," else "")
-        }
+        format(pos, trim = TRUE, scientific = FALSE,
+          big.mark = if (nrow(frame) > 1L && !identical(axis_display, "outer")) "," else "")
       }
     }
+  }
+
+  # Build X & Y continuous scales
+  outer_label_layers <- list()
+  for (axis in c("x", "y")) {
+    frame <- if (axis == "x") xf else yf
+    if (plot$scales$has_scale(axis)) {
+      if (is_waiver(plot$scales$get_scales(axis)$name) && !axis %in% names(plot$labels)) {
+        role <- if (axis == "x") "Query" else "Subject"
+        what <- if (nrow(frame) == 1L && !isTRUE(layout$free_axes[[axis]]))
+          paste0(": ", frame$instance_id) else " position"
+        plot$labels[[axis]] <- paste0(role, what)
+      }
+      next
+    }
     scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
+    if (isTRUE(layout$free_axes[[axis]])) {
+      name <- if (axis == "x") "Query position" else "Subject position"
+      plot$scales$add(scale(name = name))
+      next
+    }
+    if (identical(axis_display, "none")) {
+      plot$scales$add(scale(name = NULL, breaks = NULL, labels = NULL))
+      next
+    }
+    if (identical(axis_display, "outer")) {
+      keep_seg <- if (axis == "x") x_col_needs_ref_axis else y_row_needs_ref_axis
+      all_br <- unlist(axis_ticks_proj[[axis]][keep_seg])
+      all_lb <- unlist(axis_ticks_lbl[[axis]][keep_seg])
+      if (length(all_br)) {
+        ord_br <- order(all_br)
+        all_br <- all_br[ord_br]; all_lb <- all_lb[ord_br]
+      }
+      plot$scales$add(scale(name = NULL, breaks = all_br, labels = all_lb,
+        guide = guide_axis(check.overlap = TRUE)))
+      # Add crisp outer variable/reference names centered on each active column / row
+      if (any(keep_seg)) {
+        metric_x <- 1 / (layout$mm_per_ux %||% 20)
+        metric_y <- 1 / (layout$mm_per_uy %||% 20)
+        centers <- (frame$min[keep_seg] + frame$max[keep_seg]) / 2
+        lbls <- frame$instance_id[keep_seg]
+        if (axis == "x") {
+          lbl_df <- data.frame(
+            x = centers,
+            y = rep(layout$ylim[1L] - 7.5 * metric_y, length(centers)),
+            label = lbls, stringsAsFactors = FALSE
+          )
+          outer_label_layers[[length(outer_label_layers) + 1L]] <- ggplot2::geom_text(
+            data = lbl_df, aes(x = !!sym("x"), y = !!sym("y"), label = !!sym("label")),
+            inherit.aes = FALSE, show.legend = FALSE, size = 3.2, vjust = 1, colour = "#222222"
+          )
+        } else {
+          lbl_df <- data.frame(
+            x = rep(layout$xlim[1L] - 11.0 * metric_x, length(centers)),
+            y = centers,
+            label = lbls, stringsAsFactors = FALSE
+          )
+          outer_label_layers[[length(outer_label_layers) + 1L]] <- ggplot2::geom_text(
+            data = lbl_df, aes(x = !!sym("x"), y = !!sym("y"), label = !!sym("label")),
+            inherit.aes = FALSE, show.legend = FALSE, size = 3.2, angle = 90, vjust = 0, colour = "#222222"
+          )
+        }
+      }
+      next
+    }
+
+    # Standard "default" mode (preserves Dotplot / Hi-C dual axes, with adaptive header precision!)
+    is_pt_vec <- ggchord_is_point_domain(frame$domain_type)
+    axis_origins <- frame$window_start; axis_ends <- frame$window_end
     start_fmt <- character(nrow(frame))
     end_fmt <- character(nrow(frame))
-    if (any(is_pt_vec)) {
-      start_fmt[is_pt_vec] <- format(signif(axis_origins[is_pt_vec], 4L), trim = TRUE, scientific = FALSE, digits = 4L)
-      end_fmt[is_pt_vec] <- format(signif(axis_ends[is_pt_vec], 4L), trim = TRUE, scientific = FALSE, digits = 4L)
-    }
-    if (any(!is_pt_vec)) {
-      start_fmt[!is_pt_vec] <- format(axis_origins[!is_pt_vec], trim = TRUE, scientific = FALSE, big.mark = ",")
-      end_fmt[!is_pt_vec] <- format(axis_ends[!is_pt_vec], trim = TRUE, scientific = FALSE, big.mark = ",")
+    for (k in seq_len(nrow(frame))) {
+      if (is_pt_vec[k]) {
+        pair_f <- fmt_pt_vals(c(axis_origins[k], axis_ends[k]))
+        start_fmt[k] <- pair_f[1L]; end_fmt[k] <- pair_f[2L]
+      } else {
+        start_fmt[k] <- format(axis_origins[k], trim = TRUE, scientific = FALSE, big.mark = ",")
+        end_fmt[k] <- format(axis_ends[k], trim = TRUE, scientific = FALSE, big.mark = ",")
+      }
     }
     segment_labels <- paste0(frame$instance_id, "\n", start_fmt, "-", end_fmt)
     centers <- (frame$min + frame$max) / 2
-    # Order breaks & labels by projected position (required when y_direction = top_to_bottom)
-    all_br <- unlist(breaks); all_lb <- unlist(labels)
+    all_br <- unlist(axis_ticks_proj[[axis]]); all_lb <- unlist(axis_ticks_lbl[[axis]])
     ord_br <- order(all_br)
     all_br <- all_br[ord_br]; all_lb <- all_lb[ord_br]
     ord_c <- order(centers)
@@ -1340,36 +1528,132 @@ ggchord_prepare_matrix <- function(plot) {
   }
 
   blank <- do.call(rbind, lapply(seq_along(layout$x_frames), function(p_i) {
-    xf <- layout$x_frames[[p_i]]; yf <- layout$y_frames[[p_i]]
-    data.frame(x = c(min(xf$min), max(xf$max)), y = c(min(yf$min), max(yf$max)),
-      .ggchord_panel = p_i)
+    bx <- if (!is.null(layout$track_result)) layout$track_result$track_bands_info[[p_i]]$xlim else
+      c(min(layout$x_frames[[p_i]]$min), max(layout$x_frames[[p_i]]$max))
+    by <- if (!is.null(layout$track_result)) layout$track_result$track_bands_info[[p_i]]$ylim else
+      c(min(layout$y_frames[[p_i]]$min), max(layout$y_frames[[p_i]]$max))
+    data.frame(x = bx, y = by, .ggchord_panel = p_i)
   }))
+  if (!is.null(layout$track_result) && !is.null(layout$track_result$axis_limits)) {
+    ax_lim <- layout$track_result$axis_limits
+    ax_lim$.ggchord_panel <- 1L
+    blank <- rbind(blank, ax_lim)
+  }
   plot$layers[[length(plot$layers) + 1L]] <- ggplot2::geom_blank(
     data = blank, aes(x, y), inherit.aes = FALSE)
   if (!is.null(layout$facet_layout))
     plot$facet <- ggchord_precomputed_facet(plot$facet, layout$facet_layout)
 
-  # Draw cell background tiles ONLY for active cells in cell_mask!
-  xf <- layout$x_frames[[1L]]; yf <- layout$y_frames[[1L]]
-  mask <- layout$cell_masks[[1L]]
-  if (!any(unlist(layout$free_axes)) && (nrow(xf) > 1L || nrow(yf) > 1L)) {
+  # Draw cell background fills, aligned region gridlines, and cell borders
+  cs <- config$cell_style
+  if (!any(unlist(layout$free_axes)) && (nrow(xf) > 1L || nrow(yf) > 1L || !is.null(cs))) {
     cells <- expand.grid(query = seq_len(nrow(xf)), subject = seq_len(nrow(yf)))
     active <- mask[cbind(cells$subject, cells$query)]
+    if (has_diag_track) {
+      diag_hit <- cells$query == cells$subject & cells$query <= n_diag_tr
+      active <- active | diag_hit
+    }
     cells <- cells[active, , drop = FALSE]
     if (nrow(cells)) {
       cells$xmin <- xf$min[cells$query]; cells$xmax <- xf$max[cells$query]
       cells$ymin <- yf$min[cells$subject]; cells$ymax <- yf$max[cells$subject]
-      cells$background <- ifelse((cells$query + cells$subject) %% 2 == 0, "#F0F6F3", "#FFFFFF")
-      layer <- ggplot2::geom_rect(data = cells,
-        aes(xmin = !!sym("xmin"), xmax = !!sym("xmax"),
-            ymin = !!sym("ymin"), ymax = !!sym("ymax"),
-            fill = I(!!sym("background"))),
-        inherit.aes = FALSE, show.legend = FALSE,
-        colour = "#A9BBB4", linewidth = .35)
-      plot$layers <- c(list(layer), plot$layers)
+      if (is.null(cs)) {
+        bg_cols <- ifelse((cells$query + cells$subject) %% 2 == 0, "#F0F6F3", "#FFFFFF")
+        bg_layer <- ggplot2::geom_rect(data = cells,
+          aes(xmin = !!sym("xmin"), xmax = !!sym("xmax"),
+              ymin = !!sym("ymin"), ymax = !!sym("ymax")),
+          inherit.aes = FALSE, show.legend = FALSE,
+          fill = bg_cols, colour = "#A9BBB4", linewidth = .35)
+        plot$layers <- c(list(bg_layer), plot$layers)
+      } else {
+        # Resolve per-region styling (lower / upper / diag inheriting from default)
+        def_st <- cs$default %||% list()
+        get_reg <- function(r, c_i) if (r == c_i) "diag" else if (r > c_i) "lower" else "upper"
+        regs <- mapply(get_reg, cells$subject, cells$query, USE.NAMES = FALSE)
+        resolve_attr <- function(attr_nm, fallback) {
+          is_num <- is.numeric(fallback)
+          vapply(regs, function(rg) {
+            entry <- cs[[rg]]
+            val <- if (!is.null(entry) && attr_nm %in% names(entry)) entry[[attr_nm]] else
+              if (attr_nm %in% names(def_st)) def_st[[attr_nm]] else fallback
+            if (is_num) as.numeric(val) else as.character(val)
+          }, if (is_num) numeric(1L) else character(1L))
+        }
+        cells$fill_col <- resolve_attr("fill", "#FFFFFF")
+        cells$border_col <- resolve_attr("colour", "#A9BBB4")
+        cells$border_lw <- resolve_attr("linewidth", 0.35)
+        cells$grid_mode <- resolve_attr("grid", "none")
+
+        under_layers <- list()
+        has_fill <- !is.na(cells$fill_col)
+        if (any(has_fill)) {
+          cells_f <- cells[has_fill, , drop = FALSE]
+          under_layers[[length(under_layers) + 1L]] <- ggplot2::geom_rect(
+            data = cells_f,
+            aes(xmin = !!sym("xmin"), xmax = !!sym("xmax"),
+                ymin = !!sym("ymin"), ymax = !!sym("ymax")),
+            inherit.aes = FALSE, show.legend = FALSE, fill = cells_f$fill_col, colour = NA
+          )
+        }
+        # Aligned per-region gridlines inheriting from theme(panel.grid.major)
+        if (any(cells$grid_mode != "none")) {
+          gm <- plot$ggchord$native_theme$panel.grid.major %||% plot$theme$panel.grid.major
+          grid_col <- if (inherits(gm, "element_line") && !is.null(gm$colour) && !is.na(gm$colour)) gm$colour else "#E5E7EB"
+          grid_lw <- if (inherits(gm, "element_line") && !is.null(gm$linewidth) && !is.na(gm$linewidth)) gm$linewidth else 0.28
+          gx_list <- list(); gy_list <- list()
+          for (ci in seq_len(nrow(cells))) {
+            gmode <- cells$grid_mode[ci]
+            if (gmode %in% c("x", "both")) {
+              tx <- axis_ticks_proj$x[[cells$query[ci]]]
+              if (length(tx)) {
+                gx_list[[length(gx_list) + 1L]] <- data.frame(
+                  x = tx, xend = tx,
+                  y = rep(cells$ymin[ci], length(tx)), yend = rep(cells$ymax[ci], length(tx))
+                )
+              }
+            }
+            if (gmode %in% c("y", "both")) {
+              ty <- axis_ticks_proj$y[[cells$subject[ci]]]
+              if (length(ty)) {
+                gy_list[[length(gy_list) + 1L]] <- data.frame(
+                  x = rep(cells$xmin[ci], length(ty)), xend = rep(cells$xmax[ci], length(ty)),
+                  y = ty, yend = ty
+                )
+              }
+            }
+          }
+          grid_segs <- ggchord_rbind_fill(c(gx_list, gy_list))
+          if (!is.null(grid_segs) && nrow(grid_segs)) {
+            under_layers[[length(under_layers) + 1L]] <- ggplot2::geom_segment(
+              data = grid_segs,
+              aes(x = !!sym("x"), xend = !!sym("xend"), y = !!sym("y"), yend = !!sym("yend")),
+              inherit.aes = FALSE, show.legend = FALSE, colour = grid_col, linewidth = grid_lw
+            )
+          }
+        }
+        plot$layers <- c(under_layers, plot$layers)
+        # Draw cell borders on top of gridlines & data (skipping cells with colour = NA!)
+        has_border <- !is.na(cells$border_col) & cells$border_lw > 0
+        if (any(has_border)) {
+          cells_b <- cells[has_border, , drop = FALSE]
+          plot$layers[[length(plot$layers) + 1L]] <- ggplot2::geom_rect(
+            data = cells_b,
+            aes(xmin = !!sym("xmin"), xmax = !!sym("xmax"),
+                ymin = !!sym("ymin"), ymax = !!sym("ymax")),
+            inherit.aes = FALSE, show.legend = FALSE, fill = NA,
+            colour = cells_b$border_col, linewidth = cells_b$border_lw
+          )
+        }
+      }
     }
   }
-  if (length(group_sides) && !any(unlist(layout$free_axes))) {
+
+  if (length(outer_label_layers)) {
+    plot$layers <- c(plot$layers, outer_label_layers)
+  }
+
+  need_unclipped <- (length(group_sides) > 0L || length(outer_label_layers) > 0L) && !any(unlist(layout$free_axes))
+  if (need_unclipped) {
     if (is.null(plot$coordinates$limits$x)) plot$coordinates$limits$x <- layout$xlim
     if (is.null(plot$coordinates$limits$y)) plot$coordinates$limits$y <- layout$ylim
     plot$coordinates$clip <- "off"
@@ -1380,6 +1664,17 @@ ggchord_prepare_matrix <- function(plot) {
     axis.line = ggchord_theme_element(plot, "ggchord.axis.line"),
     axis.text = ggchord_theme_element(plot, "ggchord.axis.text"),
     axis.ticks = ggchord_theme_element(plot, "ggchord.axis.ticks"))
+  if (identical(axis_display, "outer")) {
+    plot$theme <- plot$theme + theme(
+      axis.line = element_blank(),
+      plot.margin = margin(t = 8, r = 10, b = 22, l = 28, unit = "pt")
+    )
+  } else if (identical(axis_display, "none")) {
+    plot$theme <- plot$theme + theme(
+      axis.line = element_blank(), axis.ticks = element_blank(),
+      axis.text = element_blank(), axis.title = element_blank()
+    )
+  }
   if ("top" %in% group_sides)
     plot$theme <- plot$theme + theme(axis.text.x.top = element_text(margin = margin(t = 9, b = 2, unit = "mm")))
   if ("right" %in% group_sides)
@@ -1389,6 +1684,11 @@ ggchord_prepare_matrix <- function(plot) {
   if ("left" %in% group_sides)
     plot$theme <- plot$theme + theme(axis.title.y.left = element_text(margin = margin(l = 9, r = 2, unit = "mm")))
   if (!is.null(plot$ggchord$native_theme)) plot$theme <- plot$theme + plot$ggchord$native_theme
+  # When cell_style draws cell-level aligned gridlines, suppress panel-wide
+  # background gridlines so inactive regions (e.g. upper triangle) remain clean.
+  if (!is.null(cs)) {
+    plot$theme <- plot$theme + theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())
+  }
   ggchord_cache_layout(plot, layout)
   plot
 }

@@ -15,8 +15,12 @@ Structured selectors jointly train a visual scale across selected views.}
 
 \item{tracks}{Track IDs. Supply at most one of \code{layers} and \code{tracks}.}
 
-\item{by}{Train a shared domain, or use \code{"panel"} or \code{"ring"} for a track
-Y scale trained per facet panel or per circular ring within each panel.}
+\item{by}{Track Y scale training scope: \code{"shared"} (default), \code{"panel"},
+\code{"ring"} (circular coordinates), or a universal grouping specification via
+a one-sided formula (e.g. \code{~ seq_id}, \code{~ instance_id}, \code{~ .track_id},
+\code{~ cohort}) or \code{\link[ggplot2:vars]{ggplot2::vars()}}. Leading-dot tokens (\code{.seq_id},
+\code{.instance_id}, \code{.track_id}, \code{.ring_id}, \code{.panel}) always refer to engine
+structural identities, disambiguating them from user data columns.}
 }
 \value{
 A scale declaration for a ggchord plot or a Fusion root.

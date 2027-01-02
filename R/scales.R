@@ -418,58 +418,59 @@ ggchord_prepare_position_scales <- function(plot) {
   plot <- ggchord_prepare_track_layout(plot)
   pending <- plot$ggchord$position_scales
   explicit <- Filter(function(scope) isTRUE(scope$y), plot$ggchord$scoped_scales)
-  if (isTRUE(plot$coordinates$ggchord_matrix)) {
-    if (length(explicit) || any(vapply(pending, function(x) !is.null(x$track), logical(1))))
-      ggchord_stop("coord_matrix(): Track Y scales require a sequence-path coordinate")
-    if (length(pending)) {
+  is_matrix <- isTRUE(plot$coordinates$ggchord_matrix)
+  if (is_matrix) {
+    matrix_pending <- Filter(function(x) is.null(x$track), pending)
+    track_pending <- Filter(function(x) !is.null(x$track), pending)
+    if (length(matrix_pending)) {
       plot$scales <- plot$scales$clone()
-      for (spec in pending) plot$scales$add(spec$scale)
+      for (spec in matrix_pending) plot$scales$add(spec$scale)
     }
-  } else {
-    layers <- plot$layers
-    numerical <- vapply(layers, function(l) identical(l$ggchord_type, "track") &&
-      !identical(l$ggchord_params$track_kind, "tile") && !isTRUE(l$ggchord_params$interval), logical(1))
-    owners <- vapply(layers, function(l) l$ggchord_params$track_id %||% "", character(1))
-    assigned <- list()
-    for (spec in pending) {
-      if (is.null(spec$track)) {
-        if ("x" %in% spec$scale$aesthetics)
-          ggchord_stop("Use scale_seq_continuous() for the reference axis. Native X scales require coord_matrix().")
-        ggchord_stop("Add a numerical Track before scale_y_*() or select one with scale_for().")
-      }
-      if (!spec$track %in% owners[numerical])
-        ggchord_stop("Track '", spec$track, "' has no numerical layers for a Y scale")
-      if (!is.null(assigned[[spec$track]]))
-        ggchord_stop("Track '", spec$track, "' already has a continuous Y scale")
-      assigned[[spec$track]] <- list(scale = spec$scale, by = "shared", group = spec$track)
-    }
-    claimed <- names(assigned)
-    for (scope in explicit) {
-      if (scope$by == "ring" && !isTRUE(plot$coordinates$ggchord_circular))
-        ggchord_stop("scale_for(): by = 'ring' requires coord_circular()")
-      selected <- ggchord_scope_layers(plot, scope)
-      if (!is.null(scope$layers) && !all(numerical[selected]))
-        ggchord_stop("scale_for(): Y can target only complete numerical tracks")
-      ids <- unique(owners[selected[numerical[selected]]])
-      if (!length(ids) || (!is.null(scope$tracks) && !all(scope$tracks %in% ids)) ||
-          any(!which(numerical & owners %in% ids) %in% selected))
-        ggchord_stop("scale_for(): select every numerical layer of each target track")
-      overlap <- intersect(claimed, ids)
-      if (length(overlap)) ggchord_stop("scale_for(): track '", overlap[1L], "' already has a scoped Y scale")
-      claimed <- c(claimed, ids)
-      for (id in ids) assigned[[id]] <- list(scale = scope$scale, by = scope$by, group = ids)
-    }
-    plot$ggchord$track_y_scales <- lapply(assigned, function(spec) {
-      ggchord_check_track_y_scale(spec$scale)
-      sc <- spec$scale$clone()
-      axis <- ggchord_track_axis_guide(sc$guide)
-      sc$ggchord_track_axis <- axis$show
-      sc$ggchord_track_axis_guide <- axis$guide
-      sc$ggchord_facet_domain <- spec$by
-      sc$ggchord_track_group <- spec$group
-      sc
-    })
+    pending <- track_pending
   }
+  layers <- plot$layers
+  numerical <- vapply(layers, function(l) identical(l$ggchord_type, "track") &&
+    !identical(l$ggchord_params$track_kind, "tile") && !isTRUE(l$ggchord_params$interval), logical(1))
+  owners <- vapply(layers, function(l) l$ggchord_params$track_id %||% "", character(1))
+  assigned <- list()
+  for (spec in pending) {
+    if (is.null(spec$track)) {
+      if ("x" %in% spec$scale$aesthetics)
+        ggchord_stop("Use scale_seq_continuous() for the reference axis. Native X scales require coord_matrix().")
+      ggchord_stop("Add a numerical Track before scale_y_*() or select one with scale_for().")
+    }
+    if (!spec$track %in% owners[numerical])
+      ggchord_stop("Track '", spec$track, "' has no numerical layers for a Y scale")
+    if (!is.null(assigned[[spec$track]]))
+      ggchord_stop("Track '", spec$track, "' already has a continuous Y scale")
+    assigned[[spec$track]] <- list(scale = spec$scale, by = "shared", group = spec$track)
+  }
+  claimed <- names(assigned)
+  for (scope in explicit) {
+    if (identical(scope$by, "ring") && !isTRUE(plot$coordinates$ggchord_circular))
+      ggchord_stop("scale_for(): by = 'ring' requires coord_circular()")
+    selected <- ggchord_scope_layers(plot, scope)
+    if (!is.null(scope$layers) && !all(numerical[selected]))
+      ggchord_stop("scale_for(): Y can target only complete numerical tracks")
+    ids <- unique(owners[selected[numerical[selected]]])
+    if (!length(ids) || (!is.null(scope$tracks) && !all(scope$tracks %in% ids)) ||
+        any(!which(numerical & owners %in% ids) %in% selected))
+      ggchord_stop("scale_for(): select every numerical layer of each target track")
+    overlap <- intersect(claimed, ids)
+    if (length(overlap)) ggchord_stop("scale_for(): track '", overlap[1L], "' already has a scoped Y scale")
+    claimed <- c(claimed, ids)
+    for (id in ids) assigned[[id]] <- list(scale = scope$scale, by = scope$by, group = ids)
+  }
+  plot$ggchord$track_y_scales <- lapply(assigned, function(spec) {
+    ggchord_check_track_y_scale(spec$scale)
+    sc <- spec$scale$clone()
+    axis <- ggchord_track_axis_guide(sc$guide)
+    sc$ggchord_track_axis <- axis$show
+    sc$ggchord_track_axis_guide <- axis$guide
+    sc$ggchord_facet_domain <- spec$by
+    sc$ggchord_track_group <- spec$group
+    sc
+  })
   plot$ggchord$scale_plan <- list(y = plot$ggchord$track_y_scales,
     owners = lapply(plot$ggchord$track_entries, `[[`, "members"),
     visual = ggchord_scale_scopes(plot))

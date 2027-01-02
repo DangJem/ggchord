@@ -241,8 +241,21 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
   }
   if (stat == "ecdf" && !identical(dots[["pad"]], FALSE))
     ggchord_stop("geom_track(stat='ecdf'): supply pad=FALSE; infinite ECDF anchors are not source coordinates")
-  if (stat == "bin" && is.null(dots[["binwidth"]]) && is.null(dots[["breaks"]]))
-    ggchord_stop("geom_track(stat='bin'): supply binwidth or breaks explicitly")
+  if (stat == "bin") {
+    bins_val <- dots[["bins"]]
+    if (is.null(dots[["binwidth"]]) && is.null(dots[["breaks"]]) && is.null(bins_val))
+      ggchord_stop("geom_track(stat='bin'): supply bins, binwidth, or breaks explicitly")
+    if (!is.null(bins_val)) {
+      if (!is.numeric(bins_val) || !length(bins_val) || any(!is.finite(bins_val)) ||
+          any(bins_val < 1 | bins_val != trunc(bins_val)))
+        ggchord_stop("geom_track(stat='bin'): bins must be positive integer(s)")
+      if (length(bins_val) > 1L) {
+        bn <- names(bins_val)
+        if (is.null(bn) || anyNA(bn) || any(!nzchar(bn)) || anyDuplicated(bn))
+          ggchord_stop("geom_track(stat='bin'): multi-value bins must be uniquely named by seq_id")
+      }
+    }
+  }
   if (!is.null(dots[["orientation"]]) && !identical(dots[["orientation"]],"x"))
     ggchord_stop("geom_track(): source position uses x; orientation='y' is unsupported")
   if (!is.null(dots[["size.unit"]]) && !identical(dots[["size.unit"]],"mm"))
@@ -250,6 +263,7 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
   if (!is.null(dots[["outline.type"]]) && !identical(dots[["outline.type"]],"full"))
     ggchord_stop("geom_track(): only full polygon outlines are supported")
   slots <- if (interval || identical(stat, "coverage")) ggchord_slots$geom_track_interval else
+    if (identical(stat, "bin")) c("seq_id", "pos") else
     switch(geom,
       bar = c("seq_id", "pos"),
       ribbon = ggchord_slots$geom_track_ribbon,

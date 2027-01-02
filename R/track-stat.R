@@ -79,8 +79,9 @@ ggchord_coverage_measure <- function(height) {
 ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, grid_rows = NULL) {
   p <- layer$ggchord_params
   facet_keys <- ggchord_facet_vars(plot)
-  if (!isTRUE(plot$coordinates$ggchord_coord) && !inherits(plot$coordinates, "CoordGrid"))
-    ggchord_stop("geom_track(): use a sequence-path coordinate such as coord_collinear(axis = 'y')")
+  if (!isTRUE(plot$coordinates$ggchord_coord) && !isTRUE(plot$coordinates$ggchord_grid) &&
+      !isTRUE(plot$coordinates$ggchord_matrix))
+    ggchord_stop("geom_track(): use a ggchord sequence-path, grid, or matrix coordinate")
   if (coverage && is.null(raw)) ggchord_stop("Coverage needs interval data or a plot feature table")
   ggchord_require_columns(raw, character(), "geom_track()")
   value_scale <- ggchord_track_y_scale(plot, p$track_id)
@@ -119,14 +120,14 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   layer$ggchord_params$value_unit <- if (length(units)) units
   capture <- p$stage_capture
   caller <- if (coverage) "Coverage intervals" else "Track input"
-  if (!inherits(plot$coordinates, "CoordGrid"))
+  if (!isTRUE(plot$coordinates$ggchord_grid))
     ggchord_check_interval_domain(raw, ggchord_domain_types(sequences), caller)
   mapping <- p$native_mapping
   fixed <- p$fixed_aesthetics
   fixed <- fixed %||% character()
   if (isTRUE(p$native_inherit)) {
     inherited <- plot$mapping
-    keep_roles <- if (inherits(plot$coordinates, "CoordGrid")) character() else
+    keep_roles <- if (isTRUE(plot$coordinates$ggchord_grid)) character() else
       c("seq_id", if (coverage) c("start", "end") else "pos")
     ignored <- setdiff(ggchord_source_roles, keep_roles)
     inherited[intersect(names(inherited), ignored)] <- NULL
@@ -147,7 +148,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   is_rect <- identical(p$native_geom, "rect")
   is_segment <- identical(p$native_geom, "segment")
   is_range_geom <- p$native_geom %in% c("ribbon", "linerange", "errorbar")
-  if (!inherits(plot$coordinates, "CoordGrid")) {
+  if (!isTRUE(plot$coordinates$ggchord_grid)) {
     req_pos <- if (coverage) ggchord_slots$stat_coverage else
       if (is_rect) c("seq_id", "start", "end") else
       if (is_segment) c("seq_id", if ("pos" %in% names(mapping)) "pos" else "start") else
@@ -474,12 +475,28 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     native_mapping <- start_aes$mapping
     identifiers <- intersect(ggchord_anchor_identifier_roles, names(native_mapping))
     native_mapping[identifiers] <- NULL
+    # Handle named per-domain bins vector for stat = "bin" cleanly
+    domain_bins_col <- FALSE
+    if (identical(p$native_stat, "bin") && !is.null(params$bins) && !is.null(names(params$bins))) {
+      unknown_bins <- setdiff(names(params$bins), sequences$seq_id)
+      if (length(unknown_bins))
+        ggchord_stop("geom_track(stat='bin'): unknown seq_id in named bins: ", paste(unknown_bins, collapse = ", "))
+      dom_seq_ids <- domains$seq_id[match(start_aes$data$.track_domain, domains$.track_domain)]
+      missing_bins <- setdiff(unique(dom_seq_ids), names(params$bins))
+      if (length(missing_bins))
+        ggchord_stop("geom_track(stat='bin'): named bins must cover every displayed seq_id (missing: ",
+          paste(missing_bins, collapse = ", "), ")")
+      start_aes$data$.ggchord_bin_n <- as.integer(unname(params$bins[dom_seq_ids]))
+      params$bins <- as.integer(unname(params$bins[1L]))
+      domain_bins_col <- TRUE
+    }
     native <- do.call(getExportedValue("ggplot2", paste0("geom_", p$native_geom)),
       c(list(mapping = native_mapping, data = start_aes$data, stat = stat,
         position = p$native_position, inherit.aes = FALSE), params))
     # Identifiers are source roles of ggchord, rather than visual channels
     # of the temporary native geom. Retain their values through the Stat.
     for (key in identifiers) native$mapping[[key]] <- start_aes$mapping[[key]]
+    if (domain_bins_col) native$mapping$.ggchord_bin_n <- quo(.ggchord_bin_n)
     native_key <- native$geom$draw_key
     if (p$native_stat != "identity") {
       # Preserve Stat coordinates before a data Position moves the display
@@ -492,9 +509,10 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     lineage_key <- if (is.null(p$custom_stat)) ".ggchord_source_index" else "source_row"
     native$mapping[[lineage_key]] <- quo(.track_input_index)
     source_stat <- native$stat
+    extra_req <- c(lineage_key, if (domain_bins_col) ".ggchord_bin_n")
     native$stat <- ggproto(NULL, source_stat,
-      required_aes = unique(c(source_stat$required_aes, lineage_key)),
-      dropped_aes = unique(c(source_stat$dropped_aes, lineage_key)))
+      required_aes = unique(c(source_stat$required_aes, extra_req)),
+      dropped_aes = unique(c(source_stat$dropped_aes, extra_req)))
     if (p$native_stat == "bin") native$stat <- ggchord_track_bin_stat(native$stat)
     if (p$native_stat %in% c("smooth", "density", "ecdf"))
       native$stat <- ggchord_track_group_stat(native$stat)
@@ -815,12 +833,23 @@ ggchord_track_bin_stat <- function(stat) {
   compute_bins <- ggchord_ggplot2_private("compute_bins")
   bin_cut <- ggchord_ggplot2_private("bin_cut")
   ggproto(NULL, stat,
-    dropped_aes = unique(c(stat$dropped_aes, ".ggchord_source_index")),
+    dropped_aes = unique(c(stat$dropped_aes, ".ggchord_source_index", ".ggchord_bin_n")),
     compute_group = function(data, scales, binwidth = NULL, bins = NULL,
         center = NULL, boundary = NULL, closed = c("right", "left"),
         pad = FALSE, breaks = NULL, flipped_aes = FALSE, drop = "none") {
+      local_bins <- if (!is.null(data$.ggchord_bin_n) && length(data$.ggchord_bin_n)) {
+        as.integer(data$.ggchord_bin_n[1L])
+      } else bins
+      local_boundary <- boundary
+      # When binning purely by count (`bins`) without explicit boundary/center,
+      # anchor to min(x) so bars stay strictly inside the reference domain [min, max]
+      # with exact `bins` equal intervals instead of half-bin overhang outside domain bounds.
+      if (is.null(breaks) && is.null(binwidth) && is.null(local_boundary) &&
+          is.null(center) && !is.null(local_bins) && length(unique(data$x[is.finite(data$x)])) > 1L) {
+        local_boundary <- min(data$x, na.rm = TRUE)
+      }
       resolved <- compute_bins(data$x, scales$x, breaks = breaks,
-        binwidth = binwidth, bins = bins, center = center, boundary = boundary,
+        binwidth = binwidth, bins = local_bins, center = center, boundary = local_boundary,
         closed = closed)
       membership <- as.integer(bin_cut(data$x, resolved))
       # Resolve user callbacks only once. Track's native x scale is identity.

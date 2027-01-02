@@ -14,7 +14,10 @@ add_track(
   axis_position = NULL,
   axis_sequences = NULL,
   rows = NULL,
-  rings = NULL
+  rings = NULL,
+  region = NULL,
+  axis = NULL,
+  axis_show = NULL
 )
 }
 \arguments{
@@ -22,9 +25,10 @@ add_track(
 
 \item{id}{Unique track identifier, or \code{\link[=auto_id]{auto_id()}} to assign one.}
 
-\item{side}{\code{"positive"} or \code{"negative"} along a reference path. On a grid,
-place a column track above or below the cells (\code{"top"} or \code{"bottom"})
-and a row track on the \code{"left"} or \code{"right"}. Defaults are top and right.}
+\item{side}{\code{"positive"} or \code{"negative"} along a reference path. On a grid or
+matrix, place tracks along \code{"top"}, \code{"bottom"}, \code{"left"}, or \code{"right"} (on
+\code{coord_matrix()}, \code{"positive"}/\code{"negative"} require explicit \code{axis = "x"} or
+\code{"y"} to avoid ambiguity).}
 
 \item{order}{Positive integer order from the reference.}
 
@@ -48,6 +52,17 @@ receives its own band. Select which of their axes to draw separately
 with \code{axis_sequences}. Leave \code{NULL} for a global track.}
 
 \item{rings}{Optional ring IDs for a circular layout.}
+
+\item{region}{Optional matrix layout region host for cell reuse. Currently
+supports \code{"diag"} on \code{\link[=coord_matrix]{coord_matrix()}} to reuse logical index diagonal cells
+(mutually exclusive with \code{side}, \code{axis}, \code{rows}, and \code{rings}).}
+
+\item{axis}{Optional explicit axis role (\code{"x"} or \code{"y"}) on \code{\link[=coord_matrix]{coord_matrix()}}
+to disambiguate \code{side = "positive"} / \code{"negative"} or verify marginal side.}
+
+\item{axis_show}{Optional logical (\code{TRUE}/\code{FALSE}) toggling the track's own
+local numerical axis independently of reference axes. Defaults to \code{FALSE}
+on \code{region = "diag"} reuse tracks and \code{TRUE} on marginal/skeleton/grid tracks.}
 }
 \value{
 A track declaration to add to a ggchord plot.

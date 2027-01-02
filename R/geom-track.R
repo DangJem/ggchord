@@ -44,9 +44,18 @@ ggchord_measure_name <- function(measure) {
 #'
 #' @param id Track identifier. Omit to configure the latest track. A named
 #'   declaration can precede or follow the corresponding track layers.
-#' @param side `"positive"` or `"negative"` along a reference path. On a grid,
-#'   place a column track above or below the cells (`"top"` or `"bottom"`)
-#'   and a row track on the `"left"` or `"right"`. Defaults are top and right.
+#' @param side `"positive"` or `"negative"` along a reference path. On a grid or
+#'   matrix, place tracks along `"top"`, `"bottom"`, `"left"`, or `"right"` (on
+#'   `coord_matrix()`, `"positive"`/`"negative"` require explicit `axis = "x"` or
+#'   `"y"` to avoid ambiguity).
+#' @param region Optional matrix layout region host for cell reuse. Currently
+#'   supports `"diag"` on [coord_matrix()] to reuse logical index diagonal cells
+#'   (mutually exclusive with `side`, `axis`, `rows`, and `rings`).
+#' @param axis Optional explicit axis role (`"x"` or `"y"`) on [coord_matrix()]
+#'   to disambiguate `side = "positive"` / `"negative"` or verify marginal side.
+#' @param axis_show Optional logical (`TRUE`/`FALSE`) toggling the track's own
+#'   local numerical axis independently of reference axes. Defaults to `FALSE`
+#'   on `region = "diag"` reuse tracks and `TRUE` on marginal/skeleton/grid tracks.
 #' @param axis_position Attach the local value axis to the displayed `"start"`
 #'   (the default), `"end"` or `"both"` ends. Coincident ends share one axis.
 #'   For column tracks these ends are left and right, for row tracks top and
@@ -86,19 +95,32 @@ ggchord_measure_name <- function(measure) {
 #'   layout_track(rows = "A", side = "top", thickness = 8) +
 #'   coord_grid()
 layout_track <- function(id = NULL, side = NULL, order = NULL, thickness = NULL, gap = NULL,
-    axis_position = NULL, axis_sequences = NULL, rows = NULL, rings = NULL) {
+    axis_position = NULL, axis_sequences = NULL, rows = NULL, rings = NULL,
+    region = NULL, axis = NULL, axis_show = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(id)) ggchord_track_id(id)
   structure(list(id = id, patch = ggchord_track_layout_patch(side, order, thickness, gap,
-    axis_position, axis_sequences, rows, rings)),
+    axis_position, axis_sequences, rows, rings, region, axis, axis_show)),
     class = "ggchord_track_layout")
 }
 
 ggchord_track_layout_patch <- function(side, order, thickness, gap,
-    axis_position, axis_sequences, rows, rings) {
+    axis_position, axis_sequences, rows, rings,
+    region = NULL, axis = NULL, axis_show = NULL) {
   if (!is.null(side)) side <- ggchord_match_choice(side,
     c("positive", "negative", "top", "bottom", "left", "right", "inside", "outside"), "layout_track() side")
+  if (!is.null(region)) {
+    if (!is.character(region) || length(region) != 1L || is.na(region) || !identical(region, "diag"))
+      ggchord_stop("layout_track(): region supports 'diag' for Matrix diagonal cell reuse; use side = 'top'/'bottom'/'left'/'right' for marginal tracks")
+  }
+  if (!is.null(axis)) axis <- ggchord_match_choice(axis, c("x", "y"), "layout_track() axis")
+  if (!is.null(axis_show)) {
+    if (!is.logical(axis_show) || length(axis_show) != 1L || is.na(axis_show))
+      ggchord_stop("layout_track(): axis_show must be TRUE or FALSE")
+  }
+  if (!is.null(region) && (!is.null(side) || !is.null(axis) || !is.null(rows) || !is.null(rings)))
+    ggchord_stop("layout_track(): region = 'diag' cannot be combined with side, axis, rows, or rings")
   if (!is.null(axis_position)) axis_position <- ggchord_match_choice(axis_position,
     c("start", "end", "both"), "layout_track() axis_position")
   ggchord_check_axis_selection(axis_sequences)
@@ -113,7 +135,8 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap,
     ggchord_stop("layout_track(): thickness must be positive")
   if (!is.null(gap)) gap <- ggchord_physical_mm(gap, "layout_track(gap)", nonnegative = TRUE)
   Filter(Negate(is.null), list(side = side, track_order = order, width = width, gap = gap,
-    axis_position = axis_position, axis_sequences = axis_sequences, rows = rows, rings = rings))
+    axis_position = axis_position, axis_sequences = axis_sequences, rows = rows, rings = rings,
+    region = region, axis = axis, axis_show = axis_show))
 }
 
 #' Add several track layers to one band
@@ -137,7 +160,8 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap,
 #'   scale_y_continuous(limits = c(0, 1)) +
 #'   coord_collinear()
 add_track <- function(..., id = auto_id(), side = NULL, order = NULL, thickness = NULL,
-    gap = NULL, axis_position = NULL, axis_sequences = NULL, rows = NULL, rings = NULL) {
+    gap = NULL, axis_position = NULL, axis_sequences = NULL, rows = NULL, rings = NULL,
+    region = NULL, axis = NULL, axis_show = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   items <- list(...)
@@ -154,7 +178,7 @@ add_track <- function(..., id = auto_id(), side = NULL, order = NULL, thickness 
   if (!inherits(id, "ggchord_auto_id")) ggchord_track_id(id)
   structure(list(layers = layers, scales = scales, id = id,
     patch = ggchord_track_layout_patch(side, order, thickness, gap,
-      axis_position, axis_sequences, rows, rings)), class = "ggchord_add_track")
+      axis_position, axis_sequences, rows, rings, region, axis, axis_show)), class = "ggchord_add_track")
 }
 
 ggchord_next_track_id <- function(plot) {
@@ -407,7 +431,12 @@ ggchord_track_quantities <- function(plot) {
       label = if (length(measures)) measures else if (length(labels) == 1L) labels else id)
   }), unique(ids))
   for (id in names(plot$ggchord$track_y_scales)) {
-    group <- plot$ggchord$track_y_scales[[id]]$ggchord_track_group
+    sc <- plot$ggchord$track_y_scales[[id]]
+    group <- sc$ggchord_track_group
+    if (length(group) <= 1L) next
+    # Only enforce cross-track unit/measure compatibility when tracks actually share a training scope.
+    by_spec <- sc$ggchord_facet_domain
+    if (ggchord_scale_by_splits_tracks(by_spec)) next
     quantities <- plot$ggchord$track_quantities[group]
     for (field in c("unit", "measure")) {
       known <- unique(unlist(lapply(quantities, `[[`, field), use.names = FALSE))

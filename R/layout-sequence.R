@@ -157,6 +157,16 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #'   (`nrow(y) x ncol(x)`), a `data.frame(x, y)`, or a predicate
 #'   `function(x_id, y_id, col, row)` (e.g. `function(x, y, ...) x == y` for
 #'   reference entity-identity matching).
+#' @param cell_style Optional named list styling matrix cells by logical region
+#'   (`"default"`, `"lower"`, `"upper"`, `"diag"`). Each region entry is a list
+#'   with optional `fill`, `colour` (or `color`), `linewidth`, and `grid`
+#'   (`"none"`, `"x"`, `"y"`, or `"both"`, inheriting gridline aesthetics from
+#'   `theme(panel.grid.major)`). Default `NULL` preserves the standard alternating
+#'   Matrix cell shading and borders.
+#' @param axis_display Reference axis presentation mode: `"default"` (standard
+#'   dual primary/secondary numeric + sequence headers), `"outer"` (clean bottom
+#'   X and left Y outer reference ticks and reference names, automatically omitting
+#'   the reference Y axis on rows occupied solely by a diagonal Track), or `"none"`.
 #' @return A Matrix layout declaration.
 #' @export
 #' @examples
@@ -194,7 +204,9 @@ layout_matrix <- function(
     y_direction = c("bottom_to_top", "top_to_bottom"),
     region = c("all", "lower", "upper"),
     diag = c("include", "exclude", "only"),
-    cells = NULL) {
+    cells = NULL,
+    cell_style = NULL,
+    axis_display = c("default", "outer", "none")) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   region_explicit <- !missing(region)
@@ -208,6 +220,24 @@ layout_matrix <- function(
   y_direction <- ggchord_match_arg(y_direction)
   region <- ggchord_match_arg(region)
   diag <- ggchord_match_arg(diag)
+  axis_display <- ggchord_match_arg(axis_display)
+  if (!is.null(cell_style)) {
+    if (!is.list(cell_style) || is.null(names(cell_style)) ||
+        any(!names(cell_style) %in% c("default", "lower", "upper", "diag"))) {
+      ggchord_stop("layout_matrix(): cell_style must be a named list with keys in 'default', 'lower', 'upper', 'diag'")
+    }
+    for (nm in names(cell_style)) {
+      entry <- cell_style[[nm]]
+      if (!is.list(entry)) ggchord_stop("layout_matrix(): cell_style$", nm, " must be a list")
+      bad_k <- setdiff(names(entry), c("fill", "colour", "color", "linewidth", "grid"))
+      if (length(bad_k))
+        ggchord_stop("layout_matrix(): unknown cell_style$", nm, " field: ", bad_k[1L])
+      if (!is.null(entry$grid))
+        entry$grid <- ggchord_match_choice(entry$grid, c("none", "x", "y", "both"), paste0("cell_style$", nm, "$grid"))
+      if (!is.null(entry$color) && is.null(entry$colour)) entry$colour <- entry$color
+      cell_style[[nm]] <- entry
+    }
+  }
   for (g in list(x_gap, y_gap)) {
     if (!grid::is.unit(g) && (!is.numeric(g) || any(!is.finite(g) | g < 0))) {
       ggchord_stop("layout_matrix(): gaps must be nonnegative finite numbers or grid::unit()")
@@ -232,6 +262,7 @@ layout_matrix <- function(
     x_expand_explicit = x_expand_explicit, y_expand_explicit = y_expand_explicit,
     y_direction = y_direction,
     region = region, diag = diag, cells = cells,
+    cell_style = cell_style, axis_display = axis_display,
     region_explicit = region_explicit, diag_explicit = diag_explicit
   ), class = c("ggchord_matrix_layout", "ggchord_sequence_layout"))
 }

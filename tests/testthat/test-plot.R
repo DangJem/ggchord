@@ -553,3 +553,132 @@ test_that("Link four-piece Matrix contracts: Ribbon rects, Point aesthetics, Lin
   ix <- map_ggchord_position(p_m, fx[, "x", drop = FALSE], from = "display", to = "source", axis = "x", width = 7, height = 7, device = "pdf")
   expect_equal(ix$source_position, qx$source_position, tolerance = 1e-7)
 })
+
+test_that("Pack 2B: Matrix Track hosts, stat='bin' bins, grouped scale_for(by), region style & outer axes", {
+  # 1. Precision header formatting on close numeric point domains
+  s_prec <- as_ggchord_seq(data.frame(
+    seq_id = c("N1", "N2"), start = c(1000.001, 2000.001), end = c(1000.002, 2000.002)
+  ), domain_type = "point")
+  b_prec <- ggplot2::ggplot_build(
+    ggchord(s_prec) +
+      geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
+        data = data.frame(seq_id = "N1", pos = 1000.0015, seq_id2 = "N2", pos2 = 2000.0015)) +
+      coord_matrix()
+  )
+  expect_match(b_prec$layout$panel_scales_x[[1L]]$secondary.axis$labels[1L], "1000\\.001-1000\\.002")
+
+  # 2. Matrix 4-side Tracks + compatible multi-layer overlay + annotation Track
+  s2 <- as_ggchord_seq(data.frame(seq_id = c("A", "B"), length = c(1000, 800)), domain_type = "cell")
+  sig <- data.frame(seq_id = rep(c("A", "B"), each = 6),
+    pos = c(100, 250, 400, 600, 750, 900, 100, 220, 350, 500, 620, 740),
+    val = c(1, 3, 2, 5, 4, 2, 10, 20, 15, 30, 25, 12))
+  ann <- data.frame(seq_id = c("A", "B"), start = c(200, 150), end = c(500, 450), cls = c("Exon", "Repeat"))
+  p_4s <- ggchord(s2) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
+      data = data.frame(seq_id = "A", pos = 500, seq_id2 = "B", pos2 = 400)) +
+    geom_track_col(aes(seq_id = seq_id, pos = pos, y = val), data = sig, track = "top_ov", width = 40) +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = sig, track = "top_ov") +
+    layout_track(id = "top_ov", side = "top", thickness = 10, gap = 2) +
+    geom_track_interval(aes(seq_id = seq_id, start = start, end = end, fill = cls), data = ann, track = "bot_iv") +
+    layout_track(id = "bot_iv", side = "bottom", thickness = 5, gap = 2) +
+    geom_track_area(aes(seq_id = seq_id, pos = pos, y = val), data = sig, track = "r_ar") +
+    layout_track(id = "r_ar", side = "right", thickness = 8, gap = 2) +
+    geom_track_point(aes(seq_id = seq_id, pos = pos, y = val), data = sig, track = "l_pt") +
+    layout_track(id = "l_pt", side = "negative", axis = "y", thickness = 8, gap = 2) +
+    coord_matrix(ratio = 1)
+  b_4s <- ggplot2::ggplot_build(p_4s)
+  lay_4s <- b_4s$plot$ggchord$ref$layout
+  expect_lt(lay_4s$xlim[1L], lay_4s$matrix_xlim[1L])
+  expect_gt(lay_4s$xlim[2L], lay_4s$matrix_xlim[2L])
+  expect_lt(lay_4s$ylim[1L], lay_4s$matrix_ylim[1L])
+  expect_gt(lay_4s$ylim[2L], lay_4s$matrix_ylim[2L])
+
+  # 3. Diagonal reuse Track + cross-magnitude stat='bin' (scalar & named bins) + scale_for(by = ~ seq_id) + outer axes
+  s3 <- as_ggchord_seq(data.frame(seq_id = c("x1", "x2", "x3"),
+    start = c(400, 0.025, -50), end = c(2700, 0.200, 50)), domain_type = "point")
+  set.seed(7)
+  uni3 <- data.frame(
+    seq_id = rep(c("x1", "x2", "x3"), each = 40),
+    pos = c(runif(40, 420, 2680), runif(40, 0.03, 0.195), runif(40, -45, 45))
+  )
+  pts3 <- data.frame(
+    seq_id = c(rep("x1", 10), rep("x1", 10), rep("x2", 10)),
+    pos    = c(runif(10, 500, 2500), runif(10, 500, 2500), runif(10, 0.04, 0.18)),
+    seq_id2 = c(rep("x2", 10), rep("x3", 10), rep("x3", 10)),
+    pos2   = c(runif(10, 0.04, 0.18), runif(10, -40, 40), runif(10, -40, 40))
+  )
+  p_diag <- ggchord(s3) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts3) +
+    geom_track_bar(aes(seq_id = seq_id, pos = pos), data = uni3, stat = "bin",
+      bins = c(x1 = 6, x2 = 8, x3 = 5), track = "dh") +
+    layout_track(id = "dh", region = "diag") +
+    scale_for(ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.08))),
+      tracks = "dh", by = ~ seq_id) +
+    layout_matrix(x_order = c("x1", "x2", "x3"), y_order = c("x1", "x2", "x3"),
+      x_length_mode = "equal", y_length_mode = "equal", x_expand = 0.05, y_expand = 0.05,
+      y_direction = "top_to_bottom", region = "lower", diag = "exclude", axis_display = "outer",
+      cell_style = list(
+        lower = list(fill = "#FFFFFF", colour = "#B0B8C1", grid = "both"),
+        diag = list(fill = "#FFFFFF", colour = NA, grid = "x")
+      )) +
+    coord_matrix(ratio = 1)
+  b_diag <- ggplot2::ggplot_build(p_diag)
+  lay_diag <- b_diag$plot$ggchord$ref$layout
+  # Row 1 ('x1') has only a diagonal reuse Track -> skips reference Y ticks!
+  expect_true(all(b_diag$layout$panel_scales_y[[1L]]$breaks < lay_diag$y_frames[[1L]]$min[1L]))
+  # Named bins respected & independent of Scale grouping / x_expand / region hiding
+  stat_d1 <- lay_diag$prepared_track_layers[[1L]]$ggchord_input_data
+  expect_equal(as.integer(table(stat_d1$seq_id)[c("x1", "x2", "x3")]), c(6L, 8L, 5L))
+  b_diag_sh <- ggplot2::ggplot_build(
+    ggchord(s3) +
+      geom_track_bar(aes(seq_id = seq_id, pos = pos), data = uni3, stat = "bin",
+        bins = c(x1 = 6, x2 = 8, x3 = 5), track = "dh") +
+      layout_track(id = "dh", region = "diag") +
+      scale_for(ggplot2::scale_y_continuous(), tracks = "dh", by = "shared") +
+      layout_matrix(x_order = c("x1", "x2", "x3"), y_order = c("x1", "x2", "x3"),
+        x_expand = 0, y_expand = 0, region = "all") +
+      coord_matrix(ratio = 1)
+  )
+  stat_d2 <- b_diag_sh$plot$ggchord$ref$layout$prepared_track_layers[[1L]]$ggchord_input_data
+  expect_identical(stat_d1$count, stat_d2$count)
+  expect_identical(stat_d1$xmin, stat_d2$xmin)
+
+  # 4. Duplicate display instances train independent scales under by = ~ instance_id
+  w_dup <- data.frame(instance_id = c("A1", "A2"), seq_id = c("A", "A"), start = c(1, 501), end = c(400, 900))
+  sig_dup <- data.frame(seq_id = "A", pos = c(100, 250, 600, 800), val = c(1, 2, 100, 200))
+  b_dup <- ggplot2::ggplot_build(
+    ggchord(s2) +
+      geom_track_col(aes(seq_id = seq_id, pos = pos, y = val), data = sig_dup, track = "dt", width = 40) +
+      layout_track(id = "dt", side = "top", thickness = 10) +
+      scale_for(ggplot2::scale_y_continuous(), tracks = "dt", by = ~ instance_id) +
+      layout_matrix(x_windows = w_dup, y_windows = w_dup) + coord_matrix()
+  )
+  gd <- b_dup$plot$ggchord$ref$layout$track_result$layer_geoms[[1L]]
+  expect_equal(max(gd$y[gd$seq_id == "A1"]), max(gd$y[gd$seq_id == "A2"]), tolerance = 1e-6)
+
+  # 5. Host & Scale error contracts (ambiguous side, invalid region, measure conflict)
+  expect_error(layout_track(region = "margin_top"), "region supports 'diag'")
+  expect_error(layout_track(region = "diag", side = "top"), "cannot be combined")
+  expect_error(ggplot2::ggplot_build(
+    ggchord(s2) + geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = sig) +
+      layout_track(side = "positive") + coord_matrix()
+  ), "ambiguous")
+  expect_error(ggplot2::ggplot_build(
+    ggchord(s2) + geom_seq() +
+      geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = sig, track = "m1", measure = "GC") +
+      layout_track(id = "m1") +
+      geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = sig, track = "m2", measure = "Depth") +
+      layout_track(id = "m2") +
+      scale_for(ggplot2::scale_y_continuous(), tracks = c("m1", "m2"), by = "shared") +
+      coord_collinear()
+  ), "incompatible measure")
+  expect_no_error(ggplot2::ggplot_build(
+    ggchord(s2) + geom_seq() +
+      geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = sig, track = "m1", measure = "GC") +
+      layout_track(id = "m1") +
+      geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = sig, track = "m2", measure = "Depth") +
+      layout_track(id = "m2") +
+      scale_for(ggplot2::scale_y_continuous(), tracks = c("m1", "m2"), by = ~ .track_id) +
+      coord_collinear()
+  ))
+})

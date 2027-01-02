@@ -391,8 +391,12 @@ ggchord_infer_visual_scales <- function(plot, layout, scales) {
 #'   character column `layer_id` in a Fusion. An empty path selects root Links.
 #'   Structured selectors jointly train a visual scale across selected views.
 #' @param tracks Track IDs. Supply at most one of `layers` and `tracks`.
-#' @param by Train a shared domain, or use `"panel"` or `"ring"` for a track
-#'   Y scale trained per facet panel or per circular ring within each panel.
+#' @param by Track Y scale training scope: `"shared"` (default), `"panel"`,
+#'   `"ring"` (circular coordinates), or a universal grouping specification via
+#'   a one-sided formula (e.g. `~ seq_id`, `~ instance_id`, `~ .track_id`,
+#'   `~ cohort`) or [ggplot2::vars()]. Leading-dot tokens (`.seq_id`,
+#'   `.instance_id`, `.track_id`, `.ring_id`, `.panel`) always refer to engine
+#'   structural identities, disambiguating them from user data columns.
 #' @return A scale declaration for a ggchord plot or a Fusion root.
 #' @export
 #' @examples
@@ -453,16 +457,44 @@ scale_for <- function(scale, layers = NULL, tracks = NULL, by = "shared") {
     ggchord_output_selection(layers, "scale_for()")
   } else if (!is.null(layers)) ggchord_id_vector(layers, "layers")
   if (!is.null(tracks)) ggchord_id_vector(tracks, "tracks")
-  by <- ggchord_match_choice(by, c("shared", "panel", "ring"), "by")
+  by <- ggchord_parse_scale_by(by)
   y <- "y" %in% scale$aesthetics
   visual <- c("fill", "colour", "alpha", "linewidth", "linetype", "shape",
     "size", "stroke", "fill_from", "fill_to")
   if (y) ggchord_check_track_y_scale(scale)
   if (!y && any(!scale$aesthetics %in% visual))
     ggchord_stop("scale_for(): use an ordinary visual scale or a continuous track Y scale")
-  if (!y && by != "shared") ggchord_stop("scale_for(): by = panel or ring requires a track Y scale")
+  if (!y && !identical(by, "shared"))
+    ggchord_stop("scale_for(): grouped `by` requires a track Y scale")
   structure(list(layers = layers, tracks = tracks, scale = scale, by = by, y = y),
     class = "ggchord_scoped_scale")
+}
+
+ggchord_parse_scale_by <- function(by) {
+  if (is.character(by)) {
+    return(ggchord_match_choice(by, c("shared", "panel", "ring"), "by"))
+  }
+  if (inherits(by, "formula")) {
+    if (length(by) != 2L)
+      ggchord_stop("scale_for(): formula `by` must be one-sided, e.g. ~ seq_id or ~ seq_id + cohort")
+    vars <- all.vars(by[[2L]])
+    if (!length(vars))
+      ggchord_stop("scale_for(): formula `by` must name at least one grouping variable")
+    return(structure(list(kind = "formula", formula = by, vars = vars),
+      class = "ggchord_scale_by"))
+  }
+  if (inherits(by, "quosures")) {
+    if (!length(by))
+      ggchord_stop("scale_for(): vars() `by` must name at least one grouping variable")
+    return(structure(list(kind = "quosures", quosures = by,
+      vars = unique(unlist(lapply(by, function(q) all.vars(get_expr(q))), use.names = FALSE))),
+      class = "ggchord_scale_by"))
+  }
+  ggchord_stop("scale_for(): `by` must be 'shared', 'panel', 'ring', a one-sided formula (~ seq_id), or ggplot2::vars(...)")
+}
+
+ggchord_scale_by_splits_tracks <- function(by) {
+  inherits(by, "ggchord_scale_by") && any(by$vars %in% c("track_id", ".track_id"))
 }
 
 ggchord_scope_layers <- function(plot, scope) {

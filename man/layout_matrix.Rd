@@ -26,7 +26,9 @@ layout_matrix(
   y_direction = c("bottom_to_top", "top_to_bottom"),
   region = c("all", "lower", "upper"),
   diag = c("include", "exclude", "only"),
-  cells = NULL
+  cells = NULL,
+  cell_style = NULL,
+  axis_display = c("default", "outer", "none")
 )
 }
 \arguments{
@@ -81,6 +83,18 @@ be supplied alongside explicit \code{region}/\code{diag}): a logical matrix
 (\verb{nrow(y) x ncol(x)}), a \code{data.frame(x, y)}, or a predicate
 \verb{function(x_id, y_id, col, row)} (e.g. \code{function(x, y, ...) x == y} for
 reference entity-identity matching).}
+
+\item{cell_style}{Optional named list styling matrix cells by logical region
+(\code{"default"}, \code{"lower"}, \code{"upper"}, \code{"diag"}). Each region entry is a list
+with optional \code{fill}, \code{colour} (or \code{color}), \code{linewidth}, and \code{grid}
+(\code{"none"}, \code{"x"}, \code{"y"}, or \code{"both"}, inheriting gridline aesthetics from
+\code{theme(panel.grid.major)}). Default \code{NULL} preserves the standard alternating
+Matrix cell shading and borders.}
+
+\item{axis_display}{Reference axis presentation mode: \code{"default"} (standard
+dual primary/secondary numeric + sequence headers), \code{"outer"} (clean bottom
+X and left Y outer reference ticks and reference names, automatically omitting
+the reference Y axis on rows occupied solely by a diagonal Track), or \code{"none"}.}
 }
 \value{
 A Matrix layout declaration.
