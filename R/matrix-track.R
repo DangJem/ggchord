@@ -454,12 +454,10 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
                 sc_k <- base_trained$scale
               } else sc_k <- NULL
               if (is.null(sc_k)) next
-              ax_sc <- sc_k$clone()
-              if (is_waiver(ax_sc$breaks) && is.null(ax_sc$n.breaks)) ax_sc$n.breaks <- 3L
               y_lo_k <- yf$min[k]; y_span_k <- yf$max[k] - yf$min[k]
               x_edge_k <- xf$min[k]
               point_fn <- function(f) cbind(rep(x_edge_k, length(f)), y_lo_k + f * y_span_k)
-              ruler <- ggchord_track_axis_geometry(ax_sc, id, inst_k, style, point_fn,
+              ruler <- ggchord_track_axis_geometry(sc_k, id, inst_k, style, point_fn,
                 c(-1, 0) * metric, c(-1, 0), width_mm = y_span_k * mm_y)
               ruler$group <- paste("diag", k, ruler$group, sep = "/")
               rulers[[length(rulers) + 1L]] <- ruler
@@ -481,10 +479,6 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
               }
               tr_k <- grp_info$scales[[u_keys[1L]]]
               if (is.null(tr_k) || !isTRUE(tr_k$has_domain)) next
-              ax_sc <- tr_k$scale$clone()
-              if (is_waiver(ax_sc$breaks) && is.null(ax_sc$n.breaks)) {
-                ax_sc$n.breaks <- max(2L, min(4L, as.integer(floor(pl$width_mm / 4))))
-              }
               for (start_end in ggchord_track_ends(pl$axis_position)) {
                 if (horizontal) {
                   x_anchor <- if (start_end) xf$min[k] else xf$max[k]
@@ -495,17 +489,13 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
                   point_fn <- function(f) cbind(pl$near + pl$dir * f * pl$width_u, rep(y_anchor, length(f)))
                   tang <- c(0, if (start_end) -1 else 1)
                 }
-                ruler <- ggchord_track_axis_geometry(ax_sc, id, inst_k, style, point_fn,
+                ruler <- ggchord_track_axis_geometry(tr_k$scale, id, inst_k, style, point_fn,
                   tang * metric, tang, width_mm = pl$width_mm)
                 ruler$group <- paste(pl$side, k, start_end, ruler$group, sep = "/")
                 rulers[[length(rulers) + 1L]] <- ruler
               }
             }
           } else if (!is.null(base_trained) && isTRUE(base_trained$has_domain)) {
-            ax_sc <- base_trained$scale$clone()
-            if (is_waiver(ax_sc$breaks) && is.null(ax_sc$n.breaks)) {
-              ax_sc$n.breaks <- max(2L, min(4L, as.integer(floor(pl$width_mm / 4))))
-            }
             horizontal <- pl$side %in% c("top", "bottom")
             for (start_end in ggchord_track_ends(pl$axis_position)) {
               if (horizontal) {
@@ -517,7 +507,7 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
                 point_fn <- function(f) cbind(pl$near + pl$dir * f * pl$width_u, rep(y_anchor, length(f)))
                 tang <- c(0, if (start_end) -1 else 1)
               }
-              ruler <- ggchord_track_axis_geometry(ax_sc, id, pl$side, style, point_fn,
+              ruler <- ggchord_track_axis_geometry(base_trained$scale, id, pl$side, style, point_fn,
                 tang * metric, tang, width_mm = pl$width_mm)
               ruler$group <- paste(pl$side, start_end, ruler$group, sep = "/")
               rulers[[length(rulers) + 1L]] <- ruler

@@ -281,17 +281,12 @@ ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
         instance <- unique(frame$blocks$instance[frame$blocks$row_id == placement$row &
           frame$blocks$block == block])
         if (!interval && isTRUE(scale$ggchord_track_axis) && any(c(placement$row, instance) %in% chosen)) {
-          axis_scale <- scale
-          if (is_waiver(scale$breaks) && is.null(scale$n.breaks)) {
-            axis_scale <- scale$clone()
-            axis_scale$n.breaks <- max(2, floor(placement$width / 4))
-          }
           for (start in ggchord_track_ends(band$axis_position)) {
             anchor <- if (start) 0 else length_along
             point <- function(fraction) at_value(rep(anchor, length(fraction)), NULL, fraction)
             tangent <- if (horizontal) c(if (start) -1 else 1, 0) else c(0, if (start) 1 else -1)
-            ruler <- ggchord_track_axis_geometry(axis_scale, id, placement$row, style, point,
-              tangent * metric, tangent)
+            ruler <- ggchord_track_axis_geometry(scale, id, placement$row, style, point,
+              tangent * metric, tangent, width_mm = placement$width)
             ruler$group <- length(rulers) + 1L
             rulers[[length(rulers) + 1L]] <- ruler
             for (kind in c("text", "title")) {

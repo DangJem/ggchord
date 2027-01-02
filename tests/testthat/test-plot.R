@@ -899,3 +899,110 @@ test_that("Pack 3B: Fusion five-level alignment (L2/L3/L4/L5), fast path, and ex
       panel.grid.major.y = ggplot2::element_line(colour = "#FF0000", linewidth = 0.5)))
   expect_identical(unique(unlist(lapply(b_th$data, function(d) if ("xend" %in% names(d)) d$colour))), "#FF0000")
 })
+
+test_that("AUD-01: Matrix and Grid track numerical axes preserve trained scales without losing ticks", {
+  extract_axes <- function(p) {
+    b <- ggplot2::ggplot_build(p)
+    out <- list()
+    for (i in seq_along(b$plot$layers)) {
+      ld <- b$plot$layers[[i]]$data
+      if (!is.data.frame(ld) || !".component" %in% names(ld) ||
+          !any(grepl("^track_axis_", ld$.component))) next
+      expect_equal(nrow(ld), nrow(b$data[[i]]))
+      cols <- c(".component", "track_id", "seq_id", "label", "x", "y")
+      for (cl in cols) if (!cl %in% names(ld)) ld[[cl]] <- NA
+      out[[length(out) + 1L]] <- ld[, cols, drop = FALSE]
+    }
+    if (!length(out)) return(data.frame(.component = character(), track_id = character(),
+      seq_id = character(), label = character(), x = numeric(), y = numeric(),
+      stringsAsFactors = FALSE))
+    do.call(rbind, out)
+  }
+
+  s2 <- as_ggchord_seq(data.frame(seq_id = c("S1", "S2"), length = c(1000, 800)), domain_type = "cell")
+  pts <- data.frame(seq_id = c("S1", "S2"), pos = c(200, 300), seq_id2 = c("S1", "S2"), pos2 = c(250, 350))
+  td <- data.frame(
+    seq_id = rep(c("S1", "S2"), each = 5),
+    pos = c(seq(100, 900, length.out = 5), seq(100, 700, length.out = 5)),
+    val = c(10, 30, 50, 70, 90, 20, 40, 60, 80, 50),
+    logv = c(1, 10, 100, 1000, 100, 1, 10, 100, 500, 50)
+  )
+
+  # 1. All 5 Matrix hosts (top, bottom, left, right, diag) emit ticks & labels on auto scales
+  p_hosts <- ggchord(s2) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts) +
+    geom_track_area(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_top") +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_bot") +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_left") +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_right") +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_diag") +
+    layout_track(id = "t_top", side = "top", thickness = grid::unit(12, "mm")) +
+    layout_track(id = "t_bot", side = "bottom", thickness = grid::unit(12, "mm")) +
+    layout_track(id = "t_left", side = "left", thickness = grid::unit(12, "mm")) +
+    layout_track(id = "t_right", side = "right", thickness = grid::unit(12, "mm")) +
+    layout_track(id = "t_diag", region = "diag", axis_show = TRUE) +
+    coord_matrix()
+  ax_h <- extract_axes(p_hosts)
+  for (tid in c("t_top", "t_bot", "t_left", "t_right")) {
+    expect_gte(sum(ax_h$.component == "track_axis_text" & ax_h$track_id == tid), 2L)
+    expect_gte(sum(ax_h$.component == "track_axis_tick" & ax_h$track_id == tid), 2L)
+  }
+  expect_gte(sum(ax_h$.component == "track_axis_text" & ax_h$track_id == "t_diag"), 4L)
+
+  # 2. Explicit breaks/labels/limits, partial limits, reversed & log10 transforms
+  p_sc <- ggchord(s2) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts) +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_exp") +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_rev") +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = logv), data = td, track = "t_log") +
+    layout_track(id = "t_exp", side = "left", thickness = grid::unit(14, "mm")) +
+    layout_track(id = "t_rev", side = "top", thickness = grid::unit(14, "mm")) +
+    layout_track(id = "t_log", side = "right", thickness = grid::unit(14, "mm")) +
+    scale_for(ggplot2::scale_y_continuous(limits = c(0, 100), breaks = c(0, 50, 100),
+      labels = c("Lo", "Mid", "Hi")), tracks = "t_exp") +
+    scale_for(ggplot2::scale_y_reverse(), tracks = "t_rev") +
+    scale_for(ggplot2::scale_y_log10(breaks = c(1, 10, 100, 1000)), tracks = "t_log") +
+    coord_matrix()
+  ax_sc <- extract_axes(p_sc)
+  tx_exp <- ax_sc[ax_sc$.component == "track_axis_text" & ax_sc$track_id == "t_exp", ]
+  expect_identical(tx_exp$label, c("Lo", "Mid", "Hi"))
+  tx_rev <- ax_sc[ax_sc$.component == "track_axis_text" & ax_sc$track_id == "t_rev", ]
+  expect_gte(nrow(tx_rev), 2L)
+  expect_true(all(diff(tx_rev$y[order(as.numeric(tx_rev$label))]) < 0))
+  tx_log <- ax_sc[ax_sc$.component == "track_axis_text" & ax_sc$track_id == "t_log", ]
+  x_log <- tx_log$x[match(c("1", "10", "100", "1000"), trimws(tx_log$label))]
+  expect_equal(diff(x_log)[1L], diff(x_log)[2L], tolerance = 1e-6)
+
+  # 3. Shared vs grouped independent scales and legitimate axis suppression
+  td_g <- td
+  td_g$val[td_g$seq_id == "S2"] <- td_g$val[td_g$seq_id == "S2"] * 10
+  p_grp <- ggchord(s2) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts) +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td_g, track = "t_grp") +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_off") +
+    geom_track_line(aes(seq_id = seq_id, pos = pos, y = val), data = td, track = "t_bnull") +
+    layout_track(id = "t_grp", side = "top", thickness = grid::unit(14, "mm")) +
+    layout_track(id = "t_off", side = "bottom", thickness = grid::unit(12, "mm"), axis_show = FALSE) +
+    layout_track(id = "t_bnull", side = "right", thickness = grid::unit(12, "mm")) +
+    scale_for(ggplot2::scale_y_continuous(), tracks = "t_grp", by = ~ seq_id) +
+    scale_for(ggplot2::scale_y_continuous(breaks = NULL), tracks = "t_bnull") +
+    coord_matrix()
+  ax_g <- extract_axes(p_grp)
+  expect_lt(max(as.numeric(ax_g$label[ax_g$.component == "track_axis_text" & ax_g$seq_id == "S1"])), 100)
+  expect_gt(max(as.numeric(ax_g$label[ax_g$.component == "track_axis_text" & ax_g$seq_id == "S2"])), 400)
+  expect_equal(sum(ax_g$track_id == "t_off"), 0L)
+  expect_equal(sum(ax_g$.component %in% c("track_axis_tick", "track_axis_text") & ax_g$track_id == "t_bnull"), 0L)
+  expect_gt(sum(ax_g$.component == "track_axis_line" & ax_g$track_id == "t_bnull"), 0L)
+
+  # 4. coord_grid() track host (same $clone() root cause)
+  aln <- data.frame(seq_id = rep(c("S1", "S2"), each = 6), pos = rep(1:6, 2),
+    letter = c("A", "C", "G", "T", "A", "C", "T", "G", "C", "A", "T", "G"))
+  p_grid <- ggchord(aln, aes(seq_id = seq_id, pos = pos, letter = letter)) +
+    geom_residue_tile() +
+    geom_track_line(aes(pos = pos, y = val), data = data.frame(pos = 1:6, val = c(10, 30, 50, 70, 90, 60)), track = "gs") +
+    layout_track(id = "gs", side = "top", thickness = 10) +
+    coord_grid()
+  ax_grid <- extract_axes(p_grid)
+  expect_gte(sum(ax_grid$.component == "track_axis_text"), 2L)
+  expect_equal(sum(ax_grid$.component == "track_axis_tick"), sum(ax_grid$.component == "track_axis_text"))
+})
