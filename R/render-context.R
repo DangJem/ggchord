@@ -160,10 +160,11 @@ ggchord_measure_panel <- function(table, entry, range, unavailable) {
       ymin = lower$y, ymax = upper$y) * 25.4)
   }, error = function(e) NULL)
   if (is.null(result) || any(!is.finite(result$size)) || any(result$size <= 0)) return(unavailable)
-  units <- c(x = abs(diff(xr)) / result$size[["width"]],
-    y = abs(diff(yr)) / result$size[["height"]])
+  units <- c(x = abs(unname(diff(xr))) / result$size[["width"]],
+    y = abs(unname(diff(yr))) / result$size[["height"]])
   list(status = "measured", panel_mm = result$size,
     available_panel_mm = result$avail,
+    respect = isTRUE(table$respect),
     canvas_mm = ggchord_render_dimensions(), panel_bounds_mm = result$bounds,
     available_canvas_mm = ggchord_render_context()$available_canvas_mm,
     x_range = xr, y_range = yr, units_per_mm = units,

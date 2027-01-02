@@ -778,3 +778,124 @@ test_that("Pack 3-0 & Pack 3A: Stat binning edge cases, scale_for conflict guard
   on.exit({ if (grDevices::dev.cur() > 1L) grDevices::dev.off(); unlink(tf_t) }, add = TRUE)
   expect_error(ggplot2::ggplot_gtable(ggplot2::ggplot_build(p_tight)), "insufficient|exceed")
 })
+
+test_that("Pack 3B: Fusion five-level alignment (L2/L3/L4/L5), fast path, and explicit diagnostics", {
+  eval_fusion_pdf <- function(p, w = 8, h = 6) {
+    tf <- tempfile(fileext = ".pdf")
+    grDevices::pdf(tf, width = w, height = h)
+    on.exit({ grDevices::dev.off(); unlink(tf) }, add = TRUE)
+    ggchord:::ggchord_build_fusion(p)
+  }
+
+  # 1. L2 align_panels ('h', 'hv'), spanning cells, nested Fusion, slender <10mm panel, and 0-rebuild fast path
+  df1 <- data.frame(x = 1:6, y = (1:6) * 1000)
+  df2 <- data.frame(x = 1:6, y = c(0.2, 0.5, 0.3, 0.8, 0.4, 0.9))
+  p_a <- ggplot2::ggplot(df1, ggplot2::aes(x, y)) + ggplot2::geom_line() + ggplot2::labs(y = "Wide Y Axis")
+  p_b <- ggplot2::ggplot(df2, ggplot2::aes(x, y)) + ggplot2::geom_col() + ggplot2::labs(y = "Y")
+  p_c <- ggplot2::ggplot(df2, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
+
+  r_fast <- eval_fusion_pdf(ggchord_fusion(list(a = p_a, b = p_b), layout = layout_fusion_grid(ncol = 2)), 7, 4)
+  expect_true(all(r_fast$export$metadata$panel_rebuilds == 0L))
+
+  des_span <- matrix(c("hdr", "hdr", "l", "r"), nrow = 2, byrow = TRUE)
+  r_span <- eval_fusion_pdf(ggchord_fusion(list(hdr = p_a, l = p_b, r = p_c),
+    layout = layout_fusion_grid(des_span, widths = c(1, 2), heights = c(1, 1.8), align_panels = "hv")), 8, 5.5)
+  expect_lt(r_span$export$metadata$panel_alignment$max_residual_mm, 0.08)
+
+  p_slender <- ggplot2::ggplot(df2, ggplot2::aes(x, y)) +
+    ggplot2::geom_tile(ggplot2::aes(y = 1, fill = y), height = 1) +
+    ggplot2::theme_void() + ggplot2::theme(legend.position = "none", plot.margin = ggplot2::margin(1, 2, 1, 2, "mm"))
+  r_sl <- eval_fusion_pdf(ggchord_fusion(list(s = p_slender, m = p_a),
+    layout = layout_fusion_grid(ncol = 1, heights = c(0.08, 1), align_panels = "h")), 7, 4)
+  expect_lt(diff(unlist(r_sl$export$panels[1, c("panel_ymin", "panel_ymax")])), 10)
+  expect_lt(r_sl$export$metadata$panel_alignment$max_residual_mm, 0.08)
+
+  f_in <- ggchord_fusion(list(u = p_b, v = p_c), layout = layout_fusion_grid(ncol = 1, align_panels = "h"))
+  r_nest <- eval_fusion_pdf(ggchord_fusion(list(l = p_a, r = f_in),
+    layout = layout_fusion_grid(matrix(c("l", "r"), nrow = 1), align_panels = "v")), 8, 5)
+  expect_lt(r_nest$export$metadata$panel_alignment$max_residual_mm, 0.08)
+
+  # 2. Fixed aspect ratio feasible & infeasible (1D and 2D)
+  p_sq <- ggplot2::ggplot(data.frame(x = c(0, 10), y = c(0, 10)), ggplot2::aes(x, y)) +
+    ggplot2::geom_point() + ggplot2::coord_fixed(ratio = 1)
+  p_r2 <- ggplot2::ggplot(data.frame(x = c(0, 10), y = c(0, 10)), ggplot2::aes(x, y)) +
+    ggplot2::geom_point() + ggplot2::coord_fixed(ratio = 2)
+  r_fx_ok <- eval_fusion_pdf(ggchord_fusion(list(a = p_sq, b = p_b),
+    layout = layout_fusion_grid(ncol = 1, align_panels = "h")), 6, 6)
+  pba <- r_fx_ok$export$panels[1, ]
+  expect_equal((pba$panel_ymax - pba$panel_ymin) / (pba$panel_xmax - pba$panel_xmin), 1, tolerance = 0.01)
+  expect_error(eval_fusion_pdf(ggchord_fusion(list(a = p_sq, b = p_sq, c = p_sq, d = p_r2),
+    layout = layout_fusion_grid(matrix(c("a", "b", "c", "d"), nrow = 2, byrow = TRUE), align_panels = "hv")), 7, 7),
+    "infeasible|not converge|fixed-aspect")
+
+  # 3. L3/L5 dual-ggchord non-uniform rows & cols, Matrix-Collinear interval match, Pack 3A synergy, and L3/syntax errors
+  s3 <- as_ggchord_seq(data.frame(seq_id = c("S1", "S2", "S3"), length = c(1000, 850, 920)), domain_type = "cell")
+  g3 <- data.frame(seq_id = c("S1", "S2", "S3"), start = c(100, 200, 150), end = c(450, 600, 500),
+    strand = c("+", "-", "+"), val = c(10, 50, 90))
+  p_ref_nu <- ggchord(s3) + geom_seq() +
+    geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = val), data = g3, id = "g") +
+    layout_sequences(order = c("S1", "S2", "S3"), gap = c(S1 = 10, S2 = 24, S3 = 10)) + coord_collinear(expand = TRUE)
+  p_tgt_c <- ggchord(s3) + geom_seq() +
+    geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = g3) +
+    layout_sequences(order = c("S1", "S2", "S3"), gap = 12) + coord_collinear(expand = TRUE)
+  r_nu <- eval_fusion_pdf(ggchord_fusion(list(ref = p_ref_nu, tgt = p_tgt_c),
+    layout = layout_fusion_grid(matrix(c("ref", "tgt"), nrow = 1), align_panels = "v",
+      align_rows = list(ref = "tgt"))), 9, 4.8)
+  expect_lt(r_nu$export$metadata$entity_alignment[[1L]]$residual_mm, 0.05)
+
+  p_bar <- ggplot2::ggplot(data.frame(seq_id = c("S3", "S1", "S2"), score = c(12, 48, 31)),
+    ggplot2::aes(score, seq_id)) + ggplot2::geom_col()
+  expect_error(eval_fusion_pdf(ggchord_fusion(list(ref = p_ref_nu, bar = p_bar),
+    layout = layout_fusion_grid(matrix(c("ref", "bar"), nrow = 1), align_rows = list(ref = "bar"))), 8, 4),
+    "non-uniformly spaced")
+
+  # Legacy unnamed list, duplicate char keys, cycles, inverted syntax all error explicitly
+  expect_error(layout_fusion_grid(align_rows = list(c("ref", "bar"))), "named|unnamed")
+  expect_error(layout_fusion_grid(align_rows = c(ref = "a", ref = "b")), "duplicate reference key")
+  expect_error(layout_fusion_grid(align_rows = list(a = "b", b = "a")), "cyclic")
+  expect_error(eval_fusion_pdf(ggchord_fusion(list(ref = p_tgt_c, bar = p_bar),
+    layout = layout_fusion_grid(matrix(c("ref", "bar"), nrow = 1), align_rows = c(bar = "ref"))), 8, 4),
+    "ref -> target|not a supported")
+
+  # L3 piecewise incompatibility vs match on Matrix <-> Collinear
+  s1 <- as_ggchord_seq(data.frame(seq_id = "chr1", length = 1000), domain_type = "cell")
+  isc <- data.frame(seq_id = "chr1", start = 200, end = 600, scale = 0.2)
+  p_mpw <- ggchord(s1) + geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
+    data = data.frame(seq_id = "chr1", pos = 500, seq_id2 = "chr1", pos2 = 500)) +
+    layout_matrix(x_interval_scale = isc) + coord_matrix(ratio = 1)
+  p_cu <- ggchord(s1) + geom_seq() + coord_collinear()
+  p_cpw <- ggchord(s1) + geom_seq() + layout_sequences(interval_scale = isc) + coord_collinear()
+  expect_error(eval_fusion_pdf(ggchord_fusion(list(ref = p_mpw, tgt = p_cu),
+    layout = layout_fusion_grid(ncol = 1, align_cols = list(ref = "tgt"))), 6, 6), "piecewise|interval_scale")
+  r_pw <- eval_fusion_pdf(ggchord_fusion(list(ref = p_mpw, tgt = p_cpw),
+    layout = layout_fusion_grid(ncol = 1, align_cols = list(ref = "tgt"))), 6, 6)
+  expect_lt(r_pw$export$metadata$entity_alignment[[1L]]$residual_mm, 0.05)
+
+  # 4. L4 ordinary ggplot2 layer_index vs string "1", post-Stat training, guides='collect' vs 'keep'
+  df_gg <- data.frame(x = 1:3, y = 1:3, m = c(20, 80, 150), grp = c("A", "B", "A"))
+  p_gg <- ggplot2::ggplot(df_gg, ggplot2::aes(x, y)) +
+    ggplot2::geom_tile(ggplot2::aes(fill = m)) + ggplot2::geom_point(ggplot2::aes(colour = grp))
+  r_l4 <- eval_fusion_pdf(ggchord_fusion(list(gc = p_ref_nu, gg = p_gg),
+    layout = layout_fusion_grid(ncol = 2), guides = "collect") +
+    scale_for(ggplot2::scale_fill_viridis_c(name = "M"),
+      layers = data.frame(panel_path = I(list("gc", "gg")), layer_id = c("g", NA_character_),
+        layer_index = c(NA_integer_, 1L))), 9, 4.5)
+  expect_equal(r_l4$export$metadata$shared_scales[[1L]]$limits, c(10, 150))
+  expect_equal(r_l4$export$metadata$guide_layout$collected$shared, 2L)
+  expect_error(eval_fusion_pdf(ggchord_fusion(list(gc = p_ref_nu, gg = p_gg)) +
+    scale_for(ggplot2::scale_fill_viridis_c(),
+      layers = data.frame(panel_path = I(list("gc", "gg")), layer_id = c("g", "1"))), 8, 4),
+    "ordinary ggplot2|layer_index")
+
+  # 5. Matrix cell_style lightweight theme(panel.border / panel.grid.major.x/.y) inheritance
+  pts3 <- data.frame(seq_id = c("S1", "S2", "S3"), seq_id2 = c("S1", "S2", "S3"), pos = c(500, 500, 500), pos2 = c(500, 500, 500))
+  b_th <- ggplot2::ggplot_build(ggchord(s3) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts3) +
+    layout_matrix(cell_style = list(default = list(fill = "#FFFFFF", grid = "both"))) +
+    coord_matrix() +
+    ggplot2::theme(panel.border = ggplot2::element_blank(),
+      panel.grid.major.x = ggplot2::element_blank(),
+      panel.grid.major.y = ggplot2::element_line(colour = "#FF0000", linewidth = 0.5)))
+  expect_identical(unique(unlist(lapply(b_th$data, function(d) if ("xend" %in% names(d)) d$colour))), "#FF0000")
+})

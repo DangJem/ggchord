@@ -158,6 +158,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
   backgrounds <- list(); foregrounds <- list(); nested_results <- list(); sources <- list()
   measured_leaves <- list()
   render_events <- list(); connection_grobs <- list(); overlay_grobs <- list(); obstacle_parts <- list()
+  base_margins_mm <- list(); panel_bounds_top <- list(); panel_meta_top <- list()
   for (id in names(rectangles)) {
     panel_path <- ggchord_fusion_path_ids(id)
     spec <- x$panels[[id]]; rect <- rectangles[[id]]
@@ -217,6 +218,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       sources[[id]] <- nested$export$source_data
       for (event in nested$render_events) {
         if (!is.null(event$panel_id)) event$panel_id <- paste0(id, "/", event$panel_id)
+        event$owner_id <- id
         event$background <- grobTree(event$background, vp = viewport)
         event$foreground <- grobTree(event$foreground, vp = viewport)
         if (!is.null(event$bounds)) event$bounds <- event$bounds + rep(offset, each = 2L)
@@ -224,10 +226,23 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         render_events[[length(render_events) + 1L]] <- event
       }
       connection_viewport <- viewport; connection_viewport$clip <- grid::viewport(clip = "inherit")$clip
-      connection_grobs <- c(connection_grobs, lapply(nested$connection_grobs, function(g) grobTree(g, vp = connection_viewport)))
+      connection_grobs <- c(connection_grobs, lapply(nested$connection_grobs, function(g) {
+        res <- grobTree(g, vp = connection_viewport)
+        attr(res, "ggchord_owner_id") <- id
+        res
+      }))
       for (j in seq_along(nested$overlay_grobs)) overlay_grobs <- c(overlay_grobs,
         setNames(list(grobTree(nested$overlay_grobs[[j]], vp = viewport)),
           paste0(id, "/", names(nested$overlay_grobs)[j])))
+      env_b <- ggchord_fusion_nested_envelope(child)
+      panel_bounds_top[[id]] <- env_b %||% c(offset[1L], offset[1L] + dimensions[1L],
+        offset[2L], offset[2L] + dimensions[2L])
+      panel_meta_top[[id]] <- list(is_nested = TRUE,
+        container_bounds = c(offset[1L], offset[1L] + dimensions[1L],
+          offset[2L], offset[2L] + dimensions[2L]),
+        respect = FALSE,
+        panel_mm = c(width = diff(panel_bounds_top[[id]][1:2]), height = diff(panel_bounds_top[[id]][3:4])),
+        avail_mm = c(width = diff(panel_bounds_top[[id]][1:2]), height = diff(panel_bounds_top[[id]][3:4])))
       next
     }
     if (!is.null(spec$plot$ggchord$magnify_scale_failure)) next
@@ -285,8 +300,16 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       ggchord_fusion_partition(ggchord_clear_table_paper(table), TRUE), vp = viewport)
     foregrounds[[id]] <- grobTree(ggchord_fusion_partition(table,FALSE),vp=viewport)
     bounds <- context$panel_bounds_mm
-    render_events[[length(render_events) + 1L]] <- list(panel_id = id, background = backgrounds[[id]],
-      foreground = foregrounds[[id]], bounds = bounds,
+    base_margins_mm[[id]] <- ggchord_fusion_built_margin_mm(built)
+    panel_bounds_top[[id]] <- bounds
+    panel_meta_top[[id]] <- list(is_nested = FALSE,
+      container_bounds = c(center[1L] - dimensions[1L] / 2, center[1L] + dimensions[1L] / 2,
+        center[2L] - dimensions[2L] / 2, center[2L] + dimensions[2L] / 2),
+      respect = isTRUE(context$respect),
+      panel_mm = context$panel_mm,
+      avail_mm = context$available_panel_mm %||% context$panel_mm)
+    render_events[[length(render_events) + 1L]] <- list(panel_id = id, owner_id = id,
+      background = backgrounds[[id]], foreground = foregrounds[[id]], bounds = bounds,
       container_bounds = c(center[1]-dimensions[1]/2, center[1]+dimensions[1]/2,
         center[2]-dimensions[2]/2, center[2]+dimensions[2]/2))
     panel_rows[[id]] <- data.frame(panel_id=id,side="area",
@@ -319,398 +342,69 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       label_fit=ggchord_label_fit_diagnostics(layout),label_visibility=ggchord_label_visibility(layout),
       guide_sizes_mm=guide_bounds,guide_overflow=oversized,collision_status="not globally measured")
   }
-  # Align single-sequence marginal collinear tracks directly to a Matrix panel
-  # sharing the same grid column (horizontal track) or row (vertical track).
-  if (inherits(x$fusion_areas, "ggchord_fusion_grid") && !length(x$ribbons) && !length(x$zooms)) {
-    dot_ids <- Filter(function(id) {
-      p <- panels[[id]]
-      id %in% names(rectangles) && !is.null(p) && isTRUE(p$layout$matrix) &&
-        is.null(p$layout$facet_layout) && !any(unlist(p$layout$free_axes))
-    }, names(panels))
-    for (col_id in intersect(names(panels), names(rectangles))) {
-      col_panel <- panels[[col_id]]
-      if (is.null(col_panel) || !isTRUE(col_panel$layout$collinear) ||
-          !is.null(col_panel$layout$facet_layout) || isTRUE(col_panel$layout$curved_backbone) ||
-          length(col_panel$layout$seqs) != 1L) next
-      spec_plot <- x$panels[[col_id]]$plot
-      if (!is.null(spec_plot$coordinates$ratio)) next
-      seq_axis <- col_panel$layout$seq_axis %||% spec_plot$coordinates$collinear_seq_axis %||% "horizontal"
-      horizontal <- identical(seq_axis, "horizontal")
-      vertical <- identical(seq_axis, "vertical")
-      if (!horizontal && !vertical) next
-      if (horizontal && !is.null(spec_plot$coordinates$user_xlim)) next
-      if (vertical && !is.null(spec_plot$coordinates$user_ylim)) next
-      col_rect <- rectangles[[col_id]]
-      target_axis <- if (horizontal) "x" else "y"
-      matched_dot <- NULL
-      for (dot_id in dot_ids) {
-        dot_rect <- rectangles[[dot_id]]
-        same_span <- if (horizontal) {
-          abs(col_rect[1L] - dot_rect[1L]) < 1e-6 && abs(col_rect[2L] - dot_rect[2L]) < 1e-6
-        } else {
-          abs(col_rect[3L] - dot_rect[3L]) < 1e-6 && abs(col_rect[4L] - dot_rect[4L]) < 1e-6
-        }
-        if (!same_span) next
-        dot_axis <- panels[[dot_id]]$layout$axis_layout
-        dot_axis <- dot_axis[dot_axis$axis == target_axis, , drop = FALSE]
-        if (nrow(dot_axis) != 1L) next
-        if (identical(dot_axis$seq_id[1L], col_panel$layout$seqs[1L]) &&
-            isTRUE(dot_axis$length[1L] == unname(col_panel$layout$sequence_reference$lens[1L])) &&
-            isTRUE(dot_axis$orientation[1L] == unname(col_panel$layout$sequence_reference$orientation[1L]))) {
-          matched_dot <- list(id = dot_id, axis = dot_axis)
-          break
-        }
-      }
-      if (is.null(matched_dot)) next
-      dot_panel <- panels[[matched_dot$id]]
-      dot_axis <- matched_dot$axis
-      idx <- if (horizontal) 1:2 else 3:4
-      d_range <- if (horizontal) dot_panel$context$x_range else dot_panel$context$y_range
-      d_bounds <- dot_panel$context$panel_bounds_mm[idx]
-      t1 <- d_bounds[1L] + (dot_axis$min[1L] - d_range[1L]) / diff(d_range) * diff(d_bounds)
-      t2 <- d_bounds[1L] + (dot_axis$max[1L] - d_range[1L]) / diff(d_range) * diff(d_bounds)
-      arc <- col_panel$layout$seq_arcs[[1L]]
-      b_span <- range(arc[[target_axis]], na.rm = TRUE)
-      mp <- col_panel$context$panel_bounds_mm[idx]
-      u1 <- (t1 - mp[1L]) / diff(mp)
-      u2 <- (t2 - mp[1L]) / diff(mp)
-      if (!all(is.finite(c(u1, u2, b_span))) || u1 <= 0.005 || u2 >= 0.995 ||
-          (u2 - u1) <= 0.1 || diff(b_span) <= 0) next
-      data_per_u <- diff(b_span) / (u2 - u1)
-      new_lim <- c(b_span[1L] - u1 * data_per_u, b_span[1L] + (1 - u1) * data_per_u)
-      aligned_plot <- ggchord_render_plot_copy(spec_plot)
-      orig_coord <- aligned_plot$coordinates
-      aligned_coord <- new_ggchord_coord(
-        CoordCollinear,
-        rotation = orig_coord$rotation %||% 0,
-        ratio = orig_coord$ratio,
-        xlim = if (horizontal) new_lim else orig_coord$limits$x,
-        ylim = if (vertical) new_lim else orig_coord$limits$y,
-        expand = orig_coord$expand %||% FALSE,
-        clip = "off",
-        fit = orig_coord$fit %||% "geometry",
-        user_xlim = if (horizontal) new_lim else orig_coord$user_xlim,
-        user_ylim = if (vertical) new_lim else orig_coord$user_ylim
-      )
-      aligned_coord$ggchord_collinear <- TRUE
-      for (field in c("collinear_align", "collinear_anchor", "collinear_segments",
-          "collinear_segment_gap_mm", "collinear_seq_axis", "geometry_options"))
-        aligned_coord[[field]] <- orig_coord[[field]]
-      aligned_plot$coordinates <- aligned_coord
-      dimensions <- c(diff(col_rect[1:2]), diff(col_rect[3:4])) * area
-      center <- c(mean(col_rect[1:2]), mean(col_rect[3:4])) * area + shift
-      viewport <- grid::viewport(x = center[1L], y = center[2L], width = dimensions[1L],
-        height = dimensions[2L], default.units = "mm", clip = "off", name = paste0("fusion-", col_id))
-      rebuilt_table <- tryCatch(local({
-        pushViewport(viewport)
-        on.exit(popViewport())
-        p_copy <- ggchord_fusion_clone_layers(aligned_plot)
-        ggchord_with_render_context(list(available_canvas_mm = dimensions), {
-          prev_p0 <- .ggchord_render_state$pass0_probe
-          .ggchord_render_state$pass0_probe <- TRUE
-          on.exit(.ggchord_render_state$pass0_probe <- prev_p0, add = TRUE)
-          b_obj <- ggplot_build(p_copy)
-          .ggchord_render_state$pass0_probe <- prev_p0
-          ggchord_output_render_stage(ggchord_render_table(b_obj), b_obj)
-        })
-      }), error = function(e) NULL)
-      if (is.null(rebuilt_table)) next
-      new_ctx <- attr(rebuilt_table, "ggchord_render_context")
-      if (!identical(new_ctx$status, "measured")) next
-      new_ctx$device_panel_bounds_mm <- new_ctx$panel_bounds_mm
-      new_ctx$panel_bounds_mm <- new_ctx$panel_bounds_mm - rep(origin, each = 2L)
-      new_layout <- attr(rebuilt_table, "ggchord_render_layout")
-      new_built <- attr(rebuilt_table, "ggchord_render_built")
-      attr(rebuilt_table, "ggchord_render_built") <- NULL
-      panels[[col_id]] <- ggchord_scene(new_built, new_layout, new_ctx)
-      panels[[col_id]]$seq_data <- panels[[col_id]]$seq_data %||% spec_plot$ggchord$data$seq_data
-      panels[[col_id]]$guides <- ggchord_diagnostic_guides(rebuilt_table, dimensions)
-      measured_leaves[[col_id]] <- panels[[col_id]]
-      obstacle_parts[[paste0(col_id, "/text")]] <- ggchord_fusion_text_obstacles(panels[[col_id]], col_id)
-      backgrounds[[col_id]] <- grobTree(ggchord_canvas_background(aligned_plot),
-        ggchord_fusion_partition(ggchord_clear_table_paper(rebuilt_table), TRUE), vp = viewport)
-      foregrounds[[col_id]] <- grobTree(ggchord_fusion_partition(rebuilt_table, FALSE), vp = viewport)
-      new_bounds <- new_ctx$panel_bounds_mm
-      ev_idx <- which(vapply(render_events, function(e) identical(e$panel_id, col_id), logical(1)))
-      if (length(ev_idx) == 1L) {
-        render_events[[ev_idx]]$background <- backgrounds[[col_id]]
-        render_events[[ev_idx]]$foreground <- foregrounds[[col_id]]
-        render_events[[ev_idx]]$bounds <- new_bounds
-      }
-      panel_rows[[col_id]]$panel_xmin <- new_bounds[1L]
-      panel_rows[[col_id]]$panel_xmax <- new_bounds[2L]
-      panel_rows[[col_id]]$panel_ymin <- new_bounds[3L]
-      panel_rows[[col_id]]$panel_ymax <- new_bounds[4L]
-      diagnostics[[col_id]]$render_context <- new_ctx
-    }
-  }
-  # Align external ggplot2 panel row centers in physical millimetres to a
-  # horizontal coord_collinear() reference panel (G08).
-  if (inherits(x$fusion_areas, "ggchord_fusion_grid") && !is.null(x$fusion_areas$align_rows)) {
-    align_map <- x$fusion_areas$align_rows
-    ggchord_check_fusion_align_rows(align_map, names(x$panels))
-    # A successful row alignment requires a single straight reference frame
-    # and a single external Cartesian panel whose row centres are identifiable.
-    alignment_skip <- function(target_id, ref_id, reason) {
-      warning("Fusion align_rows: cannot align '", target_id, "' to '", ref_id,
-        "': ", reason, call. = FALSE)
-      diagnostics[[target_id]]$alignment_status <<- "skipped"
-      diagnostics[[target_id]]$alignment_reason <<- reason
-      FALSE
-    }
-    eligible <- vapply(names(align_map), function(target_id) {
-      ref_id <- unname(align_map[[target_id]])
-      ref_panel <- panels[[ref_id]]
-      target_panel <- panels[[target_id]]
-      if (is.null(ref_panel) || is.null(target_panel) ||
-          !target_id %in% names(rectangles) || !ref_id %in% names(rectangles))
-        return(alignment_skip(target_id, ref_id, "panel measurements are unavailable"))
-      if (!isTRUE(ref_panel$layout$collinear) || isTRUE(ref_panel$layout$curved_backbone) ||
-          !is.null(ref_panel$layout$facet_layout) ||
-          !identical(ref_panel$layout$seq_axis %||%
-            x$panels[[ref_id]]$plot$coordinates$collinear_seq_axis %||% "horizontal", "horizontal"))
-        return(alignment_skip(target_id, ref_id, "reference must use un-faceted straight horizontal sequences"))
-      if (inherits(x$panels[[target_id]]$plot, "ggchord") ||
-          length(target_panel$context$facet_contexts) ||
-          length(target_panel$built$layout$panel_params) != 1L)
-        return(alignment_skip(target_id, ref_id, "target must be a single external ggplot2 panel"))
-      coord <- x$panels[[target_id]]$plot$coordinates
-      # A fixed aspect or a transformed/reversed y coordinate can make a
-      # simple vertical range incompatible with the requested row positions.
-      if (!identical(class(coord)[1L], "CoordCartesian") || !is.null(coord$ratio) ||
-          (coord$reverse %||% "none") %in% c("y", "xy") ||
-          !is.null(coord$limits$y))
-        return(alignment_skip(target_id, ref_id, "target y coordinate or fixed aspect cannot be changed safely"))
-      seqs <- ref_panel$layout$seqs
-      if (length(seqs) < 2L)
-        return(alignment_skip(target_id, ref_id, "reference must contain at least two rows"))
-      sc <- target_panel$built$layout$panel_scales_y[[1L]]
-      if (is.null(sc))
-        return(alignment_skip(target_id, ref_id, "target has no y scale"))
-      if (inherits(sc, "ScaleDiscretePosition")) {
-        if (length(setdiff(sc$get_limits(), seqs)))
-          return(alignment_skip(target_id, ref_id, "target contains categories absent from reference"))
-      } else {
-        if (!identical(sc$get_transformation()$name, "identity"))
-          return(alignment_skip(target_id, ref_id, "target uses a non-identity y scale"))
-        centres <- unlist(lapply(target_panel$built$data, function(d)
-          c(d$y, d$yend)), use.names = FALSE)
-        centres <- centres[is.finite(centres)]
-        if (!all(vapply(seq_along(seqs), function(y) any(abs(centres - y) < 1e-8), logical(1))))
-          return(alignment_skip(target_id, ref_id, "numeric target must contain row centres 1 through the reference row count"))
-      }
-      TRUE
-    }, logical(1))
-    align_map <- align_map[eligible]
-    # First harmonize reference panel top/bottom margins when a target panel has
-    # taller x-axis labels or headers, so reference rows always fit inside every
-    # target panel's inner plot region.
-    ref_groups <- split(names(align_map), unname(align_map))
-    for (ref_id in names(ref_groups)) {
-      ref_panel <- panels[[ref_id]]
-      if (is.null(ref_panel) || !ref_id %in% names(rectangles) ||
-          !isTRUE(ref_panel$layout$collinear) || isTRUE(ref_panel$layout$curved_backbone) ||
-          !is.null(ref_panel$layout$facet_layout)) next
-      tgt_ids <- intersect(ref_groups[[ref_id]], names(panels))
-      if (!length(tgt_ids)) next
-      ref_pb <- ref_panel$context$panel_bounds_mm[3:4]
-      tgt_pbs <- do.call(rbind, lapply(tgt_ids, function(tid) panels[[tid]]$context$panel_bounds_mm[3:4]))
-      common_bot <- max(c(ref_pb[1L], tgt_pbs[, 1L]), na.rm = TRUE)
-      common_top <- min(c(ref_pb[2L], tgt_pbs[, 2L]), na.rm = TRUE)
-      extra_b <- max(0, common_bot - ref_pb[1L])
-      extra_t <- max(0, ref_pb[2L] - common_top)
-      if ((extra_b > 0.3 || extra_t > 0.3) && (common_top - common_bot) > 10) {
-        ref_spec <- x$panels[[ref_id]]$plot
-        ref_copy <- ggchord_render_plot_copy(ref_spec)
-        attr(ref_copy, "ggchord_collected_inputs") <- NULL
-        cur_m <- ggchord_theme_element(ref_copy, "plot.margin")
-        m_mm <- if (inherits(cur_m, "unit") && length(cur_m) == 4L) {
-          vapply(seq_len(4L), function(k) grid::convertUnit(cur_m[k], "mm", valueOnly = TRUE), numeric(1))
-        } else c(2, 2, 2, 2)
-        ref_copy <- ref_copy + ggplot2::theme(
-          plot.margin = ggplot2::margin(m_mm[1L] + extra_t, m_mm[2L], m_mm[3L] + extra_b, m_mm[4L], unit = "mm")
-        )
-        ref_rect <- rectangles[[ref_id]]
-        ref_dims <- c(diff(ref_rect[1:2]), diff(ref_rect[3:4])) * area
-        ref_ctr  <- c(mean(ref_rect[1:2]), mean(ref_rect[3:4])) * area + shift
-        ref_vp   <- grid::viewport(x = ref_ctr[1L], y = ref_ctr[2L], width = ref_dims[1L],
-          height = ref_dims[2L], default.units = "mm", clip = "off",
-          name = paste0("fusion-", ref_id))
-        rebuilt_ref <- tryCatch(local({
-          pushViewport(ref_vp)
-          on.exit(popViewport())
-          p_copy <- ggchord_fusion_clone_layers(ref_copy)
-          ggchord_with_render_context(list(available_canvas_mm = ref_dims), {
-            prev_p0 <- .ggchord_render_state$pass0_probe
-            .ggchord_render_state$pass0_probe <- TRUE
-            on.exit(.ggchord_render_state$pass0_probe <- prev_p0, add = TRUE)
-            b_obj <- ggplot_build(p_copy)
-            .ggchord_render_state$pass0_probe <- prev_p0
-            ggchord_output_render_stage(ggchord_render_table(b_obj), b_obj)
-          })
-        }), error = function(e) NULL)
-        if (!is.null(rebuilt_ref)) {
-          rc <- attr(rebuilt_ref, "ggchord_render_context")
-          if (identical(rc$status, "measured")) {
-            rc$device_panel_bounds_mm <- rc$panel_bounds_mm
-            rc$panel_bounds_mm <- rc$panel_bounds_mm - rep(origin, each = 2L)
-            rl <- attr(rebuilt_ref, "ggchord_render_layout")
-            rb <- attr(rebuilt_ref, "ggchord_render_built")
-            attr(rebuilt_ref, "ggchord_render_built") <- NULL
-            panels[[ref_id]] <- ggchord_scene(rb, rl, rc)
-            panels[[ref_id]]$seq_data <- panels[[ref_id]]$seq_data %||% ref_spec$ggchord$data$seq_data
-            panels[[ref_id]]$guides <- ggchord_diagnostic_guides(rebuilt_ref, ref_dims)
-            measured_leaves[[ref_id]] <- panels[[ref_id]]
-            obstacle_parts[[paste0(ref_id, "/text")]] <- ggchord_fusion_text_obstacles(panels[[ref_id]], ref_id)
-            backgrounds[[ref_id]] <- grobTree(ggchord_canvas_background(ref_copy),
-              ggchord_fusion_partition(ggchord_clear_table_paper(rebuilt_ref), TRUE), vp = ref_vp)
-            foregrounds[[ref_id]] <- grobTree(ggchord_fusion_partition(rebuilt_ref, FALSE), vp = ref_vp)
-            nb <- rc$panel_bounds_mm
-            ev_idx <- which(vapply(render_events, function(e) identical(e$panel_id, ref_id), logical(1)))
-            if (length(ev_idx) == 1L) {
-              render_events[[ev_idx]]$background <- backgrounds[[ref_id]]
-              render_events[[ev_idx]]$foreground <- foregrounds[[ref_id]]
-              render_events[[ev_idx]]$bounds <- nb
-            }
-            panel_rows[[ref_id]]$panel_xmin <- nb[1L]
-            panel_rows[[ref_id]]$panel_xmax <- nb[2L]
-            panel_rows[[ref_id]]$panel_ymin <- nb[3L]
-            panel_rows[[ref_id]]$panel_ymax <- nb[4L]
-            diagnostics[[ref_id]]$render_context <- rc
-          }
-        }
-      }
-    }
-    for (target_id in names(align_map)) {
-      ref_id <- unname(align_map[[target_id]])
-      ref_panel <- panels[[ref_id]]
-      target_panel <- panels[[target_id]]
-      seqs <- ref_panel$layout$seqs
-      n_seq <- length(seqs)
-      y_data <- unname(ref_panel$layout$sequence_reference$y[seqs])
-      ref_yr <- ref_panel$context$y_range
-      ref_pb <- ref_panel$context$panel_bounds_mm[3:4]
-      if (!all(is.finite(c(y_data, ref_yr, ref_pb))) || diff(ref_yr) <= 0 || diff(ref_pb) <= 0) {
-        alignment_skip(target_id, ref_id, "reference row measurements are unavailable")
-        next
-      }
-      row_mm <- ref_pb[1L] + (y_data - ref_yr[1L]) / diff(ref_yr) * diff(ref_pb)
-      # Verify uniform linear spacing across rows so a Cartesian y-axis can match every row
-      lin_mm <- seq(row_mm[1L], row_mm[n_seq], length.out = n_seq)
-      if (max(abs(row_mm - lin_mm)) > 0.25) {
-        alignment_skip(target_id, ref_id, "reference rows are not uniformly spaced")
-        next
-      }
-      tgt_pb <- target_panel$context$panel_bounds_mm[3:4]
-      if (!all(is.finite(tgt_pb)) || diff(tgt_pb) <= 0) {
-        alignment_skip(target_id, ref_id, "target row measurements are unavailable")
-        next
-      }
-      u_top <- (row_mm[1L] - tgt_pb[1L]) / diff(tgt_pb)
-      u_bot <- (row_mm[n_seq] - tgt_pb[1L]) / diff(tgt_pb)
-      if (!all(is.finite(c(u_top, u_bot))) || abs(u_top - u_bot) < 1e-4) {
-        alignment_skip(target_id, ref_id, "reference row span cannot be measured in target")
-        next
-      }
-      if (u_bot < -0.02 || u_top > 1.02) {
-        alignment_skip(target_id, ref_id, "reference rows fall outside the target inner plot region")
-        next
-      }
-      y_lo <- 1
-      y_hi <- as.numeric(n_seq)
-      slope <- (y_hi - y_lo) / (u_top - u_bot)
-      ylim_new <- c(y_lo - u_bot * slope, y_lo + (1 - u_bot) * slope)
-      spec_plot <- x$panels[[target_id]]$plot
-      aligned_plot <- ggchord_fusion_clone_layers(spec_plot)
-      aligned_plot$scales <- aligned_plot$scales$clone()
-      tgt_y_scale <- target_panel$built$layout$panel_scales_y[[1L]]
-      is_disc <- inherits(tgt_y_scale, "ScaleDiscretePosition")
-      if (is_disc) {
-        new_y_sc <- if (aligned_plot$scales$has_scale("y")) {
-          sc_y <- aligned_plot$scales$get_scales("y")$clone()
-          sc_y$limits <- rev(seqs)
-          sc_y$expand <- c(0, 0)
-          sc_y
-        } else {
-          ggplot2::scale_y_discrete(limits = rev(seqs), expand = c(0, 0))
-        }
-        aligned_plot$scales$add(new_y_sc)
-      } else {
-        new_y_sc <- if (aligned_plot$scales$has_scale("y")) {
-          sc_y <- aligned_plot$scales$get_scales("y")$clone()
-          sc_y$expand <- c(0, 0)
-          sc_y
-        } else {
-          ggplot2::scale_y_continuous(expand = c(0, 0))
-        }
-        aligned_plot$scales$add(new_y_sc)
-      }
-      # Keep the target's declared x limits, reversal, clipping and expansion
-      # when assigning the measured y limits.
-      orig_coord <- aligned_plot$coordinates
-      aligned_plot$coordinates <- ggplot2::coord_cartesian(
-        xlim = orig_coord$limits$x, ylim = ylim_new,
-        expand = orig_coord$expand %||% TRUE, clip = orig_coord$clip %||% "on",
-        reverse = orig_coord$reverse %||% "none")
-      tgt_rect <- rectangles[[target_id]]
-      dimensions <- c(diff(tgt_rect[1:2]), diff(tgt_rect[3:4])) * area
-      center <- c(mean(tgt_rect[1:2]), mean(tgt_rect[3:4])) * area + shift
-      viewport <- grid::viewport(x = center[1L], y = center[2L], width = dimensions[1L],
-        height = dimensions[2L], default.units = "mm", clip = "off",
-        name = paste0("fusion-", target_id))
-      rebuilt_table <- tryCatch(local({
-        pushViewport(viewport)
-        on.exit(popViewport())
-        ggchord_with_render_context(list(available_canvas_mm = dimensions),
-          ggchord_fusion_native_table(aligned_plot))
-      }), error = function(e) NULL)
-      if (is.null(rebuilt_table)) {
-        alignment_skip(target_id, ref_id, "target rebuild failed")
-        next
-      }
-      new_ctx <- attr(rebuilt_table, "ggchord_render_context")
-      if (!identical(new_ctx$status, "measured")) {
-        alignment_skip(target_id, ref_id, "target panel could not be measured")
-        next
-      }
-      new_ctx$device_panel_bounds_mm <- new_ctx$panel_bounds_mm
-      new_ctx$panel_bounds_mm <- new_ctx$panel_bounds_mm - rep(origin, each = 2L)
-      new_layout <- attr(rebuilt_table, "ggchord_render_layout")
-      new_built <- attr(rebuilt_table, "ggchord_render_built")
-      # Check actual rendered row positions after the final table was measured.
-      # A changed axis or panel size can invalidate the initial affine estimate.
-      aligned_scale <- new_built$layout$panel_scales_y[[1L]]
-      row_y <- if (is_disc) aligned_scale$map(seqs) else rev(seq_len(n_seq))
-      projected <- new_built$plot$coordinates$transform(
-        data.frame(x = rep(mean(new_ctx$x_range), n_seq), y = row_y),
-        new_built$layout$panel_params[[1L]])
-      pb <- new_ctx$panel_bounds_mm[3:4]
-      actual_mm <- pb[1L] + projected$y * diff(pb)
-      if (!all(is.finite(actual_mm)) || max(abs(actual_mm - row_mm)) > .25) {
-        alignment_skip(target_id, ref_id, "final measured row centres do not align")
-        next
-      }
-      attr(rebuilt_table, "ggchord_render_built") <- NULL
-      panels[[target_id]] <- ggchord_scene(new_built, new_layout, new_ctx)
-      panels[[target_id]]$guides <- ggchord_diagnostic_guides(rebuilt_table, dimensions)
-      measured_leaves[[target_id]] <- panels[[target_id]]
-      backgrounds[[target_id]] <- grobTree(ggchord_canvas_background(aligned_plot),
-        ggchord_fusion_partition(ggchord_clear_table_paper(rebuilt_table), TRUE), vp = viewport)
-      foregrounds[[target_id]] <- grobTree(ggchord_fusion_partition(rebuilt_table, FALSE), vp = viewport)
-      new_bounds <- new_ctx$panel_bounds_mm
-      ev_idx <- which(vapply(render_events, function(e) identical(e$panel_id, target_id), logical(1)))
-      if (length(ev_idx) == 1L) {
-        render_events[[ev_idx]]$background <- backgrounds[[target_id]]
-        render_events[[ev_idx]]$foreground <- foregrounds[[target_id]]
-        render_events[[ev_idx]]$bounds <- new_bounds
-      }
-      panel_rows[[target_id]]$panel_xmin <- new_bounds[1L]
-      panel_rows[[target_id]]$panel_xmax <- new_bounds[2L]
-      panel_rows[[target_id]]$panel_ymin <- new_bounds[3L]
-      panel_rows[[target_id]]$panel_ymax <- new_bounds[4L]
-      diagnostics[[target_id]]$render_context <- new_ctx
-      diagnostics[[target_id]]$aligned_to <- ref_id
-      diagnostics[[target_id]]$alignment_status <- "aligned"
+  # Pack 3B: L2 panel inner-boundary alignment followed by L3/L5 entity alignment.
+  # Fast path: skip completely with 0 extra rebuilds when align_panels == "none"
+  # and neither align_rows nor align_cols is requested.
+  panel_alignment_report <- list(mode = "none", iterations = 0L, max_residual_mm = 0, converged = TRUE)
+  entity_alignment_report <- list()
+  rebuild_counts <- setNames(integer(length(rectangles)), names(rectangles))
+  if (inherits(x$fusion_areas, "ggchord_fusion_grid")) {
+    ap_mode <- x$fusion_areas$align_panels %||% "none"
+    ar_spec <- x$fusion_areas$align_rows
+    ac_spec <- x$fusion_areas$align_cols
+    needs_align <- !identical(ap_mode, "none") ||
+      (!is.null(ar_spec) && nrow(ar_spec) > 0L) ||
+      (!is.null(ac_spec) && nrow(ac_spec) > 0L)
+    if (needs_align) {
+      top_ids <- vapply(names(x$panels), function(k) ggchord_fusion_path_ids(k)[1L], character(1L))
+      grid_cells <- ggchord_fusion_grid_cells(x$fusion_areas, top_ids)
+      grid_cells <- grid_cells[grid_cells$key %in% names(panel_bounds_top), , drop = FALSE]
+      align_state <- new.env(parent = emptyenv())
+      align_state$x <- x
+      align_state$rectangles <- rectangles
+      align_state$area <- area
+      align_state$shift <- shift
+      align_state$origin <- origin
+      align_state$on_error <- on_error
+      align_state$panels <- panels
+      align_state$measured_leaves <- measured_leaves
+      align_state$backgrounds <- backgrounds
+      align_state$foregrounds <- foregrounds
+      align_state$render_events <- render_events
+      align_state$panel_rows <- panel_rows
+      align_state$diagnostics <- diagnostics
+      align_state$obstacle_parts <- obstacle_parts
+      align_state$nested_results <- nested_results
+      align_state$instances <- instances
+      align_state$sources <- sources
+      align_state$connection_grobs <- connection_grobs
+      align_state$overlay_grobs <- overlay_grobs
+      align_state$working_plots <- setNames(lapply(names(x$panels), function(k) x$panels[[k]]$plot), names(x$panels))
+      align_state$base_margins_mm <- base_margins_mm
+      align_state$extra_margins_mm <- setNames(rep(list(c(0, 0, 0, 0)), length(panel_bounds_top)), names(panel_bounds_top))
+      align_state$panel_bounds <- panel_bounds_top
+      align_state$panel_meta <- panel_meta_top
+      align_state$rebuild_counts <- rebuild_counts
+
+      # Step 1: L2 inner panel boundary coordination (before L5 measurement; re-solves Pack 3A Matrix!)
+      panel_alignment_report <- ggchord_fusion_align_panels(align_state, ap_mode, grid_cells)
+      # Step 2: L3/L5 entity & reference-domain alignment
+      entity_alignment_report <- ggchord_fusion_align_entities(align_state, ar_spec, ac_spec, grid_cells, ap_mode)
+
+      panels <- align_state$panels
+      measured_leaves <- align_state$measured_leaves
+      backgrounds <- align_state$backgrounds
+      foregrounds <- align_state$foregrounds
+      render_events <- align_state$render_events
+      panel_rows <- align_state$panel_rows
+      diagnostics <- align_state$diagnostics
+      obstacle_parts <- align_state$obstacle_parts
+      nested_results <- align_state$nested_results
+      instances <- align_state$instances
+      sources <- align_state$sources
+      connection_grobs <- align_state$connection_grobs
+      overlay_grobs <- align_state$overlay_grobs
+      rebuild_counts <- align_state$rebuild_counts
     }
   }
   containers <- lapply(render_events, function(e) {
@@ -942,6 +636,9 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       guide_bounds_mm = guide_boxes, guide_layout = styles$report, measurement = "measured",
       shared_scales = c(x$fusion_trained_scales,
         unlist(lapply(nested_results, function(n) n$export$metadata$shared_scales), recursive = FALSE)),
+      panel_alignment = panel_alignment_report,
+      entity_alignment = entity_alignment_report,
+      panel_rebuilds = rebuild_counts,
       allow_overlap = isTRUE(x$allow_overlap), device = names(dev.cur()),
       font_conditions = "Selected device metrics; fallback and embedding have not been inspected"))
   list(grob = grob, export = export, panel_registry = panels, measured_leaves = measured_leaves,

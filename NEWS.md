@@ -1,5 +1,40 @@
 # ggchord 0.49.9004 (v0.50.0-beta.4, development)
 
+## Fusion Five-Level Alignment & Scale Sharing (Pack 3B)
+
+- **L2 inner panel-area alignment**: `layout_fusion_grid()` adds
+  `align_panels = c("none", "h", "v", "hv")` (`"none"` default preserves the
+  zero-rebuild fast path; `"h"` aligns left/right physical inner panel bounds
+  within grid columns; `"v"` aligns top/bottom physical inner panel bounds
+  within grid rows; `"hv"` aligns both). Handles unequal grid weights, spanning
+  cells, nested Fusion compositions, slender (`< 10 mm`) panels, fixed aspect
+  ratios (with explicit infeasibility diagnostics), and Pack 3A physical
+  `coord_matrix()` re-solving under updated net containers without mutating
+  source plot objects.
+- **L3/L5 entity & reference-domain alignment (`align_rows`, `align_cols`)**
+  (breaking syntax cleanup):
+  - Standardizes `align_rows` and adds symmetric `align_cols` in strict
+    **reference -> target** direction: canonical `list(ref = c("t1", "t2"))`
+    and single-target shorthand `c(ref = "t1")` (duplicate keys, unnamed
+    positional lists, inverted `target = "ref"`, cycles, and unsatisfiable
+    entity/L3/track-clearance constraints error explicitly instead of skipping
+    silently).
+  - Supports dual-`ggchord` uniform and non-uniform entity alignment,
+    `coord_matrix()` ↔ `coord_collinear()` full-interval boundary alignment
+    with full L3 compatibility verification (entity/window/domain/orientation/
+    `interval_scale`), and removes the legacy implicit Matrix–Collinear patch
+    and 0-byte `R/fusion-placement.R`.
+- **L4 joint visual scales for ordinary `ggplot2` layers**: `scale_for()` on
+  `ggchord_fusion()` now allows addressing compatible ordinary `ggplot2` layers
+  by explicit positive integer `layer_index` (or integer entries in
+  `layer_id = I(list(...))`), strictly distinguished from string `layer_id`
+  (character `"1"` is rejected). Verifies post-Stat trained data, type, units,
+  transforms, and local scale conflicts; separates joint training from
+  `guides = "collect"` legend merging.
+- **Matrix `cell_style` lightweight theme inheritance**: respects explicit
+  `theme(panel.border = ...)` / `element_blank()` and `panel.grid.major.x` /
+  `panel.grid.major.y` without changing default unstyled Matrix plots.
+
 ## Coordinate Semantics Unification & API Cleanup
 
 - **Replace `seq_unit` with `domain_type = c("cell", "point")`** (breaking):

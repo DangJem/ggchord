@@ -10,7 +10,7 @@ The five fungal clusters (*A. burnettii*, *A. alliaceus*, *A. mulundensis*, *A. 
 
 ## Cross-panel physical row-center alignment {#plot}
 
-`layout_fusion_grid(align_rows = list(c("clusters", "tree", "heat")))` measures the physical millimetre row centers of the horizontal `coord_collinear()` reference panel (`clusters`), harmonizes top and bottom margins across panels that have taller rotated axis ticks, automatically matches discrete `y` levels (`rev(seqs)`) on `heat`, and locks both external `ggplot2` panels (`tree` and `heat`) to the exact same vertical row coordinates while `guides = "collect"` consolidates all three legends along the bottom.
+`layout_fusion_grid(align_rows = list(clusters = c("tree", "heat")))` measures the physical millimetre row centers of the horizontal `coord_collinear()` reference panel (`clusters`), harmonizes top and bottom margins across panels that have taller rotated axis ticks, automatically matches discrete `y` levels (`rev(seqs)`) on `heat`, and locks both external `ggplot2` panels (`tree` and `heat`) to the exact same vertical row coordinates while `guides = "collect"` consolidates all three legends along the bottom.
 
 ## Reproduction statement {#reproduction}
 

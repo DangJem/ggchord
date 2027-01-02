@@ -11,7 +11,9 @@ layout_fusion_grid(
   nrow = NULL,
   ncol = NULL,
   gap = 0,
-  align_rows = NULL
+  align_panels = c("none", "h", "v", "hv"),
+  align_rows = NULL,
+  align_cols = NULL
 )
 }
 \arguments{
@@ -23,15 +25,32 @@ layout_fusion_grid(
 
 \item{gap}{Absolute space between cells, in millimetres or as an absolute grid unit.}
 
-\item{align_rows}{Optional cross-panel row-center alignment specification for
-horizontal \code{\link[=coord_collinear]{coord_collinear()}} reference panels: either a named character
-vector \code{c(target = "reference", ...)} or a list of character vectors
-\code{list(c("reference", "target1", "target2"))}. Each target ggplot2 panel's
-vertical row centers are matched in physical millimetres to the reference
-panel's sequence backbones. Targets must be single Cartesian panels with
-sequence IDs on a discrete y axis or numeric row centres from 1 to the
-reference row count (top to bottom in descending order). Incompatible
-coordinates or unsuccessful measured alignment are reported and skipped.}
+\item{align_panels}{Inner plot-area alignment across grid boundaries:
+\code{"none"} (default; no extra alignment pass), \code{"h"} (align left and right
+inner panel boundaries within matching grid columns), \code{"v"} (align top and
+bottom inner panel boundaries within matching grid rows), or \code{"hv"} (align
+both directions simultaneously). Respects spanning cells, nested Fusion
+compositions, fixed aspect ratios, and physical \code{\link[=coord_matrix]{coord_matrix()}} budgets;
+infeasible constraints error explicitly.}
+
+\item{align_rows}{Optional vertical entity or reference-domain alignment
+specified in \strong{reference -> target} direction: recommended canonical form
+\code{list(ref = c("target1", "target2"))}, or a single-target named character
+shorthand \code{c(ref = "target")} (duplicate reference keys are not allowed;
+unnamed positional lists and inverted \code{target = "ref"} syntax are rejected).
+Aligns horizontal \code{\link[=coord_collinear]{coord_collinear()}} rows or
+\code{\link[=coord_matrix]{coord_matrix()}} Y domains to target external
+\code{ggplot2} panels (uniform spacing) or target \code{ggchord} panels (uniform
+and non-uniform spacing when geometrically feasible). Unsatisfiable constraints
+error explicitly.}
+
+\item{align_cols}{Optional horizontal entity or reference-domain alignment
+symmetric to \code{align_rows}, using the same \strong{reference -> target} syntax
+\code{list(ref = c("target1", "target2"))} or \code{c(ref = "target")}. Aligns
+vertical \code{\link[=coord_collinear]{coord_collinear()}} columns, single-sequence
+horizontal \code{\link[=coord_collinear]{coord_collinear()}} domains, or
+\code{\link[=coord_matrix]{coord_matrix()}} X domains to compatible target panels.
+Unsatisfiable constraints error explicitly.}
 }
 \value{
 A Fusion layout declaration.

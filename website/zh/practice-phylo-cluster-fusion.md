@@ -10,7 +10,7 @@
 
 ## 跨面板物理行中心对齐 {#plot}
 
-`layout_fusion_grid(align_rows = list(c("clusters", "tree", "heat")))` 会直接测量水平 `coord_collinear()` 参考面板（`clusters`）每条序列基线的物理毫米纵坐标，自动协调带有倾斜 x 轴刻度标签面板的上下边距，将热图面板（`heat`）的离散 `y` 轴顺序与 `rev(seqs)` 对齐，并将两个外部 `ggplot2` 面板（`tree` 与 `heat`）锁定到完全一致的行中心位置；同时 `guides = "collect"` 将三组图例统一排布于底部。
+`layout_fusion_grid(align_rows = list(clusters = c("tree", "heat")))` 会直接测量水平 `coord_collinear()` 参考面板（`clusters`）每条序列基线的物理毫米纵坐标，自动协调带有倾斜 x 轴刻度标签面板的上下边距，将热图面板（`heat`）的离散 `y` 轴顺序与 `rev(seqs)` 对齐，并将两个外部 `ggplot2` 面板（`tree` 与 `heat`）锁定到完全一致的行中心位置；同时 `guides = "collect"` 将三组图例统一排布于底部。
 
 ## 复现声明 {#reproduction}
 

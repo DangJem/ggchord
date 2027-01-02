@@ -1628,13 +1628,26 @@ ggchord_prepare_matrix <- function(plot) {
     if (nrow(cells)) {
       cells$xmin <- xf$min[cells$query]; cells$xmax <- xf$max[cells$query]
       cells$ymin <- yf$min[cells$subject]; cells$ymax <- yf$max[cells$subject]
+      nt <- plot$ggchord$native_theme
+      pb_user <- if (!is.null(nt)) nt$panel.border else NULL
+      border_fallback_col <- if (inherits(pb_user, "element_blank")) {
+        NA_character_
+      } else if (inherits(pb_user, "element_rect")) {
+        pb_user$colour %||% "#A9BBB4"
+      } else "#A9BBB4"
+      border_fallback_lw <- if (inherits(pb_user, "element_blank")) {
+        0
+      } else if (inherits(pb_user, "element_rect")) {
+        pb_user$linewidth %||% 0.35
+      } else 0.35
+
       if (is.null(cs)) {
         bg_cols <- ifelse((cells$query + cells$subject) %% 2 == 0, "#F0F6F3", "#FFFFFF")
         bg_layer <- ggplot2::geom_rect(data = cells,
           aes(xmin = !!sym("xmin"), xmax = !!sym("xmax"),
               ymin = !!sym("ymin"), ymax = !!sym("ymax")),
           inherit.aes = FALSE, show.legend = FALSE,
-          fill = bg_cols, colour = "#A9BBB4", linewidth = .35)
+          fill = bg_cols, colour = border_fallback_col, linewidth = border_fallback_lw)
         plot$layers <- c(list(bg_layer), plot$layers)
       } else {
         # Resolve per-region styling (lower / upper / diag inheriting from default)
@@ -1651,8 +1664,8 @@ ggchord_prepare_matrix <- function(plot) {
           }, if (is_num) numeric(1L) else character(1L))
         }
         cells$fill_col <- resolve_attr("fill", "#FFFFFF")
-        cells$border_col <- resolve_attr("colour", "#A9BBB4")
-        cells$border_lw <- resolve_attr("linewidth", 0.35)
+        cells$border_col <- resolve_attr("colour", border_fallback_col)
+        cells$border_lw <- resolve_attr("linewidth", border_fallback_lw)
         cells$grid_mode <- resolve_attr("grid", "none")
 
         under_layers <- list()
@@ -1666,15 +1679,24 @@ ggchord_prepare_matrix <- function(plot) {
             inherit.aes = FALSE, show.legend = FALSE, fill = cells_f$fill_col, colour = NA
           )
         }
-        # Aligned per-region gridlines inheriting from theme(panel.grid.major)
+        # Aligned per-region gridlines inheriting from theme(panel.grid.major.x/.y)
         if (any(cells$grid_mode != "none")) {
-          gm <- plot$ggchord$native_theme$panel.grid.major %||% plot$theme$panel.grid.major
-          grid_col <- if (inherits(gm, "element_line") && !is.null(gm$colour) && !is.na(gm$colour)) gm$colour else "#E5E7EB"
-          grid_lw <- if (inherits(gm, "element_line") && !is.null(gm$linewidth) && !is.na(gm$linewidth)) gm$linewidth else 0.28
+          gx_el <- if (!is.null(nt)) nt$panel.grid.major.x %||% nt$panel.grid.major %||% nt$panel.grid else NULL
+          gy_el <- if (!is.null(nt)) nt$panel.grid.major.y %||% nt$panel.grid.major %||% nt$panel.grid else NULL
+          resolve_grid_style <- function(el) {
+            if (inherits(el, "element_blank")) return(NULL)
+            list(
+              colour = if (inherits(el, "element_line") && !is.null(el$colour) && !is.na(el$colour)) el$colour else "#E5E7EB",
+              linewidth = if (inherits(el, "element_line") && !is.null(el$linewidth) && !is.na(el$linewidth)) el$linewidth else 0.28,
+              linetype = if (inherits(el, "element_line") && !is.null(el$linetype) && !is.na(el$linetype)) el$linetype else "solid"
+            )
+          }
+          gx_st <- resolve_grid_style(gx_el)
+          gy_st <- resolve_grid_style(gy_el)
           gx_list <- list(); gy_list <- list()
           for (ci in seq_len(nrow(cells))) {
             gmode <- cells$grid_mode[ci]
-            if (gmode %in% c("x", "both")) {
+            if (!is.null(gx_st) && gmode %in% c("x", "both")) {
               tx <- axis_ticks_proj$x[[cells$query[ci]]]
               if (length(tx)) {
                 gx_list[[length(gx_list) + 1L]] <- data.frame(
@@ -1683,7 +1705,7 @@ ggchord_prepare_matrix <- function(plot) {
                 )
               }
             }
-            if (gmode %in% c("y", "both")) {
+            if (!is.null(gy_st) && gmode %in% c("y", "both")) {
               ty <- axis_ticks_proj$y[[cells$subject[ci]]]
               if (length(ty)) {
                 gy_list[[length(gy_list) + 1L]] <- data.frame(
@@ -1693,12 +1715,22 @@ ggchord_prepare_matrix <- function(plot) {
               }
             }
           }
-          grid_segs <- ggchord_rbind_fill(c(gx_list, gy_list))
-          if (!is.null(grid_segs) && nrow(grid_segs)) {
-            under_layers[[length(under_layers) + 1L]] <- ggplot2::geom_segment(
-              data = grid_segs,
+          if (length(gx_list)) {
+            gx_segs <- ggchord_rbind_fill(gx_list)
+            if (NROW(gx_segs)) under_layers[[length(under_layers) + 1L]] <- ggplot2::geom_segment(
+              data = gx_segs,
               aes(x = !!sym("x"), xend = !!sym("xend"), y = !!sym("y"), yend = !!sym("yend")),
-              inherit.aes = FALSE, show.legend = FALSE, colour = grid_col, linewidth = grid_lw
+              inherit.aes = FALSE, show.legend = FALSE,
+              colour = gx_st$colour, linewidth = gx_st$linewidth, linetype = gx_st$linetype
+            )
+          }
+          if (length(gy_list)) {
+            gy_segs <- ggchord_rbind_fill(gy_list)
+            if (NROW(gy_segs)) under_layers[[length(under_layers) + 1L]] <- ggplot2::geom_segment(
+              data = gy_segs,
+              aes(x = !!sym("x"), xend = !!sym("xend"), y = !!sym("y"), yend = !!sym("yend")),
+              inherit.aes = FALSE, show.legend = FALSE,
+              colour = gy_st$colour, linewidth = gy_st$linewidth, linetype = gy_st$linetype
             )
           }
         }

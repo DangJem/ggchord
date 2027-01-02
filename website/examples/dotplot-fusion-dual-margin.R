@@ -6,7 +6,7 @@ bg <- system.file("extdata", "pUC19-gc-100.bedGraph", package = "ggchord")
 seq_df <- read_fasta_lengths(fna, alphabet = "DNA", keep_sequence = TRUE)
 gc_df <- read_bedgraph(bg)
 gc_df$seq_id <- seq_df$seq_id[1]
-gc_df$pos <- (gc_df$start + gc_df$end) / 2
+gc_df$pos <- floor((gc_df$start + gc_df$end) / 2)
 kmers <- find_kmer_matches(seq_df, seq_df, k = 11, strand = "both")
 
 p_top <- ggchord(seq_df) +
@@ -38,5 +38,7 @@ p_dot <- ggchord(seq_df) +
 ggchord_fusion(list(top = p_top, dot = p_dot, right = p_right)) +
   layout_fusion_grid(
     design = matrix(c("top", NA_character_, "dot", "right"), nrow = 2, byrow = TRUE),
-    widths = c(3.2, 1.1), heights = c(1.0, 3.2), gap = 3
+    widths = c(3.2, 1.1), heights = c(1.0, 3.2), gap = 3,
+    align_cols = list(dot = "top"),
+    align_rows = list(dot = "right")
   )

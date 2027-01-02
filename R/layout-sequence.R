@@ -544,6 +544,11 @@ ggchord_reference_spacing <- function(layout) {
 }
 
 ggchord_row_gap <- function(plot, layout, seqs) {
+  if (!is.null(plot$ggchord$fusion_aligned_row_gaps_mm)) {
+    axis <- if (identical(plot$coordinates$collinear_seq_axis, "vertical")) 1L else 2L
+    gap <- unname(plot$ggchord$fusion_aligned_row_gaps_mm[seqs])
+    return(gap * ggchord_layout_units_per_mm(axis) / 2)
+  }
   coord <- plot$coordinates
   if (is.null(layout$row_gap)) return(rep(0, length(seqs)))
   axis <- if (identical(coord$collinear_seq_axis, "vertical")) 1L else 2L

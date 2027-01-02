@@ -506,17 +506,29 @@ ggchord_scope_layers <- function(plot, scope) {
     if (length(unknown)) ggchord_stop("scale_for(): unknown track '", unknown[1L], "'")
     return(which(owners %in% scope$tracks))
   }
-  if (is.null(scope$layers)) ggchord_stop("scale_for(): supply a target layer")
-  selected <- match(scope$layers, ids)
-  if (anyNA(selected)) ggchord_stop("scale_for(): unknown layer '",
-    scope$layers[which(is.na(selected))[1L]], "'")
-  selected
+  selected <- integer()
+  if (!is.null(scope$layer_indices) && length(scope$layer_indices)) {
+    idx <- as.integer(scope$layer_indices)
+    if (anyNA(idx) || any(idx < 1L | idx > length(plot$layers)))
+      ggchord_stop("scale_for(): layer_index out of range (plot has ", length(plot$layers), " layer(s))")
+    selected <- c(selected, idx)
+  }
+  if (!is.null(scope$layers) && length(scope$layers)) {
+    m <- match(scope$layers, ids)
+    if (anyNA(m)) ggchord_stop("scale_for(): unknown layer '",
+      scope$layers[which(is.na(m))[1L]], "'")
+    selected <- c(selected, m)
+  }
+  if (!length(selected)) ggchord_stop("scale_for(): supply a target layer")
+  unique(selected)
 }
 
 ggchord_scale_scopes <- function(plot, scopes = plot$ggchord$scoped_scales) {
   scopes <- Filter(function(scope) !isTRUE(scope$y), scopes)
   if (!length(scopes)) return(list())
-  ids <- vapply(plot$layers, function(layer) layer$ggchord_layer_id %||% "", character(1))
+  ids <- vapply(seq_along(plot$layers), function(k) {
+    plot$layers[[k]]$ggchord_layer_id %||% paste0("#", k)
+  }, character(1))
   claimed <- character()
   lapply(seq_along(scopes), function(i) {
     scope <- scopes[[i]]
@@ -564,7 +576,7 @@ ggchord_validate_scope_mapping <- function(plot, spec) {
     mapped <- intersect(visual, names(Filter(ggchord_trains_visual_scale, mapping)))
     fixed <- names(layer$aes_params)
     mapped <- setdiff(mapped, c(fixed, names(track)[track %in% fixed]))
-    id <- encodeString(layer$ggchord_layer_id, quote = '"')
+    id <- encodeString(layer$ggchord_layer_id %||% paste0("#", i), quote = '"')
     if (length(intersect(spec$aesthetics, mapped))) {
       native <- layer$ggchord_params$native_geom
       geom <- if (is.null(native)) layer$geom else

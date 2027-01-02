@@ -356,14 +356,52 @@ ggchord_output_selection <- function(layers, caller) {
   if (is.null(layers)) return(NULL)
   if (is.character(layers)) layers <- data.frame(layer_id = layers,
     panel_path = I(rep(list(character()), length(layers))))
-  ggchord_require_columns(layers, c("panel_path", "layer_id"), caller)
-  if (!is.character(layers$layer_id) || anyNA(layers$layer_id) ||
-      any(!nzchar(layers$layer_id)) || !is.list(layers$panel_path))
-    ggchord_stop(caller, ": supply nonempty layer IDs and a list of character paths")
+  if (!is.data.frame(layers) || !"panel_path" %in% names(layers))
+    ggchord_stop(caller, ": supply a data frame with panel_path and layer_id or layer_index")
+  has_id <- "layer_id" %in% names(layers)
+  has_idx <- "layer_index" %in% names(layers)
+  if (!has_id && !has_idx)
+    ggchord_stop(caller, ": supply layer_id (character) and/or layer_index (positive integer)")
+  if (is.character(layers$panel_path)) {
+    paths <- lapply(layers$panel_path, function(p) if (is.na(p) || !nzchar(p)) character() else p)
+  } else if (is.list(layers$panel_path)) {
+    paths <- layers$panel_path
+  } else {
+    ggchord_stop(caller, ": panel_path must be a list of character paths or a character vector")
+  }
+  if (has_idx && !is.numeric(layers$layer_index)) {
+    ggchord_stop(caller, ": layer_index must be positive integer(s), not character strings")
+  }
   lapply(seq_len(nrow(layers)), function(i) {
-    path <- layers$panel_path[[i]]
+    path <- paths[[i]]
     if (length(path)) ggchord_fusion_check_path(path, caller)
-    list(panel_path = if (!length(path)) character() else unname(path), layer_id = layers$layer_id[[i]])
+    p_out <- if (!length(path)) character() else unname(path)
+    id_val <- if (has_id) {
+      if (is.list(layers$layer_id)) layers$layer_id[[i]] else layers$layer_id[i]
+    } else NA_character_
+    idx_val <- if (has_idx) layers$layer_index[i] else NA_integer_
+    id_missing <- is.null(id_val) || (length(id_val) == 1L && is.na(id_val))
+    idx_missing <- is.null(idx_val) || (length(idx_val) == 1L && is.na(idx_val))
+    if (!id_missing && !idx_missing)
+      ggchord_stop(caller, ": row ", i, " must supply either layer_id or layer_index, not both")
+    if (id_missing && idx_missing)
+      ggchord_stop(caller, ": row ", i, " must supply a nonempty layer_id or positive integer layer_index")
+    if (!idx_missing) {
+      if (!is.numeric(idx_val) || length(idx_val) != 1L || !is.finite(idx_val) ||
+          idx_val < 1 || idx_val != floor(idx_val))
+        ggchord_stop(caller, ": row ", i, " layer_index must be a single positive integer")
+      return(list(panel_path = p_out, layer_id = NA_character_,
+        layer_index = as.integer(idx_val), id_kind = "index"))
+    }
+    if (is.numeric(id_val)) {
+      if (length(id_val) != 1L || !is.finite(id_val) || id_val < 1 || id_val != floor(id_val))
+        ggchord_stop(caller, ": row ", i, " numeric layer selector must be a single positive integer")
+      return(list(panel_path = p_out, layer_id = NA_character_,
+        layer_index = as.integer(id_val), id_kind = "index"))
+    }
+    if (!is.character(id_val) || length(id_val) != 1L || is.na(id_val) || !nzchar(id_val))
+      ggchord_stop(caller, ": row ", i, " layer_id must be a nonempty character string or positive integer")
+    list(panel_path = p_out, layer_id = id_val, layer_index = NA_integer_, id_kind = "name")
   })
 }
 

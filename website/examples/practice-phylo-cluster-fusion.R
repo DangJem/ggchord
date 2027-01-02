@@ -250,7 +250,7 @@ p <- ggchord_fusion(
     matrix(c("tree", "clusters", "heat"), nrow = 1),
     widths = c(0.85, 2.05, 1.05),
     gap = 3,
-    align_rows = list(c("clusters", "tree", "heat"))
+    align_rows = list(clusters = c("tree", "heat"))
   ),
   guides = "collect"
 )

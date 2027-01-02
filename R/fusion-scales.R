@@ -37,54 +37,146 @@ ggchord_fusion_modify <- function(plot, path, modify) {
   plot
 }
 
+ggchord_fusion_allowed_native_stats <- c(
+  "StatIdentity", "StatCount", "StatBin", "StatBin2d",
+  "StatSummary", "StatSummaryBin", "StatSummary2d",
+  "StatDensity", "StatSmooth", "StatBoxplot", "StatSum", "StatUnique"
+)
+
+ggchord_fusion_check_native_layer <- function(view, layer, layer_idx, scale, path_str) {
+  caller <- paste0("Fusion scale_for() on ordinary ggplot2 panel '", path_str, "' layer #", layer_idx)
+  if (inherits(view$coordinates, "CoordSf"))
+    ggchord_stop(caller, ": CoordSf is not supported for joint Fusion scales")
+  stat_cls <- class(layer$stat)[1L]
+  if (!stat_cls %in% ggchord_fusion_allowed_native_stats)
+    ggchord_stop(caller, ": unsupported Stat '", stat_cls, "' for joint Fusion scales")
+  geom_cls <- class(layer$geom)[1L]
+  if (geom_cls %in% c("GeomSf", "GeomCustomAnn", "GeomAnnotationMap"))
+    ggchord_stop(caller, ": unsupported Geom '", geom_cls, "' for joint Fusion scales")
+  # Reject local explicit scale conflict on the shared aesthetic(s)
+  local_conflict <- Filter(function(a) view$scales$has_scale(a), scale$aesthetics)
+  if (length(local_conflict))
+    ggchord_stop(caller, ": panel already defines a local scale for ",
+      paste(local_conflict, collapse = ", "),
+      "; remove the local scale to participate in a joint Fusion scale")
+  mapping <- layer$mapping %||% aes()
+  if (isTRUE(layer$inherit.aes)) {
+    for (k in setdiff(names(view$mapping), names(mapping))) mapping[[k]] <- view$mapping[[k]]
+  }
+  defaults <- layer$stat$default_aes
+  for (k in setdiff(names(defaults), names(mapping))) mapping[[k]] <- defaults[[k]]
+  fixed <- intersect(scale$aesthetics, names(layer$aes_params))
+  if (length(fixed))
+    ggchord_stop(caller, ": aesthetic ", paste(fixed, collapse = ", "),
+      " is fixed on this layer and cannot join a shared scale")
+  for (a in intersect(scale$aesthetics, names(mapping))) {
+    if (ggchord_has_stage(mapping[[a]], "after_scale"))
+      ggchord_stop(caller, ": after_scale() mapping on `", a,
+        "` cannot be safely synchronized across Fusion panels")
+  }
+  mapped <- intersect(scale$aesthetics, names(Filter(ggchord_trains_visual_scale, mapping)))
+  if (!length(mapped))
+    ggchord_stop(caller, ": layer has no scale-trained mapping for ",
+      paste(scale$aesthetics, collapse = ", "))
+  unsupported <- setdiff(scale$aesthetics, layer$geom$aesthetics())
+  if (length(unsupported))
+    ggchord_stop(caller, ": geom '", geom_cls, "' does not support aesthetic `", unsupported[1L], "`")
+  data <- if (is.data.frame(layer$data)) layer$data else if (is.data.frame(view$data)) view$data else NULL
+  list(mapping = mapping, data = data)
+}
+
 ggchord_fusion_scale_targets <- function(plot, targets, scale) {
   paths <- lapply(targets, `[[`, "panel_path")
   keys <- vapply(paths, ggchord_fusion_path_key, character(1))
-  ids <- vapply(targets, `[[`, "layer_id", FUN.VALUE = character(1))
-  if (anyDuplicated(data.frame(keys, ids)))
+  kinds <- vapply(targets, function(t) t$id_kind %||% "name", character(1))
+  tokens <- vapply(targets, function(t) {
+    if (identical(t$id_kind, "index")) paste0("idx:", t$layer_index) else paste0("name:", t$layer_id)
+  }, character(1))
+  if (anyDuplicated(data.frame(keys, tokens)))
     ggchord_stop("Fusion scale_for(): duplicate view and layer targets")
   groups <- split(seq_along(keys), match(keys, unique(keys)))
   units <- list()
   out <- lapply(groups, function(at) {
     path <- paths[[at[1L]]]
+    path_str <- ggchord_fusion_path_key(path)
     view <- ggchord_fusion_get(plot, path)
-    selected <- ids[at]
+    sub_targets <- targets[at]
+    sub_kinds <- kinds[at]
+    sel_names <- character()
+    sel_indices <- integer()
     if (inherits(view, "ggchord_fusion")) {
-      layers <- view$ribbons[selected]
-      if (any(!selected %in% names(view$ribbons)))
-        ggchord_stop("Fusion scale_for(): unknown root Link in ", ggchord_fusion_path_key(path),
-          ": ", paste(setdiff(selected, names(view$ribbons)), collapse = ", "))
-      layers <- lapply(layers, function(layer)
+      if (any(sub_kinds == "index"))
+        ggchord_stop("Fusion scale_for(): root Link layers in '", path_str,
+          "' must be addressed by string layer_id, not integer layer_index")
+      sel_names <- vapply(sub_targets, `[[`, character(1), "layer_id")
+      if (any(!sel_names %in% names(view$ribbons)))
+        ggchord_stop("Fusion scale_for(): unknown root Link in ", path_str,
+          ": ", paste(setdiff(sel_names, names(view$ribbons)), collapse = ", "))
+      layers <- lapply(view$ribbons[sel_names], function(layer)
         list(mapping = layer$mapping, data = layer$data))
     } else {
       genomic <- ggchord_sequence_plot(view)
+      char_plot <- ggchord_character_plot(view)
       if (genomic) view <- ggchord_register_layers(view)
-      if (!genomic && !ggchord_character_plot(view))
-        ggchord_stop("Fusion scale_for(): ordinary ggplot does not declare a supported source layer")
-      known <- vapply(view$layers, function(layer) layer$ggchord_layer_id %||% "", character(1))
-      if (any(!selected %in% known))
-        ggchord_stop("Fusion scale_for(): unknown layer: ", paste(setdiff(selected, known), collapse = ", "))
-      layers <- lapply(view$layers[match(selected, known)], function(layer) {
-        if (is.null(layer$ggchord_type) && !inherits(layer, "LayerResidue"))
-          ggchord_stop("Fusion scale_for(): unsupported native layer '", layer$ggchord_layer_id, "'")
-        mapping <- layer$ggchord_input_mapping %||% layer$mapping
-        if (isTRUE(layer$inherit.aes))
-          mapping <- c(mapping, view$mapping[setdiff(names(view$mapping), names(mapping))])
-        data <- layer$ggchord_input_data
-        if (is.null(data) && inherits(layer, "LayerResidue")) {
-          data <- if (is.data.frame(layer$data)) layer$data else view$data
+      if (!genomic && !char_plot) {
+        # Ordinary ggplot2 panel: strictly distinguish integer index vs string layer_id
+        known <- vapply(view$layers, function(layer) layer$ggchord_layer_id %||% "", character(1))
+        layers <- list()
+        for (k in seq_along(sub_targets)) {
+          tk <- sub_targets[[k]]
+          if (identical(tk$id_kind, "name")) {
+            hit <- match(tk$layer_id, known)
+            if (is.na(hit)) {
+              ggchord_stop("Fusion scale_for(): ordinary ggplot2 panel '", path_str,
+                "' has no layer with string layer_id '", tk$layer_id,
+                "'; address ordinary ggplot2 layers with positive integer layer_index (e.g. layer_index = 1L or layer_id = I(list(1L, ...))), not character strings")
+            }
+            sel_indices <- c(sel_indices, hit)
+          } else {
+            idx <- tk$layer_index
+            if (idx < 1L || idx > length(view$layers))
+              ggchord_stop("Fusion scale_for(): ordinary ggplot2 panel '", path_str,
+                "' has ", length(view$layers), " layer(s); layer_index ", idx, " is out of range")
+            sel_indices <- c(sel_indices, idx)
+          }
         }
-        list(mapping = mapping, data = data)
-      })
+        if (anyDuplicated(sel_indices))
+          ggchord_stop("Fusion scale_for(): duplicate layer index in ordinary ggplot2 panel '", path_str, "'")
+        layers <- lapply(sel_indices, function(idx) {
+          ggchord_fusion_check_native_layer(view, view$layers[[idx]], idx, scale, path_str)
+        })
+      } else {
+        if (any(sub_kinds == "index"))
+          ggchord_stop("Fusion scale_for(): ggchord layers in '", path_str,
+            "' must be addressed by string layer_id, not integer layer_index")
+        sel_names <- vapply(sub_targets, `[[`, character(1), "layer_id")
+        known <- vapply(view$layers, function(layer) layer$ggchord_layer_id %||% "", character(1))
+        if (any(!sel_names %in% known))
+          ggchord_stop("Fusion scale_for(): unknown layer: ", paste(setdiff(sel_names, known), collapse = ", "))
+        layers <- lapply(view$layers[match(sel_names, known)], function(layer) {
+          if (is.null(layer$ggchord_type) && !inherits(layer, "LayerResidue"))
+            ggchord_stop("Fusion scale_for(): unsupported native layer '", layer$ggchord_layer_id, "'")
+          mapping <- layer$ggchord_input_mapping %||% layer$mapping
+          if (isTRUE(layer$inherit.aes))
+            mapping <- c(mapping, view$mapping[setdiff(names(view$mapping), names(mapping))])
+          data <- layer$ggchord_input_data
+          if (is.null(data) && inherits(layer, "LayerResidue")) {
+            data <- if (is.data.frame(layer$data)) layer$data else view$data
+          }
+          list(mapping = mapping, data = data)
+        })
+      }
     }
     for (layer in layers) for (key in intersect(names(layer$mapping), scale$aesthetics)) {
       field <- all.vars(get_expr(layer$mapping[[key]]))
-      if (length(field) == 1L && is.data.frame(layer$data)) {
+      if (length(field) == 1L && is.data.frame(layer$data) && field %in% names(layer$data)) {
         column <- layer$data[[field]]
         units[[key]] <<- union(units[[key]], as.character(attr(column, "unit") %||% attr(column, "units")))
       }
     }
-    list(path = path, ids = selected)
+    list(path = path, ids = if (length(sel_names)) sel_names else NULL,
+      indices = if (length(sel_indices)) sel_indices else NULL,
+      ordinary_ggplot = !inherits(view, "ggchord_fusion") && !ggchord_sequence_plot(view) && !ggchord_character_plot(view))
   })
   if (any(lengths(units) > 1L)) ggchord_stop("Fusion scale_for(): selected mappings declare conflicting units")
   unname(out)
@@ -92,7 +184,12 @@ ggchord_fusion_scale_targets <- function(plot, targets, scale) {
 
 ggchord_fusion_add_scope <- function(plot, groups, scale) {
   for (group in groups) {
-    scope <- scale_for(scale, layers = group$ids)
+    scope <- if (length(group$ids)) {
+      scale_for(scale, layers = group$ids)
+    } else {
+      structure(list(layers = NULL, layer_indices = group$indices, tracks = NULL,
+        scale = scale, by = "shared", y = FALSE), class = "ggchord_scoped_scale")
+    }
     plot <- ggchord_fusion_modify(plot, group$path, function(view) {
       if (inherits(view, "ggchord_fusion")) {
         view$scope_scales <- c(view$scope_scales, list(scope))
@@ -123,10 +220,67 @@ ggchord_fusion_prepare_scale <- function(plot, scope) {
   list(scope = scope, groups = groups, scale = scale)
 }
 
+ggchord_fusion_verify_trained_records <- function(scale, groups, records) {
+  is_disc <- scale$is_discrete()
+  tr <- if (!is_disc) scale$get_transformation() else NULL
+  seen_classes <- character()
+  seen_units <- character()
+  na_total <- 0L
+  for (i in seq_along(records)) {
+    rec <- records[[i]]
+    grp_label <- if (i <= length(groups)) ggchord_fusion_path_key(groups[[i]]$path) else paste0("group-", i)
+    vals_list <- rec$values
+    if (!length(vals_list)) next
+    for (v in vals_list) {
+      if (!length(v)) next
+      v_is_disc <- is.character(v) || is.factor(v) || is.logical(v)
+      if (is_disc && !v_is_disc) {
+        ggchord_stop("Fusion scale_for(): target in panel '", grp_label,
+          "' trained continuous values on a discrete scale")
+      }
+      if (!is_disc && v_is_disc) {
+        ggchord_stop("Fusion scale_for(): target in panel '", grp_label,
+          "' trained discrete values on a continuous scale")
+      }
+      cls_tag <- if (v_is_disc) "discrete" else if (inherits(v, "Date")) "Date" else
+        if (inherits(v, "POSIXt")) "POSIXt" else if (inherits(v, "difftime")) "difftime" else "numeric"
+      seen_classes <- union(seen_classes, cls_tag)
+      u_attr <- as.character(attr(v, "unit") %||% attr(v, "units"))
+      if (length(u_attr)) seen_units <- union(seen_units, u_attr)
+      na_total <- na_total + sum(is.na(v) & !is.nan(v))
+      if (!is_disc && !is.null(tr)) {
+        if (any(is.nan(v))) {
+          ggchord_stop("Fusion scale_for(): target in panel '", grp_label,
+            "' produced NaN values under scale transform '", tr$name, "'")
+        }
+        obs <- v[!is.na(v)]
+        if (length(obs)) {
+          if (any(!is.finite(as.numeric(obs)))) {
+            ggchord_stop("Fusion scale_for(): target in panel '", grp_label,
+              "' produced non-finite values under scale transform '", tr$name, "'")
+          }
+        }
+      }
+    }
+  }
+  if (length(seen_classes) > 1L) {
+    ggchord_stop("Fusion scale_for(): targets trained incompatible value types: ",
+      paste(seen_classes, collapse = " vs "))
+  }
+  if (length(seen_units) > 1L) {
+    ggchord_stop("Fusion scale_for(): targets trained incompatible units: ",
+      paste(seen_units, collapse = " vs "))
+  }
+  list(na_count = na_total, value_type = if (length(seen_classes)) seen_classes[1L] else NA_character_)
+}
+
 ggchord_fusion_finish_scale <- function(plot, spec, records, check_map = FALSE) {
   scale <- spec$scale
+  checked <- ggchord_fusion_verify_trained_records(scale, spec$groups, records)
   for (record in records) for (value in record$values) scale$train(value)
   locked <- ggchord_fusion_freeze_scale(scale)
+  scope_idx <- length(plot$fusion_trained_scales) + 1L
+  locked$ggchord_shared_scope_id <- paste0("fusion-shared-", scope_idx)
   if (check_map) {
     # Individual probes would also map using the previously frozen
     # domains. A joint probe must detect failures such as a manual palette
@@ -135,10 +289,11 @@ ggchord_fusion_finish_scale <- function(plot, spec, records, check_map = FALSE) 
     for (record in records) for (value in record$values) preview$map(unique(value))
   }
   plot <- ggchord_fusion_add_scope(plot, spec$groups, locked)
-  plot$fusion_trained_scales[[length(plot$fusion_trained_scales) + 1L]] <-
+  plot$fusion_trained_scales[[scope_idx]] <-
     list(panel_path = character(), targets = spec$scope$targets, aesthetics = scale$aesthetics,
       limits = locked$limits, transform = if (!scale$is_discrete()) scale$get_transformation()$name,
-      discrete = scale$is_discrete(), observations = sum(unlist(lapply(records,
+      discrete = scale$is_discrete(), value_type = checked$value_type, na_count = checked$na_count,
+      observations = sum(unlist(lapply(records,
         function(record) lengths(record$values)), use.names = FALSE)))
   plot
 }
@@ -230,9 +385,14 @@ ggchord_fusion_train_paint_scales <- function(plot, scopes) {
 ggchord_fusion_train_scales <- function(plot, on_error, path = character()) {
   declare <- function(scope) {
     spec <- ggchord_fusion_prepare_scale(plot, scope)
-    record <- new.env(parent = emptyenv())
-    probe <- ggchord_fusion_add_scope(plot, spec$groups, ggchord_fusion_scale_probe(spec$scale, record))
-    for (group in spec$groups) {
+    records <- lapply(spec$groups, function(group) new.env(parent = emptyenv()))
+    probe <- plot
+    for (gi in seq_along(spec$groups)) {
+      probe <- ggchord_fusion_add_scope(probe, list(spec$groups[[gi]]),
+        ggchord_fusion_scale_probe(spec$scale, records[[gi]]))
+    }
+    for (gi in seq_along(spec$groups)) {
+      group <- spec$groups[[gi]]
       view <- ggchord_fusion_get(probe, group$path)
       if (inherits(view, "ggchord_fusion")) {
         ggchord_fusion_build_styles(view)
@@ -241,7 +401,7 @@ ggchord_fusion_train_scales <- function(plot, on_error, path = character()) {
         ggchord_fusion_build_leaf(view)
       }
     }
-    plot <<- ggchord_fusion_finish_scale(plot, spec, list(record))
+    plot <<- ggchord_fusion_finish_scale(plot, spec, records, check_map = TRUE)
   }
   scopes <- plot$fusion_shared_scales
   # Independent paint declarations preceding a custom or geometry-affecting

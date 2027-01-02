@@ -154,15 +154,28 @@ layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
 #' @param widths,heights Positive column and row weights.
 #' @param nrow,ncol Optional positive integer grid dimensions.
 #' @param gap Absolute space between cells, in millimetres or as an absolute grid unit.
-#' @param align_rows Optional cross-panel row-center alignment specification for
-#'   horizontal [coord_collinear()] reference panels: either a named character
-#'   vector `c(target = "reference", ...)` or a list of character vectors
-#'   `list(c("reference", "target1", "target2"))`. Each target ggplot2 panel's
-#'   vertical row centers are matched in physical millimetres to the reference
-#'   panel's sequence backbones. Targets must be single Cartesian panels with
-#'   sequence IDs on a discrete y axis or numeric row centres from 1 to the
-#'   reference row count (top to bottom in descending order). Incompatible
-#'   coordinates or unsuccessful measured alignment are reported and skipped.
+#' @param align_panels Inner plot-area alignment across grid boundaries:
+#'   `"none"` (default; no extra alignment pass), `"h"` (align left and right
+#'   inner panel boundaries within matching grid columns), `"v"` (align top and
+#'   bottom inner panel boundaries within matching grid rows), or `"hv"` (align
+#'   both directions simultaneously). Respects spanning cells, nested Fusion
+#'   compositions, fixed aspect ratios, and physical [coord_matrix()] budgets;
+#'   infeasible constraints error explicitly.
+#' @param align_rows Optional vertical entity or reference-domain alignment
+#'   specified in **reference -> target** direction: recommended canonical form
+#'   `list(ref = c("target1", "target2"))`, or a single-target named character
+#'   shorthand `c(ref = "target")` (duplicate reference keys are not allowed;
+#'   unnamed positional lists and inverted `target = "ref"` syntax are rejected).
+#'   Aligns horizontal [coord_collinear()] rows or [coord_matrix()] Y domains to
+#'   target external `ggplot2` panels (uniform spacing) or target `ggchord`
+#'   panels (uniform and non-uniform spacing when geometrically feasible).
+#'   Unsatisfiable constraints error explicitly.
+#' @param align_cols Optional horizontal entity or reference-domain alignment
+#'   symmetric to `align_rows`, using the same **reference -> target** syntax
+#'   `list(ref = c("target1", "target2"))` or `c(ref = "target")`. Aligns
+#'   vertical [coord_collinear()] columns, single-sequence horizontal
+#'   [coord_collinear()] domains, or [coord_matrix()] X domains to compatible
+#'   target panels. Unsatisfiable constraints error explicitly.
 #' @return A Fusion layout declaration.
 #' @export
 #' @examples
@@ -187,7 +200,8 @@ layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
 #'   layout = layout_fusion_grid(matrix(c("a", "b"), nrow = 1),
 #'                              widths = c(2, 1)))
 layout_fusion_grid <- function(design = NULL, widths = 1, heights = 1,
-    nrow = NULL, ncol = NULL, gap = 0, align_rows = NULL) {
+    nrow = NULL, ncol = NULL, gap = 0, align_panels = c("none", "h", "v", "hv"),
+    align_rows = NULL, align_cols = NULL) {
 
   if (!is.null(design) && (!is.matrix(design) || !is.character(design) ||
       !length(design) || all(is.na(design)) || any(!is.na(design) & !nzchar(design))))
@@ -207,60 +221,117 @@ layout_fusion_grid <- function(design = NULL, widths = 1, heights = 1,
   if (!is.null(design) && (!is.null(nrow) && nrow != base::nrow(design) ||
       !is.null(ncol) && ncol != base::ncol(design)))
     ggchord_stop("layout_fusion_grid(): dimensions must agree with design")
-  align_rows <- ggchord_normalize_fusion_align_rows(align_rows)
+  if (missing(align_panels)) {
+    align_panels <- "none"
+  } else {
+    align_panels <- ggchord_match_choice(align_panels, c("none", "h", "v", "hv"), "align_panels")
+  }
+  align_rows <- ggchord_normalize_fusion_align_spec(align_rows, "align_rows")
+  align_cols <- ggchord_normalize_fusion_align_spec(align_cols, "align_cols")
   spec <- structure(list(design = design, widths = widths, heights = heights,
-    nrow = nrow, ncol = ncol, gap = gap, align_rows = align_rows),
+    nrow = nrow, ncol = ncol, gap = gap, align_panels = align_panels,
+    align_rows = align_rows, align_cols = align_cols),
     class = "ggchord_fusion_grid")
   if (!is.null(design)) {
     known <- unique(design[!is.na(design)])
     ggchord_fusion_grid_areas(spec, known, c(1, 1), gap = 0)
-    ggchord_check_fusion_align_rows(align_rows, known)
+    ggchord_check_fusion_align_spec(align_rows, known, "align_rows")
+    ggchord_check_fusion_align_spec(align_cols, known, "align_cols")
   }
   spec
 }
 
-ggchord_normalize_fusion_align_rows <- function(align_rows) {
-  if (is.null(align_rows)) return(NULL)
-  caller <- "layout_fusion_grid(align_rows)"
-  if (is.character(align_rows)) {
-    if (!length(align_rows) || is.null(names(align_rows)) || anyNA(align_rows) ||
-        anyNA(names(align_rows)) || any(!nzchar(trimws(align_rows))) ||
-        any(!nzchar(trimws(names(align_rows))))) {
-      ggchord_stop(caller, ": character align_rows must be named as c(target = 'reference', ...)")
+ggchord_normalize_fusion_align_spec <- function(spec, arg_name = "align_rows") {
+  if (is.null(spec)) return(NULL)
+  caller <- paste0("layout_fusion_grid(", arg_name, ")")
+  refs <- character()
+  targets <- character()
+  if (is.character(spec)) {
+    if (!length(spec) || is.null(names(spec)) || anyNA(spec) ||
+        anyNA(names(spec)) || any(!nzchar(trimws(spec))) ||
+        any(!nzchar(trimws(names(spec))))) {
+      ggchord_stop(caller, ": character shorthand must be named in ref -> target direction as c(ref = 'target')")
     }
-    if (anyDuplicated(names(align_rows)))
-      ggchord_stop(caller, ": each target panel may be aligned to at most one reference")
-    if (any(names(align_rows) == unname(align_rows)))
-      ggchord_stop(caller, ": a panel cannot align to itself")
-    return(align_rows)
-  }
-  if (is.list(align_rows)) {
-    if (!length(align_rows)) ggchord_stop(caller, ": supply at least one alignment group")
-    out <- character()
-    for (grp in align_rows) {
-      if (!is.character(grp) || length(grp) < 2L || anyNA(grp) || any(!nzchar(trimws(grp))) ||
-          anyDuplicated(grp))
-        ggchord_stop(caller, ": each group must list c('reference', 'target', ...) with distinct IDs")
-      ref <- grp[1L]; targets <- grp[-1L]
-      if (any(targets %in% names(out)))
-        ggchord_stop(caller, ": each target panel may be aligned to at most one reference")
-      out <- c(out, setNames(rep(ref, length(targets)), targets))
+    if (anyDuplicated(names(spec))) {
+      dup <- unique(names(spec)[duplicated(names(spec))])
+      ggchord_stop(caller, ": duplicate reference key(s) in character vector (",
+        paste(dup, collapse = ", "),
+        "); use list(ref = c('target1', 'target2')) to align multiple targets to one reference")
     }
-    return(out)
+    refs <- names(spec)
+    targets <- unname(spec)
+  } else if (is.list(spec)) {
+    if (!length(spec)) ggchord_stop(caller, ": supply at least one named alignment entry list(ref = c('target1', ...))")
+    nms <- names(spec)
+    if (is.null(nms) || anyNA(nms) || any(!nzchar(trimws(nms)))) {
+      ggchord_stop(caller, ": list syntax must be named in ref -> target direction as list(ref = c('target1', 'target2')); unnamed positional lists are not supported")
+    }
+    if (anyDuplicated(nms)) {
+      dup <- unique(nms[duplicated(nms)])
+      ggchord_stop(caller, ": duplicate reference panel key(s): ", paste(dup, collapse = ", "))
+    }
+    for (ref in nms) {
+      tgts <- spec[[ref]]
+      if (!is.character(tgts) || !length(tgts) || anyNA(tgts) ||
+          any(!nzchar(trimws(tgts))) || anyDuplicated(tgts)) {
+        ggchord_stop(caller, ": entry for reference '", ref,
+          "' must be a nonempty character vector of distinct target panel IDs")
+      }
+      refs <- c(refs, rep(ref, length(tgts)))
+      targets <- c(targets, tgts)
+    }
+  } else {
+    ggchord_stop(caller, ": supply a named list list(ref = c('target1', ...)) or single-target named character vector c(ref = 'target')")
   }
-  ggchord_stop(caller, ": supply a named character vector or a list of panel ID groups")
+  self_at <- which(refs == targets)
+  if (length(self_at)) {
+    ggchord_stop(caller, ": panel '", refs[self_at[1L]], "' cannot align to itself")
+  }
+  if (anyDuplicated(targets)) {
+    dup_t <- unique(targets[duplicated(targets)])
+    ggchord_stop(caller, ": target panel(s) aligned to multiple references: ",
+      paste(dup_t, collapse = ", "))
+  }
+  edges <- data.frame(ref = refs, target = targets, stringsAsFactors = FALSE)
+  ggchord_toposort_fusion_align(edges, caller)
 }
 
-ggchord_check_fusion_align_rows <- function(align_rows, known_ids) {
-  if (is.null(align_rows)) return(invisible(NULL))
-  unknown <- setdiff(unique(c(names(align_rows), unname(align_rows))), known_ids)
+ggchord_toposort_fusion_align <- function(edges, caller) {
+  if (is.null(edges) || !nrow(edges)) return(edges)
+  nodes <- unique(c(edges$ref, edges$target))
+  indeg <- setNames(integer(length(nodes)), nodes)
+  for (i in seq_len(nrow(edges))) indeg[[edges$target[i]]] <- indeg[[edges$target[i]]] + 1L
+  queue <- names(indeg)[indeg == 0L]
+  ordered_nodes <- character()
+  while (length(queue)) {
+    u <- queue[1L]
+    queue <- queue[-1L]
+    ordered_nodes <- c(ordered_nodes, u)
+    out_idx <- which(edges$ref == u)
+    for (idx in out_idx) {
+      v <- edges$target[idx]
+      indeg[[v]] <- indeg[[v]] - 1L
+      if (indeg[[v]] == 0L) queue <- c(queue, v)
+    }
+  }
+  if (length(ordered_nodes) < length(nodes)) {
+    cyc_nodes <- setdiff(nodes, ordered_nodes)
+    ggchord_stop(caller, ": cyclic alignment constraint detected involving panel(s): ",
+      paste(cyc_nodes, collapse = ", "))
+  }
+  edges[order(match(edges$ref, ordered_nodes), match(edges$target, ordered_nodes)), , drop = FALSE]
+}
+
+ggchord_check_fusion_align_spec <- function(spec, known_ids, arg_name = "align_rows") {
+  if (is.null(spec) || !nrow(spec)) return(invisible(NULL))
+  unknown <- setdiff(unique(c(spec$ref, spec$target)), known_ids)
   if (length(unknown))
-    ggchord_stop("layout_fusion_grid(align_rows): unknown panel ID(s): ",
+    ggchord_stop("layout_fusion_grid(", arg_name, "): unknown panel ID(s): ",
       paste(unknown, collapse = ", "))
   invisible(NULL)
 }
 
-ggchord_fusion_grid_areas <- function(spec, ids, canvas, gap = spec$gap) {
+ggchord_fusion_grid_design <- function(spec, ids) {
   design <- spec$design
   if (is.null(design)) {
     n <- length(ids)
@@ -275,6 +346,30 @@ ggchord_fusion_grid_areas <- function(spec, ids, canvas, gap = spec$gap) {
     ggchord_stop("layout_fusion_grid(): design must allocate exactly the registered views",
       "; missing: ", paste(setdiff(ids, design), collapse = ", "),
       "; unknown: ", paste(setdiff(design[!is.na(design)], ids), collapse = ", "))
+  design
+}
+
+ggchord_fusion_grid_cells <- function(spec, ids) {
+  design <- ggchord_fusion_grid_design(spec, ids)
+  rows <- lapply(ids, function(id) {
+    cells <- which(design == id, arr.ind = TRUE)
+    if (!nrow(cells)) ggchord_stop("layout_fusion_grid(): missing panel '", id, "'")
+    left <- min(cells[, 2L]); right <- max(cells[, 2L])
+    top <- min(cells[, 1L]); bottom <- max(cells[, 1L])
+    if (nrow(cells) != (right - left + 1L) * (bottom - top + 1L))
+      ggchord_stop("layout_fusion_grid(): panel '", id, "' must occupy a rectangle")
+    data.frame(panel = id, key = ggchord_fusion_path_key(id),
+      row_top = top, row_bot = bottom, col_left = left, col_right = right,
+      stringsAsFactors = FALSE)
+  })
+  out <- ggchord_rbind_fill(rows)
+  attr(out, "nrow") <- nrow(design)
+  attr(out, "ncol") <- ncol(design)
+  out
+}
+
+ggchord_fusion_grid_areas <- function(spec, ids, canvas, gap = spec$gap) {
+  design <- ggchord_fusion_grid_design(spec, ids)
   edges <- function(weights, n, space) {
     if (!length(weights) %in% c(1L, n))
       ggchord_stop("layout_fusion_grid(): weights must match the grid dimensions")
@@ -288,15 +383,11 @@ ggchord_fusion_grid_areas <- function(spec, ids, canvas, gap = spec$gap) {
   }
   x <- edges(spec$widths, ncol(design), canvas[1L])
   y <- edges(spec$heights, nrow(design), canvas[2L])
-  rows <- lapply(ids, function(id) {
-    cells <- which(design == id, arr.ind = TRUE)
-    if (!nrow(cells)) ggchord_stop("layout_fusion_grid(): missing panel '", id, "'")
-    left <- min(cells[, 2]); right <- max(cells[, 2])
-    top <- min(cells[, 1]); bottom <- max(cells[, 1])
-    if (nrow(cells) != (right - left + 1L) * (bottom - top + 1L))
-      ggchord_stop("layout_fusion_grid(): panel '", id, "' must occupy a rectangle")
-    data.frame(panel = id, xmin = x$start[left], xmax = x$end[right],
-      ymin = 1 - y$end[bottom], ymax = 1 - y$start[top])
+  cell_df <- ggchord_fusion_grid_cells(spec, ids)
+  rows <- lapply(seq_len(nrow(cell_df)), function(i) {
+    data.frame(panel = cell_df$panel[i],
+      xmin = x$start[cell_df$col_left[i]], xmax = x$end[cell_df$col_right[i]],
+      ymin = 1 - y$end[cell_df$row_bot[i]], ymax = 1 - y$start[cell_df$row_top[i]])
   })
   layout_fusion(ggchord_rbind_fill(rows))
 }
@@ -525,6 +616,13 @@ ggchord_fusion_guide_semantics <- function(built, guide, source) {
   })
   variables <- unique(Filter(Negate(is.null), variables))
   scopes <- Filter(Negate(is.null), details)
+  shared_ids <- unique(unlist(lapply(built$plot$scales$scales, function(scale) {
+    if (length(intersect(aesthetics, scale$aesthetics))) scale$ggchord_shared_scope_id
+  }), use.names = FALSE))
+  if (length(shared_ids) == 1L && nzchar(shared_ids)) {
+    return(list(title = guide$title, shared_scope = shared_ids, scales = scopes,
+      unresolved = NULL))
+  }
   list(title = guide$title, variables = variables, scales = scopes,
     unresolved = if (!length(variables) || !length(scopes) ||
       any(vapply(variables, function(v) any(vapply(v$mapping, function(x)
@@ -735,10 +833,13 @@ ggchord_fusion_shared_guides <- function(styles, boxes, x, canvas) {
   keep <- integer()
   group <- integer(length(boxes))
   for (i in seq_along(boxes)) {
-    duplicate <- which(vapply(keep, function(j)
-      identical(boxes[[j]]$side, boxes[[i]]$side) &&
-        identical(boxes[[j]]$semantics, boxes[[i]]$semantics) &&
-        identical(appearance(j), appearance(i)), logical(1)))
+    duplicate <- which(vapply(keep, function(j) {
+      same_side <- identical(boxes[[j]]$side, boxes[[i]]$side)
+      same_sem <- identical(boxes[[j]]$semantics, boxes[[i]]$semantics)
+      if (!same_side || !same_sem) return(FALSE)
+      if (!is.null(boxes[[i]]$semantics$shared_scope)) return(TRUE)
+      identical(appearance(j), appearance(i))
+    }, logical(1)))
     if (!length(duplicate)) keep <- c(keep, i)
     group[i] <- if (length(duplicate)) duplicate[1L] else length(keep)
   }
