@@ -197,8 +197,11 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
   expand_for_panel <- function(layer, d, pl, xf, yf) {
     host_frame <- if (identical(pl$host_axis, "x")) xf else yf
     n_k <- if (identical(pl$side, "diag")) pl$n_diag else nrow(host_frame)
-    if (!nrow(d) || n_k == 0L) return(list(data = d[FALSE, , drop = FALSE], inst_k = integer(), orig_row = integer()))
+    if (!nrow(d) || n_k == 0L) {
+      return(list(data = d[FALSE, , drop = FALSE], inst_id = character(), inst_k = integer(), orig_row = integer()))
+    }
     parts <- list()
+    inst_ids <- list()
     inst_ks <- list()
     orig_rows <- list()
     for (k in seq_len(n_k)) {
@@ -227,14 +230,18 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
         if (!length(hit)) next
       }
       sub <- d[hit, , drop = FALSE]
-      sub$instance_id <- rep(inst_id, nrow(sub))
+      # Preserve any user column named `instance_id`; return engine display instance separately.
       parts[[length(parts) + 1L]] <- sub
+      inst_ids[[length(inst_ids) + 1L]] <- rep(inst_id, nrow(sub))
       inst_ks[[length(inst_ks) + 1L]] <- rep(k, nrow(sub))
       orig_rows[[length(orig_rows) + 1L]] <- hit
     }
-    if (!length(parts)) return(list(data = d[FALSE, , drop = FALSE], inst_k = integer(), orig_row = integer()))
+    if (!length(parts)) {
+      return(list(data = d[FALSE, , drop = FALSE], inst_id = character(), inst_k = integer(), orig_row = integer()))
+    }
     list(
       data = ggchord_rbind_fill(parts),
+      inst_id = unlist(inst_ids, use.names = FALSE),
       inst_k = unlist(inst_ks, use.names = FALSE),
       orig_row = unlist(orig_rows, use.names = FALSE)
     )
@@ -259,7 +266,7 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
       expand_for_panel(track_layers[[idx_t]], t_data[[idx_t]], pl, xf, yf)
     })
     exp_data <- lapply(expanded, `[[`, "data")
-    exp_inst <- lapply(exp_data, function(d) if (nrow(d)) as.character(d$instance_id) else character())
+    exp_inst <- lapply(expanded, `[[`, "inst_id")
 
     # Train ungrouped (shared/panel) scales across numeric track layers
     numeric_idx <- which(vapply(track_layers, function(l) l$ggchord_params$track_kind != "tile", logical(1L)))
@@ -434,9 +441,18 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
           if (identical(pl$side, "diag")) {
             for (k in seq_len(pl$n_diag)) {
               inst_k <- xf$instance_id[k]; src_k <- xf$source_ref_id[k]
-              sc_k <- if (!is.null(grp_info)) {
-                (grp_info$scales[[inst_k]] %||% grp_info$scales[[src_k]])$scale
-              } else if (!is.null(base_trained) && isTRUE(base_trained$has_domain)) base_trained$scale else NULL
+              rows_k_ax <- which(e_k == k)
+              if (!is.null(grp_info)) {
+                u_keys <- unique(row_keys[rows_k_ax])
+                if (length(u_keys) > 1L) {
+                  warning("Track '", id, "' diagonal cell '", inst_k,
+                    "' contains multiple independent scale groups; omitting ambiguous single axis", call. = FALSE)
+                  next
+                }
+                sc_k <- if (length(u_keys) == 1L) grp_info$scales[[u_keys[1L]]]$scale else NULL
+              } else if (!is.null(base_trained) && isTRUE(base_trained$has_domain)) {
+                sc_k <- base_trained$scale
+              } else sc_k <- NULL
               if (is.null(sc_k)) next
               ax_sc <- sc_k$clone()
               if (is_waiver(ax_sc$breaks) && is.null(ax_sc$n.breaks)) ax_sc$n.breaks <- 3L
@@ -447,6 +463,43 @@ ggchord_matrix_project_tracks <- function(plot, track_layer_indices, x_frames, y
                 c(-1, 0) * metric, c(-1, 0), width_mm = y_span_k * mm_y)
               ruler$group <- paste("diag", k, ruler$group, sep = "/")
               rulers[[length(rulers) + 1L]] <- ruler
+            }
+          } else if (!is.null(grp_info)) {
+            # Grouped marginal scale (e.g. by = ~ seq_id or by = ~ instance_id):
+            # render each displayed segment's own numerical axis when unambiguous,
+            # or warn and skip if multiple incompatible scale groups overlap in one segment.
+            horizontal <- pl$side %in% c("top", "bottom")
+            for (k in seq_len(nrow(host_frame))) {
+              inst_k <- host_frame$instance_id[k]
+              rows_k_ax <- which(e_k == k)
+              u_keys <- unique(row_keys[rows_k_ax])
+              if (!length(u_keys)) next
+              if (length(u_keys) > 1L) {
+                warning("Track '", id, "' segment '", inst_k,
+                  "' contains multiple independent scale groups; omitting ambiguous single axis", call. = FALSE)
+                next
+              }
+              tr_k <- grp_info$scales[[u_keys[1L]]]
+              if (is.null(tr_k) || !isTRUE(tr_k$has_domain)) next
+              ax_sc <- tr_k$scale$clone()
+              if (is_waiver(ax_sc$breaks) && is.null(ax_sc$n.breaks)) {
+                ax_sc$n.breaks <- max(2L, min(4L, as.integer(floor(pl$width_mm / 4))))
+              }
+              for (start_end in ggchord_track_ends(pl$axis_position)) {
+                if (horizontal) {
+                  x_anchor <- if (start_end) xf$min[k] else xf$max[k]
+                  point_fn <- function(f) cbind(rep(x_anchor, length(f)), pl$near + pl$dir * f * pl$width_u)
+                  tang <- c(if (start_end) -1 else 1, 0)
+                } else {
+                  y_anchor <- if (start_end) yf$min[k] else yf$max[k]
+                  point_fn <- function(f) cbind(pl$near + pl$dir * f * pl$width_u, rep(y_anchor, length(f)))
+                  tang <- c(0, if (start_end) -1 else 1)
+                }
+                ruler <- ggchord_track_axis_geometry(ax_sc, id, inst_k, style, point_fn,
+                  tang * metric, tang, width_mm = pl$width_mm)
+                ruler$group <- paste(pl$side, k, start_end, ruler$group, sep = "/")
+                rulers[[length(rulers) + 1L]] <- ruler
+              }
             }
           } else if (!is.null(base_trained) && isTRUE(base_trained$has_domain)) {
             ax_sc <- base_trained$scale$clone()

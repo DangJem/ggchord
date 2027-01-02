@@ -682,3 +682,99 @@ test_that("Pack 2B: Matrix Track hosts, stat='bin' bins, grouped scale_for(by), 
       coord_collinear()
   ))
 })
+
+test_that("Pack 3-0 & Pack 3A: Stat binning edge cases, scale_for conflict guard, and real-device physical measurement", {
+  # 1. Pack 3-0.3: Stat binning observed range vs explicit breaks, empty bins, constant data
+  s_rng <- as_ggchord_seq(data.frame(seq_id = "A", start = 0, end = 1000), domain_type = "point")
+  set.seed(11)
+  obs_sub <- data.frame(seq_id = "A", pos = runif(40, 200, 600))
+  d_obs <- ggplot2::ggplot_build(ggchord(s_rng) + geom_seq() +
+    geom_track_bar(aes(seq_id = seq_id, pos = pos), data = obs_sub, stat = "bin", bins = 8) +
+    coord_collinear())$plot$ggchord$ref$layout$track_statistics[[1L]]
+  expect_equal(nrow(d_obs), 8L)
+  expect_gte(min(d_obs$xmin), 199.9)
+  expect_lte(max(d_obs$xmax), 600.1)
+
+  d_full <- ggplot2::ggplot_build(ggchord(s_rng) + geom_seq() +
+    geom_track_bar(aes(seq_id = seq_id, pos = pos), data = obs_sub, stat = "bin",
+      breaks = seq(0, 1000, length.out = 9)) +
+    coord_collinear())$plot$ggchord$ref$layout$track_statistics[[1L]]
+  expect_equal(c(min(d_full$xmin), max(d_full$xmax)), c(0, 1000), tolerance = 1e-8)
+  expect_true(any(d_full$count == 0))
+
+  d_const <- ggplot2::ggplot_build(ggchord(s_rng) + geom_seq() +
+    geom_track_bar(aes(seq_id = seq_id, pos = pos), data = data.frame(seq_id = "A", pos = rep(500, 10)),
+      stat = "bin", bins = 8) +
+    coord_collinear())$plot$ggchord$ref$layout$track_statistics[[1L]]
+  expect_equal(sum(d_const$count), 10)
+
+  # 2. Pack 3-0.4: scale_for(by = ~ ...) user-column conflict guard & per-segment grouped axes
+  s2 <- as_ggchord_seq(data.frame(seq_id = c("A", "B"), length = c(1000, 800)), domain_type = "cell")
+  sig_clash <- data.frame(seq_id = rep(c("A", "B"), each = 4),
+    pos = c(100, 300, 600, 900, 100, 300, 500, 700),
+    val = c(1, 2, 10, 20, 5, 6, 50, 60),
+    instance_id = rep(c("g1", "g1", "g2", "g2"), 2))
+  expect_error(ggplot2::ggplot_build(
+    ggchord(s2) +
+      geom_track_col(aes(seq_id = seq_id, pos = pos, y = val), data = sig_clash, track = "tc", width = 40) +
+      layout_track(id = "tc", side = "top", thickness = 10) +
+      scale_for(ggplot2::scale_y_continuous(), tracks = "tc", by = ~ instance_id) +
+      coord_matrix()
+  ), "ambiguous grouping variable")
+  b_eng <- ggplot2::ggplot_build(
+    ggchord(s2) +
+      geom_track_col(aes(seq_id = seq_id, pos = pos, y = val), data = sig_clash, track = "tc", width = 40) +
+      layout_track(id = "tc", side = "top", thickness = 10) +
+      scale_for(ggplot2::scale_y_continuous(), tracks = "tc", by = ~ .instance_id) +
+      coord_matrix()
+  )
+  expect_equal(length(unique(b_eng$plot$ggchord$ref$layout$track_result$axes$tc$data$seq_id)), 2L)
+
+  # 3. Pack 3A: Same plot p across 6x4.5in and 10x8in PDF devices keeps exact physical mm without mutating p
+  s3 <- as_ggchord_seq(data.frame(seq_id = c("A", "B", "C"), length = c(1000, 1000, 1000)), domain_type = "cell")
+  pts3 <- data.frame(seq_id = c("A", "B", "C"), seq_id2 = c("A", "B", "C"), pos = c(500, 500, 500), pos2 = c(500, 500, 500))
+  sig3 <- data.frame(seq_id = rep(c("A", "B", "C"), each = 4), pos = rep(c(150, 400, 650, 850), 3), val = rep(c(1, 3, 2, 4), 3))
+  p_phys <- ggchord(s3) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts3) +
+    geom_track_col(aes(seq_id = seq_id, pos = pos, y = val), data = sig3, track = "top_s", width = 100) +
+    layout_track(id = "top_s", side = "top", thickness = 10, gap = 2, axis_show = FALSE) +
+    layout_matrix(x_length_mode = "equal", y_length_mode = "equal",
+      x_gap = grid::unit(3, "mm"), y_gap = grid::unit(3, "mm")) +
+    coord_matrix(ratio = 1) +
+    ggplot2::labs(title = "Device invariance test")
+
+  measure_mm <- function(p, w, h) {
+    tf <- tempfile(fileext = ".pdf")
+    grDevices::pdf(tf, width = w, height = h)
+    on.exit({ grDevices::dev.off(); unlink(tf) }, add = TRUE)
+    gt <- ggplot2::ggplot_gtable(ggplot2::ggplot_build(p))
+    ctx <- attr(gt, "ggchord_render_context")
+    lay <- attr(gt, "ggchord_render_layout")
+    xf <- lay$x_frames[[1L]]; yf <- lay$y_frames[[1L]]
+    c(gap_x = (xf$min[2L] - xf$max[1L]) / ctx$units_per_mm[["x"]],
+      gap_y = (yf$min[2L] - yf$max[1L]) / ctx$units_per_mm[["y"]],
+      track_w = lay$track_result$track_bands_info[[1L]]$placements$top_s$width_u / ctx$units_per_mm[["y"]],
+      passes = ctx$refinement_passes)
+  }
+  m1 <- measure_mm(p_phys, 6, 4.5)
+  m2 <- measure_mm(p_phys, 10, 8)
+  expect_equal(unname(m1[c("gap_x", "gap_y", "track_w")]), c(3, 3, 10), tolerance = 0.05)
+  expect_equal(unname(m2[c("gap_x", "gap_y", "track_w")]), c(3, 3, 10), tolerance = 0.05)
+  expect_null(p_phys$coordinates$limits$x)
+
+  # 4. Pack 3A: Non-physical Matrix keeps 0-pass fast path; impossible physical budget errors explicitly
+  p_fast <- ggchord(s3) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts3) +
+    coord_matrix(ratio = 1)
+  expect_equal(unname(measure_mm(p_fast, 7, 7)["passes"]), 0)
+
+  p_tight <- ggchord(s3) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts3) +
+    layout_matrix(x_length_mode = "equal", y_length_mode = "equal",
+      x_gap = grid::unit(40, "mm"), y_gap = grid::unit(40, "mm")) +
+    coord_matrix(ratio = 1)
+  tf_t <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tf_t, width = 3.5, height = 3.5)
+  on.exit({ if (grDevices::dev.cur() > 1L) grDevices::dev.off(); unlink(tf_t) }, add = TRUE)
+  expect_error(ggplot2::ggplot_gtable(ggplot2::ggplot_build(p_tight)), "insufficient|exceed")
+})

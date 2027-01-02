@@ -8,8 +8,16 @@ ggchord_render_context <- function() {
 
 ggchord_render_cache_key <- function() {
   context <- ggchord_render_context()
-  list(status = context$status %||% "estimated", units_per_mm = context$units_per_mm,
-    canvas_mm = ggchord_render_dimensions(), device = dev.cur())
+  list(
+    status = context$status %||% "estimated",
+    units_per_mm = context$units_per_mm,
+    panel_mm = context$panel_mm,
+    available_panel_mm = context$available_panel_mm,
+    available_canvas_mm = context$available_canvas_mm,
+    canvas_mm = ggchord_render_dimensions(),
+    device = dev.cur(),
+    device_name = if (dev.cur() == 1L) "none" else unname(names(dev.cur()))
+  )
 }
 
 ggchord_cache_layout <- function(plot, layout) {
@@ -94,6 +102,10 @@ ggchord_panel_context <- function(table, built) {
   context <- ggchord_measure_panel(table, table$layout[panel, ], built$layout$panel_params[[1L]], unavailable)
   context$reference_spacing <- layout$reference_spacing
   context$adaptive_layout <- built$plot$ggchord$adaptive_report
+  if (isTRUE(layout$matrix)) {
+    context$matrix_axis_pad_mm <- layout$matrix_axis_pad_mm
+    context$matrix_solved_units <- layout$matrix_solved_units
+  }
   refinement <- built$plot$ggchord$grid_refinement
   if (!is.null(refinement) && identical(context$status, "measured")) {
     context$refinement_passes <- if (refinement$status == "not_required") 0L else refinement$iterations
@@ -121,13 +133,37 @@ ggchord_measure_panel <- function(table, entry, range, unavailable) {
       height = convertHeight(unit(1, "npc"), "mm", valueOnly = TRUE))
     lower <- grid::deviceLoc(unit(0, "npc"), unit(0, "npc"), valueOnly = TRUE)
     upper <- grid::deviceLoc(unit(1, "npc"), unit(1, "npc"), valueOnly = TRUE)
-    list(size = size, bounds = c(xmin = lower$x, xmax = upper$x,
+    # Also measure unconstrained available panel space (chrome-subtracted budget
+    # before respect = TRUE shrinks one dimension for fixed aspect ratio).
+    avail <- if (isTRUE(table$respect)) {
+      local({
+        popViewport(2L)
+        on.exit({
+          pushViewport(viewport(layout = grid::grid.layout(
+            length(table$heights), length(table$widths), widths = table$widths,
+            heights = table$heights, respect = table$respect)))
+          pushViewport(viewport(layout.pos.row = seq.int(entry$t, entry$b),
+            layout.pos.col = seq.int(entry$l, entry$r)))
+        }, add = TRUE)
+        pushViewport(viewport(layout = grid::grid.layout(
+          length(table$heights), length(table$widths), widths = table$widths,
+          heights = table$heights, respect = FALSE)))
+        on.exit(popViewport(), add = TRUE)
+        pushViewport(viewport(layout.pos.row = seq.int(entry$t, entry$b),
+          layout.pos.col = seq.int(entry$l, entry$r)))
+        on.exit(popViewport(), add = TRUE)
+        c(width = convertWidth(unit(1, "npc"), "mm", valueOnly = TRUE),
+          height = convertHeight(unit(1, "npc"), "mm", valueOnly = TRUE))
+      })
+    } else size
+    list(size = size, avail = avail, bounds = c(xmin = lower$x, xmax = upper$x,
       ymin = lower$y, ymax = upper$y) * 25.4)
   }, error = function(e) NULL)
   if (is.null(result) || any(!is.finite(result$size)) || any(result$size <= 0)) return(unavailable)
   units <- c(x = abs(diff(xr)) / result$size[["width"]],
     y = abs(diff(yr)) / result$size[["height"]])
   list(status = "measured", panel_mm = result$size,
+    available_panel_mm = result$avail,
     canvas_mm = ggchord_render_dimensions(), panel_bounds_mm = result$bounds,
     available_canvas_mm = ggchord_render_context()$available_canvas_mm,
     x_range = xr, y_range = yr, units_per_mm = units,
@@ -138,7 +174,23 @@ ggchord_measure_panel <- function(table, entry, range, unavailable) {
     basis = "Resolved gtable grid.layout panel, including null units and aspect constraints")
 }
 
+ggchord_matrix_physical_requested <- function(plot) {
+  if (!isTRUE(plot$coordinates$ggchord_matrix)) return(FALSE)
+  cfg <- plot$ggchord$matrix_layout
+  has_phys_gap <- !is.null(cfg) && any(vapply(
+    list(cfg$x_gap, cfg$y_gap, cfg$x_group_gap, cfg$y_group_gap),
+    grid::is.unit, logical(1L)
+  ))
+  has_outer_axes <- !is.null(cfg) && identical(cfg$axis_display, "outer")
+  has_tracks <- any(vapply(plot$layers, function(l) identical(l$ggchord_type, "track"), logical(1L)))
+  has_grp_lbl <- any(vapply(plot$layers, function(l) identical(l$ggchord_type, "seq_group_label"), logical(1L)))
+  has_phys_gap || has_outer_axes || has_tracks || has_grp_lbl
+}
+
 ggchord_physical_requested <- function(plot) {
+  if (isTRUE(plot$coordinates$ggchord_matrix)) {
+    return(ggchord_matrix_physical_requested(plot))
+  }
   any(vapply(plot$layers, function(layer) {
     if (isTRUE(layer$ggchord_backbone_residue)) return(TRUE)
     params <- layer$ggchord_params
@@ -467,10 +519,15 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE,
       passes <- evaluations
       if (!identical(context$status, "measured")) break
       metric <- context$facet_units_per_mm %||% context$units_per_mm
-      previous <- input$facet_units_per_mm %||% input$units_per_mm
+      previous <- if (isTRUE(source$coordinates$ggchord_matrix) &&
+          length(context$matrix_solved_units) == 2L && all(is.finite(context$matrix_solved_units))) {
+        context$matrix_solved_units
+      } else {
+        input$facet_units_per_mm %||% input$units_per_mm
+      }
       relative <- if (identical(dim(metric), dim(previous))) max(abs(metric / previous - 1)) else Inf
       stable_annotations <- identical(previous_annotations, annotation_state(built))
-      if (pass == 1L && previous_was_skip) {
+      if (pass == 1L && previous_was_skip && !isTRUE(source$coordinates$ggchord_matrix)) {
         stable_annotations <- FALSE
       } else if (pass == 1L && previous_was_inner_coarse &&
           is.finite(relative) && relative <= tol_rel) {

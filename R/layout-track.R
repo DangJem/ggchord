@@ -911,11 +911,37 @@ ggchord_eval_scale_by_keys <- function(by_spec, d, track_id, instance_ids = NULL
   if (!n) return(character())
   struct_env <- list(
     .seq_id = as.character(d$seq_id),
-    .instance_id = as.character(instance_ids %||% d$instance_id %||% d$seq_id),
+    .instance_id = as.character(instance_ids %||% d$seq_id),
     .track_id = rep(as.character(track_id), n),
     .ring_id = as.character(if (!is.null(rings)) unname(rings[as.character(d$seq_id)]) else d$seq_id),
     .panel = rep(as.character(panel), n)
   )
+  user_cols <- if (!is.null(source_data) && is.data.frame(source_data)) names(source_data) else character()
+  reserved_hit <- intersect(names(struct_env), intersect(by_spec$vars, user_cols))
+  if (length(reserved_hit)) {
+    ggchord_stop(
+      "scale_for(by = ...): source data contains reserved structural column '", reserved_hit[1L],
+      "'; rename the user column or avoid shadowing engine structural tokens"
+    )
+  }
+  # Explicit conflict guard: never silently overwrite or guess when a bare
+  # structural alias (instance_id / track_id / ring_id) also exists in user data.
+  bare_aliases <- c("instance_id", "track_id", "ring_id")
+  ambig_hit <- intersect(bare_aliases, intersect(by_spec$vars, user_cols))
+  if (length(ambig_hit)) {
+    nm <- ambig_hit[1L]
+    # Allow explicit .data$col disambiguation; reject bare ambiguous symbol
+    expr_txt <- if (identical(by_spec$kind, "formula")) {
+      paste(deparse(by_spec$formula[[2L]]), collapse = " ")
+    } else paste(vapply(by_spec$quosures, function(q) paste(deparse(get_expr(q)), collapse = " "), character(1L)), collapse = " ")
+    if (!grepl(paste0("\\.data(\\$|\\[\\[)\\s*['\"]?", nm), expr_txt)) {
+      ggchord_stop(
+        "scale_for(by = ...): ambiguous grouping variable '", nm,
+        "' exists in both user data and engine layout structure; use ~ .", nm,
+        " for engine identity or ~ .data$", nm, " for the user data column"
+      )
+    }
+  }
   # Build evaluation data frame: user source columns (mapped via source_rows if aggregated) + d + structural
   eval_df <- d
   if (!is.null(source_data) && is.data.frame(source_data) && nrow(source_data)) {
@@ -929,9 +955,9 @@ ggchord_eval_scale_by_keys <- function(by_spec, d, track_id, instance_ids = NULL
     }
   }
   for (nm in names(struct_env)) eval_df[[nm]] <- struct_env[[nm]]
-  if (!"instance_id" %in% names(eval_df)) eval_df$instance_id <- struct_env$.instance_id
-  if (!"track_id" %in% names(eval_df)) eval_df$track_id <- struct_env$.track_id
-  if (!"ring_id" %in% names(eval_df)) eval_df$ring_id <- struct_env$.ring_id
+  for (nm in bare_aliases) {
+    if (!nm %in% names(eval_df)) eval_df[[nm]] <- struct_env[[paste0(".", nm)]]
+  }
 
   eval_one <- function(expr, env) {
     val <- tryCatch(

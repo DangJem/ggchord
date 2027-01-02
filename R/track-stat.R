@@ -841,12 +841,14 @@ ggchord_track_bin_stat <- function(stat) {
         as.integer(data$.ggchord_bin_n[1L])
       } else bins
       local_boundary <- boundary
-      # When binning purely by count (`bins`) without explicit boundary/center,
-      # anchor to min(x) so bars stay strictly inside the reference domain [min, max]
-      # with exact `bins` equal intervals instead of half-bin overhang outside domain bounds.
+      # When binning purely by count (`bins`) without explicit boundary/center/breaks/binwidth,
+      # partition the observed data range [min(x), max(x)] cleanly into exact `bins` intervals
+      # anchored at min(x) (avoiding half-bin overhang past reference bounds). Full reference-domain
+      # binning uses explicit `breaks` or `binwidth` + `boundary`.
+      x_fin <- data$x[is.finite(data$x)]
       if (is.null(breaks) && is.null(binwidth) && is.null(local_boundary) &&
-          is.null(center) && !is.null(local_bins) && length(unique(data$x[is.finite(data$x)])) > 1L) {
-        local_boundary <- min(data$x, na.rm = TRUE)
+          is.null(center) && !is.null(local_bins) && length(unique(x_fin)) > 1L) {
+        local_boundary <- min(x_fin)
       }
       resolved <- compute_bins(data$x, scales$x, breaks = breaks,
         binwidth = binwidth, bins = local_bins, center = center, boundary = local_boundary,

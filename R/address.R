@@ -38,12 +38,28 @@ ggchord_location_type <- function(value, interval = FALSE, cuts = FALSE) {
 }
 
 ggchord_anchor_fraction <- function(type) {
+  if (length(type) == 1L) {
+    if (identical(type, "start")) return(0)
+    if (identical(type, "end")) return(1)
+    if (identical(type, "center")) return(0.5)
+  }
   unname(c(start = 0, center = 0.5, end = 1)[type])
 }
 
 # Core 1D local coordinate conversion: u_loc = p - a + w * q
 ggchord_local_pos <- function(pos, origin, width, anchor) {
   pos - origin + width * anchor
+}
+
+# Shared vectorized fast-path kernel for callers that already resolved integer
+# reference/instance indices `idx` against a frame carrying `domain_start` and
+# `cell_width`. Keeps all 1D source -> local coordinate math in R/address.R.
+ggchord_project_pos_indexed <- function(pos, idx, domain_start, cell_width,
+    location_type = "center", boundary = FALSE) {
+  if (!length(pos)) return(numeric())
+  if (isTRUE(boundary)) return(pos)
+  q <- ggchord_anchor_fraction(location_type)
+  ggchord_local_pos(pos, domain_start[idx], cell_width[idx], q)
 }
 
 ggchord_cell_edge <- function(cell, type, continuous = FALSE) {

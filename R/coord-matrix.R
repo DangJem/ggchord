@@ -316,23 +316,88 @@ ggchord_matrix_build_axis_spec <- function(seqs, config, axis, scale_expand = NU
   frame
 }
 
-# Finalize X and Y axis offsets jointly so physical grid::unit() gaps convert to
-# exact layout units without distorting coord_matrix(ratio = r) on net data cells.
+# Sum external marginal Track physical thickness + gap budgets (in mm) along X and Y.
+ggchord_matrix_external_track_mm <- function(plot, track_layer_indices) {
+  if (!length(track_layer_indices)) return(c(x = 0, y = 0))
+  bands_cfg <- plot$ggchord$track_bands
+  if (!length(bands_cfg)) return(c(x = 0, y = 0))
+  t_ids <- unique(vapply(plot$layers[track_layer_indices],
+    function(l) l$ggchord_params$track_id, character(1L)))
+  active_ids <- intersect(names(bands_cfg), t_ids)
+  tx <- 0; ty <- 0
+  for (id in active_ids) {
+    b <- bands_cfg[[id]]
+    if (identical(b$side, "diag")) next
+    w_mm <- as.numeric(unlist(b$width, use.names = FALSE)[1L])
+    g_mm <- as.numeric(unlist(b$gap, use.names = FALSE)[1L])
+    if (b$side %in% c("top", "bottom")) ty <- ty + w_mm + g_mm else tx <- tx + w_mm + g_mm
+  }
+  c(x = tx, y = ty)
+}
+
+# Finalize X and Y axis offsets jointly so physical grid::unit() gaps and external
+# marginal Tracks convert to exact layout units without distorting coord_matrix(ratio = r).
+# Consumes real measured available_panel_mm from ggchord_render_context() whenever available
+# (including Fusion child containers), falling back to estimated dimensions only on Pass 0.
 ggchord_matrix_finalize_axes <- function(x_frame, y_frame, ratio = 1,
-    y_direction = "bottom_to_top", panel_mm = NULL) {
+    y_direction = "bottom_to_top", panel_mm = NULL, track_mm = c(x = 0, y = 0)) {
+  ctx <- ggchord_render_context()
+  measured <- FALSE
+  axis_pad_mm <- c(0, 0)
   if (is.null(panel_mm)) {
-    # Derive available panel width/height in mm from active device or 7x7 in default
-    dims_in <- if (grDevices::dev.cur() > 1L) grDevices::dev.size("in") else c(7, 7)
-    panel_mm <- pmax(40, dims_in * 25.4 * 0.78)
+    if (!is.null(ctx) && identical(ctx$status, "measured") &&
+        length(ctx$available_panel_mm) == 2L && all(is.finite(ctx$available_panel_mm)) &&
+        all(ctx$available_panel_mm > 0)) {
+      panel_mm <- unname(as.numeric(ctx$available_panel_mm))
+      measured <- TRUE
+      if (length(ctx$matrix_axis_pad_mm) == 2L && all(is.finite(ctx$matrix_axis_pad_mm))) {
+        axis_pad_mm <- pmax(0, unname(as.numeric(ctx$matrix_axis_pad_mm)))
+      }
+    } else if (!is.null(ctx) && identical(ctx$status, "measured") &&
+        length(ctx$panel_mm) == 2L && all(is.finite(ctx$panel_mm)) && all(ctx$panel_mm > 0)) {
+      panel_mm <- unname(as.numeric(ctx$panel_mm))
+      measured <- TRUE
+    } else if (!is.null(ctx) && length(ctx$available_canvas_mm) == 2L &&
+        all(is.finite(ctx$available_canvas_mm)) && all(ctx$available_canvas_mm > 0)) {
+      # Fusion child container estimate for Pass 0 (never uses full-canvas dev.size!)
+      panel_mm <- pmax(20, unname(as.numeric(ctx$available_canvas_mm)) * 0.78)
+    } else {
+      dims_in <- if (grDevices::dev.cur() > 1L) grDevices::dev.size("in") else c(7, 7)
+      panel_mm <- pmax(40, dims_in * 25.4 * 0.78)
+    }
   }
   S_x <- sum(x_frame$cell_span) + sum(x_frame$gap_num)
   S_y <- sum(y_frame$cell_span) + sum(y_frame$gap_num)
   G_x_mm <- sum(x_frame$gap_mm)
   G_y_mm <- sum(y_frame$gap_mm)
-  net_x_mm <- panel_mm[1L] - G_x_mm
-  net_y_mm <- panel_mm[2L] - G_y_mm
-  if (G_x_mm > 0 && net_x_mm <= 5) ggchord_stop("layout_matrix(): physical x_gap exceeds available panel width")
-  if (G_y_mm > 0 && net_y_mm <= 5) ggchord_stop("layout_matrix(): physical y_gap exceeds available panel height")
+  F_x_mm <- G_x_mm + track_mm[["x"]] + axis_pad_mm[1L]
+  F_y_mm <- G_y_mm + track_mm[["y"]] + axis_pad_mm[2L]
+  net_x_mm <- panel_mm[1L] - F_x_mm
+  net_y_mm <- panel_mm[2L] - F_y_mm
+
+  if (measured) {
+    if ((F_x_mm > 0 && net_x_mm <= 4) || (F_y_mm > 0 && net_y_mm <= 4)) {
+      ggchord_stop(
+        "coord_matrix(): insufficient measured panel space (",
+        round(panel_mm[1L], 1), " x ", round(panel_mm[2L], 1),
+        " mm) for physical gaps and tracks (requires ",
+        round(F_x_mm, 1), " x ", round(F_y_mm, 1),
+        " mm); enlarge the device canvas or reduce gap/track thickness"
+      )
+    }
+  } else {
+    # Pass 0 / headless check: reject obviously impossible budgets (> total device),
+    # otherwise leave a positive floor so Pass 1 measures the exact real panel.
+    dev_mm <- if (!is.null(ctx) && length(ctx$available_canvas_mm) == 2L && all(is.finite(ctx$available_canvas_mm))) {
+      unname(as.numeric(ctx$available_canvas_mm))
+    } else if (grDevices::dev.cur() > 1L) grDevices::dev.size("in") * 25.4 else c(177.8, 177.8)
+    if (F_x_mm >= dev_mm[1L] - 4 && F_x_mm > 0)
+      ggchord_stop("layout_matrix(): physical x_gap/tracks (", round(F_x_mm, 1), " mm) exceed canvas width (", round(dev_mm[1L], 1), " mm)")
+    if (F_y_mm >= dev_mm[2L] - 4 && F_y_mm > 0)
+      ggchord_stop("layout_matrix(): physical y_gap/tracks (", round(F_y_mm, 1), " mm) exceed canvas height (", round(dev_mm[2L], 1), " mm)")
+    if (net_x_mm <= 5) net_x_mm <- max(10, panel_mm[1L] * 0.25)
+    if (net_y_mm <= 5) net_y_mm <- max(10, panel_mm[2L] * 0.25)
+  }
 
   if (!is.null(ratio) && is.finite(ratio) && ratio > 0) {
     alpha <- min(net_x_mm / S_x, net_y_mm / (ratio * S_y))
@@ -369,7 +434,8 @@ ggchord_matrix_finalize_axes <- function(x_frame, y_frame, ratio = 1,
     x = place_axis(x_frame, mm_per_ux, reverse_stack = FALSE),
     y = place_axis(y_frame, mm_per_uy, reverse_stack = identical(y_direction, "top_to_bottom")),
     mm_per_ux = mm_per_ux,
-    mm_per_uy = mm_per_uy
+    mm_per_uy = mm_per_uy,
+    measurement_status = if (measured) "measured" else "estimated"
   )
 }
 
@@ -410,17 +476,9 @@ ggchord_matrix_project_1d <- function(frame, instance_id, pos, inverse = FALSE,
     return(unname(result))
   }
 
-  # Forward: source coordinate -> local [0, L] -> piecewise [0, display_len] -> layout
-  u <- if (isTRUE(boundary)) {
-    pos
-  } else {
-    q <- if (length(location_type) == 1L) {
-      ggchord_anchor_fraction(location_type)
-    } else {
-      ifelse(location_type == "start", 0, ifelse(location_type == "end", 1, 0.5))
-    }
-    pos - frame$.domain_start[idx] + frame$cell_width[idx] * q
-  }
+  # Forward: delegate to shared Pack 1B indexed kernel in R/address.R
+  u <- ggchord_project_pos_indexed(pos, idx, frame$.domain_start, frame$cell_width,
+    location_type = location_type, boundary = boundary)
   tol_u <- 1e-9 * pmax(1, len)
   if (any(!is.finite(u)) || any(u < -tol_u | u > len + tol_u)) {
     ggchord_stop("Matrix projection: positions must lie within displayed reference bounds")
@@ -1096,9 +1154,11 @@ ggchord_matrix_geometry <- function(plot, for_drawing = FALSE) {
   x <- vector("list", count); y <- vector("list", count)
   masks <- vector("list", count)
   mm_x_list <- vector("list", count); mm_y_list <- vector("list", count)
+  track_mm_budget <- ggchord_matrix_external_track_mm(plot, track_layer_indices)
   for (i in seq_len(count)) {
     fin <- ggchord_matrix_finalize_axes(x_specs[[i]], y_specs[[i]],
-      ratio = plot$coordinates$ratio, y_direction = config$y_direction %||% "bottom_to_top")
+      ratio = plot$coordinates$ratio, y_direction = config$y_direction %||% "bottom_to_top",
+      track_mm = track_mm_budget)
     x[[i]] <- fin$x; y[[i]] <- fin$y
     mm_x_list[[i]] <- fin$mm_per_ux; mm_y_list[[i]] <- fin$mm_per_uy
     masks[[i]] <- ggchord_matrix_cell_mask(x[[i]], y[[i]], config)
@@ -1188,6 +1248,15 @@ ggchord_matrix_geometry <- function(plot, for_drawing = FALSE) {
                    max(vapply(y, function(d) max(d$max), numeric(1))))
   xlim <- if (!is.null(track_result)) track_result$xlim else matrix_xlim
   ylim <- if (!is.null(track_result)) track_result$ylim else matrix_ylim
+  # Track axis labels placed inside the panel can extend blank limits past xlim/ylim.
+  # Record exact excess padding in mm so Pass 1/2 deducts it cleanly from available_panel_mm.
+  ax_pad_mm <- c(0, 0)
+  if (!is.null(track_result) && !is.null(track_result$axis_limits) && nrow(track_result$axis_limits)) {
+    al <- track_result$axis_limits
+    ex_x <- max(0, xlim[1L] - min(al$x, na.rm = TRUE)) + max(0, max(al$x, na.rm = TRUE) - xlim[2L])
+    ex_y <- max(0, ylim[1L] - min(al$y, na.rm = TRUE)) + max(0, max(al$y, na.rm = TRUE) - ylim[2L])
+    ax_pad_mm <- c(ex_x * mm_x_list[[1L]], ex_y * mm_y_list[[1L]])
+  }
   list(
     matrix = TRUE,
     axis_layout = axis,
@@ -1196,6 +1265,8 @@ ggchord_matrix_geometry <- function(plot, for_drawing = FALSE) {
     cell_masks = masks,
     mm_per_ux = mm_x_list[[1L]],
     mm_per_uy = mm_y_list[[1L]],
+    matrix_solved_units = c(x = 1 / mm_x_list[[1L]], y = 1 / mm_y_list[[1L]]),
+    matrix_axis_pad_mm = ax_pad_mm,
     alignment = geometries,
     geom_is_path = geom_is_path,
     layer_inputs = inputs,
@@ -1654,9 +1725,16 @@ ggchord_prepare_matrix <- function(plot) {
 
   need_unclipped <- (length(group_sides) > 0L || length(outer_label_layers) > 0L) && !any(unlist(layout$free_axes))
   if (need_unclipped) {
-    if (is.null(plot$coordinates$limits$x)) plot$coordinates$limits$x <- layout$xlim
-    if (is.null(plot$coordinates$limits$y)) plot$coordinates$limits$y <- layout$ylim
-    plot$coordinates$clip <- "off"
+    # Construct a fresh CoordMatrix copy so per-render limits/clip never mutate the source plot object!
+    oc <- plot$coordinates
+    plot$coordinates <- coord_matrix(
+      ratio = oc$ratio,
+      xlim = oc$limits$x %||% layout$xlim,
+      ylim = oc$limits$y %||% layout$ylim,
+      expand = oc$expand %||% FALSE,
+      clip = "off",
+      fit = oc$fit %||% "geometry"
+    )
   }
   base <- ggplot2::theme_gray()
   axes_th <- base[grepl("^axis\\.", names(base))]
