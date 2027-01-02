@@ -300,6 +300,24 @@ test_that("arbitrary-origin continuous domains support seams, piecewise queries,
   )
   axis_nums <- suppressWarnings(as.numeric(stats::na.omit(as.character(unlist(lapply(b_union$data, function(d) d$label))))))
   expect_true(min(axis_nums, na.rm = TRUE) <= -100 && max(axis_nums, na.rm = TRUE) >= 300)
+
+  # Non-overlapping piecewise interval_scale splices exact union tick coordinates
+  isc_nonov <- data.frame(seq_id = c("S1", "S2"), start = c(-80, 150), end = c(-20, 250), scale = c(0.2, 0.2))
+  lay_sp <- ggchord:::compute_chord_geometry(
+    ggchord(s_nn) + coord_collinear(anchor = data.frame(seq_id = c("S1", "S2"), pos = c(0, 0))) +
+      layout_sequences(interval_scale = isc_nonov) + geom_seq() + shared
+  )
+  tk_sp <- lay_sp$axis_ticks[lay_sp$axis_ticks$is_major, , drop = FALSE]
+  expect_equal(
+    tk_sp$x0[tk_sp$label == "-100"],
+    ggchord:::ggchord_collinear_x(0, "S1", lay_sp$sequence_reference),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    tk_sp$x0[tk_sp$label == "100"],
+    ggchord:::ggchord_collinear_x(100, "S2", lay_sp$sequence_reference),
+    tolerance = 1e-10
+  )
 })
 
 test_that("length_mode = 'group' requires explicit group_by across windows and rings", {

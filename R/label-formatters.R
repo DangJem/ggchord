@@ -125,34 +125,63 @@ label_unit <- function(unit = "", prefix = c("none", "auto", "k", "M", "G", "T")
       scaled[scaled == 0] <- 0
       num_str <- formatC(scaled, format = "f", digits = digits, big.mark = big.mark)
     } else {
-      # Clean IEEE-754 representation artifacts with signif() rather than fixed
-      # round(..., 6), so small values (e.g. 1e-7) are never truncated to zero.
-      scaled <- signif(scaled, 10L)
-      if (multi_tier && K > 1L) {
-        repeat {
-          step_up <- idx < K & (abs(scaled) * divisors[idx] >= divisors[pmin(K, idx + 1L)] * (1 - 1e-12))
-          if (!any(step_up)) break
-          idx[step_up] <- idx[step_up] + 1L
-          scaled[step_up] <- signif(vals[step_up] / divisors[idx[step_up]], 10L)
+      format_auto <- function(sig_digits) {
+        sc <- signif(vals / divisors[idx], sig_digits)
+        cur_idx <- idx
+        if (multi_tier && K > 1L) {
+          repeat {
+            step_up <- cur_idx < K & (abs(sc) * divisors[cur_idx] >= divisors[pmin(K, cur_idx + 1L)] * (1 - 1e-12))
+            if (!any(step_up)) break
+            cur_idx[step_up] <- cur_idx[step_up] + 1L
+            sc[step_up] <- signif(vals[step_up] / divisors[cur_idx[step_up]], sig_digits)
+          }
+        }
+        sc[sc == 0] <- 0
+        # Consistent scientific formatting on homogeneous tiny/huge tiers to
+        # avoid mid-axis switches (e.g. 5e-7 vs 0.000001), while keeping mixed
+        # scale vectors (e.g. 1e-7 alongside 500) readable in fixed notation.
+        use_sci <- logical(length(sc))
+        for (tier in unique(cur_idx)) {
+          at <- which(cur_idx == tier & sc != 0)
+          if (!length(at)) next
+          av <- abs(sc[at])
+          if ((any(av < 1e-6) && all(av < 1e-4)) || (any(av >= 1e15) && all(av >= 1e12))) {
+            use_sci[at] <- TRUE
+          } else {
+            use_sci[at] <- av < 1e-6 | av >= 1e15
+          }
+        }
+        ns <- vapply(seq_along(sc), function(j) {
+          v <- sc[j]
+          if (v == 0) return("0")
+          if (use_sci[j]) {
+            return(format(v, digits = sig_digits, scientific = TRUE, trim = TRUE))
+          }
+          s <- format(v, digits = sig_digits, big.mark = big.mark, scientific = FALSE, trim = TRUE)
+          if (grepl("\\.", s)) s <- sub("\\.?0+$", "", s)
+          s
+        }, character(1))
+        list(scaled = sc, idx = cur_idx, num_str = ns)
+      }
+      # Clean IEEE-754 representation artifacts at 10 sig digits; bump to 15
+      # only if distinct input values would otherwise collapse to duplicate labels.
+      res <- format_auto(10L)
+      if (length(vals) > 1L) {
+        uniq_in <- !duplicated(vals)
+        if (anyDuplicated(paste0(res$num_str[uniq_in], "|", suffixes[res$idx[uniq_in]]))) {
+          res <- format_auto(15L)
         }
       }
-      scaled[scaled == 0] <- 0
-      num_str <- vapply(scaled, function(v) {
-        if (v == 0) return("0")
-        if (abs(v) < 1e-6 || abs(v) >= 1e15) {
-          return(format(v, digits = 10L, scientific = TRUE, trim = TRUE))
-        }
-        s <- format(v, digits = 10L, big.mark = big.mark, scientific = FALSE, trim = TRUE)
-        if (grepl("\\.", s)) s <- sub("\\.?0+$", "", s)
-        s
-      }, character(1))
+      scaled <- res$scaled
+      idx <- res$idx
+      num_str <- res$num_str
     }
     chosen <- suffixes[idx]
     has_suf <- nzchar(chosen)
     formatted <- ifelse(has_suf, paste0(num_str, space, chosen), num_str)
-    # Zero is scale-invariant: format uniformly without a unit suffix across
-    # both single-tier and multi-tier configurations.
-    formatted[vals == 0] <- if (is.null(accuracy)) "0" else
+    # Displayed zero is scale-invariant: format uniformly without a unit suffix
+    # across single-tier, multi-tier, and explicit accuracy rounding.
+    formatted[scaled == 0] <- if (is.null(accuracy)) "0" else
       formatC(0, format = "f", digits = digits, big.mark = big.mark)
     out[ok] <- formatted
     out

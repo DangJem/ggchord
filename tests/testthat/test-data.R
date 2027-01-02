@@ -125,9 +125,14 @@ test_that("arbitrary-origin continuous domains and undeclared domain_type conver
 test_that("label_unit preserves sub-micro values and unifies zero formatting", {
   v1 <- label_unit("bp")(c(0, 1e-7, 1e-9, 0.025, 1000))
   v2 <- label_unit("bp", prefix = "auto")(c(0, 1e-7, 500, 1500))
-  v3 <- label_unit(c(kb = 1e3), accuracy = 0.1)(c(0, 1250))
-  expect_identical(c(v1[1L], v2[1L], v3[1L]), c("0", "0", "0.0"))
+  v3 <- label_unit(c(kb = 1e3), accuracy = 0.1)(c(-10, -0.0, 0, 1250))
+  expect_identical(c(v1[1L], v2[1L], v3[1L], v3[2L], v3[3L]), c("0", "0", "0.0", "0.0", "0.0"))
   expect_match(v1[2L], "1e-07")
   expect_match(v1[3L], "1e-09")
   expect_identical(v1[4L], "0.025 bp")
+  # Homogeneous tiny range stays in consistent scientific notation; close ticks avoid duplicates
+  v_tiny <- label_unit("bp")(c(0, 5e-7, 1e-6, 1.5e-6))
+  expect_true(all(grepl("e-", v_tiny[-1L])))
+  v_close <- label_unit("bp")(c(1, 1 + 1e-11, 1 + 2e-11))
+  expect_identical(length(unique(v_close)), 3L)
 })

@@ -920,15 +920,40 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
       }
       ok_all
     }
+    if (!same_origins && compatible) {
+      # Reject disconnected non-uniform unions where an uncovered interior gap
+      # leaves the piecewise coordinate mapping mathematically undefined.
+      w_vec <- ggchord_cell_width(seqs, ref)
+      lo_vec <- unname(axis_origins[seqs]) - w_vec
+      hi_vec <- unname(axis_origins[seqs]) + unname(lens[seqs]) - w_vec
+      ord_cov <- order(lo_vec)
+      lo_s <- lo_vec[ord_cov]; hi_s <- hi_vec[ord_cov]
+      union_span <- max(hi_s) - min(lo_s)
+      tol_cov <- 1e-8 * max(1, union_span)
+      cur_hi <- hi_s[1L]
+      is_connected <- TRUE
+      if (length(lo_s) > 1L) {
+        for (k in 2:length(lo_s)) {
+          if (lo_s[k] > cur_hi + tol_cov) {
+            is_connected <- FALSE
+            break
+          }
+          cur_hi <- max(cur_hi, hi_s[k])
+        }
+      }
+      has_pw <- !is.null(ref$piecewise) && any(vapply(seqs, function(id) !is.null(ref$piecewise[[id]]), logical(1L)))
+      if (!is_connected && has_pw) compatible <- FALSE
+    }
     if (isTRUE(layout$curved_backbone) ||
         anyDuplicated(collinear_transform$table$row_index) || !compatible)
       ggchord_stop("guide_seq_axis(): a shared axis requires aligned straight references with the same coordinate origin, direction and scale")
     if (!same_origins && !is.null(position_scale)) {
       # Rebuild shared ruler line & ticks over the full union source domain [A, B]
-      # when non-nested continuous references share a single global coordinate scale.
-      w_ref <- ggchord_cell_width(axis_selection, ref)
+      # by splicing the verified piecewise mappings of covering references.
+      w_vec <- setNames(ggchord_cell_width(seqs, ref), seqs)
+      w_ref <- w_vec[[axis_selection]]
       union_lo <- min(axis_origins)
-      union_hi <- max(axis_origins + lens[seqs] - w_ref)
+      union_hi <- max(axis_origins + lens[seqs] - w_vec)
       sel_lo <- axis_origins[[axis_selection]]
       sel_hi <- sel_lo + lens[[axis_selection]] - w_ref
       if (union_lo < sel_lo - 1e-10 || union_hi > sel_hi + 1e-10) {
@@ -943,16 +968,30 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
         }
         lbl_u <- if (is.function(sc_u$labels)) sc_u$labels(src_u) else sc_u$get_labels(br_u)
         lbl_u <- ggchord_axis_label_text(lbl_u %||% as.character(src_u))
-        # Affine extrapolation from axis_selection's layout line across [union_lo, union_hi]
         ea <- ggchord_collinear_x(c(0, lens[[axis_selection]]), axis_selection, ref)
         slope_x <- (ea[2L] - ea[1L]) / lens[[axis_selection]]
-        map_u <- function(p) ea[1L] + slope_x * (p - (sel_lo - w_ref))
+        lo_cov <- setNames(unname(axis_origins[seqs]) - unname(w_vec[seqs]), seqs)
+        hi_cov <- setNames(unname(axis_origins[seqs]) + unname(lens[seqs]) - unname(w_vec[seqs]), seqs)
+        tol_m <- 1e-8 * max(1, union_hi - union_lo)
+        map_u <- function(p_vec, use_center = FALSE) {
+          vapply(p_vec, function(p) {
+            p_adj <- p - if (use_center) w_ref * 0.5 else 0
+            hit <- which(p_adj >= lo_cov - tol_m & p_adj <= hi_cov + tol_m)
+            if (length(hit)) {
+              sid <- seqs[hit[1L]]
+              u_loc <- max(0, min(lens[[sid]], (p - if (use_center) w_vec[[sid]] * 0.5 else 0) - lo_cov[[sid]]))
+              ggchord_collinear_x(u_loc, sid, ref)
+            } else {
+              ea[1L] + slope_x * (p_adj - lo_cov[[axis_selection]])
+            }
+          }, numeric(1L))
+        }
         if (is.data.frame(layout$axis_lines) && nrow(layout$axis_lines)) {
-          layout$axis_lines$x <- map_u(c(union_lo - w_ref, union_hi))
+          layout$axis_lines$x <- map_u(c(union_lo - w_ref, union_hi), use_center = FALSE)
         }
         if (is.data.frame(layout$axis_ticks) && nrow(layout$axis_ticks)) {
           tpl <- layout$axis_ticks[1L, , drop = FALSE]
-          maj_x <- map_u(src_u - w_ref * 0.5)
+          maj_x <- map_u(src_u, use_center = TRUE)
           nt <- length(src_u)
           ticks_u <- tpl[rep.int(1L, nt), , drop = FALSE]
           ticks_u$x0 <- maj_x; ticks_u$x1 <- maj_x; ticks_u$label_x <- maj_x
