@@ -291,7 +291,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
         center[2]-dimensions[2]/2, center[2]+dimensions[2]/2))
     panel_rows[[id]] <- data.frame(panel_id=id,side="area",
       coordinate=if(character_panel) "alignment" else if (!genomic_panel) "cartesian" else
-        if (isTRUE(layout$dotplot)) "dotplot" else if(isTRUE(layout$sankey_projected)) "sankey" else
+        if (isTRUE(layout$matrix)) "matrix" else if(isTRUE(layout$sankey_projected)) "sankey" else
         if(isTRUE(layout$radial_projected)) "radial" else if(isTRUE(spec$plot$coordinates$ggchord_circular)) "circular" else
         if(isTRUE(layout$collinear)) "collinear" else "chord",
       container_xmin=center[1]-dimensions[1]/2,container_xmax=center[1]+dimensions[1]/2,
@@ -319,12 +319,12 @@ ggchord_build_fusion_core <- function(x, on_error = NULL, root = NULL) {
       label_fit=ggchord_label_fit_diagnostics(layout),label_visibility=ggchord_label_visibility(layout),
       guide_sizes_mm=guide_bounds,guide_overflow=oversized,collision_status="not globally measured")
   }
-  # Align single-sequence marginal collinear tracks directly to a dotplot panel
+  # Align single-sequence marginal collinear tracks directly to a Matrix panel
   # sharing the same grid column (horizontal track) or row (vertical track).
   if (inherits(x$fusion_areas, "ggchord_fusion_grid") && !length(x$ribbons) && !length(x$zooms)) {
     dot_ids <- Filter(function(id) {
       p <- panels[[id]]
-      id %in% names(rectangles) && !is.null(p) && isTRUE(p$layout$dotplot) &&
+      id %in% names(rectangles) && !is.null(p) && isTRUE(p$layout$matrix) &&
         is.null(p$layout$facet_layout) && !any(unlist(p$layout$free_axes))
     }, names(panels))
     for (col_id in intersect(names(panels), names(rectangles))) {

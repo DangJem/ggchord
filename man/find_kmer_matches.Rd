@@ -64,13 +64,13 @@ ggchord(
   data.frame(seq_id = fragments$seq_id, length = 6),
   aes(seq_id = seq_id, length = length)
 ) +
-  geom_dotplot_point(
+  geom_link_point(
     aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2, colour = direction),
     data = matches
   ) +
-  layout_dotplot(x_order = "A", y_order = "B") +
-  coord_dotplot()
+  layout_matrix(x_order = "A", y_order = "B") +
+  coord_matrix()
 }
 \seealso{
-\code{\link[=geom_dotplot_point]{geom_dotplot_point()}}, \code{\link[=geom_dotplot_segment]{geom_dotplot_segment()}}, \code{\link[=coord_dotplot]{coord_dotplot()}}
+\code{\link[=geom_link_point]{geom_link_point()}}, \code{\link[=geom_link_segment]{geom_link_segment()}}, \code{\link[=coord_matrix]{coord_matrix()}}
 }

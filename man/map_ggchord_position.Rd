@@ -25,12 +25,12 @@ map_ggchord_position(
 result of \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.}
 
 \item{data}{Query rows with source_seq_id/source_position, seq_id/pos, or
-x/y in normalised panel coordinates, according to from. For a Dotplot
+x/y in normalised panel coordinates, according to from. For a Matrix
 display query, only the selected \code{x} or \code{y} column is required.}
 
 \item{from, to}{Coordinate spaces: source, local or display.}
 
-\item{axis}{A required x or y selector in a Dotplot.}
+\item{axis}{A required \code{"x"} or \code{"y"} selector in \code{\link[=coord_matrix]{coord_matrix()}}.}
 
 \item{panel}{The target panel ID path in a Fusion.}
 

@@ -9,7 +9,7 @@ seqs <- genome_comparison_example$sequences |>
   select(seq_id, length)
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2,
@@ -18,6 +18,6 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   ) +
   scale_colour_identity_pct(binned = TRUE) +
   scale_linewidth_continuous(name = "Length (bp)", range = c(0.6, 1.8)) +
-  layout_dotplot(x_order = "MT108731.1", y_order = "MT118296.1") +
-  coord_dotplot() +
+  layout_matrix(x_order = "MT108731.1", y_order = "MT118296.1") +
+  coord_matrix() +
   labs(title = "read_blast() direct import: MT108731.1 vs. MT118296.1")

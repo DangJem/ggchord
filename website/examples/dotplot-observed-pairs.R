@@ -7,11 +7,11 @@ hit <- data.frame(
 )
 
 ggchord(reference, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2),
     data = hit
   ) +
-  layout_dotplot(x_order = c("A", "B"), y_order = c("A", "B"), x_gap = 5, y_gap = 5) +
-  coord_dotplot()
+  layout_matrix(x_order = c("A", "B"), y_order = c("A", "B"), x_gap = 5, y_gap = 5) +
+  coord_matrix()

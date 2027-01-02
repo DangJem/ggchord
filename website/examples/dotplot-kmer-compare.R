@@ -11,9 +11,9 @@ seqs <- data.frame(seq_id = short_id, length = nchar(raw_dna), sequence = raw_dn
 make_panel <- function(k_val) {
   hits <- find_kmer_matches(seqs[1, ], seqs[2, ], k = k_val, strand = "forward")
   ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-    geom_dotplot_point(data = hits, colour = "#2B5C7A", size = 0.55, alpha = 0.65) +
-    layout_dotplot(x_order = seqs$seq_id[1], y_order = seqs$seq_id[2]) +
-    coord_dotplot() +
+    geom_link_point(data = hits, colour = "#2B5C7A", size = 0.55, alpha = 0.65) +
+    layout_matrix(x_order = seqs$seq_id[1], y_order = seqs$seq_id[2]) +
+    coord_matrix() +
     labs(title = paste0("k = ", k_val, " (n = ", nrow(hits), ")"))
 }
 

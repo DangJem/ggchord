@@ -1,16 +1,23 @@
-ggchord_link_route <- function(route, dots, caller) {
-  route <- ggchord_match_arg(route, c("curve", "straight", "shared", "radial"))
+ggchord_link_route <- function(route, dots, caller, allow_arc = FALSE) {
+  allowed <- c("curve", "straight", "shared", "radial", if (isTRUE(allow_arc)) "arc")
+  route <- ggchord_match_arg(route, allowed)
   keys <- names(dots)
   if (length(dots) && (is.null(keys) || any(!nzchar(keys))))
     ggchord_stop(caller, " needs named parameters in `...`")
   if (anyDuplicated(keys))
     ggchord_stop(caller, " received duplicate parameter '", keys[anyDuplicated(keys)], "'")
+  side <- ggchord_match_choice(dots[["side"]] %||% "positive", c("positive", "negative"), "side")
+  if (identical(route, "arc")) {
+    unused <- intersect(keys, c("curvature", "bulge", "corridor_width", "arc_scale"))
+    if (length(unused)) ggchord_stop(caller, ": the arc route does not use ", unused[[1L]])
+    args <- dots[!keys %in% "side"]
+    return(structure(list(route = route, side = side, explicit_side = "side" %in% keys,
+      dots = args), class = "ggchord_link_route"))
+  }
   curvature <- dots[["curvature"]] %||% 0.5
   bulge <- dots[["bulge"]] %||% 0.2
-  side <- dots[["side"]] %||% "positive"
   arc_scale <- dots[["arc_scale"]] %||% "linear"
   corridor <- ggchord_physical_mm(dots[["corridor_width"]] %||% 2, "corridor_width", TRUE)
-  side <- ggchord_match_choice(side, c("positive", "negative"), "side")
   arc_scale <- ggchord_match_choice(arc_scale, c("linear", "sqrt", "fixed"), "arc_scale")
   if (!is.numeric(curvature) || length(curvature) != 1L || !is.finite(curvature) ||
       curvature < 0 || curvature > 1 || !is.numeric(bulge) || length(bulge) != 1L ||
@@ -35,7 +42,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   endpoint 1 (`seq_id`, `pos`) and/or endpoint 2 (`seq_id2`, `pos2`). Leave
 #'   `NULL` to anchor directly on the sequence backbone. Element anchoring
 #'   is supported on collinear and circular sequence paths; Spokes, Sankey,
-#'   Grid and Dotplot coordinates do not support it. Mapped identifier roles
+#'   Grid and Matrix coordinates do not support it. Mapped identifier roles
 #'   (`feature_id`, `site_id`, `entity_id` and their second-end counterparts)
 #'   disambiguate elements at the requested source position; a conflicting
 #'   identifier and position raise an error.
@@ -86,7 +93,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #' @details A shared corridor joins links with a common query endpoint and
 #'   compatible styles while preserving the individual records. Spokes and
 #'   Sankey support curved and straight links. For a pair of positions on the
-#'   two axes of a Dotplot, use [geom_dotplot_point()].
+#'   two axes of a Matrix plot with full point aesthetics, use [geom_link_point()].
 #' @details On a Fusion root, provide a relationship data frame and use
 #'   `panel_path` and `panel_path2`, `instance_id` and `instance_id2`, and
 #'   `facet` and `facet2` as optional endpoint roles in the data or in `aes()`.
@@ -237,7 +244,22 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
 
   ggchord_check_argument_names(sys.call(), sys.function())
   caller <- "geom_link_line()"
-  dots <- ggchord_colour_dots(list(...), caller)
+  raw_dots <- list(...)
+  route_explicit <- !missing(route)
+  crossing_explicit <- !missing(crossing)
+  shape_explicit <- !missing(shape)
+  arrow_explicit <- !missing(arrow)
+  declared <- !missing(position)
+  explicit_params <- c(
+    if (route_explicit) "route",
+    if (crossing_explicit) "crossing",
+    if (shape_explicit) "shape",
+    if (arrow_explicit) "arrow",
+    if (declared) "position",
+    intersect(names(raw_dots), c("curvature", "bulge", "side", "arc_scale",
+      "corridor_width", "linewidth", "linetype"))
+  )
+  dots <- ggchord_colour_dots(raw_dots, caller)
   space <- coord_space
   anchor_layer <- layer
   anchor_layer2 <- layer2
@@ -266,20 +288,13 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     if (is.null(space)) ggchord_stop(caller, ": an arc requires coord_space = 'source' or 'column'")
     if (!ggchord_identity_stat(stat) || !ggchord_is_data_identity(position))
       ggchord_stop(caller, ": grid arcs require identity Stat and Position")
-    unused <- intersect(names(dots), c("curvature", "bulge", "corridor_width", "arc_scale"))
-    if (length(unused)) ggchord_stop(caller, ": the arc route does not use ", unused[[1L]])
-    side <- ggchord_match_choice(dots[["side"]] %||% "positive", c("positive", "negative"), "side")
-    dots$side <- NULL
-    controls <- list(route = route, side = side, dots = dots)
-  } else {
-    controls <- ggchord_link_route(route, dots, caller)
   }
+  controls <- ggchord_link_route(route, dots, caller, allow_arc = TRUE)
   dots <- controls$dots
   controls$dots <- NULL
   controls$crossing <- crossing
   controls$location_type <- ggchord_location_type(location_type)
   controls$location_type2 <- ggchord_location_type(location_type2 %||% location_type)
-  declared <- !missing(position)
   position <- ggchord_as_feature_position(position, caller, allowed = "link_endpoints")
   ggchord_check_geom_params(dots, GeomChordLinkLine, caller, stat = stat)
   parameters <- ggchord_split_source_stat(stat, dots, GeomChordLinkLine)
@@ -299,7 +314,8 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     physical_layout = ggchord_local_position(position) || controls$route == "shared",
     link_branch = if (controls$route == "shared") "query" else "none",
     link_branch_fraction = 0.15, source_stat = parameters$stat,
-    grid_arc_space = if (grid_arc) space, grid_link_space = if (!grid_arc) space)
+    grid_arc_space = if (grid_arc) space, grid_link_space = if (!grid_arc) space,
+    explicit_params = explicit_params)
   ggchord_capture_layer_input(layer, data, mapping,
     c("seq_id", "seq_id2", "pos", "pos2", "row_id", "row_id2",
       "feature_id", "feature_id2", "site_id", "site_id2",

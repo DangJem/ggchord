@@ -35,7 +35,7 @@ new_coord_chord <- function(rotation, ratio, xlim, ylim, expand, clip, fit,
 
 #' Project reference sequences onto arcs
 #'
-#' @inheritParams coord_dotplot
+#' @inheritParams coord_matrix
 #' @param start_angle Initial angle in degrees counterclockwise from the top (12 o'clock).
 #' @param direction Direction of the positive reference frame.
 #' @param ... Reserved, must be empty.

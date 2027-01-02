@@ -370,3 +370,186 @@ test_that("mixed-domain disparity stays silent, units_per_bp is retired, and ext
     "collapses adjacent piecewise knots"
   )
 })
+
+test_that("coord_matrix and layout_matrix support equal/group modes, index regions, physical gaps, and per-domain expand", {
+  s5 <- as_ggchord_seq(data.frame(
+    seq_id = c("A", "B", "C", "D", "E"),
+    length = c(1000, 500, 250, 2000, 100),
+    grp = c("G1", "G1", "G2", "G2", "G3")
+  ))
+  pt <- data.frame(seq_id = "A", pos = 500, seq_id2 = "D", pos2 = 1000)
+
+  # Non-square 3x5 equal x equal with ratio = 1 yields 3 x 5 layout (1x1 square cells)
+  b_eq <- ggplot2::ggplot_build(
+    ggchord(s5) +
+      geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pt) +
+      layout_matrix(x_order = c("A", "B", "C"), y_order = c("A", "B", "C", "D", "E"),
+        x_length_mode = "equal", y_length_mode = "equal") +
+      coord_matrix(ratio = 1)
+  )
+  cells_eq <- b_eq$data[[1L]]
+  expect_equal(nrow(cells_eq), 15L)
+  expect_equal(unname(cells_eq$xmax - cells_eq$xmin), rep(1, 15L), tolerance = 1e-12)
+  expect_equal(unname(cells_eq$ymax - cells_eq$ymin), rep(1, 15L), tolerance = 1e-12)
+
+  # Serial group mode requires group_by and allocates equal group spans
+  expect_error(
+    ggplot2::ggplot_build(
+      ggchord(s5) +
+        geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pt) +
+        layout_matrix(x_length_mode = "group") + coord_matrix()
+    ),
+    "requires x_group_by"
+  )
+  b_grp <- ggplot2::ggplot_build(
+    ggchord(s5) +
+      geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pt) +
+      layout_matrix(x_order = c("A", "B", "C", "D"), y_order = "A",
+        x_length_mode = "group", x_group_by = "grp", y_length_mode = "equal") +
+      coord_matrix(ratio = 1)
+  )
+  w_x <- b_grp$data[[1L]]$xmax - b_grp$data[[1L]]$xmin
+  expect_equal(w_x[1L] / w_x[2L], 2, tolerance = 1e-10)
+  expect_equal(w_x[1L] + w_x[2L], 1, tolerance = 1e-10)
+  expect_equal(w_x[3L] + w_x[4L], 1, tolerance = 1e-10)
+
+  # Non-square reordered logical index region, entity-identity cells, and conflict checks
+  b_reg <- ggplot2::ggplot_build(
+    ggchord(s5[1:3, ]) +
+      geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
+        data = data.frame(seq_id = c("A", "C"), pos = c(100, 100), seq_id2 = c("C", "A"), pos2 = c(100, 100))) +
+      layout_matrix(x_order = c("A", "B", "C"), y_order = c("C", "A"),
+        region = "lower", diag = "include") +
+      coord_matrix()
+  )
+  expect_equal(nrow(b_reg$data[[1L]]), 3L)
+  expect_error(layout_matrix(region = "lower", cells = matrix(TRUE, 2, 2)), "not both")
+  expect_error(layout_matrix(region = "lower", diag = "only"), "cannot be combined")
+
+  # Per-domain expand (layout_matrix overrides scale_seq_continuous) + physical gap
+  b_exp <- ggplot2::ggplot_build(
+    ggchord(s5[1:2, ]) +
+      geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
+        data = data.frame(seq_id = "A", pos = 500, seq_id2 = "B", pos2 = 250)) +
+      layout_matrix(x_order = c("A", "B"), y_order = c("A", "B"),
+        x_length_mode = "equal", y_length_mode = "equal",
+        x_expand = 0.1, x_gap = grid::unit(2, "mm"), y_gap = grid::unit(2, "mm"),
+        y_direction = "top_to_bottom") +
+      scale_seq_continuous(expand = 0.05) +
+      coord_matrix(ratio = 1)
+  )
+  ce <- b_exp$data[[1L]]
+  expect_equal(unique(round(ce$xmax - ce$xmin, 8)), 1.2)
+  expect_equal(unique(round(ce$ymax - ce$ymin, 8)), 1.1)
+})
+
+test_that("geom_link_segment supports skeleton crossings and Matrix synchronized crop plus piecewise P(t)", {
+  s2 <- as_ggchord_seq(data.frame(seq_id = c("A", "B"), length = c(1000, 800)))
+  seg2 <- data.frame(
+    seq_id = "A", start = c(100, 500), end = c(300, 700),
+    seq_id2 = "B", start2 = c(100, 400), end2 = c(300, 600),
+    strand = c("+", "+"), strand2 = c("+", "-")
+  )
+
+  # Collinear dual-boundary segments: parallel forward vs X-crossing inversion
+  b_col <- ggplot2::ggplot_build(
+    ggchord(s2) + geom_seq() +
+      geom_link_segment(aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2), data = seg2, route = "straight") +
+      coord_collinear()
+  )
+  sd <- b_col$data[[2L]]
+  expect_equal(length(unique(sd$group)), 4L)
+  g1 <- sd[sd$group == 1, ]; g2 <- sd[sd$group == 2, ]
+  g3 <- sd[sd$group == 3, ]; g4 <- sd[sd$group == 4, ]
+  expect_true(g1$x[1] < g2$x[1] && g1$x[nrow(g1)] < g2$x[nrow(g2)])
+  expect_true(g3$x[1] < g4$x[1] && g3$x[nrow(g3)] > g4$x[nrow(g4)])
+
+  # Matrix synchronized window crop preserves exact alignment slope
+  lk_sync <- data.frame(seq_id = "A", start = 101, end = 500, seq_id2 = "B", start2 = 101, end2 = 500,
+    strand = "+", strand2 = "+")
+  b_sync <- ggplot2::ggplot_build(
+    ggchord(s2) +
+      geom_link_segment(aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2, strand = strand, strand2 = strand2), data = lk_sync) +
+      layout_matrix(x_windows = data.frame(instance_id = "wA", seq_id = "A", start = 201, end = 400), y_order = "B") +
+      coord_matrix(ratio = 1)
+  )
+  ds <- b_sync$data[[1L]]
+  expect_equal(c(ds$y, ds$yend), c(200, 400), tolerance = 1e-10)
+  expect_equal((ds$yend - ds$y) / (ds$xend - ds$x), 1, tolerance = 1e-10)
+
+  # Matrix dual-axis piecewise knot union P(t)
+  lk_pw <- data.frame(seq_id = "A", start = 1, end = 1000, seq_id2 = "B", start2 = 1, end2 = 800,
+    strand = "+", strand2 = "+")
+  b_pw <- ggplot2::ggplot_build(
+    ggchord(s2) +
+      geom_link_segment(aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2, strand = strand, strand2 = strand2), data = lk_pw) +
+      layout_matrix(
+        x_order = "A", y_order = "B",
+        x_interval_scale = data.frame(seq_id = "A", start = 201, end = 400, scale = 0.2),
+        y_interval_scale = data.frame(seq_id = "B", start = 401, end = 600, scale = 0.2)
+      ) + coord_matrix(ratio = 1)
+  )
+  dp <- b_pw$data[[1L]]
+  expect_equal(nrow(dp), 6L)
+  expect_equal(diff(dp$y) / diff(dp$x), c(0.8, 4.0, 0.8, 0.16, 0.8), tolerance = 1e-10)
+})
+
+test_that("Link four-piece Matrix contracts: Ribbon rects, Point aesthetics, Line degradation, and closed-form query", {
+  s2 <- as_ggchord_seq(data.frame(seq_id = c("A", "B"), length = c(1000, 800)))
+  pts <- data.frame(seq_id = "A", pos = c(200, 600), seq_id2 = "B", pos2 = c(150, 550), grp = c("g1", "g2"))
+
+  # geom_link_ribbon() draws 2D Cartesian GeomRect with independent window clip & preserves fill
+  lk_r <- data.frame(seq_id = "A", start = 101, end = 500, seq_id2 = "B", start2 = 101, end2 = 500, val = 42)
+  b_r <- ggplot2::ggplot_build(
+    ggchord(s2) +
+      geom_link_ribbon(aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2, fill = val), data = lk_r, colour = NA) +
+      layout_matrix(x_windows = data.frame(instance_id = "wA", seq_id = "A", start = 201, end = 400), y_order = "B") +
+      coord_matrix(ratio = 1)
+  )
+  dr <- b_r$data[[1L]]
+  expect_equal(c(dr$xmax - dr$xmin, dr$ymin, dr$ymax), c(200, 100, 500), tolerance = 1e-10)
+  expect_false(is.na(dr$fill[1L]))
+
+  # geom_link_point() rejects skeleton coords; geom_link_line() degrades silently on defaults and warns on explicit linewidth
+  expect_error(
+    ggplot2::ggplot_build(ggchord(s2) + geom_seq() +
+      geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2), data = pts) +
+      coord_collinear()),
+    "requires a 2D paired coordinate"
+  )
+  expect_no_warning(ggplot2::ggplot_build(
+    ggchord(s2) +
+      geom_link_line(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2, colour = grp), data = pts) +
+      layout_matrix(x_order = "A", y_order = "B") + coord_matrix()
+  ))
+  expect_warning(
+    b_deg <- ggplot2::ggplot_build(
+      ggchord(s2) +
+        geom_link_line(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2, linewidth = pos),
+          data = pts, linetype = "dashed") +
+        layout_matrix(x_order = "A", y_order = "B") + coord_matrix()
+    ),
+    "linewidth"
+  )
+  expect_true(all(b_deg$data[[1L]]$size == 1.5))
+
+  # map_ggchord_position() closed-form round-trip on Matrix with piecewise + equal + expand + top_to_bottom
+  s_neg <- as_ggchord_seq(data.frame(seq_id = c("P", "Q"), start = c(-50, 0), end = c(50, 200)), domain_type = "point")
+  p_m <- ggchord(s_neg) +
+    geom_link_point(aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2),
+      data = data.frame(seq_id = "P", pos = 0, seq_id2 = "Q", pos2 = 100)) +
+    layout_matrix(x_order = c("P", "Q"), y_order = c("P", "Q"),
+      x_length_mode = "equal", y_length_mode = "equal",
+      x_interval_scale = data.frame(seq_id = "P", start = -20, end = 20, scale = 0.25),
+      x_expand = 0.05, y_expand = 0.05, y_direction = "top_to_bottom") +
+    coord_matrix(ratio = 1)
+  qx <- data.frame(source_seq_id = c("P", "Q"), source_position = c(-35, 150))
+  fx <- map_ggchord_position(p_m, qx, from = "source", to = "display", axis = "x", width = 7, height = 7, device = "pdf")
+  ix <- map_ggchord_position(p_m, fx[, "x", drop = FALSE], from = "display", to = "source", axis = "x", width = 7, height = 7, device = "pdf")
+  expect_equal(ix$source_position, qx$source_position, tolerance = 1e-7)
+})

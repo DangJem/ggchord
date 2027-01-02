@@ -22,7 +22,7 @@ seq_df <- data.frame(seq_id = "PlasmidX", length = nchar(dna), sequence = dna)
 hits <- find_kmer_matches(seq_df, seq_df, k = 7, strand = "both")
 
 ggchord(seq_df, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_point(aes(colour = direction), data = hits, size = 0.85, alpha = 0.8) +
+  geom_link_point(aes(colour = direction), data = hits, size = 0.85, alpha = 0.8) +
   scale_colour_manual(values = c("+" = "#2B5C7A", "-" = "#B54F39"), name = "Direction") +
-  coord_dotplot() +
+  coord_matrix() +
   labs(title = "Self-dotplot: direct (+) and inverted (-) repeats")

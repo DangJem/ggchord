@@ -73,7 +73,7 @@ anchor and reports \code{collective_id}, \code{collective_size} and \code{collec
 
 \item{repeat_labels}{Repeat group labels on displayed copies.}
 
-\item{axis}{Dotplot axis of a group label.}
+\item{axis}{Matrix axis of a group label.}
 
 \item{bracket}{Add a group bracket.}
 

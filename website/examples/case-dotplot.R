@@ -36,7 +36,7 @@ matrix_plot <- function(point_size) ggchord(sequences, aes(seq_id = seq_id, leng
 # @section drawing
   geom_point(aes(x, y, fill = density), data = density_marks, inherit.aes = FALSE,
     shape = 21, stroke = 0, size = point_size, alpha = 0.88) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2,
@@ -62,9 +62,9 @@ matrix_plot <- function(point_size) ggchord(sequences, aes(seq_id = seq_id, leng
     guide = guide_legend(nrow = 1, order = 2, override.aes = list(colour = "#465F58"),
       theme = theme(legend.key.width = grid::unit(12, "mm")))
   ) +
-  layout_dotplot(x_order = sequences$seq_id, y_order = sequences$seq_id,
+  layout_matrix(x_order = sequences$seq_id, y_order = sequences$seq_id,
     x_gap = observed$axis_gap, y_gap = observed$axis_gap) +
-  coord_dotplot() +
+  coord_matrix() +
   theme_ggchord_publication(base_size = 12) +
   theme(panel.grid = element_blank(), legend.position = "bottom", legend.box = "vertical", legend.box.just = "center",
     legend.title = element_text(size = 11, face = "bold"), legend.text = element_text(size = 10),

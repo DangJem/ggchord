@@ -32,8 +32,8 @@ p_right <- ggchord(seq_df) +
   coord_collinear(axis = "y")
 
 p_dot <- ggchord(seq_df) +
-  geom_dotplot_point(data = kmers, alpha = 0.55, size = 0.55, colour = "#2B5C7A") +
-  coord_dotplot(ratio = 1)
+  geom_link_point(data = kmers, alpha = 0.55, size = 0.55, colour = "#2B5C7A") +
+  coord_matrix(ratio = 1)
 
 ggchord_fusion(list(top = p_top, dot = p_dot, right = p_right)) +
   layout_fusion_grid(

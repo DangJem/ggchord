@@ -249,7 +249,7 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     return(ggchord_magnify_residue_detail(spec, recipe, caller, "registered_source"))
   }
   if (!ggchord_sequence_plot(source) || !inherits(source$facet, "FacetNull") ||
-      isTRUE(source$coordinates$ggchord_dotplot) || length(spec$from) > 1L)
+      isTRUE(source$coordinates$ggchord_matrix) || length(spec$from) > 1L)
     ggchord_stop(caller, ": Auto requires a direct, unfaceted sequence-path ggchord or a registered character view; use Manual")
   source <- ggchord_render_plot_copy(source)
   configured <- ggchord_configure_layout(ggchord_resolve_reference(source))
@@ -304,7 +304,7 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     recipe$reason %||% if (is.null(recipe)) "feature_editor_or_coord" else "unmeasured"
   if (is.null(recipe$alphabet)) recipe <- NULL
   coord <- spec$detail_coord
-  if (!inherits(coord, "Coord") || isTRUE(coord$ggchord_dotplot) || isTRUE(coord$ggchord_sankey) ||
+  if (!inherits(coord, "Coord") || isTRUE(coord$ggchord_matrix) || isTRUE(coord$ggchord_sankey) ||
       !isTRUE(coord$ggchord_coord))
     ggchord_stop(caller, ": choose a Collinear, Chord, Circular or Radial Feature detail Coord, or use Manual")
   if (isTRUE(coord$ggchord_circular)) {
@@ -343,7 +343,7 @@ ggchord_magnify_derive <- function(source, spec, caller) {
   detail$coordinates <- ggproto(NULL, coord)
   detail$ggchord$sequence_layout <- arrangement
   detail$ggchord$layout_configured <- NULL
-  detail$ggchord$dotplot_layout <- NULL
+  detail$ggchord$matrix_layout <- NULL
   detail$ggchord$position_scales_prepared <- NULL
   detail$ggchord$magnify_instances <- windows
   detail$ggchord$magnify_reference <- reference

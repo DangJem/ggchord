@@ -32,7 +32,7 @@
 #'   (`+` or `-`) and uppercase `word` in query orientation describe the
 #'   match. The same columns are present for zero matches. The
 #'   `ggchord_conversion` attribute records the matching settings.
-#' @seealso [geom_dotplot_point()], [geom_dotplot_segment()], [coord_dotplot()]
+#' @seealso [geom_link_point()], [geom_link_segment()], [coord_matrix()]
 #' @export
 #' @examples
 #' fragments <- data.frame(seq_id = c("A", "B"), sequence = c("ACATAC", "GTATGT"))
@@ -42,12 +42,12 @@
 #'   data.frame(seq_id = fragments$seq_id, length = 6),
 #'   aes(seq_id = seq_id, length = length)
 #' ) +
-#'   geom_dotplot_point(
+#'   geom_link_point(
 #'     aes(seq_id = seq_id, pos = pos, seq_id2 = seq_id2, pos2 = pos2, colour = direction),
 #'     data = matches
 #'   ) +
-#'   layout_dotplot(x_order = "A", y_order = "B") +
-#'   coord_dotplot()
+#'   layout_matrix(x_order = "A", y_order = "B") +
+#'   coord_matrix()
 find_kmer_matches <- function(query, subject = NULL, k, alphabet = "DNA",
                               strand = "auto", max_matches = 5000000) {
 

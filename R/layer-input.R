@@ -70,10 +70,8 @@ ggchord_capture_layer_input <- function(lyr, data, mapping, roles) {
   if (ggchord_local_position(lyr$position) && is.null(lyr$ggchord_params$feature_position))
     ggchord_stop("Layer '", lyr$ggchord_type, "' cannot use a feature position")
   slots <- switch(lyr$ggchord_type,
-    link = ggchord_slots$geom_link_line, ribbon = ggchord_slots$geom_link_ribbon,
-    alignment = if (lyr$ggchord_params$dotplot_mark == "point")
-      ggchord_slots$geom_dotplot_point else if (identical(lyr$ggchord_params$dotplot_mark, "rect"))
-      ggchord_slots$geom_dotplot_rect else ggchord_slots$geom_dotplot_segment,
+    link = ggchord_slots$geom_link_line, link_point = ggchord_slots$geom_link_point,
+    link_segment = ggchord_slots$geom_link_segment, ribbon = ggchord_slots$geom_link_ribbon,
     domain_label = "label", seq_break = "seq_id", character())
   mapping <- ggchord_local_mapping(mapping, slots, lyr$ggchord_type,
     axes = lyr$ggchord_type %in% c("track", "seq_scale"))
@@ -297,10 +295,10 @@ ggchord_check_reference_ids <- function(data, fields, ids, caller) {
 }
 
 ggchord_validate_layer_link <- function(data, type, reference, caller, allow_missing = FALSE) {
-  if (is.null(reference) || !type %in% c("link", "ribbon")) return(invisible(NULL))
+  if (is.null(reference) || !type %in% c("link", "link_point", "link_segment", "ribbon")) return(invisible(NULL))
   domain_map <- ggchord_domain_types(reference)
   ggchord_check_interval_domain(data, domain_map, caller)
-  if (type == "ribbon") for (side in c("q", "s")) {
+  if (type %in% c("ribbon", "link_segment")) for (side in c("q", "s")) {
     a <- ggchord_endpoint_field(side, "start")
     b <- ggchord_endpoint_field(side, "end")
     ggchord_require_columns(data, c(a, b), caller)
@@ -309,7 +307,7 @@ ggchord_validate_layer_link <- function(data, type, reference, caller, allow_mis
   }
   for (side in c("q", "s")) {
     id <- ggchord_endpoint_field(side, "seq_id")
-    fields <- ggchord_endpoint_field(side, if (type == "link") "pos" else c("start", "end"))
+    fields <- ggchord_endpoint_field(side, if (type %in% c("link", "link_point")) "pos" else c("start", "end"))
     ggchord_require_columns(data, c(id, fields), caller)
     at <- match(data[[id]], reference$seq_id)
     if (anyNA(at)) ggchord_stop(caller, ": unknown reference in ", id)
@@ -587,10 +585,9 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     restriction_site = if (isTRUE(lyr$ggchord_params$event)) "seq_id" else
       c("seq_id", if ("boundary" %in% names(mapping)) "boundary" else "pos"),
     domain_label = "label", link = ggchord_slots$geom_link_line,
+    link_point = ggchord_slots$geom_link_point,
+    link_segment = ggchord_slots$geom_link_segment,
     ribbon = ggchord_slots$geom_link_ribbon,
-    alignment = if (identical(lyr$ggchord_params$dotplot_mark, "point"))
-      ggchord_slots$geom_dotplot_point else if (identical(lyr$ggchord_params$dotplot_mark, "rect"))
-      ggchord_slots$geom_dotplot_rect else ggchord_slots$geom_dotplot_segment,
     character())
   if (length(required)) ggchord_required_mapping(mapping, required, ggchord_layer_input_context(lyr))
   fixed_group <- lyr$aes_params[["group"]]
@@ -636,7 +633,7 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   data[fields] <- controls$data[fields]
   # Optional source columns must never silently set direction or cut geometry.
   if (!isTRUE(lyr$ggchord_params$instance_input) &&
-      type %in% c("gene", "ribbon", "link", "restriction_site", "alignment")) {
+      type %in% c("gene", "ribbon", "link", "link_segment", "link_point", "restriction_site")) {
     unused <- setdiff(c("strand", "strand2", "direction",
       "cut_top", "cut_bottom", "cut_status", "location_kind", "ring_id", "ring_id2"), names(mapping))
     if (!inherits(input, "ggchord_table")) {
@@ -690,7 +687,7 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   }
   reference_ids <- lyr$ggchord_params$reference_ids
   if (!is.null(reference_ids)) {
-    fields <- if (type %in% c("link", "ribbon")) c("seq_id", "seq_id2") else "seq_id"
+    fields <- if (type %in% c("link", "link_point", "link_segment", "ribbon")) c("seq_id", "seq_id2") else "seq_id"
     ggchord_check_reference_ids(data, fields, reference_ids, ggchord_layer_input_context(lyr))
   }
   link_stat_input <- !is.null(lyr$ggchord_params$link_stat) &&
@@ -989,7 +986,7 @@ ggchord_bind_visual_mapping <- function(layer, plot) {
   line_roles <- c(colour = "link_colour", alpha = "link_alpha",
     linewidth = "link_linewidth", linetype = "link_linetype")
   roles <- switch(layer$ggchord_type,
-    alignment = line_roles, link = line_roles,
+    link_point = line_roles, link_segment = line_roles, link = line_roles,
     gene_poly = c(fill = if (isTRUE(layer$ggchord_params$is_feature)) "feature_fill" else "gene_fill"),
     seq = c(colour = "seq_colour"), ribbon = c(fill = "ribbon_fill", alpha = "ribbon_alpha"),
     seq_region = c(fill = "region_fill"), NULL)
@@ -998,8 +995,7 @@ ggchord_bind_visual_mapping <- function(layer, plot) {
     user[[nm]] <- plot$mapping[[nm]]
   ink <- attr(plot$theme, "ggchord.domain_ink", exact = TRUE)
   if (!is.null(ink) && (identical(layer$ggchord_type, "domain_label") ||
-      (identical(layer$ggchord_type, "alignment") &&
-       identical(layer$ggchord_params$dotplot_mark, "point")))) {
+      identical(layer$ggchord_type, "link_point"))) {
     style <- plot$theme[["geom"]]
     panel <- plot$theme[["panel.background"]]
     defaults <- layer$geom$default_aes

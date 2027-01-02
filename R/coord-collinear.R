@@ -5,7 +5,7 @@ CoordCollinear <- ggproto("CoordCollinear", CoordGgchord)
 #'
 #' Use `curvature` to bend the reference paths.
 #'
-#' @inheritParams coord_dotplot
+#' @inheritParams coord_matrix
 #' @param axis Direction of the reference paths, either `"x"` or `"y"`.
 #' @return A coordinate system for a ggchord plot.
 #' @param align Alignment of reference paths.
@@ -62,15 +62,21 @@ coord_collinear <- function(axis = "x", ratio = NULL, xlim = NULL, ylim = NULL, 
 ggchord_validate_coord_contract <- function(plot) {
   coord <- plot$coordinates
   ggchord_shared_axis(plot)
-  if (!isTRUE(coord$ggchord_coord) && !isTRUE(coord$ggchord_dotplot))
+  if (!isTRUE(coord$ggchord_coord) && !isTRUE(coord$ggchord_matrix))
     ggchord_stop("ggchord(): choose a sequence coordinate system")
   if (any(unlist(plot$facet$params$free)) &&
-      (!isTRUE(coord$ggchord_dotplot) || !is.null(coord$ratio)))
-    ggchord_stop("Free facet axes require coord_dotplot(ratio = NULL)")
+      (!isTRUE(coord$ggchord_matrix) || !is.null(coord$ratio)))
+    ggchord_stop("Free facet axes require coord_matrix(ratio = NULL)")
   if (isTRUE(plot$scales$get_scales("seq_position")$ggchord_grid_scale))
     ggchord_stop("scale_seq_discrete() requires coord_grid()")
-  if (isTRUE(coord$ggchord_dotplot) && !is.null(plot$scales$get_scales("seq_position")))
-    ggchord_stop("scale_seq_continuous() requires a single reference path")
+  seq_sc <- plot$scales$get_scales("seq_position")
+  if (isTRUE(coord$ggchord_matrix) && !is.null(seq_sc)) {
+    has_expand <- !is.null(seq_sc$ggchord_expand) && !is_waiver(seq_sc$ggchord_expand)
+    has_labels <- !is.null(seq_sc$ggchord_axis_spec$labels) && !is_waiver(seq_sc$ggchord_axis_spec$labels)
+    if (isTRUE(seq_sc$ggchord_axis_guide_explicit) || (!has_expand && !has_labels)) {
+      ggchord_stop("scale_seq_continuous(): in coord_matrix(), supply expand or labels (use scale_x_continuous()/scale_y_continuous() for native matrix axes)")
+    }
+  }
   value_scale <- plot$scales$get_scales("y")
   has_track <- any(vapply(plot$layers, function(layer)
     identical(layer$ggchord_type, "track") && !identical(layer$ggchord_params$track_kind, "tile"), logical(1)))

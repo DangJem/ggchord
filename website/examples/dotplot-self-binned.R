@@ -12,14 +12,14 @@ binned <- hits |>
   mutate(x = qbin * bin_w + bin_w / 2, y = sbin * bin_w + bin_w / 2)
 
 p_raw <- ggchord(seq_df, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_point(data = hits, colour = "#2B5C7A", size = 0.45, alpha = 0.35) +
-  coord_dotplot() +
+  geom_link_point(data = hits, colour = "#2B5C7A", size = 0.45, alpha = 0.35) +
+  coord_matrix() +
   labs(title = paste0("Raw 9-mers (n = ", nrow(hits), ")"))
 
 p_bin <- ggchord(seq_df, aes(seq_id = seq_id, length = length)) +
   geom_tile(aes(x = x, y = y, fill = n), data = binned, width = bin_w, height = bin_w, inherit.aes = FALSE) +
   scale_fill_signal(name = "Hits/bin") +
-  coord_dotplot() +
+  coord_matrix() +
   labs(title = "150 bp 2D binned counts")
 
 ggchord_fusion(list(raw = p_raw, bin = p_bin)) +

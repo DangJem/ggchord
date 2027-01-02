@@ -9,6 +9,7 @@ scale_seq_continuous(
   breaks = ggplot2::waiver(),
   minor_breaks = ggplot2::waiver(),
   labels = ggplot2::waiver(),
+  expand = ggplot2::waiver(),
   coordinates = "local",
   guide = guide_seq_axis()
 )

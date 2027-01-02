@@ -50,7 +50,7 @@ site, or track layer) whose final laid-out element geometry anchors
 endpoint 1 (\code{seq_id}, \code{pos}) and/or endpoint 2 (\code{seq_id2}, \code{pos2}). Leave
 \code{NULL} to anchor directly on the sequence backbone. Element anchoring
 is supported on collinear and circular sequence paths; Spokes, Sankey,
-Grid and Dotplot coordinates do not support it. Mapped identifier roles
+Grid and Matrix coordinates do not support it. Mapped identifier roles
 (\code{feature_id}, \code{site_id}, \code{entity_id} and their second-end counterparts)
 disambiguate elements at the requested source position; a conflicting
 identifier and position raise an error.}
@@ -109,7 +109,7 @@ wrapped block.
 A shared corridor joins links with a common query endpoint and
 compatible styles while preserving the individual records. Spokes and
 Sankey support curved and straight links. For a pair of positions on the
-two axes of a Dotplot, use \code{\link[=geom_dotplot_point]{geom_dotplot_point()}}.
+two axes of a Matrix plot with full point aesthetics, use \code{\link[=geom_link_point]{geom_link_point()}}.
 
 On a Fusion root, provide a relationship data frame and use
 \code{panel_path} and \code{panel_path2}, \code{instance_id} and \code{instance_id2}, and

@@ -282,7 +282,7 @@ prepare_ggchord_plot <- function(plot, prepared_inputs = FALSE) {
     ggchord_validate_annotation_policy(plot)
     ggchord_check_theme_elements(plot$theme)
   }
-  if (isTRUE(plot$coordinates$ggchord_dotplot)) return(ggchord_prepare_dotplot(plot))
+  if (isTRUE(plot$coordinates$ggchord_matrix)) return(ggchord_prepare_matrix(plot))
   if (!prepared_inputs) plot <- ggchord_prepare_geometry_inputs(plot)
   layout <- compute_chord_geometry_prepared(plot)
   new_layers <- plot$layers
@@ -461,7 +461,7 @@ ggchord_build_context <- function(plot) {
 # each projection. Native extension layers and mapped physical size scales
 # can perform additional training during preparation and use the full path.
 ggchord_refinement_inputs <- function(plot) {
-  if (dev.cur() == 1L || isTRUE(plot$coordinates$ggchord_dotplot) ||
+  if (dev.cur() == 1L || isTRUE(plot$coordinates$ggchord_matrix) ||
       (is.null(plot$ggchord$layout_policy) && !ggchord_physical_requested(plot)) ||
       !all(vapply(plot$layers, function(layer) {
     params <- layer$ggchord_params

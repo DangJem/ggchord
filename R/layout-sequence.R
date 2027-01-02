@@ -101,22 +101,63 @@ ggchord_id_vector <- function(x, field) {
 ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 
   if (!inherits(plot, "ggchord")) ggchord_stop("Add a reference layout to a ggchord plot")
-  if (!is.null(plot$ggchord$sequence_layout) || !is.null(plot$ggchord$dotplot_layout))
+  if (!is.null(plot$ggchord$sequence_layout) || !is.null(plot$ggchord$matrix_layout))
     message("A reference layout is already present and will be replaced.")
-  plot$ggchord$sequence_layout <- plot$ggchord$dotplot_layout <- NULL
-  field <- if (inherits(object, "ggchord_dotplot_layout")) "dotplot_layout" else "sequence_layout"
+  plot$ggchord$sequence_layout <- plot$ggchord$matrix_layout <- NULL
+  field <- if (inherits(object, "ggchord_matrix_layout")) "matrix_layout" else "sequence_layout"
   plot$ggchord[[field]] <- object
   plot
 }
 
-#' Arrange the query and subject axes of a Dotplot
+#' Arrange the two reference axes and cell topology of a Matrix plot
 #'
-#' @param x_order,y_order Unique reference IDs in query and subject order.
-#' @param x_orientation,y_orientation Display orientations (1 or -1).
-#' @param x_gap,y_gap Gaps in the corresponding source coordinate unit.
-#' @param x_group_by,y_group_by Independent grouping declarations for each axis.
-#' @param x_group_gap,y_group_gap Source-unit gaps at group boundaries.
-#' @return A Dotplot layout declaration.
+#' Configure the horizontal (`x`) and vertical (`y`) reference axes of
+#' [coord_matrix()]. Each axis uses an independent serial 1D projection
+#' supporting `"proportional"`, `"equal"`, or `"group"` length allocation,
+#' optional windows/duplicate instances, piecewise `interval_scale`, numeric or
+#' physical `grid::unit()` gaps, and per-domain display expansion (`x_expand` /
+#' `y_expand`) that never alters source domains, window cropping, or statistics.
+#'
+#' @param x_order,y_order Reference (or window instance) ID order on each axis.
+#' @param x_orientation,y_orientation Display direction (`1` or `-1`) along each axis.
+#' @param x_length_mode,y_length_mode Independent serial length allocation mode:
+#'   `"proportional"` (layout unit = 1 transformed display unit), `"equal"`
+#'   (layout unit = 1 reference cell unit; with `coord_matrix(ratio = 1)`
+#'   produces square cells even on non-square matrices), or `"group"` (layout
+#'   unit = 1 group unit; requires `x_group_by` / `y_group_by`).
+#' @param x_gap,y_gap Nonnegative gaps between adjacent axis instances, in axis
+#'   layout units (numeric) or physical lengths via [grid::unit()]. Defaults to
+#'   `0` for flush genomic dotplot / Hi-C layouts.
+#' @param x_group_by,y_group_by Optional reference grouping column name,
+#'   named vector, or group data frame for each axis.
+#' @param x_group_gap,y_group_gap Optional gap between adjacent groups (numeric
+#'   or [grid::unit()]).
+#' @param x_windows,y_windows Optional window table (`instance_id`, `seq_id`,
+#'   `start`, `end`) allowing subsetting or repeated reference instances on an axis.
+#' @param x_interval_scale,y_interval_scale Optional piecewise scaling table
+#'   (`seq_id`, `start`, `end`, `scale`) for each axis.
+#' @param x_expand,y_expand Optional per-domain display expansion inside each
+#'   reference cell (`0` default; accepts a nonnegative scalar fraction,
+#'   [ggplot2::expansion()], or named vector by reference/instance ID).
+#'   Overrides `scale_seq_continuous(expand = ...)`, and is orthogonal to outer
+#'   panel expansion (`coord_matrix(expand = ...)`).
+#' @param y_direction Vertical stacking order of logical rows along the Y axis:
+#'   `"bottom_to_top"` (default: logical row 1 at bottom, diagonal bottom-left to
+#'   top-right; `region = "lower"` sits upper-left visually) or `"top_to_bottom"`
+#'   (logical row 1 at top, diagonal top-left to bottom-right; `region = "lower"`
+#'   sits bottom-left visually). Within each cell, `y_orientation = 1` still
+#'   increases upward.
+#' @param region Logical index matrix region at reference-cell granularity:
+#'   `"all"`, `"lower"` (`row > col`), or `"upper"` (`row < col`). Distinct from
+#'   intra-domain continuous triangular filtering (e.g. single-reference Hi-C).
+#' @param diag Logical index diagonal (`row == col`) inclusion: `"include"`,
+#'   `"exclude"`, or `"only"` (cannot combine `"only"` with non-`"all"` `region`).
+#' @param cells Optional explicit cell mask overriding `region`/`diag` (cannot
+#'   be supplied alongside explicit `region`/`diag`): a logical matrix
+#'   (`nrow(y) x ncol(x)`), a `data.frame(x, y)`, or a predicate
+#'   `function(x_id, y_id, col, row)` (e.g. `function(x, y, ...) x == y` for
+#'   reference entity-identity matching).
+#' @return A Matrix layout declaration.
 #' @export
 #' @examples
 #' seqs <- data.frame(
@@ -132,26 +173,67 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #' )
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-#'   geom_dotplot_segment(
+#'   geom_link_segment(
 #'     aes(seq_id = seq_id, start = start, end = end, seq_id2 = seq_id2, start2 = start2, end2 = end2,
 #'         strand = strand, strand2 = strand2),
 #'     data = links
 #'   ) +
-#'   layout_dotplot(x_order = "A", y_order = "B", y_orientation = -1) +
-#'   coord_dotplot()
-layout_dotplot <- function(x_order = NULL, y_order = NULL, x_orientation = 1,
-    y_orientation = 1, x_gap = 0, y_gap = 0, x_group_by = NULL, y_group_by = NULL,
-    x_group_gap = NULL, y_group_gap = NULL) {
+#'   layout_matrix(x_order = "A", y_order = "B", y_orientation = -1) +
+#'   coord_matrix()
+layout_matrix <- function(
+    x_order = NULL, y_order = NULL,
+    x_orientation = 1, y_orientation = 1,
+    x_length_mode = c("proportional", "equal", "group"),
+    y_length_mode = c("proportional", "equal", "group"),
+    x_gap = 0, y_gap = 0,
+    x_group_by = NULL, y_group_by = NULL,
+    x_group_gap = NULL, y_group_gap = NULL,
+    x_windows = NULL, y_windows = NULL,
+    x_interval_scale = NULL, y_interval_scale = NULL,
+    x_expand = 0, y_expand = 0,
+    y_direction = c("bottom_to_top", "top_to_bottom"),
+    region = c("all", "lower", "upper"),
+    diag = c("include", "exclude", "only"),
+    cells = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
+  region_explicit <- !missing(region)
+  diag_explicit <- !missing(diag)
+  x_expand_explicit <- !missing(x_expand)
+  y_expand_explicit <- !missing(y_expand)
   if (!is.null(x_order)) ggchord_id_vector(x_order, "x_order")
   if (!is.null(y_order)) ggchord_id_vector(y_order, "y_order")
-  for (gap in list(x_gap, y_gap)) if (!is.numeric(gap) || any(!is.finite(gap) | gap < 0)) ggchord_stop("Dotplot gaps must be nonnegative finite numbers")
-  structure(list(x_order = x_order, y_order = y_order, x_orientation = x_orientation,
-    y_orientation = y_orientation, x_gap = x_gap, y_gap = y_gap,
+  x_length_mode <- ggchord_match_arg(x_length_mode)
+  y_length_mode <- ggchord_match_arg(y_length_mode)
+  y_direction <- ggchord_match_arg(y_direction)
+  region <- ggchord_match_arg(region)
+  diag <- ggchord_match_arg(diag)
+  for (g in list(x_gap, y_gap)) {
+    if (!grid::is.unit(g) && (!is.numeric(g) || any(!is.finite(g) | g < 0))) {
+      ggchord_stop("layout_matrix(): gaps must be nonnegative finite numbers or grid::unit()")
+    }
+  }
+  if (!is.null(cells) && (region_explicit || diag_explicit)) {
+    ggchord_stop("layout_matrix(): supply either cells or region/diag, not both")
+  }
+  if (identical(diag, "only") && region_explicit && !identical(region, "all")) {
+    ggchord_stop("layout_matrix(): diag = 'only' cannot be combined with region = '", region, "'")
+  }
+  structure(list(
+    x_order = x_order, y_order = y_order,
+    x_orientation = x_orientation, y_orientation = y_orientation,
+    x_length_mode = x_length_mode, y_length_mode = y_length_mode,
+    x_gap = x_gap, y_gap = y_gap,
     x_group_by = x_group_by, y_group_by = y_group_by,
-    x_group_gap = x_group_gap, y_group_gap = y_group_gap),
-    class = c("ggchord_dotplot_layout", "ggchord_sequence_layout"))
+    x_group_gap = x_group_gap, y_group_gap = y_group_gap,
+    x_windows = x_windows, y_windows = y_windows,
+    x_interval_scale = x_interval_scale, y_interval_scale = y_interval_scale,
+    x_expand = x_expand, y_expand = y_expand,
+    x_expand_explicit = x_expand_explicit, y_expand_explicit = y_expand_explicit,
+    y_direction = y_direction,
+    region = region, diag = diag, cells = cells,
+    region_explicit = region_explicit, diag_explicit = diag_explicit
+  ), class = c("ggchord_matrix_layout", "ggchord_sequence_layout"))
 }
 
 # Resolve the supported flexible input forms before converting physical units.
@@ -198,13 +280,13 @@ ggchord_configure_layout <- function(plot) {
   ggchord_validate_coord_contract(plot)
   if (isTRUE(plot$ggchord$layout_configured)) return(plot)
   coord <- plot$coordinates
-  dotplot <- isTRUE(coord$ggchord_dotplot)
+  matrix_coord <- isTRUE(coord$ggchord_matrix)
   layout <- plot$ggchord$sequence_layout
-  if (dotplot) {
-    if (!is.null(layout)) ggchord_stop("Use layout_dotplot() with coord_dotplot()")
+  if (matrix_coord) {
+    if (!is.null(layout)) ggchord_stop("Use layout_matrix() with coord_matrix()")
     return(plot)
   }
-  if (!is.null(plot$ggchord$dotplot_layout)) ggchord_stop("layout_dotplot() requires coord_dotplot()")
+  if (!is.null(plot$ggchord$matrix_layout)) ggchord_stop("layout_matrix() requires coord_matrix()")
   layout <- layout %||% layout_sequences()
   coordinate_options <- Filter(Negate(is.null), coord$geometry_options)
   for (field in names(coordinate_options))

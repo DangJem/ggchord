@@ -106,8 +106,8 @@ as_ggchord_residues <- function(sequences, alphabet, pair = NULL, pair_order = "
 # carry their biological IDs. Keep the data for mappings and per-panel reuse.
 ggchord_backbone_residues <- function(layer, plot) {
   caller <- "geom_residue()"
-  if (isTRUE(plot$coordinates$ggchord_dotplot))
-    ggchord_stop(caller, ": a dotplot uses paired query and subject positions; use a separate character panel")
+  if (isTRUE(plot$coordinates$ggchord_matrix))
+    ggchord_stop(caller, ": coord_matrix() uses paired query and subject positions; use a separate character panel")
   seqs <- plot$ggchord$data$seq_data
   roots <- ggchord_focus_source(seqs)
   raw <- layer$layer_data(plot$data)

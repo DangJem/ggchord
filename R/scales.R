@@ -377,7 +377,7 @@ ggchord_check_axis_theme <- function(theme, overlap) {
 #'     breaks = scales::breaks_width(200),
 #'     labels = scales::label_number(suffix = " bp")
 #'   ) + coord_collinear()
-scale_seq_continuous <- function(name = ggplot2::waiver(), breaks = ggplot2::waiver(), minor_breaks = ggplot2::waiver(), labels = ggplot2::waiver(), coordinates = "local", guide = guide_seq_axis()) {
+scale_seq_continuous <- function(name = ggplot2::waiver(), breaks = ggplot2::waiver(), minor_breaks = ggplot2::waiver(), labels = ggplot2::waiver(), expand = ggplot2::waiver(), coordinates = "local", guide = guide_seq_axis()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   guide_explicit <- !missing(guide)
@@ -393,6 +393,7 @@ scale_seq_continuous <- function(name = ggplot2::waiver(), breaks = ggplot2::wai
     minor_breaks = if (is.list(minor_breaks)) waiver() else minor_breaks,
     labels = if (is.list(labels)) waiver() else labels, guide = "none")
   out$ggchord_axis_spec <- list(breaks = breaks, minor_breaks = minor_breaks, labels = labels)
+  out$ggchord_expand <- expand
   out$ggchord_position_coordinates <- coordinates
   out$ggchord_axis_guide <- guide
   out$ggchord_axis_guide_explicit <- guide_explicit
@@ -417,9 +418,9 @@ ggchord_prepare_position_scales <- function(plot) {
   plot <- ggchord_prepare_track_layout(plot)
   pending <- plot$ggchord$position_scales
   explicit <- Filter(function(scope) isTRUE(scope$y), plot$ggchord$scoped_scales)
-  if (isTRUE(plot$coordinates$ggchord_dotplot)) {
+  if (isTRUE(plot$coordinates$ggchord_matrix)) {
     if (length(explicit) || any(vapply(pending, function(x) !is.null(x$track), logical(1))))
-      ggchord_stop("coord_dotplot(): Track Y scales require a sequence-path coordinate")
+      ggchord_stop("coord_matrix(): Track Y scales require a sequence-path coordinate")
     if (length(pending)) {
       plot$scales <- plot$scales$clone()
       for (spec in pending) plot$scales$add(spec$scale)
@@ -433,7 +434,7 @@ ggchord_prepare_position_scales <- function(plot) {
     for (spec in pending) {
       if (is.null(spec$track)) {
         if ("x" %in% spec$scale$aesthetics)
-          ggchord_stop("Use scale_seq_continuous() for the reference axis. Native X scales require coord_dotplot().")
+          ggchord_stop("Use scale_seq_continuous() for the reference axis. Native X scales require coord_matrix().")
         ggchord_stop("Add a numerical Track before scale_y_*() or select one with scale_for().")
       }
       if (!spec$track %in% owners[numerical])

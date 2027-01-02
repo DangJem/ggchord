@@ -729,7 +729,7 @@ ggchord_output_attach_geometry <- function(entries, results, text_cache = NULL) 
     leaf <- if (!nzchar(key)) results$leaf else results$leaves[[key]]
     if (is.null(leaf) || !identical(leaf$context$status, "measured")) next
     data <- leaf$layout$layer_geometry[[entry$layer_id]]
-    if (isTRUE(leaf$layout$dotplot))
+    if (isTRUE(leaf$layout$matrix))
       data <- list(alignment = leaf$layout$alignment[[entry$layer_id]])
     built <- leaf$built
     ids <- vapply(built$plot$layers, function(layer) layer$ggchord_layer_id %||% "", character(1))

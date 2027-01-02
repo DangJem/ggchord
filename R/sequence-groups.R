@@ -115,7 +115,7 @@ ggchord_group_boundary_gap <- function(gap, groups, value, closed = FALSE) {
 #' @param data Optional group data keyed by seq_group_id.
 #' @param position Identity position.
 #' @param ... Fixed text styles.
-#' @param axis Axis selection in a Dotplot.
+#' @param axis Axis selection in [coord_matrix()].
 #' @param side Group annotation side.
 #' @param anchor Displayed start, center or end of the group.
 #' @param label_layout Physical label placement.
@@ -293,7 +293,7 @@ ggchord_axis_group_labels <- function(layer, frame, layout) {
     side <- p$side
     if (side == "auto") side <- if (axis == "x") "bottom" else "left"
     allowed <- if (axis == "x") c("top", "bottom") else c("left", "right")
-    if (!side %in% allowed) ggchord_stop("Group label side is incompatible with Dotplot axis")
+    if (!side %in% allowed) ggchord_stop("Group label side is incompatible with Matrix axis")
     sides_used <- unique(c(sides_used, side))
     multi <- nrow(data) > 1L
     default_offset <- if (!multi) {
@@ -330,9 +330,9 @@ ggchord_axis_group_labels <- function(layer, frame, layout) {
       result[[length(result) + 1L]] <- row_out
     }
   }
-  if (!length(result)) ggchord_stop("Group labels require a grouped Dotplot axis")
+  if (!length(result)) ggchord_stop("Group labels require a grouped Matrix axis")
   out <- ggchord_rbind_fill(result)
-  attr(out, "ggchord_dotplot_group_sides") <- sides_used
+  attr(out, "ggchord_matrix_group_sides") <- sides_used
   out
 }
 

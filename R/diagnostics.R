@@ -321,8 +321,8 @@ ggchord_diagnose_sources <- function(plot) {
       plot <- ggchord_render_inputs(plot)
       plot <- ggchord_register_layers(plot)
       ggchord_scale_scopes(plot)
-      if (isTRUE(plot$coordinates$ggchord_dotplot)) {
-        ggchord_dotplot_geometry(plot)
+      if (isTRUE(plot$coordinates$ggchord_matrix)) {
+        ggchord_matrix_geometry(plot)
       } else {
         ggchord_validate_coord_contract(plot)
         plot <- ggchord_prepare_geometry_inputs(plot, prepare_instances = FALSE)

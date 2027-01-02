@@ -211,7 +211,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       if (space == "backbone" && in_grid && !is.null(self$ggchord_pair_member))
         ggchord_stop("geom_residue(): pair_member applies to sequence backbones, not coord_grid()")
       if (space == "alignment" && (!inherits(coord, "CoordCartesian") ||
-          isTRUE(coord$ggchord_coord) || isTRUE(coord$ggchord_dotplot)))
+          isTRUE(coord$ggchord_coord) || isTRUE(coord$ggchord_matrix)))
         ggchord_stop("geom_grid(): use a character panel with coord_grid()")
       for (axis in c("x", "y")) {
         scale <- plot$scales$get_scales(axis)

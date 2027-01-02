@@ -131,7 +131,8 @@ supply a ribbon endpoint. Add the ribbon to the composition. The complete
 interval must be visible on one displayed row in one wrapped block.
 The ribbon meets the facing cell edge. Alignment gaps inside the interval
 remain part of its displayed width.
-Use \code{\link[=geom_dotplot_segment]{geom_dotplot_segment()}} for interval pairs on Dotplot axes.
+Use \code{\link[=geom_link_segment]{geom_link_segment()}} for 1D oriented alignment segments on \code{\link[=coord_matrix]{coord_matrix()}},
+or \code{geom_link_ribbon()} itself on \code{\link[=coord_matrix]{coord_matrix()}} for 2D interval Cartesian rectangles.
 }
 \examples{
 seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))

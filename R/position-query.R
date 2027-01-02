@@ -2,10 +2,10 @@
 #' @param plot A ggchord plot, registered character plot, Fusion or the
 #'   result of [measure_ggchord_layout()].
 #' @param data Query rows with source_seq_id/source_position, seq_id/pos, or
-#'   x/y in normalised panel coordinates, according to from. For a Dotplot
+#'   x/y in normalised panel coordinates, according to from. For a Matrix
 #'   display query, only the selected `x` or `y` column is required.
 #' @param from,to Coordinate spaces: source, local or display.
-#' @param axis A required x or y selector in a Dotplot.
+#' @param axis A required `"x"` or `"y"` selector in [coord_matrix()].
 #' @param panel The target panel ID path in a Fusion.
 #' @param instance Optional exact `instance_id` from the query result. For
 #'   wrapped character rows, each displayed line has its own instance ID.
@@ -69,10 +69,10 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   ggchord_output_plot(leaf, caller)
   if (inherits(leaf, "ggchord_fusion")) ggchord_stop(caller, ": select a leaf panel")
   if (!is.null(instance)) ggchord_check_layer_id(instance)
-  dotplot <- isTRUE(leaf$coordinates$ggchord_dotplot)
-  if (dotplot && is.null(axis)) ggchord_stop(caller, ": supply a Dotplot axis")
-  if (!dotplot && !is.null(axis)) ggchord_stop(caller, ": axis applies only to Dotplot")
-  if (dotplot) {
+  matrix_coord <- isTRUE(leaf$coordinates$ggchord_matrix)
+  if (matrix_coord && is.null(axis)) ggchord_stop(caller, ": supply a Matrix axis ('x' or 'y')")
+  if (!matrix_coord && !is.null(axis)) ggchord_stop(caller, ": axis applies only to coord_matrix()")
+  if (matrix_coord) {
     axis <- ggchord_match_arg(axis, c("x", "y"))
     fields$display <- axis
   }
@@ -177,7 +177,7 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     x = numeric(), y = numeric(), instance_id = character(), PANEL = integer(),
     domain_type = character(), status = character(), reason = character(),
     panel_path = I(list()), facet_key = I(list()))
-  if (dotplot) empty$axis <- character()
+  if (matrix_coord) empty$axis <- character()
   # Character references contain a row per displayed cell. Resolve all
   # source/local queries against their row index once, preserving duplicate
   # display instances and input order. The regular path retains the full
@@ -246,7 +246,7 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     }
     value$input_row <- rep(i, nrow(value))
     value$panel_path <- rep(list(path), nrow(value))
-    if (dotplot) value$axis <- rep(axis, nrow(value))
+    if (matrix_coord) value$axis <- rep(axis, nrow(value))
     for (name in setdiff(names(empty), names(value)))
       value[[name]] <- rep(empty[[name]][NA_integer_], nrow(value))
     value[names(empty)]
@@ -318,12 +318,21 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   if (is.null(windows)) {
     ids <- layout$order %||% seqs$seq_id
     if (!is.null(axis)) {
-      axis_layout <- plot$ggchord$dotplot_layout
-      ids <- axis_layout[[paste0(axis, "_order")]] %||% ids
+      axis_layout <- plot$ggchord$matrix_layout
+      win_cfg <- axis_layout[[paste0(axis, "_windows")]]
+      if (!is.null(win_cfg)) {
+        windows <- as.data.frame(win_cfg, stringsAsFactors = FALSE)
+        ord <- axis_layout[[paste0(axis, "_order")]]
+        if (!is.null(ord)) windows <- windows[match(ord, windows$instance_id), , drop = FALSE]
+      } else {
+        ids <- axis_layout[[paste0(axis, "_order")]] %||% ids
+      }
     }
-    windows <- data.frame(seq_id = ids, instance_id = ids,
-      start = ggchord_domain_start(ids, seqs),
-      end = ggchord_domain_end(ids, seqs))
+    if (is.null(windows)) {
+      windows <- data.frame(seq_id = ids, instance_id = ids,
+        start = ggchord_domain_start(ids, seqs),
+        end = ggchord_domain_end(ids, seqs))
+    }
   }
   if (isTRUE(plot$coordinates$ggchord_sankey)) {
     left <- right <- windows
@@ -414,11 +423,8 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
   }
   parts <- lapply(panel_numbers, function(panel) {
     projected <- layout$panel_references[[panel]] %||% layout
-    frame <- if (!is.null(axis)) layout$axis_panels[[panel]] %||% projected$axis_layout %||% layout$axis_layout
-    if (!is.null(axis)) {
-      selected <- frame$axis == axis
-      if ("PANEL" %in% names(frame)) selected <- selected & as.integer(frame$PANEL) == panel
-      frame <- frame[selected, , drop = FALSE]
+    frame <- if (!is.null(axis)) {
+      if (axis == "x") layout$x_frames[[panel]] else layout$y_frames[[panel]]
     }
     rows <- lapply(seq_len(nrow(candidates)), function(i) {
       candidate <- candidates[i, , drop = FALSE]
@@ -438,13 +444,14 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           layout$display_instances$key[match(id, layout$display_instances$instance_id)]
         if (is.na(key)) return(NULL)
         if (is.null(axis) && !key %in% projected$seqs) return(NULL)
-        if (!is.null(axis) && !key %in% frame$seq_id) return(NULL)
+        if (!is.null(axis) && !key %in% frame$instance_id) return(NULL)
         path <- if (is.null(axis)) ggchord_reference_path(projected, key)
-        is_pt <- ggchord_cell_width(key, projected) == 0
+        is_pt <- if (is.null(axis)) ggchord_cell_width(key, projected) == 0 else
+          frame$cell_width[match(key, frame$instance_id)] == 0
         ref_shift <- if ("ref_start" %in% names(candidate)) candidate$ref_start else if (is_pt) 0 else 1
         project <- function(pos) {
           xy <- if (is.null(axis)) path$point(ggchord_residue_center(pos, continuous = is_pt)) else {
-            value <- ggchord_dotplot_project(frame, rep(key, length(pos)), pos)
+            value <- ggchord_matrix_project_1d(frame, rep(key, length(pos)), pos)
             if (axis == "x") cbind(value, 0) else cbind(0, value)
           }
           ggchord_query_transform(leaf, xy, panel, axis)
@@ -456,6 +463,32 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           } else c(candidate$local_start, candidate$local_end)
           point <- if (is.null(axis)) c(input$x, input$y) else input[[axis]]
           position <- NA_real_
+          # Exact closed-form inverse for Matrix axes (handles windows,
+          # interval_scale, length_mode, y_direction, and per-domain expand).
+          if (!is.null(axis) && all(is.finite(point))) {
+            row_p <- match(panel, as.integer(grid$PANEL))
+            scale_a <- if (axis == "x") built$layout$panel_scales_x[[grid$SCALE_X[row_p]]] else
+              built$layout$panel_scales_y[[grid$SCALE_Y[row_p]]]
+            if (inherits(scale_a, "ScaleContinuousPosition") &&
+                isTRUE(scale_a$get_transformation()$name %in% c("identity", "reverse"))) {
+              r_idx <- match(key, frame$instance_id)
+              d0 <- frame$data_min[r_idx]; d1 <- frame$data_max[r_idx]
+              end_xy <- ggchord_query_transform(leaf,
+                if (axis == "x") cbind(c(d0, d1), 0) else cbind(0, c(d0, d1)), panel, axis)
+              span_n <- end_xy[2L, 1L] - end_xy[1L, 1L]
+              if (is.finite(span_n) && abs(span_n) > 0) {
+                frac <- (point[1L] - end_xy[1L, 1L]) / span_n
+                if (is.finite(frac) && frac >= -1e-10 && frac <= 1 + 1e-10) {
+                  layout_val <- d0 + max(0, min(1, frac)) * (d1 - d0)
+                  est <- ggchord_matrix_project_1d(frame, key, layout_val, inverse = TRUE)
+                  if (is.finite(est)) {
+                    res_chk <- project(est) - point
+                    if (isTRUE(sum(res_chk^2) <= 1e-12)) position <- est
+                  }
+                }
+              }
+            }
+          }
           # Exact closed-form inverse for straight collinear paths (including
           # piecewise scaling): replaces 129-point sampling + stats::optimize().
           straight_collinear <- is.null(axis) && isTRUE(projected$collinear) &&
@@ -591,7 +624,7 @@ ggchord_query_inverse <- function(point, limits, samples, project, along = NULL)
   position <- positions[at] + fractions[at] * (positions[at + 1L] - positions[at])
   error <- function(pos) sum((project(pos) - point)^2)
   if (length(point) == 1L) {
-    # Bracket the selected Dotplot axis only. A visually small interpolation
+    # Bracket the selected Matrix axis only. A visually small interpolation
     # error on a long, nonlinear axis can still span many source positions.
     residual <- path[, 1L] - point
     if (!all(is.finite(residual)) || min(residual) > 0 || max(residual) < 0)

@@ -13,27 +13,27 @@ kept <- filter_ggchord_links(
 )
 
 p_raw <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2, colour = identity_pct),
     data = raw_links, linewidth = 0.8
   ) +
   scale_colour_identity_pct(binned = TRUE) +
-  layout_dotplot(x_gap = 18000, y_gap = 18000) +
-  coord_dotplot() +
+  layout_matrix(x_gap = 18000, y_gap = 18000) +
+  coord_matrix() +
   labs(title = paste0("All HSPs (n = ", nrow(raw_links), ")"))
 
 p_filt <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2, colour = identity_pct),
     data = kept, linewidth = 1.1
   ) +
   scale_colour_identity_pct(binned = TRUE) +
-  layout_dotplot(x_gap = 18000, y_gap = 18000) +
-  coord_dotplot() +
+  layout_matrix(x_gap = 18000, y_gap = 18000) +
+  coord_matrix() +
   labs(title = paste0("filter_ggchord_links() (n = ", nrow(kept), ")"))
 
 ggchord_fusion(list(raw = p_raw, filt = p_filt)) +

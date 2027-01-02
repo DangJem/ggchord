@@ -88,6 +88,7 @@ ggchord_layout_component <- function(layout, type, fallback = data.frame()) {
     seq = if (length(layout$seq_arcs) > 0) do.call(rbind, layout$seq_arcs) else fallback,
     ribbon = nonempty(ggchord_layout_table(layout, "ribbon_polys", "ribbon")),
     link = nonempty(ggchord_layout_table(layout, "link_lines", "link")),
+    link_segment = nonempty(ggchord_layout_table(layout, "link_segments", "link_segment")),
     gene_poly = nonempty(ggchord_layout_table(layout, "gene_polys", "gene_poly")),
     gene_text = nonempty(ggchord_collect_gene_labels(layout)),
     gene_text_repel = nonempty(ggchord_collect_gene_labels(layout)),
@@ -113,8 +114,8 @@ ggchord_layout_component <- function(layout, type, fallback = data.frame()) {
 compute_chord_geometry <- function(plot) {
   plot <- ggchord_render_inputs(plot)
   ggchord_validate_annotation_policy(plot)
-  if (isTRUE(plot$coordinates$ggchord_dotplot))
-    return(ggchord_cache_layout(plot, ggchord_dotplot_geometry(ggchord_prepare_position_scales(ggchord_register_layers(plot)))))
+  if (isTRUE(plot$coordinates$ggchord_matrix))
+    return(ggchord_cache_layout(plot, ggchord_matrix_geometry(ggchord_prepare_position_scales(ggchord_register_layers(plot)))))
   plot <- ggchord_prepare_geometry_inputs(plot)
   ggchord_cache_layout(plot, compute_chord_geometry_prepared(plot))
 }
@@ -122,8 +123,8 @@ compute_chord_geometry <- function(plot) {
 ggchord_prepare_geometry_inputs <- function(plot, prepare_instances = TRUE) {
   if (any(vapply(plot$layers, function(x) identical(x$ggchord_params$space, "column"), logical(1))))
     ggchord_stop("geom_feature(): column space requires coord_grid()")
-  if (any(vapply(plot$layers, function(x) identical(x$ggchord_type, "alignment"), logical(1))))
-    ggchord_stop("Dotplot point and segment layers require coord_dotplot()")
+  if (any(vapply(plot$layers, function(x) identical(x$ggchord_type, "link_point"), logical(1))))
+    ggchord_stop("geom_link_point(): requires a 2D paired coordinate system (such as coord_matrix()); use geom_link_line() on 1D reference-path coordinates")
   plot <- ggchord_prepare_position_scales(ggchord_register_layers(plot))
   for (layer in plot$layers) {
     if (identical(layer$ggchord_params$seq_style, "auto")) {
@@ -145,9 +146,9 @@ ggchord_prepare_geometry_inputs <- function(plot, prepare_instances = TRUE) {
   }
   for (layer in plot$layers) {
     type <- layer$ggchord_params$type %||% ""
-    if (type %in% c("seq_region", "link", "ribbon", "gene", "gene_label", "gene_label_repel", "restriction_site"))
+    if (type %in% c("seq_region", "link", "link_segment", "ribbon", "gene", "gene_label", "gene_label_repel", "restriction_site"))
       layer$ggchord_params$reference_ids <- sequences$seq_id
-    if (type %in% c("seq_region", "link", "restriction_site")) {
+    if (type %in% c("seq_region", "link", "link_segment", "restriction_site")) {
       input <- ggchord_layer_source(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
       dom_map <- ggchord_domain_types(sequences)
       caller <- ggchord_layer_input_context(layer)
@@ -231,7 +232,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   probe_only <- isTRUE(plot$ggchord$probe_scales_only)
   avoid_requested <- !probe_only && any(vapply(plot$layers, function(layer) {
     params <- layer$ggchord_params
-    !is.null(params) && params$type %in% c("ribbon", "link") &&
+    !is.null(params) && params$type %in% c("ribbon", "link", "link_segment") &&
       !identical(params$link_avoid %||% "none", "none") &&
       is.null(params$ribbon_gap %||% params$link_gap)
   }, logical(1)))
@@ -269,7 +270,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     types <- vapply(idx, function(i) plot$layers[[i]]$ggchord_params$type %||% "",
                     character(1))
     main <- types[types %in% c(
-      "seq", "ribbon", "link", "gene", "gene_label", "gene_label_repel", "axis",
+      "seq", "ribbon", "link", "link_segment", "gene", "gene_label", "gene_label_repel", "axis",
       "seq_label", "seq_region", "seq_break", "seq_scale", "track", "restriction_site", "domain_label"
     )]
     if (length(main)) main[length(main)] else ""
@@ -320,6 +321,17 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
         sub_layout$link_lines <- ggchord_attach_input_columns(
           ggchord_link_geometry(link_input, link_layer$ggchord_params, primary), link_input,
           keep_cols = ggchord_layer_needed_input_cols(link_layer, link_input))
+      }
+    }
+    if (main_type == "link_segment") {
+      seg_layer <- plot$layers[[idx[1L]]]
+      seg_input <- ggchord_resolve_layer_input(seg_layer, ggchord_layer_fallback(seg_layer, chord$data))
+      resolved$link_segment <- list(input = seg_input, layer = idx[1L])
+      defer_seg <- has_tracks && !identical(seg_layer$ggchord_params$link_avoid %||% "none", "none")
+      if (!defer_seg) {
+        sub_layout$link_segments <- ggchord_attach_input_columns(
+          ggchord_link_segment_geometry(seg_input, seg_layer$ggchord_params, primary, plot), seg_input,
+          keep_cols = ggchord_layer_needed_input_cols(seg_layer, seg_input))
       }
     }
     if (main_type == "seq_break") {
@@ -436,9 +448,9 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
           ggchord_seq_scale_geometry(inputs[[id]]$seq_scale, params, primary), inputs[[id]]$seq_scale)
         next
       }
-      if (!params$type %in% c("ribbon", "link") ||
+      if (!params$type %in% c("ribbon", "link", "link_segment") ||
           identical(params$link_avoid %||% "none", "none") ||
-          !is.null(params$ribbon_gap %||% params$link_gap)) next
+          (!identical(params$type, "link_segment") && !is.null(params$ribbon_gap %||% params$link_gap))) next
       if (params$type == "ribbon") {
         updated <- ggchord_ribbon_layer_geometry(layer, plot, primary, primary$obstacles,
           ribbon_data = ribbon_inputs[[id]])
@@ -446,6 +458,11 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
         registry[[id]]$ribbon <- ggchord_attach_input_columns(
           updated$ribbon_polys, inputs[[id]]$ribbon,
           keep_cols = ggchord_layer_needed_input_cols(layer, inputs[[id]]$ribbon))
+      } else if (params$type == "link_segment") {
+        registry[[id]]$link_segment <- ggchord_attach_input_columns(
+          ggchord_link_segment_geometry(inputs[[id]]$link_segment, params, primary, plot),
+          inputs[[id]]$link_segment,
+          keep_cols = ggchord_layer_needed_input_cols(layer, inputs[[id]]$link_segment))
       } else if (is.null(params$link_anchor_layer) && is.null(params$link_anchor_layer2)) {
         registry[[id]]$link <- ggchord_attach_input_columns(
           ggchord_link_geometry(inputs[[id]]$link, params, primary), inputs[[id]]$link,
@@ -575,6 +592,8 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   }
   ribbon_all <- collect("ribbon", c("x", "y"))
   link_all <- collect("link", c("x", "y"))
+  seg_all <- collect("link_segment", c("x", "y"))
+  link_all <- if (nrow(link_all) && nrow(seg_all)) rbind(link_all, seg_all) else if (nrow(seg_all)) seg_all else link_all
   site_all <- collect("restriction_site", c("x", "y"))
   region_all <- if (isTRUE(primary$collinear)) collect("seq_region", c("x", "y")) else data.frame()
   gene_all <- collect("gene_poly", c("x", "y"))

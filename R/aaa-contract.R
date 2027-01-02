@@ -111,7 +111,7 @@ ggchord_output_schema <- list(
   stage_status = c("layer_id", "stage", "status", "reason", "panel_path"),
   position_query = c("input_row", "source_seq_id", "source_position", "seq_id", "pos",
     "x", "y", "instance_id", "PANEL", "domain_type", "status", "reason", "panel_path", "facet_key"),
-  dotplot_query_extra = "axis"
+  matrix_query_extra = "axis"
 )
 
 ggchord_canonical_classes <- c(

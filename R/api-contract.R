@@ -9,7 +9,7 @@
 #' Use [layout_sequences()] for order, display orientation, physical distances
 #' and source windows. Use a coordinate system for projection and viewport,
 #' a Position for local placement and a label layout for text arrangement.
-#' For Dotplot, [layout_dotplot()] defines the query and subject axes.
+#' For Matrix plots, [layout_matrix()] defines the two reference axes and cell regions.
 #' The native ggplot2 facet functions divide observations among panels.
 #'
 #' Use ordinary ggplot2 aesthetics and visual scales. In a visual mapping,

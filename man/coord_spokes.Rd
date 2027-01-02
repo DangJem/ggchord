@@ -24,7 +24,11 @@ coord_spokes(
 
 \item{xlim, ylim}{Optional increasing pairs of view limits.}
 
-\item{expand}{Whether to expand automatic view limits.}
+\item{expand}{Whether to apply outer-axis panel expansion (default \code{FALSE}
+to preserve flush genomic dotplot and Hi-C boundaries). For independent
+per-domain padding inside each reference cell without affecting source
+domains, windows, or statistics, use \code{layout_matrix(x_expand = ..., y_expand = ...)}
+or \code{scale_seq_continuous(expand = ...)}.}
 
 \item{clip}{Panel clipping, \code{"on"} or \code{"off"}.}
 

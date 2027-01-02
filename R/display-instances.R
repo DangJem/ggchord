@@ -631,8 +631,8 @@ ggchord_prepare_instances <- function(plot, seqs) {
     if (is.null(p)) next
     type <- p$type
     fallback <- if (type %in% c("gene", "gene_label", "gene_label_repel")) ggchord_annotation_fallback(original) else
-      if (type == "ribbon") original$ribbon_data else if (type == "seq_region") p$regions else original$seq_data
-    input <- if (type == "link") ggchord_resolve_layer_input(layer) else ggchord_resolve_layer_input(layer, fallback)
+      if (type %in% c("ribbon", "link_segment")) original$ribbon_data else if (type == "seq_region") p$regions else original$seq_data
+    input <- if (type %in% c("link", "link_point")) ggchord_resolve_layer_input(layer) else ggchord_resolve_layer_input(layer, fallback)
     if (isTRUE(p$anchor_roles_needed))
       p$resolved_anchor_roles <- attr(input, "ggchord_anchor_roles", exact = TRUE)
     source <- attr(input, "ggchord_source")
@@ -640,7 +640,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
     # belong to the source observations, including their factor levels.
     keys <- intersect(facet_keys, names(input))
     if (length(keys)) p$instance_facet_source <- input[keys]
-    if (type %in% c("ribbon", "link")) {
+    if (type %in% c("ribbon", "link", "link_segment", "link_point")) {
       input_rows <- seq_len(nrow(input))
       retain <- function(keep,reason) {
         if (any(!keep)) omissions[[length(omissions)+1L]] <<- data.frame(
@@ -817,7 +817,7 @@ ggchord_check_displayed_hsps <- function(layout, plot) {
   }
   for (layer in plot$layers) {
     component <- layer$ggchord_type
-    if (is.null(component) || !component %in% c("ribbon", "link")) next
+    if (is.null(component) || !component %in% c("ribbon", "link", "link_segment")) next
     id <- layer$ggchord_layer_id
     input <- layout$layer_inputs[[id]][[component]]
     geometry <- layout$layer_geometry[[id]][[component]]

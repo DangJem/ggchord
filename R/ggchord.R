@@ -51,7 +51,7 @@ globalVariables(c(
 #'
 #' Compare multiple sequences with [coord_chord()], [coord_collinear()],
 #' [coord_spokes()] or [coord_sankey()]. Use [coord_circular()] for
-#' one sequence, [coord_dotplot()] for matching positions or alignment segments and [ggchord_fusion()]
+#' one sequence, [coord_matrix()] for paired positions, alignment segments, or interval matrices and [ggchord_fusion()]
 #' to compose independent panels. Add geometry with `geom_*()`, and use
 #' mappings/scales for data-driven styles and themes for non-data appearance.
 #' The layout is computed lazily when the plot is built (e.g. via \code{print()},

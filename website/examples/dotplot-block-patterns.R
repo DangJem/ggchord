@@ -63,14 +63,14 @@ make_views <- function(name, order) {
   }
 
   dots <- ggchord(references, aes(seq_id = seq_id, length = length)) +
-    geom_dotplot_segment(
+    geom_link_segment(
       aes(seq_id = seq_id, start = start, end = end,
           seq_id2 = seq_id2, start2 = start2, end2 = end2,
           strand = strand, strand2 = strand2, colour = block),
       data = matches, linewidth = 1.2, alpha = 1) +
     scale_colour_manual(values = block_colours, guide = "none") +
-    layout_dotplot(x_order = "Q", y_order = "S") +
-    coord_dotplot() +
+    layout_matrix(x_order = "Q", y_order = "S") +
+    coord_matrix() +
     scale_x_continuous("Q", breaks = c(1, 40, 80)) +
     scale_y_continuous("S", breaks = c(1, 40, 80, 100)) +
     theme_minimal(base_size = 11) +

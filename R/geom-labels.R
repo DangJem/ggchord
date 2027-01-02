@@ -3,7 +3,7 @@
 #' @inheritParams geom_feature_label
 #' @param geom Geometry family: auto, seq, seq_group, interval, site or cuts.
 #' @param side Side of a group label.
-#' @param axis Dotplot axis of a group label.
+#' @param axis Matrix axis of a group label.
 #' @param bracket Add a group bracket.
 #' @param repeat_labels Repeat group labels on displayed copies.
 #' @return A ggchord label layer.

@@ -187,7 +187,7 @@ ggchord_check_theme_elements <- function(theme) {
   if (!length(keys)) return(invisible(NULL))
   migration <- c(
     ggchord.axis = paste0('scale_seq_continuous(guide = "none")',
-      ' or use guide = "none" on the native x and y scales with coord_dotplot()'),
+      ' or use guide = "none" on the native x and y scales with coord_matrix()'),
     ggchord.axis.gap = "scale_seq_continuous(guide = guide_seq_axis(gap = ...))",
     ggchord.axis.text.orientation =
       "scale_seq_continuous(guide = guide_seq_axis(orientation = ...)) or guide_seq_axis(angle = ...) for degrees",

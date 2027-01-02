@@ -8,14 +8,14 @@ links <- data.frame(
 )
 
 p <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2),
     data = links
   ) +
-  layout_dotplot(x_order = "Q", y_order = "S") +
-  coord_dotplot(ratio = 1)
+  layout_matrix(x_order = "Q", y_order = "S") +
+  coord_matrix(ratio = 1)
 
 diag <- diagnose_ggchord(p, width = 6, height = 5, units = "in", action = "report")
 cat("issues:", nrow(diag$issues), "\n")

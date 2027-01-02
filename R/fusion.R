@@ -1069,9 +1069,9 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
       }
       next
     }
-    if (isTRUE(layout$dotplot) || is.null(layout) || is.null(layout$sequence_reference)) {
+    if (isTRUE(layout$matrix) || is.null(layout) || is.null(layout$sequence_reference)) {
       if (!is.null(selected_panel)) ggchord_stop(where,
-        if (isTRUE(layout$dotplot)) "Dotplot requires a separate dual-axis endpoint contract" else
+        if (isTRUE(layout$matrix)) "Matrix requires a separate dual-axis endpoint contract" else
           "the selected plot has no registered source coordinate provider")
       next
     }

@@ -16,7 +16,7 @@
 # 3. Piecewise display-axis coordinate: d in [0, L_disp]
 #    - Strictly monotone bijection per display instance_id via
 #      ggchord_piecewise_map() / ggchord_piecewise_inverse().
-# 4. 1D layout coordinate (Collinear x, Circular/Chord/Spokes angle, Dotplot axis)
+# 4. 1D layout coordinate (Collinear x, Circular/Chord/Spokes angle, Matrix axis)
 # 5. 2D & device physical coordinate (bent backbone, panel NPC, mm)
 # ==============================================================================
 

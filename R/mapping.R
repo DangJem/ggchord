@@ -34,16 +34,15 @@ ggchord_slots <- list(
   geom_consensus = character(),
   geom_cuts = c("seq_id", "start", "end"),
   geom_cuts_label = c("label"),
-  geom_dotplot_point = c("seq_id", "pos", "seq_id2", "pos2"),
-  geom_dotplot_rect = c("seq_id", "start", "end", "seq_id2", "start2", "end2"),
-  geom_dotplot_segment = c("seq_id", "start", "end", "seq_id2", "start2", "end2"),
   geom_feature_label = c("label"),
   geom_gene = c("seq_id", "start", "end", "strand"),
   geom_gene_label = c("label"),
   geom_grid = c("seq_id", "pos", "letter"),
   geom_labels = c("label"),
   geom_link_line = c("seq_id", "pos", "seq_id2", "pos2"),
+  geom_link_point = c("seq_id", "pos", "seq_id2", "pos2"),
   geom_link_ribbon = c("seq_id", "start", "end", "seq_id2", "start2", "end2"),
+  geom_link_segment = c("seq_id", "start", "end", "seq_id2", "start2", "end2"),
   geom_logo = character(),
   geom_primer = c("seq_id", "start", "end", "strand"),
   geom_primer_label = c("label"),
@@ -146,10 +145,12 @@ ggchord_canonical_role_map <- function(data, target, params = NULL) {
         "strand", "strand2", "direction",
         "instance_id", "instance_id2", "ring_id", "ring_id2", "row_id", "row_id2",
         "panel_path", "panel_path2")) else character(),
-    dotplot_segment = if (inherits(data, "ggchord_link_df"))
+    link_segment = if (inherits(data, "ggchord_link_df"))
       present(c("seq_id", "start", "end", "seq_id2", "start2", "end2",
-        "strand", "strand2", "direction")) else character(),
-    dotplot_point = if (inherits(data, "ggchord_point_link_df"))
+        "strand", "strand2", "direction",
+        "instance_id", "instance_id2", "ring_id", "ring_id2", "row_id", "row_id2",
+        "panel_path", "panel_path2")) else character(),
+    link_point = if (inherits(data, "ggchord_point_link_df"))
       present(c("seq_id", "pos", "seq_id2", "pos2")) else character(),
     track_interval = if (inherits(data, c("ggchord_signal_df", "ggchord_feature_df")))
       present(c("seq_id", "start", "end")) else character(),
@@ -186,8 +187,8 @@ ggchord_layer_canonical_target <- function(ggchord_type, params = NULL) {
     restriction_site = if (isTRUE(params$event)) "cuts" else "site",
     ribbon = "ribbon",
     link = "link",
-    alignment = if (identical(params$dotplot_mark, "point")) "dotplot_point" else
-      if (identical(params$dotplot_mark, "rect")) "dotplot_rect" else "dotplot_segment",
+    link_segment = "link_segment",
+    link_point = "link_point",
     track = if (is.null(params$native_geom)) "track_interval" else "track_numeric",
     character()
   )
@@ -204,7 +205,7 @@ ggchord_apply_canonical_mapping <- function(mapping, data, target, params = NULL
   if (target == "site" && any(c("pos", "boundary") %in% names(mapping))) {
     defaults <- defaults[!names(defaults) %in% c("pos", "boundary")]
   }
-  if (target %in% c("ribbon", "link", "dotplot_segment") &&
+  if (target %in% c("ribbon", "link", "link_segment") &&
       any(c("strand", "strand2", "direction") %in% names(mapping))) {
     if ("direction" %in% names(mapping)) {
       defaults <- defaults[!names(defaults) %in% c("strand", "strand2", "direction")]

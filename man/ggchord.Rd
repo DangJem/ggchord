@@ -30,7 +30,7 @@ and accepts layers and a different coordinate system with \code{+}.
 \description{
 Compare multiple sequences with \code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_collinear]{coord_collinear()}},
 \code{\link[=coord_spokes]{coord_spokes()}} or \code{\link[=coord_sankey]{coord_sankey()}}. Use \code{\link[=coord_circular]{coord_circular()}} for
-one sequence, \code{\link[=coord_dotplot]{coord_dotplot()}} for matching positions or alignment segments and \code{\link[=ggchord_fusion]{ggchord_fusion()}}
+one sequence, \code{\link[=coord_matrix]{coord_matrix()}} for paired positions, alignment segments, or interval matrices and \code{\link[=ggchord_fusion]{ggchord_fusion()}}
 to compose independent panels. Add geometry with \verb{geom_*()}, and use
 mappings/scales for data-driven styles and themes for non-data appearance.
 The layout is computed lazily when the plot is built (e.g. via \code{print()},

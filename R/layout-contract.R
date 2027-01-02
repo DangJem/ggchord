@@ -18,7 +18,7 @@
 #' @section Coordinate spaces:
 #' [map_ggchord_position()] converts between source, local and display
 #' space. Use the instance ID for a particular occurrence of a repeated
-#' window. Dotplot lookups select the appropriate query or subject axis.
+#' window. Matrix lookups select the appropriate x or y axis.
 #' Use a panel path to address each level of a Fusion. Unrepresented
 #' positions carry a reason alongside their missing result.
 #'

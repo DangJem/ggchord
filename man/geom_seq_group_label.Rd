@@ -30,7 +30,7 @@ geom_seq_group_label(
 
 \item{...}{Fixed text styles.}
 
-\item{axis}{Axis selection in a Dotplot.}
+\item{axis}{Axis selection in \code{\link[=coord_matrix]{coord_matrix()}}.}
 
 \item{side}{Group annotation side.}
 

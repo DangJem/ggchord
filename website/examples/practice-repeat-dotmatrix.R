@@ -73,7 +73,7 @@ seqs <- data.frame(seq_id = "Repeat_locus", length = locus_len, domain_type = "c
 
 # @section plot
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_rect(
+  geom_link_ribbon(
     aes(
       seq_id = seq_id, start = start, end = end,
       seq_id2 = seq_id2, start2 = start2, end2 = end2,
@@ -87,10 +87,10 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     values = c(0, 0.08, 0.25, 0.50, 0.78, 1.0),
     limits = c(0, 100)
   ) +
-  layout_dotplot(x_order = "Repeat_locus", y_order = "Repeat_locus") +
-  coord_dotplot(ratio = 1) +
+  layout_matrix(x_order = "Repeat_locus", y_order = "Repeat_locus") +
+  coord_matrix(ratio = 1) +
   labs(
     title = "Tandem and inverted repeat window similarity matrix (ModDotPlot / StainedGlass style)",
-    subtitle = "100-bp non-overlapping windows · canonical 7-mer Jaccard similarity projected via geom_dotplot_rect()"
+    subtitle = "100-bp non-overlapping windows · canonical 7-mer Jaccard similarity projected via geom_link_ribbon()"
   ) +
   theme_ggchord_publication()

@@ -21,11 +21,20 @@ coord_collinear(
 \arguments{
 \item{axis}{Direction of the reference paths, either \code{"x"} or \code{"y"}.}
 
-\item{ratio}{Positive ratio of y to x units on the device, or NULL.}
+\item{ratio}{Positive ratio of y to x layout units on the device (after
+deducting physical gaps), or \code{NULL} for unconstrained aspect ratio.
+When both axes use \code{"proportional"} mode without interval scaling,
+\code{ratio = 1} gives 1:1 source-unit scaling; when both axes use \code{"equal"}
+mode, \code{ratio = 1} gives equal-width, equal-height square cells regardless
+of matrix dimensions.}
 
 \item{xlim, ylim}{Optional increasing pairs of view limits.}
 
-\item{expand}{Whether to expand automatic view limits.}
+\item{expand}{Whether to apply outer-axis panel expansion (default \code{FALSE}
+to preserve flush genomic dotplot and Hi-C boundaries). For independent
+per-domain padding inside each reference cell without affecting source
+domains, windows, or statistics, use \code{layout_matrix(x_expand = ..., y_expand = ...)}
+or \code{scale_seq_continuous(expand = ...)}.}
 
 \item{clip}{Panel clipping, \code{"on"} or \code{"off"}.}
 

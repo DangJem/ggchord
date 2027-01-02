@@ -56,7 +56,7 @@ lg_palette <- c(
 
 # Panel A: 6 x 6 genetic linkage dotplot in native cM
 p_dot <- ggchord(seqs_all) +
-  geom_dotplot_point(
+  geom_link_point(
     aes(
       seq_id = seq_id, pos = pos,
       seq_id2 = seq_id2, pos2 = pos2,
@@ -67,13 +67,13 @@ p_dot <- ggchord(seqs_all) +
     alpha = 0.78
   ) +
   scale_colour_manual(name = "H. annuus LG", values = lg_palette) +
-  layout_dotplot(
+  layout_matrix(
     x_order = ann_order,
     y_order = pet_order,
     x_gap = 6,
     y_gap = 6
   ) +
-  coord_dotplot(ratio = 1) +
+  coord_matrix(ratio = 1) +
   theme_ggchord_minimal() +
   theme(
     legend.position = "bottom",

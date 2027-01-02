@@ -19,16 +19,16 @@ fwd <- find_kmer_matches(seqs[1, ], seqs[2, ], k = 7, strand = "forward")
 both <- find_kmer_matches(seqs[1, ], seqs[2, ], k = 7, strand = "both")
 
 p_fwd <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_point(data = fwd, colour = "#2B5C7A", size = 0.9, alpha = 0.8) +
-  layout_dotplot(x_order = "Q", y_order = "S") +
-  coord_dotplot() +
+  geom_link_point(data = fwd, colour = "#2B5C7A", size = 0.9, alpha = 0.8) +
+  layout_matrix(x_order = "Q", y_order = "S") +
+  coord_matrix() +
   labs(title = paste0('strand = "forward" (n = ', nrow(fwd), ")"))
 
 p_both <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_point(aes(colour = direction), data = both, size = 1.0, alpha = 0.85) +
+  geom_link_point(aes(colour = direction), data = both, size = 1.0, alpha = 0.85) +
   scale_colour_manual(values = c("+" = "#2B5C7A", "-" = "#B54F39"), name = "Direction") +
-  layout_dotplot(x_order = "Q", y_order = "S") +
-  coord_dotplot() +
+  layout_matrix(x_order = "Q", y_order = "S") +
+  coord_matrix() +
   labs(title = paste0('strand = "both" (n = ', nrow(both), ")"))
 
 ggchord_fusion(list(fwd = p_fwd, both = p_both)) +

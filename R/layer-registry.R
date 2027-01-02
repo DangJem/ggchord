@@ -82,7 +82,7 @@ ggchord_register_layers <- function(plot) {
     use.names = FALSE))
   if (length(anchor_targets) && (isTRUE(plot$coordinates$ggchord_radial) ||
       isTRUE(plot$coordinates$ggchord_sankey) ||
-      inherits(plot$coordinates, c("CoordGrid", "CoordDotplot"))))
+      inherits(plot$coordinates, c("CoordGrid", "CoordMatrix"))))
     ggchord_stop("geom_link_line(): layer anchoring is unsupported in this coordinate; use collinear or circular sequence paths")
   ids <- lapply(plot$layers, function(layer)
     layer$ggchord_layer_id %||% ggchord_declared_id(layer$ggchord_params$id))
@@ -129,10 +129,9 @@ ggchord_register_layers <- function(plot) {
         restriction_site = if (isTRUE(copy$ggchord_params$event)) "seq_id" else
           c("seq_id", if ("boundary" %in% names(local)) "boundary" else "pos"),
         domain_label = "label", link = ggchord_slots$geom_link_line,
+        link_point = ggchord_slots$geom_link_point,
+        link_segment = ggchord_slots$geom_link_segment,
         ribbon = ggchord_slots$geom_link_ribbon,
-        alignment = if (copy$ggchord_params$dotplot_mark == "point")
-          ggchord_slots$geom_dotplot_point else if (identical(copy$ggchord_params$dotplot_mark, "rect"))
-          ggchord_slots$geom_dotplot_rect else ggchord_slots$geom_dotplot_segment,
         character())
       if (!is.function(input))
         ggchord_required_mapping(local, required, ggchord_layer_input_context(copy))

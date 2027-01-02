@@ -9,29 +9,29 @@ links <- data.frame(
 )
 
 p_all <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2),
     data = links, colour = "#2B5C7A", linewidth = 1.2
   ) +
-  layout_dotplot(x_gap = 15, y_gap = 15) +
-  coord_dotplot() +
+  layout_matrix(x_gap = 15, y_gap = 15) +
+  coord_matrix() +
   labs(title = "Both forward (+1)")
 
 p_named <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2),
     data = links, colour = "#B54F39", linewidth = 1.2
   ) +
-  layout_dotplot(
+  layout_matrix(
     x_orientation = c(Chr1 = 1, Chr2 = -1),
     y_orientation = c(Chr1 = 1, Chr2 = 1),
     x_gap = 15, y_gap = 15
   ) +
-  coord_dotplot() +
+  coord_matrix() +
   labs(title = "Only Chr2 flipped on X")
 
 ggchord_fusion(list(all = p_all, named = p_named)) +

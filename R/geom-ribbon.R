@@ -74,7 +74,8 @@
 #' interval must be visible on one displayed row in one wrapped block.
 #' The ribbon meets the facing cell edge. Alignment gaps inside the interval
 #' remain part of its displayed width.
-#' Use [geom_dotplot_segment()] for interval pairs on Dotplot axes.
+#' Use [geom_link_segment()] for 1D oriented alignment segments on [coord_matrix()],
+#' or `geom_link_ribbon()` itself on [coord_matrix()] for 2D interval Cartesian rectangles.
 #' @examples
 #' seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 #'
@@ -199,20 +200,38 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
 
   ggchord_check_argument_names(sys.call(), sys.function(), dots = "fill")
   caller <- "geom_link_ribbon()"
+  route_explicit <- !missing(route)
+  crossing_explicit <- !missing(crossing)
+  gap_explicit <- !missing(gap)
+  avoid_explicit <- !missing(avoid)
+  avoid_strength_explicit <- !missing(avoid_strength)
+  tip_explicit <- !missing(tip)
   fill_mode_supplied <- !missing(fill_mode)
   tip_length_supplied <- !missing(tip_length)
+  declared <- !missing(position)
   space <- coord_space
   crossing <- ggchord_match_choice(crossing, c("auto", "allow", "avoid", "error"), "crossing")
   if (route != "radial" && crossing != "auto") ggchord_stop("crossing requires route = 'radial'")
   if (!identical(ggchord_parse_feature_shape(shape)$name, "ribbon")) ggchord_stop("Ribbon shape must be ribbon")
   if (!is.null(space)) space <- ggchord_match_choice(space, c("source", "column"), "space")
   fill_mode <- ggchord_match_arg(fill_mode, c("solid", "endpoint"))
-  fusion_controls <- c(if (!missing(gap)) "gap", if (!missing(avoid)) "avoid",
-    if (!missing(avoid_strength)) "avoid_strength",
+  fusion_controls <- c(if (gap_explicit) "gap", if (avoid_explicit) "avoid",
+    if (avoid_strength_explicit) "avoid_strength",
     if (fill_mode_supplied && fill_mode != "solid") "fill_mode")
-  declared <- !missing(position)
   position <- ggchord_as_feature_position(position, caller, allowed = "link_endpoints")
   raw_dots <- list(...)
+  explicit_params <- c(
+    if (route_explicit) "route",
+    if (crossing_explicit) "crossing",
+    if (gap_explicit) "gap",
+    if (avoid_explicit) "avoid",
+    if (avoid_strength_explicit) "avoid_strength",
+    if (tip_explicit) "tip",
+    if (tip_length_supplied) "tip_length",
+    if (fill_mode_supplied) "fill_mode",
+    if (declared) "position",
+    intersect(names(raw_dots), c("curvature", "bulge", "side", "arc_scale", "corridor_width"))
+  )
   dots <- ggchord_colour_dots(raw_dots, caller)
   if (".front_axis" %in% names(dots)) ggchord_stop(caller, ": .front_axis is internal")
   gap <- ggchord_physical_mm(gap, "geom_link_ribbon(): gap", TRUE)
@@ -259,7 +278,8 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
     physical_layout = TRUE,
     ribbon_color_scheme = "single", ribbon_alpha = .6,
     link_branch = if (controls$route == "shared") "query" else "none",
-    link_branch_fraction = .15, source_stat = parameters$stat, grid_ribbon_space = space)
+    link_branch_fraction = .15, source_stat = parameters$stat, grid_ribbon_space = space,
+    explicit_params = explicit_params)
   layer <- ggchord_capture_layer_input(layer, data, mapping,
     c("seq_id", "start", "end", "seq_id2", "start2", "end2",
       "strand", "strand2", "direction", "row_id", "row_id2", ggchord_fusion_link_roles))

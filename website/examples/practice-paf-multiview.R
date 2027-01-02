@@ -16,7 +16,7 @@ s_spans <- as.data.frame(links) |> transmute(seq_id = seq_id2, start = start2, e
 
 # @section panels
 p_dot <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(
       seq_id = seq_id, start = start, end = end,
       seq_id2 = seq_id2, start2 = start2, end2 = end2,
@@ -28,8 +28,8 @@ p_dot <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     name = "Identity (%)",
     guide = guide_colorbar(barwidth = unit(72, "mm"), barheight = unit(3.0, "mm"))
   ) +
-  layout_dotplot(x_order = seqs$seq_id[1], y_order = seqs$seq_id[2]) +
-  coord_dotplot(ratio = 1) +
+  layout_matrix(x_order = seqs$seq_id[1], y_order = seqs$seq_id[2]) +
+  coord_matrix(ratio = 1) +
   labs(title = "PAF alignment dot plot") +
   theme_ggchord_publication()
 

@@ -8,41 +8,41 @@ seqs <- seqs[seqs$seq_id %in% keep_ids, ]
 links <- links[links$seq_id %in% keep_ids & links$seq_id2 %in% keep_ids, ]
 
 p_min <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2, colour = identity_pct),
     data = links, linewidth = 1.0
   ) +
   scale_colour_identity_pct(binned = TRUE) +
-  layout_dotplot(x_gap = 9000, y_gap = 9000) +
-  coord_dotplot() +
+  layout_matrix(x_gap = 9000, y_gap = 9000) +
+  coord_matrix() +
   theme_ggchord_minimal() +
   labs(title = "theme_ggchord_minimal()")
 
 p_pub <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2, colour = identity_pct),
     data = links, linewidth = 1.0
   ) +
   scale_colour_identity_pct(binned = TRUE) +
-  layout_dotplot(x_gap = 9000, y_gap = 9000) +
-  coord_dotplot() +
+  layout_matrix(x_gap = 9000, y_gap = 9000) +
+  coord_matrix() +
   theme_ggchord_publication() +
   labs(title = "theme_ggchord_publication()")
 
 p_dark <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2, colour = identity_pct),
     data = links, linewidth = 1.0
   ) +
   scale_colour_identity_pct(binned = TRUE) +
-  layout_dotplot(x_gap = 9000, y_gap = 9000) +
-  coord_dotplot() +
+  layout_matrix(x_gap = 9000, y_gap = 9000) +
+  coord_matrix() +
   theme_ggchord_dark() +
   labs(title = "theme_ggchord_dark()")
 

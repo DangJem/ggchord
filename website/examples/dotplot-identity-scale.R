@@ -7,7 +7,7 @@ links <- flagship_dotplot_example$links |>
   mutate(span_kb = pmax(end - start, end2 - start2) / 1000)
 
 base_p <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_dotplot_segment(
+  geom_link_segment(
     aes(seq_id = seq_id, start = start, end = end,
         seq_id2 = seq_id2, start2 = start2, end2 = end2,
         strand = strand, strand2 = strand2,
@@ -15,8 +15,8 @@ base_p <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
     data = links
   ) +
   scale_linewidth_continuous(name = "Span (kb)", range = c(0.4, 1.8)) +
-  layout_dotplot(x_gap = 18000, y_gap = 18000) +
-  coord_dotplot()
+  layout_matrix(x_gap = 18000, y_gap = 18000) +
+  coord_matrix()
 
 p_cont <- base_p + scale_colour_identity_pct(binned = FALSE) + labs(title = "binned = FALSE")
 p_bin <- base_p + scale_colour_identity_pct(binned = TRUE) + labs(title = "binned = TRUE")
