@@ -236,7 +236,11 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
     ggchord_stop("layout_sequences(interval_scale): piecewise interval scaling is supported on coord_collinear()")
   }
   piecewise_map <- if (pure_collinear && !is.null(arrangement$interval_scale)) {
-    ggchord_build_piecewise_map(arrangement$interval_scale, seqs, lens, domain_type = domain_types)
+    clipped_scale <- ggchord_clip_interval_scale(
+      arrangement$interval_scale, chord$display_instances,
+      chord$reference_table %||% seq_data
+    )
+    ggchord_build_piecewise_map(clipped_scale, seqs, lens, domain_type = domain_types)
   } else NULL
   seq_groups <- if (!is.null(arrangement$groups) && is.data.frame(arrangement$groups)) {
     setNames(as.character(arrangement$groups$seq_group_id), as.character(arrangement$groups$key))
@@ -902,11 +906,12 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
     layout <- ggchord_filter_sequence_axes(layout, intersect(axis_selection, seqs))
   if (!is.null(shared_axis) && length(seqs)) {
     ref <- layout$sequence_reference
-    domain <- function(id) ggchord_collinear_x(c(.5, 1.5) - axis_origins[[id]] + 1, id, ref)
-    common <- domain(axis_selection)
     compatible <- vapply(seqs, function(id) {
-      axis_origins[[id]] == axis_origins[[axis_selection]] &&
-        isTRUE(all.equal(domain(id), common))
+      ggchord_collinear_mappings_equivalent(
+        id, axis_selection, ref,
+        origin_a = axis_origins[[id]],
+        origin_b = axis_origins[[axis_selection]]
+      )
     }, logical(1L))
     if (isTRUE(layout$curved_backbone) ||
         anyDuplicated(collinear_transform$table$row_index) || !all(compatible))

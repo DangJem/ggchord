@@ -235,7 +235,7 @@ ggchord_collinear_axis <- function(p, layout) {
       y = rep(y, 2L), seq_id = id
     )
     available <- if (length(along_units) == 1L && is.finite(along_units) && along_units > 0)
-      unname(ref$lens[id]) * ggchord_collinear_scale(id, ref) / along_units else NULL
+      unname((ref$display_lens %||% ref$lens)[id]) * ggchord_collinear_scale(id, ref) / along_units else NULL
     is_cont_ax <- ggchord_cell_width(id, ref) == 0
     majors <- p$axis_breaks[[id]] %||% breakPointsFunc(ref$lens[id], p$axisMaj[id], available_mm = available, continuous = is_cont_ax)
     major_labels <- p$axis_labels[[id]] %||% as.character(majors)

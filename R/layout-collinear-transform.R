@@ -24,6 +24,86 @@ ggchord_validate_interval_scale <- function(interval_scale,
   out
 }
 
+ggchord_validate_piecewise_rows <- function(rows, id, L, is_pt,
+    caller = "layout_sequences(interval_scale)") {
+  if (!nrow(rows)) return(list(lo = numeric(), hi = numeric(), sc = numeric()))
+  if (!is_pt && any(rows$start < 1 | rows$end > L |
+      rows$start != trunc(rows$start) | rows$end != trunc(rows$end)))
+    ggchord_stop(caller, ": cell-domain start/end must be integers within 1..", L, " for ", id)
+  if (is_pt && any(rows$start < 0 | rows$end > L))
+    ggchord_stop(caller, ": point-domain start/end must be within 0..", L, " for ", id)
+  if (is_pt && any(rows$start >= rows$end))
+    ggchord_stop(caller, ": point-domain interval_scale requires start < end for ", id)
+  lo <- if (is_pt) rows$start else rows$start - 1
+  hi <- rows$end
+  ord <- order(lo, hi)
+  lo <- lo[ord]; hi <- hi[ord]; sc <- rows$scale[ord]
+  if (length(lo) > 1L && any(hi[-length(hi)] > lo[-1L]))
+    ggchord_stop(caller, ": intervals must not overlap on ", id)
+  list(lo = lo, hi = hi, sc = sc)
+}
+
+# Compose source-space interval_scale with display windows into window-local
+# coordinates. Validates all declared intervals against complete source
+# references before clipping to each displayed window.
+ggchord_clip_interval_scale <- function(interval_scale, instances, source_seqs,
+    caller = "layout_sequences(interval_scale)") {
+  if (is.null(interval_scale) || is.null(instances) || !"window_start" %in% names(instances)) {
+    return(interval_scale)
+  }
+  source_ids <- as.character(source_seqs$seq_id)
+  source_lens <- setNames(as.numeric(source_seqs$length), source_ids)
+  source_doms <- ggchord_domain_types(source_seqs, caller)
+  has_seq <- "seq_id" %in% names(interval_scale)
+  if (has_seq) {
+    unknown <- setdiff(unique(stats::na.omit(interval_scale$seq_id)), source_ids)
+    if (length(unknown))
+      ggchord_stop(caller, ": unknown seq_id: ", paste(unknown, collapse = ", "))
+  }
+  # Validate every referenced source sequence in full source coordinates once.
+  validate_ids <- if (has_seq) {
+    if (anyNA(interval_scale$seq_id)) source_ids else unique(interval_scale$seq_id)
+  } else unique(as.character(instances$seq_id))
+  for (sid in validate_ids) {
+    rows <- if (has_seq) {
+      interval_scale[is.na(interval_scale$seq_id) | interval_scale$seq_id == sid, , drop = FALSE]
+    } else interval_scale
+    ggchord_validate_piecewise_rows(rows, sid, unname(source_lens[[sid]]),
+      ggchord_is_point_domain(unname(source_doms[[sid]])), caller = caller)
+  }
+  pieces <- vector("list", nrow(instances))
+  n_out <- 0L
+  for (k in seq_len(nrow(instances))) {
+    sid <- as.character(instances$seq_id[k])
+    key <- as.character(instances$key[k])
+    w_lo <- instances$window_start[k]
+    w_hi <- instances$window_end[k]
+    is_pt <- ggchord_is_point_domain(unname(source_doms[[sid]]))
+    rows <- if (has_seq) {
+      interval_scale[is.na(interval_scale$seq_id) | interval_scale$seq_id == sid, , drop = FALSE]
+    } else interval_scale
+    if (!nrow(rows)) next
+    clip_lo <- pmax(rows$start, w_lo)
+    clip_hi <- pmin(rows$end, w_hi)
+    keep <- if (is_pt) clip_hi > clip_lo else clip_hi >= clip_lo
+    if (!any(keep)) next
+    shift <- if (is_pt) 0 else 1
+    n_out <- n_out + 1L
+    pieces[[n_out]] <- data.frame(
+      seq_id = rep.int(key, sum(keep)),
+      start = clip_lo[keep] - w_lo + shift,
+      end = clip_hi[keep] - w_lo + shift,
+      scale = rows$scale[keep],
+      stringsAsFactors = FALSE
+    )
+  }
+  if (n_out == 0L) {
+    return(data.frame(seq_id = character(), start = numeric(), end = numeric(),
+      scale = numeric(), stringsAsFactors = FALSE))
+  }
+  do.call(rbind, pieces[seq_len(n_out)])
+}
+
 ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, domain_type = NULL) {
   if (is.null(interval_scale)) return(NULL)
   caller <- "layout_sequences(interval_scale)"
@@ -46,37 +126,34 @@ ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, domain_type 
       maps[[id]] <- list(u = c(0, L), d = c(0, L), slopes = 1, display_len = L, uniform = TRUE)
       next
     }
-    if (!is_pt && any(rows$start < 1 | rows$end > L |
-        rows$start != trunc(rows$start) | rows$end != trunc(rows$end)))
-      ggchord_stop(caller, ": cell-domain start/end must be integers within 1..", L, " for ", id)
-    if (is_pt && any(rows$start < 0 | rows$end > L))
-      ggchord_stop(caller, ": point-domain start/end must be within 0..", L, " for ", id)
-    lo <- if (is_pt) rows$start else rows$start - 1
-    hi <- rows$end
-    ord <- order(lo, hi)
-    lo <- lo[ord]; hi <- hi[ord]; sc <- rows$scale[ord]
-    if (length(lo) > 1L && any(hi[-length(hi)] > lo[-1L]))
-      ggchord_stop(caller, ": intervals must not overlap on ", id)
-    u_pts <- numeric(); slopes <- numeric()
+    valid <- ggchord_validate_piecewise_rows(rows, id, L, is_pt, caller = caller)
+    lo <- valid$lo; hi <- valid$hi; sc <- valid$sc
+    max_seg <- 2L * length(lo) + 1L
+    u_pts <- numeric(max_seg + 1L)
+    slopes <- numeric(max_seg)
+    seg_n <- 0L
     cursor <- 0
     for (k in seq_along(lo)) {
       if (lo[k] > cursor) {
-        u_pts <- c(u_pts, cursor)
-        slopes <- c(slopes, 1)
+        seg_n <- seg_n + 1L
+        u_pts[seg_n] <- cursor
+        slopes[seg_n] <- 1
       }
-      if (hi[k] > lo[k]) {
-        u_pts <- c(u_pts, lo[k])
-        slopes <- c(slopes, sc[k])
-        cursor <- hi[k]
-      }
+      seg_n <- seg_n + 1L
+      u_pts[seg_n] <- lo[k]
+      slopes[seg_n] <- sc[k]
+      cursor <- hi[k]
     }
     if (cursor < L) {
-      u_pts <- c(u_pts, cursor)
-      slopes <- c(slopes, 1)
+      seg_n <- seg_n + 1L
+      u_pts[seg_n] <- cursor
+      slopes[seg_n] <- 1
     }
-    u_pts <- c(u_pts, L)
+    u_pts[seg_n + 1L] <- L
+    u_pts <- u_pts[seq_len(seg_n + 1L)]
+    slopes <- slopes[seq_len(seg_n)]
     d_pts <- c(0, cumsum(diff(u_pts) * slopes))
-    disp_len <- tail(d_pts, 1L)
+    disp_len <- d_pts[seg_n + 1L]
     is_unif <- all(abs(slopes - slopes[1L]) <= 1e-12)
     if (!is_unif) nonuniform <- TRUE
     maps[[id]] <- list(u = u_pts, d = d_pts, slopes = slopes, display_len = disp_len, uniform = is_unif)
@@ -87,6 +164,13 @@ ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, domain_type 
 
 ggchord_piecewise_map <- function(pos, id, piecewise) {
   if (is.null(piecewise) || !length(pos)) return(pos)
+  if (length(id) == 1L) {
+    m <- piecewise[[as.character(id)]]
+    if (is.null(m)) return(pos)
+    K <- length(m$slopes)
+    idx <- pmax(1L, pmin(K, findInterval(pos, m$u, rightmost.closed = TRUE)))
+    return(m$d[idx] + m$slopes[idx] * (pos - m$u[idx]))
+  }
   n <- length(pos)
   ids <- rep_len(as.character(id), n)
   out <- numeric(n)
@@ -103,6 +187,64 @@ ggchord_piecewise_map <- function(pos, id, piecewise) {
     out[at] <- m$d[idx] + m$slopes[idx] * (u - m$u[idx])
   }
   out
+}
+
+# Closed-form inverse of ggchord_piecewise_map(): maps display coordinate d
+# back to local source coordinate u in O(log K) via binary search on m$d.
+ggchord_piecewise_inverse <- function(d, id, piecewise) {
+  if (is.null(piecewise) || !length(d)) return(d)
+  if (length(id) == 1L) {
+    m <- piecewise[[as.character(id)]]
+    if (is.null(m)) return(d)
+    K <- length(m$slopes)
+    idx <- pmax(1L, pmin(K, findInterval(d, m$d, rightmost.closed = TRUE)))
+    return(m$u[idx] + (d - m$d[idx]) / m$slopes[idx])
+  }
+  n <- length(d)
+  ids <- rep_len(as.character(id), n)
+  out <- numeric(n)
+  for (key in unique(ids)) {
+    at <- which(ids == key)
+    m <- piecewise[[key]]
+    if (is.null(m)) {
+      out[at] <- d[at]
+      next
+    }
+    dk <- d[at]
+    K <- length(m$slopes)
+    idx <- pmax(1L, pmin(K, findInterval(dk, m$d, rightmost.closed = TRUE)))
+    out[at] <- m$u[idx] + (dk - m$d[idx]) / m$slopes[idx]
+  }
+  out
+}
+
+# Exact mathematical equivalence of two collinear 1D mappings on their common
+# valid local domain [0, min(L_a, L_b)]. Continuous piecewise-linear functions
+# agree everywhere iff they agree at every point of the union of their knot
+# sets, so redundant knots or different internal segmentations never cause
+# false rejections.
+ggchord_collinear_mappings_equivalent <- function(id_a, id_b, ref,
+    origin_a = NULL, origin_b = NULL, tol = 1e-8) {
+  if (identical(id_a, id_b)) return(TRUE)
+  if (ggchord_cell_width(id_a, ref) != ggchord_cell_width(id_b, ref)) return(FALSE)
+  if (!is.null(origin_a) && !is.null(origin_b) &&
+      !isTRUE(all.equal(unname(origin_a), unname(origin_b), tolerance = tol))) {
+    return(FALSE)
+  }
+  if (!identical(unname(ref$orientation[id_a]), unname(ref$orientation[id_b]))) return(FALSE)
+  L_a <- unname(ref$lens[id_a])
+  L_b <- unname(ref$lens[id_b])
+  u_max <- min(L_a, L_b)
+  if (!is.finite(u_max) || u_max <= 0) return(FALSE)
+  pw <- ref$piecewise
+  ka <- if (!is.null(pw) && !is.null(pw[[id_a]])) pw[[id_a]]$u else numeric()
+  kb <- if (!is.null(pw) && !is.null(pw[[id_b]])) pw[[id_b]]$u else numeric()
+  knots <- c(0, u_max, ka[ka > 0 & ka < u_max], kb[kb > 0 & kb < u_max])
+  if (length(knots) > 2L) knots <- sort(unique(knots))
+  xa <- ggchord_collinear_x(knots, id_a, ref)
+  xb <- ggchord_collinear_x(knots, id_b, ref)
+  if (any(!is.finite(xa)) || any(!is.finite(xb))) return(FALSE)
+  all(abs(xa - xb) <= tol * pmax(1, abs(xa), abs(xb)))
 }
 
 ggchord_validate_collinear_anchor <- function(anchor) {

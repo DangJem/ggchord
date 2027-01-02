@@ -159,10 +159,7 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
     ggchord_stop(caller, ": choose a sequence or instance with a unique length scale")
   supplied <- params$length %||% data$scale_length
   if (is.null(supplied)) {
-    target <- max(unname(ref$lens)) / 4
-    power <- 10^floor(log10(max(target, 1)))
-    candidates <- c(1, 2, 5, 10) * power
-    supplied <- max(1, candidates[candidates <= max(target, 1)])
+    ggchord_stop(caller, ": each bar requires one positive source length")
   }
   if (length(supplied) == 1L) supplied <- rep(supplied, nrow(data))
   if (!is.numeric(supplied) || length(supplied) != nrow(data) ||

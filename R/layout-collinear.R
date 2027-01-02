@@ -392,10 +392,14 @@ ggchord_collinear_entity_obstacles <- function(layer, layout, input) {
     sr <- psrc[idx[1L]]
     id <- in_seq[sr]
     len_id <- unname(ref$lens[id])
+    disp_len <- unname((ref$display_lens %||% ref$lens)[id])
     x_off <- unname(ref$x_offset[id] %||% 0)
     sc_id <- ggchord_collinear_scale(id, ref)
     local_x <- (px[idx] - x_off) / sc_id
-    positions <- if (ref$orientation[id] == 1) local_x else len_id - local_x
+    disp_pos <- if (ref$orientation[id] == 1) local_x else disp_len - local_x
+    positions <- if (!is.null(ref$piecewise)) {
+      ggchord_piecewise_inverse(disp_pos, id, ref$piecewise)
+    } else disp_pos
     offsets <- py[idx] - unname(ref$y[id])
     low <- min(offsets); high <- max(offsets)
     seq_id_v[gi] <- id
