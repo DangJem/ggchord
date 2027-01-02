@@ -131,7 +131,8 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
     # in the half-open bins, with the reference's final endpoint in the last bin.
     if (any(point)) {
       size <- length[point]
-      midpoint <- first[point] + (last[point] - first[point]) / 2
+      pt_origin <- ggchord_domain_start(ids[point], sequences)
+      midpoint <- (first[point] + (last[point] - first[point]) / 2) - pt_origin
       k <- floor(midpoint / size * count)
       # Compare the adjacent represented boundaries to correct a quotient
       # rounded across an integer.

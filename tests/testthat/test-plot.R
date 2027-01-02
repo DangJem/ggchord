@@ -264,3 +264,91 @@ test_that("point-domain scalebar preserves sub-unit source lengths", {
   expect_equal(diff(range(bar_line$x)) / diff(range(seq_df$x)), 0.25, tolerance = 1e-6)
   expect_identical(bar_label[1L], "0.02")
 })
+
+test_that("arbitrary-origin continuous domains support seams, piecewise queries, and non-nested shared axes", {
+  # Circular seam displays true "a / b"
+  s_neg <- as_ggchord_seq(data.frame(seq_id = "P", start = -50, end = 50), domain_type = "point", topology = "circular")
+  b_circ <- ggplot2::ggplot_build(ggchord(s_neg) + coord_circular() + geom_seq())
+  labels_circ <- stats::na.omit(as.character(unlist(lapply(b_circ$data, function(d) d$label))))
+  expect_true(any(grepl("-50 / 50", labels_circ, fixed = TRUE)))
+
+  # Collinear plain data.frame + windows + interval_scale + closed-form display->source inverse
+  s_plain <- data.frame(seq_id = c("P", "Q"), start = c(-50, 0.025), end = c(50, 0.200), domain_type = "point")
+  p_pw <- ggchord(s_plain, aes(seq_id = seq_id, start = start, end = end, domain_type = domain_type)) +
+    coord_collinear() +
+    layout_sequences(
+      length_mode = "equal",
+      windows = data.frame(instance_id = c("wP", "wQ"), seq_id = c("P", "Q"), start = c(-40, 0.04), end = c(40, 0.18)),
+      interval_scale = data.frame(seq_id = "P", start = -20, end = 20, scale = 0.25)
+    ) +
+    geom_seq()
+  q_in <- data.frame(source_seq_id = "P", source_position = c(-35, 0, 35))
+  fwd <- map_ggchord_position(p_pw, q_in, from = "source", to = "display", width = 8, height = 5, device = "pdf")
+  inv <- map_ggchord_position(p_pw, fwd[, c("x", "y")], from = "display", to = "source", width = 8, height = 5, device = "pdf")
+  expect_true(all(inv$status == "available"))
+  expect_equal(inv$source_position, q_in$source_position, tolerance = 1e-7)
+
+  # Non-nested shared_axis rejects unaligned origins and spans union when anchored
+  s_nn <- as_ggchord_seq(data.frame(seq_id = c("S1", "S2"), start = c(-100, 0), end = c(100, 300)), domain_type = "point")
+  shared <- scale_seq_continuous(guide = guide_seq_axis(placement = "shared"))
+  expect_error(
+    ggplot2::ggplot_build(ggchord(s_nn) + coord_collinear(align = "start") + geom_seq() + shared),
+    "shared axis requires"
+  )
+  b_union <- ggplot2::ggplot_build(
+    ggchord(s_nn) + coord_collinear(anchor = data.frame(seq_id = c("S1", "S2"), pos = c(0, 0))) + geom_seq() + shared
+  )
+  axis_nums <- suppressWarnings(as.numeric(stats::na.omit(as.character(unlist(lapply(b_union$data, function(d) d$label))))))
+  expect_true(min(axis_nums, na.rm = TRUE) <= -100 && max(axis_nums, na.rm = TRUE) >= 300)
+})
+
+test_that("length_mode = 'group' requires explicit group_by across windows and rings", {
+  s_g <- as_ggchord_seq(data.frame(seq_id = c("A", "B", "C"), length = c(1000, 500, 100), grp = c("G1", "G1", "G2")))
+  w_g <- data.frame(instance_id = c("wA", "wB", "wC"), seq_id = c("A", "B", "C"),
+    start = c(1, 1, 1), end = c(1000, 500, 100), row_id = c("r1", "r2", "r3"))
+  expect_error(
+    ggplot2::ggplot_build(ggchord(s_g) + coord_collinear() +
+      layout_sequences(windows = w_g, length_mode = "group") + geom_seq()),
+    "requires group_by"
+  )
+  expect_error(
+    ggplot2::ggplot_build(ggchord(s_g) + coord_circular(rings = "sequences") +
+      layout_ring(length_mode = "group") + geom_seq()),
+    "requires group_by"
+  )
+
+  # Within G1: wA (1000) vs wB (500) preserves 2:1 ratio; G2 (wC = 100) fills full width independently
+  w_gm <- w_g[, c("instance_id", "seq_id", "start", "end")]
+  p_grp <- ggchord(s_g) + coord_collinear() +
+    layout_sequences(windows = w_gm, length_mode = "group", group_by = "grp") + geom_seq()
+  seq_df <- ggplot2::ggplot_build(p_grp)$data[[1L]]
+  spans <- tapply(seq_df$x, seq_df$group, function(v) diff(range(v)))
+  expect_equal(unname(spans[1L] / spans[2L]), 2, tolerance = 1e-6)
+  expect_gt(unname(spans[3L]), unname(spans[1L]))
+
+  # layout_ring(length_mode = "group") succeeds with group_by
+  expect_no_error(ggplot2::ggplot_build(
+    ggchord(s_g) + coord_circular(rings = "groups") +
+      layout_sequences(group_by = "grp") + layout_ring(length_mode = "group") + geom_seq()
+  ))
+})
+
+test_that("mixed-domain disparity stays silent, units_per_bp is retired, and extreme scale collapse errors", {
+  s_mix <- as_ggchord_seq(data.frame(seq_id = c("A", "B"), length = c(10000, 10), domain_type = c("cell", "point")))
+  expect_no_message(ggplot2::ggplot_build(ggchord(s_mix) + coord_collinear() + geom_seq()))
+
+  s1 <- as_ggchord_seq(data.frame(seq_id = "A", length = 1000))
+  lay <- ggchord:::compute_chord_geometry(ggchord(s1) + coord_collinear() + geom_seq())
+  expect_true("units_per_position" %in% names(lay$sequence_layout))
+  expect_false("units_per_bp" %in% names(lay$sequence_layout))
+
+  s_ext <- as_ggchord_seq(data.frame(seq_id = "C", length = 1e6))
+  expect_error(
+    ggplot2::ggplot_build(
+      ggchord(s_ext) + coord_collinear() +
+        layout_sequences(interval_scale = data.frame(seq_id = "C", start = c(1001, 2001), end = c(1100, 2100), scale = c(1e-20, 1e-20))) +
+        geom_seq()
+    ),
+    "collapses adjacent piecewise knots"
+  )
+})

@@ -21,7 +21,11 @@ layout_sequences(
 
 \item{orientation}{Display orientation (1 or -1) by reference or instance.}
 
-\item{length_mode}{Proportional or equal display lengths.}
+\item{length_mode}{Display length allocation mode: \code{"proportional"} (shared
+scale across references), \code{"equal"} (equal display span per reference), or
+\code{"group"} (shared proportional scale within each \code{group_by} group and
+independent normalization across groups according to layout topology;
+requires \code{group_by}).}
 
 \item{windows}{An optional table with instance_id, seq_id, start and end.}
 

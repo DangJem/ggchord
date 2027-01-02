@@ -128,12 +128,12 @@ ggchord_feature_data <- function(data, fixed_shape = "block",
   bad_coord <- !is.finite(data$start) | !is.finite(data$end) | data$end < data$start |
     ifelse(
       is_pt_row,
-      data$start < 0,
+      FALSE,
       data$start < 1 | data$start != trunc(data$start) | data$end != trunc(data$end)
     )
   if (any(bad_coord)) {
     if (any(is_pt_row[bad_coord])) {
-      ggchord_stop("geom_feature(): start and end must be ordered, nonnegative finite coordinates")
+      ggchord_stop("geom_feature(): start and end must be ordered, finite coordinates")
     }
     ggchord_stop("geom_feature(): start and end must be ordered, positive integers")
   }

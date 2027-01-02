@@ -18,9 +18,12 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
   ggchord_require_columns(region, c("seq_id", "start", "end"), caller)
   if (!is.character(region$seq_id) || anyNA(region$seq_id) || any(!nzchar(region$seq_id)))
     ggchord_stop(caller, ": seq_id must contain nonempty source IDs")
-  ggchord_project_integer(region$start, "start", caller)
-  ggchord_project_integer(region$end, "end", caller)
-  if (!nrow(region) || any(region$start < 1 | region$start > region$end)) ggchord_stop(caller, ": intervals must have ordered endpoints")
+  for (col in c("start", "end")) {
+    val <- region[[col]]
+    if (!is.numeric(val) || !is.null(dim(val)) || any(!is.finite(val)))
+      ggchord_stop(caller, ": ", col, " must contain finite numeric values")
+  }
+  if (!nrow(region) || any(region$start > region$end)) ggchord_stop(caller, ": intervals must have ordered endpoints")
   for (name in intersect(c("from_instance", "to_instance"), names(region))) {
     if (!is.character(region[[name]]) || any(!is.na(region[[name]]) & !nzchar(region[[name]])))
       ggchord_stop(caller, ": instance selectors must be strings")
@@ -257,8 +260,10 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     ggchord_stop(caller, ": facet selection is available in Manual")
   windows <- lapply(seq_len(nrow(region)), function(i) {
     r <- region[i, , drop = FALSE]
-    local_start <- r$start - reference$source_origin + 1
-    local_end <- r$end - reference$source_origin + 1
+    ref_shift <- if ("ref_start" %in% names(reference)) reference$ref_start else
+      ifelse(ggchord_is_point_domain(reference$domain_type), 0, 1)
+    local_start <- r$start - reference$source_origin + ref_shift
+    local_end <- r$end - reference$source_origin + ref_shift
     selected <- ggchord_fusion_selector(r, "from_instance")
     hit <- which(reference$source_seq_id == r$seq_id &
       local_start >= reference$local_start & local_end <= reference$local_end &
@@ -266,6 +271,11 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     if (length(hit) != 1L)
       ggchord_stop(caller, ": region row ", i, " must select one fully visible source window; candidates: ",
         paste(reference$instance_id[reference$source_seq_id == r$seq_id], collapse = ", "))
+    is_pt_hit <- ggchord_is_point_domain((reference$domain_type %||% rep("cell", nrow(reference)))[hit])
+    if (!is_pt_hit && (r$start < 1 || r$end < 1 || r$start != floor(r$start) || r$end != floor(r$end)))
+      ggchord_stop(caller, ": cell-domain magnify region requires positive integer endpoints")
+    if (is_pt_hit && r$start >= r$end)
+      ggchord_stop(caller, ": point-domain magnify region requires start < end")
     origin <- reference$source_origin[hit]
     lo <- max(reference$local_start[hit], local_start[hit] - spec$expand)
     hi <- min(reference$local_end[hit], local_end[hit] + spec$expand)
@@ -274,6 +284,7 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     orientation_key <- if (isTRUE(source$coordinates$ggchord_sankey)) sub("^(left|right):", "", parent) else parent
     data.frame(instance_id = target[i], seq_id = reference$seq_id[hit],
       start = lo, end = hi, pred = parent, source_origin = origin,
+      ref_start = ref_shift[hit],
       source_seq_id = r$seq_id, domain_type = (reference$domain_type %||% rep("cell", nrow(reference)))[hit],
       orientation = unname(orientation[orientation_key]),
       expand_clipped = lo > local_start[hit] - spec$expand || hi < local_end[hit] + spec$expand)
@@ -296,10 +307,13 @@ ggchord_magnify_derive <- function(source, spec, caller) {
   if (!inherits(coord, "Coord") || isTRUE(coord$ggchord_dotplot) || isTRUE(coord$ggchord_sankey) ||
       !isTRUE(coord$ggchord_coord))
     ggchord_stop(caller, ": choose a Collinear, Chord, Circular or Radial Feature detail Coord, or use Manual")
-  if (isTRUE(coord$ggchord_circular) && (nrow(windows) != 1L || windows$start != 1 ||
-      windows$end != seqs$length[match(windows$seq_id, seqs$seq_id)] ||
-      isTRUE(ggchord_focus_source(seqs)$origin[match(windows$seq_id, seqs$seq_id)] != 1)))
-    ggchord_stop(caller, ": Circular detail requires a complete reference; use a linear detail for windows")
+  if (isTRUE(coord$ggchord_circular)) {
+    w_dom_start <- if (nrow(windows) == 1L) ggchord_domain_start(windows$seq_id, seqs) else NA_real_
+    w_dom_end <- if (nrow(windows) == 1L) ggchord_domain_end(windows$seq_id, seqs) else NA_real_
+    if (nrow(windows) != 1L || windows$start != w_dom_start || windows$end != w_dom_end ||
+        isTRUE(ggchord_focus_source(seqs)$origin[match(windows$seq_id, seqs$seq_id)] != w_dom_start))
+      ggchord_stop(caller, ": Circular detail requires a complete reference; use a linear detail for windows")
+  }
   if (nrow(windows) > 1L && !isTRUE(coord$ggchord_collinear) && anyDuplicated(windows$seq_id))
     ggchord_stop(caller, ": use Collinear for repeated windows of one reference")
   original <- source$ggchord$sequence_layout
@@ -405,8 +419,10 @@ ggchord_magnify_source <- function(layer) {
   region$to_panel_path <- rep(list(layer$to), nrow(region))
   if (identical(layer$mode, "auto")) {
     windows <- layer$detail_window
-    region$detail_start <- windows$start + windows$source_origin - 1
-    region$detail_end <- windows$end + windows$source_origin - 1
+    win_shift <- if ("ref_start" %in% names(windows)) windows$ref_start else
+      ifelse(ggchord_is_point_domain(windows$domain_type), 0, 1)
+    region$detail_start <- windows$start + windows$source_origin - win_shift
+    region$detail_end <- windows$end + windows$source_origin - win_shift
     region$detail_local_start <- windows$start
     region$detail_local_end <- windows$end
     region$source_origin <- windows$source_origin

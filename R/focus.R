@@ -34,11 +34,12 @@ ggchord_focus_validate_loci <- function(seq_data, loci, expand, caller) {
     ggchord_stop(caller, ": loci contain unknown sequence ID(s): ",
                  paste(unknown, collapse = ", "))
   }
-  lens <- setNames(as.numeric(seq_data$length), seq_ids)
+  dom_starts <- setNames(ggchord_domain_start(seq_ids, seq_data), seq_ids)
+  dom_ends <- setNames(ggchord_domain_end(seq_ids, seq_data), seq_ids)
   out$.source_seq_id <- out$seq_id
   shift <- ggchord_focus_origin_shift(seq_data, match(out$seq_id, seq_ids))
-  out$.focus_start <- pmax(shift, pmin(out$start, out$end) - expand)
-  out$.focus_end <- pmin(lens[out$seq_id], pmax(out$start, out$end) + expand)
+  out$.focus_start <- pmax(dom_starts[out$seq_id], pmin(out$start, out$end) - expand)
+  out$.focus_end <- pmin(dom_ends[out$seq_id], pmax(out$start, out$end) + expand)
   if (any(out$.focus_end < out$.focus_start |
       (shift == 0L & out$.focus_end == out$.focus_start))) {
     ggchord_stop(caller, ": every expanded locus must overlap its sequence")
@@ -116,8 +117,7 @@ ggchord_focus_interval <- function(a, b, lo, hi) {
 # Provenance is kept separately so repeated focusing still maps back to the
 # original sequence rather than treating the previous window as a new genome.
 ggchord_focus_origin_shift <- function(seq_data, rows = seq_len(nrow(seq_data))) {
-  dom <- seq_data$domain_type %||% rep("cell", nrow(seq_data))
-  as.numeric(!ggchord_is_point_domain(dom[rows]))
+  ggchord_local_origin(as.character(seq_data$seq_id)[rows], seq_data)
 }
 
 ggchord_focus_check_coordinates <- function(data, fields, shift, caller) {
@@ -136,7 +136,7 @@ ggchord_focus_source <- function(seq_data) {
     value <- as.numeric(value)
     ifelse(is.finite(value), value, fallback)
   }
-  default_origin <- ggchord_focus_origin_shift(seq_data)
+  default_origin <- ggchord_domain_start(seq_data$seq_id, seq_data)
   origin <- number("source_origin", number(".source_origin",
     number(".source_start", number(".focus_start", default_origin))))
   source_seq_id <- as.character(seq_data$source_seq_id %||% seq_data[[".source_seq_id"]] %||% seq_data$seq_id)
@@ -151,11 +151,11 @@ ggchord_focus_source <- function(seq_data) {
 ggchord_focus_window_records <- function(sequences, windows) {
   root <- ggchord_focus_source(sequences)
   at <- match(windows$.source_seq_id, sequences$seq_id)
-  shift <- ggchord_focus_origin_shift(sequences, at)
+  dom_start <- ggchord_domain_start(sequences$seq_id[at], sequences)
   data.frame(window_id = windows$.output_accver,
     window_seq_id = root$seq_id[at],
-    window_start = root$origin[at] + windows$.focus_start - shift,
-    window_end = root$origin[at] + windows$.focus_end - shift)
+    window_start = root$origin[at] + windows$.focus_start - dom_start,
+    window_end = root$origin[at] + windows$.focus_end - dom_start)
 }
 
 ggchord_focus_record_table <- function(x, operation, windows, source_evidence,
@@ -288,22 +288,25 @@ ggchord_focus_tables <- function(
 
   seq_index <- match(focus$.source_seq_id, as.character(seq_data$seq_id))
   shift <- ggchord_focus_origin_shift(seq_data, seq_index)
+  dom_start <- ggchord_domain_start(seq_data$seq_id[seq_index], seq_data)
   source <- ggchord_focus_source(seq_data)
-  source_origin <- source$origin[seq_index] + focus$.focus_start - shift
+  source_origin <- source$origin[seq_index] + focus$.focus_start - dom_start
   seq_out <- as.data.frame(seq_data[seq_index, , drop = FALSE],
                            stringsAsFactors = FALSE)
   seq_out$.source_seq_id <- source$seq_id[seq_index]
   seq_out$.source_start <- seq_out$.source_origin <- source_origin
-  seq_out$.source_end <- source$origin[seq_index] + focus$.focus_end - shift
+  seq_out$.source_end <- source$origin[seq_index] + focus$.focus_end - dom_start
   seq_out$.source_length <- source$length[seq_index]
-  seq_out$.truncated_left <- source_origin > shift
+  seq_out$.truncated_left <- source_origin > source$origin[seq_index]
   seq_out$.truncated_right <- ifelse(is.finite(seq_out$.source_length),
-    seq_out$.source_end < seq_out$.source_length, NA)
+    seq_out$.source_end < source$origin[seq_index] + seq_out$.source_length - shift, NA)
   seq_out$.focus_start <- focus$.focus_start
   seq_out$.focus_end <- focus$.focus_end
   seq_out$.locus_row <- focus$.locus_row
   seq_out$seq_id <- focus$.output_accver
   seq_out$length <- focus$.focus_end - focus$.focus_start + shift
+  seq_out$start <- NULL
+  seq_out$end <- NULL
   if ("sequence" %in% names(seq_data)) {
     characters <- seq_data$sequence
     if (!is.character(characters) || anyNA(characters) ||
@@ -360,8 +363,8 @@ ggchord_focus_tables <- function(
       feature_out$seq_id <- focus$.output_accver[window]
       feature_out$start <- ifelse(a <= b, clipped_start, clipped_end) - lo + shift[window]
       feature_out$end <- ifelse(a <= b, clipped_end, clipped_start) - lo + shift[window]
-      feature_out$.source_start <- ggchord_track_source_values(feature_out$.source_start, a + origin - shift[window])
-      feature_out$.source_end <- ggchord_track_source_values(feature_out$.source_end, b + origin - shift[window])
+      feature_out$.source_start <- ggchord_track_source_values(feature_out$.source_start, a + origin - dom_start[window])
+      feature_out$.source_end <- ggchord_track_source_values(feature_out$.source_end, b + origin - dom_start[window])
       feature_out$.source_seq_id <- source$seq_id[input_seq]
       feature_out$.source_origin <- source_origin[window]
       feature_out$.truncated_left <- ggchord_track_truncated(feature_out$.truncated_left) |

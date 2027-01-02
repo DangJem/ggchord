@@ -492,7 +492,7 @@ ggchord_resolve_layer_anchor <- function(target_id, sid, pos, anchor, loc_type,
       at <- match(sid, seq_layout$seq_id)
       if (!is.na(at) && all(c("source_origin", "source_seq_id") %in% names(seq_layout))) {
         source_id <- seq_layout$source_seq_id[at]
-        source_pos <- pos + (seq_layout$source_origin[at] - ggchord_domain_origin(sid, ref))
+        source_pos <- pos + (seq_layout$source_origin[at] - ggchord_local_origin(sid, ref))
       }
       instance <- if (!identical(source_id, sid)) paste0(" (display instance '", sid, "')") else ""
       ggchord_stop("geom_link_line(): ", role_col, " '", key_str,
@@ -614,7 +614,7 @@ ggchord_link_geometry <- function(data, params, layout, anchor_registry = NULL,
   rows <- which(data$seq_id %in% names(ref$lens) & data$seq_id2 %in% names(ref$lens))
   for (pair in list(c("seq_id", "pos"), c("seq_id2", "pos2"))) {
     ids <- as.character(data[[pair[1]]][rows]); pos <- data[[pair[2]]][rows]
-    min_pos <- ggchord_domain_origin(ids, ref)
+    min_pos <- ggchord_local_origin(ids, ref)
     if (!is.numeric(pos) || any(!is.finite(pos)) || any(pos < min_pos | pos > ref$lens[ids]))
       ggchord_stop("geom_link_line(): positions must be finite and within sequence length")
   }

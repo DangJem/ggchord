@@ -373,7 +373,7 @@ ggchord_collinear_gene_labels <- function(p, layout) {
       label_segment_overlap_alpha = p$gene_label_segment_overlap_alpha,
       .feature_mode = feature_mode, .label_side = side,
       .inside_colour = as.character(row$feature_label_colour %||% "#202020"),
-      .feature_span = abs(row$end - row$start) * ggchord_collinear_scale(id, ref),
+      .feature_span = ggchord_1d_span(row$start, row$end, id, ref, in_layout = TRUE),
       stringsAsFactors = FALSE)
   })
   labels <- Filter(Negate(is.null), labels)

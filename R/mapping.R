@@ -120,7 +120,7 @@ ggchord_canonical_role_map <- function(data, target, params = NULL) {
   }
   roles <- switch(target,
     reference = if (inherits(data, "ggchord_seq_df"))
-      present(c("seq_id", "length", "domain_type", "topology", "ring_id")) else character(),
+      present(c("seq_id", "length", "start", "end", "domain_type", "topology", "ring_id")) else character(),
     grid = if (inherits(data, "ggchord_grid_df"))
       present(c("seq_id", "row_id", "column", "pos", "letter", "strand")) else character(),
     residue = if (inherits(data, "ggchord_residue_df"))

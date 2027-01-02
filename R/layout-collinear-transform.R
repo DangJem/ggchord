@@ -25,17 +25,17 @@ ggchord_validate_interval_scale <- function(interval_scale,
 }
 
 ggchord_validate_piecewise_rows <- function(rows, id, L, is_pt,
-    caller = "layout_sequences(interval_scale)") {
+    origin = if (is_pt) 0 else 1, caller = "layout_sequences(interval_scale)") {
   if (!nrow(rows)) return(list(lo = numeric(), hi = numeric(), sc = numeric()))
   if (!is_pt && any(rows$start < 1 | rows$end > L |
       rows$start != trunc(rows$start) | rows$end != trunc(rows$end)))
     ggchord_stop(caller, ": cell-domain start/end must be integers within 1..", L, " for ", id)
-  if (is_pt && any(rows$start < 0 | rows$end > L))
-    ggchord_stop(caller, ": point-domain start/end must be within 0..", L, " for ", id)
+  if (is_pt && any(rows$start < origin | rows$end > origin + L))
+    ggchord_stop(caller, ": point-domain start/end must be within ", origin, "..", origin + L, " for ", id)
   if (is_pt && any(rows$start >= rows$end))
     ggchord_stop(caller, ": point-domain interval_scale requires start < end for ", id)
-  lo <- if (is_pt) rows$start else rows$start - 1
-  hi <- rows$end
+  lo <- if (is_pt) rows$start - origin else rows$start - 1
+  hi <- if (is_pt) rows$end - origin else rows$end
   ord <- order(lo, hi)
   lo <- lo[ord]; hi <- hi[ord]; sc <- rows$scale[ord]
   if (length(lo) > 1L && any(hi[-length(hi)] > lo[-1L]))
@@ -54,6 +54,7 @@ ggchord_clip_interval_scale <- function(interval_scale, instances, source_seqs,
   source_ids <- as.character(source_seqs$seq_id)
   source_lens <- setNames(as.numeric(source_seqs$length), source_ids)
   source_doms <- ggchord_domain_types(source_seqs, caller)
+  source_starts <- setNames(ggchord_domain_start(source_ids, source_seqs), source_ids)
   has_seq <- "seq_id" %in% names(interval_scale)
   if (has_seq) {
     unknown <- setdiff(unique(stats::na.omit(interval_scale$seq_id)), source_ids)
@@ -68,8 +69,9 @@ ggchord_clip_interval_scale <- function(interval_scale, instances, source_seqs,
     rows <- if (has_seq) {
       interval_scale[is.na(interval_scale$seq_id) | interval_scale$seq_id == sid, , drop = FALSE]
     } else interval_scale
+    is_pt_s <- ggchord_is_point_domain(unname(source_doms[[sid]]))
     ggchord_validate_piecewise_rows(rows, sid, unname(source_lens[[sid]]),
-      ggchord_is_point_domain(unname(source_doms[[sid]])), caller = caller)
+      is_pt_s, origin = unname(source_starts[[sid]]), caller = caller)
   }
   pieces <- vector("list", nrow(instances))
   n_out <- 0L
@@ -153,6 +155,10 @@ ggchord_build_piecewise_map <- function(interval_scale, seqs, lens, domain_type 
     u_pts <- u_pts[seq_len(seg_n + 1L)]
     slopes <- slopes[seq_len(seg_n)]
     d_pts <- c(0, cumsum(diff(u_pts) * slopes))
+    if (any(!is.finite(d_pts)) || any(diff(d_pts) <= 0)) {
+      ggchord_stop(caller, ": extreme scaling factor collapses adjacent piecewise knots on ", id,
+        ", violating strict monotonicity and invertibility")
+    }
     disp_len <- d_pts[seg_n + 1L]
     is_unif <- all(abs(slopes - slopes[1L]) <= 1e-12)
     if (!is_unif) nonuniform <- TRUE
@@ -218,32 +224,62 @@ ggchord_piecewise_inverse <- function(d, id, piecewise) {
   out
 }
 
-# Exact mathematical equivalence of two collinear 1D mappings on their common
-# valid local domain [0, min(L_a, L_b)]. Continuous piecewise-linear functions
-# agree everywhere iff they agree at every point of the union of their knot
-# sets, so redundant knots or different internal segmentations never cause
-# false rejections.
+# Exact mathematical equivalence of two collinear 1D mappings in source
+# coordinate space. Supports both nested/shared-origin domains and non-nested
+# arbitrary-origin continuous domains (e.g. [-100, 100], [0, 300], [200, 400]):
+# - On overlapping source spans [p_min, p_max], continuous piecewise-linear
+#   functions agree everywhere iff they agree at every point of the union of
+#   their knot sets (invariant to redundant knots or internal segmentation).
+# - On disjoint / touching-only spans (p_max <= p_min), sharing one coordinate
+#   ruler requires both mappings to be globally affine (uniform slope) with
+#   identical affine continuation across their union [A, B].
 ggchord_collinear_mappings_equivalent <- function(id_a, id_b, ref,
     origin_a = NULL, origin_b = NULL, tol = 1e-8) {
   if (identical(id_a, id_b)) return(TRUE)
-  if (ggchord_cell_width(id_a, ref) != ggchord_cell_width(id_b, ref)) return(FALSE)
-  if (!is.null(origin_a) && !is.null(origin_b) &&
-      !isTRUE(all.equal(unname(origin_a), unname(origin_b), tolerance = tol))) {
-    return(FALSE)
-  }
+  w <- ggchord_cell_width(id_a, ref)
+  if (w != ggchord_cell_width(id_b, ref)) return(FALSE)
   if (!identical(unname(ref$orientation[id_a]), unname(ref$orientation[id_b]))) return(FALSE)
   L_a <- unname(ref$lens[id_a])
   L_b <- unname(ref$lens[id_b])
-  u_max <- min(L_a, L_b)
-  if (!is.finite(u_max) || u_max <= 0) return(FALSE)
+  if (!is.finite(L_a) || L_a <= 0 || !is.finite(L_b) || L_b <= 0) return(FALSE)
+  # Boundary-space source origin (a_b = origin - w): local u in [0, L] maps to
+  # continuous source boundary coordinate p = a_b + u in [a_b, a_b + L].
+  orig_a <- if (!is.null(origin_a)) unname(origin_a) else ggchord_domain_start(id_a, ref)
+  orig_b <- if (!is.null(origin_b)) unname(origin_b) else ggchord_domain_start(id_b, ref)
+  a_b <- orig_a - w
+  b_b <- orig_b - w
+  p_min <- max(a_b, b_b)
+  p_max <- min(a_b + L_a, b_b + L_b)
   pw <- ref$piecewise
-  ka <- if (!is.null(pw) && !is.null(pw[[id_a]])) pw[[id_a]]$u else numeric()
-  kb <- if (!is.null(pw) && !is.null(pw[[id_b]])) pw[[id_b]]$u else numeric()
-  knots <- c(0, u_max, ka[ka > 0 & ka < u_max], kb[kb > 0 & kb < u_max])
-  if (length(knots) > 2L) knots <- sort(unique(knots))
-  xa <- ggchord_collinear_x(knots, id_a, ref)
-  xb <- ggchord_collinear_x(knots, id_b, ref)
-  if (any(!is.finite(xa)) || any(!is.finite(xb))) return(FALSE)
+  if (p_max > p_min) {
+    ka <- if (!is.null(pw) && !is.null(pw[[id_a]])) a_b + pw[[id_a]]$u else numeric()
+    kb <- if (!is.null(pw) && !is.null(pw[[id_b]])) b_b + pw[[id_b]]$u else numeric()
+    knots <- c(p_min, p_max, ka[ka > p_min & ka < p_max], kb[kb > p_min & kb < p_max])
+    if (length(knots) > 2L) knots <- sort(unique(knots))
+    xa <- ggchord_collinear_x(knots - a_b, id_a, ref)
+    xb <- ggchord_collinear_x(knots - b_b, id_b, ref)
+    if (any(!is.finite(xa)) || any(!is.finite(xb))) return(FALSE)
+    return(all(abs(xa - xb) <= tol * pmax(1, abs(xa), abs(xb))))
+  }
+  # Disjoint or single-point-touching domains: reject non-uniform piecewise maps
+  # (no uniquely defined continuation across the unmapped gap) and verify exact
+  # affine continuation across the full union [min(a_b, b_b), max(a_b + L_a, b_b + L_b)].
+  if (!is.null(pw)) {
+    if ((!is.null(pw[[id_a]]) && !isTRUE(pw[[id_a]]$uniform)) ||
+        (!is.null(pw[[id_b]]) && !isTRUE(pw[[id_b]]$uniform))) {
+      return(FALSE)
+    }
+  }
+  ea <- ggchord_collinear_x(c(0, L_a), id_a, ref)
+  eb <- ggchord_collinear_x(c(0, L_b), id_b, ref)
+  if (any(!is.finite(ea)) || any(!is.finite(eb))) return(FALSE)
+  sa <- (ea[2L] - ea[1L]) / L_a
+  sb <- (eb[2L] - eb[1L]) / L_b
+  u_lo <- min(a_b, b_b)
+  u_hi <- max(a_b + L_a, b_b + L_b)
+  pts <- c(u_lo, u_hi)
+  xa <- ea[1L] + sa * (pts - a_b)
+  xb <- eb[1L] + sb * (pts - b_b)
   all(abs(xa - xb) <= tol * pmax(1, abs(xa), abs(xb)))
 }
 
@@ -337,7 +373,7 @@ ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
   }
   segmented <- NULL
   if (!is.null(coord$collinear_segments)) {
-    segmented <- ggchord_segmented_transform(seqs, display_lens, coord, length_mode)
+    segmented <- ggchord_segmented_transform(seqs, display_lens, coord, length_mode, seq_groups = seq_groups)
     if (is.null(coord$collinear_anchor)) return(segmented)
     if (anyDuplicated(segmented$table$row_index))
       ggchord_stop("layout_sequences(): anchor cannot align multiple windows sharing a display row")
@@ -394,7 +430,7 @@ ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
   }
   offset <- setNames(-as.numeric(anchor) * scale, seqs)
   table <- data.frame(seq_id = seqs, orientation = unname(orientation),
-    x_offset = unname(offset), units_per_bp = scale,
+    x_offset = unname(offset), units_per_position = scale,
     xmin = unname(offset), xmax = unname(offset + display_lens * scale),
     anchor_start = ranges$start, anchor_end = ranges$end,
     anchor_position = ifelse(orientation == 1, anchor, display_lens - anchor),
@@ -422,7 +458,8 @@ ggchord_validate_display_segments <- function(segments) {
   invisible(segments)
 }
 
-ggchord_segmented_transform <- function(seqs, lens, coord, length_mode = "proportional") {
+ggchord_segmented_transform <- function(seqs, lens, coord, length_mode = "proportional",
+    seq_groups = NULL) {
   data <- coord$collinear_segments
   ggchord_validate_display_segments(data)
   if (any(!seqs %in% as.character(data$seq_id))) ggchord_stop(
@@ -438,27 +475,57 @@ ggchord_segmented_transform <- function(seqs, lens, coord, length_mode = "propor
   gap <- coord$collinear_segment_gap_mm * ggchord_layout_units_per_mm(
     if (identical(coord$collinear_seq_axis, "vertical")) 2L else 1L)
   counts <- lengths(groups) - 1L
+  available_row <- 2 - counts * gap
+  if (any(!is.finite(available_row)) || any(available_row <= 0))
+    ggchord_stop("Display gaps leave no room for reference windows")
   lengths <- vapply(groups, function(ids) sum(display_lens[ids]), numeric(1))
-  row_scales <- (2 - counts * gap) / lengths
+  row_scales <- available_row / lengths
   if (any(!is.finite(row_scales)) || any(row_scales <= 0))
     ggchord_stop("Display gaps leave no room for reference windows")
-  use_group_scale <- identical(length_mode, "group")
-  group_scale <- if (use_group_scale) row_scales else rep(min(row_scales), length(groups))
+  per_sequence_scale <- setNames(numeric(length(seqs)), seqs)
+  if (identical(length_mode, "group")) {
+    if (is.null(seq_groups))
+      ggchord_stop("layout_sequences(): length_mode = 'group' requires group_by")
+    g <- as.character(seq_groups[seqs])
+    if (anyNA(g)) {
+      base_ids <- sub("^(left|right):", "", seqs)
+      g_base <- as.character(seq_groups[base_ids])
+      g[is.na(g)] <- g_base[is.na(g)]
+    }
+    if (anyNA(g))
+      ggchord_stop("layout_sequences(): length_mode = 'group' requires group_by for all displayed sequences")
+    names(g) <- seqs
+    # Topology-aware group normalization: within each group, members share one
+    # proportional scale; each row divides its drawable width equally across
+    # distinct groups present on that row, and each group adopts the tightest
+    # feasible scale across its rows so every row fits within width 2.
+    ug <- unique(g)
+    group_scales <- setNames(rep(Inf, length(ug)), ug)
+    for (i in seq_along(groups)) {
+      ids <- groups[[i]]
+      row_g <- unique(g[ids])
+      share <- available_row[i] / length(row_g)
+      for (gid in row_g) {
+        g_len <- sum(display_lens[ids[g[ids] == gid]])
+        group_scales[[gid]] <- min(group_scales[[gid]], share / g_len)
+      }
+    }
+    per_sequence_scale[seqs] <- unname(group_scales[g[seqs]]) * display_lens[seqs] / lens[seqs]
+  } else {
+    sc_all <- min(row_scales)
+    per_sequence_scale[seqs] <- sc_all * display_lens[seqs] / lens[seqs]
+  }
   fraction <- switch(coord$collinear_align, left = 0, center = .5, right = 1)
   offset <- setNames(numeric(length(seqs)), seqs)
-  per_sequence_scale <- setNames(numeric(length(seqs)), seqs)
   slot <- setNames(integer(length(seqs)), seqs)
   left_break <- right_break <- setNames(rep(FALSE, length(seqs)), seqs)
   gap_source_by_seq <- setNames(numeric(length(seqs)), seqs)
   for (i in seq_along(groups)) {
     ids <- groups[[i]]
-    sc_i <- group_scale[i]
-    gs_i <- gap / sc_i
-    tot_i <- lengths[i] + counts[i] * gs_i
-    per_sequence_scale[ids] <- sc_i * display_lens[ids] / lens[ids]
-    gap_source_by_seq[ids] <- gs_i
-    offset[ids] <- (c(0, head(cumsum(display_lens[ids] + gs_i), -1L)) -
-      tot_i * fraction) * sc_i
+    seg_w <- lens[ids] * per_sequence_scale[ids]
+    tot_w <- sum(seg_w) + counts[i] * gap
+    offset[ids] <- c(0, head(cumsum(seg_w + gap), -1L)) - tot_w * fraction
+    gap_source_by_seq[ids] <- gap / per_sequence_scale[ids]
     slot[ids] <- seq_along(ids)
     if (length(ids) > 1L) {
       left_break[ids[-1L]] <- TRUE; right_break[head(ids, -1L)] <- TRUE
@@ -479,7 +546,7 @@ ggchord_segmented_transform <- function(seqs, lens, coord, length_mode = "propor
     if (physical == "left") left_break <- left_break | flag else right_break <- right_break | flag
   }
   table <- data.frame(seq_id = seqs, orientation = unname(orientation),
-    x_offset = unname(offset), units_per_bp = unname(per_sequence_scale[seqs]),
+    x_offset = unname(offset), units_per_position = unname(per_sequence_scale[seqs]),
     xmin = unname(offset), xmax = unname(offset + lens[seqs] * per_sequence_scale[seqs]),
     anchor_start = NA_real_, anchor_end = NA_real_, anchor_position = NA_real_,
     anchor_x = NA_real_, align = coord$collinear_align,

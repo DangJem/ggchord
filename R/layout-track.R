@@ -650,7 +650,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   obstacle <- band_table
   if (!NROW(obstacle)) obstacle <- data.frame(seq_id = character(), normal_min = numeric(),
     normal_max = numeric(), mapper_sign = numeric(), track_id = character())
-  obstacle$start <- ggchord_domain_origin(obstacle$seq_id, ref); obstacle$end <- unname(ref$lens[obstacle$seq_id])
+  obstacle$start <- ggchord_local_origin(obstacle$seq_id, ref); obstacle$end <- unname(ref$lens[obstacle$seq_id])
   if (!isTRUE(layout$collinear)) {
     low <- pmin(obstacle$normal_min * obstacle$mapper_sign, obstacle$normal_max * obstacle$mapper_sign)
     high <- pmax(obstacle$normal_min * obstacle$mapper_sign, obstacle$normal_max * obstacle$mapper_sign)

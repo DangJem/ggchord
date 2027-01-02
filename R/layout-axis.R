@@ -71,20 +71,25 @@ ggchord_layout_axis_step <- function(
       seam_position <- numeric()
       automatic_breaks <- is.null(axis_breaks[[id]]) ||
         isTRUE(attr(axis_breaks[[id]], 'ggchord_automatic_breaks'))
+      seam_tol <- 1e-10 * max(1, lens[id])
+      at_start <- which(abs(majors - origin_id) <= seam_tol)
+      at_end <- which(abs(majors - lens[id]) <= seam_tol)
       if (isTRUE(circular) && abs(abs(ends[id]-starts[id])-2*pi)<1e-7 &&
-          lens[id] > origin_id && all(c(origin_id, lens[id]) %in% majors)) {
-        # One seam cue names both actual ends without stacking two labels.
-        first <- major_labels[majors == origin_id]
-        last <- major_labels[majors == lens[id]]
+          lens[id] > origin_id && length(at_start) && length(at_end)) {
+        # One seam cue names both actual ends (e.g. "-50 / 50" or "0.025 / 0.2")
+        # without stacking two labels.
+        i_start <- at_start[1L]; i_end <- at_end[1L]
+        first <- major_labels[i_start]
+        last <- major_labels[i_end]
         seam <- c(first, last)
         seam <- seam[!is.na(seam)]
         if (length(seam) == 2L) seam <- if (plotmath)
           paste0("paste(", seam[1L], ', " / ", ', seam[2L], ")") else
           paste(seam, collapse = " / ")
-        major_labels[majors == origin_id] <- if (length(seam)) seam else NA_character_
-        keep <- majors != lens[id]
+        major_labels[i_start] <- if (length(seam)) seam else NA_character_
+        keep <- seq_along(majors) != i_end
         majors <- majors[keep]; major_labels <- major_labels[keep]
-        seam_position <- origin_id
+        seam_position <- majors[i_start]
       }
       minors <- axis_minor_breaks[[id]]
       if (is.null(minors)) {

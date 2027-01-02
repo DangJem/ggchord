@@ -99,7 +99,8 @@ A ggplot2 track layer.
 \description{
 Statistics and data positions are calculated independently within each
 reference and facet before projection into the physical track band. Supported
-geoms are point, line, path, step, col, bar, tile, area and interval.
+geoms are point, line, path, step, col, bar, tile, area, interval, ribbon,
+rect, segment, linerange, errorbar and text.
 Supported statistics are identity,
 count, bin, summary, smooth, density and ecdf, plus the ggchord interval
 coverage statistic; unsupported combinations fail

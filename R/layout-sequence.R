@@ -2,7 +2,11 @@
 #'
 #' @param order Complete display order of references or instances.
 #' @param orientation Display orientation (1 or -1) by reference or instance.
-#' @param length_mode Proportional or equal display lengths.
+#' @param length_mode Display length allocation mode: `"proportional"` (shared
+#'   scale across references), `"equal"` (equal display span per reference), or
+#'   `"group"` (shared proportional scale within each `group_by` group and
+#'   independent normalization across groups according to layout topology;
+#'   requires `group_by`).
 #' @param group_by A reference grouping column or [seq_groups()] declaration.
 #' @param windows An optional table with instance_id, seq_id, start and end.
 #' @param gap Inter-sequence clearance (degrees for [coord_chord()] and
@@ -72,8 +76,8 @@ layout_sequences <- function(order = NULL, orientation = 1, length_mode = "propo
       ggchord_stop("windows must identify a source reference for every instance")
     for (key in c("start", "end")) {
       x <- windows[[key]]
-      if (!is.numeric(x) || any(!is.finite(x) | x < 0))
-        ggchord_stop("windows ", key, " must contain non-negative finite source positions")
+      if (!is.numeric(x) || any(!is.finite(x)))
+        ggchord_stop("windows ", key, " must contain finite source positions")
     }
     if (any(windows$start > windows$end)) ggchord_stop("windows start must not exceed end")
     if (!is.null(windows$ring_id) && (!is.character(windows$ring_id) ||
@@ -227,7 +231,9 @@ ggchord_configure_layout <- function(plot) {
     ggchord_stop("windows ring_id requires coord_circular() or coord_chord()")
   if (!is.null(windows)) {
     at <- match(windows$seq_id, source$seq_id)
-    if (anyNA(at) || any(windows$end > source$length[at]))
+    w_lo <- ggchord_domain_start(windows$seq_id, source)
+    w_hi <- ggchord_domain_end(windows$seq_id, source)
+    if (anyNA(at) || any(windows$start < w_lo | windows$end > w_hi))
       ggchord_stop("Layout windows must lie within a known complete reference")
   }
   keys <- windows$instance_id %||% source$seq_id
@@ -264,8 +270,8 @@ ggchord_configure_layout <- function(plot) {
     }
     if (mode == "linear") {
       if (is.null(windows)) windows <- data.frame(instance_id = order, seq_id = ids,
-        start = ggchord_domain_origin(ids, source),
-        end = source$length[match(ids, source$seq_id)])
+        start = ggchord_domain_start(ids, source),
+        end = ggchord_domain_end(ids, source))
       windows$row_id <- groups$seq_group_id
     }
   }

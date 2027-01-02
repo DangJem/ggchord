@@ -26,7 +26,10 @@ layout_ring(
 
 \item{angular_gap}{Angular gap in degrees.}
 
-\item{length_mode}{Proportional or equal angular intervals.}
+\item{length_mode}{Display length allocation mode: \code{"proportional"} (shared
+rate across the ring), \code{"equal"} (equal span per sequence), or \code{"group"}
+(shared proportional rate within each \code{group_by} group and independent
+normalization across groups).}
 
 \item{align}{Start ray or a source anchor.}
 

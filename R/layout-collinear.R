@@ -326,9 +326,10 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows,
       gap <- unname(gaps[[id]])
       if (is.null(params$link_gap)) gap <- min(gap,
         abs(unname(ref$y[destination] - ref$y[id])) * .2)
+      proj_pos <- ggchord_project_pos(pos, id, ref, type %||% "center")
       if (is.null(params$link_gap)) gap <- ggchord_collinear_gap_profile(
-        pos, id, direction, layout$obstacles, params$link_avoid %||% "none", gap)
-      x <- ggchord_collinear_x(ggchord_project_pos(pos, id, ref, type %||% "center"), id, ref)
+        proj_pos, id, direction, layout$obstacles, params$link_avoid %||% "none", gap)
+      x <- ggchord_collinear_x(proj_pos, id, ref)
       y <- unname(ref$y[id]) + direction * gap
       if (isTRUE(layout$defer_connection_bend)) c(x, y) else
         ggchord_bend_front(id, x, y, ref, offsets[[end_role]][[id]], units,
@@ -448,7 +449,7 @@ compute_collinear_layout <- function(...) {
     domain_type = dom, cell_width = cw,
     normal_axis = p$feature_normal_axis,
     x_scale = if (p$length_mode %in% c("equal", "group")) setNames(
-      p$collinear_transform$table$units_per_bp, seqs) else p$collinear_transform$table$units_per_bp[1L], y = y,
+      p$collinear_transform$table$units_per_position, seqs) else p$collinear_transform$table$units_per_position[1L], y = y,
     x_offset = p$collinear_transform$offset %||% setNames(rep(0, n), seqs),
     curvature = p$seq_curvature, span = setNames(segment_table$xmax - segment_table$xmin, seqs))
   seq_arcs <- setNames(lapply(seqs, function(id) {

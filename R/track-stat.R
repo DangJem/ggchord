@@ -297,6 +297,8 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
   start_aes <- ggchord_track_start_aesthetics(mapping, native_roles, source, raw, caller)
   if (!coverage) {
     cell <- ggchord_cell_width(reference_data$seq_id, sequences) == 1
+    dom_lo <- ggchord_domain_start(reference_data$seq_id, sequences)
+    dom_hi <- ggchord_domain_end(reference_data$seq_id, sequences)
     fields <- intersect(paste0(".ggchord_start_", c("x", "xmin", "xmax", "xend")),
       names(start_aes$data))
     for (field in fields) {
@@ -305,7 +307,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
         ggchord_stop("geom_track(): source positions must be finite numeric values or NA")
       if (any(cell & (values != floor(values) | abs(values) > 2^53 - 1), na.rm = TRUE))
         ggchord_stop("geom_track(): cell source positions must be exact integers")
-      if (identical(p$bounds, "error") && any(values < as.integer(cell), na.rm = TRUE))
+      if (identical(p$bounds, "error") && any(values < dom_lo | values > dom_hi, na.rm = TRUE))
         ggchord_stop("geom_track(): source positions must be within their reference domain")
     }
   }

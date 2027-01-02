@@ -44,9 +44,14 @@ and \code{topology}. \code{\link[=data_report]{data_report()}} records source me
 }
 \description{
 A reference dictionary has one row per stable reference ID, with a complete
-positive integral length and an explicit native coordinate unit. Optional
-sequence and feature range classes supply their declared whole-reference
-lengths. Observation endpoints cannot establish a full sequence length.
+positive length (or explicit \code{start}/\code{end} bounds) and a coordinate domain
+(\code{"cell"} or \code{"point"}). For \code{"point"} domains, \code{start} and \code{end} may span
+arbitrary finite real intervals (including negative coordinates), with
+\code{length = end - start}. For \code{"cell"} domains, \code{start} must be \code{1} and
+\code{length = end - start + 1}. When \code{length}, \code{start}, and \code{end} are all
+supplied, consistency is strictly checked. Optional sequence and feature
+range classes supply their declared whole-reference lengths. Observation
+endpoints cannot establish a full sequence length.
 }
 \examples{
 raw <- data.frame(chrom = c("A", "B"), size = c(1000, 800))

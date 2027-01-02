@@ -238,7 +238,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       }
       bad <- ifelse(
         is_pt_row,
-        !is.finite(values) | values < 0,
+        !is.finite(values),
         !is.finite(values) | values < 1 | values > 2^53 - 1 | values != floor(values)
       )
       if (role == "reference" && column == "length") bad <- bad | values <= 0
@@ -250,7 +250,8 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
           paste(column, "must contain valid one-based coordinates"),
         which(bad), column)
       if (!is.null(ref_match)) {
-        local <- ifelse(is_pt_row, values, values - position_offset)
+        ref_starts <- ggchord_domain_start(references$seq_id, references)[ref_match]
+        local <- ifelse(is_pt_row, values - ref_starts, values - position_offset)
         out_bound <- ifelse(is_pt_row,
           local > limits | local < 0,
           local > limits | (values >= 1 & local < 1 & !is.na(limits)))

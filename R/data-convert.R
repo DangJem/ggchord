@@ -93,12 +93,13 @@ ggchord_conversion_ids <- function(ids, caller) {
   ids
 }
 
-ggchord_conversion_coordinates <- function(out, columns, caller, continuous = FALSE) {
+ggchord_conversion_coordinates <- function(out, columns, caller, continuous = FALSE,
+    undeclared = FALSE) {
   for (column in columns) {
     value <- out[[column]]
-    if (isTRUE(continuous)) {
-      if (!is.numeric(value) || !is.null(dim(value)) || any(!is.finite(value)) || any(value < 0)) {
-        ggchord_stop(caller, ": ", column, " must contain nonnegative finite continuous coordinates")
+    if (isTRUE(continuous) || isTRUE(undeclared)) {
+      if (!is.numeric(value) || !is.null(dim(value)) || any(!is.finite(value))) {
+        ggchord_stop(caller, ": ", column, " must contain finite numeric coordinates")
       }
     } else {
       if (!is.numeric(value) || !is.null(dim(value)) || any(!is.finite(value)) ||
@@ -109,6 +110,56 @@ ggchord_conversion_coordinates <- function(out, columns, caller, continuous = FA
     }
   }
   invisible(out)
+}
+
+# Shared start/end/length resolution for reference tables (used by both
+# as_ggchord_seq() and ggchord_reference_table()). Does not add a public origin
+# field; derives length from start/end and checks consistency when all three
+# are provided. Non-default start is currently open only to domain_type = 'point'.
+ggchord_resolve_reference_bounds <- function(out, is_pt, caller) {
+  has_start <- "start" %in% names(out)
+  has_end <- "end" %in% names(out)
+  if (xor(has_start, has_end)) {
+    ggchord_stop(caller, ": supply both start and end when specifying reference bounds")
+  }
+  if (!has_start) return(out)
+  st <- out$start
+  en <- out$end
+  if (!is.numeric(st) || !is.null(dim(st)) || !is.numeric(en) || !is.null(dim(en)) ||
+      any(!is.finite(st)) || any(!is.finite(en))) {
+    ggchord_stop(caller, ": reference start and end must be finite numeric vectors")
+  }
+  cell_rows <- !is_pt
+  if (any(cell_rows)) {
+    if (any(st[cell_rows] != 1)) {
+      ggchord_stop(caller, ": non-default start is currently supported only for domain_type = 'point'; cell domains require start = 1")
+    }
+    if (any(en[cell_rows] < 1 | en[cell_rows] > 2^53 - 1 | en[cell_rows] != floor(en[cell_rows]))) {
+      ggchord_stop(caller, ": cell-domain end must be a positive integer")
+    }
+  }
+  if (any(is_pt) && any(st[is_pt] >= en[is_pt])) {
+    ggchord_stop(caller, ": point-domain start must be strictly less than end")
+  }
+  derived <- ifelse(is_pt, en - st, en - st + 1)
+  if (!"length" %in% names(out)) {
+    out$length <- derived
+  } else {
+    len <- out$length
+    if (!is.numeric(len) || !is.null(dim(len))) {
+      ggchord_stop(caller, ": sequence lengths must be a numeric vector")
+    }
+    known <- !is.na(len)
+    if (any(known)) {
+      bad_diff <- abs(len[known] - derived[known]) > 1e-10 * pmax(1, abs(derived[known]))
+      if (any(bad_diff)) {
+        ggchord_stop(caller, ": length disagrees with start/end bounds for: ",
+          paste(out$seq_id[known][bad_diff], collapse = ", "))
+      }
+    }
+    out$length[!known] <- derived[!known]
+  }
+  out
 }
 
 ggchord_declare_domain_type <- function(data, domain_type, caller, default = NULL,
@@ -269,9 +320,14 @@ ggchord_conversion_seqinfo <- function(x, caller) {
 #' Adapt a complete reference dictionary
 #'
 #' A reference dictionary has one row per stable reference ID, with a complete
-#' positive integral length and an explicit native coordinate unit. Optional
-#' sequence and feature range classes supply their declared whole-reference
-#' lengths. Observation endpoints cannot establish a full sequence length.
+#' positive length (or explicit `start`/`end` bounds) and a coordinate domain
+#' (`"cell"` or `"point"`). For `"point"` domains, `start` and `end` may span
+#' arbitrary finite real intervals (including negative coordinates), with
+#' `length = end - start`. For `"cell"` domains, `start` must be `1` and
+#' `length = end - start + 1`. When `length`, `start`, and `end` are all
+#' supplied, consistency is strictly checked. Optional sequence and feature
+#' range classes supply their declared whole-reference lengths. Observation
+#' endpoints cannot establish a full sequence length.
 #'
 #' @param x A reference data frame, named length vector, or supported
 #'   `Seqinfo`, `GRanges`, `GInteractions` or Biostrings sequence object.
@@ -322,8 +378,9 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
     x <- data.frame(seq_id = declared, sequence = unname(x), stringsAsFactors = FALSE)
   }
   if (is.data.frame(x)) {
-    converted <- ggchord_conversion_frame(x, columns, c("seq_id", "length", "domain_type",
-      "sequence", "topology", "circular", "source_seq_id", "source_origin", "source_length"), caller)
+    converted <- ggchord_conversion_frame(x, columns, c("seq_id", "length", "start", "end",
+      "domain_type", "sequence", "topology", "circular", "source_seq_id", "source_origin",
+      "source_length"), caller)
     out <- converted$data; map <- converted$map
     if (!"seq_id" %in% names(out) && !is.null(ids) && length(ids) == nrow(out)) out$seq_id <- ids
     ggchord_require_columns(out, "seq_id", caller)
@@ -407,6 +464,7 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
   } else character()
   out <- ggchord_declare_domain_type(out, domain_type, caller, default = "cell")
   is_pt <- ggchord_is_point_domain(out$domain_type)
+  out <- ggchord_resolve_reference_bounds(out, is_pt, caller)
   if (!is.null(lengths)) {
     if (!is.numeric(lengths) || is.null(names(lengths)) || anyNA(names(lengths)) ||
         any(!nzchar(names(lengths))) || anyDuplicated(names(lengths)) ||
@@ -530,7 +588,8 @@ as_ggchord_feature <- function(x, columns = NULL, domain_type = NULL, location_t
   attr(out, "ggchord_annotation_location") <- attr(x, "ggchord_annotation_location", exact = TRUE)
   location <- ggchord_annotation_location(out, "auto", caller)
   out <- ggchord_declare_domain_type(out, domain_type, caller, default = if (location == "cut") "cell")
-  is_pt <- ggchord_is_point_domain(out$domain_type)
+  has_dom <- !is.null(out$domain_type)
+  is_pt <- if (has_dom) ggchord_is_point_domain(out$domain_type) else logical(nrow(out))
   if (!is.null(location_type)) {
     declared <- ggchord_location_type(location_type, location == "interval")
     attr(out, "ggchord_location_type") <- declared
@@ -538,7 +597,12 @@ as_ggchord_feature <- function(x, columns = NULL, domain_type = NULL, location_t
   fields <- ggchord_annotation_coordinates(location)
   ggchord_require_columns(out, c("seq_id", fields), caller)
   out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
-  if (any(is_pt) && any(!is_pt)) {
+  if (!has_dom) {
+    # Domain undeclared at conversion time: enforce finite numeric coordinates
+    # and domain-independent invariants; full reference bounds are checked at
+    # plot or validation time.
+    ggchord_conversion_coordinates(out, fields, caller, undeclared = TRUE)
+  } else if (any(is_pt) && any(!is_pt)) {
     ggchord_conversion_coordinates(out[is_pt, , drop = FALSE], fields, caller, continuous = TRUE)
     ggchord_conversion_coordinates(out[!is_pt, , drop = FALSE], fields, caller, continuous = FALSE)
   } else {
@@ -547,7 +611,10 @@ as_ggchord_feature <- function(x, columns = NULL, domain_type = NULL, location_t
   if (location == "interval") {
     if (any(out$start > out$end)) ggchord_stop(caller,
       ": start must not exceed end; use segments for discontinuous or circular-origin intervals")
-    if ("segments" %in% names(out)) ggchord_validate_feature_segments(out, caller)
+    if ("segments" %in% names(out)) {
+      seg_dom <- if (has_dom) out$domain_type else rep("point", nrow(out))
+      ggchord_validate_feature_segments(out, caller, domain_type = seg_dom)
+    }
   }
   if (location == "cut") {
     for (column in ggchord_annotation_cut_columns) {
@@ -704,12 +771,17 @@ as_ggchord_link <- function(x, columns = NULL, kind = "interval", domain_type = 
   out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
   out$seq_id2 <- ggchord_conversion_ids(out$seq_id2, caller)
   out <- ggchord_declare_domain_type(out, domain_type, caller, paired = TRUE)
-  pt1 <- ggchord_is_point_domain(out[["domain_type"]])
-  pt2 <- if ("domain_type2" %in% names(out)) ggchord_is_point_domain(out[["domain_type2"]]) else pt1
+  has_dom1 <- !is.null(out[["domain_type"]])
+  has_dom2 <- "domain_type2" %in% names(out)
+  pt1 <- if (has_dom1) ggchord_is_point_domain(out[["domain_type"]]) else logical(nrow(out))
+  pt2 <- if (has_dom2) ggchord_is_point_domain(out[["domain_type2"]]) else pt1
   ep1 <- if (kind == "interval") c("start", "end") else "pos"
   ep2 <- if (kind == "interval") c("start2", "end2") else "pos2"
-  for (pair in list(list(ep = ep1, pt = pt1), list(ep = ep2, pt = pt2))) {
-    if (any(pair$pt) && any(!pair$pt)) {
+  for (pair in list(list(ep = ep1, pt = pt1, declared = has_dom1),
+                    list(ep = ep2, pt = pt2, declared = has_dom2 || has_dom1))) {
+    if (!isTRUE(pair$declared)) {
+      ggchord_conversion_coordinates(out, pair$ep, caller, undeclared = TRUE)
+    } else if (any(pair$pt) && any(!pair$pt)) {
       ggchord_conversion_coordinates(out[pair$pt, , drop = FALSE], pair$ep, caller, continuous = TRUE)
       ggchord_conversion_coordinates(out[!pair$pt, , drop = FALSE], pair$ep, caller, continuous = FALSE)
     } else {

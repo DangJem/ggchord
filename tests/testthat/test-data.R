@@ -74,3 +74,60 @@ test_that("independent approximate protein copies survive shifted repeat matches
     if (resolve == "best") expect_equal(nrow(approx), 2L)
   }
 })
+
+test_that("arbitrary-origin continuous domains and undeclared domain_type conversions work", {
+  seqs <- as_ggchord_seq(
+    data.frame(seq_id = c("Neg", "Small"), start = c(-50, 0.025), end = c(50, 0.200)),
+    domain_type = "point"
+  )
+  expect_equal(seqs$length, c(100, 0.175), tolerance = 1e-12)
+  expect_error(
+    as_ggchord_seq(data.frame(seq_id = "Neg", start = -50, end = 50, length = 90), domain_type = "point"),
+    "disagrees with start/end"
+  )
+  expect_error(
+    as_ggchord_seq(data.frame(seq_id = "C", start = 10, end = 100), domain_type = "cell"),
+    "domain_type = 'point'"
+  )
+
+  # S01: undeclared domain_type defers domain-specific bounds to plotting while cut remains cell
+  f_un <- as_ggchord_feature(data.frame(seq_id = "Neg", start = -10.5, end = 20.25))
+  l_un <- as_ggchord_link(data.frame(seq_id = "Neg", seq_id2 = "Small", pos = -1.5, pos2 = 0.05), kind = "point")
+  expect_null(f_un$domain_type)
+  expect_equal(c(f_un$start, l_un$pos), c(-10.5, -1.5))
+  expect_error(as_ggchord_feature(data.frame(seq_id = "C", pos = 10.5, cut_top = 10, cut_bottom = 11)))
+
+  # Focus and C11 link operations preserve negative continuous coordinates
+  ft <- data.frame(seq_id = "Neg", start = -30, end = 10, strand = "+")
+  foc <- focus_ggchord_data(
+    ggchord_data(seqs[1L, ], features = list(genes = ft)),
+    data.frame(seq_id = "Neg", start = -20, end = 30, locus_id = "L1")
+  )
+  expect_equal(c(foc$sequences$length, foc$sequences$source_origin), c(50, -20))
+  expect_equal(c(foc$features$genes$start, foc$features$genes$end, foc$features$genes$source_start), c(0, 30, -30))
+
+  s2 <- as_ggchord_seq(data.frame(seq_id = c("P", "Q"), start = c(-50, -50), end = c(50, 50)), domain_type = "point")
+  st <- seq(-45, 40, length.out = 150)
+  lk <- data.frame(
+    seq_id = "P", start = c(st, st[1:5]), end = c(st + 2, st[1:5] + 2),
+    seq_id2 = "Q", start2 = c(st, st[1:5]), end2 = c(st + 2, st[1:5] + 2),
+    strand = "+", strand2 = "+", domain_type = "point", domain_type2 = "point",
+    identity_pct = 95
+  )
+  ded <- deduplicate_ggchord_links(lk, by = "overlap", min_reciprocal_overlap = 0.8)
+  mrg <- merge_ggchord_links(lk[1:10, ], max_gap = 2)
+  bun <- bundle_ggchord_links(lk[1:20, ], sequences = s2, bins = 10)
+  expect_lt(nrow(ded), nrow(lk))
+  expect_lt(min(mrg$start), 0)
+  expect_lt(min(bun$start), 0)
+})
+
+test_that("label_unit preserves sub-micro values and unifies zero formatting", {
+  v1 <- label_unit("bp")(c(0, 1e-7, 1e-9, 0.025, 1000))
+  v2 <- label_unit("bp", prefix = "auto")(c(0, 1e-7, 500, 1500))
+  v3 <- label_unit(c(kb = 1e3), accuracy = 0.1)(c(0, 1250))
+  expect_identical(c(v1[1L], v2[1L], v3[1L]), c("0", "0", "0.0"))
+  expect_match(v1[2L], "1e-07")
+  expect_match(v1[3L], "1e-09")
+  expect_identical(v1[4L], "0.025 bp")
+})

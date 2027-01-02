@@ -72,22 +72,30 @@ ggchord_scene_reference <- function(scene, axis = NULL) {
   layout <- scene$layout
   if (!is.null(layout$character_data)) return(ggchord_query_character_reference(layout$character_data))
   if (!is.null(axis) && NROW(layout$axis_layout)) {
-    frame <- unique(layout$axis_layout[layout$axis_layout$axis == axis,
-      c("seq_id", "source_seq_id", "source_origin", "length", "domain_type")])
+    cols <- intersect(c("seq_id", "source_seq_id", "source_origin", "length", "domain_type", ".domain_start"),
+      names(layout$axis_layout))
+    frame <- unique(layout$axis_layout[layout$axis_layout$axis == axis, cols, drop = FALSE])
+    r_start <- ggchord_domain_start(frame$seq_id, frame)
+    r_end <- ggchord_domain_end(frame$seq_id, frame)
     return(data.frame(seq_id = frame$seq_id, instance_id = frame$seq_id,
       source_seq_id = frame$source_seq_id, source_origin = frame$source_origin,
-      local_start = ifelse(ggchord_is_point_domain(frame$domain_type), 0, 1),
-      local_end = frame$length, domain_type = frame$domain_type))
+      ref_start = r_start, local_start = r_start,
+      local_end = r_end, domain_type = frame$domain_type))
   }
   refs <- scene$references$source %||% scene$seq_data
   instances <- scene$references$instances
   if (is.null(instances)) instances <- data.frame(seq_id = refs$seq_id,
-    instance_id = refs$seq_id, window_start = 1, window_end = refs$length)
+    instance_id = refs$seq_id,
+    window_start = ggchord_domain_start(refs$seq_id, refs),
+    window_end = ggchord_domain_end(refs$seq_id, refs))
   at <- match(instances$seq_id, refs$seq_id)
   source <- ggchord_focus_source(refs)
+  r_start <- ggchord_domain_start(instances$seq_id, refs)
+  r_end <- ggchord_domain_end(instances$seq_id, refs)
   data.frame(seq_id = instances$seq_id, instance_id = instances$instance_id,
     source_seq_id = source$seq_id[at], source_origin = source$origin[at],
-    local_start = instances$window_start %||% ggchord_domain_origin(instances$seq_id, refs),
-    local_end = instances$window_end %||% refs$length[at],
+    ref_start = r_start,
+    local_start = instances$window_start %||% r_start,
+    local_end = instances$window_end %||% r_end,
     domain_type = (refs$domain_type %||% rep("cell", nrow(refs)))[at])
 }

@@ -25,12 +25,21 @@ ggchord_reference_path <- function(layout, id) {
   interval <- function(a, b) {
     endpoints <- clip(a, b)
     if (!length(endpoints)) return(matrix(numeric(), ncol = 2L))
-    n <- if (curved) max(2L, ceiling(diff(endpoints) / limit * (samples - 1L)) + 1L) else 2L
-    point(seq(endpoints[1L], endpoints[2L], length.out = n))
+    pw <- layout$sequence_reference$piecewise
+    pw_u <- if (!is.null(pw) && !is.null(pw[[id]])) pw[[id]]$u else numeric()
+    inner <- pw_u[pw_u > endpoints[1L] & pw_u < endpoints[2L]]
+    if (curved) {
+      n <- max(2L, ceiling(diff(endpoints) / limit * (samples - 1L)) + 1L)
+      u_pts <- seq(endpoints[1L], endpoints[2L], length.out = n)
+      if (length(inner)) u_pts <- sort(unique(c(u_pts, inner)))
+    } else {
+      u_pts <- c(endpoints[1L], inner, endpoints[2L])
+    }
+    point(u_pts)
   }
   is_pt <- ggchord_cell_width(id, layout) == 0
   boundary <- function(u) {
-    if (any(!is.finite(u) | u < 0 | u > limit | (!is_pt && u != trunc(u))))
+    if (any(!is.finite(u) | u < 0 | u > limit | (!is_pt & u != trunc(u))))
       ggchord_stop("Boundary outside reference")
     point(u)
   }
@@ -44,6 +53,29 @@ ggchord_reference_path <- function(layout, id) {
     if (sum((ends[1L, ] - ends[2L, ])^2) < 1e-16 &&
         sum((ends[1L, ] - xy)^2) < 1e-16)
       ggchord_stop("Ambiguous seam: both 0 and the reference length match")
+    if (!curved && isTRUE(layout$collinear) && !isTRUE(layout$radial_projected)) {
+      # Exact closed-form inverse for straight collinear paths (including piecewise scaling).
+      p0 <- ends[1L, ]; p1 <- ends[2L, ]
+      dvec <- p1 - p0
+      len2 <- sum(dvec^2)
+      if (is.finite(len2) && len2 > 0) {
+        frac <- sum((as.numeric(xy) - p0) * dvec) / len2
+        if (is.finite(frac) && frac >= -1e-12 && frac <= 1 + 1e-12) {
+          proj <- p0 + frac * dvec
+          if (sum((as.numeric(xy) - proj)^2) <= 1e-16) {
+            frac <- max(0, min(1, frac))
+            ref <- layout$sequence_reference
+            disp_len <- unname((ref$display_lens %||% ref$lens)[id])
+            d_val <- frac * disp_len
+            u_val <- if (!is.null(ref$piecewise)) {
+              ggchord_piecewise_inverse(d_val, id, ref$piecewise)
+            } else d_val
+            return(max(0, min(limit, u_val)))
+          }
+        }
+      }
+      return(NA_real_)
+    }
     ggchord_query_inverse(as.numeric(xy), domain, samples, point)
   }
   list(domain = function() domain, point = point, tangent = function(u) frame(u)$tangent,

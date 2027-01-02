@@ -1,12 +1,15 @@
-#' Biological data and source coordinates
+#' Reference domains and source coordinates
 #'
-#' Sequence tables carry stable reference IDs, complete lengths, coordinate
-#' units and biological topology. Reference lengths are supplied by the
-#' source or declared explicitly. Interval annotations and links use ordered,
-#' one-based closed coordinates. Site annotations use a one-based residue
-#' position. Cut annotations carry a residue anchor and may have separate
-#' interbase boundaries. Biological strands and relative alignment direction
-#' remain separate from endpoints and display orientation.
+#' Sequence tables carry stable reference IDs, complete positive lengths,
+#' coordinate domain types (`"cell"` or `"point"`), and topology (`"linear"`
+#' or `"circular"`). Reference lengths are supplied explicitly or derived from
+#' declared `start`/`end` bounds or source sequence objects. Discrete `"cell"`
+#' domains use one-based closed integer coordinates (`1..length`). Continuous
+#' `"point"` domains use finite real coordinates (`0..length` by default, or
+#' declared `start..end`, including negative bounds). Cut annotations carry a
+#' residue anchor and optional zero-based interbase boundaries (`0..length`).
+#' Biological strands and relative alignment direction remain separate from
+#' endpoints and display orientation.
 #'
 #' [ggchord_data()] optionally organizes a reference and named observation
 #' tables. Each drawing layer uses its own observation table. [data_report()]
@@ -28,8 +31,9 @@
 #' Character alignments use real alignment columns and nullable source
 #' positions. A gap consumes a column without occupying a source residue.
 #' Restriction cut boundaries are interbase coordinates, from zero to the
-#' complete reference length. Source coordinate metadata records unit and
-#' origin without relying on the selected plotting coordinate system.
+#' complete reference length. Source domain metadata records coordinate
+#' topology (`domain_type`) and provenance independently of the selected
+#' plotting coordinate system.
 #'
 #' @name ggchord_data_contract
 NULL
@@ -129,11 +133,7 @@ ggchord_annotation_coordinates <- function(location) {
 # Project residue coordinates only at the geometry boundary; source tables
 # and exported positions retain their original numbering.
 ggchord_residue_center <- function(pos, continuous = FALSE) {
-  if (length(continuous) == 1L) {
-    if (isTRUE(continuous)) pos else pos - 0.5
-  } else {
-    ifelse(rep_len(as.logical(continuous), length(pos)), pos, pos - 0.5)
-  }
+  ggchord_cell_edge(pos, "center", continuous = continuous)
 }
 
 ggchord_annotation_cut_columns <- c("cut_top", "cut_bottom")

@@ -5,7 +5,10 @@
 #' @param gap Clearance in mm to the next inner ring.
 #' @param start_angle Initial ray in degrees using the Circular convention.
 #' @param angular_gap Angular gap in degrees.
-#' @param length_mode Proportional or equal angular intervals.
+#' @param length_mode Display length allocation mode: `"proportional"` (shared
+#'   rate across the ring), `"equal"` (equal span per sequence), or `"group"`
+#'   (shared proportional rate within each `group_by` group and independent
+#'   normalization across groups).
 #' @param align Start ray or a source anchor.
 #' @param anchor Table identifying one seq_id or instance_id and pos, with optional angle.
 #' @return A ring layout declaration.
@@ -29,7 +32,7 @@ layout_ring <- function(id = NULL, radius = NULL, gap = NULL, start_angle = NULL
     if (length(gap) != 1L) ggchord_stop("Ring gap must be scalar")
   }
   if (!is.null(length_mode)) length_mode <- ggchord_match_choice(length_mode,
-    c("proportional", "equal"), "ring length_mode")
+    c("proportional", "equal", "group"), "ring length_mode")
   if (!is.null(anchor)) {
     if (!is.data.frame(anchor) || nrow(anchor) != 1L || !"pos" %in% names(anchor) ||
         !any(c("seq_id", "instance_id") %in% names(anchor)))

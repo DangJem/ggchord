@@ -50,13 +50,15 @@ ggchord_dotplot_axis <- function(seqs, ids, orientation, gap, axis) {
   lens <- seqs$length[idx]
   dom <- unname(ggchord_domain_types(seqs[idx, , drop = FALSE], paste("Dotplot", axis, "axis")))
   is_pt <- ggchord_is_point_domain(dom)
+  d_start <- ggchord_domain_start(ids, seqs)
   # Unified local geometry space [0, L] for both cell and point domains.
   offset <- c(0, head(cumsum(lens + gap), -1L))
   data.frame(axis = axis, seq_id = ids, length = lens,
     offset = offset, orientation = orientation,
     min = offset, max = offset + lens, domain_type = dom,
+    .domain_start = d_start,
     source_seq_id = if (".source_seq_id" %in% names(seqs)) seqs$.source_seq_id[idx] else ids,
-    source_origin = if (".source_origin" %in% names(seqs)) seqs$.source_origin[idx] else ifelse(is_pt, 0, 1),
+    source_origin = if (".source_origin" %in% names(seqs)) seqs$.source_origin[idx] else d_start,
     stringsAsFactors = FALSE)
 }
 
@@ -351,10 +353,11 @@ ggchord_prepare_dotplot <- function(plot) {
     breaks <- labels <- vector("list", nrow(frame))
     total_span <- max(frame$max) - min(frame$min)
     is_pt_vec <- ggchord_is_point_domain(frame$domain_type)
-    axis_origins <- ifelse(is_pt_vec, 0, 1)
+    axis_origins <- ggchord_domain_start(frame$seq_id, frame)
+    axis_ends <- ggchord_domain_end(frame$seq_id, frame)
     for (i in seq_len(nrow(frame))) {
       is_pt_i <- is_pt_vec[i]
-      extent <- c(axis_origins[i], frame$length[i])
+      extent <- c(axis_origins[i], axis_ends[i])
       if (nrow(frame) > 1L) {
         pos <- pretty(extent, n = 2)
         min_edge <- max(0.28 * frame$length[i], 0.08 * total_span)

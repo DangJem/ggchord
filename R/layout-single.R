@@ -246,19 +246,6 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
     setNames(as.character(arrangement$groups$seq_group_id), as.character(arrangement$groups$key))
   } else NULL
   eff_length_mode <- arrangement$length_mode %||% "proportional"
-  if (identical(eff_length_mode, "proportional") && length(lens) > 1L &&
-      !isTRUE(getOption("ggchord.quiet_scale_disparity", FALSE))) {
-    scale_groups <- if (!is.null(seq_ring)) split(seqs, seq_ring[seqs]) else list(seqs)
-    disparate <- any(vapply(scale_groups, function(g_ids) {
-      if (length(g_ids) < 2L) return(FALSE)
-      gl <- unname(lens[g_ids])
-      (max(gl) / min(gl) > 50) || length(unique(unname(domain_types[g_ids]))) > 1L
-    }, logical(1)))
-    if (disparate) {
-      message("ggchord: sequences sharing a proportional scale span >50x in length or mix 'cell'/'point' domains; ",
-        "consider layout_sequences(length_mode = 'equal') or length_mode = 'group' with group_by.")
-    }
-  }
   collinear_transform <- if (collinear) ggchord_collinear_transform(
     seqs, lens, orientation, plot$coordinates,
     length_mode = eff_length_mode,
@@ -900,22 +887,83 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
   layout$ribbon_clearance <- ribbon_clearance
   if (is.data.frame(layout$sequence_layout)) {
     layout$sequence_layout$domain_type <- unname(domain_types[as.character(layout$sequence_layout$seq_id)])
-    layout$sequence_layout$units_per_position <- layout$sequence_layout$units_per_bp
   }
   if (!is.null(axis_selection))
     layout <- ggchord_filter_sequence_axes(layout, intersect(axis_selection, seqs))
   if (!is.null(shared_axis) && length(seqs)) {
     ref <- layout$sequence_reference
-    compatible <- vapply(seqs, function(id) {
-      ggchord_collinear_mappings_equivalent(
-        id, axis_selection, ref,
-        origin_a = axis_origins[[id]],
-        origin_b = axis_origins[[axis_selection]]
-      )
-    }, logical(1L))
+    same_origins <- length(seqs) <= 1L || all(abs(axis_origins - axis_origins[1L]) <= 1e-10)
+    compatible <- if (same_origins) {
+      all(vapply(seqs, function(id) {
+        ggchord_collinear_mappings_equivalent(
+          id, axis_selection, ref,
+          origin_a = axis_origins[[id]],
+          origin_b = axis_origins[[axis_selection]]
+        )
+      }, logical(1L)))
+    } else {
+      # Non-nested origins require all-pairs consistency to guarantee transitivity
+      # across overlapping and disjoint source domains.
+      ok_all <- TRUE
+      for (i in seq_len(length(seqs) - 1L)) {
+        for (j in seq.int(i + 1L, length(seqs))) {
+          if (!ggchord_collinear_mappings_equivalent(
+            seqs[i], seqs[j], ref,
+            origin_a = axis_origins[[seqs[i]]],
+            origin_b = axis_origins[[seqs[j]]]
+          )) {
+            ok_all <- FALSE
+            break
+          }
+        }
+        if (!ok_all) break
+      }
+      ok_all
+    }
     if (isTRUE(layout$curved_backbone) ||
-        anyDuplicated(collinear_transform$table$row_index) || !all(compatible))
+        anyDuplicated(collinear_transform$table$row_index) || !compatible)
       ggchord_stop("guide_seq_axis(): a shared axis requires aligned straight references with the same coordinate origin, direction and scale")
+    if (!same_origins && !is.null(position_scale)) {
+      # Rebuild shared ruler line & ticks over the full union source domain [A, B]
+      # when non-nested continuous references share a single global coordinate scale.
+      w_ref <- ggchord_cell_width(axis_selection, ref)
+      union_lo <- min(axis_origins)
+      union_hi <- max(axis_origins + lens[seqs] - w_ref)
+      sel_lo <- axis_origins[[axis_selection]]
+      sel_hi <- sel_lo + lens[[axis_selection]] - w_ref
+      if (union_lo < sel_lo - 1e-10 || union_hi > sel_hi + 1e-10) {
+        sc_u <- position_scale$clone()
+        dom_u <- suppressWarnings(sc_u$transform(c(union_lo, union_hi)))
+        sc_u$train(dom_u[is.finite(dom_u)])
+        br_u <- sc_u$get_breaks()
+        src_u <- sc_u$get_transformation()$inverse(br_u) %||% numeric()
+        if (inherits(sc_u$breaks, "waiver")) {
+          src_u <- sort(unique(c(src_u[is.finite(src_u) & src_u >= union_lo & src_u <= union_hi], union_lo, union_hi)))
+          br_u <- sc_u$transform(src_u)
+        }
+        lbl_u <- if (is.function(sc_u$labels)) sc_u$labels(src_u) else sc_u$get_labels(br_u)
+        lbl_u <- ggchord_axis_label_text(lbl_u %||% as.character(src_u))
+        # Affine extrapolation from axis_selection's layout line across [union_lo, union_hi]
+        ea <- ggchord_collinear_x(c(0, lens[[axis_selection]]), axis_selection, ref)
+        slope_x <- (ea[2L] - ea[1L]) / lens[[axis_selection]]
+        map_u <- function(p) ea[1L] + slope_x * (p - (sel_lo - w_ref))
+        if (is.data.frame(layout$axis_lines) && nrow(layout$axis_lines)) {
+          layout$axis_lines$x <- map_u(c(union_lo - w_ref, union_hi))
+        }
+        if (is.data.frame(layout$axis_ticks) && nrow(layout$axis_ticks)) {
+          tpl <- layout$axis_ticks[1L, , drop = FALSE]
+          maj_x <- map_u(src_u - w_ref * 0.5)
+          nt <- length(src_u)
+          ticks_u <- tpl[rep.int(1L, nt), , drop = FALSE]
+          ticks_u$x0 <- maj_x; ticks_u$x1 <- maj_x; ticks_u$label_x <- maj_x
+          ticks_u$label <- lbl_u; ticks_u$is_major <- TRUE
+          ticks_u$is_origin <- abs(src_u - union_lo) <= 1e-10
+          ticks_u$is_endpoint <- abs(src_u - union_lo) <= 1e-10 | abs(src_u - union_hi) <= 1e-10
+          rownames(ticks_u) <- NULL
+          layout$axis_ticks <- ticks_u
+        }
+      }
+    }
     layout$shared_axis <- c(shared_axis, list(reference = axis_selection))
   }
   layout

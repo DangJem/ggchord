@@ -314,6 +314,8 @@ ggchord_validate_layer_link <- function(data, type, reference, caller, allow_mis
     at <- match(data[[id]], reference$seq_id)
     if (anyNA(at)) ggchord_stop(caller, ": unknown reference in ", id)
     limit <- reference$length[at]
+    dom_lo <- ggchord_domain_start(data[[id]], reference)
+    dom_hi <- ggchord_domain_end(data[[id]], reference)
     is_pt <- ggchord_cell_width(data[[id]], reference) == 0
     for (field in fields) {
       value <- data[[field]]
@@ -321,7 +323,7 @@ ggchord_validate_layer_link <- function(data, type, reference, caller, allow_mis
       if (!is.numeric(value)) ggchord_stop(caller, ": ", field, " must be numeric")
       invalid <- ifelse(
         is_pt,
-        !is.finite(value) | value < 0 | value > limit,
+        !is.finite(value) | value < dom_lo | value > dom_hi,
         !is.finite(value) | value != trunc(value) | value < 1 | value > limit
       )
       if (allow_missing) invalid[is.na(value) & !is.nan(value)] <- FALSE

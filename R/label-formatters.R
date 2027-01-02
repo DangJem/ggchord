@@ -106,7 +106,7 @@ label_unit <- function(unit = "", prefix = c("none", "auto", "k", "M", "G", "T")
     if (!any(ok)) return(out)
     vals <- as.numeric(x[ok])
     if (multi_tier) {
-      mag <- if (is.null(accuracy)) abs(round(vals, 6)) else abs(vals)
+      mag <- abs(vals)
       idx <- pmax(1L, findInterval(mag, divisors))
     } else {
       idx <- rep.int(1L, length(vals))
@@ -125,18 +125,24 @@ label_unit <- function(unit = "", prefix = c("none", "auto", "k", "M", "G", "T")
       scaled[scaled == 0] <- 0
       num_str <- formatC(scaled, format = "f", digits = digits, big.mark = big.mark)
     } else {
-      scaled <- round(scaled, 6)
+      # Clean IEEE-754 representation artifacts with signif() rather than fixed
+      # round(..., 6), so small values (e.g. 1e-7) are never truncated to zero.
+      scaled <- signif(scaled, 10L)
       if (multi_tier && K > 1L) {
         repeat {
           step_up <- idx < K & (abs(scaled) * divisors[idx] >= divisors[pmin(K, idx + 1L)] * (1 - 1e-12))
           if (!any(step_up)) break
           idx[step_up] <- idx[step_up] + 1L
-          scaled[step_up] <- round(vals[step_up] / divisors[idx[step_up]], 6)
+          scaled[step_up] <- signif(vals[step_up] / divisors[idx[step_up]], 10L)
         }
       }
       scaled[scaled == 0] <- 0
       num_str <- vapply(scaled, function(v) {
-        s <- format(v, big.mark = big.mark, scientific = FALSE, trim = TRUE)
+        if (v == 0) return("0")
+        if (abs(v) < 1e-6 || abs(v) >= 1e15) {
+          return(format(v, digits = 10L, scientific = TRUE, trim = TRUE))
+        }
+        s <- format(v, digits = 10L, big.mark = big.mark, scientific = FALSE, trim = TRUE)
         if (grepl("\\.", s)) s <- sub("\\.?0+$", "", s)
         s
       }, character(1))
@@ -144,10 +150,10 @@ label_unit <- function(unit = "", prefix = c("none", "auto", "k", "M", "G", "T")
     chosen <- suffixes[idx]
     has_suf <- nzchar(chosen)
     formatted <- ifelse(has_suf, paste0(num_str, space, chosen), num_str)
-    if (multi_tier) {
-      formatted[vals == 0] <- if (is.null(accuracy)) "0" else
-        formatC(0, format = "f", digits = digits, big.mark = big.mark)
-    }
+    # Zero is scale-invariant: format uniformly without a unit suffix across
+    # both single-tier and multi-tier configurations.
+    formatted[vals == 0] <- if (is.null(accuracy)) "0" else
+      formatC(0, format = "f", digits = digits, big.mark = big.mark)
     out[ok] <- formatted
     out
   }

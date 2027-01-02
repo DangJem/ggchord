@@ -278,8 +278,8 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
   out$sequences$source_origin <- out$sequences$.source_origin
   out$sequences$source_length <- out$sequences$.source_length
   at <- match(normalized$seq_id, sequences$seq_id)
-  cropped <- normalized$start > ggchord_focus_origin_shift(sequences, at) |
-    normalized$end < sequences$length[at]
+  cropped <- normalized$start > ggchord_domain_start(sequences$seq_id[at], sequences) |
+    normalized$end < ggchord_domain_end(sequences$seq_id[at], sequences)
   out$sequences$topology[cropped] <- "linear"
   out$sequences$circular[cropped] <- FALSE
   out$sequences <- ggchord_focus_record_table(out$sequences, "focus_ggchord_data", window_records,

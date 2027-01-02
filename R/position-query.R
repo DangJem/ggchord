@@ -160,9 +160,13 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     attr(reference, "ggchord_query_source", exact = TRUE) %||% leaf$ggchord$data$seq_data
   query_bounds <- if (is.data.frame(seq_tbl) && all(c("seq_id", "length") %in% names(seq_tbl))) {
     source <- ggchord_focus_source(seq_tbl)
+    ref_orig <- ggchord_domain_start(seq_tbl$seq_id, seq_tbl)
+    ref_end <- ggchord_domain_end(seq_tbl$seq_id, seq_tbl)
+    w_tbl <- ggchord_cell_width(seq_tbl$seq_id, seq_tbl)
     list(seq_id = as.character(seq_tbl$seq_id), length = seq_tbl$length,
       source_seq_id = source$seq_id, source_length = source$length,
-      origin = ggchord_domain_origin(seq_tbl$seq_id, seq_tbl))
+      origin = ref_orig, end = ref_end,
+      source_origin = source$origin, source_end = source$origin + source$length - w_tbl)
   }
   if (!is.null(instance))
     reference <- reference[reference$instance_id == instance, , drop = FALSE]
@@ -215,10 +219,11 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
           } else if (!is.null(query_bounds)) {
             bounds_ids <- if (from_source) query_bounds$source_seq_id else query_bounds$seq_id
             at <- match(acc, bounds_ids)
-            len <- if (from_source) query_bounds$source_length[at] else query_bounds$length[at]
+            lo_b <- if (from_source) query_bounds$source_origin[at] else query_bounds$origin[at]
+            hi_b <- if (from_source) query_bounds$source_end[at] else query_bounds$end[at]
             if (!is.na(acc) && is.na(at)) "unknown_reference"
             else if (!is.na(at) && is.finite(pos_q) &&
-                (pos_q < query_bounds$origin[at] || (is.finite(len) && pos_q > len))) "out_of_range"
+                (pos_q < lo_b || (is.finite(hi_b) && pos_q > hi_b))) "out_of_range"
             else "clipped"
           } else if (!is.na(acc) && !acc %in% ids) "unknown_reference"
           else "clipped"
@@ -317,8 +322,8 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
       ids <- axis_layout[[paste0(axis, "_order")]] %||% ids
     }
     windows <- data.frame(seq_id = ids, instance_id = ids,
-      start = ggchord_domain_origin(ids, seqs),
-      end = seqs$length[match(ids, seqs$seq_id)])
+      start = ggchord_domain_start(ids, seqs),
+      end = ggchord_domain_end(ids, seqs))
   }
   if (isTRUE(plot$coordinates$ggchord_sankey)) {
     left <- right <- windows
@@ -330,6 +335,7 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   original <- ggchord_focus_source(seqs)
   reference <- data.frame(seq_id = windows$seq_id, instance_id = windows$instance_id,
     source_seq_id = original$seq_id[at], source_origin = original$origin[at],
+    ref_start = ggchord_domain_start(windows$seq_id, seqs),
     local_start = windows$start, local_end = windows$end,
     domain_type = (seqs$domain_type %||% rep("cell", nrow(seqs)))[at])
   attr(reference, "ggchord_query_source") <- seqs
@@ -348,12 +354,13 @@ ggchord_query_match <- function(reference, space, input) {
     coordinates <- if (from_source) reference$source_position else reference$pos
     return(reference[which(id == accession & coordinates == position), , drop = FALSE])
   }
-  shift <- ifelse(ggchord_is_point_domain(reference$domain_type), 0, 1)
-  local <- if (from_source) position - reference$source_origin + shift else rep(position, nrow(reference))
+  ref_shift <- if ("ref_start" %in% names(reference)) reference$ref_start else
+    ifelse(ggchord_is_point_domain(reference$domain_type), 0, 1)
+  local <- if (from_source) position - reference$source_origin + ref_shift else rep(position, nrow(reference))
   keep <- which(id == accession & local >= reference$local_start & local <= reference$local_end)
   out <- reference[keep, , drop = FALSE]
   out$pos <- local[keep]
-  out$source_position <- out$pos + out$source_origin - shift[keep]
+  out$source_position <- out$pos + out$source_origin - ref_shift[keep]
   out
 }
 
@@ -434,6 +441,7 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
         if (!is.null(axis) && !key %in% frame$seq_id) return(NULL)
         path <- if (is.null(axis)) ggchord_reference_path(projected, key)
         is_pt <- ggchord_cell_width(key, projected) == 0
+        ref_shift <- if ("ref_start" %in% names(candidate)) candidate$ref_start else if (is_pt) 0 else 1
         project <- function(pos) {
           xy <- if (is.null(axis)) path$point(ggchord_residue_center(pos, continuous = is_pt)) else {
             value <- ggchord_dotplot_project(frame, rep(key, length(pos)), pos)
@@ -442,54 +450,97 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           ggchord_query_transform(leaf, xy, panel, axis)
         }
         if (inverse) {
-          limits <- if (is_pt) c(0, candidate$local_end - candidate$local_start) else
-            c(1, candidate$local_end - candidate$local_start + 1)
+          limits <- if (is.null(axis)) {
+            if (is_pt) c(0, candidate$local_end - candidate$local_start) else
+              c(1, candidate$local_end - candidate$local_start + 1)
+          } else c(candidate$local_start, candidate$local_end)
           point <- if (is.null(axis)) c(input$x, input$y) else input[[axis]]
-          samples <- if (!is.null(axis)) 2L else if (isTRUE(projected$collinear)) {
-            if (isTRUE(projected$sequence_reference$curvature[[key]] != 0) ||
-                isTRUE(projected$piecewise_nonuniform)) 129L else 2L
-          } else {
-            max(2L, length(projected$sequence_reference$refs[[key]]$angles) + 2L)
-          }
-          # In these two views the bend moves the normal coordinate only.
-          # Restrict the shortcut to affine position scales on the actual panel.
-          along <- NULL
-          if (is.null(axis) && samples > 2L && isTRUE(projected$collinear) &&
-              !isTRUE(projected$radial_projected)) {
+          position <- NA_real_
+          # Exact closed-form inverse for straight collinear paths (including
+          # piecewise scaling): replaces 129-point sampling + stats::optimize().
+          straight_collinear <- is.null(axis) && isTRUE(projected$collinear) &&
+            !isTRUE(projected$curved_backbone) && !isTRUE(projected$radial_projected)
+          if (straight_collinear && all(is.finite(point))) {
             vertical <- identical(projected$seq_axis, "vertical")
-            row <- match(panel, as.integer(grid$PANEL))
-            scale <- if (vertical) built$layout$panel_scales_y[[grid$SCALE_Y[row]]] else
-              built$layout$panel_scales_x[[grid$SCALE_X[row]]]
-            if (inherits(scale, "ScaleContinuousPosition") &&
-                isTRUE(scale$get_transformation()$name %in% c("identity", "reverse")))
-              along <- if (vertical) 2L else 1L
-          }
-          if (is.null(axis) && samples > 2L && isTRUE(projected$collinear) &&
-              isTRUE(projected$radial_projected) && limits[2L] > limits[1L]) {
-            row <- match(panel, as.integer(grid$PANEL))
-            scales <- list(built$layout$panel_scales_x[[grid$SCALE_X[row]]],
-              built$layout$panel_scales_y[[grid$SCALE_Y[row]]])
-            if (all(vapply(scales, function(scale) inherits(scale, "ScaleContinuousPosition") &&
-                isTRUE(scale$get_transformation()$name %in% c("identity", "reverse")), logical(1)))) {
-              # Transform the actual frame normal into this panel. Its
-              # perpendicular removes the bend even on a non-square panel.
-              backbone <- ggchord_panel_backbone_frame(projected, key,
-                ggchord_residue_center(mean(limits), continuous = is_pt))
-              pair <- ggchord_query_transform(leaf,
-                rbind(backbone$xy, backbone$xy + backbone$normal), panel)
-              delta <- pair[2L, ] - pair[1L, ]
-              size <- sqrt(sum(delta^2))
-              if (is.finite(size) && size > sqrt(.Machine$double.eps))
-                along <- unname(c(-delta[2L], delta[1L]) / size)
+            row_p <- match(panel, as.integer(grid$PANEL))
+            scale_a <- if (vertical) built$layout$panel_scales_y[[grid$SCALE_Y[row_p]]] else
+              built$layout$panel_scales_x[[grid$SCALE_X[row_p]]]
+            if (inherits(scale_a, "ScaleContinuousPosition") &&
+                isTRUE(scale_a$get_transformation()$name %in% c("identity", "reverse"))) {
+              ref_c <- projected$sequence_reference
+              L_c <- unname(ref_c$lens[key])
+              disp_len <- unname((ref_c$display_lens %||% ref_c$lens)[key])
+              end_xy <- ggchord_query_transform(leaf, path$point(c(0, L_c)), panel)
+              p0 <- end_xy[1L, ]; p1 <- end_xy[2L, ]
+              dvec <- p1 - p0
+              len2 <- sum(dvec^2)
+              if (is.finite(len2) && len2 > 0) {
+                frac <- sum((point - p0) * dvec) / len2
+                if (is.finite(frac) && frac >= -1e-12 && frac <= 1 + 1e-12) {
+                  proj_pt <- p0 + frac * dvec
+                  if (sum((point - proj_pt)^2) <= 1e-16) {
+                    d_val <- max(0, min(1, frac)) * disp_len
+                    u_val <- if (!is.null(ref_c$piecewise)) {
+                      ggchord_piecewise_inverse(d_val, key, ref_c$piecewise)
+                    } else d_val
+                    cand_pos <- ggchord_inverse_pos(u_val, key, ref_c, "center")
+                    if (is.finite(cand_pos) && cand_pos >= limits[1L] - 1e-10 &&
+                        cand_pos <= limits[2L] + 1e-10) {
+                      cand_pos <- max(limits[1L], min(limits[2L], cand_pos))
+                      if (sum((project(cand_pos) - point)^2) <= 1e-16) position <- cand_pos
+                    }
+                  }
+                }
+              }
             }
           }
-          position <- ggchord_query_inverse(point, limits, samples, project, along)
+          if (!straight_collinear) {
+            samples <- if (!is.null(axis)) 2L else if (isTRUE(projected$collinear)) {
+              if (isTRUE(projected$sequence_reference$curvature[[key]] != 0) ||
+                  isTRUE(projected$piecewise_nonuniform)) 129L else 2L
+            } else {
+              max(2L, length(projected$sequence_reference$refs[[key]]$angles) + 2L)
+            }
+            # In these two views the bend moves the normal coordinate only.
+            # Restrict the shortcut to affine position scales on the actual panel.
+            along <- NULL
+            if (is.null(axis) && samples > 2L && isTRUE(projected$collinear) &&
+                !isTRUE(projected$radial_projected)) {
+              vertical <- identical(projected$seq_axis, "vertical")
+              row <- match(panel, as.integer(grid$PANEL))
+              scale <- if (vertical) built$layout$panel_scales_y[[grid$SCALE_Y[row]]] else
+                built$layout$panel_scales_x[[grid$SCALE_X[row]]]
+              if (inherits(scale, "ScaleContinuousPosition") &&
+                  isTRUE(scale$get_transformation()$name %in% c("identity", "reverse")))
+                along <- if (vertical) 2L else 1L
+            }
+            if (is.null(axis) && samples > 2L && isTRUE(projected$collinear) &&
+                isTRUE(projected$radial_projected) && limits[2L] > limits[1L]) {
+              row <- match(panel, as.integer(grid$PANEL))
+              scales <- list(built$layout$panel_scales_x[[grid$SCALE_X[row]]],
+                built$layout$panel_scales_y[[grid$SCALE_Y[row]]])
+              if (all(vapply(scales, function(scale) inherits(scale, "ScaleContinuousPosition") &&
+                  isTRUE(scale$get_transformation()$name %in% c("identity", "reverse")), logical(1)))) {
+                # Transform the actual frame normal into this panel. Its
+                # perpendicular removes the bend even on a non-square panel.
+                backbone <- ggchord_panel_backbone_frame(projected, key,
+                  ggchord_residue_center(mean(limits), continuous = is_pt))
+                pair <- ggchord_query_transform(leaf,
+                  rbind(backbone$xy, backbone$xy + backbone$normal), panel)
+                delta <- pair[2L, ] - pair[1L, ]
+                size <- sqrt(sum(delta^2))
+                if (is.finite(size) && size > sqrt(.Machine$double.eps))
+                  along <- unname(c(-delta[2L], delta[1L]) / size)
+              }
+            }
+            position <- ggchord_query_inverse(point, limits, samples, project, along)
+          }
           if (!is.finite(position)) return(NULL)
           origin_shift <- if (is_pt) 0 else 1
-          candidate$pos <- candidate$local_start + position - origin_shift
-          candidate$source_position <- candidate$source_origin + candidate$pos - origin_shift
+          candidate$pos <- if (is.null(axis)) candidate$local_start + position - origin_shift else position
+          candidate$source_position <- candidate$pos + candidate$source_origin - ref_shift
         }
-        xy <- project(candidate$pos - candidate$local_start + if (is_pt) 0 else 1)
+        xy <- project(if (is.null(axis)) candidate$pos - candidate$local_start + if (is_pt) 0 else 1 else candidate$pos)
       }
       if (any(!is.finite(xy) | xy < -1e-10 | xy > 1 + 1e-10)) return(NULL)
       candidate$x <- if (identical(axis, "y")) NA_real_ else xy[1L]
